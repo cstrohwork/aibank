@@ -41,6 +41,27 @@ jobs:
         env:
           SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
         run: python scripts/refresh_funds.py
+      - name: Persist acquired filing snapshots before historical calculations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CapitalSignal/data/
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
+            git commit -m "Checkpoint live SEC acquisition before derived calculations"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if ! git -c rebase.autoStash=true rebase origin/main; then
+                git rebase --abort
+                exit 1
+              fi
+              if git push origin HEAD:main; then exit 0; fi
+              if [ "$attempt" -eq 5 ]; then exit 1; fi
+              sleep $((attempt * 2))
+            done
+          else
+            echo "No new acquisition changes to persist" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Preserve full reporting-period history
         run: python scripts/rebuild_history.py
       - name: Aggregate fund-level holdings into registrant ownership profiles
