@@ -18,7 +18,10 @@ def run(batch=2000):
     profiles = json.loads((DATA / 'investor_profiles.json').read_text())['profiles']
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / 'manifest.json'
-    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {'profiles': {}}
+    manifest_text = manifest_path.read_text() if manifest_path.exists() else ''
+    manifest = json.loads(manifest_text) if manifest_text.strip() else {'profiles': {}}
+    if not isinstance(manifest, dict):
+        manifest = {'profiles': {}}
     template = (ROOT / 'CapitalSignal/spotlight/index.html').read_text()
     head = template.split('<header>')[0] + "<style>*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#1c3050;font:15px/1.55 Arial,sans-serif}.sheet{max-width:1080px;margin:auto;background:#fff;min-height:100vh}header{background:linear-gradient(110deg,#142747,#286895);padding:34px;color:#fff}.brand{letter-spacing:3px;font-size:12px;color:#bbd8eb}h1{font-size:clamp(29px,5vw,45px);margin:12px 0}header a{color:#cde5f5}.layout{display:grid;grid-template-columns:32% 68%}aside{background:#e5ebf0;padding:28px}main{padding:28px 35px}h2{font-size:20px;margin:0 0 14px}h3{margin:26px 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#24658f;border-bottom:2px solid #dbe6ef;padding-bottom:6px}.number{font-size:30px;font-weight:bold;margin:2px 0}.label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#55708b}.metric{border-bottom:1px solid #bfcbd6;padding:13px 0}p{margin:0 0 15px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 6px;border-bottom:1px solid #d6dfe8;text-align:left}td:last-child,th:last-child{text-align:right}a{color:#236994;overflow-wrap:anywhere}.note{font-size:12px;color:#516477}.disclaimer{background:#f1f5f8;padding:15px;border-left:4px solid #527fa2;font-size:12px}@media(max-width:700px){.layout{display:block}aside,main{padding:22px}}</style>"
     now = dt.datetime.now(dt.timezone.utc).isoformat()
