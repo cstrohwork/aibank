@@ -10,8 +10,8 @@ test('private dashboard serves restored public dashboard layout',async()=>{
  assert.equal(response.headers.get('Cache-Control'),'no-store');
  const html=await response.text();
  assert.match(html,/<title>Worker Dashboard \| Capital Signal Intelligence<\/title>/);
- assert.match(html,/SEC filing backfill/);
- assert.match(html,/S&amp;P 1500 fundamentals/);
+ assert.match(html,/id="workflowRows"/);
+ assert.match(html,/id="secArchived"/);
  assert.match(html,/Skunkworks/);
  assert.doesNotMatch(html,/https:\/\/www\.ainvestmentbank\.aihttps:\/\//);
 });
