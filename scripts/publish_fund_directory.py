@@ -17,7 +17,10 @@ def run(batch=200):
     firms = json.loads(SOURCE.read_text()).get("firms", [])
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_file = OUT / "manifest.json"
-    manifest = json.loads(manifest_file.read_text()) if manifest_file.exists() else {"profiles": {}, "failures": {}}
+    manifest_text = manifest_file.read_text() if manifest_file.exists() else ''
+    manifest = json.loads(manifest_text) if manifest_text.strip() else {"profiles": {}, "failures": {}}
+    if not isinstance(manifest, dict):
+        manifest = {"profiles": {}, "failures": {}}
     profiles = manifest.setdefault("profiles", {})
     failures = manifest.setdefault("failures", {})
     candidates = []
