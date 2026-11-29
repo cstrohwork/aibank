@@ -1,0 +1,123 @@
+{
+  "as_of": "2026-11-29",
+  "policy": "Proposed assignments; no agent acceptance or execution verified. Public metadata only. Unknown progress is null.",
+  "assignments": [
+    {
+      "id": "CS-1",
+      "priority": "P0",
+      "component": "Dashboard and migration isolation",
+      "agent": "ChatGPT / Cloudflare",
+      "acceptance": "Verify public dashboard, private authentication and independent workflows",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Verify public dashboard, private authentication and independent workflows"
+    },
+    {
+      "id": "CS-2",
+      "priority": "P1",
+      "component": "Current SEC ingestion and parsing",
+      "agent": "ChatGPT / GitHub Actions",
+      "acceptance": "Reconcile accession counts at each durable processing stage",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Reconcile accession counts at each durable processing stage"
+    },
+    {
+      "id": "CS-3",
+      "priority": "P2",
+      "component": "Investor profiles",
+      "agent": "ChatGPT",
+      "acceptance": "Validate incremental profiles and EAUM",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Validate incremental profiles and EAUM"
+    },
+    {
+      "id": "CS-4",
+      "priority": "P3",
+      "component": "NVIDIA ownership",
+      "agent": "ChatGPT",
+      "acceptance": "Reconcile positions to filings",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Reconcile positions to filings"
+    },
+    {
+      "id": "CS-5",
+      "priority": "P4",
+      "component": "Fundamentals and modeling",
+      "agent": "ChatGPT",
+      "acceptance": "Validate universe and benchmark coverage",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Validate universe and benchmark coverage"
+    },
+    {
+      "id": "CS-6",
+      "priority": "P5",
+      "component": "Historical ownership",
+      "agent": "GitHub Actions",
+      "acceptance": "Backfill in requested quarter order without blocking current data",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Backfill in requested quarter order without blocking current data"
+    },
+    {
+      "id": "CS-7",
+      "priority": "P6",
+      "component": "International and public datasets",
+      "agent": "Perplexity",
+      "acceptance": "Source-linked reproducible acquisition",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Source-linked reproducible acquisition"
+    },
+    {
+      "id": "CS-8",
+      "priority": "P6",
+      "component": "Publications",
+      "agent": "Gemini",
+      "acceptance": "Verify publication freshness and formatting",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Verify publication freshness and formatting"
+    },
+    {
+      "id": "CS-9",
+      "priority": "P0",
+      "component": "Independent architecture and QA",
+      "agent": "Claude",
+      "acceptance": "Review workflow isolation, security and regressions",
+      "status": "queued",
+      "verified_completion_pct": null,
+      "evidence": [],
+      "blockers": [],
+      "dependencies": [],
+      "next_action": "Review workflow isolation, security and regressions"
+    }
+  ]
+}
