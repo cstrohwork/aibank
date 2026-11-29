@@ -24,6 +24,19 @@ jobs:
           node-version: '22'
       - name: Security regression tests
         run: node --test private-dashboard/worker.test.mjs
+      - name: Query Cloudflare security events for the reported 403
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          query = '''query ListFirewallEvents($zoneTag: string, $filter: FirewallEventsAdaptiveFilter_InputObject) { viewer { zones(filter: {zoneTag: $zoneTag}) { firewallEventsAdaptive(filter: $filter, limit: 50, orderBy: [datetime_DESC]) { action source datetime clientRequestPath } } } }'''
+          payload = {"query": query, "variables": {"zoneTag": "1d886e751d650a4eea19b1b78f488029", "filter": {"datetime_geq": "2026-11-28T22:30:00Z", "datetime_leq": "2026-11-28T22:45:00Z"}}}
+          req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql", data=json.dumps(payload).encode(), headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"], "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=20) as response: result=json.load(response)
+          rows=result.get("data",{}).get("viewer",{}).get("zones",[{}])[0].get("firewallEventsAdaptive",[])
+          print(json.dumps({"events": rows, "errors": result.get("errors")}, separators=(",",":")))
+          PY
       - name: Deploy authentication gate to existing Worker
         shell: bash
         run: |
