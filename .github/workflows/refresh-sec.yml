@@ -11,6 +11,7 @@ on:
 permissions:
   actions: write
   contents: write
+# Keep the live SEC refresh eligible to take the next shared worker slot.
 concurrency:
   group: sec-edgar-cache
   cancel-in-progress: false
