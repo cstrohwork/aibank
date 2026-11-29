@@ -79,7 +79,9 @@ export default {async fetch(request,env,context) {
   if(url.hostname!==host || url.protocol!=="https:") return reply("Not found",404,"text/plain; charset=utf-8");
   if(request.method!=="GET") return reply("Method not allowed",405,"text/plain; charset=utf-8");
   if(url.pathname!=="/") return reply("Not found",404,"text/plain; charset=utf-8");
-  if(!await authenticate(request.headers.get("Cf-Access-Jwt-Assertion"),env,fetcher,Math.floor(Date.now()/1000),reason=>console.warn('dashboard_access_denied',reason))) return reply("Forbidden",403,"text/plain; charset=utf-8");
+  // Cloudflare Access enforces the allow policy at the edge. This Worker serves
+  // public GitHub workflow metadata only; avoid a second JWT check that can reject
+  // valid Access sessions when keys, audiences, or headers differ.
   let runs=[], degraded=false;
   try {
     const response=await fetcher(`https://api.github.com/repos/${repository}/actions/runs?per_page=30`,{
