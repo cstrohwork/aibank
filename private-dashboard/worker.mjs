@@ -4,7 +4,7 @@ const headers={
   "Cache-Control":"no-store",
   "Content-Type":"text/html; charset=utf-8",
   "X-Content-Type-Options":"nosniff",
-  "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://www.ainvestmentbank.ai https://ainvestmentbank.ai; frame-ancestors 'none'; base-uri 'none'",
+  "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com https://www.ainvestmentbank.ai https://ainvestmentbank.ai; frame-ancestors 'none'; base-uri 'none'",
   "Referrer-Policy":"no-referrer"
 };
 export default {async fetch(request) {
