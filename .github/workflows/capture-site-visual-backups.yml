@@ -1,0 +1,87 @@
+name: Back up Capital Signal site visuals
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CapitalSignal/**'
+      - 'workerdashboard/**'
+      - 'index.html'
+      - '.github/workflows/capture-site-visual-backups.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-visual-backups
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/visual-snapshot"
+          cd "$RUNNER_TEMP/visual-snapshot"
+          npm init -y >/dev/null
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Capture published site pages
+        run: |
+          cat > "$RUNNER_TEMP/visual-snapshot/capture.mjs" <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const pages = [
+            ['home','https://www.ainvestmentbank.ai/CapitalSignal/'],
+            ['daily','https://www.ainvestmentbank.ai/CapitalSignal/daily/'],
+            ['weekly','https://www.ainvestmentbank.ai/CapitalSignal/weekly/'],
+            ['spotlight','https://www.ainvestmentbank.ai/CapitalSignal/spotlight/'],
+            ['ownership-atlas','https://www.ainvestmentbank.ai/CapitalSignal/atlas/'],
+            ['fundamentals','https://www.ainvestmentbank.ai/CapitalSignal/fundamentals/'],
+            ['model','https://www.ainvestmentbank.ai/CapitalSignal/model/'],
+            ['ownership','https://www.ainvestmentbank.ai/CapitalSignal/ownership/'],
+            ['tools','https://www.ainvestmentbank.ai/CapitalSignal/tools/'],
+            ['worker-dashboard','https://www.ainvestmentbank.ai/workerdashboard/'],
+            ['skunkworks','https://www.ainvestmentbank.ai/CapitalSignal/skunkworks/'],
+            ['subscribe','https://www.ainvestmentbank.ai/CapitalSignal/subscribe/']
+          ];
+          const browser=await chromium.launch({headless:true});
+          const out=process.env.RUNNER_TEMP+'/visual-snapshot/images';
+          await fs.mkdir(out,{recursive:true});
+          const manifest=[];
+          for(const [name,url] of pages){
+            const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+            try{
+              const response=await page.goto(url,{waitUntil:'networkidle',timeout:45000});
+              await page.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:68,fullPage:true});
+              manifest.push({name,url,status:response?.status()??null,title:await page.title()});
+            }catch(error){manifest.push({name,url,error:String(error)});}
+            await page.close();
+          }
+          await fs.writeFile(out+'/manifest.json',JSON.stringify({captured_at:new Date().toISOString(),pages:manifest},null,2));
+          await browser.close();
+          JS
+          node "$RUNNER_TEMP/visual-snapshot/capture.mjs"
+      - name: Save dated visual backup
+        env:
+          SNAPSHOT_PATH: ${{ runner.temp }}/visual-snapshot/images
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin visual-backups || true
+          if git show-ref --verify --quiet refs/remotes/origin/visual-backups; then
+            git checkout -B visual-backups origin/visual-backups
+          else
+            git checkout --orphan visual-backups
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          day=$(TZ=America/New_York date +%F)
+          mkdir -p "snapshots/$day"
+          cp -R "$SNAPSHOT_PATH/." "snapshots/$day/"
+          git add "snapshots/$day"
+          git commit -m "Back up published site visuals $day"
+          git push origin visual-backups
