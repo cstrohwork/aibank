@@ -648,7 +648,7 @@ def investor_intake_window(row):
 
 
 def select_download_queue(rows, state, available, limit):
-    """Finish current investor intake, then June-quarter intake, then older history."""
+    """Clear all current-quarter SEC filing coverage before older-period backfill."""
     periods = ('2026-09-30', '2026-06-30', '2025-09-30', '2025-12-31', '2026-03-31', 'historical')
     outstanding = {
         period: sum(row['form'] in INVESTOR_FORMS
@@ -657,37 +657,53 @@ def select_download_queue(rows, state, available, limit):
                     for row in rows)
         for period in periods}
     active = next((period for period in periods if outstanding[period]), None)
-    # A due SEC/network failure can otherwise starve indefinitely behind every
-    # newly discovered non-investor filing. Reserve exactly one early slot for
-    # source recovery without allowing retries to monopolize the batch. Legacy
-    # size failures use the streaming path but remain ordinary backlog work.
+
+    # Treat the current SEC filing-date quarter as the first completion target:
+    # holdings forms are parsed first, then the rest of the quarter is archived.
+    now = dt.datetime.now(dt.timezone.utc).astimezone(ZoneInfo('America/New_York')).date()
+    quarter_month = ((now.month - 1) // 3) * 3 + 1
+    current_quarter_start = dt.date(now.year, quarter_month, 1).isoformat()
+    current_quarter_rows = [
+        row for row in available if row['filing_date'] >= current_quarter_start
+    ]
+
+    # A due SEC/network failure can otherwise starve indefinitely. Keep one
+    # recovery slot, then prioritize current-quarter investor filings and
+    # current-quarter filings of every other form before older backfill.
     recovery = [row for row in available
                 if state.get(row['accession'], {}).get('status') == 'failed'
                 and state.get(row['accession'], {}).get('error') !=
                     'Response exceeds configured byte limit; requires larger archive storage']
     recovery_accessions = {row['accession'] for row in recovery}
+    current_investor = [row for row in current_quarter_rows
+                        if row['form'] in INVESTOR_FORMS
+                        and row['accession'] not in recovery_accessions]
+    current_other = [row for row in current_quarter_rows
+                     if row['form'] not in INVESTOR_FORMS
+                     and row['accession'] not in recovery_accessions]
     priority = [row for row in available if row['form'] in INVESTOR_FORMS
                 and investor_intake_window(row) == active
+                and row['filing_date'] < current_quarter_start
                 and row['accession'] not in recovery_accessions]
-    others = [row for row in available if row['form'] not in INVESTOR_FORMS
-              and row['accession'] not in recovery_accessions]
-    reserved = max(1, limit // 5)
+    older_other = [row for row in available
+                   if row['filing_date'] < current_quarter_start
+                   and row['form'] not in INVESTOR_FORMS
+                   and row['accession'] not in recovery_accessions]
     recovery_pick = recovery[:1]
-    remaining = max(0, limit - len(recovery_pick))
-    other_slots = min(reserved, remaining)
-    priority_slots = remaining - other_slots
-    queue = recovery_pick + priority[:priority_slots] + others[:other_slots]
-    used = {row['accession'] for row in queue}
-    queue += [row for row in priority + others + recovery
-              if row['accession'] not in used][:limit - len(queue)]
+    queue = recovery_pick + current_investor + current_other + priority + older_other
+    queue = queue[:limit]
+
+    current_quarter_outstanding = sum(
+        state.get(row['accession'], {}).get('status') not in
+        ('archived', 'failed', 'deferred')
+        for row in rows if row['filing_date'] >= current_quarter_start)
     plan = {
         'active_target_report_date': active,
         'priority_order': list(periods),
         'outstanding_capture_by_intake_window': outstanding,
-        'selection_basis': 'SEC filing-date intake windows; actual holdings report dates are verified during normalization',
-        'current_intake_start': '2026-09-30',
-        'june_intake_start': '2026-07-01',
-        'june_intake_end': '2026-09-29',
+        'selection_basis': 'Current filing-date quarter first: investor and holdings forms, then all other current-quarter filings; older holdings backfill follows after current-quarter capture.',
+        'current_filing_quarter_start': current_quarter_start,
+        'current_filing_quarter_outstanding': current_quarter_outstanding,
         'due_failure_recovery_queued': recovery_pick[0]['accession'] if recovery_pick else None,
         'failure_recovery_slots': len(recovery_pick),
         'current_errors_hold_older_investor_backfill': True}
