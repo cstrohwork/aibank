@@ -37,6 +37,34 @@ jobs:
           rows=result.get("data",{}).get("viewer",{}).get("zones",[{}])[0].get("firewallEventsAdaptive",[])
           print(json.dumps({"events": rows, "errors": result.get("errors")}, separators=(",",":")))
           PY
+      - name: Apply hostname-scoped Browser Integrity Check exception
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          base='https://api.cloudflare.com/client/v4'
+          zone='1d886e751d650a4eea19b1b78f488029'
+          headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'}
+          def call(path, method='GET', data=None):
+              req=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers=headers,method=method)
+              with urllib.request.urlopen(req,timeout=25) as res: out=json.load(res)
+              if not out.get('success'): raise RuntimeError(json.dumps(out.get('errors')))
+              return out['result']
+          rulesets=call('/zones/'+zone+'/rulesets')
+          rs=next((x for x in rulesets if x.get('phase')=='http_config_settings'),None)
+          if not rs: raise RuntimeError('No http_config_settings ruleset returned for this zone')
+          body={'description':'Disable Browser Integrity Check for dashboard hostname','expression':'(http.host eq "dashboard.ainvestmentbank.ai")','action':'set_config','action_parameters':{'bic':False},'enabled':True}
+          current=call('/zones/'+zone+'/rulesets/'+rs['id'])
+          match=next((x for x in current.get('rules',[]) if x.get('description')==body['description']),None)
+          if match:
+              result=call('/zones/'+zone+'/rulesets/'+rs['id']+'/rules/'+match['id'],'PATCH',body)
+              action='updated'
+          else:
+              result=call('/zones/'+zone+'/rulesets/'+rs['id']+'/rules','POST',body)
+              action='created'
+          print(json.dumps({'config_rule':action,'id':result.get('id'),'expression':result.get('expression'),'bic':result.get('action_parameters',{}).get('bic')}))
+          PY
       - name: Deploy authentication gate to existing Worker
         shell: bash
         run: |
