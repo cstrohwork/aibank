@@ -292,19 +292,19 @@ async function load(){
    loadJson(api+"/actions/runs?per_page=100"),
    loadJson(raw+"history/status.json?x="+Date.now()),
    loadJson(raw+"fundamentals/status.json?x="+Date.now()),
-   loadJson(raw+"../spotlight/investors/manifest.json?x="+Date.now())
+   loadJson(raw+"../spotlight/investors/manifest.json?x="+Date.now()).catch(()=>loadJson(raw+"../spotlight/investors/checkpoint.json?x="+Date.now()))
  ];
  const out=await Promise.allSettled(tasks);
  if(out[4].status==="fulfilled"){
-  const p=out[4].value, total=Number(p.cached_investor_count), done=Number(p.generated_count);
+  const p=out[4].value, total=Number(p.cached_investor_count), done=Number(p.generated_count), profileErrorCount=Array.isArray(p.errors)?p.errors.length:Number(p.failed_active_count||0);
   if(Number.isFinite(total)&&Number.isFinite(done)){
    $("profileGenerated").textContent=fmtNum(done);$("profileUniverse").textContent=fmtNum(total);
    $("profileRemaining").textContent=fmtNum(Math.max(0,total-done));$("profileBatch").textContent=fmtNum(p.changed_this_run);
-   $("profileErrors").textContent=fmtNum((p.errors||[]).length);
+   $("profileErrors").textContent=fmtNum(profileErrorCount);
    $("profileBar").style.width=(total?Math.min(100,done/total*100):0)+"%";
-   $("profileStatus").className="pill "+((p.errors||[]).length?"queued":done>=total?"success":"running");
-   $("profileStatus").textContent=(p.errors||[]).length?"Generation errors":done>=total?"Cached universe generated":"Generation incomplete";
-   $("profileMeta").textContent="Checkpoint updated "+dt(p.updated_at)+" · "+(total?(done/total*100).toFixed(1):"0")+"% generated · worker configured for ingestion events and ten-minute recovery";
+   $("profileStatus").className="pill "+(profileErrorCount?"queued":done>=total?"success":"running");
+   $("profileStatus").textContent=profileErrorCount?"Generation errors":done>=total?"Cached universe generated":"Generation incomplete";
+   $("profileMeta").textContent="Checkpoint updated "+(p.updated_at?dt(p.updated_at):"last verified checkpoint")+" · "+(total?(done/total*100).toFixed(1):"0")+"% generated · worker configured for ingestion events and ten-minute recovery";
   }else{$("profileStatus").textContent="Invalid checkpoint";$("profileMeta").textContent="Profile counts unavailable";}
  }else{
   $("profileStatus").className="pill unknown";$("profileStatus").textContent="Status unavailable";
