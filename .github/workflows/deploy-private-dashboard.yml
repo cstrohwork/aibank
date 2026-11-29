@@ -53,8 +53,11 @@ jobs:
               return out['result']
           rulesets=call('/zones/'+zone+'/rulesets')
           rs=next((x for x in rulesets if x.get('phase')=='http_config_settings'),None)
-          if not rs: raise RuntimeError('No http_config_settings ruleset returned for this zone')
           body={'description':'Disable Browser Integrity Check for dashboard hostname','expression':'(http.host eq "dashboard.ainvestmentbank.ai")','action':'set_config','action_parameters':{'bic':False},'enabled':True}
+          if not rs:
+              rs=call('/zones/'+zone+'/rulesets','POST',{'name':'zone config rules','kind':'zone','phase':'http_config_settings','rules':[body]})
+              print(json.dumps({'config_ruleset':'created','id':rs.get('id'),'rule':body['description']}))
+              raise SystemExit(0)
           current=call('/zones/'+zone+'/rulesets/'+rs['id'])
           match=next((x for x in current.get('rules',[]) if x.get('description')==body['description']),None)
           if match:
