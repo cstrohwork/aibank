@@ -276,6 +276,30 @@ def _public_history_status(root: Path) -> bytes:
     return (json.dumps(public, ensure_ascii=False, separators=(",", ":")) + chr(10)).encode("utf-8")
 
 
+
+def _public_profile_status(root: Path) -> bytes:
+    """Publish only profile generation totals, never the private worker checkpoint."""
+    source = root / "CapitalSignal/spotlight/investors/checkpoint.json"
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot build public investor profile status from {source}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError("Investor profile checkpoint must be a JSON object")
+    required = ("cached_investor_count", "generated_count", "failed_active_count", "changed_this_run")
+    if any(not isinstance(data.get(key), int) or data[key] < 0 for key in required):
+        raise RuntimeError("Investor profile checkpoint lacks valid public generation totals")
+    public = {
+        "schema_version": 1,
+        "cached_investor_count": data["cached_investor_count"],
+        "generated_count": data["generated_count"],
+        "failed_active_count": data["failed_active_count"],
+        "changed_this_run": data["changed_this_run"],
+        "updated_at": data.get("updated_at"),
+    }
+    return (json.dumps(public, separators=(",", ":")) + chr(10)).encode("utf-8")
+
+
 def audit(files: dict[str, Path]) -> None:
     forbidden_roots = ("scripts/", "tests/", ".github/", "CapitalSignal/validation/")
     forbidden_names = {"CNAME", "WORKER_BACKLOG.md", "archive_state.json.gz"}
@@ -324,6 +348,7 @@ def stage(files: dict[str, Path], destination: Path, root: Path = ROOT) -> dict:
     rewritten_root_references = 0
     generated_files = dict(GENERATED_PUBLIC_FILES)
     generated_files["CapitalSignal/data/history/status.json"] = _public_history_status(root)
+    generated_files["CapitalSignal/spotlight/investors/manifest.json"] = _public_profile_status(root)
     for relative, data in sorted(generated_files.items()):
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)

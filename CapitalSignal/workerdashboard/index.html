@@ -18,8 +18,8 @@
   <p class="subtitle">Project, data pipeline, and GitHub worker status</p>
   <a class="skunk-nav" href="#skunkworks">Explore Skunkworks initiatives ↓</a>
 </header>
-<main class="wrap"><section class="card" id="global-fundamentals" style="margin:22px 0"><div class="section-head"><div><h2>Global Fundamentals &amp; Modeling Expansion</h2><p>Beyond S&amp;P 1500: US-listed SEC issuers, international company filings, valuation and future M&amp;A models</p></div><a href="https://www.ainvestmentbank.ai/CapitalSignal/fundamentals/" class="button">Open dedicated site ↗</a></div><div class="grid stats" style="margin:14px 0"><div><div class="stat-label">US securities in proxy universe</div><div class="stat-value" id="globalFundSecurities">—</div></div><div><div class="stat-label">Mapped US issuers</div><div class="stat-value" id="globalFundIssuers">—</div></div><div><div class="stat-label">Ingested US issuers</div><div class="stat-value" id="globalFundIngested">—</div></div><div><div class="stat-label">International issuers ingested</div><div class="stat-value">Not reported</div></div></div><p class="small">US figures load from the published SEC fundamentals manifest. The existing universe combines SPTM and IWV ETF holdings proxies, not official index membership. Canada, Europe, UK and Asia-Pacific ingestion is planned; no international coverage is claimed.</p><p class="small" id="globalFundTimestamp">Loading fundamentals source status…</p></section>
-  <div class="notice"><span aria-hidden="true">●</span><div><strong>Public read-only operational view.</strong> GitHub Actions and the published data status files refresh automatically every five minutes. ChatGPT scheduled agents are listed separately in the process notes below; their private run/pause state is not available to an external webpage.</div></div>
+<main class="wrap"><section class="card" id="global-fundamentals" style="margin:22px 0"><div class="section-head"><div><h2>Global Fundamentals &amp; Modeling Expansion</h2><p>Beyond S&amp;P 1500: US-listed SEC issuers, international company filings, valuation and future M&amp;A models</p></div><a href="../CapitalSignal/fundamentals/" class="button">Open dedicated site ↗</a></div><div class="grid stats" style="margin:14px 0"><div><div class="stat-label">US securities in proxy universe</div><div class="stat-value" id="globalFundSecurities">—</div></div><div><div class="stat-label">Mapped US issuers</div><div class="stat-value" id="globalFundIssuers">—</div></div><div><div class="stat-label">Ingested US issuers</div><div class="stat-value" id="globalFundIngested">—</div></div><div><div class="stat-label">International issuers ingested</div><div class="stat-value">Not reported</div></div></div><p class="small">US figures load from the published SEC fundamentals manifest. The existing universe combines SPTM and IWV ETF holdings proxies, not official index membership. Canada, Europe, UK and Asia-Pacific ingestion is planned; no international coverage is claimed.</p><p class="small" id="globalFundTimestamp">Loading fundamentals source status…</p></section>
+  <div class="notice"><span aria-hidden="true">●</span><div><strong>Live operational view.</strong> GitHub Actions and the published data status files refresh automatically every five minutes. ChatGPT scheduled agents are listed separately in the process notes below; their private run/pause state is not available to an external webpage.</div></div>
   <div class="grid stats">
     <article class="card"><div class="stat-label">Workers running</div><div class="stat-value" id="runningCount">—</div><div class="stat-note">GitHub Actions jobs currently in progress</div></article>
     <article class="card"><div class="stat-label">Workflows enabled</div><div class="stat-value" id="enabledCount">—</div><div class="stat-note">Scheduled or manually triggered workflows</div></article>
@@ -44,7 +44,7 @@
     <article class="card" id="fundCard"><div class="data-title">S&amp;P 1500 fundamentals</div><div class="pill unknown" id="fundStatus">Loading</div><div class="data-metrics"><div class="metric"><b id="fundIngested">—</b><span>issuers ingested</span></div><div class="metric"><b id="fundUniverse">—</b><span>unique mapped issuers</span></div><div class="metric"><b id="fundPending">—</b><span>pending issuers</span></div></div><div class="bar warm"><span id="fundBar" style="width:0"></span></div><div class="foot" id="fundMeta">Reading status…</div></article>
   </div>
 
-  <div class="section-head"><div><h2>Investor profiles</h2><p>Generated profiles from cached institutional investors; financial verification tracked separately.</p></div><a class="link" href="https://www.ainvestmentbank.ai/CapitalSignal/spotlight/investors/">Browse investor profiles →</a></div>
+  <div class="section-head"><div><h2>Investor profiles</h2><p>Generated profiles from cached institutional investors; financial verification tracked separately.</p></div><a class="link" href="/CapitalSignal/spotlight/investors/">Browse investor profiles →</a></div>
   <article class="card"><div class="pill unknown" id="profileStatus">Loading</div><div class="data-metrics"><div class="metric"><b id="profileGenerated">—</b><span>profiles generated</span></div><div class="metric"><b id="profileUniverse">—</b><span>cached investors</span></div><div class="metric"><b id="profileRemaining">—</b><span>remaining to generate</span></div><div class="metric"><b id="profileBatch">—</b><span>generated in latest batch</span></div><div class="metric"><b id="profileErrors">—</b><span>latest generation errors</span></div></div><div class="bar"><span id="profileBar" style="width:0"></span></div><div class="foot" id="profileMeta">Reading profile publication checkpoint…</div><p class="foot">Generated does not mean fully verified. Monetary totals, turnover and classifications may still await supporting evidence. Counts are unique cached investors, not filing counts.</p><a class="link" href="https://github.com/cstrohwork/aibank/actions/workflows/investor-profile-queue.yml">Open profile worker ↗</a></article>
 
 
@@ -56,7 +56,7 @@
         <span class="pill success">Published research tools</span><h3>Skunkworks · 50 analyses + 6 research workflows</h3>
         <p>Explore ten capital views, ten portfolio-breadth views, ten reporting-period comparisons, ten security-ownership views, and ten filing-evidence views. Every experiment includes a chart, table, methodology, and complete CSV export.</p>
         <p class="foot skunk-meta">Uses dated Atlas aggregates and an exact-version validated sample of the 50 largest cached managers. Coverage remains incomplete; holdings-value changes are not investment flows.</p>
-        <a class="link" href="https://www.ainvestmentbank.ai/CapitalSignal/skunkworks/workbench/">Open Insight Workbench · briefs, targeting & meeting prep →</a><br><a class="link" href="https://www.ainvestmentbank.ai/CapitalSignal/skunkworks/">Explore all 50 Skunkworks analyses →</a>
+        <a class="link" href="/CapitalSignal/skunkworks/workbench/">Open Insight Workbench · briefs, targeting & meeting prep →</a><br><a class="link" href="/CapitalSignal/skunkworks/">Explore all 50 Skunkworks analyses →</a>
       </article>
       <article class="card skunk-card">
         <span class="pill unknown" id="skunkAtlasStatus">Checking published coverage</span>
@@ -64,13 +64,13 @@
         <p>A landscape of capital: compare investor equity exposure with portfolio breadth, search managers or funds at an exact reporting date, and inspect source-linked security positions.</p>
         <div class="data-metrics"><div class="metric"><b id="skunkManagers">—</b><span>managers · latest date</span></div><div class="metric"><b id="skunkFunds">—</b><span>funds · latest date</span></div></div>
         <p class="foot skunk-meta" id="skunkAtlasMeta" role="status">Reading published Atlas checkpoint…</p>
-        <a class="link" href="https://www.ainvestmentbank.ai/CapitalSignal/atlas/">Open Ownership Atlas →</a>
+        <a class="link" href="/CapitalSignal/atlas/">Open Ownership Atlas →</a>
         <p class="foot">EAUM lens uses matched-CUSIP reported equity exposure, not total institution-wide AUM. Manager and fund values remain separate. Counts cover cached records only.</p>
       </article>
       <article class="card skunk-card">
         <span class="pill success">Available in Data Lab</span><h3>Capital concentration</h3>
         <p>Show how disclosed equity exposure is distributed across investors, from the largest portfolios to the long tail. Compare investor counts across size bands at one reporting date.</p>
-        <p class="foot skunk-meta">Explore portfolio top-one, top-five, top-ten weights and effective holdings counts in security views 37–40. No combined institutional EAUM is inferred. <a href="https://www.ainvestmentbank.ai/CapitalSignal/skunkworks/#view-37">Open concentration views →</a></p>
+        <p class="foot skunk-meta">Explore portfolio top-one, top-five, top-ten weights and effective holdings counts in security views 37–40. No combined institutional EAUM is inferred. <a href="/CapitalSignal/skunkworks/#view-37">Open concentration views →</a></p>
       </article>
       <article class="card skunk-card">
         <span class="pill queued">Planned</span><h3>Shared ownership constellation</h3>
@@ -85,7 +85,83 @@
     </div>
   </section>
 
-  <div class="section-head"><div><h2>GitHub workers</h2><p>Live workflow state and latest run from the public AIBank repository.</p></div><div class="filters" id="filters"><button class="filter on" data-filter="all">All</button><button class="filter" data-filter="active">Running</button><button class="filter" data-filter="failed">Failed</button></div></div>
+  <section id="verified-deliverables" style="margin:28px 0">
+<div class="section-head"><div><h2>Verified completed deliverables</h2><p>Evidence-based acceptance tracker · distinct from worker activity and data ingestion progress</p></div><button class="filter" type="button" id="verifyRefresh">Recheck evidence</button></div>
+<div class="grid stats" style="margin:12px 0"><article class="card"><div class="stat-label">Verified completed</div><div class="stat-value" id="verifiedCount">—</div><div class="stat-note">All required checks passed</div></article><article class="card"><div class="stat-label">In review</div><div class="stat-value" id="reviewCount">—</div><div class="stat-note">Evidence exists; acceptance incomplete</div></article><article class="card"><div class="stat-label">Blocked / unavailable</div><div class="stat-value" id="blockedCount">—</div><div class="stat-note">Missing or invalid evidence</div></article><article class="card"><div class="stat-label">Last evidence check</div><div class="stat-value" id="verifiedAt" style="font-size:16px">—</div><div class="stat-note">Browser-side live verification</div></article></div>
+<article class="card tablewrap"><table class="table" style="min-width:1150px"><thead><tr><th>Deliverable</th><th>Acceptance criteria</th><th>Evidence / source</th><th>Verified result</th><th>Status</th><th>Checked at</th></tr></thead><tbody id="verifiedRows"><tr><td colspan="6" class="empty">Checking published evidence…</td></tr></tbody></table>
+<p class="foot">A GitHub commit, a successful worker run, or a published page alone is not a completed product. Verification here checks explicit, limited acceptance criteria against published artifacts and numeric checkpoints. The scope of each check is shown. A passing check does not establish full SEC coverage, model accuracy, or investment suitability. Checks run in the viewer's browser; no credentials are exposed.</p></article></section>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const base="/CapitalSignal/";
+const checks=[
+{id:"history",name:"SEC filing archive checkpoint",criteria:"Valid status, discovered > 0, archived = discovered, zero pending/failed for current day",url:base+"data/history/status.json",test:d=>{const x=d.investor_filings?.current_day;return x&&Number.isInteger(x.discovered)&&x.discovered>0&&x.archived===x.discovered&&x.pending===0&&x.failed===0?["verified",x.archived+" of "+x.discovered+" discovered today archived"]:["review","Daily archive not fully reconciled or invalid checkpoint"]}},
+{id:"quarter",name:"Current-quarter SEC archive",criteria:"Valid quarter counts; all discovered submissions archived and zero pending/failed",url:base+"data/history/status.json",test:d=>{const x=d.investor_filings?.current_quarter;return x&&Number.isInteger(x.discovered)&&x.discovered>0&&x.archived===x.discovered&&x.pending===0&&x.failed===0?["verified",x.archived.toLocaleString()+" quarter submissions archived"]:["review","Quarter archive reconciliation incomplete"]}},
+{id:"fund",name:"US Companyfacts acquisition",criteria:"All mapped issuers ingested; zero pending and failed attempts",url:base+"data/fundamentals/status.json",test:d=>{const n=d.unique_mapped_issuers,k=d.ingested_issuers,p=d.pending_issuers||[],f=d.failed_attempts||[];return Number.isInteger(n)&&n>0&&k===n&&p.length===0&&f.length===0?["verified",k+" of "+n+" issuers acquired"]:["review",k+" / "+n+" acquired; "+p.length+" pending; "+f.length+" failed attempts"]}},
+{id:"fresh",name:"Fresh fundamentals coverage",criteria:"Every mapped issuer has a fresh Companyfacts record",url:base+"data/fundamentals/status.json",test:d=>{const n=d.unique_mapped_issuers,k=d.fresh_issuers;return Number.isInteger(n)&&n>0&&k===n?["verified",k+" fresh issuer records"]:["review",k+" / "+n+" fresh issuers"]}},
+{id:"profiles",name:"Investor profile publication",criteria:"Manifest has positive investor universe; all cached investors generated; no generation errors",url:base+"spotlight/investors/manifest.json",test:d=>{const n=d.cached_investor_count,k=d.generated_count,e=d.errors||[];return Number.isInteger(n)&&n>0&&k===n&&e.length===0?["verified",k+" / "+n+" cached profiles generated (financial QA separate)"]:["review",Number.isFinite(k)?k+" / "+n+" generated; "+e.length+" errors":"Manifest does not expose valid counts"]}},
+{id:"atlas",name:"Ownership Atlas dataset",criteria:"Schema v1, valid timestamp and nonempty manager/fund lenses",url:base+"data/atlas/manifest.json",test:d=>{const m=d.lenses?.managers,f=d.lenses?.funds;return d.schema_version===1&&Number.isFinite(Date.parse(d.updated_at))&&Array.isArray(m)&&m.some(x=>x.count>0)&&Array.isArray(f)&&f.some(x=>x.count>0)?["verified","Dated manager and fund lenses published (partial universe)"]:["review","Dataset missing required coverage evidence"]}},
+{id:"nvda",name:"NVDA ownership product acceptance",criteria:"Verified complete holder universe, positions, dates, provenance and QA",url:base+"data/history/status.json",test:()=>["review","No dedicated product-level QA certificate checked; not accepted"]},
+{id:"intl",name:"International ownership ingestion",criteria:"Source coverage, parent rollup QA and publication certificate",url:base+"data/history/status.json",test:()=>["review","No international acceptance certificate checked; not accepted"]},
+{id:"model",name:"Financial / M&A model",criteria:"Validated model outputs, reproducible inputs and tests",url:base+"data/fundamentals/status.json",test:()=>["review","No model acceptance test report checked; not accepted"]}
+];
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&quot;"}[c]));
+async function run(){
+$("verifyRefresh").disabled=true;
+const sources={};await Promise.all([...new Set(checks.map(c=>c.url))].map(async url=>{try{const r=await fetch(url+"?verify="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);sources[url]={data:await r.json()}}catch(e){sources[url]={error:e.message}}}));
+let verified=0,review=0,blocked=0;const at=new Date().toLocaleString("en-US",{timeZone:"America/New_York"});
+$("verifiedRows").innerHTML=checks.map(c=>{const s=sources[c.url];let state="blocked",detail="Evidence unavailable: "+(s?.error||"unknown");if(s?.data){try{[state,detail]=c.test(s.data)}catch(e){detail="Invalid evidence: "+e.message}}if(state==="verified")verified++;else if(state==="review")review++;else blocked++;const cls=state==="verified"?"success":state==="review"?"queued":"failure";return "<tr><td class='job'>"+escape(c.name)+"</td><td>"+escape(c.criteria)+"</td><td><a class='link' href='"+escape(c.url)+"' target='_blank' rel='noopener'>Source JSON</a></td><td>"+escape(detail)+"</td><td><span class='pill "+cls+"'>"+escape(state==="verified"?"Verified":state==="review"?"In review":"Blocked")+"</span></td><td>"+escape(at)+" ET</td></tr>"}).join("");
+$("verifiedCount").textContent=verified;$("reviewCount").textContent=review;$("blockedCount").textContent=blocked;$("verifiedAt").textContent=at+" ET";$("verifyRefresh").disabled=false;
+}
+$("verifyRefresh").addEventListener("click",run);run();setInterval(run,300000);
+})();
+</script><section id="project-queue" style="margin:28px 0">
+<div class="section-head"><div><h2>Project delivery queue &amp; recovery</h2><p>Priorities are proposed delivery order; percentages are measured only where published checkpoints support them. Unknown dates and ETAs are not fabricated.</p></div></div>
+<article class="card tablewrap"><table class="table" style="min-width:1350px"><thead><tr><th>Priority</th><th>Queue #</th><th>Project / component</th><th>Description</th><th>Initiated</th><th>Work started</th><th>Status</th><th>Completion</th><th>Completed / expected</th><th>Recovery</th></tr></thead><tbody id="projectQueueRows"><tr><td colspan="10">Loading project checkpoints…</td></tr></tbody></table><p class="foot">Restart links open the relevant GitHub Actions workflow, where an authorized repository operator can choose Run workflow or Re-run failed jobs. A public static website cannot securely dispatch authenticated workflows without a server-side authorization layer. Percentages are not extrapolated from commit counts. ETA requires a measured processing rate and known remaining workload.</p></article></section>
+<script>
+(function(){
+const projects=[
+[1,"SEC current filings","Capture and parse current 13F / N-PORT filings","2026-11-07","—","sec","sec-filing-history.yml"],
+[2,"SEC historical backfill","Archive 2025-09-30 onward; quarterly comparisons","2026-11-07","—","sec","sec-filing-history.yml"],
+[3,"N-PORT ownership","Fund-level ownership, retry and normalization","2026-11-14","—","unknown","nport-ingestion.yml"],
+[4,"NVDA security ownership","Shareholder lookup, filing links and concentration","2026-11-16","—","unknown","ownership-atlas.yml"],
+[5,"Investor profiles","Generate investor profiles and validate analytics","2026-11-11","—","profiles","investor-profile-queue.yml"],
+[6,"US fundamentals","Companyfacts universe and model inputs","2026-11-14","—","fund","fundamentals-ingestion.yml"],
+[7,"Ownership Atlas / Skunkworks","Ownership aggregates and experimental analyses","2026-11-14","—","unknown","ownership-atlas.yml"],
+[8,"International ownership","Public non-US ownership sources and parent rollups","2026-11-14","—","unknown","international-ownership.yml"],
+[9,"International fundamentals","Non-US issuers and financial normalization","2026-11-14","—","unknown","fundamentals-ingestion.yml"],
+[10,"Model / M&A tools","Financial models and transaction scenarios","2026-11-14","—","unknown","fundamentals-ingestion.yml"],
+[11,"Daily Market Brief","7 AM premarket and 5 PM market recap","2026-11-11","2026-11-12","recurring","daily-market-brief.yml"],
+[12,"Weekly publications","Saturday review, Sunday outlook and spotlights","2026-11-11","—","recurring","weekly-market-review.yml"],
+[13,"Macro exchange displays","Exchange trading values, volumes and listings","2026-11-15","—","unknown","macro-exchange-data.yml"],
+[14,"Newsletter distribution","Email list and LinkedIn distribution integration","2026-11-11","—","unknown","newsletter-distribution.yml"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function json(url){const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error(r.status);return r.json()}
+async function render(){
+const [sec,fund,profiles,wf]=await Promise.allSettled([
+json("/CapitalSignal/data/history/status.json"),
+json("/CapitalSignal/data/fundamentals/status.json"),
+json("/CapitalSignal/spotlight/investors/manifest.json"),
+json("https://api.github.com/repos/cstrohwork/aibank/actions/workflows?per_page=100")]);
+const workflows=wf.status==="fulfilled"?wf.value.workflows||[]:[];
+const percent=(n,d)=>Number.isFinite(+n)&&Number.isFinite(+d)&&+d>0?Math.min(100,Math.max(0,100*(+n)/(+d))).toFixed(1)+"%":"Not measurable";
+$("projectQueueRows").innerHTML=projects.map(([priority,name,description,initiated,started,type,workflow])=>{
+let pct="Not measurable",status="Not verified",date="ETA unavailable";
+if(type==="sec"&&sec.status==="fulfilled"){const d=sec.value;pct=percent(d.archived_filings,d.catalogued_filings);status=d.status||"Checkpoint available";date=d.status==="complete"?d.updated_at||"Completed; date unavailable":"ETA unavailable";}
+if(type==="fund"&&fund.status==="fulfilled"){const d=fund.value;pct=percent(d.fresh_issuers??d.ingested_issuers,d.unique_mapped_issuers);status=d.status||"Checkpoint available";date=d.status==="complete"?d.updated_at||"Completed; date unavailable":"ETA unavailable";}
+if(type==="profiles"&&profiles.status==="fulfilled"){const d=profiles.value;pct=percent(d.generated_count,d.cached_investor_count);status=(d.errors||[]).length?"Generation errors":"Processing cached universe";date="ETA unavailable";}
+if(type==="recurring"){pct="Recurring · N/A";status="Scheduled; verify latest run";date="Ongoing";}
+const found=workflows.find(w=>w.path?.endsWith("/"+workflow));
+const url=found?.html_url||"https://github.com/cstrohwork/aibank/actions";
+return "<tr><td>"+priority+"</td><td>#"+priority+"</td><td class='job'>"+esc(name)+"</td><td>"+esc(description)+"</td><td>"+initiated+"</td><td>"+esc(started)+"</td><td>"+esc(status)+"</td><td>"+esc(pct)+"</td><td>"+esc(date)+"</td><td><a class='link' target='_blank' rel='noopener' href='"+esc(url)+"'>"+(found?"Open / restart":"Find workflow")+"</a></td></tr>"
+}).join("");
+}
+render().catch(e=>{$("projectQueueRows").innerHTML="<tr><td colspan='10'>Unable to load project queue: "+esc(e.message)+"</td></tr>"});
+setInterval(render,300000);
+})();
+</script><div class="section-head"><div><h2>GitHub workers</h2><p>Live workflow state and latest run from the public AIBank repository.</p></div><div class="filters" id="filters"><button class="filter on" data-filter="all">All</button><button class="filter" data-filter="active">Running</button><button class="filter" data-filter="failed">Failed</button></div></div>
   <article class="card tablewrap"><table class="table"><thead><tr><th>Worker / workflow</th><th>State</th><th>Latest run</th><th>Updated</th><th></th></tr></thead><tbody id="workflowRows"><tr><td colspan="5" class="empty">Loading GitHub workflows…</td></tr></tbody></table></article>
   
   <div class="section-head"><div><h2>Scheduled agent processes</h2><p>Schedule and task configuration snapshot from the connected project setup.</p></div></div>
@@ -105,7 +181,7 @@
 (function(){
 "use strict";
 const owner="cstrohwork", repo="aibank", api="https://api.github.com/repos/"+owner+"/"+repo;
-const raw="https://www.ainvestmentbank.ai/CapitalSignal/data/";
+const dataBase="/CapitalSignal/data/";
 let runs=[], workflows=[], filter="all";
 const $=id=>document.getElementById(id);
 const fmtNum=n=>Number(n||0).toLocaleString("en-US");
@@ -187,7 +263,7 @@ async function loadSkunkworks(){
  const status=$("skunkAtlasStatus"), meta=$("skunkAtlasMeta");
  $("skunkManagers").textContent="—";$("skunkFunds").textContent="—";
  try{
-  const d=await loadJson("https://www.ainvestmentbank.ai/CapitalSignal/data/atlas/manifest.json?x="+Date.now());
+  const d=await loadJson("/CapitalSignal/data/atlas/manifest.json?x="+Date.now());
   if(d.schema_version!==1||!d.lenses||!Number.isFinite(Date.parse(d.updated_at)))throw new Error("Invalid Atlas checkpoint");
   const latest=kind=>{
    const rows=d.lenses[kind];
@@ -214,9 +290,9 @@ async function load(){
  const tasks=[
    loadJson(api+"/actions/workflows?per_page=100"),
    loadJson(api+"/actions/runs?per_page=100"),
-   loadJson(raw+"history/status.json?x="+Date.now()),
-   loadJson(raw+"fundamentals/status.json?x="+Date.now()),
-   loadJson(raw+"../spotlight/investors/manifest.json?x="+Date.now()).catch(()=>loadJson(raw+"../spotlight/investors/checkpoint.json?x="+Date.now()))
+   loadJson(dataBase+"history/status.json?x="+Date.now()),
+   loadJson(dataBase+"fundamentals/status.json?x="+Date.now()),
+   loadJson("/CapitalSignal/spotlight/investors/manifest.json?x="+Date.now())
  ];
  const out=await Promise.allSettled(tasks);
  if(out[4].status==="fulfilled"){
@@ -237,11 +313,10 @@ async function load(){
  let fundN=0,fundDone=0,fundFailed=0,fundNextStage="—";
  try{
   if(out[0].status==="fulfilled")workflows=out[0].value.workflows||[];
-  else workflows=[];
+  else throw out[0].reason;
   if(out[1].status==="fulfilled")runs=(out[1].value.workflow_runs||[]).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  else runs=[];
+  else throw out[1].reason;
   renderWorkflows();renderActivity();
-  if(out[0].status==="rejected"||out[1].status==="rejected") $("workflowRows").innerHTML='<tr><td colspan="5" class="empty">Private GitHub workflow details unavailable publicly. Published data checkpoints are shown independently.</td></tr>';
   if(out[2].status==="fulfilled"){
    const d=out[2].value, arch=Number(d.archived_filings||0),total=Number(d.catalogued_filings||0),pending=Number(d.pending_filings||0),pct=total?Math.min(100,arch/total*100):0;
    $("secArchived").textContent=fmtNum(arch);$("secPending").textContent=fmtNum(pending);$("secTotal").textContent=fmtNum(total);$("secBar").style.width=pct.toFixed(1)+"%";
@@ -295,4 +370,4 @@ $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-
 load();setInterval(load,300000);
 })();
 </script>
-<script>(function(){fetch("https://www.ainvestmentbank.ai/CapitalSignal/data/fundamentals/status.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>
+<script>(function(){fetch(new URL("/CapitalSignal/data/fundamentals/status.json?ts="+Date.now(),location.origin),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>

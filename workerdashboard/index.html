@@ -181,7 +181,7 @@ setInterval(render,300000);
 (function(){
 "use strict";
 const owner="cstrohwork", repo="aibank", api="https://api.github.com/repos/"+owner+"/"+repo;
-const raw="https://raw.githubusercontent.com/"+owner+"/"+repo+"/main/CapitalSignal/data/";
+const dataBase="/CapitalSignal/data/";
 let runs=[], workflows=[], filter="all";
 const $=id=>document.getElementById(id);
 const fmtNum=n=>Number(n||0).toLocaleString("en-US");
@@ -290,9 +290,9 @@ async function load(){
  const tasks=[
    loadJson(api+"/actions/workflows?per_page=100"),
    loadJson(api+"/actions/runs?per_page=100"),
-   loadJson(raw+"history/status.json?x="+Date.now()),
-   loadJson(raw+"fundamentals/status.json?x="+Date.now()),
-   loadJson(raw+"../spotlight/investors/manifest.json?x="+Date.now()).catch(()=>loadJson(raw+"../spotlight/investors/checkpoint.json?x="+Date.now()))
+   loadJson(dataBase+"history/status.json?x="+Date.now()),
+   loadJson(dataBase+"fundamentals/status.json?x="+Date.now()),
+   loadJson("/CapitalSignal/spotlight/investors/manifest.json?x="+Date.now())
  ];
  const out=await Promise.allSettled(tasks);
  if(out[4].status==="fulfilled"){
@@ -370,4 +370,4 @@ $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-
 load();setInterval(load,300000);
 })();
 </script>
-<script>(function(){fetch("../CapitalSignal/data/fundamentals/status.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>
+<script>(function(){fetch(new URL("/CapitalSignal/data/fundamentals/status.json?ts="+Date.now(),location.origin),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>

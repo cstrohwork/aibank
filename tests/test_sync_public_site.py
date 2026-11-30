@@ -40,6 +40,15 @@ class PublicSiteSyncTests(unittest.TestCase):
         status_path = root / "CapitalSignal/data/history/status.json"
         status_path.parent.mkdir(parents=True, exist_ok=True)
         status_path.write_text(json.dumps(status), encoding="utf-8")
+        checkpoint = {
+            "cached_investor_count": 9470, "generated_count": 9470,
+            "failed_active_count": 0, "changed_this_run": 12,
+            "scope": "private worker scope",
+            "validated_normalized_usd_profile_count": 9284,
+        }
+        checkpoint_path = root / "CapitalSignal/spotlight/investors/checkpoint.json"
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint_path.write_text(json.dumps(checkpoint), encoding="utf-8")
 
     def test_collects_reviewed_pages_and_browser_data_only(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -96,7 +105,7 @@ class PublicSiteSyncTests(unittest.TestCase):
             self.assertFalse(stale.exists())
             self.assertEqual(
                 manifest["file_count"],
-                len(sync.REQUIRED_FILES) + len(sync.GENERATED_PUBLIC_FILES) + 1,
+                len(sync.REQUIRED_FILES) + len(sync.GENERATED_PUBLIC_FILES) + 2,
             )
             self.assertFalse(manifest["custom_domain_included"])
             self.assertEqual((destination / ".nojekyll").read_bytes(), b"")
@@ -126,6 +135,13 @@ class PublicSiteSyncTests(unittest.TestCase):
             self.assertNotIn("investor_ingestion_priority", public_status)
             self.assertNotIn("raw_storage_backend", public_status)
             self.assertNotIn("storage_limit_bytes", public_status)
+            public_profiles = json.loads((destination / "CapitalSignal/spotlight/investors/manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(public_profiles["cached_investor_count"], 9470)
+            self.assertEqual(public_profiles["generated_count"], 9470)
+            self.assertEqual(public_profiles["failed_active_count"], 0)
+            self.assertEqual(public_profiles["changed_this_run"], 12)
+            self.assertNotIn("scope", public_profiles)
+            self.assertNotIn("validated_normalized_usd_profile_count", public_profiles)
             written = json.loads(
                 (destination / "public-site-inventory.json").read_text(encoding="utf-8")
             )

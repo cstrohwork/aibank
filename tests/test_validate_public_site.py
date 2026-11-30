@@ -39,6 +39,13 @@ class PublicSiteValidatorTests(unittest.TestCase):
                 "filing_quarter_tracker": {"quarters": []},
             }),
         )
+        self.write(
+            root, "CapitalSignal/spotlight/investors/manifest.json",
+            json.dumps({
+                "schema_version": 1, "cached_investor_count": 10,
+                "generated_count": 9, "failed_active_count": 1, "changed_this_run": 2,
+            }),
+        )
         self.write(root, "CapitalSignal/data/fundamentals/status.json", '{}')
         self.write(root, "CapitalSignal/data/fundamentals/model_status.json", '{}')
         self.write(root, "CapitalSignal/skunkworks/catalog.json", '[]')
@@ -97,6 +104,22 @@ class PublicSiteValidatorTests(unittest.TestCase):
             )
             report = validator.validate(root)
             self.assertTrue(any("internal worker fields" in error for error in report["errors"]))
+
+    def test_rejects_internal_fields_in_public_profile_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_required_json(root)
+            self.write(root, "index.html", "<title>ok</title>")
+            self.write(
+                root, "CapitalSignal/spotlight/investors/manifest.json",
+                json.dumps({
+                    "schema_version": 1, "cached_investor_count": 1,
+                    "generated_count": 1, "failed_active_count": 0, "changed_this_run": 0,
+                    "scope": "private",
+                }),
+            )
+            report = validator.validate(root)
+            self.assertTrue(any("worker fields" in error for error in report["errors"]))
 
     def test_checks_generated_manifest_targets(self):
         with tempfile.TemporaryDirectory() as temp:

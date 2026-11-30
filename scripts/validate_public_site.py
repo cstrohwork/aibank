@@ -128,6 +128,18 @@ def _check_manifest_references(site: Path, errors: list[str]) -> int:
             if not isinstance(name, str) or not (site / "CapitalSignal/data/fundamentals" / name).is_file():
                 errors.append("model manifest references missing/invalid file: " + repr(name))
             checked += 1
+    profile_status = _json(site, "CapitalSignal/spotlight/investors/manifest.json", errors)
+    if isinstance(profile_status, dict):
+        if profile_status.get("schema_version") != 1:
+            errors.append("public investor profile status has unsupported schema_version")
+        count_fields = ("cached_investor_count", "generated_count", "failed_active_count", "changed_this_run")
+        if any(not isinstance(profile_status.get(key), int) or profile_status[key] < 0 for key in count_fields):
+            errors.append("public investor profile status lacks valid generation totals")
+        private_fields = {"scope", "validated_normalized_usd_profile_count", "without_validated_normalized_usd_count"}
+        leaked = sorted(private_fields.intersection(profile_status))
+        if leaked:
+            errors.append("public investor profile status contains worker fields: " + ", ".join(leaked))
+        checked += 1
     history = _json(site, "CapitalSignal/data/history/status.json", errors)
     if isinstance(history, dict):
         if history.get("schema_version") != 1:
