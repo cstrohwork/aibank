@@ -141,8 +141,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 async function json(url){const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error(r.status);return r.json()}
 async function render(){
 const [sec,fund,profiles,wf]=await Promise.allSettled([
-json("/CapitalSignal/data/history/status.json"),
-json("/CapitalSignal/data/fundamentals/status.json"),
+json("../data/history/status.json"),
+json("../data/fundamentals/status.json"),
 json("/CapitalSignal/spotlight/investors/manifest.json"),
 json("https://api.github.com/repos/cstrohwork/aibank/actions/workflows?per_page=100")]);
 const workflows=wf.status==="fulfilled"?wf.value.workflows||[]:[];
@@ -181,7 +181,7 @@ setInterval(render,300000);
 (function(){
 "use strict";
 const owner="cstrohwork", repo="aibank", api="https://api.github.com/repos/"+owner+"/"+repo;
-const dataBase="/CapitalSignal/data/";
+const dataBase="../data/";
 let runs=[], workflows=[], filter="all";
 const $=id=>document.getElementById(id);
 const fmtNum=n=>Number(n||0).toLocaleString("en-US");
@@ -263,7 +263,7 @@ async function loadSkunkworks(){
  const status=$("skunkAtlasStatus"), meta=$("skunkAtlasMeta");
  $("skunkManagers").textContent="—";$("skunkFunds").textContent="—";
  try{
-  const d=await loadJson("/CapitalSignal/data/atlas/manifest.json?x="+Date.now());
+  const d=await loadJson("../data/atlas/manifest.json?x="+Date.now());
   if(d.schema_version!==1||!d.lenses||!Number.isFinite(Date.parse(d.updated_at)))throw new Error("Invalid Atlas checkpoint");
   const latest=kind=>{
    const rows=d.lenses[kind];
@@ -370,4 +370,4 @@ $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-
 load();setInterval(load,300000);
 })();
 </script>
-<script>(function(){fetch("/CapitalSignal/data/fundamentals/status.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>
+<script>(function(){fetch("../data/fundamentals/status.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{for(const [id,key] of Object.entries({globalFundSecurities:"security_count",globalFundIssuers:"unique_mapped_issuers",globalFundIngested:"ingested_issuers"})){const e=document.getElementById(id);if(e)e.textContent=Number.isFinite(d[key])?d[key].toLocaleString():"—"}document.getElementById("globalFundTimestamp").textContent="Published manifest: "+(d.updated_at||"unknown")+" · status: "+(d.status||"unknown")}).catch(e=>document.getElementById("globalFundTimestamp").textContent="Coverage manifest unavailable: "+e.message)})();</script></body></html>
