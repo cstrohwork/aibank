@@ -30,6 +30,15 @@ class PublicSiteValidatorTests(unittest.TestCase):
         self.write(root, "CapitalSignal/data/atlas/manifest.json", '{"lenses":{}}')
         self.write(root, "CapitalSignal/data/13f/index.json", '{"managers":[]}')
         self.write(root, "CapitalSignal/data/fundamentals/model_data.json", '{"companies":{}}')
+        self.write(
+            root, "CapitalSignal/data/history/status.json",
+            json.dumps({
+                "schema_version": 1, "status": "in_progress",
+                "updated_at": "2026-11-29T00:00:00Z",
+                "investor_filings": {"current_day": {}, "current_quarter": {}},
+                "filing_quarter_tracker": {"quarters": []},
+            }),
+        )
         self.write(root, "CapitalSignal/data/fundamentals/status.json", '{}')
         self.write(root, "CapitalSignal/data/fundamentals/model_status.json", '{}')
         self.write(root, "CapitalSignal/skunkworks/catalog.json", '[]')
@@ -73,6 +82,21 @@ class PublicSiteValidatorTests(unittest.TestCase):
             self.assertEqual(report["error_count"], 2)
             self.assertTrue(any("missing/" in item for item in report["errors"]))
             self.assertTrue(any("bad.json" in item for item in report["errors"]))
+
+    def test_rejects_internal_fields_in_public_history_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_required_json(root)
+            self.write(root, "index.html", "<title>ok</title>")
+            self.write(
+                root, "CapitalSignal/data/history/status.json",
+                json.dumps({
+                    "schema_version": 1, "investor_filings": {},
+                    "filing_quarter_tracker": {}, "raw_storage_backend": "private",
+                }),
+            )
+            report = validator.validate(root)
+            self.assertTrue(any("internal worker fields" in error for error in report["errors"]))
 
     def test_checks_generated_manifest_targets(self):
         with tempfile.TemporaryDirectory() as temp:

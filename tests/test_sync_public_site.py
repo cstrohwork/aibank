@@ -19,6 +19,27 @@ class PublicSiteSyncTests(unittest.TestCase):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("<!doctype html><title>public</title>", encoding="utf-8")
+        status = {
+            "status": "in_progress", "updated_at": "2026-11-29T04:29:53Z",
+            "catalogued_filings": 12, "archived_filings": 9, "pending_filings": 3,
+            "download_failures": 0, "normalization_failures": 0,
+            "live_feed": {"status": "ok", "new_accessions": 1, "private_detail": "omit"},
+            "investor_filings": {
+                "filing_date_timezone": "America/New_York", "as_of_date": "2026-11-29",
+                "current_quarter_start": "2026-10-01",
+                "current_day": {"discovered": 1, "archived": 1, "pending": 0, "failed": 0, "deferred": 0, "positions_parsed": 1, "normalization_errors": 0, "by_form": {}},
+                "current_quarter": {"discovered": 2, "archived": 1, "pending": 1, "failed": 0, "deferred": 0, "positions_parsed": 1, "normalization_errors": 0, "by_form": {}},
+            },
+            "filing_quarter_tracker": {
+                "filing_date_timezone": "America/New_York", "coverage_start": "2025-09-30",
+                "as_of_date": "2026-11-29", "quarters": [],
+            },
+            "investor_ingestion_priority": {"private": True},
+            "raw_storage_backend": "private storage details", "storage_limit_bytes": 123,
+        }
+        status_path = root / "CapitalSignal/data/history/status.json"
+        status_path.parent.mkdir(parents=True, exist_ok=True)
+        status_path.write_text(json.dumps(status), encoding="utf-8")
 
     def test_collects_reviewed_pages_and_browser_data_only(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -71,11 +92,11 @@ class PublicSiteSyncTests(unittest.TestCase):
             stale = destination / "stale.txt"
             stale.parent.mkdir(parents=True)
             stale.write_text("remove me", encoding="utf-8")
-            manifest = sync.stage(files, destination)
+            manifest = sync.stage(files, destination, root)
             self.assertFalse(stale.exists())
             self.assertEqual(
                 manifest["file_count"],
-                len(sync.REQUIRED_FILES) + len(sync.GENERATED_PUBLIC_FILES),
+                len(sync.REQUIRED_FILES) + len(sync.GENERATED_PUBLIC_FILES) + 1,
             )
             self.assertFalse(manifest["custom_domain_included"])
             self.assertEqual((destination / ".nojekyll").read_bytes(), b"")
@@ -97,6 +118,14 @@ class PublicSiteSyncTests(unittest.TestCase):
                 workflow_entry["sha256"],
                 hashlib.sha256(workflow_path.read_bytes()).hexdigest(),
             )
+            public_status = json.loads((destination / "CapitalSignal/data/history/status.json").read_text(encoding="utf-8"))
+            self.assertEqual(public_status["schema_version"], 1)
+            self.assertEqual(public_status["catalogued_filings"], 12)
+            self.assertEqual(public_status["investor_filings"]["current_day"]["archived"], 1)
+            self.assertEqual(public_status["live_feed"], {"status": "ok", "new_accessions": 1})
+            self.assertNotIn("investor_ingestion_priority", public_status)
+            self.assertNotIn("raw_storage_backend", public_status)
+            self.assertNotIn("storage_limit_bytes", public_status)
             written = json.loads(
                 (destination / "public-site-inventory.json").read_text(encoding="utf-8")
             )
@@ -120,7 +149,7 @@ class PublicSiteSyncTests(unittest.TestCase):
             )
             files = sync.collect(root)
             destination = Path(temp) / "stage"
-            manifest = sync.stage(files, destination)
+            manifest = sync.stage(files, destination, root)
             rendered = (destination / page.relative_to(root)).read_text(encoding="utf-8")
             self.assertIn('href="../../../"', rendered)
             self.assertIn('href="../../weekly/?x=1#top"', rendered)

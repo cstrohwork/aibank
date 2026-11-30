@@ -128,6 +128,22 @@ def _check_manifest_references(site: Path, errors: list[str]) -> int:
             if not isinstance(name, str) or not (site / "CapitalSignal/data/fundamentals" / name).is_file():
                 errors.append("model manifest references missing/invalid file: " + repr(name))
             checked += 1
+    history = _json(site, "CapitalSignal/data/history/status.json", errors)
+    if isinstance(history, dict):
+        if history.get("schema_version") != 1:
+            errors.append("public SEC history status has unsupported schema_version")
+        if not isinstance(history.get("investor_filings"), dict):
+            errors.append("public SEC history status lacks investor filing rollups")
+        if not isinstance(history.get("filing_quarter_tracker"), dict):
+            errors.append("public SEC history status lacks quarter tracker")
+        private_fields = {
+            "investor_ingestion_priority", "raw_storage_backend", "storage_limit_bytes",
+            "archive_bytes", "git_raw_bytes", "failure_recovery_slots",
+        }
+        leaked = sorted(private_fields.intersection(history))
+        if leaked:
+            errors.append("public SEC history status contains internal worker fields: " + ", ".join(leaked))
+        checked += 1
     for required in (
         "CapitalSignal/data/fundamentals/status.json",
         "CapitalSignal/data/fundamentals/model_status.json",

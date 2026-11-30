@@ -195,6 +195,87 @@ def collect(root: Path = ROOT) -> dict[str, Path]:
     return files
 
 
+
+def _public_history_status(root: Path) -> bytes:
+    """Project internal SEC worker status into the dashboard's public schema."""
+    source = root / "CapitalSignal/data/history/status.json"
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot build public SEC status from {source}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError("SEC history status must be a JSON object")
+    period_fields = (
+        "discovered", "archived", "pending", "failed", "deferred",
+        "positions_parsed", "normalization_errors",
+    )
+
+    def period(value):
+        if not isinstance(value, dict):
+            return None
+        forms = value.get("by_form", {})
+        public_forms = {}
+        if isinstance(forms, dict):
+            for form, counts in forms.items():
+                if isinstance(counts, dict):
+                    public_forms[str(form)] = {
+                        key: counts.get(key, 0) for key in period_fields
+                    }
+        return {key: value.get(key, 0) for key in period_fields} | {
+            "by_form": public_forms,
+        }
+
+    investor = data.get("investor_filings")
+    if not isinstance(investor, dict):
+        raise RuntimeError("SEC history status lacks investor filing rollups")
+    public_investor = {
+        key: investor.get(key)
+        for key in ("filing_date_timezone", "as_of_date", "current_quarter_start")
+    }
+    for key in ("current_day", "current_quarter"):
+        public_investor[key] = period(investor.get(key))
+
+    tracker = data.get("filing_quarter_tracker")
+    if not isinstance(tracker, dict) or not isinstance(tracker.get("quarters"), list):
+        raise RuntimeError("SEC history status lacks the filing quarter tracker")
+    quarter_fields = (
+        "quarter", "covered_start", "covered_end", "window_status", "catalogued",
+        "archived", "remaining_not_archived", "waiting", "failed", "deferred",
+        "archive_coverage_pct", "position_forms_parsed", "normalization_errors",
+    )
+    quarters = []
+    for row in tracker["quarters"]:
+        if not isinstance(row, dict):
+            continue
+        item = {key: row.get(key) for key in quarter_fields}
+        item["investor_forms"] = period(row.get("investor_forms"))
+        quarters.append(item)
+    public_tracker = {
+        key: tracker.get(key)
+        for key in ("filing_date_timezone", "coverage_start", "as_of_date", "basis")
+    }
+    public_tracker["quarters"] = quarters
+
+    feed = data.get("live_feed")
+    public_feed = None
+    if isinstance(feed, dict):
+        public_feed = {key: feed.get(key) for key in ("status", "new_accessions")}
+    public = {
+        "schema_version": 1,
+        "status": data.get("status"),
+        "updated_at": data.get("updated_at"),
+        "catalogued_filings": data.get("catalogued_filings"),
+        "archived_filings": data.get("archived_filings"),
+        "pending_filings": data.get("pending_filings"),
+        "download_failures": data.get("download_failures"),
+        "normalization_failures": data.get("normalization_failures"),
+        "live_feed": public_feed,
+        "investor_filings": public_investor,
+        "filing_quarter_tracker": public_tracker,
+    }
+    return (json.dumps(public, ensure_ascii=False, separators=(",", ":")) + chr(10)).encode("utf-8")
+
+
 def audit(files: dict[str, Path]) -> None:
     forbidden_roots = ("scripts/", "tests/", ".github/", "CapitalSignal/validation/")
     forbidden_names = {"CNAME", "WORKER_BACKLOG.md", "archive_state.json.gz"}
@@ -234,14 +315,16 @@ def _portable_public_bytes(relative: str, source: Path) -> tuple[bytes, int]:
     return rendered.encode("utf-8"), rewritten
 
 
-def stage(files: dict[str, Path], destination: Path) -> dict:
+def stage(files: dict[str, Path], destination: Path, root: Path = ROOT) -> dict:
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
     entries = []
     total_bytes = 0
     rewritten_root_references = 0
-    for relative, data in sorted(GENERATED_PUBLIC_FILES.items()):
+    generated_files = dict(GENERATED_PUBLIC_FILES)
+    generated_files["CapitalSignal/data/history/status.json"] = _public_history_status(root)
+    for relative, data in sorted(generated_files.items()):
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -290,7 +373,7 @@ def main() -> None:
     args = parse_args()
     files = collect(args.root.resolve())
     audit(files)
-    manifest = stage(files, args.stage_dir.resolve())
+    manifest = stage(files, args.stage_dir.resolve(), args.root.resolve())
     print(
         f"Staged {manifest['file_count']} explicitly allowlisted files "
         f"({manifest['total_bytes']} bytes)."
