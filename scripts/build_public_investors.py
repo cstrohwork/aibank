@@ -26,7 +26,7 @@ def build(root):
                 'orientation':p.get('orientation'), 'value':value, 'securities':a.get('distinct_positions'),
                 'filing':filing, 'period':p.get('latest_report_date'), 'age_days':age,
                 'top_five':a.get('top_five_pct'), 'top_ten':a.get('top_ten_pct'),
-                'holdings':a.get('top_holdings', []), 'changes':a.get('changes'),
+                'holdings':[{k:h.get(k) for k in ('issuer','cusip','weight_pct')} for h in a.get('top_holdings', [])[:5]], 'changes':a.get('changes'),
                 'eligible':bool(value is not None and value > 1_000_000_000 and (a.get('distinct_positions') or 0)>25 and age is not None and 0<=age<=30)})
         except (ValueError, TypeError, KeyError, OSError):
             continue
