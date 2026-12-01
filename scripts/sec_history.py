@@ -648,7 +648,7 @@ def investor_intake_window(row):
 
 
 def select_download_queue(rows, state, available, limit):
-    """Clear all current-quarter SEC filing coverage before older-period backfill."""
+    """Prioritize current holdings, then the active investor backfill window."""
     periods = ('2026-09-30', '2026-06-30', '2025-09-30', '2025-12-31', '2026-03-31', 'historical')
     outstanding = {
         period: sum(row['form'] in INVESTOR_FORMS
@@ -669,7 +669,7 @@ def select_download_queue(rows, state, available, limit):
 
     # A due SEC/network failure can otherwise starve indefinitely. Keep one
     # recovery slot, then prioritize current-quarter investor filings and
-    # current-quarter filings of every other form before older backfill.
+    # the active investor backfill window before other forms.
     recovery = [row for row in available
                 if state.get(row['accession'], {}).get('status') == 'failed'
                 and state.get(row['accession'], {}).get('error') !=
@@ -690,7 +690,7 @@ def select_download_queue(rows, state, available, limit):
                    and row['form'] not in INVESTOR_FORMS
                    and row['accession'] not in recovery_accessions]
     recovery_pick = recovery[:1]
-    queue = recovery_pick + current_investor + current_other + priority + older_other
+    queue = recovery_pick + current_investor + priority + current_other + older_other
     queue = queue[:limit]
 
     current_quarter_outstanding = sum(
@@ -701,7 +701,7 @@ def select_download_queue(rows, state, available, limit):
         'active_target_report_date': active,
         'priority_order': list(periods),
         'outstanding_capture_by_intake_window': outstanding,
-        'selection_basis': 'Current filing-date quarter first: investor and holdings forms, then all other current-quarter filings; older holdings backfill follows after current-quarter capture.',
+        'selection_basis': 'Current investor holdings first; active investor backfill window next; other current-quarter filings follow.',
         'current_filing_quarter_start': current_quarter_start,
         'current_filing_quarter_outstanding': current_quarter_outstanding,
         'due_failure_recovery_queued': recovery_pick[0]['accession'] if recovery_pick else None,
