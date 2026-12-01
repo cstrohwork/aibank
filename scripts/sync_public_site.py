@@ -118,6 +118,10 @@ ROOT_LOCAL_HTML_ATTR = re.compile(
 def _is_public_json(relative: PurePosixPath) -> bool:
     """Return true only for reviewed, browser-consumed normalized outputs."""
     parts = relative.parts
+    if relative == PurePosixPath("CapitalSignal/spotlight/investors/discover.json"):
+        return True
+    if re.fullmatch(r"CapitalSignal/spotlight/investors/daily/\\d{4}-\\d{2}-\\d{2}\\.json", str(relative)):
+        return True
     if relative == PurePosixPath("CapitalSignal/skunkworks/catalog.json"):
         return True
     if parts[:3] == ("CapitalSignal", "ownership", "data"):
