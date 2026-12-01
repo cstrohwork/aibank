@@ -63,17 +63,36 @@ def decision(runs, status, now=None):
 def select_worker(history_runs, refresh_runs, status, now=None):
     """Serialize both writers and reserve the daily slot before chaining backfill."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    action, reason = decision(history_runs + refresh_runs, status, now)
+    # Shared safety gates apply to both writers; failure cooldowns are per writer.
+    if any(run['status'] != 'completed' for run in history_runs + refresh_runs):
+        return 'wait', 'An SEC worker is running or queued', None
+    action, reason = decision([], status, now)
     if action != 'dispatch':
         return action, reason, None
+    history_action, history_reason = decision(history_runs, status, now)
+    def history_slot(message):
+        if history_action != 'dispatch':
+            return history_action, history_reason, None
+        return 'dispatch', message, 'sec-history.yml'
     successes = [r for r in refresh_runs if r.get('conclusion') == 'success']
     latest = max((parse_time(r['updated_at']) for r in successes), default=None)
     if latest is None or now - latest >= dt.timedelta(hours=24):
+        recent = sorted(refresh_runs, key=lambda r: r['created_at'], reverse=True)
+        unsuccessful = []
+        for run in recent:
+            if run.get('conclusion') == 'success':
+                break
+            if run.get('conclusion') in ('failure', 'cancelled', 'timed_out', 'startup_failure'):
+                unsuccessful.append(run)
+        # Reserve at most two failed refresh attempts per six-hour window.
+        # History also polls live SEC filings; do not starve its acquisition.
+        if len(unsuccessful) >= 2 and now - parse_time(unsuccessful[0]['updated_at']) < dt.timedelta(hours=6):
+            return history_slot('Refresh circuit open; resume live/history intake')
         ready = failure_ready(refresh_runs)
         if ready and now < ready:
-            return 'cooldown', 'Daily refresh failure backoff until ' + ready.isoformat(), None
+            return history_slot('Refresh cooling down; resume live/history intake')
         return 'dispatch', 'Daily refresh is due; reserve its slot before historical backfill', 'refresh-sec.yml'
-    return 'dispatch', reason, 'sec-history.yml'
+    return history_slot(reason)
 
 
 def worker_state(repo, root):

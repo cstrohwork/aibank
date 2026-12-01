@@ -7,7 +7,7 @@ on:
       - '.github/workflows/sec-worker-recovery.yml'
       - 'scripts/sec_worker_control.py'
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_run:
     # Independent event-driven wake-ups cover periods when GitHub delays scheduled events.
     workflows: ['Backfill SEC filing history', 'Refresh SEC EDGAR public-data cache', 'Capital Signal cloud health worker', 'Investor profile evidence queue']
