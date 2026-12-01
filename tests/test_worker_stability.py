@@ -41,8 +41,12 @@ class StabilityTests(unittest.TestCase):
 
     def test_daily_failure_backoff_and_recovery(self):
         runs = [self.run_record('failure', '2026-11-13T17:59:45Z')]
-        self.assertEqual(control.select_worker([], runs, {}, self.now)[0], 'cooldown')
+        self.assertEqual(control.select_worker([], runs, {}, self.now)[2], 'sec-history.yml')
         self.assertEqual(control.select_worker([], runs, {}, self.now + dt.timedelta(minutes=2))[2], 'refresh-sec.yml')
+
+    def test_both_workers_in_backoff_wait(self):
+        runs = [self.run_record('failure', '2026-11-13T17:59:45Z')]
+        self.assertEqual(control.select_worker(runs, runs, {}, self.now)[0], 'cooldown')
 
     def test_repeated_cancelled_refresh_yields_to_live_history(self):
         runs = [self.run_record('cancelled', '2026-11-13T17:00:00Z'),
