@@ -46,7 +46,18 @@ export default {async fetch(request,env={},context) {
   const url=new URL(request.url);
   if(url.hostname!==host||url.protocol!=="https:")return new Response("Not found",{status:404,headers});
   if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers});
-  if(url.pathname!=="/")return new Response("Not found",{status:404,headers});
+  const researchPath = /^\/investorprofiles\/(?:[0-9]{10}\/(?:profile\.json|versions\/[a-f0-9]{64}\.json)?)?$/.test(url.pathname);
+  if(url.pathname!=="/" && !researchPath)return new Response("Not found",{status:404,headers});
   if(!await authenticate(request.headers.get("Cf-Access-Jwt-Assertion"),env,fetcher,Math.floor(Date.now()/1000),reason=>console.warn("dashboard_access_denied",reason))) return new Response("Forbidden",{status:403,headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
+  if(researchPath) {
+    const suffix=url.pathname.slice("/investorprofiles/".length);
+    const path=suffix || "research.html";
+    const source=await fetcher("https://www.ainvestmentbank.ai/CapitalSignal/spotlight/investors/"+path,{redirect:"error"});
+    if(!source.ok)return new Response("Investor research unavailable",{status:503,headers});
+    const json=path.endsWith(".json");
+    let body=await source.text();
+    if(!json) body=body.replaceAll('href="/CapitalSignal/', 'href="https://www.ainvestmentbank.ai/CapitalSignal/');
+    return new Response(body,{status:200,headers:{...headers,"Content-Type":json?"application/json; charset=utf-8":"text/html; charset=utf-8"}});
+  }
   return new Response(dashboardHtml,{status:200,headers});
 }};
