@@ -119,5 +119,33 @@
       "dependencies": [],
       "next_action": "Review workflow isolation, security and regressions"
     }
-  ]
+  ],
+  "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
+  "failure_accountability": {
+    "applies_to": [
+      "all project chats",
+      "executive supervisor",
+      "all agents",
+      "scheduled automations",
+      "GitHub Actions",
+      "Cloudflare and infrastructure workers"
+    ],
+    "record_in": [
+      "CapitalSignal/project-registry.json",
+      "CapitalSignal/EXECUTIVE_PROJECT_REGISTRY.md",
+      "applicable dashboards"
+    ],
+    "required_fields": [
+      "workstream",
+      "run_or_job",
+      "failure_time_and_attempts",
+      "error_evidence",
+      "root_cause_or_unknown",
+      "corrective_action",
+      "recovery_verification",
+      "recovery_status"
+    ],
+    "records": [],
+    "data_retrieval_failure_is_completion": false
+  }
 }
