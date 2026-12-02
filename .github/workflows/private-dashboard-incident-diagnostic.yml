@@ -1,0 +1,67 @@
+name: Read-only private dashboard incident diagnostic
+on:
+  push:
+    branches: ['ops/private-dashboard-diagnostics-20261202']
+    paths: ['.github/workflows/private-dashboard-incident-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: f074af3bef137b9fbf206d8558c4b1d0
+      EXPECTED_AUD: e2c9057305e46327674e148d42eeaad506fa8f01f84af811ae30c5f7c3bddd23
+    steps:
+      - name: Classify dashboard edge and existing configuration without changing production
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, urllib.parse, time
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url, authorized=False):
+              headers={'User-Agent':'AIBank dashboard incident diagnostic'}
+              if authorized: headers['Authorization']='Bearer '+os.environ['CF_TOKEN']
+              for attempt in range(3):
+                  try:
+                      with opener.open(urllib.request.Request(url,headers=headers),timeout=12) as r:
+                          return r.status,r.headers,r.read(2_000_000)
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (429,500,502,503,504) or attempt==2:
+                          return e.code,e.headers,e.read(2_000_000)
+                      time.sleep(2**attempt)
+                  except (OSError,TimeoutError):
+                      if attempt==2: return 0,{},b''
+                      time.sleep(2**attempt)
+          def obj(body):
+              try: return json.loads(body)
+              except (ValueError,UnicodeError): return {}
+          for label,url in [('private','https://dashboard.ainvestmentbank.ai/'),('public','https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/')]:
+              status,h,b=get(url)
+              redirect_host=urllib.parse.urlsplit(h.get('Location','')).hostname
+              print(label,'HTTP',status,'access_redirect',bool(redirect_host and redirect_host.endswith('.cloudflareaccess.com')),'worker_plain_forbidden',status==403 and b.strip()==b'Forbidden','dashboard_marker',b'workflowRows' in b)
+          status,h,b=get('https://aibank-ai.cloudflareaccess.com/cdn-cgi/access/certs')
+          print('issuer certificates HTTP',status,'RSA key count',sum(k.get('kty')=='RSA' for k in obj(b).get('keys',[]) if isinstance(k,dict)))
+          if not os.environ.get('CF_TOKEN'):
+              print('existing deployment token unavailable in diagnostic workflow'); raise SystemExit(1)
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CF_ACCOUNT']
+          status,h,b=get(base+'/workers/scripts/aibank-dashboard/settings',True)
+          result=obj(b).get('result') or {}
+          bindings={x.get('name'):x for x in result.get('bindings',[]) if isinstance(x,dict)}
+          print('worker settings HTTP',status,'audience binding present','CF_ACCESS_AUD' in bindings,'audience matches',bindings.get('CF_ACCESS_AUD',{}).get('text')==os.environ['EXPECTED_AUD'],'admin binding present',bool({'ADMIN_EMAIL','ADMIN_EMAIL_SHA256'}&bindings.keys()))
+          status,h,b=get(base+'/access/apps?per_page=100',True)
+          apps=obj(b).get('result') or []
+          if not isinstance(apps,list): apps=[]
+          matches=[a for a in apps if isinstance(a,dict) and (a.get('domain')=='dashboard.ainvestmentbank.ai' or any(isinstance(d,dict) and d.get('uri')=='dashboard.ainvestmentbank.ai' for d in (a.get('destinations') or [])))]
+          print('access apps HTTP',status,'matching apps on first page',len(matches),'audience matches',any(a.get('aud')==os.environ['EXPECTED_AUD'] for a in matches))
+          for app in matches:
+              if not isinstance(app.get('id'),str): continue
+              ps,ph,pb=get(base+'/access/apps/'+urllib.parse.quote(app['id'],safe='')+'/policies',True)
+              policies=obj(pb).get('result') or []
+              print('access policy HTTP',ps,'allow policy count',sum(p.get('decision')=='allow' for p in policies if isinstance(p,dict)) if isinstance(policies,list) else 0)
+          print('No production configuration modified. Authenticated browser access is not established by this diagnostic.')
+          PY
