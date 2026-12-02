@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wednesday, December 2, 2026 | Capital Signal Daily</title>
+  <style>
+    :root {
+      --navy: #0b1b34;
+      --navy-mid: #13294b;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --pos: #0f766e;
+      --neg: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      line-height: 1.55;
+    }
+    header.site-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.08em; font-size: 14px; }
+    .brand span { display: block; font-weight: 400; font-size: 11px; color: #cbd5e1; letter-spacing: 0.14em; }
+    nav.site-nav { display: flex; gap: 20px; font-size: 13px; }
+    nav.site-nav a { color: #e2e8f0; text-decoration: none; font-weight: 500; }
+    nav.site-nav a:hover { color: #ffffff; text-decoration: underline; }
+    main {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+    .edition-header {
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 12px;
+    }
+    .edition-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 28px;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+    .meta-line { font-size: 12.5px; color: var(--muted); }
+    .pulse-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .pulse-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pulse-title h2 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--navy);
+    }
+    .pulse-title span { font-size: 11.5px; color: var(--muted); }
+    .pulse-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    .pulse-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      background: #fcfdff;
+    }
+    .pulse-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .pulse-val { font-size: 16px; font-weight: 700; color: #0f172a; margin: 2px 0; }
+    .pulse-chg { font-size: 12px; font-weight: 600; }
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
+    .pulse-ts { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    article.brief {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 26px 28px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    section.pillar { margin-bottom: 26px; }
+    section.pillar:last-child { margin-bottom: 0; }
+    section.pillar h2 {
+      font-size: 18px;
+      color: var(--navy);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    section.pillar h3 {
+      font-size: 14.5px;
+      color: var(--navy-mid);
+      margin: 14px 0 6px;
+    }
+    p { margin: 0 0 10px; font-size: 14.5px; color: #1e293b; }
+    ul { margin: 6px 0 12px 20px; padding: 0; font-size: 14.5px; }
+    li { margin-bottom: 6px; }
+    a { color: #1d4ed8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 600; }
+    footer.site-footer {
+      max-width: 1120px;
+      margin: 0 auto 40px;
+      padding: 18px 20px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">AIBANK<span>CAPITAL SIGNAL INTELLIGENCE</span></div>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="https://www.ainvestmentbank.ai/CapitalSignal/daily/">Daily Market Brief</a>
+        <a href="https://www.ainvestmentbank.ai/CapitalSignal/weekly/">Week in Review</a>
+        <a href="https://www.ainvestmentbank.ai/CapitalSignal/spotlight/">Investor Spotlight</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="edition-header">
+      <div class="edition-kicker">Capital Signal Daily — Premarket &amp; Midday-Verified Edition</div>
+      <h1>Wednesday, December 2, 2026</h1>
+      <div class="meta-line">Publication ID: <code>daily-2026-12-02-premarket</code> · Updated: Dec 2, 2026, 2:50 PM ET · Baseline Commit: <code>a0f7744</code></div>
+    </div>
+
+    <section class="pulse-card" aria-label="Market Pulse">
+      <div class="pulse-title">
+        <h2>Market Pulse</h2>
+        <span>Verified cross-asset observations · Timestamps noted per instrument</span>
+      </div>
+      <div class="pulse-grid">
+        <div class="pulse-item">
+          <div class="pulse-label">S&amp;P 500</div>
+          <div class="pulse-val">7,403.59</div>
+          <div class="pulse-chg neg">-0.61 (-0.01%)</div>
+          <div class="pulse-ts">11:47 AM ET (Tue close: 7,404.20)</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Dow Jones</div>
+          <div class="pulse-val">51,295.58</div>
+          <div class="pulse-chg pos">+360.25 (+0.71%)</div>
+          <div class="pulse-ts">11:47 AM ET (Tue close: 50,935.33)</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Nasdaq Comp.</div>
+          <div class="pulse-val">24,646.98</div>
+          <div class="pulse-chg neg">-153.07 (-0.61%)</div>
+          <div class="pulse-ts">11:47 AM ET (Tue close: 24,800.05)</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Russell 2000</div>
+          <div class="pulse-val">2,766.06</div>
+          <div class="pulse-chg pos">+14.80 (+0.54%)</div>
+          <div class="pulse-ts">Tue Dec 1 close (intraday unverified)</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">U.S. 2Y Treasury</div>
+          <div class="pulse-val">4.86%</div>
+          <div class="pulse-chg neg">-0.2 bps</div>
+          <div class="pulse-ts">Dec 2, 2026 · Trading Economics</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">U.S. 10Y Treasury</div>
+          <div class="pulse-val">5.07%</div>
+          <div class="pulse-chg neg">-0.3 bps</div>
+          <div class="pulse-ts">Dec 2, 2026 · 10Y–2Y: +21 bps</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">U.S. 30Y Treasury</div>
+          <div class="pulse-val">5.42%</div>
+          <div class="pulse-chg pos">+0.1 bps</div>
+          <div class="pulse-ts">Dec 2, 2026 · Trading Economics</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">CBOE VIX</div>
+          <div class="pulse-val">19.11</div>
+          <div class="pulse-chg neg">-0.15 (-0.78%)</div>
+          <div class="pulse-ts">9:25 AM ET · Charles Schwab</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">U.S. Dollar (DXY)</div>
+          <div class="pulse-val">104.78</div>
+          <div class="pulse-chg pos">+0.05 (+0.05%)</div>
+          <div class="pulse-ts">9:25 AM ET · Near 21-mo high</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">WTI Crude</div>
+          <div class="pulse-val">$87.10/bbl</div>
+          <div class="pulse-chg pos">+$0.70 (+0.80%)</div>
+          <div class="pulse-ts">9:25 AM ET · Charles Schwab</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Brent Crude</div>
+          <div class="pulse-val">$98.98/bbl</div>
+          <div class="pulse-chg pos">+$4.09 (+4.31%)</div>
+          <div class="pulse-ts">6:45 AM ET · Fortune</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Spot Gold</div>
+          <div class="pulse-val">$3,701.80/oz</div>
+          <div class="pulse-chg pos">+$72.80 (+2.02%)</div>
+          <div class="pulse-ts">9:25 AM ET · Charles Schwab</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Bitcoin (BTC)</div>
+          <div class="pulse-val">$59,689</div>
+          <div class="pulse-chg neg">-1.31% (24h)</div>
+          <div class="pulse-ts">6:32 AM ET · Kraken / CoinGecko</div>
+        </div>
+        <div class="pulse-item">
+          <div class="pulse-label">Ethereum (ETH)</div>
+          <div class="pulse-val">$1,676.84</div>
+          <div class="pulse-chg pos">+0.90%</div>
+          <div class="pulse-ts">2:41 PM ET (19:41 UTC)</div>
+        </div>
+      </div>
+    </section>
+
+    <article class="brief">
+      <section class="pillar">
+        <h2>1. Opening Market Projections &amp; Stock Futures</h2>
+        <p><strong>Institutional Thesis:</strong> U.S. equities opened Wednesday with a sharp style rotation out of semiconductors and AI-levered technology into healthcare and financials, as long-end sovereign yields held above 5.05% following hot manufacturing and labor-demand prints and congressional scrutiny of Nvidia CEO Jensen Huang weighed on chip multiples. Risk sentiment is bifurcated: cyclical/value benchmarks are extending a six-day advance while high-beta AI hardware consolidates Tuesday's surge ahead of Friday's November Nonfarm Payrolls and next week's December 8–9 FOMC decision.</p>
+        <ul>
+          <li><strong>Premarket Index Futures (5:47 AM ET, <a href="https://www.cannontrading.com/tools/daily-updates/briefing-dec02-2026-readers-web-v1">Cannon Trading</a>):</strong> E-mini S&amp;P 500 (ES Dec) 7,398.00 (-0.23% vs. 7,415.25 settle); E-mini Nasdaq-100 (NQ Dec) 27,284.00 (-1.01% vs. 27,563.25 settle); E-mini Dow (YM Dec) 51,156 (+0.35% vs. 50,980 settle, extending to +327 pts / +0.6% ahead of the bell per <a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>); E-mini Russell 2000 (RTY Dec) 2,766.00 (-0.18% vs. 2,771.10 settle).</li>
+          <li><strong>Midday Cash Verification (11:47 AM ET, <a href="https://www.stl.news/stock-market-update-december-2-2026-1230-pm-et/">Reuters via STL.News</a>):</strong> Dow 51,295.58 (+360.25 / +0.71%), S&amp;P 500 7,403.59 (-0.61 / -0.01%), Nasdaq Composite 24,646.98 (-153.07 / -0.61%).</li>
+          <li><strong>Rates, Curve, Volatility &amp; FX:</strong> U.S. 2Y at 4.86% (-0.2 bps), 10Y at 5.07% (-0.3 bps after jumping +14 bps to 5.05% Tuesday), 30Y at 5.42% (+0.1 bps), leaving the <strong>10Y–2Y spread at +21 bps</strong> (<a href="https://tradingeconomics.com/united-states/government-bond-yield">Trading Economics</a>; <a href="https://www.schwab.com/learn/story/stock-market-update-open">Charles Schwab</a>). CBOE VIX eased to 19.11 (-0.78% at 9:25 AM ET) while DXY held near a 21-month high at 104.78 (+0.05%).</li>
+        </ul>
+      </section>
+
+      <section class="pillar">
+        <h2>2. Previous Market Close (Tuesday, December 1, 2026)</h2>
+        <p>U.S. equities opened December with a semiconductor-led rebound following the S&amp;P 500's 3.1% decline in November (its worst November since 2008, per <a href="https://eurasiabusinessnews.com/2026/12/02/sp-500-after-its-worst-november-since-2008-why-december-starts-strong-and-what-history-says/">Eurasia Business News</a>), though underlying breadth remained narrow and credit spreads failed to confirm the equity bounce.</p>
+        <ul>
+          <li><strong>S&amp;P 500:</strong> 7,404.20 (+59.47 pts / +0.81%), reclaiming its 200-day moving average for a third consecutive gain (<a href="https://www.cannontrading.com/tools/daily-updates/briefing-dec02-2026-readers-web-v1">Cannon Trading</a>).</li>
+          <li><strong>Dow Jones Industrial Average:</strong> 50,935.33 (+111.60 pts / +0.22%), marking a sixth straight daily advance.</li>
+          <li><strong>Nasdaq Composite:</strong> 24,800.05 (+320.84 pts / +1.31%).</li>
+          <li><strong>Russell 2000:</strong> 2,766.06 (+14.80 pts / +0.54%).</li>
+          <li><strong>Leadership, Rotation &amp; Breadth:</strong> The Philadelphia Semiconductor Index surged +4.71% and SMH rose +3.99% (467.13), led by AMD (+8.40% to $463.70), Marvell (+6.03% to $153.67), Micron (+5.96% to $731.58), Broadcom (+5.41% to $341.86), and Nvidia (+2.70% to $156.67). Mega-cap software and hardware lagged, with Microsoft (-2.41% to $475.46) and Apple (-0.79% to $351.19) lower. Breadth was thin: 254 S&amp;P 500 advancers vs. 248 decliners, equal-weight S&amp;P 500 gained only +0.41%, and 58.0% of constituents traded above their 200-day moving average (<a href="https://www.moomoo.com/community/feed/the-capital-breakdown-wednesday-december-2-2026-117716352630789">moomoo</a>; <a href="https://www.cannontrading.com/tools/daily-updates/briefing-dec02-2026-readers-web-v1">Cannon Trading</a>).</li>
+        </ul>
+      </section>
+
+      <section class="pillar">
+        <h2>3. Global Markets Snapshot</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Region / Index</th>
+              <th>Verified Move</th>
+              <th>Session Status (Dec 2, 2026)</th>
+              <th>Principal Market Catalyst</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nikkei 225</strong> (Japan)</td>
+              <td class="pos">+0.5%</td>
+              <td>Closed</td>
+              <td>Follow-through from U.S. semiconductor rally; yen volatility watched ahead of BoJ December policy risk (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>KOSPI</strong> (South Korea)</td>
+              <td class="pos">+1.2%</td>
+              <td>Closed</td>
+              <td>Outperformance in memory and AI semiconductor exporters following Tuesday's SOX rally (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>CSI 300</strong> (Mainland China)</td>
+              <td class="neg">-0.2%</td>
+              <td>Closed</td>
+              <td>Cautious risk appetite amid U.S. congressional scrutiny of AI chip export controls (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>Hang Seng</strong> (Hong Kong)</td>
+              <td class="neg">-0.6%</td>
+              <td>Closed</td>
+              <td>Drag from China tech and stronger U.S. dollar pressure near DXY 105 (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>STOXX Europe 600</strong></td>
+              <td class="pos">+0.4%</td>
+              <td>Morning trading</td>
+              <td>Broad cyclical and financials support tracking firmer U.S. Dow futures (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>DAX</strong> (Germany)</td>
+              <td class="pos">+0.8%</td>
+              <td>Morning trading</td>
+              <td>Industrial and export strength despite firmer global sovereign yields (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>FTSE 100</strong> (UK)</td>
+              <td class="pos">+0.4%</td>
+              <td>Morning trading</td>
+              <td>Energy majors supported by Brent crude approaching $99/bbl (<a href="https://qz.com/nasdaq-100-futures-slide-chip-stocks-nvidia-120226">Quartz</a>).</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><em>Data Disclosure:</em> Exact closing index point levels for international benchmarks were not present in retrieved primary news snippets and are omitted pending direct exchange-feed integration rather than estimated.</p>
+      </section>
+
+      <section class="pillar">
+        <h2>4. Economic Calendar &amp; Macro Data Watch</h2>
+        <ul>
+          <li><strong>ADP Private Employment (Nov, released 8:15 AM ET Dec 2):</strong> Actual <strong>+76,000</strong> private payrolls vs. <strong>+80,000</strong> consensus forecast (<a href="https://247wallst.com/cards/a-hiring-number-that-misses-expectations-by-4-000-is-the-kin-podcast-episode-01m8vyqncrgxchbs9vnb4h003q">24/7 Wall St.</a>; <a href="https://tradingeconomics.com/united-states/government-bond-yield">Trading Economics</a>). The modest 4,000 miss tempered immediate rate-shock fears without altering tightening expectations.</li>
+          <li><strong>Prior Session Data (Dec 1):</strong> October JOLTS job openings climbed unexpectedly to <strong>7.74M</strong> (7.739M vs. 7.43M consensus, highest since May 2024), while ISM Manufacturing PMI printed <strong>55.4</strong>, signaling robust industrial expansion and sticky input-price pressure (<a href="https://tradingeconomics.com/united-states/currency">Trading Economics</a>).</li>
+          <li><strong>FOMC Policy Trajectory (Dec 8–9, 2026 Meeting):</strong> Derivatives pricing implies an <strong>88.4% probability of a 25 bps rate hike</strong> and an <strong>11.6% probability of a 50 bps hike</strong> next week, with markets pricing additional tightening into 2027 (<a href="https://www.briskmarkets.com/blog/us-dollar-momentum-builds-as-dxy-eyes-105-ahead-of-jobs-data/">Brisk Markets</a>).</li>
+          <li><strong>Key Upcoming Catalyst (Fri Dec 4, 8:30 AM ET):</strong> November Nonfarm Payrolls (consensus: <strong>+90,000</strong>; Unemployment Rate consensus: unchanged at <strong>4.1%</strong>).</li>
+          <li><strong>Commodities &amp; Digital Assets:</strong> Brent crude jumped +4.31% to <strong>$98.98/bbl</strong> (6:45 AM ET, <a href="https://fortune.com/article/price-of-oil-12-02-2026/">Fortune</a>) and WTI rose +0.80% to <strong>$87.10/bbl</strong> (9:25 AM ET, <a href="https://www.schwab.com/learn/story/stock-market-update-open">Charles Schwab</a>), adding headline inflation pressure. Spot gold climbed +2.02% to <strong>$3,701.80/oz</strong>. Bitcoin traded at <strong>$59,689</strong> (-1.31% 24h at 6:32 AM ET) following a record <strong>$6.2B</strong> in November spot Bitcoin ETF outflows (<a href="https://admiralmarkets.com/analytics/traders-blog/bitcoin-price-today-2-december-2026-etf-outflows">Admiral Markets</a>); Ethereum traded at <strong>$1,676.84</strong> (+0.90% at 2:41 PM ET).</li>
+        </ul>
+      </section>
+
+      <section class="pillar">
+        <h2>5. Major Corporate Headlines</h2>
+        <h3>Semiconductor Supply Chains &amp; Regulatory Risk</h3>
+        <ul>
+          <li><strong>Nvidia (NVDA) Congressional Testimony:</strong> CEO Jensen Huang appeared before the House Foreign Affairs and China Select Committees in closed-door sessions on Dec 1 (ahead of public testimony scheduled Thursday, Dec 3), acknowledging for the first time that some chips had been diverted to China and addressing internal company "turmoil" (<a href="https://www.kare11.com/article/syndication/associatedpress/nvidias-jensen-huang-faces-a-widening-probe-as-livid-lawmakers-demand-answers/616-04a30cc8-ca68-4577-9a42-041d28e40116">AP</a>; <a href="https://www.fool.com/investing/2026/12/02/jensen-huang-admitted-theres-turmoil-at-nvidia-should-investors-worry/">The Motley Fool</a>). Institutional focus centers on potential tightening of export-control compliance and capital-allocation overhang.</li>
+          <li><strong>Marvell Technology (MRVL) Q3 FY2027 &amp; XPU/Optics Outlook:</strong> Marvell reported a <strong>52%</strong> revenue jump driven by AI demand and projected FY2028 data center revenue to roughly double, custom silicon (XPU) revenue to more than double (supported by a new tier-1 XPU program ramping in 2H FY2028), and scale-up optics reaching a <strong>$1 billion</strong> annualized revenue run rate by end-FY2028 (<a href="https://www.investing.com/news/company-news/marvell-q3-fy2027-slides-ai-surge-drives-52-revenue-jump-shares-dip-93CH-5059954">Investing.com</a>). Shares pulled back in premarket trading after surging +6.03% Tuesday.</li>
+        </ul>
+        <h3>AI Infrastructure Financing &amp; Upcoming Earnings</h3>
+        <ul>
+          <li><strong>Off-Balance-Sheet AI Compute Financing:</strong> AI infrastructure sponsors are increasingly shifting compute funding into structured vehicles rather than plain-vanilla corporate debt. SpaceX is marketing <strong>$40.2 billion</strong> of securities via a special purpose vehicle (Saturn Funding Trust) within a <strong>$44 billion</strong> package led by Apollo Global Management and Goldman Sachs to purchase Nvidia Vera Rubin chips, while CoreWeave is arranging a <strong>$4.3 billion</strong> chip-backed loan tied to a Meta Platforms contract (<a href="https://www.briefs.co/news/ai-builders-turn-to-spvs-and-structured-deals-to-fund-massiv/">Briefs.co</a>).</li>
+          <li><strong>After-Market Earnings Watch (Dec 2):</strong> Salesforce and Snowflake report quarterly results after Wednesday's closing bell (<a href="https://www.cannontrading.com/tools/daily-updates/briefing-dec02-2026-readers-web-v1">Cannon Trading</a>), serving as key reads on enterprise AI software monetization.</li>
+        </ul>
+      </section>
+
+      <section class="pillar">
+        <h2>6. IPOs &amp; Capital Markets Pipeline</h2>
+
+        <h3>Upcoming IPOs (Next 1–2 Weeks) &amp; Recent SEC Filings</h3>
+        <ul>
+          <li><strong>U.S. Near-Term Pricing Window (Dec 2–16):</strong> No major U.S. operating-company IPOs have confirmed pricing dates in the immediate two-week window, as 10Y Treasury yields above 5.05% and next week's Dec 8–9 FOMC meeting constrain syndicate risk appetite (<a href="https://internationalfinance.com/markets/if-insights-nasdaq-runs-away-with-americas-record-ipo-year/">International Finance</a>).</li>
+          <li><strong>Nscale plc (NYSE: NSCL — Target: Before Year-End 2026; S-1/A Filed Nov 12):</strong> London-based, Nvidia-backed AI cloud provider led by Goldman Sachs, J.P. Morgan, and Morgan Stanley (reported raise up to <strong>$3 billion</strong>). Amendment No. 1 to Form S-1 (<a href="https://www.sec.gov/Archives/edgar/data/2110365/000119312526458722/ck0002110365-20261112.htm">SEC EDGAR</a>) leaves price range and share count blank pending final Form 424B4 while disclosing <strong>$105.8 billion</strong> in active/contracted TCV (including Microsoft work orders up to $43.8B and Anthropic agreements up to $44.6B) against preliminary 9M 2026 revenue of <strong>$307.5 million</strong> and a <strong>$1.69 billion</strong> net loss (<a href="https://www.crowdfundedwealth.com/articles/nscale-nscl-ipo-s-1-microsoft-contracts-customer-concentration-what-the-filing-shows-2026">CrowdfundedWealth</a>; <a href="https://mlq.ai/news/nscales-amended-ipo-filing-shows-a-169-billion-nine-month-loss-as-revenue-jumps-14-fold/">MLQ.ai</a>).</li>
+          <li><strong>International Near-Term Listing (Dec 3, 2026):</strong> India's <strong>Foodlink F&amp;B Holdings</strong> (BSE/NSE mainboard) is scheduled to debut Thursday, December 3 following its Nov 26–30 book-building window (<a href="https://www.billcut.com/blogs/upcoming-ipo-in-december-2026/">BillCut</a>).</li>
+          <li><strong>Active SEC Registration Queue:</strong> Forge Global tracks a <strong>$1.7 trillion</strong> cumulative private-to-public tech pipeline as of Dec 2 (<a href="https://forgeglobal.com/tech-ipo-calendar-2026/">Forge Global</a>), featuring public S-1 filers (Entrata, NYSE: ENT; Lendbuzz, Nasdaq: LBZZ; Affinia Therapeutics, Nasdaq: AFTX; Envoy Technologies, Nasdaq: EVOY) and confidential filers (Kraken, Discord, Blockchain.com). Separately, <strong>Blockfusion Digital Infrastructure, Inc.</strong> disclosed a <strong>$100 million</strong> minimum financing covenant in its amended S-4/A (<a href="https://www.sec.gov/Archives/edgar/data/1910992/000118518526002745/bldcs4a3061126.htm">SEC EDGAR</a>).</li>
+        </ul>
+
+        <h3>Recent IPO Performance (Past 30 Days)</h3>
+        <ul>
+          <li><strong>Anthropic, PBC (Nasdaq: ANT — Debuted Nov 19, 2026):</strong> Priced above its $70–$78 marketed range at <strong>$83.00/share</strong> across 980M Class A shares ($81.3B base raise; Goldman Sachs &amp; Morgan Stanley bookrunners, <a href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering">Anthropic</a>). Opened at $111.50 and closed Day 1 at $97.17 (+17.1% vs. offer, <a href="https://leverageshares.com/us/anthropic-stock-news/anthropic-stock-price-day-one/">Leverage Shares</a>). Closed Tuesday, Dec 1 at <strong>$110.76</strong> (+4.05% on 174.91M vol; <strong>+33.4% vs. $83.00 offer price</strong>), with MSCI early index inclusion slated for ~Dec 3 (<a href="https://www.xponance.com/wp-content/uploads/2026/11/Anthropic_IPO_Client_Update.pdf">Xponance</a>).</li>
+          <li><strong>Mahanadi Coalfields (India Mainboard — Listed Nov 27, 2026):</strong> Completed a ~Rs 9,000 crore offering (price band Rs 129–136), highlighting continued Asia-Pacific primary issuance resilience relative to the paused U.S. mid-market window (<a href="https://www.billcut.com/blogs/upcoming-ipo-in-december-2026/">BillCut</a>).</li>
+        </ul>
+
+        <h3>Debt Capital Markets &amp; Credit Conditions</h3>
+        <ul>
+          <li><strong>Credit Spreads &amp; Structured Issuance:</strong> U.S. high-yield option-adjusted spreads (HY OAS) widened <strong>+30 bps week-over-week to 3.77%</strong> (<a href="https://www.cannontrading.com/tools/daily-updates/briefing-dec02-2026-readers-web-v1">Cannon Trading</a>), diverging from the three-day equity bounce as 10Y Treasury yields hold above 5.05%. Institutional fixed-income capacity is heavily absorbed by structured AI compute facilities (SpaceX's $40.2B Saturn Funding Trust SPV; CoreWeave's $4.3B chip-backed facility).</li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <strong>AIBank Capital Signal Intelligence</strong> — Institutional Research &amp; Market Intelligence. For informational purposes only; does not constitute personalized investment advice or a solicitation to buy or sell any security.
+  </footer>
+</body>
+</html>
