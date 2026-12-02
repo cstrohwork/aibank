@@ -2,6 +2,7 @@
 
 ## Operating rules
 - Resume from this file and current repository state; verify prior claims against files and workflow runs.
+- Follow [AUTONOMOUS_FAILURE_RECOVERY.md](AUTONOMOUS_FAILURE_RECOVERY.md) on every run: retry transient failures with bounded backoff, diagnose recurring failures, implement durable fixes within existing authorization, verify durable output and downstream behavior, and record evidence in the shared registry/dashboard. Data retrieval failure does not complete an assignment.
 - Work on one bounded task per run. Test changes before publishing. Never fabricate holdings, investor classifications, source evidence, or completion.
 - No paid services, API spending, account creation, prospect contact, or regulated activity. Use existing authorized connections and public sources.
 - Do not commit credentials. Do not start a second competing data refresh. Preserve existing website functionality.
