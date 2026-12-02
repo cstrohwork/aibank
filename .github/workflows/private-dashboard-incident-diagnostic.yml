@@ -82,6 +82,23 @@ jobs:
                   v=e.get('email') if isinstance(e,dict) else None
                   return bool(admin and isinstance(v,str) and hashlib.sha256(v.lower().encode()).hexdigest()==admin)
               print('policy HTTP',ps,'allow count',sum(p.get('decision')=='allow' for p in policies if isinstance(p,dict)),'explicit allow identity matches pinned digest',any(p.get('decision')=='allow' and any(email_match(rule) for rule in (p.get('include') or [])) for p in policies if isinstance(p,dict)))
+          ds,dh,db=get('https://dashboard.ainvestmentbank.ai/')
+          login=urllib.parse.urlsplit(dh.get('Location',''))
+          query=urllib.parse.parse_qs(login.query)
+          edge_aud=query.get('kid',[''])[0]
+          edge_account=query.get('account_id',[''])[0]
+          print('edge team matches expected',login.hostname=='aibank-ai.cloudflareaccess.com','edge audience present',bool(edge_aud),'edge audience matches configured',bool(edge_aud and edge_aud==os.environ['EXPECTED_AUD']),'edge account present',bool(edge_account),'edge account matches configured',bool(edge_account and edge_account==os.environ['CF_ACCOUNT']))
+          zs,zh,zb=get('https://api.cloudflare.com/client/v4/zones?name=ainvestmentbank.ai',True)
+          zones=obj(zb).get('result') or []
+          if not isinstance(zones,list): zones=[]
+          print('zone inventory HTTP',zs,'zone count',len(zones))
+          for zone in zones:
+              if zone.get('name')!='ainvestmentbank.ai' or not isinstance(zone.get('id'),str): continue
+              zs,zh,zb=get('https://api.cloudflare.com/client/v4/zones/'+urllib.parse.quote(zone['id'],safe='')+'/access/apps?per_page=100',True)
+              zapps=obj(zb).get('result') or []
+              if not isinstance(zapps,list): zapps=[]
+              zm=[a for a in zapps if isinstance(a,dict) and (covers(a.get('domain')) or a.get('aud')==edge_aud)]
+              print('zone Access HTTP',zs,'apps',len(zapps),'hostname or edge audience matches',len(zm),'configured audience matches',any(a.get('aud')==os.environ['EXPECTED_AUD'] for a in zm))
           # Follow only known public-site canonical redirects and verify the actual HTML marker.
           public='https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/'
           for attempt in range(4):
