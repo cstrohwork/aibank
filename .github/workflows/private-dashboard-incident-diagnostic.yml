@@ -53,15 +53,43 @@ jobs:
           result=obj(b).get('result') or {}
           bindings={x.get('name'):x for x in result.get('bindings',[]) if isinstance(x,dict)}
           print('worker settings HTTP',status,'audience binding present','CF_ACCESS_AUD' in bindings,'audience matches',bindings.get('CF_ACCESS_AUD',{}).get('text')==os.environ['EXPECTED_AUD'],'admin binding present',bool({'ADMIN_EMAIL','ADMIN_EMAIL_SHA256'}&bindings.keys()))
-          status,h,b=get(base+'/access/apps?per_page=100',True)
-          apps=obj(b).get('result') or []
-          if not isinstance(apps,list): apps=[]
-          matches=[a for a in apps if isinstance(a,dict) and (a.get('domain')=='dashboard.ainvestmentbank.ai' or any(isinstance(d,dict) and d.get('uri')=='dashboard.ainvestmentbank.ai' for d in (a.get('destinations') or [])))]
-          print('access apps HTTP',status,'matching apps on first page',len(matches),'audience matches',any(a.get('aud')==os.environ['EXPECTED_AUD'] for a in matches))
-          for app in matches:
+          import fnmatch, hashlib
+          target='dashboard.ainvestmentbank.ai'
+          def covers(value):
+              if not isinstance(value,str): return False
+              host=urllib.parse.urlsplit(value if '://' in value else 'https://'+value).hostname
+              return bool(host and fnmatch.fnmatchcase(target,host))
+          apps=[]
+          for page in range(1,11):
+              status,h,b=get(base+'/access/apps?per_page=100&page='+str(page),True)
+              payload=obj(b); batch=payload.get('result') or []
+              print('Access inventory page',page,'HTTP',status,'count',len(batch) if isinstance(batch,list) else 0)
+              if status!=200 or not isinstance(batch,list): break
+              apps.extend(a for a in batch if isinstance(a,dict))
+              if len(batch)<100: break
+          matches=[a for a in apps if covers(a.get('domain')) or any(isinstance(d,dict) and covers(d.get('uri')) for d in (a.get('destinations') or []))]
+          aud_matches=[a for a in apps if a.get('aud')==os.environ['EXPECTED_AUD']]
+          print('Access inventory total',len(apps),'hostname matches',len(matches),'configured audience matches',len(aud_matches),'both',sum(a in aud_matches for a in matches))
+          admin=bindings.get('ADMIN_EMAIL_SHA256',{}).get('text')
+          for app in matches+[a for a in aud_matches if a not in matches]:
+              print('candidate application covers hostname',app in matches,'audience correct',app in aud_matches,'type',app.get('type','unknown'))
               if not isinstance(app.get('id'),str): continue
               ps,ph,pb=get(base+'/access/apps/'+urllib.parse.quote(app['id'],safe='')+'/policies',True)
               policies=obj(pb).get('result') or []
-              print('access policy HTTP',ps,'allow policy count',sum(p.get('decision')=='allow' for p in policies if isinstance(p,dict)) if isinstance(policies,list) else 0)
+              if not isinstance(policies,list): policies=[]
+              def email_match(rule):
+                  e=rule.get('email',{}) if isinstance(rule,dict) else {}
+                  v=e.get('email') if isinstance(e,dict) else None
+                  return bool(admin and isinstance(v,str) and hashlib.sha256(v.lower().encode()).hexdigest()==admin)
+              print('policy HTTP',ps,'allow count',sum(p.get('decision')=='allow' for p in policies if isinstance(p,dict)),'explicit allow identity matches pinned digest',any(p.get('decision')=='allow' and any(email_match(rule) for rule in (p.get('include') or [])) for p in policies if isinstance(p,dict)))
+          # Follow only known public-site canonical redirects and verify the actual HTML marker.
+          public='https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/'
+          for attempt in range(4):
+              ps,ph,pb=get(public)
+              if ps not in (301,302,303,307,308): break
+              nxt=urllib.parse.urljoin(public,ph.get('Location',''))
+              if urllib.parse.urlsplit(nxt).hostname not in ('ainvestmentbank.ai','www.ainvestmentbank.ai') or urllib.parse.urlsplit(nxt).scheme!='https': break
+              public=nxt
+          print('public final HTTP',ps,'dashboard marker',b'workflowRows' in pb)
           print('No production configuration modified. Authenticated browser access is not established by this diagnostic.')
           PY
