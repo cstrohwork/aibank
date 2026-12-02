@@ -99,6 +99,19 @@ jobs:
               if not isinstance(zapps,list): zapps=[]
               zm=[a for a in zapps if isinstance(a,dict) and (covers(a.get('domain')) or a.get('aud')==edge_aud)]
               print('zone Access HTTP',zs,'apps',len(zapps),'hostname or edge audience matches',len(zm),'configured audience matches',any(a.get('aud')==os.environ['EXPECTED_AUD'] for a in zm))
+              for app in zm:
+                  if not isinstance(app.get('id'),str): continue
+                  zbase='https://api.cloudflare.com/client/v4/zones/'+urllib.parse.quote(zone['id'],safe='')
+                  ps,ph,pb=get(zbase+'/access/apps/'+urllib.parse.quote(app['id'],safe='')+'/policies',True)
+                  pol=obj(pb).get('result') or []
+                  if not isinstance(pol,list): pol=[]
+                  allows=[p for p in pol if isinstance(p,dict) and p.get('decision')=='allow']
+                  def matches_pin(rule):
+                      e=rule.get('email',{}) if isinstance(rule,dict) else {}
+                      v=e.get('email') if isinstance(e,dict) else None
+                      return bool(admin and isinstance(v,str) and hashlib.sha256(v.lower().encode()).hexdigest()==admin)
+                  rules=[rule for p in allows for rule in (p.get('include') or []) if isinstance(rule,dict)]
+                  print('zone policies HTTP',ps,'allow count',len(allows),'explicit email rules',sum('email' in r for r in rules),'explicit allowed email matches pin',any(matches_pin(r) for r in rules),'group rules',sum('group' in r for r in rules),'other include rules',sum('email' not in r and 'group' not in r for r in rules),'require rules',sum(len(p.get('require') or []) for p in allows),'exclude rules',sum(len(p.get('exclude') or []) for p in allows),'deny policy count',sum(p.get('decision')=='deny' for p in pol if isinstance(p,dict)))
           # Follow only known public-site canonical redirects and verify the actual HTML marker.
           public='https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/'
           for attempt in range(4):
