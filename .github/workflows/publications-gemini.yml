@@ -1,15 +1,17 @@
 name: Capital Signal Gemini Publications
 
 on:
+  push:
+    branches:
+      - publications/gemini-migration
+    paths:
+      - ".github/workflows/publications-gemini.yml"
+      - "scripts/generate_capital_signal_publication.py"
   schedule:
     # Dual UTC schedules to cover both EST (UTC-5) and EDT (UTC-4); script gates exact America/New_York window
-    # Mon-Fri 7:00 AM ET (Premarket)
     - cron: "0 11,12 * * 1-5"
-    # Mon-Fri 5:00 PM ET (After-Market)
     - cron: "0 21,22 * * 1-5"
-    # Saturday 10:00 AM ET (Week in Review)
     - cron: "0 14,15 * * 6"
-    # Sunday 10:00 AM ET (The Week Ahead)
     - cron: "0 14,15 * * 0"
   workflow_dispatch:
     inputs:
@@ -59,6 +61,10 @@ jobs:
           PUBLICATION_FORCE: ${{ github.event.inputs.force || 'false' }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            PUBLICATION_FORCE="true"
+            PUBLICATION_MODE="shadow"
+          fi
           python scripts/generate_capital_signal_publication.py \
             --edition "$PUBLICATION_EDITION" \
             --mode "$PUBLICATION_MODE" \
