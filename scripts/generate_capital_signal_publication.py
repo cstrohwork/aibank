@@ -37,10 +37,12 @@ US_MARKET_HOLIDAYS_2026 = {
     "2026-11-26", "2026-12-25",
 }
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-pro")
-GEMINI_ENDPOINT = (
-    f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-)
+DEFAULT_MODEL_CHAIN = [
+    os.environ.get("GEMINI_MODEL", "").strip() or "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+]
 
 
 def resolve_edition(now_et: dt.datetime, requested: str, force: bool) -> tuple[str | None, str]:
@@ -85,76 +87,91 @@ def build_prompt(edition: str, now_et: dt.datetime) -> str:
         )
         return (
             f"Produce the institutional AIBank Capital Signal Daily Market Brief for {date_label} ({mode_note}).\n"
-            "Return ONLY valid HTML5 content for the <main> body containing:\n"
+            "Return ONLY valid standalone HTML5 (no markdown fences) containing:\n"
             "1) Market Pulse grid (S&P 500, Dow, Nasdaq, Russell 2000, US 2Y/10Y/30Y, VIX, DXY, WTI, Brent, Gold, BTC, ETH) with timestamps.\n"
             "2) Exactly 6 numbered <h2> sections:\n"
-            "   1. Opening Market Projections & Stock Futures (or Session Performance for after-market)\n"
-            "   2. Previous Market Close\n"
-            "   3. Global Markets Snapshot (HTML table: Nikkei 225, KOSPI, CSI 300, Hang Seng, STOXX 600, DAX, FTSE 100)\n"
-            "   4. Economic Calendar & Macro Data Watch\n"
-            "   5. Major Corporate Headlines (AI infrastructure, semiconductors, power/utilities, earnings, M&A)\n"
-            "   6. IPOs & Capital Markets Pipeline\n"
+            "   <h2>1. Opening Market Projections &amp; Stock Futures</h2> (or Session Performance for after-market)\n"
+            "   <h2>2. Previous Market Close</h2>\n"
+            "   <h2>3. Global Markets Snapshot</h2> (HTML table: Nikkei 225, KOSPI, CSI 300, Hang Seng, STOXX 600, DAX, FTSE 100)\n"
+            "   <h2>4. Economic Calendar &amp; Macro Data Watch</h2>\n"
+            "   <h2>5. Major Corporate Headlines</h2> (AI infrastructure, semiconductors, power/utilities, earnings, M&A)\n"
+            "   <h2>6. IPOs &amp; Capital Markets Pipeline</h2>\n"
             f"{ipo_rule}\n"
             "Use verified, timestamped live data with inline <a href='...'> source links. Never fabricate figures."
         )
     elif edition == "week_in_review":
         return (
             f"Produce the institutional Saturday Week in Review for {date_label} | Week in Review.\n"
-            "Include Market Pulse and exactly 5 numbered <h2> sections: "
-            "1. Weekly Market Close & Asset Performance, 2. Global Markets Snapshot — Weekly Performance (table), "
-            "3. Weekly Macroeconomic Retrospective, 4. Corporate Earnings & Sector Recap, 5. IPOs & Capital Markets Pipeline.\n"
+            "Return ONLY valid standalone HTML5 (no markdown fences) with Market Pulse and exactly 5 numbered <h2> sections: "
+            "<h2>1. Weekly Market Close &amp; Asset Performance</h2>, <h2>2. Global Markets Snapshot — Weekly Performance</h2> (table), "
+            "<h2>3. Weekly Macroeconomic Retrospective</h2>, <h2>4. Corporate Earnings &amp; Sector Recap</h2>, "
+            "<h2>5. IPOs &amp; Capital Markets Pipeline</h2>.\n"
             f"{ipo_rule}"
         )
     else:
         return (
             f"Produce the institutional Sunday The Week Ahead for {date_label} | The Week Ahead.\n"
-            "Include Market Pulse and exactly 5 numbered <h2> sections: "
-            "1. Weekly Market Close & Asset Performance Baseline, 2. Global Markets Snapshot — Positioning for the Week Ahead (table), "
-            "3. Macroeconomic Calendar (Mon–Fri roadmap), 4. Major Corporate Headlines & Earnings to Watch, 5. IPOs & Capital Markets Pipeline.\n"
+            "Return ONLY valid standalone HTML5 (no markdown fences) with Market Pulse and exactly 5 numbered <h2> sections: "
+            "<h2>1. Weekly Market Close &amp; Asset Performance Baseline</h2>, <h2>2. Global Markets Snapshot — Positioning for the Week Ahead</h2> (table), "
+            "<h2>3. Macroeconomic Calendar</h2> (Mon–Fri roadmap), <h2>4. Major Corporate Headlines &amp; Earnings to Watch</h2>, "
+            "<h2>5. IPOs &amp; Capital Markets Pipeline</h2>.\n"
             f"{ipo_rule}"
         )
 
 
-def call_gemini_with_search(api_key: str, prompt: str, max_retries: int = 3) -> tuple[str, list[dict]]:
+def strip_markdown_fences(text: str) -> str:
+    cleaned = text.strip()
+    cleaned = re.sub(r"^```(?:html)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
+
+def call_gemini_with_search(api_key: str, prompt: str, max_retries: int = 2) -> tuple[str, list[dict], str]:
     if requests is None:
         raise RuntimeError("requests package is required for live Gemini API calls")
+
+    seen = set()
+    models = [m for m in DEFAULT_MODEL_CHAIN if not (m in seen or seen.add(m))]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"google_search": {}}],
         "generationConfig": {"temperature": 0.2},
     }
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
     last_err = None
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(
-                f"{GEMINI_ENDPOINT}?key={api_key}",
-                headers=headers,
-                json=payload,
-                timeout=120,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
-            grounding = data["candidates"][0].get("groundingMetadata", {})
-            sources = [
-                {
-                    "title": chunk.get("web", {}).get("title", "Source"),
-                    "url": chunk.get("web", {}).get("uri", ""),
-                }
-                for chunk in grounding.get("groundingChunks", [])
-                if chunk.get("web", {}).get("uri")
-            ]
-            return text, sources
-        except Exception as exc:
-            last_err = exc
-            time.sleep(2 ** attempt)
-    raise RuntimeError(f"Gemini API failed after {max_retries} attempts: {last_err}")
+
+    for model in models:
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(1, max_retries + 1):
+            try:
+                resp = requests.post(endpoint, headers=headers, json=payload, timeout=180)
+                if resp.status_code in (404, 403):
+                    last_err = f"{model} returned HTTP {resp.status_code}: {resp.text[:200]}"
+                    print(f"Model fallback triggered: {last_err}")
+                    break
+                resp.raise_for_status()
+                data = resp.json()
+                text = strip_markdown_fences(data["candidates"][0]["content"]["parts"][0]["text"])
+                grounding = data["candidates"][0].get("groundingMetadata", {})
+                sources = [
+                    {
+                        "title": chunk.get("web", {}).get("title", "Source"),
+                        "url": chunk.get("web", {}).get("uri", ""),
+                    }
+                    for chunk in grounding.get("groundingChunks", [])
+                    if chunk.get("web", {}).get("uri")
+                ]
+                return text, sources, model
+            except Exception as exc:
+                last_err = f"{model} attempt {attempt}: {exc}"
+                time.sleep(2 ** attempt)
+
+    raise RuntimeError(f"Gemini API failed across models {models}: {last_err}")
 
 
 def validate_html(html_text: str, edition: str) -> dict:
     expected_sections = 6 if edition in ("premarket", "aftermarket") else 5
-    h2_sections = re.findall(r"<h2>\s*\d+\.\s+[^<]+</h2>", html_text, flags=re.IGNORECASE)
+    h2_sections = re.findall(r"<h2[^>]*>\s*\d+\.\s+[^<]+</h2>", html_text, flags=re.IGNORECASE)
     has_pulse = "Market Pulse" in html_text
     has_placeholders = any(tok in html_text for tok in ("[TBD]", "[Insert", "TODO:", "PLACEHOLDER"))
     has_upcoming_ipo = "Upcoming IPO" in html_text
@@ -207,7 +224,7 @@ def main() -> int:
     date_str = now_et.strftime("%Y-%m-%d")
     pub_id = f"{'daily' if edition in ('premarket', 'aftermarket') else 'weekly'}-{date_str}-{edition}"
     prompt = build_prompt(edition, now_et)
-    html_body, sources = call_gemini_with_search(api_key, prompt)
+    html_body, sources, active_model = call_gemini_with_search(api_key, prompt)
     validation = validate_html(html_body, edition)
 
     if edition == "premarket":
@@ -231,7 +248,7 @@ def main() -> int:
         "publication_date": date_str,
         "scheduled_publication_time_et": scheduled_ref,
         "generation_timestamp_et": now_et.isoformat(),
-        "model_and_config_id": GEMINI_MODEL,
+        "model_and_config_id": active_model,
         "source_revision_sha": os.environ.get("GITHUB_SHA", "local"),
         "deployment_mode": args.mode,
         "validation": validation,
@@ -239,7 +256,7 @@ def main() -> int:
         "artifacts": {"html": str(html_file), "manifest": str(manifest_file)},
     }
     manifest_file.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"Generated {pub_id} -> {html_file} (validation passed={validation['passed']})")
+    print(f"Generated {pub_id} with {active_model} -> {html_file} (validation={json.dumps(validation)})")
     return 0 if validation["passed"] else 1
 
 
