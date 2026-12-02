@@ -44,6 +44,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          sparse-checkout: |
+            .github/workflows/publications-gemini.yml
+            scripts/generate_capital_signal_publication.py
+            CapitalSignal/daily
+            CapitalSignal/weekly
+            artifacts/publications
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
