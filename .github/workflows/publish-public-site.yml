@@ -1,6 +1,10 @@
 name: Stage reviewed public site
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [Refresh sustainability disclosures]
+    types: [completed]
+    branches: [main]
   pull_request:
     paths:
       - 'index.html'
@@ -43,6 +47,7 @@ jobs:
             CapitalSignal/fundamentals
             CapitalSignal/model
             CapitalSignal/skunkworks
+            CapitalSignal/sustainability
             CapitalSignal/workerdashboard
             CapitalSignal/tools
             CapitalSignal/atlas

@@ -25,3 +25,7 @@ Repository access confirmed by supervisor tool on 2026-11-29; reported visibilit
 
 ## P0 incident — 2026-12-02
 Owner continues to receive Forbidden. [December 1 deployment](https://github.com/cstrohwork/aibank/actions/runs/46653530308) passed 11 tests and deployed Worker version at 100%; authenticated access remains unverified. Migration automation expired before acceptance; re-enabled hourly without fixed expiry. [Read-only diagnostic](https://github.com/cstrohwork/aibank/actions/runs/46872120559) confirmed anonymous private requests redirect to Access (302), issuer keys reachable (200), expected audience and administrator binding present on Worker, but no exact matching Access application found on first page. [Expanded diagnostic](https://github.com/cstrohwork/aibank/actions/runs/46872230212) checks wildcard and audience matches, policy identity comparison and public canonical redirect. No security or production authentication change; incident open pending root cause and authenticated smoke test. See #21.
+
+## CS-10 · ESG and sustainability disclosures (P6)
+
+The environmental disclosure pilot starts with six issuer-reported measures across Apple, Google and Microsoft. A dedicated GitHub Actions workflow checks issuer report availability daily and publishes a dated checkpoint for both worker dashboards. Metrics are curated from issuer sources. Pilot coverage and latest source-check outcomes are reported on the dashboards.
