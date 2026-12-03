@@ -143,6 +143,23 @@
         "Public site publisher for delivery only"
       ],
       "next_action": "Verify scheduled checkpoint publication and expand source-linked issuer coverage."
+    },
+    {
+      "id": "CS-11",
+      "priority": "P6",
+      "component": "Investor sustainability research",
+      "agent": "ChatGPT / GitHub Pages",
+      "status": "pilot",
+      "verified_completion_pct": null,
+      "acceptance": "Source-linked fund holdings and separate documented investment, portfolio and stewardship evidence.",
+      "evidence": [
+        "CapitalSignal/investor-sustainability/evidence.json"
+      ],
+      "blockers": [],
+      "dependencies": [
+        "Fund-level holdings and manager identity coverage for expansion"
+      ],
+      "next_action": "Add dated N-PORT holdings and N-PX voting evidence. Normalize issuer disclosures separately for decarbonization, water use and M&A."
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",

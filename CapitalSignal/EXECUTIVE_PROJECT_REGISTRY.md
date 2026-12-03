@@ -29,3 +29,9 @@ Owner continues to receive Forbidden. [December 1 deployment](https://github.com
 ## CS-10 · ESG and sustainability disclosures (P6)
 
 The environmental disclosure pilot starts with six issuer-reported measures across Apple, Google and Microsoft. A dedicated GitHub Actions workflow checks issuer report availability daily and publishes a dated checkpoint for both worker dashboards. Metrics are curated from issuer sources. Pilot coverage and latest source-check outcomes are reported on the dashboards.
+
+## CS-11 · Investor sustainability
+
+The issuer lookup connects a dated source review to disclosed fund positions and distinguishes the fund's security-selection rules, manager-level policies and stewardship. Expansion should join security identifiers and dated N-PORT positions to fund mandates and manager identities. N-PX can add proposal-level voting evidence where the reporting fund and voting authority are resolved.
+
+Company disclosures are a separate modeling input. Normalize emissions by scope, Scope 2 accounting method, reporting period and organizational boundary. Normalize water withdrawal and consumption separately, with units, geography and source context. The M&A model should compare stand-alone and combined baselines by metric and aligned period, with boundary adjustments, identified double-counting, and pro forma assumptions visible. Missing inputs remain missing rather than being treated as zero. Portfolio analysis can reuse normalized issuer metrics once holdings coverage, weighting and attribution rules are documented.

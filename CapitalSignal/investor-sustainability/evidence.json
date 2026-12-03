@@ -1,0 +1,46 @@
+{
+  "reviewed": "2026-12-03",
+  "issuers": [
+    {"ticker": "NVDA", "name": "NVIDIA"},
+    {"ticker": "AAPL", "name": "Apple"}
+  ],
+  "managers": [
+    {
+      "id": "blackrock",
+      "name": "BlackRock",
+      "decision": "Financially material ESG factors may inform active investment decisions where applicable. The approach varies by strategy, objectives and client guidelines.",
+      "portfolio": "iShares ESGU incorporates ESG characteristics via index construction. IVV tracks the broad S&P 500.",
+      "stewardship": "Stewardship and voting options vary by mandate and eligible client election.",
+      "question": "Which active strategies apply sector-material sustainability factors, and which voting policy governs these shares?",
+      "programUrl": "https://www.blackrock.com/corporate/literature/publication/blk-esg-investment-statement-web.pdf",
+      "stewardshipUrl": "https://www.blackrock.com/corporate/insights/thought-leadership/our-approach-to-sustainability"
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "decision": "Vanguard offers ESG index and active funds. The pilot holdings document an index-provider screen for ESGV. Active integration in a specific issuer position requires strategy-level evidence.",
+      "portfolio": "ESGV follows FTSE's screened U.S. equity index. VOO tracks the broad S&P 500.",
+      "stewardship": "Separate Vanguard teams administer proxy voting for internally managed funds. Investor Choice can apply different policies to participating shares.",
+      "question": "Who administers voting for this fund, and which sustainability criteria are set by the index provider?",
+      "programUrl": "https://corporate.vanguard.com/content/dam/corp/invest/pdf/vanguard_responsible_investment_policy.pdf",
+      "stewardshipUrl": "https://corporate.vanguard.com/content/corporatesite/us/en/corp/about-our-funds/proxy-voting-across-funds/index.html"
+    },
+    {
+      "id": "state-street",
+      "name": "State Street Investment Management",
+      "decision": "State Street offers sustainability-oriented strategies, including an active climate-transition equity strategy. The pilot holding is in an index-tracking fund.",
+      "portfolio": "EFIV tracks the S&P 500 Scored & Screened Index, whose methodology selects companies using sustainability criteria.",
+      "stewardship": "The Sustainability Stewardship Service is available on an opt-in basis for eligible clients. Application to a specific holding requires voting-policy evidence.",
+      "question": "Does the relevant portfolio follow the general stewardship policy or participate in a sustainability voting option?",
+      "programUrl": "https://www.ssga.com/us/en/institutional/capabilities/esg",
+      "stewardshipUrl": "https://www.ssga.com/us/en/intermediary/capabilities/sustainability-stewardship-service"
+    }
+  ],
+  "funds": [
+    {"ticker":"ESGU","name":"iShares ESG Aware MSCI USA ETF","manager":"blackrock","strategy":"Sustainability index","rule":"MSCI USA Extended ESG Focus Index","issuers":["NVDA","AAPL"],"url":"https://www.ishares.com/us/products/overview-v3-ishares-fund-data?portfolioId=286007&seoSlug=ishares-esg-msci-usa-etf-fund_2"},
+    {"ticker":"IVV","name":"iShares Core S&P 500 ETF","manager":"blackrock","strategy":"Broad-market index","rule":"S&P 500 Index","issuers":["NVDA","AAPL"],"url":"https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf"},
+    {"ticker":"ESGV","name":"Vanguard ESG U.S. Stock ETF","manager":"vanguard","strategy":"Sustainability index","rule":"FTSE US All Cap Choice Index","issuers":["NVDA","AAPL"],"url":"https://advisors.vanguard.com/investments/products/esgv/vanguard-esg-us-stock-etf"},
+    {"ticker":"VOO","name":"Vanguard S&P 500 ETF","manager":"vanguard","strategy":"Broad-market index","rule":"S&P 500 Index","issuers":["NVDA","AAPL"],"url":"https://advisors.vanguard.com/investments/products/voo/vanguard-sp-500-"},
+    {"ticker":"EFIV","name":"State Street SPDR S&P 500 Scored & Screened ETF","manager":"state-street","strategy":"Sustainability index","rule":"S&P 500 Scored & Screened Index","issuers":["NVDA"],"url":"https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-scored-and-screened-etf-efiv"}
+  ]
+}
