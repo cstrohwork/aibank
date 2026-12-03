@@ -124,6 +124,25 @@
       "blockers": [],
       "dependencies": [],
       "next_action": "Review workflow isolation, security and regressions"
+    },
+    {
+      "id": "CS-10",
+      "priority": "P6",
+      "component": "ESG and sustainability disclosures",
+      "agent": "ChatGPT / GitHub Actions",
+      "acceptance": "Publish source-linked issuer metrics and independently refresh report checks with public and private dashboard coverage.",
+      "status": "pilot",
+      "verified_completion_pct": null,
+      "evidence": [
+        "https://www.apple.com/environment/pdf/Apple_Environmental_Progress_Report_2026.pdf#page=76",
+        "https://sustainability.google/google-2026-environmental-report/",
+        "https://www.microsoft.com/en-us/corporate-responsibility/topics/sustainability/report/"
+      ],
+      "blockers": [],
+      "dependencies": [
+        "Public site publisher for delivery only"
+      ],
+      "next_action": "Verify scheduled checkpoint publication and expand source-linked issuer coverage."
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",

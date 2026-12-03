@@ -1,0 +1,57 @@
+name: Refresh sustainability disclosures
+on:
+  schedule:
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-sustainability.yml'
+      - 'scripts/refresh_sustainability.py'
+      - 'CapitalSignal/sustainability/disclosures.json'
+permissions:
+  contents: write
+concurrency:
+  group: sustainability-disclosures
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CapitalSignal/sustainability/
+            /scripts/refresh_sustainability.py
+      - name: Check issuer disclosures
+        id: check
+        continue-on-error: true
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/refresh_sustainability.py --run-url "$RUN_URL"
+      - name: Persist the checkpoint
+        run: |
+          set -euo pipefail
+          checkpoint=CapitalSignal/sustainability/status.json
+          python3 -c 'import json, os, sys; assert json.load(open(sys.argv[1]))["run_url"].endswith("/" + os.environ["GITHUB_RUN_ID"])' "$checkpoint"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -- "$checkpoint"
+          git commit -m "Refresh sustainability disclosure checkpoint"
+          for delay in 2 4 8; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            if git rev-parse --verify REBASE_HEAD >/dev/null 2>&1; then
+              git rebase --abort
+              exit 1
+            fi
+            sleep "$delay"
+          done
+          exit 1
+      - name: Surface incomplete source checks
+        if: steps.check.outcome == 'failure'
+        run: exit 1

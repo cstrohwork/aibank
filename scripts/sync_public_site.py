@@ -25,7 +25,7 @@ PAGE_ROOTS = (
     "CapitalSignal/ownership", "CapitalSignal/fundamentals",
     "CapitalSignal/model", "CapitalSignal/skunkworks",
     "CapitalSignal/workerdashboard", "CapitalSignal/tools",
-    "CapitalSignal/atlas", "CapitalSignal/subscribe",
+    "CapitalSignal/atlas", "CapitalSignal/subscribe", "CapitalSignal/sustainability",
 )
 STATIC_SUFFIXES = {
     ".html", ".css", ".js", ".svg", ".png", ".jpg", ".jpeg",
@@ -39,6 +39,7 @@ REQUIRED_FILES = {
     "CapitalSignal/skunkworks/index.html",
     "CapitalSignal/workerdashboard/index.html", "CapitalSignal/tools/index.html",
     "CapitalSignal/atlas/index.html", "CapitalSignal/subscribe/index.html",
+    "CapitalSignal/sustainability/index.html", "CapitalSignal/sustainability/status.json",
 }
 MAX_FILE_BYTES = 25_000_000
 # Exact-head inventory measured 2,295,635,565 bytes. Keep bounded headroom for
@@ -121,6 +122,8 @@ def _is_public_json(relative: PurePosixPath) -> bool:
     if relative == PurePosixPath("CapitalSignal/spotlight/investors/discover.json"):
         return True
     if re.fullmatch(r"CapitalSignal/spotlight/investors/daily/\\d{4}-\\d{2}-\\d{2}\\.json", str(relative)):
+        return True
+    if relative == PurePosixPath("CapitalSignal/sustainability/status.json"):
         return True
     if relative == PurePosixPath("CapitalSignal/skunkworks/catalog.json"):
         return True

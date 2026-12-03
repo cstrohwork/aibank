@@ -44,6 +44,65 @@
     <article class="card" id="fundCard"><div class="data-title">S&amp;P 1500 fundamentals</div><div class="pill unknown" id="fundStatus">Loading</div><div class="data-metrics"><div class="metric"><b id="fundIngested">—</b><span>issuers ingested</span></div><div class="metric"><b id="fundUniverse">—</b><span>unique mapped issuers</span></div><div class="metric"><b id="fundPending">—</b><span>pending issuers</span></div></div><div class="bar warm"><span id="fundBar" style="width:0"></span></div><div class="foot" id="fundMeta">Reading status…</div></article>
   </div>
 
+  <section id="sustainability" aria-labelledby="sustainabilityTitle">
+    <div class="section-head"><div><h2 id="sustainabilityTitle">ESG &amp; Sustainability</h2><p>Issuer disclosures · Daily source checks</p></div><a class="link" href="../sustainability/">Open sustainability site →</a></div>
+    <article class="card">
+      <div id="sustainabilityState" class="pill unknown" role="status">Loading</div>
+      <div class="data-metrics">
+        <div class="metric"><b id="sustainabilityIssuers">—</b><span>pilot issuers</span></div>
+        <div class="metric"><b id="sustainabilityConfirmed">—</b><span>report titles confirmed</span></div>
+        <div class="metric"><b id="sustainabilityMetrics">—</b><span>curated metrics</span></div>
+        <div class="metric"><b id="sustainabilityIssues">—</b><span>sources to review</span></div>
+      </div>
+      <p class="foot" id="sustainabilityChecked">Reading latest checkpoint…</p>
+      <a class="link" href="https://github.com/cstrohwork/aibank/actions/workflows/refresh-sustainability.yml">Worker history ↗</a>
+    </article>
+  </section>
+  <script>
+  (() => {
+    const show = (suffix, value) => document.getElementById("sustainability" + suffix).textContent = value;
+    const state = (name, label) => {
+      document.getElementById("sustainabilityState").className = "pill " + name;
+      show("State", label);
+    };
+    let refreshSequence = 0;
+    async function refreshSustainability() {
+      const current = ++refreshSequence;
+      try {
+        const response = await fetch("../sustainability/status.json", {cache: "no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        const checked = Date.parse(data.checked_at);
+        const counts = [data.issuer_count, data.confirmed_count, data.metric_count];
+        if (data.schema_version !== 1 || !Number.isFinite(checked) ||
+            !counts.every(n => Number.isInteger(n) && n >= 0) ||
+            !data.issuer_count || data.confirmed_count > data.issuer_count) {
+          throw new Error("Invalid checkpoint");
+        }
+        if (current !== refreshSequence) return;
+        const issues = data.issuer_count - data.confirmed_count;
+        show("Issuers", data.issuer_count);
+        show("Confirmed", data.confirmed_count);
+        show("Metrics", data.metric_count);
+        show("Issues", issues);
+        show("Checked", "Last source check " + new Date(checked).toLocaleString("en-US", {
+          timeZone: "America/New_York", timeZoneName: "short"
+        }));
+        if (Date.now() - checked > 36 * 60 * 60 * 1000) state("queued", "Checkpoint stale");
+        else if (issues) state("failure", "Source review needed");
+        else state("success", "Sources confirmed");
+      } catch {
+        if (current !== refreshSequence) return;
+        for (const suffix of ["Issuers", "Confirmed", "Metrics", "Issues"]) show(suffix, "—");
+        state("unknown", "Checkpoint unavailable");
+        show("Checked", "The dashboard could not read the published checkpoint.");
+      }
+    }
+    refreshSustainability();
+    setInterval(refreshSustainability, 5 * 60 * 1000);
+  })();
+  </script>
+
   <div class="section-head"><div><h2>Investor profiles</h2><p>Generated profiles from cached institutional investors; financial verification tracked separately.</p></div><a class="link" href="/CapitalSignal/spotlight/investors/">Browse investor profiles →</a></div>
   <article class="card"><div class="pill unknown" id="profileStatus">Loading</div><div class="data-metrics"><div class="metric"><b id="profileGenerated">—</b><span>profiles generated</span></div><div class="metric"><b id="profileUniverse">—</b><span>cached investors</span></div><div class="metric"><b id="profileRemaining">—</b><span>remaining to generate</span></div><div class="metric"><b id="profileBatch">—</b><span>generated in latest batch</span></div><div class="metric"><b id="profileErrors">—</b><span>latest generation errors</span></div></div><div class="bar"><span id="profileBar" style="width:0"></span></div><div class="foot" id="profileMeta">Reading profile publication checkpoint…</div><p class="foot">Generated does not mean fully verified. Monetary totals, turnover and classifications may still await supporting evidence. Counts are unique cached investors, not filing counts.</p><a class="link" href="https://github.com/cstrohwork/aibank/actions/workflows/investor-profile-queue.yml">Open profile worker ↗</a></article>
 
