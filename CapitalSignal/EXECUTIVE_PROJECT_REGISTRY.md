@@ -35,3 +35,23 @@ The environmental disclosure pilot starts with six issuer-reported measures acro
 The issuer lookup connects a dated source review to disclosed fund positions and distinguishes the fund's security-selection rules, manager-level policies and stewardship. Expansion should join security identifiers and dated N-PORT positions to fund mandates and manager identities. N-PX can add proposal-level voting evidence where the reporting fund and voting authority are resolved.
 
 Company disclosures are a separate modeling input. Normalize emissions by scope, Scope 2 accounting method, reporting period and organizational boundary. Normalize water withdrawal and consumption separately, with units, geography and source context. The M&A model should compare stand-alone and combined baselines by metric and aligned period, with boundary adjustments, identified double-counting, and pro forma assumptions visible. Missing inputs remain missing rather than being treated as zero. Portfolio analysis can reuse normalized issuer metrics once holdings coverage, weighting and attribution rules are documented.
+
+
+## CS-12 · SEC ingestion and four-product expansion
+
+Owner approved queue entry on December 3, 2026. Status: **queued**, not running or verified complete. Owner: ChatGPT / Executive Supervisor. Coverage and completion percentage remain unknown pending audit. Preserve all existing P0–P7 deadlines.
+
+| Segment | Current-data pilot | Later enrichment |
+|---|---|---|
+| Company intelligence | Company Facts, submissions, 10-K/10-Q, selected 8-K and exhibits; searchable financial/event pages | Notes, segments, custom tags and foreign issuer depth |
+| Investor intelligence | Current 13F/amendments, significant ownership, existing N-PX and sustainability commitments | N-PORT with fund identity reconciliation; ADV and N-CEN |
+| Capital markets | Registrations, prospectuses, financing 8-K; issuer-linked offering tracker | Form D, then Regulation A and crowdfunding |
+| M&A intelligence | Deal 8-K/exhibits, merger proxies, S-4/F-4, tender offers and 13E-3; buyer/target and shareholder links | Agreement extraction and advanced combined scenarios |
+
+Sequence: audit/reuse existing collectors and Drive datasets → shared entity and filing foundations → scoped product views → expand current coverage → broad history. Use shared rate limits, accession deduplication, amendment lineage and independent parsing queues. Discover, archive, parse, normalize, validate and publish are distinct stages.
+
+New broad historical backfills wait until existing P0–P7 release commitments complete; retain bounded existing P5 ownership work and minimum periods required for committed comparisons. Standalone market microstructure and broad regulatory intelligence are outside initial scope.
+
+Acceptance: defined pilot denominator, source-linked validated records, dated freshness, search/drilldown/export checks, reproducible calculations and production smoke tests. Dashboard must show unknown metrics as unknown. No ingestion completion is claimed by this queue addition.
+
+**End-of-week review: Friday December 4, 2026, 6 PM ET**, included in existing Capital Signal Executive Review. Report verified output and 12/24-hour durable changes, blockers, dependencies and next actions even if unchanged. A separate task could not be created because the scheduled-task limit was reached; the existing executive task was successfully extended.
