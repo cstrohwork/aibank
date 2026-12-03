@@ -160,6 +160,57 @@
         "Fund-level holdings and manager identity coverage for expansion"
       ],
       "next_action": "Add dated N-PORT holdings and N-PX voting evidence. Normalize issuer disclosures separately for decarbonization, water use and M&A."
+    },
+    {
+      "id": "CS-12",
+      "priority": "Expansion — preserve P0–P7 commitments",
+      "component": "SEC ingestion roadmap: company, investor, capital markets and M&A intelligence",
+      "agent": "ChatGPT / Executive Supervisor",
+      "status": "queued",
+      "initiated_at": "2026-12-03",
+      "started_at": null,
+      "verified_completion_pct": null,
+      "queue_rank": "Current-data extensions within existing lanes when capacity permits; new broad history after existing P0–P7 release commitments",
+      "acceptance": "Source-linked four-product pilot; reconciled eligible/discovered/archived/parsed/normalized/validated/published counts; amendment lineage; working search, drilldowns and exports; independent production verification.",
+      "dependencies": [
+        "Current ownership and fundamentals reliability",
+        "Shared entity/security mapping",
+        "Existing P0–P7 deadlines"
+      ],
+      "blockers": [
+        "Production dataset coverage not yet audited for this roadmap"
+      ],
+      "evidence": [],
+      "next_action": "Audit existing collectors and reusable Drive data; establish coverage matrix; scope current-data pilots without duplicate ingestion.",
+      "report_due": "2026-12-04T18:00:00-05:00",
+      "report_delivery": "Existing Capital Signal Executive Review automation",
+      "historical_policy": "Defer new broad historical expansion until existing P0–P7 release commitments complete. Preserve bounded existing P5 work and minimum comparison periods.",
+      "segments": [
+        {
+          "name": "Company intelligence",
+          "sources": "Company Facts, submissions, 10-K/10-Q, selected 8-K and exhibits",
+          "status": "queued"
+        },
+        {
+          "name": "Investor intelligence",
+          "sources": "13F amendments, 13D/G, existing N-PX/sustainability; then N-PORT, ADV and N-CEN",
+          "status": "queued"
+        },
+        {
+          "name": "Capital markets",
+          "sources": "Registrations, prospectuses and financing 8-K; then Form D",
+          "status": "queued"
+        },
+        {
+          "name": "M&A intelligence",
+          "sources": "Deal 8-K/exhibits, merger proxies, S-4/F-4, tender offers and 13E-3",
+          "status": "queued"
+        }
+      ],
+      "excluded_initial_scope": [
+        "Standalone market microstructure product",
+        "Broad regulatory/enforcement intelligence"
+      ]
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
