@@ -16,9 +16,100 @@
   <div class="topline"><div class="brand">AIBANK&nbsp;&nbsp; / &nbsp;&nbsp;CAPITAL SIGNAL INTELLIGENCE</div><div class="head-actions"><div id="updated" class="updated">Connecting to live status…</div><button class="button" id="refresh" type="button">Refresh now</button></div></div>
   <h1 class="title">Worker Dashboard</h1>
   <p class="subtitle">Project, data pipeline, and GitHub worker status</p>
-  <a class="skunk-nav" href="#skunkworks">Explore Skunkworks initiatives ↓</a>
+  <a class="skunk-nav" href="#initiative-calendar">View initiative calendar ↓</a> <a class="skunk-nav" href="#skunkworks">Explore Skunkworks initiatives ↓</a>
 </header>
 <main class="wrap">
+<section id="initiative-calendar" aria-labelledby="initiativeCalendarTitle" style="margin:28px 0">
+  <div class="section-head"><div><h2 id="initiativeCalendarTitle">Initiative calendar</h2><p>Initiation, work starts, reviews and estimated time to the next deliverable.</p></div>
+    <label>Workstream <select id="initiativeStream"><option value="">All workstreams</option></select></label>
+  </div>
+  <p class="foot">Planning ranges are provisional estimates for the stated milestone after dependencies are met. Calendar completion dates require a confirmed start and delivery baseline. A review date marks a checkpoint.</p>
+  <div class="card tablewrap" tabindex="0" role="region" aria-label="Initiative calendar table">
+    <table class="table" style="min-width:1220px"><thead id="initiativeWeeks"></thead><tbody id="initiativeRows"></tbody></table>
+    <noscript>Enable JavaScript to view the initiative calendar.</noscript>
+  </div>
+</section>
+<script>
+(() => {
+  const initiatives = [["Production","Private dashboard and migration isolation","","","1–3 business days for authenticated acceptance after the access blocker is resolved","Access diagnosis and authorized smoke test"],
+    ["Production","Independent architecture and QA","","","2–4 business days for the first review","Workflow inventory and evidence"],
+    ["Ownership","Current 13F ingestion and parsing","2026-11-07","","2–5 business days for a first reconciled coverage report","Current-quarter accession baseline and live parser checkpoints"],
+    ["Ownership","N-PORT fund ownership","2026-11-14","","1–2 weeks for an initial normalized fund sample","Fund identifiers and source coverage"],
+    ["Ownership","Investor profiles","2026-11-11","","1–2 weeks for first financial QA sample","Validated holdings and benchmark inputs"],
+    ["Ownership","NVIDIA ownership and expansion","2026-11-16","","1–2 weeks for NVDA acceptance; expansion TBD","Reconciled positions, amendments and shares outstanding"],
+    ["Ownership","2026 N-PX voting and governance","2026-11-30","","2–3 weeks for first issuer and investor voting views","2026 filings inventory and entity mapping"],
+    ["Ownership","Historical 13F backfill and comparisons","2026-11-07","","ETA pending measured archive and parse rates for each quarter","June 2026 → September 2025 → December 2025 → March 2026"],
+    ["Ownership","International ownership and parent rollups","2026-11-14","","2–4 weeks for first jurisdiction pilot","Source access and parent-manager mapping"],
+    ["Ownership","Google Drive dataset reuse","2026-11-30","","2–5 business days for inventory and reuse assessment","Drive access and usable manifests"],
+    ["Modeling","US fundamentals and benchmarks","2026-11-14","","1–2 weeks for a validated US coverage and benchmark milestone","Issuer mapping and Companyfacts reconciliation"],
+    ["Modeling","International fundamentals","2026-11-14","","2–4 weeks for first market pilot","Source selection and financial taxonomy mapping"],
+    ["Modeling","Financial and M&A modeling","2026-11-14","","3–6 weeks for first reproducible transaction model","Validated financials, benchmark inputs and shareholder data"],
+    ["Research","Ownership Atlas and Skunkworks","2026-11-14","","1–2 weeks for next coverage validation milestone","Dated manager and fund datasets"],
+    ["Research","Macro exchange data","2026-11-15","","2–4 weeks for first exchange comparison","Comparable public volume, value and listing metadata"],
+    ["Research","Issuer sustainability, emissions and water","","","2–4 weeks for next comparable metrics pilot","Source-linked disclosures and reporting boundaries"],
+    ["Research","Investor sustainability and fund portfolios","2026-12-02","","2–4 weeks for first expanded evidence-backed cohort","UN PRI and other source checks, fund holdings and manager mapping"],
+    ["Research","Activism risk and activist ownership","2026-12-02","","2–4 weeks for a first validated issuer screen","Sustainability milestone, ownership, returns, valuation and cash"],
+    ["Publications","Daily Market Brief","2026-11-11","2026-11-12","Recurring · trading days, 7 AM and 5 PM ET","Market calendar"],
+    ["Publications","Weekly reviews, outlooks and spotlights","2026-11-11","","Recurring · weekly","Publication calendar"],
+    ["Publications","Newsletter distribution and Gemini handoff","2026-11-11","","1–2 weeks for a tested publishing handoff","Configured publishing credentials and end-to-end verification"],
+    ["SEC roadmap","SEC inventory and coverage audit","2026-12-03","","2–5 business days for baseline inventory","Existing pipeline and data access","2026-12-04","6 PM ET status review"],
+    ["SEC roadmap","Company intelligence pilot","2026-12-03","","2–4 weeks for pilot","Shared entity mapping and validated fundamentals"],
+    ["SEC roadmap","Investor intelligence pilot","2026-12-03","","2–4 weeks for pilot","Shared mapping and reconciled ownership filings"],
+    ["SEC roadmap","Capital markets intelligence pilot","2026-12-03","","3–5 weeks for pilot","Shared mapping and offering event taxonomy"],
+    ["SEC roadmap","M&A intelligence pilot","2026-12-03","","3–5 weeks for pilot","Shared mapping and deal filing taxonomy"]];
+  const filter = document.getElementById("initiativeStream");
+  const header = document.getElementById("initiativeWeeks");
+  const body = document.getElementById("initiativeRows");
+  const week = 7 * 86400000;
+  const dateFormat = new Intl.DateTimeFormat("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
+  const datedEvents = initiatives.flatMap(([, , initiated, started, , , review]) =>
+    [initiated, started, review].filter(Boolean).map(Date.parse));
+  const firstDay = new Date(Math.min(...datedEvents));
+  const firstWeek = +firstDay - ((firstDay.getUTCDay() + 6) % 7) * 86400000;
+  const weeks = [];
+  for (let date = firstWeek; date <= Math.max(...datedEvents); date += week) weeks.push(date);
+
+  function addCell(row, tag, text) {
+    const cell = document.createElement(tag);
+    cell.textContent = text;
+    row.append(cell);
+    return cell;
+  }
+
+  const labels = header.insertRow();
+  for (const label of ["Initiative", "Initiated", "Work started", ...weeks.map(date =>
+    dateFormat.format(date) + "–" + dateFormat.format(date + week - 86400000)),
+    "Completion estimate", "Dependency"]) addCell(labels, "th", label).scope = "col";
+
+  for (const stream of new Set(initiatives.map(([stream]) => stream))) {
+    filter.add(new Option(stream, stream));
+  }
+
+  function renderCalendar() {
+    body.replaceChildren();
+    for (const [stream, name, initiated, started, estimate, dependency, review, reviewLabel] of initiatives) {
+      if (filter.value && filter.value !== stream) continue;
+      const row = body.insertRow();
+      addCell(row, "th", name).scope = "row";
+      addCell(row, "td", initiated || "Unconfirmed");
+      addCell(row, "td", started || "Unconfirmed");
+      const events = [[initiated, "Initiated"], [started, "Started"], [review, reviewLabel]];
+      for (const start of weeks) {
+        const labels = events.filter(([date]) => Date.parse(date) >= start && Date.parse(date) < start + week)
+          .map(([date, event]) => dateFormat.format(Date.parse(date)) + " " + event);
+        const cell = addCell(row, "td", labels.join(" · ") || "—");
+        if (labels.length) cell.style.background = "var(--slatebg)";
+      }
+      addCell(row, "td", estimate);
+      addCell(row, "td", dependency);
+    }
+  }
+
+  filter.addEventListener("change", renderCalendar);
+  renderCalendar();
+})();
+</script>
+
 <section class="card" id="sec-roadmap" style="margin:22px 0">
 <div class="section-head"><div><h2>SEC Data Ingestion Roadmap</h2><p>CS-12 · Added December 3, 2026 · Owner: ChatGPT / Executive Supervisor</p></div><span class="pill queued">Queued</span></div>
 <p class="foot">Current data and product buildouts extend existing lanes without displacing P0–P7 deadlines. New broad historical collection waits until existing release commitments are complete; bounded existing P5 work is retained.</p>
