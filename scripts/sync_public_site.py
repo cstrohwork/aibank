@@ -81,13 +81,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
+          name: github-pages-attempt-${{ github.run_attempt }}
       - name: Wait for uploaded Pages artifact metadata
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           for attempt in {1..12}; do
-            artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | head -n 1)" || true
+            artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "github-pages-attempt-${{ github.run_attempt }}" and .expired == false) | .id' | head -n 1)" || true
             if [ -n "$artifact_id" ]; then
               echo "Pages artifact is visible: $artifact_id"
               sleep 15
@@ -101,6 +102,8 @@ jobs:
       - name: Deploy reviewed artifact
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-attempt-${{ github.run_attempt }}
 """
 GENERATED_PUBLIC_FILES = {
     ".nojekyll": b"",

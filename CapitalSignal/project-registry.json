@@ -248,6 +248,16 @@
         "corrective_action": "Re-enabled hourly migration without fixed expiry; isolated diagnostics commit f624318215a7b137b467bb93df2dba07ab01a3f7",
         "recovery_verification": "Deployment verified; authorized browser access and telemetry not verified",
         "recovery_status": "open"
+      },
+      {
+        "workstream": "Investor Sustainability public publication",
+        "run_or_job": "47404926821 / 145300587876",
+        "failure_time_and_attempts": "2026-12-04, two attempts",
+        "error_evidence": "The first attempt failed in GitHub Pages deployment. The second completed upload and failed because two artifacts were both named github-pages.",
+        "root_cause_or_unknown": "The rerun reused the artifact name within the same run. The initial Pages failure remains under investigation.",
+        "corrective_action": "Generate an attempt-specific artifact name for upload, readiness polling, and deploy.",
+        "recovery_verification": "The reviewed mirror verified the ESG-only KDP data. Custom-domain deployment is the acceptance check.",
+        "recovery_status": "open"
       }
     ],
     "data_retrieval_failure_is_completion": false

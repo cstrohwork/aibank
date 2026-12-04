@@ -59,3 +59,7 @@ Acceptance: defined pilot denominator, source-linked validated records, dated fr
 ## Shared pilot issuer · Keurig Dr Pepper
 
 Through December 31, 2026, include Keurig Dr Pepper (KDP, CIK 0001418135) alongside existing test issuers for every issuer-facing initiative. Investor Sustainability uses dated Form N-PORT filings for position size, equity exposure, security counts, and position change.
+
+### Investor Sustainability publication recovery
+
+GitHub Pages run [47404926821](https://github.com/cstrohwork/aibank_public/actions/runs/47404926821) failed to deploy. The retry found two artifacts with the same name. The publisher now uses an attempt-specific artifact name for upload, readiness checks, and deployment. Verify the custom-domain page and ESG holdings payload after deployment.
