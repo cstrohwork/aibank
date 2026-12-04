@@ -33,7 +33,7 @@ STATIC_SUFFIXES = {
     ".webp", ".ico", ".woff", ".woff2", ".txt",
 }
 REQUIRED_FILES = {
-    "index.html", "CapitalSignal/index.html",
+    "index.html", "CapitalSignal/index.html", "CapitalSignal/activism/13d-monitor/index.html",
     "CapitalSignal/daily/index.html", "CapitalSignal/weekly/index.html",
     "CapitalSignal/spotlight/index.html", "CapitalSignal/ownership/index.html",
     "CapitalSignal/fundamentals/index.html", "CapitalSignal/model/index.html",
@@ -159,7 +159,9 @@ def _is_public_json(relative: PurePosixPath) -> bool:
 
 
 def _candidate_paths(root: Path):
-    for name in ("index.html", "CapitalSignal/index.html"):
+    for name in (
+        "index.html", "CapitalSignal/index.html", "CapitalSignal/activism/13d-monitor/index.html",
+    ):
         yield root / name
     for directory in PAGE_ROOTS:
         folder = root / directory
