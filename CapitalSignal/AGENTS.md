@@ -3,3 +3,6 @@ Read CapitalSignal/project-registry.json before beginning work. Claim assignment
 
 ## Mandatory autonomous failure recovery
 Every chat, supervisor, engineering/research/publication agent, scheduled automation, GitHub Action, Cloudflare worker, and infrastructure process must follow [AUTONOMOUS_FAILURE_RECOVERY.md](AUTONOMOUS_FAILURE_RECOVERY.md). Read it before acting. Retry boundedly, diagnose recurrence, fix within existing authorization, verify durable data and downstream integrity, prevent recurrence, keep independent work moving, escalate only for a genuine owner dependency, and record evidence in the shared registry and applicable dashboards. Accessible data retrieval failure is not task completion.
+
+## Shared issuer test coverage
+Through December 31, 2026, include Keurig Dr Pepper (Nasdaq: KDP, SEC CIK 0001418135) alongside existing test issuers in every initiative with an issuer-facing lookup, report, model, or dataset. Record the coverage result and show unverified inputs as unavailable.

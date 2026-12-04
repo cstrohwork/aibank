@@ -19,12 +19,12 @@
     <div class="lookup"><label for="issuer">Select an issuer</label><select id="issuer" disabled><option>Loading issuers…</option></select><p id="coverage" role="status">Loading evidence…</p></div>
   </section>
   <section aria-labelledby="holdings-title">
-    <div class="heading"><h2 id="holdings-title">Fund holdings evidence</h2><label>Investment approach <select id="approach"><option value="">All approaches</option><option>Sustainability index</option><option>Broad-market index</option></select></label></div>
+    <div class="heading"><h2 id="holdings-title">ESG investor holdings</h2><fieldset class="switch"><legend>Group holdings by</legend><label><input type="radio" name="view" value="firm"> Firm</label><label><input type="radio" name="view" value="fund" checked> Fund</label></fieldset></div>
     <div class="metrics" id="metrics" aria-live="polite"></div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Disclosed fund holdings">
-      <table><thead><tr><th scope="col">Manager</th><th scope="col">Fund</th><th scope="col">Investment approach</th><th scope="col">Benchmark</th><th scope="col">Evidence</th></tr></thead><tbody id="holdings"></tbody></table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Disclosed ESG holdings">
+      <table><thead><tr><th scope="col" id="entity-title">Fund</th><th scope="col">Style / City</th><th scope="col">Equity AUM</th><th scope="col">Turnover</th><th scope="col">Equity securities</th><th scope="col">Issuer position</th><th scope="col">Position change</th><th scope="col">Source periods</th></tr></thead><tbody id="holdings"></tbody></table>
     </div>
-    <p class="note">Pilot sample from public fund disclosures. Holdings sources use different dates. A fund’s mandate, its manager’s investment policy and how its shares are voted each require their own evidence.</p>
+    <p class="note">Firm rows cover the qualifying pilot funds holding the selected issuer. Equity AUM is the market value of disclosed long equity positions. City is the fund registrant’s reported location. Position change compares shares and market value across the two listed filings. Reporting dates vary by fund.</p>
   </section>
   <section aria-labelledby="profiles-title" class="profiles-section">
     <div class="heading"><h2 id="profiles-title">Investor profiles</h2></div>

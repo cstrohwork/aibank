@@ -1,15 +1,25 @@
 {
-  "reviewed": "2026-12-03",
+  "reviewed": "2026-12-04",
   "issuers": [
-    {"ticker": "NVDA", "name": "NVIDIA"},
-    {"ticker": "AAPL", "name": "Apple"}
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA"
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple"
+    },
+    {
+      "ticker": "KDP",
+      "name": "Keurig Dr Pepper"
+    }
   ],
   "managers": [
     {
       "id": "blackrock",
       "name": "BlackRock",
       "decision": "Financially material ESG factors may inform active investment decisions where applicable. The approach varies by strategy, objectives and client guidelines.",
-      "portfolio": "iShares ESGU incorporates ESG characteristics via index construction. IVV tracks the broad S&P 500.",
+      "portfolio": "ESGU incorporates ESG characteristics via the MSCI index methodology.",
       "stewardship": "Stewardship and voting options vary by mandate and eligible client election.",
       "question": "Which active strategies apply sector-material sustainability factors, and which voting policy governs these shares?",
       "programUrl": "https://www.blackrock.com/corporate/literature/publication/blk-esg-investment-statement-web.pdf",
@@ -19,7 +29,7 @@
       "id": "vanguard",
       "name": "Vanguard",
       "decision": "Vanguard offers ESG index and active funds. The pilot holdings document an index-provider screen for ESGV. Active integration in a specific issuer position requires strategy-level evidence.",
-      "portfolio": "ESGV follows FTSE's screened U.S. equity index. VOO tracks the broad S&P 500.",
+      "portfolio": "ESGV follows FTSE’s screened U.S. equity index.",
       "stewardship": "Separate Vanguard teams administer proxy voting for internally managed funds. Investor Choice can apply different policies to participating shares.",
       "question": "Who administers voting for this fund, and which sustainability criteria are set by the index provider?",
       "programUrl": "https://corporate.vanguard.com/content/dam/corp/invest/pdf/vanguard_responsible_investment_policy.pdf",
@@ -37,10 +47,165 @@
     }
   ],
   "funds": [
-    {"ticker":"ESGU","name":"iShares ESG Aware MSCI USA ETF","manager":"blackrock","strategy":"Sustainability index","rule":"MSCI USA Extended ESG Focus Index","issuers":["NVDA","AAPL"],"url":"https://www.ishares.com/us/products/overview-v3-ishares-fund-data?portfolioId=286007&seoSlug=ishares-esg-msci-usa-etf-fund_2"},
-    {"ticker":"IVV","name":"iShares Core S&P 500 ETF","manager":"blackrock","strategy":"Broad-market index","rule":"S&P 500 Index","issuers":["NVDA","AAPL"],"url":"https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf"},
-    {"ticker":"ESGV","name":"Vanguard ESG U.S. Stock ETF","manager":"vanguard","strategy":"Sustainability index","rule":"FTSE US All Cap Choice Index","issuers":["NVDA","AAPL"],"url":"https://advisors.vanguard.com/investments/products/esgv/vanguard-esg-us-stock-etf"},
-    {"ticker":"VOO","name":"Vanguard S&P 500 ETF","manager":"vanguard","strategy":"Broad-market index","rule":"S&P 500 Index","issuers":["NVDA","AAPL"],"url":"https://advisors.vanguard.com/investments/products/voo/vanguard-sp-500-"},
-    {"ticker":"EFIV","name":"State Street SPDR S&P 500 Scored & Screened ETF","manager":"state-street","strategy":"Sustainability index","rule":"S&P 500 Scored & Screened Index","issuers":["NVDA"],"url":"https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-scored-and-screened-etf-efiv"}
+    {
+      "ticker": "ESGU",
+      "name": "iShares ESG Aware MSCI USA ETF",
+      "manager": "blackrock",
+      "strategy": "Sustainability index",
+      "rule": "MSCI USA Extended ESG Focus Index",
+      "url": "https://www.ishares.com/us/products/overview-v3-ishares-fund-data?portfolioId=286007&seoSlug=ishares-esg-msci-usa-etf-fund_2",
+      "style": "Passive · ESG-screened equity",
+      "current": {
+        "date": "2026-08-31",
+        "city": "San Francisco",
+        "source": "https://www.sec.gov/Archives/edgar/data/1100663/000100472626010023/primary_doc.xml",
+        "eaum": 18096492156.29,
+        "count": 275,
+        "positions": {
+          "NVDA": {
+            "shares": 6325308,
+            "value": 1396501500.24
+          },
+          "AAPL": {
+            "shares": 3952814,
+            "value": 1252449115.9
+          },
+          "KDP": {
+            "shares": 604203,
+            "value": 19249907.58
+          }
+        }
+      },
+      "prior": {
+        "date": "2026-05-31",
+        "city": "San Francisco",
+        "source": "https://www.sec.gov/Archives/edgar/data/1100663/000100472626006383/primary_doc.xml",
+        "eaum": 17543878703.05,
+        "count": 287,
+        "positions": {
+          "NVDA": {
+            "shares": 6469622,
+            "value": 1365995989.08
+          },
+          "AAPL": {
+            "shares": 3847282,
+            "value": 1200582820.92
+          },
+          "KDP": {
+            "shares": 679099,
+            "value": 20393342.97
+          }
+        }
+      },
+      "turnover": {
+        "pct": 24,
+        "source": "https://www.ishares.com/us/literature/prospectus/p-ishares-trust-us-esg-8-31.pdf",
+        "period": "Latest fiscal year cited in the prospectus"
+      }
+    },
+    {
+      "ticker": "ESGV",
+      "name": "Vanguard ESG U.S. Stock ETF",
+      "manager": "vanguard",
+      "strategy": "Sustainability index",
+      "rule": "FTSE US All Cap Choice Index",
+      "url": "https://advisors.vanguard.com/investments/products/esgv/vanguard-esg-us-stock-etf",
+      "style": "Passive · ESG-screened equity",
+      "current": {
+        "date": "2026-08-31",
+        "city": "Malvern",
+        "source": "https://www.sec.gov/Archives/edgar/data/52848/000005284826001209/primary_doc.xml",
+        "eaum": 13488637614.54,
+        "count": 1221,
+        "positions": {
+          "NVDA": {
+            "shares": 5270249,
+            "value": 1163565574.22
+          },
+          "AAPL": {
+            "shares": 3266603,
+            "value": 1035023160.55
+          },
+          "KDP": {
+            "shares": 292602,
+            "value": 9322299.72
+          }
+        }
+      },
+      "prior": {
+        "date": "2026-05-31",
+        "city": "Malvern",
+        "source": "https://www.sec.gov/Archives/edgar/data/52848/000005284826000891/primary_doc.xml",
+        "eaum": 13307445418.28,
+        "count": 1232,
+        "positions": {
+          "NVDA": {
+            "shares": 5292250,
+            "value": 1117405665.0
+          },
+          "AAPL": {
+            "shares": 3257660,
+            "value": 1016585379.6
+          },
+          "KDP": {
+            "shares": 292828,
+            "value": 8793624.84
+          }
+        }
+      },
+      "turnover": {
+        "pct": 3,
+        "source": "https://www.sec.gov/Archives/edgar/data/52848/000110465926121045/tm2624997d4_ncsr.htm",
+        "period": "Fiscal year ended Aug 31, 2026"
+      }
+    },
+    {
+      "ticker": "EFIV",
+      "name": "State Street SPDR S&P 500 Scored & Screened ETF",
+      "manager": "state-street",
+      "strategy": "Sustainability index",
+      "rule": "S&P 500 Scored & Screened Index",
+      "url": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-scored-and-screened-etf-efiv",
+      "style": "Passive · ESG-screened equity",
+      "current": {
+        "date": "2026-09-30",
+        "city": "Boston",
+        "source": "https://www.sec.gov/Archives/edgar/data/1064642/000141036826123674/primary_doc.xml",
+        "eaum": 1007118241.38,
+        "count": 325,
+        "positions": {
+          "NVDA": {
+            "shares": 603244,
+            "value": 137768864.72
+          },
+          "KDP": {
+            "shares": 33856,
+            "value": 1027191.04
+          }
+        }
+      },
+      "prior": {
+        "date": "2026-06-30",
+        "city": "Boston",
+        "source": "https://www.sec.gov/Archives/edgar/data/1064642/000141036826089369/primary_doc.xml",
+        "eaum": 1092858681.75,
+        "count": 329,
+        "positions": {
+          "NVDA": {
+            "shares": 663783,
+            "value": 132816340.47
+          },
+          "KDP": {
+            "shares": 37266,
+            "value": 1219716.18
+          }
+        }
+      },
+      "turnover": {
+        "pct": 16,
+        "source": "https://www.sec.gov/Archives/edgar/data/1064642/000119312526439671/d162057d497k.htm",
+        "period": "Latest fiscal year cited in the Oct 30, 2026 prospectus"
+      }
+    }
   ]
 }

@@ -55,3 +55,7 @@ New broad historical backfills wait until existing P0–P7 release commitments c
 Acceptance: defined pilot denominator, source-linked validated records, dated freshness, search/drilldown/export checks, reproducible calculations and production smoke tests. Dashboard must show unknown metrics as unknown. No ingestion completion is claimed by this queue addition.
 
 **End-of-week review: Friday December 4, 2026, 6 PM ET**, included in existing Capital Signal Executive Review. Report verified output and 12/24-hour durable changes, blockers, dependencies and next actions even if unchanged. A separate task could not be created because the scheduled-task limit was reached; the existing executive task was successfully extended.
+
+## Shared pilot issuer · Keurig Dr Pepper
+
+Through December 31, 2026, include Keurig Dr Pepper (KDP, CIK 0001418135) alongside existing test issuers for every issuer-facing initiative. Investor Sustainability uses dated Form N-PORT filings for position size, equity exposure, security counts, and position change.

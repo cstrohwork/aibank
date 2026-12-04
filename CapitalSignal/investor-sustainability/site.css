@@ -39,3 +39,10 @@ article h3{margin:0 0 7px} dt{font-weight:700} dd{margin:2px 0 12px;color:var(--
 article p{margin:10px 0}.links{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem}
 footer{display:flex;justify-content:space-between;gap:12px;padding:15px 0 26px;border-top:1px solid var(--line)}
 @media(max-width:680px){.intro{grid-template-columns:1fr;gap:18px}.mast{align-items:flex-start;flex-wrap:wrap}}
+.switch{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:4px 10px 8px;margin:0;border-radius:8px}
+.switch legend{color:var(--muted);font-size:.76rem}
+.switch label{display:flex;align-items:center;gap:3px;cursor:pointer}
+.switch input{accent-color:var(--teal)}
+table{min-width:1060px}
+th,td{vertical-align:top}
+.subline{display:block;margin-top:3px;color:var(--muted);font-size:.77rem}
