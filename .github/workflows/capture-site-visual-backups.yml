@@ -2,10 +2,22 @@ name: Back up Capital Signal site visuals
 on:
   push:
     branches: [main]
+    # Snapshot design changes, not every SEC checkpoint or generated profile.
     paths:
-      - 'CapitalSignal/**'
-      - 'workerdashboard/**'
       - 'index.html'
+      - 'CapitalSignal/index.html'
+      - 'CapitalSignal/daily/index.html'
+      - 'CapitalSignal/weekly/index.html'
+      - 'CapitalSignal/spotlight/index.html'
+      - 'CapitalSignal/spotlight/public.html'
+      - 'CapitalSignal/ownership/index.html'
+      - 'CapitalSignal/fundamentals/index.html'
+      - 'CapitalSignal/model/index.html'
+      - 'CapitalSignal/atlas/index.html'
+      - 'CapitalSignal/skunkworks/index.html'
+      - 'CapitalSignal/workerdashboard/index.html'
+      - 'CapitalSignal/tools/index.html'
+      - 'CapitalSignal/subscribe/index.html'
       - '.github/workflows/capture-site-visual-backups.yml'
   workflow_dispatch:
 permissions:
@@ -21,7 +33,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Install browser
         run: |
           mkdir -p "$RUNNER_TEMP/visual-snapshot"

@@ -1,0 +1,70 @@
+name: Capital Signal production reachability
+on:
+  workflow_dispatch:
+  schedule:
+    # Best-effort 15-minute GitHub timer. Not a guaranteed uptime SLA.
+    - cron: '3,18,33,48 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: capitalsignal-reachability
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify public product paths and unauthenticated private gate
+        shell: bash
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/site-health"
+          report="$RUNNER_TEMP/site-health/checks.jsonl"
+          : > "$report"
+          failures=0
+          checked_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          check() {
+            local key="$1" url="$2" kind="$3" result status latency outcome
+            if [ "$kind" = "private" ]; then
+              result=$(curl --silent --show-error --max-time 15 --retry 1 --retry-delay 2 \
+                --output /dev/null --write-out '%{http_code} %{time_total}' "$url") || result="000 0"
+            else
+              result=$(curl --location --max-redirs 4 --silent --show-error --max-time 15 \
+                --retry 1 --retry-delay 2 --output /dev/null \
+                --write-out '%{http_code} %{time_total}' "$url") || result="000 0"
+            fi
+            read -r status latency <<< "$result"
+            outcome="failed"
+            if [ "$kind" = "private" ]; then
+              # A 200 without a valid Access assertion would be unsafe.
+              # 302/401/403 prove only that the front door challenges an anonymous client.
+              case "$status" in 302|303|307|308|401|403) outcome="anonymous_challenge";; esac
+            else
+              [ "$status" = "200" ] && outcome="reachable"
+            fi
+            if [ "$outcome" = "failed" ]; then
+              failures=$((failures+1))
+              echo "::error::$key: unexpected HTTP $status (no authentication attempted)"
+            fi
+            jq -nc --arg at "$checked_at" --arg name "$key" --arg url "$url" \
+              --arg http "$status" --arg latency "$latency" --arg outcome "$outcome" \
+              '{checked_at:$at,name:$name,url:$url,http_code:($http|tonumber),seconds:($latency|tonumber),result:$outcome}' >> "$report"
+            echo "$key: HTTP $status, $outcome"
+          }
+          check home 'https://www.ainvestmentbank.ai/CapitalSignal/' public
+          check dashboard 'https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/' public
+          check daily 'https://www.ainvestmentbank.ai/CapitalSignal/daily/' public
+          check weekly 'https://www.ainvestmentbank.ai/CapitalSignal/weekly/' public
+          check private_access_gate 'https://dashboard.ainvestmentbank.ai/' private
+          jq -s '{schema_version:1,checks:.,failed:([.[]|select(.result=="failed")]|length),auth_login_tested:false}' \
+            "$report" > "$RUNNER_TEMP/site-health/availability.json"
+          cat "$RUNNER_TEMP/site-health/availability.json" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$failures" -ne 0 ]; then exit 1; fi
+      - name: Retain timestamped availability evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-reachability
+          path: ${{ runner.temp }}/site-health/
+          if-no-files-found: warn
+          retention-days: 14

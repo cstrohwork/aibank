@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -63,30 +64,22 @@ jobs:
           else
             echo "No new acquisition changes to persist" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Preserve full reporting-period history
-        run: python scripts/rebuild_history.py
-      - name: Aggregate fund-level holdings into registrant ownership profiles
-        run: python scripts/build_fund_firms.py
-      # Recalculate investor values using dollar-denominated 13F XML
-      - name: Calculate investor profiles from 13F history
-        run: python scripts/build_investor_profiles.py
-      - name: Validate refreshed caches before production publication
-        run: python scripts/check_capitalsignal.py
-      - name: Commit refreshed public data
+      # Acquisition must finish inside its own bounded runner budget.
+      # The independent profile and intelligence workflows react to completion.
+      # Do not run full historical reconstruction in this acquisition worker.
+      - name: Verify acquisition manifests before releasing worker slot
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CapitalSignal/data/
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh SEC EDGAR issuer index and filing snapshots"
-            for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git rebase origin/main
-            if git push origin HEAD:main; then break; fi
-            if [ "$attempt" -eq 5 ]; then exit 1; fi
-            sleep $((attempt * 2))
-          done
-          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("CapitalSignal/data")
+          for rel, key in (("13f/index.json", "managers"), ("funds/index.json", "funds")):
+              path = root / rel
+              data = json.loads(path.read_text())
+              assert isinstance(data, dict) and isinstance(data.get(key), list), rel
+              print(rel, len(data[key]), "catalogued entries")
+          PY
+          echo "SEC acquisition checkpoint persisted. Derived builds run in separate workflows." >> "$GITHUB_STEP_SUMMARY"
       - name: Retain refresh validation and coverage diagnostics
         if: always()
         uses: actions/upload-artifact@v4
