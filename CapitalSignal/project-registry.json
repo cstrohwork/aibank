@@ -271,5 +271,57 @@
       "scope": "All initiatives with issuer-facing lookup, report, model or dataset",
       "source": "https://www.sec.gov/edgar/browse/index.html?cik=1418135"
     }
-  ]
+  ],
+  "release_directive": {
+    "effective": "2026-12-07",
+    "policy_source": "CapitalSignal/AGENTS.md",
+    "reporting": "Milestone-only owner notifications; internal telemetry continues; exceptions critical production loss or unavoidable owner action.",
+    "target_timezone": "America/New_York",
+    "targets_are": "Internal recovery gates; not verified ETAs; preserve original deadlines.",
+    "gates": [
+      {
+        "due": "2026-12-08T18:00:00-05:00",
+        "products": [
+          "security ownership",
+          "investor profiles",
+          "fundamentals pilot"
+        ]
+      },
+      {
+        "due": "2026-12-09T18:00:00-05:00",
+        "products": [
+          "Model and M&A scenario pilot",
+          "2026 N-PX governance pilot"
+        ]
+      },
+      {
+        "due": "2026-12-10T18:00:00-05:00",
+        "products": [
+          "issuer sustainability",
+          "investor sustainability",
+          "activism and 13D monitor"
+        ]
+      },
+      {
+        "due": "2026-12-11T18:00:00-05:00",
+        "products": [
+          "integrated market preview",
+          "independent production QA"
+        ]
+      }
+    ],
+    "acceptance": "Source-backed data, functional tests, verified live deployment, supported issuer smoke tests, no regressions, dashboard evidence and mandatory financial UI contract. Pilot distinct from full release.",
+    "policy_commit": "ab52d2c4c5885a3498bef1988aa3190e65316af8",
+    "parallel_lanes": [
+      "P0/P1",
+      "ownership and investor profiles",
+      "fundamentals",
+      "corporate governance",
+      "Model/M&A",
+      "sustainability",
+      "activism",
+      "historical/international/fund ownership",
+      "publications"
+    ]
+  }
 }
