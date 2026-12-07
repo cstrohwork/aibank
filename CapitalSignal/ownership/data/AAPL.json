@@ -1,0 +1,95 @@
+{
+  "ticker": "AAPL",
+  "company": "Apple Inc.",
+  "cusip": "037833100",
+  "period": "2026-09-30",
+  "updated_at": "2026-12-07",
+  "coverage": "Partial pilot — six selected cached managers",
+  "note": "6 of six selected cached managers disclosed this CUSIP. Options and non-share units excluded. Not a complete holder register; totals and concentration describe this subset only. Cache not independently reconciled against SEC originals.",
+  "positions": [
+    {
+      "institution": "STATE STREET CORP",
+      "manager_cik": "0000093751",
+      "shares": 622507478,
+      "value_usd": 207307440324,
+      "period": "2026-09-30",
+      "filed_at": "2026-11-12",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/93751/0000093751-26-000747.txt",
+      "accession": "0000093751-26-000747"
+    },
+    {
+      "institution": "FMR LLC",
+      "manager_cik": "0000315066",
+      "shares": 369988793,
+      "value_usd": 123213667912,
+      "period": "2026-09-30",
+      "filed_at": "2026-11-10",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/315066/0000315066-26-002964.txt",
+      "accession": "0000315066-26-002964"
+    },
+    {
+      "institution": "FRED ALGER MANAGEMENT, LLC",
+      "manager_cik": "0000003520",
+      "shares": 5227913,
+      "value_usd": 1740999710,
+      "period": "2026-09-30",
+      "filed_at": "2026-11-16",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/3520/0001193125-26-463608.txt",
+      "accession": "0001193125-26-463608"
+    },
+    {
+      "institution": "ADAMS DIVERSIFIED EQUITY FUND, INC.",
+      "manager_cik": "0000002230",
+      "shares": 738300,
+      "value_usd": 245868666,
+      "period": "2026-09-30",
+      "filed_at": "2026-10-21",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-117771.txt",
+      "accession": "0001104659-26-117771"
+    },
+    {
+      "institution": "Associated Banc-Corp",
+      "manager_cik": "0000007789",
+      "shares": 554161,
+      "value_usd": 184546695,
+      "period": "2026-09-30",
+      "filed_at": "2026-10-30",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/7789/0000007789-26-000262.txt",
+      "accession": "0000007789-26-000262"
+    },
+    {
+      "institution": "ARGUS INVESTORS' COUNSEL, INC.",
+      "manager_cik": "0000007195",
+      "shares": 15819,
+      "value_usd": 5268149,
+      "period": "2026-09-30",
+      "filed_at": "2026-10-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/7195/0000007195-26-000006.txt",
+      "accession": "0000007195-26-000006"
+    }
+  ],
+  "methodology": {
+    "selected_manager_ciks": [
+      "0000002230",
+      "0000003520",
+      "0000007195",
+      "0000007789",
+      "0000093751",
+      "0000315066"
+    ],
+    "scope": "Derived delivery views of shared 13F records, not separate databases.",
+    "excluded_candidate": {
+      "cik": "0001364742",
+      "reason": "Cache retrieval failed"
+    },
+    "source_paths": [
+      "CapitalSignal/data/13f/0000002230-2026-09-30.json",
+      "CapitalSignal/data/13f/0000003520-2026-09-30.json",
+      "CapitalSignal/data/13f/0000007195-2026-09-30.json",
+      "CapitalSignal/data/13f/0000007789-2026-09-30.json",
+      "CapitalSignal/data/13f/0000093751-2026-09-30.json",
+      "CapitalSignal/data/13f/0000315066-2026-09-30.json"
+    ],
+    "aggregation": "Group matching common-share CUSIP rows by manager CIK and period; sum explicitly USD values and shares; exclude options and unresolved amendment flags."
+  }
+}
