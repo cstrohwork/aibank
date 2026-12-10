@@ -28,7 +28,10 @@ def validate_checkpoint(db, audit):
         or not re.fullmatch(r"[1-9][0-9]{3}Q[1-4]", str(audit.get("quarter")))
     ):
         raise ValueError("a complete, read-only audit of the pinned checkpoint is required")
-    expected = audit["source_coverage"]["normalized_document_listed"]
+    quarantined = len(audit.get("identity_quarantine", ()))
+    if audit["source_coverage"].get("identity_quarantined", 0) != quarantined:
+        raise ValueError("identity quarantine count differs from the audit evidence")
+    expected = audit["source_coverage"]["normalized_document_listed"] - quarantined
     if expected < 1 or audit["results"]["reconciled"] != expected:
         raise ValueError("not all listed normalized accessions were reconciled")
     digest = audit.get("database_sha256")
@@ -120,6 +123,10 @@ def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256):
         ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"])
         for ticker in ISSUERS
     }
+    quarantined = len(audit.get("identity_quarantine", ()))
+    if quarantined:
+        for payload in payloads.values():
+            payload["note"] += f" Fund filings withheld for unresolved identity: {quarantined}."
     if any(not payload["positions"] for payload in payloads.values()):
         raise ValueError("one or more required issuer stages have no eligible holdings")
     hashes = {}

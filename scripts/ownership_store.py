@@ -23,6 +23,7 @@ STANDALONE_FUND_BASES = {
     "explicit_none_series_zero_lei",
     "explicit_not_applicable_series",
 }
+INVALID_MATCHED_FUND_LEI = "fund identity cites an invalid registrant or series LEI match"
 
 
 def candidate_digest(db):
@@ -82,7 +83,7 @@ def fund_identity(doc, registrant):
     ):
         lei = str(doc.get("registrant_lei") or "")
         if not re.fullmatch(r"[A-Z0-9]{20}", lei) or lei == "0" * 20 or lei != doc.get("series_lei_reported"):
-            raise ValueError("fund identity cites an invalid registrant or series LEI match")
+            raise ValueError(INVALID_MATCHED_FUND_LEI)
     if key == "CIK" + registrant[4:] and basis in STANDALONE_FUND_BASES:
         return "fund:registrant:" + registrant[4:]
     raise ValueError("unverified fund identity")

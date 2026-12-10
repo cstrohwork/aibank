@@ -2,13 +2,15 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from audit_ownership_shadow import audited_date_evidence, inventory, next_batch, stratified_sample
-    from ownership_store import decimal_value, open_store
+    from audit_ownership_shadow import audited_date_evidence, identity_quarantine, inventory, next_batch, stratified_sample
+    from ownership_store import INVALID_MATCHED_FUND_LEI, candidate_digest, decimal_value, filing_totals, load_filing, open_store
+    from quarantine_ownership_identity import quarantine_copy
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -16,6 +18,49 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_quarantine_evidence_requires_exact_checkpoint_and_specific_identity_failure(self):
+        ref, accession = "a" * 40, "0000000001-26-000001"
+        report = dict(
+            schema_version=2, source_commit=ref, quarter="2026Q4", verify_only=True,
+            sample_per_form=None, selected=2, results={"reconciled": 1},
+            failures=[{"accession": accession, "reason": INVALID_MATCHED_FUND_LEI}],
+        )
+        raw = json.dumps(report).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(identity_quarantine(raw, digest, ref, "2026Q4"), {accession})
+        with self.assertRaisesRegex(ValueError, "identity audit checksum differs"):
+            identity_quarantine(raw, "b" * 64, ref, "2026Q4")
+        report["failures"][0]["reason"] = "database reconciliation mismatch"
+        raw = json.dumps(report).encode()
+        with self.assertRaisesRegex(ValueError, "unsupported or duplicate"):
+            identity_quarantine(raw, hashlib.sha256(raw).hexdigest(), ref, "2026Q4")
+
+    def test_quarantine_copy_preserves_pinned_source_and_other_fund_filing(self):
+        with TemporaryDirectory() as temporary:
+            source, target = (Path(temporary) / name for name in ("source.duckdb", "shadow.duckdb"))
+            doc = dict(
+                form="NPORT-P", registrant_cik="0000000001", series_id="S000032099",
+                report_date="2026-09-30", filing_date="2026-10-01", source="https://www.sec.gov/",
+                holdings=[{"cusip": "49271V100", "reported_value_usd": "5.25"}],
+            )
+            bad, good = "0000000001-26-000001", "0000000001-26-000002"
+            with open_store(source) as db:
+                load_filing(db, {**doc, "accession": bad}, "bad")
+                load_filing(db, {**doc, "accession": good}, "good")
+            with open_store(source, read_only=True) as db:
+                proof = {bad: filing_totals(db, bad, "fund")}
+                digest = candidate_digest(db)
+            with self.assertRaisesRegex(ValueError, "source shadow checksum differs"):
+                quarantine_copy(source, target, "0" * 64, proof)
+            self.assertFalse(target.exists())
+            self.assertNotEqual(quarantine_copy(source, target, digest, proof), digest)
+            with open_store(source, read_only=True) as db:
+                self.assertEqual(candidate_digest(db), digest)
+                self.assertIsNotNone(filing_totals(db, bad, "fund"))
+            with open_store(target, read_only=True) as db:
+                self.assertIsNone(filing_totals(db, bad, "fund"))
+                self.assertEqual(filing_totals(db, good, "fund")[0], "good")
+
     def test_stratified_sample_windows_are_disjoint_stable_and_exhaust_small_forms(self):
         candidates = [
             (dict(accession=f"{form}-{n}", form=form), f"{form}/{n}")

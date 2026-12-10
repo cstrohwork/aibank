@@ -16,8 +16,8 @@ from time import perf_counter
 from duckdb import ConstraintException, ConversionException
 
 from ownership_store import (
-    FilingDateEvidence, assert_totals, candidate_digest, check_filing_date, cik_id, filing_totals, fund_identity,
-    load_filing, load_issuer_observations, open_store,
+    INVALID_MATCHED_FUND_LEI, FilingDateEvidence, assert_totals, candidate_digest, check_filing_date,
+    cik_id, filing_totals, fund_identity, load_filing, load_issuer_observations, open_store,
 )
 
 
@@ -168,6 +168,49 @@ def decode_document(source, raw):
     return doc
 
 
+def identity_quarantine(raw, digest, ref, quarter):
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("identity audit checksum differs")
+    report = json.loads(raw)
+    failures = report["failures"]
+    if (
+        report["schema_version"] != 2 or (report["source_commit"], report["quarter"]) != (ref, quarter)
+        or not report["verify_only"] or report["sample_per_form"] is not None or not failures
+        or report.get("identity_quarantine")
+        or len(failures) != report["selected"] - report["results"].get("reconciled", 0)
+    ):
+        raise ValueError("identity quarantine requires a complete checkpoint audit with verified failures")
+    accessions = set()
+    for item in failures:
+        accession = item["accession"]
+        if (
+            item["reason"] != INVALID_MATCHED_FUND_LEI or accession in accessions
+            or not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession)
+        ):
+            raise ValueError("unsupported or duplicate identity quarantine evidence")
+        accessions.add(accession)
+    return accessions
+
+
+def quarantine_totals(process, ref, candidates, accessions):
+    verified = {}
+    for source, path in candidates:
+        accession = source["accession"]
+        if accession not in accessions or FORMS[source["form"]] != "funds":
+            continue
+        raw = read_batch(process, ref, path)
+        doc = decode_document(source, raw)
+        try:
+            fund_identity(doc, cik_id(source["cik"]))
+        except ValueError as error:
+            if str(error) != INVALID_MATCHED_FUND_LEI:
+                raise
+            verified[accession] = expected_totals(raw, doc, False)
+    if verified.keys() != accessions:
+        raise ValueError("pinned normalized filings do not substantiate the requested quarantine")
+    return verified
+
+
 def audit(db, process, ref, candidates, insert):
     checked = Counter()
     failures = []
@@ -246,6 +289,8 @@ def main():
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--filing-date-audit", type=Path)
     parser.add_argument("--filing-date-audit-sha256")
+    parser.add_argument("--identity-quarantine-audit", type=Path)
+    parser.add_argument("--identity-quarantine-sha256")
     parser.add_argument("--max-new", type=int, metavar="N",
                         help="load at most N accessions not already in this candidate")
     args = parser.parse_args()
@@ -261,6 +306,10 @@ def main():
         parser.error("--verify-only requires an existing database without issuer import")
     if bool(args.filing_date_audit) != bool(args.filing_date_audit_sha256):
         parser.error("provide both the filing-date audit and its SHA-256")
+    if bool(args.identity_quarantine_audit) != bool(args.identity_quarantine_sha256):
+        parser.error("provide both the identity audit and its SHA-256")
+    if args.identity_quarantine_audit and (not args.verify_only or args.sample_per_form is not None):
+        parser.error("identity quarantine requires a complete read-only candidate audit")
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], text=True
     ).strip()
@@ -273,6 +322,7 @@ def main():
                                       args.filing_date_audit_sha256, ref, args.quarter)
     start_time = perf_counter()
     verified_database_sha256 = None
+    quarantine = {}
     with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as process:
         catalogue = json.loads(read_batch(process, ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
@@ -280,12 +330,21 @@ def main():
         counts, candidates = inventory(catalogue, archive, start, end, dates=dates,
                                        source_commit=ref, audit_digest=args.filing_date_audit_sha256)
         del catalogue, archive
+        if args.identity_quarantine_audit:
+            excluded = identity_quarantine(args.identity_quarantine_audit.read_bytes(),
+                                           args.identity_quarantine_sha256, ref, args.quarter)
+            quarantine = quarantine_totals(process, ref, candidates, excluded)
+            counts["identity_quarantined"] = len(quarantine)
+            candidates = [item for item in candidates if item[0]["accession"] not in quarantine]
         eligible_by_form = Counter(source["form"] for source, _ in candidates)
         if args.sample_per_form is not None:
             candidates = stratified_sample(candidates, args.sample_per_form, args.sample_offset_per_form)
         prior = 0
         deferred_by_limit = 0
         with open_store(args.database, read_only=args.verify_only) as db:
+            for accession in quarantine:
+                if db.execute("SELECT 1 FROM filings WHERE accession = ?", [accession]).fetchone():
+                    raise ValueError(f"quarantined accession remains in the candidate: {accession}")
             if args.max_new is not None:
                 candidates, prior, deferred_by_limit = next_batch(db, candidates, args.max_new)
             if args.issuer_observations:
@@ -307,6 +366,12 @@ def main():
         "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
         "sample_offset_per_form": args.sample_offset_per_form,
         "filing_date_audit_sha256": args.filing_date_audit_sha256,
+        "identity_quarantine_audit_sha256": args.identity_quarantine_sha256,
+        "identity_quarantine": [
+            {"accession": accession, "normalized_sha256": digest, "positions": positions,
+             "reported_value_usd": format(value, "f")}
+            for accession, (digest, positions, value) in sorted(quarantine.items())
+        ],
         "source_coverage": dict(counts), "selected": len(candidates),
         "eligible_by_form": dict(eligible_by_form),
         "selected_by_form": dict(Counter(source["form"] for source, _ in candidates)),

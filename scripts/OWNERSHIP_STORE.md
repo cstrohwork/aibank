@@ -177,3 +177,16 @@ python scripts/read_ownership_shadow.py /scratch/ownership-restored.duckdb firm 
 ```
 
 Use the returned reporter cursor as `--after-reporter` on the same candidate. The output includes both reporting periods, filing dates, accession and source row where a single line is available. Coverage depends on the selected candidate and a missing line does not establish that the investor opened or closed a position. Changes are in reported quantities and USD, without corporate-action adjustments or estimated ownership percentages. These reads are suitable for staging the comparison column in coordination with the product lane.
+
+## Rebuild a shadow with a verified fund identity exception
+
+Use the prior failed complete audit and its pinned SHA-256. The quarantine path supports only a matching-LEI claim contradicted by the normalized document. It rereads the SEC checkpoint to confirm the same failure and reconciles the affected positions against the pinned source database before creating a new copy.
+
+```bash
+python scripts/quarantine_ownership_identity.py /scratch/ownership-candidate.duckdb \
+  /scratch/ownership-quarantined.duckdb /scratch/failed-complete-audit.json \
+  --source-sha256 <candidate-sha256> --identity-audit-sha256 <failed-audit-sha256> \
+  --ref <source-commit> --quarter 2026Q4
+```
+
+Run the complete `--verify-only` quarter audit against the new copy with `--identity-quarantine-audit /scratch/failed-complete-audit.json` and `--identity-quarantine-sha256 <failed-audit-sha256>`. Supply the same filing-date evidence if the checkpoint used it. This audit checks that the unsupported filings are absent, verifies the remaining eligible positions and preserves the excluded accessions, hashes, counts and original reported amounts in the report. The stage discloses the quarantined fund count. Keep the source database and evidence for review. Future identity corrections still belong in the upstream archive.
