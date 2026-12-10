@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Load and reconcile a shadow candidate against a pinned SEC archive checkpoint."""
+import argparse
+from collections import Counter
+from decimal import Decimal, localcontext
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import NamedTemporaryFile
+from time import perf_counter
+
+from duckdb import ConstraintException, ConversionException
+
+from ownership_store import load_filing, load_issuer_observations, open_store
+
+
+ROOT = "CapitalSignal/data/history/"
+FORMS = {"13F-HR": "13f", "13F-HR/A": "13f", "NPORT-P": "funds", "NPORT-P/A": "funds"}
+
+
+def inventory(catalogue, archive, start, end):
+    expected = {row["accession"]: row for row in catalogue}
+    counts = Counter()
+    candidates = []
+    for accession in sorted(expected.keys() | archive.keys()):
+        catalogued, archived = expected.get(accession), archive.get(accession)
+        sources = [row for row in (catalogued, archived) if row is not None]
+        if not any(row["form"] in FORMS and start <= row["filing_date"] < end for row in sources):
+            continue
+        if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
+            raise ValueError("invalid accession in source checkpoint")
+        counts["discovered"] += 1
+        if catalogued is not None:
+            counts["in_catalogue"] += 1
+        else:
+            counts["archive_state_only"] += 1
+        if len({(row["form"], row["filing_date"], row["cik"]) for row in sources}) != 1:
+            counts["metadata_conflict"] += 1
+            continue
+        if not archived or archived.get("status") != "archived":
+            counts["not_archived"] += 1
+            continue
+        form = archived["form"]
+        path = f"normalized/{FORMS[form]}/{accession}.json.gz"
+        paths = archived.get("normalized_files") or []
+        if not paths:
+            counts["no_normalized_document"] += 1
+        elif paths != ["history/" + path]:
+            counts["normalized_path_conflict"] += 1
+        else:
+            counts["normalized_document_listed"] += 1
+            candidates.append((archived, ROOT + path))
+    return counts, candidates
+
+
+def reconcile(db, accession, form, raw, doc, *, insert):
+    if insert:
+        changed = load_filing(db, doc, hashlib.sha256(raw).hexdigest())
+    else:
+        changed = False
+    firm = FORMS[form] == "13f"
+    table = "firm_holdings" if firm else "fund_holdings"
+    with localcontext() as ctx:
+        ctx.prec = 50
+        expected = Decimal(0)
+        for position in doc["holdings"]:
+            usd = position.get("value_usd" if firm else "reported_value_usd")
+            if usd is None and firm and doc.get("legacy_value_thousands_field_contains") == "USD":
+                usd = position["value_thousands"]
+            expected += Decimal(str(usd))
+    stored = db.execute(f"""
+        SELECT f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
+        FROM filings f LEFT JOIN {table} h USING (accession)
+        WHERE f.accession = ?
+        GROUP BY f.normalized_sha256
+    """, [accession]).fetchone()
+    if stored != (hashlib.sha256(raw).hexdigest(), len(doc["holdings"]), expected):
+        raise ValueError("database reconciliation mismatch")
+    return changed, len(doc["holdings"])
+
+
+def read_batch(process, ref, path):
+    process.stdin.write(f"{ref}:{path}\n".encode())
+    process.stdin.flush()
+    fields = process.stdout.readline().split()
+    if len(fields) == 2 and fields[1] == b"missing":
+        raise FileNotFoundError(path)
+    if len(fields) != 3 or fields[1] != b"blob":
+        raise OSError("unexpected git blob response")
+    size = int(fields[2])
+    blob = process.stdout.read(size)
+    if len(blob) != size or process.stdout.read(1) != b"\n":
+        raise OSError("incomplete git blob response")
+    return gzip.decompress(blob)
+
+
+def audit(db, process, ref, candidates, insert):
+    checked = Counter()
+    failures = []
+    for source, path in candidates:
+        accession, form = source["accession"], source["form"]
+        try:
+            raw = read_batch(process, ref, path)
+            doc = json.loads(raw, parse_float=Decimal)
+            identity = "manager_cik" if FORMS[form] == "13f" else "registrant_cik"
+            if (doc["accession"], doc["form"], doc["filing_date"], doc[identity], doc["source"]) != (
+                accession, form, source["filing_date"], source["cik"], source["source"]
+            ):
+                raise ValueError("normalized document and checkpoint metadata disagree")
+            changed, count = reconcile(db, accession, form, raw, doc, insert=insert)
+        except (ValueError, KeyError, ArithmeticError, EOFError, FileNotFoundError,
+                gzip.BadGzipFile, ConstraintException, ConversionException) as exc:
+            failures.append({"accession": accession, "reason": str(exc)})
+        else:
+            checked["reconciled"] += 1
+            checked["inserted"] += int(changed)
+            checked[FORMS[form] + "_rows"] += count
+    return checked, failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--ref", required=True)
+    parser.add_argument("--quarter", required=True, metavar="YYYYQn")
+    parser.add_argument("--sample-per-form", type=int)
+    parser.add_argument("--issuer-observations", type=Path)
+    parser.add_argument("--verify-only", action="store_true")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[1-9][0-9]{3}Q[1-4]", args.quarter):
+        parser.error("--quarter must be YYYYQ1 through YYYYQ4")
+    if args.sample_per_form is not None and args.sample_per_form <= 0:
+        parser.error("--sample-per-form must be positive")
+    if args.verify_only and (not args.database.is_file() or args.issuer_observations):
+        parser.error("--verify-only requires an existing database without issuer import")
+    ref = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], text=True
+    ).strip()
+    year, quarter = int(args.quarter[:4]), int(args.quarter[-1])
+    start = f"{year}-{3 * quarter - 2:02}-01"
+    end = f"{year}-{3 * quarter + 1:02}-01" if quarter < 4 else f"{year + 1}-01-01"
+    start_time = perf_counter()
+    with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as process:
+        catalogue = json.loads(read_batch(process, ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
+        archive = json.loads(read_batch(process, ref, ROOT + "archive_state.json.gz"))
+        counts, candidates = inventory(catalogue, archive, start, end)
+        del catalogue, archive
+        if args.sample_per_form is not None:
+            selected = Counter()
+            sample = []
+            for candidate in sorted(candidates, key=lambda p: hashlib.sha256(p[0]["accession"].encode()).digest()):
+                form = candidate[0]["form"]
+                if selected[form] < args.sample_per_form:
+                    sample.append(candidate)
+                    selected[form] += 1
+            candidates = sample
+        with open_store(args.database, read_only=args.verify_only) as db:
+            if args.issuer_observations:
+                load_issuer_observations(db, args.issuer_observations)
+            checked, failures = audit(db, process, ref, candidates, not args.verify_only)
+            statuses = db.execute("""
+                SELECT f.family, s.status, count(*)
+                FROM ownership_revision_status s JOIN filings f USING (accession)
+                WHERE f.filing_date >= ? AND f.filing_date < ?
+                GROUP BY ALL ORDER BY ALL
+            """, [start, end]).fetchall()
+        process.stdin.close()
+        if process.wait() != 0:
+            raise OSError("git blob reader failed")
+    report = {
+        "schema_version": 1, "source_commit": ref, "quarter": args.quarter,
+        "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
+        "source_coverage": dict(counts), "selected": len(candidates),
+        "results": dict(checked), "failures": failures, "revision_status": statuses,
+        "database_bytes": args.database.stat().st_size,
+        "elapsed_seconds": round(perf_counter() - start_time, 3),
+    }
+    with NamedTemporaryFile("w", dir=args.report.parent, delete=False) as output:
+        temporary = Path(output.name)
+        json.dump(report, output, indent=2, sort_keys=True)
+        output.write("\n")
+    temporary.replace(args.report)
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

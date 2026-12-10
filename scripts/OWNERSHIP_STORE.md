@@ -42,3 +42,20 @@ A wider spot check scanned 60 archive files. It loaded 15 eligible accessions wi
 3. Dec 20 ownership integration: compare the old and candidate reads for issuer and investor drilldowns, separate firm and fund views, explicit missing-data states, pagination and CSV. Keep the existing reader selectable and preserve its current version. Use the reviewed release process to enable the candidate only after reconciliation and browser acceptance.
 4. Dec 24 core infrastructure: validate scheduled checkpoint handoff with #21, refresh monitoring and fundamentals dependencies, and verify rollback from production. On a material regression, restore the previously reviewed reader configuration and re-run issuer and investor smoke tests. Leave the archive and both snapshots intact.
 5. Set a historical ETA after measuring sustained ingestion and reconciliation throughput in an isolated lane.
+
+## Audit a pinned checkpoint
+
+Run the branch's audit script from the repository root. The source ref selects the SEC catalogue, archive state and normalized objects as one snapshot. The output database and report must be local or on approved private storage.
+
+```bash
+python scripts/audit_ownership_shadow.py /scratch/ownership-audited.duckdb /scratch/ownership-audit.json \
+  --quarter 2026Q4 --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e \
+  --sample-per-form 150
+python scripts/audit_ownership_shadow.py /scratch/ownership-audited.duckdb /scratch/ownership-verify.json \
+  --quarter 2026Q4 --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e \
+  --sample-per-form 150 --verify-only
+```
+
+Omit the sample limit for the full checkpoint. The report separates catalogue coverage, archive-state-only accessions, missing normalized documents, metadata conflicts and loaded rows. It checks source metadata, normalized payload hash, row count and reported USD at accession level. The verifier reopens the persisted database read-only. It never publishes a candidate. A zero exit code confirms the selected documents reconciled. Review the report's coverage and revision statuses before using the candidate for product parity.
+
+The pinned checkpoint contained 19,143 discovered ownership accessions across the two records. It listed normalized documents for 18,722 after excluding 18 filing-date conflicts. Another 394 archived accessions lacked a normalized document and nine were not archived. The stratified checkpoint sample reconciled 600 accessions with 196,104 manager positions and 205,218 fund positions in 49.6 seconds locally and used 94.6 MB of DuckDB storage with issuer observations. The effective views withheld 53 amendment records whose baselines were absent from the sample. These are sample results; durable storage, sustained throughput and full quarter coverage remain release gates.

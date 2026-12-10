@@ -23,10 +23,11 @@ STANDALONE_FUND_BASES = {
 }
 
 
-def open_store(path):
-    database = duckdb.connect(str(path))
+def open_store(path, *, read_only=False):
+    database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
-    database.execute(Path(__file__).with_suffix(".sql").read_text())
+    if not read_only:
+        database.execute(Path(__file__).with_suffix(".sql").read_text())
     return database
 
 
@@ -59,8 +60,8 @@ def revision_kind(doc):
     )
 
 
-def decimal_value(value):
-    if value is None or value == "":
+def decimal_value(value, *, allow_unavailable=False):
+    if value is None or value == "" or (allow_unavailable and value == "N/A"):
         return None
     number = Decimal(str(value))
     if not number.is_finite():
@@ -84,7 +85,7 @@ def position_rows(doc, family):
                    quantity, row.get("share_type"), row.get("put_call") or None, value)
         else:
             yield (doc["accession"], index, sid, row.get("issuer"), cusip or None,
-                   row.get("isin"), row.get("asset_category"), decimal_value(row.get("balance")),
+                   row.get("isin"), row.get("asset_category"), decimal_value(row.get("balance"), allow_unavailable=True),
                    row.get("balance_units"), row.get("currency_code"),
                    decimal_value(row.get("reported_value_usd")))
 
