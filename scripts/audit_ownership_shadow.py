@@ -56,13 +56,7 @@ def inventory(catalogue, archive, start, end):
     return counts, candidates
 
 
-def reconcile(db, accession, form, raw, doc, *, insert):
-    if insert:
-        changed = load_filing(db, doc, hashlib.sha256(raw).hexdigest())
-    else:
-        changed = False
-    firm = FORMS[form] == "13f"
-    table = "firm_holdings" if firm else "fund_holdings"
+def expected_totals(raw, doc, firm):
     with localcontext() as ctx:
         ctx.prec = 50
         expected = Decimal(0)
@@ -71,15 +65,40 @@ def reconcile(db, accession, form, raw, doc, *, insert):
             if usd is None and firm and doc.get("legacy_value_thousands_field_contains") == "USD":
                 usd = position["value_thousands"]
             expected += Decimal(str(usd))
+    return hashlib.sha256(raw).hexdigest(), len(doc["holdings"]), expected
+
+
+def assert_totals(expected, stored):
+    if stored != expected:
+        raise ValueError("database reconciliation mismatch")
+    return expected[1]
+
+
+def reconcile(db, accession, form, raw, doc, *, insert):
+    firm = FORMS[form] == "13f"
+    expected = expected_totals(raw, doc, firm)
+    changed = load_filing(db, doc, expected[0]) if insert else False
+    table = "firm_holdings" if firm else "fund_holdings"
     stored = db.execute(f"""
         SELECT f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
         FROM filings f LEFT JOIN {table} h USING (accession)
         WHERE f.accession = ?
         GROUP BY f.normalized_sha256
     """, [accession]).fetchone()
-    if stored != (hashlib.sha256(raw).hexdigest(), len(doc["holdings"]), expected):
-        raise ValueError("database reconciliation mismatch")
-    return changed, len(doc["holdings"])
+    return changed, assert_totals(expected, stored)
+
+
+def stored_totals(db):
+    evidence = {}
+    for family, table in (("firm", "firm_holdings"), ("fund", "fund_holdings")):
+        rows = db.execute(f"""
+            SELECT f.accession, f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
+            FROM filings f LEFT JOIN {table} h USING (accession)
+            WHERE f.family = ?
+            GROUP BY f.accession, f.normalized_sha256
+        """, [family]).fetchall()
+        evidence.update((accession, (digest, count, value)) for accession, digest, count, value in rows)
+    return evidence
 
 
 def read_batch(process, ref, path):
@@ -111,12 +130,17 @@ def decode_document(source, raw):
 def audit(db, process, ref, candidates, insert):
     checked = Counter()
     failures = []
+    stored = None if insert else stored_totals(db)
     for source, path in candidates:
         accession, form = source["accession"], source["form"]
         try:
             raw = read_batch(process, ref, path)
             doc = decode_document(source, raw)
-            changed, count = reconcile(db, accession, form, raw, doc, insert=insert)
+            if insert:
+                changed, count = reconcile(db, accession, form, raw, doc, insert=True)
+            else:
+                changed = False
+                count = assert_totals(expected_totals(raw, doc, FORMS[form] == "13f"), stored.get(accession))
         except (ValueError, KeyError, ArithmeticError, EOFError, FileNotFoundError,
                 gzip.BadGzipFile, ConstraintException, ConversionException) as exc:
             failures.append({"accession": accession, "reason": str(exc)})

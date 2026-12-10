@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     import ownership_store as store
+    from audit_ownership_shadow import stored_totals
     from read_ownership_shadow import csv_value, read_page
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -107,10 +108,12 @@ class OwnershipStoreTests(unittest.TestCase):
         paths = [((Path(alternate) if alternate else root / folder) / (acc + ".json.gz"))
                  for folder, acc, _, _ in files]
         self.assertTrue(all(path.is_file() for path in paths), paths)
+        expected_totals = {}
         for path, (_, accession, table, value_key) in zip(paths, files):
             raw = gzip.decompress(path.read_bytes())
             doc = json.loads(raw, parse_float=Decimal)
             expected = sum(Decimal(str(row[value_key])) for row in doc["holdings"])
+            expected_totals[accession] = (hashlib.sha256(raw).hexdigest(), len(doc["holdings"]), expected)
             self.assertTrue(store.load_archive(self.db, path))
             self.assertFalse(store.load_archive(self.db, path))
             self.assertEqual(self.db.execute(
@@ -119,6 +122,8 @@ class OwnershipStoreTests(unittest.TestCase):
             self.assertEqual(self.db.execute(
                 "SELECT normalized_sha256, source_url FROM filings WHERE accession = ?", [accession]
             ).fetchone(), (hashlib.sha256(raw).hexdigest(), doc["source"]))
+
+        self.assertEqual(stored_totals(self.db), expected_totals)
 
         for accession, security, shares, value in [
             ("0001104659-26-117771", "cusip:67066G104", 1241900, 283625122),
