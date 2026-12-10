@@ -1,6 +1,14 @@
 name: S&P 1500 fundamentals ingestion
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collect_filed_statements.py'
+      - 'scripts/sec_statement_index.py'
+      - 'scripts/publish_fundamental_checkpoint.py'
+      - 'tests/test_fundamental_filed_statements.py'
+      - 'CapitalSignal/fundamentals/**'
+      - '.github/workflows/sp1500-fundamentals.yml'
   push:
     branches: [main]
     paths:
@@ -18,7 +26,22 @@ concurrency:
   group: sp1500-fundamentals
   cancel-in-progress: false
 jobs:
+  validate_pr:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl==3.1.5
+      - run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
+      - run: node --check CapitalSignal/fundamentals/workspace.js
   ingest:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
