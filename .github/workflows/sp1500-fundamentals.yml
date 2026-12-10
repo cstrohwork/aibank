@@ -7,6 +7,8 @@ on:
       - '.github/workflows/sp1500-fundamentals.yml'
       - 'scripts/ingest_sp1500_fundamentals.py'
       - 'scripts/publish_fundamental_checkpoint.py'
+      - 'scripts/collect_filed_statements.py'
+      - 'scripts/sec_statement_index.py'
       - 'CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json'
   schedule:
     - cron: '43 5 * * *'
@@ -29,6 +31,11 @@ jobs:
       - run: pip install openpyxl==3.1.5
       - name: Validate ingestion and date safeguards
         run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
+      - name: Collect original pilot statement tables
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
+        run: timeout --signal=INT 240 python scripts/collect_filed_statements.py
       - name: Ingest current universe and SEC reported fundamentals
         env:
           SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
