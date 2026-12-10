@@ -26,7 +26,7 @@ class OwnershipStoreTests(unittest.TestCase):
         self.db = store.open_store(":memory:")
         self.addCleanup(self.db.close)
 
-    def load(self, number, filed, kind=None, **changes):
+    def load(self, number, filed, kind=None, *, evidence=None, **changes):
         doc = {
             "accession": f"0000000001-26-{number:06}",
             "form": "13F-HR/A" if kind else "13F-HR",
@@ -39,7 +39,7 @@ class OwnershipStoreTests(unittest.TestCase):
         }
         doc.update(changes)
         raw = json.dumps(doc).encode()
-        return store.load_filing(self.db, doc, hashlib.sha256(raw).hexdigest())
+        return store.load_filing(self.db, doc, hashlib.sha256(raw).hexdigest(), date_evidence=evidence)
 
     def effective(self):
         return [row[0] for row in self.db.execute(
@@ -77,6 +77,25 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM filings").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM entities").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM securities").fetchone()[0], 1)
+
+    def test_verified_filing_date_changes_revision_order_without_rewriting_source(self):
+        accepted, official = date(2026, 10, 2), date(2026, 10, 4)
+        evidence = store.FilingDateEvidence(accepted, official, accepted, "a" * 64, "b" * 64,
+                                            "c" * 40, "d" * 64)
+        accession = "0000000001-26-000002"
+        self.load(1, "2026-10-01")
+        self.load(3, "2026-10-03", "RESTATEMENT")
+        self.assertTrue(self.load(2, "2026-10-02", "NEW HOLDINGS", evidence=evidence))
+        self.assertFalse(self.load(2, "2026-10-02", "NEW HOLDINGS", evidence=evidence))
+        self.assertFalse(self.load(2, "2026-10-02", "NEW HOLDINGS"))
+        store.check_filing_date(self.db, accession, evidence)
+        self.assertEqual(self.effective(), [accession, "0000000001-26-000003"])
+        _, rows, _ = read_page(self.db, "firm", date(2026, 9, 30), cusip="67066G104")
+        self.assertEqual(rows[0]["filing_date"], official)
+        self.load(4, "2026-10-02")
+        with self.assertRaisesRegex(ValueError, "filing-date evidence differs"):
+            self.load(4, "2026-10-02", evidence=evidence)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM filing_date_evidence").fetchone(), (1,))
 
     def test_standalone_fund_precision_matches_normalized_archive(self):
         doc = {

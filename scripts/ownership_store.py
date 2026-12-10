@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build an isolated ownership database from normalized, accession-scoped SEC archives."""
 import argparse
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 import gzip
@@ -120,7 +121,29 @@ def insert_rows(db, table, rows, ignore_conflicts=False):
         ])
 
 
-def load_filing(db, doc, digest):
+@dataclass(frozen=True)
+class FilingDateEvidence:
+    normalized_filing_date: date
+    official_filing_date: date
+    acceptance_date: date
+    raw_sha256: str
+    release_sha256: str
+    source_commit: str
+    audit_sha256: str
+
+    def values(self):
+        return (self.normalized_filing_date, self.official_filing_date, self.acceptance_date,
+                self.raw_sha256, self.release_sha256, self.source_commit, self.audit_sha256)
+
+
+def check_filing_date(db, accession, evidence):
+    persisted = db.execute("SELECT * FROM filing_date_evidence WHERE accession = ?", [accession]).fetchone()
+    canonical = db.execute("SELECT filing_date FROM filings WHERE accession = ?", [accession]).fetchone()
+    if persisted != (accession, *evidence.values()) or canonical != (evidence.official_filing_date,):
+        raise ValueError(f"filing-date evidence differs for {accession}")
+
+
+def load_filing(db, doc, digest, *, date_evidence=None):
     accession = doc["accession"]
     if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
         raise ValueError("invalid accession")
@@ -134,6 +157,10 @@ def load_filing(db, doc, digest):
     reporter = registrant if family == "firm" else fund_identity(doc, registrant)
     report_date = date.fromisoformat(doc["report_date"])
     filing_date = date.fromisoformat(doc["filing_date"])
+    if date_evidence is not None:
+        if not filing_date == date_evidence.normalized_filing_date == date_evidence.acceptance_date:
+            raise ValueError("filing-date evidence disagrees with the normalized filing")
+        filing_date = date_evidence.official_filing_date
 
     db.execute("BEGIN TRANSACTION")
     try:
@@ -141,6 +168,8 @@ def load_filing(db, doc, digest):
         if existing:
             if existing[0] != digest:
                 raise ValueError(f"normalized archive changed for {accession}")
+            if date_evidence is not None:
+                check_filing_date(db, accession, date_evidence)
             db.execute("COMMIT")
             return False
         entities = sorted({(reporter,), (registrant,)})
@@ -152,6 +181,9 @@ def load_filing(db, doc, digest):
             accession, reporter, registrant, form, family, report_date, filing_date,
             doc.get("accepted_at") or None, revision_kind(doc), doc["source"], digest, len(rows),
         ])
+        if date_evidence is not None:
+            db.execute("INSERT INTO filing_date_evidence VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                       (accession, *date_evidence.values()))
         if family == "firm":
             observed = [(reporter, accession, "13f_manager", doc.get("manager_name"))]
         else:
@@ -212,16 +244,17 @@ def load_issuer_observations(db, path):
         raise
 
 
-SNAPSHOT_TABLES = (
+LEGACY_SNAPSHOT_TABLES = (
     "entities", "entity_observations", "funds", "securities", "issuer_observations",
     "filings", "firm_holdings", "fund_holdings", "ownership_revision_status",
 )
+SNAPSHOT_TABLES = (*LEGACY_SNAPSHOT_TABLES, "filing_date_evidence")
 
 
 def export_snapshot(db, directory):
     """Write an immutable local snapshot. Only a directory with a manifest is complete."""
     directory.mkdir()
-    manifest = {"schema_version": 1, "tables": {}}
+    manifest = {"schema_version": 2, "tables": {}}
     db.execute("BEGIN TRANSACTION")
     try:
         for table in SNAPSHOT_TABLES:

@@ -5,16 +5,22 @@ import hashlib
 import json
 from pathlib import Path
 
-from ownership_store import SNAPSHOT_TABLES, open_store
+from ownership_store import LEGACY_SNAPSHOT_TABLES, SNAPSHOT_TABLES, open_store
 
 
 def verify_snapshot(db, directory):
     manifest = json.loads((directory / "manifest.json").read_text())
     entries = manifest.get("tables")
-    if manifest.get("schema_version") != 1 or not isinstance(entries, dict) or set(entries) != set(SNAPSHOT_TABLES):
+    tables = {1: LEGACY_SNAPSHOT_TABLES, 2: SNAPSHOT_TABLES}.get(manifest.get("schema_version"))
+    if tables is None or not isinstance(entries, dict) or set(entries) != set(tables):
         raise ValueError("invalid ownership snapshot manifest")
+    if tables == LEGACY_SNAPSHOT_TABLES and db.execute("""
+        SELECT count(*) FROM information_schema.tables
+        WHERE table_schema = 'main' AND table_name = 'filing_date_evidence'
+    """).fetchone()[0] and db.execute("SELECT EXISTS(SELECT 1 FROM filing_date_evidence)").fetchone()[0]:
+        raise ValueError("legacy snapshot omits filing-date evidence")
     verified = {}
-    for table in SNAPSHOT_TABLES:
+    for table in tables:
         path = directory / (table + ".parquet")
         entry = entries[table]
         if path.stat().st_size != entry["bytes"]:

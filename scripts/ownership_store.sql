@@ -36,6 +36,17 @@ CREATE TABLE IF NOT EXISTS filings (
     normalized_sha256 VARCHAR NOT NULL,
     source_position_count INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS filing_date_evidence (
+    accession VARCHAR PRIMARY KEY REFERENCES filings(accession),
+    normalized_filing_date DATE NOT NULL,
+    official_filing_date DATE NOT NULL,
+    acceptance_date DATE NOT NULL,
+    raw_sha256 VARCHAR NOT NULL,
+    release_sha256 VARCHAR NOT NULL,
+    source_commit VARCHAR NOT NULL,
+    audit_sha256 VARCHAR NOT NULL,
+    CHECK (normalized_filing_date = acceptance_date AND official_filing_date <> normalized_filing_date)
+);
 CREATE TABLE IF NOT EXISTS firm_holdings (
     accession VARCHAR REFERENCES filings(accession),
     source_row INTEGER,

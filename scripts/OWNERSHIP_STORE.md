@@ -120,3 +120,17 @@ python scripts/audit_ownership_source_gaps.py /scratch/ownership-source-gaps.jso
 The audit verifies archived bytes and, for applicable date conflicts, records the original normalized payload hash and row count. A bounded run covers only its selected shards. Inspect the total shard count, unresolved selections and per-accession errors before interpreting coverage. Accessions without archived submissions are reported separately.
 
 All 18 filing-date conflicts at the pinned Dec 10 checkpoint matched the catalogue's date in the primary SEC header. The archive dates instead matched the SEC acceptance day. Their original normalized payloads contained 1,928 positions, including 1,522 for the September 2026 reporting period. The audit does not alter or load those positions. Keep the source bytes and both date fields when applying a correction and coordinate upstream normalization with #21.
+
+### Replay verified filing dates on a shadow copy
+
+Use the focused source audit that includes normalized hashes for all 18 conflicts at the pinned checkpoint. Pin its SHA-256 independently and run against a copy of the candidate with those accessions withheld.
+
+```bash
+cp /scratch/ownership-candidate.duckdb /scratch/ownership-date-replay.duckdb
+python scripts/audit_ownership_shadow.py /scratch/ownership-date-replay.duckdb \
+  /scratch/ownership-date-load.json --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e \
+  --quarter 2026Q4 --max-new 18 --filing-date-audit /scratch/source-dates-enriched.json \
+  --filing-date-audit-sha256 431b45e77424dc11000d2adfeaa31be2a5aa3dd3c9676c4a8d9a6b46b581ce95
+```
+
+Repeat the bounded load, then replace `--max-new 18` with `--verify-only` and use a separate report path. The verifier checks every eligible accession, normalized payload hash, position count and reported USD, including the corrected dates and persisted provenance. The canonical filing date controls amendment order and the readers' displayed filing date. The normalized payload and its hash are preserved. Filing-date evidence records the original normalized date, official date, acceptance date, raw/release hashes and checkpoint/audit references. An already-loaded accession with conflicting proof requires a clean candidate replay. Keep the prior database and snapshot for rollback. Parquet schema version 2 includes the evidence table. The verifier still supports version 1 against candidates with no date corrections.

@@ -2,6 +2,7 @@
 """Load and reconcile a shadow candidate against a pinned SEC archive checkpoint."""
 import argparse
 from collections import Counter
+from datetime import date
 from decimal import Decimal, localcontext
 import gzip
 import hashlib
@@ -14,15 +15,39 @@ from time import perf_counter
 
 from duckdb import ConstraintException, ConversionException
 
-from ownership_store import load_filing, load_issuer_observations, open_store
+from ownership_store import FilingDateEvidence, check_filing_date, load_filing, load_issuer_observations, open_store
 
 
 ROOT = "CapitalSignal/data/history/"
 FORMS = {"13F-HR": "13f", "13F-HR/A": "13f", "NPORT-P": "funds", "NPORT-P/A": "funds"}
 
 
-def inventory(catalogue, archive, start, end):
+def audited_date_evidence(raw, digest, ref, quarter):
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("filing-date audit checksum differs")
+    report = json.loads(raw)
+    if (
+        report["source_commit"] != ref or report["quarter"] != quarter
+        or report["unresolved_selected"] or report["errors"]
+    ):
+        raise ValueError("filing-date audit does not match the checkpoint or has unresolved selections")
+    verified = {}
+    for row in report["findings"]:
+        if row["classification"] != "official_filing_date_matches_catalogue":
+            continue
+        accession = row["accession"]
+        if accession in verified or not all(re.fullmatch(r"[0-9a-f]{64}", row[key])
+                                            for key in ("raw_sha256", "release_sha256", "normalized_sha256")):
+            raise ValueError("invalid or duplicate filing-date evidence")
+        verified[accession] = row
+    if len(verified) != report["results"].get("official_filing_date_matches_catalogue", 0):
+        raise ValueError("filing-date audit totals differ from its evidence")
+    return verified
+
+
+def inventory(catalogue, archive, start, end, *, dates=None, source_commit=None, audit_digest=None):
     expected = {row["accession"]: row for row in catalogue}
+    dates = dates or {}
     counts = Counter()
     candidates = []
     for accession in sorted(expected.keys() | archive.keys()):
@@ -37,7 +62,9 @@ def inventory(catalogue, archive, start, end):
             counts["in_catalogue"] += 1
         else:
             counts["archive_state_only"] += 1
-        if len({(row["form"], row["filing_date"], row["cik"]) for row in sources}) != 1:
+        conflict = len({(row["form"], row["filing_date"], row["cik"]) for row in sources}) != 1
+        proof = dates.get(accession)
+        if conflict and proof is None:
             counts["metadata_conflict"] += 1
             continue
         if not archived or archived.get("status") != "archived":
@@ -52,7 +79,29 @@ def inventory(catalogue, archive, start, end):
             counts["normalized_path_conflict"] += 1
         else:
             counts["normalized_document_listed"] += 1
+            if proof is not None:
+                if (
+                    not conflict or not catalogued
+                    or not start <= catalogued["filing_date"] < end
+                    or (catalogued["form"], catalogued["cik"]) != (form, archived["cik"])
+                    or (proof["form"], proof["archive_filing_date"], proof["acceptance_date"],
+                        proof["official_filing_date"], proof["catalogue_filing_date"],
+                        proof["raw_sha256"], proof["release_sha256"])
+                    != (form, archived["filing_date"], archived["filing_date"],
+                        catalogued["filing_date"], catalogued["filing_date"],
+                        archived["sha256"], archived["release_asset_sha256"])
+                ):
+                    raise ValueError(f"filing-date evidence conflicts with checkpoint for {accession}")
+                evidence = FilingDateEvidence(
+                    date.fromisoformat(archived["filing_date"]), date.fromisoformat(catalogued["filing_date"]),
+                    date.fromisoformat(proof["acceptance_date"]), proof["raw_sha256"], proof["release_sha256"],
+                    source_commit, audit_digest,
+                )
+                archived = {**archived, "date_evidence": evidence, "audited_normalized": proof}
+                counts["verified_filing_date_corrections"] += 1
             candidates.append((archived, ROOT + path))
+    if counts["verified_filing_date_corrections"] != len(dates):
+        raise ValueError("filing-date evidence includes unverifiable accessions")
     return counts, candidates
 
 
@@ -74,10 +123,10 @@ def assert_totals(expected, stored):
     return expected[1]
 
 
-def reconcile(db, accession, form, raw, doc, *, insert):
+def reconcile(db, accession, form, raw, doc, *, insert, date_evidence=None):
     firm = FORMS[form] == "13f"
     expected = expected_totals(raw, doc, firm)
-    changed = load_filing(db, doc, expected[0]) if insert else False
+    changed = load_filing(db, doc, expected[0], date_evidence=date_evidence) if insert else False
     table = "firm_holdings" if firm else "fund_holdings"
     stored = db.execute(f"""
         SELECT f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
@@ -136,11 +185,20 @@ def audit(db, process, ref, candidates, insert):
         try:
             raw = read_batch(process, ref, path)
             doc = decode_document(source, raw)
+            evidence = source.get("date_evidence")
+            if evidence is not None:
+                proof = source["audited_normalized"]
+                if (hashlib.sha256(raw).hexdigest(), doc["report_date"], len(doc["holdings"])) != (
+                    proof["normalized_sha256"], proof["reporting_period"], proof["normalized_rows"],
+                ):
+                    raise ValueError("normalized document differs from filing-date audit")
             if insert:
-                changed, count = reconcile(db, accession, form, raw, doc, insert=True)
+                changed, count = reconcile(db, accession, form, raw, doc, insert=True, date_evidence=evidence)
             else:
                 changed = False
                 count = assert_totals(expected_totals(raw, doc, FORMS[form] == "13f"), stored.get(accession))
+                if evidence is not None:
+                    check_filing_date(db, accession, evidence)
         except (ValueError, KeyError, ArithmeticError, EOFError, FileNotFoundError,
                 gzip.BadGzipFile, ConstraintException, ConversionException) as exc:
             failures.append({"accession": accession, "reason": str(exc)})
@@ -148,6 +206,8 @@ def audit(db, process, ref, candidates, insert):
             checked["reconciled"] += 1
             checked["inserted"] += int(changed)
             checked[FORMS[form] + "_rows"] += count
+            if evidence is not None:
+                checked["filing_date_corrections_reconciled"] += 1
     return checked, failures
 
 
@@ -176,6 +236,8 @@ def main():
     parser.add_argument("--sample-per-form", type=int)
     parser.add_argument("--issuer-observations", type=Path)
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--filing-date-audit", type=Path)
+    parser.add_argument("--filing-date-audit-sha256")
     parser.add_argument("--max-new", type=int, metavar="N",
                         help="load at most N accessions not already in this candidate")
     args = parser.parse_args()
@@ -187,18 +249,25 @@ def main():
         parser.error("--max-new requires a positive limit and cannot be combined with sample or verify-only")
     if args.verify_only and (not args.database.is_file() or args.issuer_observations):
         parser.error("--verify-only requires an existing database without issuer import")
+    if bool(args.filing_date_audit) != bool(args.filing_date_audit_sha256):
+        parser.error("provide both the filing-date audit and its SHA-256")
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], text=True
     ).strip()
     year, quarter = int(args.quarter[:4]), int(args.quarter[-1])
     start = f"{year}-{3 * quarter - 2:02}-01"
     end = f"{year}-{3 * quarter + 1:02}-01" if quarter < 4 else f"{year + 1}-01-01"
+    dates = None
+    if args.filing_date_audit:
+        dates = audited_date_evidence(args.filing_date_audit.read_bytes(),
+                                      args.filing_date_audit_sha256, ref, args.quarter)
     start_time = perf_counter()
     with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as process:
         catalogue = json.loads(read_batch(process, ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
         archive = json.loads(read_batch(process, ref, ROOT + "archive_state.json.gz"))
-        counts, candidates = inventory(catalogue, archive, start, end)
+        counts, candidates = inventory(catalogue, archive, start, end, dates=dates,
+                                       source_commit=ref, audit_digest=args.filing_date_audit_sha256)
         del catalogue, archive
         if args.sample_per_form is not None:
             selected = Counter()
@@ -229,6 +298,7 @@ def main():
     report = {
         "schema_version": 1, "source_commit": ref, "quarter": args.quarter,
         "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
+        "filing_date_audit_sha256": args.filing_date_audit_sha256,
         "source_coverage": dict(counts), "selected": len(candidates),
         "previously_loaded_not_rechecked": prior, "deferred_by_batch_limit": deferred_by_limit,
         "results": dict(checked), "failures": failures, "revision_status": statuses,
