@@ -29,13 +29,15 @@ class StagedOwnershipTests(unittest.TestCase):
                 }, "digest")
             html.write_text("<html>Tampered</html>")
             audit = {
-                "verify_only": True, "quarter": "2026Q4", "source_commit": "a" * 40,
+                "schema_version": 2, "verify_only": True, "quarter": "2026Q4", "source_commit": "a" * 40,
                 "source_coverage": {"normalized_document_listed": 1},
                 "results": {"reconciled": 1, "13f_rows": 1},
             }
             with open_store(database, read_only=True) as db:
                 audit["database_sha256"] = candidate_digest(db)
                 validate_checkpoint(db, audit)
+                with self.assertRaisesRegex(ValueError, "complete, read-only audit"):
+                    validate_checkpoint(db, {**audit, "schema_version": 1})
                 with self.assertRaisesRegex(ValueError, "checksum differs from the reviewed page"):
                     stage(db, audit, html, output, date(2026, 9, 30), date(2026, 12, 9), 100,
                           page_sha256="a" * 64)

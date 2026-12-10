@@ -22,7 +22,7 @@ SEC_PATH = r"https://www\.sec\.gov/Archives/edgar/data/[0-9]+/[A-Za-z0-9._/-]+"
 
 def validate_checkpoint(db, audit):
     if (
-        not audit.get("verify_only") or audit.get("failures")
+        audit.get("schema_version") != 2 or not audit.get("verify_only") or audit.get("failures")
         or audit.get("sample_per_form") is not None
         or not re.fullmatch(r"[0-9a-f]{40}", str(audit.get("source_commit")))
         or not re.fullmatch(r"[1-9][0-9]{3}Q[1-4]", str(audit.get("quarter")))

@@ -16,7 +16,8 @@ from time import perf_counter
 from duckdb import ConstraintException, ConversionException
 
 from ownership_store import (
-    FilingDateEvidence, candidate_digest, check_filing_date, load_filing, load_issuer_observations, open_store,
+    FilingDateEvidence, assert_totals, candidate_digest, check_filing_date, cik_id, filing_totals, fund_identity,
+    load_filing, load_issuer_observations, open_store,
 )
 
 
@@ -119,24 +120,13 @@ def expected_totals(raw, doc, firm):
     return hashlib.sha256(raw).hexdigest(), len(doc["holdings"]), expected
 
 
-def assert_totals(expected, stored):
-    if stored != expected:
-        raise ValueError("database reconciliation mismatch")
-    return expected[1]
-
-
 def reconcile(db, accession, form, raw, doc, *, insert, date_evidence=None):
     firm = FORMS[form] == "13f"
     expected = expected_totals(raw, doc, firm)
-    changed = load_filing(db, doc, expected[0], date_evidence=date_evidence) if insert else False
-    table = "firm_holdings" if firm else "fund_holdings"
-    stored = db.execute(f"""
-        SELECT f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
-        FROM filings f LEFT JOIN {table} h USING (accession)
-        WHERE f.accession = ?
-        GROUP BY f.normalized_sha256
-    """, [accession]).fetchone()
-    return changed, assert_totals(expected, stored)
+    if insert:
+        changed = load_filing(db, doc, expected[0], date_evidence=date_evidence, source_totals=expected)
+        return changed, expected[1]
+    return False, assert_totals(expected, filing_totals(db, accession, "firm" if firm else "fund"))
 
 
 def stored_totals(db):
@@ -198,6 +188,8 @@ def audit(db, process, ref, candidates, insert):
                 changed, count = reconcile(db, accession, form, raw, doc, insert=True, date_evidence=evidence)
             else:
                 changed = False
+                if FORMS[form] == "funds":
+                    fund_identity(doc, cik_id(source["cik"]))
                 count = assert_totals(expected_totals(raw, doc, FORMS[form] == "13f"), stored.get(accession))
                 if evidence is not None:
                     check_filing_date(db, accession, evidence)
@@ -311,7 +303,7 @@ def main():
         if process.wait() != 0:
             raise OSError("git blob reader failed")
     report = {
-        "schema_version": 1, "source_commit": ref, "quarter": args.quarter,
+        "schema_version": 2, "source_commit": ref, "quarter": args.quarter,
         "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
         "sample_offset_per_form": args.sample_offset_per_form,
         "filing_date_audit_sha256": args.filing_date_audit_sha256,

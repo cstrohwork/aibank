@@ -62,6 +62,8 @@ The pinned checkpoint contained 19,143 discovered ownership accessions across th
 
 For bounded ingestion, use `--max-new N` with the same database and pinned source revision. Each filing commits independently. Subsequent bounded batches skip committed accessions and count them as previously loaded without rechecking them. Before accepting the candidate, run `--verify-only` with neither a sample nor a batch limit to check every eligible accession against the pinned checkpoint.
 
+Audited loads compare the normalized hash, position count and reported USD total inside each filing transaction. A mismatch rolls back the filing, positions and linked identity observations together. The next bounded run can retry the accession. The full read-only check also validates fund identity from the pinned normalized document. A standalone fund record whose identity cites a matching LEI must agree with both identifiers when provided. Two zero placeholders cannot substantiate the match.
+
 ## Candidate product reads
 
 The reader queries an immutable candidate read-only by report date, filing lane and CUSIP or reporting entity. It returns source-linked position lines, including precise decimal values and explicit missing quantities. Separating the two lanes and retaining the instrument, quantity unit and option side prevents aggregation across incompatible positions. The JSON next cursor and CSV page output use the same ordering.
@@ -103,7 +105,7 @@ python scripts/stage_ownership_product.py /scratch/ownership-candidate.duckdb \
   --page-sha256 <reviewed-index-html-sha256>
 ```
 
-Use a complete read-only audit produced against the exact database file. The stager compares that file's SHA-256 and the reviewed HTML checksum before rendering any output. A rebuilt or updated database requires a fresh audit even if all recorded row counts match. Assemble the stage in a temporary sibling path before making it available for tests. Keep the reviewed rollback files separate from the staging output.
+Use a complete read-only audit produced against the exact database file. The stager requires audit schema version 2, which checks fund identities as well as position totals. It compares the database SHA-256 and the reviewed HTML checksum before rendering any output. A rebuilt or updated database requires a fresh audit even if all recorded row counts match. Assemble the stage in a temporary sibling path before making it available for tests. Keep the reviewed rollback files separate from the staging output.
 
 This compatibility stage contains only 100 displayed managers per issuer by default, restricted to one verified 13F common-share source line per manager. Coverage and concentration describe that bounded list. Fund data remains in its separate candidate read model. Managers requiring aggregation across source lines, conflicting mappings and unresolved amendment chains are held out. Integrating the full firm/fund workspace remains part of product acceptance.
 

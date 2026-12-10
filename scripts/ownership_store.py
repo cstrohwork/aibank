@@ -77,6 +77,12 @@ def fund_identity(doc, registrant):
         raise ValueError("unverified fund registrant")
     if re.fullmatch(r"LEI[A-Z0-9]{20}", key) and basis == "sec_series_lei_without_series_id":
         return "fund:lei:" + key[3:]
+    if basis in {"matching_registrant_series_lei", "matching_registrant_series_lei_and_name"} and (
+        "registrant_lei" in doc or "series_lei_reported" in doc
+    ):
+        lei = str(doc.get("registrant_lei") or "")
+        if not re.fullmatch(r"[A-Z0-9]{20}", lei) or lei == "0" * 20 or lei != doc.get("series_lei_reported"):
+            raise ValueError("fund identity cites an invalid registrant or series LEI match")
     if key == "CIK" + registrant[4:] and basis in STANDALONE_FUND_BASES:
         return "fund:registrant:" + registrant[4:]
     raise ValueError("unverified fund identity")
@@ -156,7 +162,23 @@ def check_filing_date(db, accession, evidence):
         raise ValueError(f"filing-date evidence differs for {accession}")
 
 
-def load_filing(db, doc, digest, *, date_evidence=None):
+def filing_totals(db, accession, family):
+    table = {"firm": "firm_holdings", "fund": "fund_holdings"}[family]
+    return db.execute(f"""
+        SELECT f.normalized_sha256, count(h.source_row), coalesce(sum(h.value_usd), 0)
+        FROM filings f LEFT JOIN {table} h USING (accession)
+        WHERE f.accession = ? AND f.family = ?
+        GROUP BY f.normalized_sha256
+    """, [accession, family]).fetchone()
+
+
+def assert_totals(expected, stored):
+    if stored != expected:
+        raise ValueError("database reconciliation mismatch")
+    return expected[1]
+
+
+def load_filing(db, doc, digest, *, date_evidence=None, source_totals=None):
     accession = doc["accession"]
     if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
         raise ValueError("invalid accession")
@@ -183,6 +205,8 @@ def load_filing(db, doc, digest, *, date_evidence=None):
                 raise ValueError(f"normalized archive changed for {accession}")
             if date_evidence is not None:
                 check_filing_date(db, accession, date_evidence)
+            if source_totals is not None:
+                assert_totals(source_totals, filing_totals(db, accession, family))
             db.execute("COMMIT")
             return False
         entities = sorted({(reporter,), (registrant,)})
@@ -207,6 +231,8 @@ def load_filing(db, doc, digest, *, date_evidence=None):
         insert_rows(db, "securities", securities, ignore_conflicts=True)
         table = "firm_holdings" if family == "firm" else "fund_holdings"
         insert_rows(db, table, rows)
+        if source_totals is not None:
+            assert_totals(source_totals, filing_totals(db, accession, family))
         db.execute("COMMIT")
         return True
     except Exception:

@@ -8,12 +8,13 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     import ownership_store as store
-    from audit_ownership_shadow import stored_totals
+    from audit_ownership_shadow import reconcile, stored_totals
     from read_ownership_shadow import csv_value, read_page, read_position_changes
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -126,6 +127,22 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM entities").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM securities").fetchone()[0], 1)
 
+    def test_reconciliation_mismatch_never_commits_partial_filing(self):
+        doc = {
+            "accession": "0000000001-26-000001", "form": "13F-HR", "manager_cik": "1",
+            "report_date": "2026-09-30", "filing_date": "2026-10-02", "source": "https://www.sec.gov/",
+            "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
+        }
+        raw = json.dumps(doc).encode()
+        altered = [(*row[:-1], Decimal(126)) for row in store.position_rows(doc, "firm")]
+        with patch.object(store, "position_rows", return_value=iter(altered)):
+            with self.assertRaisesRegex(ValueError, "database reconciliation mismatch"):
+                reconcile(self.db, doc["accession"], doc["form"], raw, doc, insert=True)
+        for table in ("filings", "firm_holdings", "entities", "securities", "entity_observations"):
+            self.assertEqual(self.db.execute(f"SELECT count(*) FROM {table}").fetchone(), (0,))
+        self.assertEqual(reconcile(self.db, doc["accession"], doc["form"], raw, doc, insert=True), (True, 1))
+        self.assertEqual(reconcile(self.db, doc["accession"], doc["form"], raw, doc, insert=True), (False, 1))
+
     def test_verified_filing_date_changes_revision_order_without_rewriting_source(self):
         accepted, official = date(2026, 10, 2), date(2026, 10, 4)
         evidence = store.FilingDateEvidence(accepted, official, accepted, "a" * 64, "b" * 64,
@@ -177,6 +194,16 @@ class OwnershipStoreTests(unittest.TestCase):
         ):
             with self.subTest(unsupported=unsupported), self.assertRaises(ValueError):
                 store.fund_identity(unsupported, cik)
+
+    def test_zero_lei_is_not_a_verified_standalone_match(self):
+        cik = "cik:0001407736"
+        doc = dict(fund_id="CIK0001407736", identity_registrant_cik="0001407736",
+                   identity_basis="matching_registrant_series_lei",
+                   registrant_lei="0" * 20, series_lei_reported="0" * 20)
+        with self.assertRaisesRegex(ValueError, "invalid registrant or series LEI match"):
+            store.fund_identity(doc, cik)
+        doc.update(registrant_lei="A" * 20, series_lei_reported="A" * 20)
+        self.assertEqual(store.fund_identity(doc, cik), "fund:registrant:0001407736")
 
     def test_archived_firm_and_fund_reconciliation(self):
         root = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized"
