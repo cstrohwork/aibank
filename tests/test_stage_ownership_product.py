@@ -1,13 +1,14 @@
 from datetime import date
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from ownership_store import load_filing, open_store
-    from stage_ownership_product import build_payload, validate_checkpoint
+    from ownership_store import candidate_digest, load_filing, open_store
+    from stage_ownership_product import build_payload, stage, validate_checkpoint
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -15,6 +16,36 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_stage_binds_exact_database_and_reviewed_page(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            database, html, output = root / "candidate.duckdb", root / "index.html", root / "stage"
+            with open_store(database) as db:
+                load_filing(db, {
+                    "accession": "0000000001-26-000001", "form": "13F-HR",
+                    "filing_date": "2026-10-22", "report_date": "2026-09-30",
+                    "manager_cik": "1", "manager_name": "Manager 1", "source": "https://www.sec.gov/",
+                    "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500, "share_type": "SH"}],
+                }, "digest")
+            html.write_text("<html>Tampered</html>")
+            audit = {
+                "verify_only": True, "quarter": "2026Q4", "source_commit": "a" * 40,
+                "source_coverage": {"normalized_document_listed": 1},
+                "results": {"reconciled": 1, "13f_rows": 1},
+            }
+            with open_store(database, read_only=True) as db:
+                audit["database_sha256"] = candidate_digest(db)
+                validate_checkpoint(db, audit)
+                with self.assertRaisesRegex(ValueError, "checksum differs from the reviewed page"):
+                    stage(db, audit, html, output, date(2026, 9, 30), date(2026, 12, 9), 100,
+                          page_sha256="a" * 64)
+            self.assertFalse(output.exists())
+            with open_store(database) as db:
+                db.execute("UPDATE firm_holdings SET value_usd = 2501")
+            with open_store(database, read_only=True) as db:
+                with self.assertRaisesRegex(ValueError, "database checksum differs"):
+                    validate_checkpoint(db, audit)
+
     def test_legacy_projection_excludes_multiple_lines_and_unverified_sources(self):
         with open_store(":memory:") as db:
             db.execute("INSERT INTO entities VALUES ('cik:0001418135')")

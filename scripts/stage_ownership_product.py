@@ -6,9 +6,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import shutil
+from tempfile import TemporaryDirectory
 
-from ownership_store import open_store
+from ownership_store import candidate_digest, open_store
 
 
 ISSUERS = {
@@ -31,6 +31,9 @@ def validate_checkpoint(db, audit):
     expected = audit["source_coverage"]["normalized_document_listed"]
     if expected < 1 or audit["results"]["reconciled"] != expected:
         raise ValueError("not all listed normalized accessions were reconciled")
+    digest = audit.get("database_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or candidate_digest(db) != digest:
+        raise ValueError("candidate database checksum differs from the complete audit")
     year, quarter = int(audit["quarter"][:4]), int(audit["quarter"][-1])
     start = date(year, quarter * 3 - 2, 1)
     end = date(year, quarter * 3 + 1, 1) if quarter < 4 else date(year + 1, 1, 1)
@@ -103,28 +106,35 @@ def build_payload(db, ticker, period, as_of, limit, source_commit):
     }
 
 
-def stage(db, audit, page, directory, period, as_of, limit):
+def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
         raise ValueError("dates must include the candidate checkpoint and the requested reporting period")
     if not page.is_file() or page.name != "index.html" or not page.stat().st_size:
         raise ValueError("a pinned ownership index.html is required")
+    html = page.read_bytes()
+    if hashlib.sha256(html).hexdigest() != page_sha256:
+        raise ValueError("ownership index.html checksum differs from the reviewed page")
     payloads = {
         ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"])
         for ticker in ISSUERS
     }
     if any(not payload["positions"] for payload in payloads.values()):
         raise ValueError("one or more required issuer stages have no eligible holdings")
-    directory.mkdir()
-    root = directory / "CapitalSignal/ownership"
-    (root / "data").mkdir(parents=True)
-    shutil.copyfile(page, root / "index.html")
     hashes = {}
-    for ticker, payload in payloads.items():
-        data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode()
-        (root / f"data/{ticker}.json").write_bytes(data)
-        hashes[ticker] = {"rows": len(payload["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
+    if directory.exists() or directory.is_symlink():
+        raise FileExistsError(directory)
+    with TemporaryDirectory(prefix=".ownership-stage-", dir=directory.parent) as temporary:
+        staged = Path(temporary) / "stage"
+        root = staged / "CapitalSignal/ownership"
+        (root / "data").mkdir(parents=True)
+        (root / "index.html").write_bytes(html)
+        for ticker, payload in payloads.items():
+            data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode()
+            (root / f"data/{ticker}.json").write_bytes(data)
+            hashes[ticker] = {"rows": len(payload["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
+        staged.rename(directory)
     return hashes
 
 
@@ -136,11 +146,13 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--period", required=True, type=date.fromisoformat)
     parser.add_argument("--as-of", required=True, type=date.fromisoformat)
+    parser.add_argument("--page-sha256", required=True)
     parser.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
     with open_store(args.database, read_only=True) as db:
-        print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit),
+        print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
+                               page_sha256=args.page_sha256),
                          sort_keys=True))
 
 

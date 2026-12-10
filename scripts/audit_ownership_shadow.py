@@ -15,7 +15,9 @@ from time import perf_counter
 
 from duckdb import ConstraintException, ConversionException
 
-from ownership_store import FilingDateEvidence, check_filing_date, load_filing, load_issuer_observations, open_store
+from ownership_store import (
+    FilingDateEvidence, candidate_digest, check_filing_date, load_filing, load_issuer_observations, open_store,
+)
 
 
 ROOT = "CapitalSignal/data/history/"
@@ -278,6 +280,7 @@ def main():
         dates = audited_date_evidence(args.filing_date_audit.read_bytes(),
                                       args.filing_date_audit_sha256, ref, args.quarter)
     start_time = perf_counter()
+    verified_database_sha256 = None
     with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as process:
         catalogue = json.loads(read_batch(process, ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
@@ -302,6 +305,8 @@ def main():
                 WHERE f.filing_date >= ? AND f.filing_date < ?
                 GROUP BY ALL ORDER BY ALL
             """, [start, end]).fetchall()
+            if args.verify_only and args.sample_per_form is None and not failures:
+                verified_database_sha256 = candidate_digest(db)
         process.stdin.close()
         if process.wait() != 0:
             raise OSError("git blob reader failed")
@@ -316,6 +321,7 @@ def main():
         "previously_loaded_not_rechecked": prior, "deferred_by_batch_limit": deferred_by_limit,
         "results": dict(checked), "failures": failures, "revision_status": statuses,
         "database_bytes": args.database.stat().st_size,
+        "database_sha256": verified_database_sha256,
         "elapsed_seconds": round(perf_counter() - start_time, 3),
     }
     write_report(args.report, report)

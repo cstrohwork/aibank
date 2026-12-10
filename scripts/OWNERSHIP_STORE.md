@@ -99,8 +99,11 @@ The current public browser reader consumes JSON. To rehearse its input switch, p
 ```bash
 python scripts/stage_ownership_product.py /scratch/ownership-candidate.duckdb \
   /scratch/ownership-audit.json /scratch/pinned-public/CapitalSignal/ownership/index.html \
-  /scratch/ownership-product-stage --period 2026-09-30 --as-of 2026-12-09
+  /scratch/ownership-product-stage --period 2026-09-30 --as-of 2026-12-09 \
+  --page-sha256 <reviewed-index-html-sha256>
 ```
+
+Use a complete read-only audit produced against the exact database file. The stager compares that file's SHA-256 and the reviewed HTML checksum before rendering any output. A rebuilt or updated database requires a fresh audit even if all recorded row counts match. Assemble the stage in a temporary sibling path before making it available for tests. Keep the reviewed rollback files separate from the staging output.
 
 This compatibility stage contains only 100 displayed managers per issuer by default, restricted to one verified 13F common-share source line per manager. Coverage and concentration describe that bounded list. Fund data remains in its separate candidate read model. Managers requiring aggregation across source lines, conflicting mappings and unresolved amendment chains are held out. Integrating the full firm/fund workspace remains part of product acceptance.
 

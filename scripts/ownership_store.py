@@ -25,6 +25,17 @@ STANDALONE_FUND_BASES = {
 }
 
 
+def candidate_digest(db):
+    path = db.execute("SELECT path FROM duckdb_databases() WHERE database_name = current_database()").fetchone()[0]
+    if not path or path == ":memory:":
+        raise ValueError("a persisted ownership candidate is required")
+    database = Path(path)
+    if Path(str(database) + ".wal").exists():
+        raise ValueError("ownership candidate must be checkpointed before hashing")
+    with database.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
 def open_store(path, *, read_only=False):
     database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
