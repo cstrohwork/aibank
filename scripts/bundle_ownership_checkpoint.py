@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Package or verify a private ownership checkpoint handoff."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+from tempfile import TemporaryDirectory
+
+from audit_ownership_shadow import audited_date_evidence, identity_quarantine
+from ownership_store import open_store
+from stage_ownership_product import validate_checkpoint
+from verify_ownership_snapshot import checked_snapshot_file, read_manifest, verify_snapshot
+
+
+def file_record(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"missing or indirect checkpoint file: {path.name}")
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    return {"sha256": digest, "bytes": path.stat().st_size}
+
+
+def validate_evidence(audit, paths):
+    if (
+        audit.get("schema_version") != 2 or not audit.get("verify_only") or audit.get("failures")
+        or audit.get("sample_per_form") is not None or not audit.get("database_sha256")
+    ):
+        raise ValueError("handoff requires a complete verified checkpoint audit")
+    expected = {
+        name: audit[field]
+        for name, field in (("filing-date-audit.json", "filing_date_audit_sha256"),
+                            ("identity-audit.json", "identity_quarantine_audit_sha256"))
+        if audit.get(field)
+    }
+    if set(paths) != set(expected):
+        raise ValueError("handoff evidence does not match the checkpoint audit")
+    if "filing-date-audit.json" in expected:
+        audited_date_evidence(paths["filing-date-audit.json"].read_bytes(),
+                              expected["filing-date-audit.json"], audit["source_commit"], audit["quarter"])
+    if "identity-audit.json" in expected:
+        accessions = identity_quarantine(paths["identity-audit.json"].read_bytes(),
+                                         expected["identity-audit.json"], audit["source_commit"], audit["quarter"])
+        if accessions != {row["accession"] for row in audit.get("identity_quarantine", [])}:
+            raise ValueError("handoff does not substantiate the recorded quarantine")
+
+
+def inspect_bundle(bundle, digest):
+    if not re.fullmatch(r"[0-9a-f]{64}", digest) or file_record(bundle / "bundle.json")["sha256"] != digest:
+        raise ValueError("ownership bundle manifest checksum differs")
+    manifest = json.loads((bundle / "bundle.json").read_bytes())
+    if manifest.get("schema_version") != 1:
+        raise ValueError("unsupported ownership bundle manifest")
+    snapshot = bundle / "snapshot"
+    if snapshot.is_symlink():
+        raise ValueError("ownership snapshot directory must be contained in the bundle")
+    tables, entries = read_manifest(snapshot, manifest["snapshot_manifest_sha256"])
+    audit_path = bundle / "audit.json"
+    audit = json.loads(audit_path.read_bytes())
+    if (audit["source_commit"], audit["quarter"]) != (manifest["source_commit"], manifest["quarter"]):
+        raise ValueError("bundle and audit identify different source checkpoints")
+    paths = [bundle / "bundle.json", audit_path, snapshot / "manifest.json"]
+    paths.extend(checked_snapshot_file(snapshot, table, entries[table]) for table in tables)
+    evidence = {
+        name: bundle / name for name in ("filing-date-audit.json", "identity-audit.json")
+        if (bundle / name).exists()
+    }
+    paths.extend(evidence.values())
+    actual = {p.relative_to(bundle).as_posix(): file_record(p) for p in paths[1:]}
+    if actual != manifest["files"]:
+        raise ValueError("ownership bundle file checksum or inventory differs")
+    if {p for p in bundle.rglob("*") if not p.is_dir() or p.is_symlink()} != set(paths):
+        raise ValueError("unexpected files in the ownership bundle")
+    validate_evidence(audit, evidence)
+    return {"source_commit": manifest["source_commit"], "quarter": manifest["quarter"],
+            "snapshot_manifest_sha256": manifest["snapshot_manifest_sha256"],
+            "files": len(actual), "bytes": sum(x["bytes"] for x in actual.values())}
+
+
+def package(db, snapshot, audit_path, evidence, destination):
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    audit = json.loads(audit_path.read_bytes())
+    validate_checkpoint(db, audit)
+    validate_evidence(audit, evidence)
+    tables = verify_snapshot(db, snapshot)
+    sources = {"audit.json": audit_path, "snapshot/manifest.json": snapshot / "manifest.json", **evidence}
+    sources.update({f"snapshot/{table}.parquet": snapshot / f"{table}.parquet" for table in tables})
+    entries = {name: file_record(source) for name, source in sources.items()}
+    manifest = {
+        "schema_version": 1, "source_commit": audit["source_commit"], "quarter": audit["quarter"],
+        "snapshot_manifest_sha256": entries["snapshot/manifest.json"]["sha256"], "files": entries,
+    }
+    payload = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    with TemporaryDirectory(prefix=".ownership-bundle-", dir=destination.parent) as temporary:
+        staged = Path(temporary) / "bundle"
+        (staged / "snapshot").mkdir(parents=True)
+        for name, source in sources.items():
+            shutil.copyfile(source, staged / name)
+        (staged / "bundle.json").write_bytes(payload)
+        result = inspect_bundle(staged, digest)
+        staged.chmod(0o700)
+        staged.rename(destination)
+    return dict(result, bundle_manifest_sha256=digest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    create = sub.add_parser("package")
+    for name in ("database", "snapshot", "audit", "destination"):
+        create.add_argument(name, type=Path)
+    create.add_argument("--filing-date-audit", type=Path)
+    create.add_argument("--identity-audit", type=Path)
+    verify = sub.add_parser("verify")
+    verify.add_argument("bundle", type=Path)
+    verify.add_argument("--bundle-sha256", required=True)
+    args = parser.parse_args()
+    if args.mode == "verify":
+        result = inspect_bundle(args.bundle, args.bundle_sha256)
+    else:
+        evidence = {
+            name: path for name, path in (("filing-date-audit.json", args.filing_date_audit),
+                                          ("identity-audit.json", args.identity_audit))
+            if path is not None
+        }
+        with open_store(args.database, read_only=True) as db:
+            result = package(db, args.snapshot, args.audit, evidence, args.destination)
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -190,3 +190,18 @@ python scripts/quarantine_ownership_identity.py /scratch/ownership-candidate.duc
 ```
 
 Run the complete `--verify-only` quarter audit against the new copy with `--identity-quarantine-audit /scratch/failed-complete-audit.json` and `--identity-quarantine-sha256 <failed-audit-sha256>`. Supply the same filing-date evidence if the checkpoint used it. This audit checks that the unsupported filings are absent, verifies the remaining eligible positions and preserves the excluded accessions, hashes, counts and original reported amounts in the report. The stage discloses the quarantined fund count. Keep the source database and evidence for review. Future identity corrections still belong in the upstream archive.
+
+## Hand off a private checkpoint
+
+Package an audited candidate with its verified Parquet snapshot and the source evidence files named by the audit. Keep the bundle under a private directory and record the printed bundle manifest checksum in the reviewed release evidence.
+
+```bash
+python scripts/bundle_ownership_checkpoint.py package /scratch/ownership-candidate.duckdb \
+  /scratch/ownership-parquet /scratch/ownership-audit.json /scratch/ownership-bundle \
+  --filing-date-audit /scratch/source-dates-enriched.json \
+  --identity-audit /scratch/failed-complete-audit.json
+python scripts/bundle_ownership_checkpoint.py verify /scratch/received-bundle \
+  --bundle-sha256 <reviewed-bundle-manifest-sha256>
+```
+
+Omit the optional evidence files when the audit has no corresponding corrections or quarantine. Receiver verification covers the file inventory, digests, source commit, quarter and both classes of evidence. Restore the received `snapshot` with the printed snapshot manifest SHA-256, then run the full audit against the restored database using the evidence inside the bundle. Preserve a fresh audit for the restored physical file before staging reads. Retain the previous reviewed generation separately for rollback. This command prepares a local transfer bundle. It does not upload or authorize any storage target.
