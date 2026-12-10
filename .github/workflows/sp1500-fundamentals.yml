@@ -31,15 +31,15 @@ jobs:
       - run: pip install openpyxl==3.1.5
       - name: Validate ingestion and date safeguards
         run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
+      - name: Ingest current universe and SEC reported fundamentals
+        env:
+          SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
+        run: timeout --signal=INT 2400 python scripts/ingest_sp1500_fundamentals.py --max-seconds 2100
       - name: Collect original pilot statement tables
         continue-on-error: true
         env:
           SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
         run: timeout --signal=INT 240 python scripts/collect_filed_statements.py
-      - name: Ingest current universe and SEC reported fundamentals
-        env:
-          SEC_USER_AGENT: 'CapitalSignal Research hello@ainvestmentbank.ai'
-        run: timeout --signal=INT 2400 python scripts/ingest_sp1500_fundamentals.py --max-seconds 2100
       - name: Preserve coverage report and checkpoints
         if: always()
         uses: actions/upload-artifact@v4
