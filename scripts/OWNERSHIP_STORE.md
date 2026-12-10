@@ -205,3 +205,15 @@ python scripts/bundle_ownership_checkpoint.py verify /scratch/received-bundle \
 ```
 
 Omit the optional evidence files when the audit has no corresponding corrections or quarantine. Receiver verification covers the file inventory, digests, source commit, quarter and both classes of evidence. Restore the received `snapshot` with the printed snapshot manifest SHA-256, then run the full audit against the restored database using the evidence inside the bundle. Preserve a fresh audit for the restored physical file before staging reads. Retain the previous reviewed generation separately for rollback. This command prepares a local transfer bundle. It does not upload or authorize any storage target.
+
+## Compare the pinned pilot before replacing a product read
+
+The draft pilot uses an explicitly selected manager cohort and aggregates multiple share lines from an accession. Check each legacy position against the candidate's normalized source, SEC filing date and source URL, and record whether its effective position appears in the candidate projection.
+
+```bash
+python scripts/compare_ownership_pilot.py /scratch/ownership-restored.duckdb \
+  /scratch/ownership-restored-audit.json --pilot-ref <pilot-commit> \
+  --period 2026-09-30 --as-of 2026-12-09
+```
+
+The command writes the full comparison as JSON. A nonzero exit after the report means at least one pilot position differed in source evidence or would be absent or changed in the replacement. Review rank-limit exclusions and multiple effective lines before authorizing a product switch. Keep the exact pilot data and its HTML available to rehearse rollback without publishing either version.

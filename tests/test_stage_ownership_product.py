@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
+    from compare_ownership_pilot import compare_ticker
     from ownership_store import candidate_digest, load_filing, open_store
     from stage_ownership_product import build_payload, stage, validate_checkpoint
 except ModuleNotFoundError as error:
@@ -16,6 +17,32 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_pilot_parity_distinguishes_exact_aggregate_from_candidate_omission(self):
+        with open_store(":memory:") as db:
+            basic = dict(cusip="49271V100", shares="2", value_usd="5", share_type="SH")
+            rows = []
+            for number, count in ((1, 2), (2, 1)):
+                accession = f"0000000001-26-{number:06}"
+                source = f"https://www.sec.gov/Archives/edgar/data/{number}/{accession}.txt"
+                load_filing(db, dict(
+                    accession=accession, form="13F-HR", filing_date="2026-10-22",
+                    report_date="2026-09-30", manager_cik=str(number), source=source,
+                    holdings=[basic] * count + [{**basic, "put_call": "Put"}],
+                ), str(number))
+                rows.append(dict(
+                    accession=accession, manager_cik=str(number).zfill(10), filed_at="2026-10-22",
+                    period="2026-09-30", source_url=source, shares=str(2 * count), value_usd=str(5 * count),
+                ))
+            pilot = dict(ticker="KDP", cusip="49271V100", period="2026-09-30", positions=rows)
+            candidate = dict(period="2026-09-30", positions=rows[1:])
+            compared = compare_ticker(db, "KDP", pilot, candidate)["positions"]
+            self.assertEqual([row["source_check"] for row in compared], ["matches_source", "matches_source"])
+            self.assertEqual([row["candidate_treatment"] for row in compared],
+                             ["multiple_effective_lines_excluded", "same_position"])
+            pilot["positions"][0]["shares"] = "100"
+            self.assertEqual(compare_ticker(db, "KDP", pilot, candidate)["positions"][0]["source_check"],
+                             "pilot_provenance_or_totals_differ")
+
     def test_stage_binds_exact_database_and_reviewed_page(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compare the pinned ownership pilot with the normalized source and candidate projection."""
+import argparse
+from datetime import date
+from decimal import Decimal
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from ownership_store import open_store
+from stage_ownership_product import ISSUERS, build_payload, validate_checkpoint
+
+
+def compare_ticker(db, ticker, pilot, candidate):
+    cusip = ISSUERS[ticker][1]
+    period = candidate["period"]
+    if (pilot["ticker"], pilot["cusip"], pilot["period"]) != (ticker, cusip, period):
+        raise ValueError("pilot and candidate identify different coverage")
+    staged = {row["manager_cik"]: row for row in candidate["positions"]}
+    seen = set()
+    results = []
+    for pilot_row in pilot["positions"]:
+        manager, accession = pilot_row["manager_cik"], pilot_row["accession"]
+        if manager in seen or not re.fullmatch(r"[0-9]{10}", manager) or pilot_row["period"] != period:
+            raise ValueError("pilot position has a repeated or invalid manager/period")
+        seen.add(manager)
+        key = ["cusip:" + cusip, "cik:" + manager, period]
+        recorded = db.execute("""
+            SELECT f.source_url, f.filing_date, s.status, count(*), sum(h.quantity), sum(h.value_usd)
+            FROM filings f
+            JOIN ownership_revision_status s USING (accession)
+            JOIN firm_holdings h USING (accession)
+            WHERE h.security_id = ? AND f.reporter_id = ? AND f.report_date = ? AND f.accession = ?
+              AND h.quantity_unit = 'SH' AND h.option_side IS NULL
+            GROUP BY f.source_url, f.filing_date, s.status
+        """, key + [accession]).fetchone()
+        effective = db.execute("""
+            SELECT count(*), count(DISTINCT accession)
+            FROM effective_firm_holdings
+            WHERE security_id = ? AND manager_id = ? AND report_date = ?
+              AND quantity_unit = 'SH' AND option_side IS NULL
+        """, key).fetchone()
+        projected = staged.get(manager)
+        record = {"manager_cik": manager, "pilot_accession": accession, "effective_lines": effective[0],
+                  "effective_accessions": effective[1], "candidate_accession": projected and projected["accession"]}
+        if recorded is None:
+            record["source_check"] = "pilot_filing_or_position_unavailable"
+            record["candidate_treatment"] = "unresolved"
+        else:
+            url, filed, status, count, shares, value = recorded
+            record.update(pilot_source_rows=count, revision_status=status)
+            pilot_totals = Decimal(str(pilot_row["shares"])), Decimal(str(pilot_row["value_usd"]))
+            provenance_matches = url == pilot_row["source_url"] and filed.isoformat() == pilot_row["filed_at"]
+            if not provenance_matches or (shares, value) != pilot_totals:
+                record["source_check"] = "pilot_provenance_or_totals_differ"
+            else:
+                record["source_check"] = "matches_source"
+            if projected is not None:
+                projected_totals = Decimal(projected["shares"]), Decimal(projected["value_usd"])
+                same = projected["accession"] == accession and projected_totals == pilot_totals
+                record["candidate_treatment"] = "same_position" if same else "changed_effective_position"
+            elif status != "effective":
+                record["candidate_treatment"] = status
+            elif effective[0] > 1:
+                record["candidate_treatment"] = "multiple_effective_lines_excluded"
+            else:
+                record["candidate_treatment"] = "outside_displayed_projection"
+        results.append(record)
+    return {"pilot_rows": len(results), "candidate_rows": len(staged), "positions": results}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path)
+    parser.add_argument("audit", type=Path)
+    parser.add_argument("--pilot-ref", required=True)
+    parser.add_argument("--period", required=True, type=date.fromisoformat)
+    parser.add_argument("--as-of", required=True, type=date.fromisoformat)
+    parser.add_argument("--limit", type=int, default=100)
+    args = parser.parse_args()
+    ref = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", args.pilot_ref + "^{commit}"], text=True,
+    ).strip()
+    audit = json.loads(args.audit.read_bytes())
+    comparisons = {}
+    with open_store(args.database, read_only=True) as db:
+        validate_checkpoint(db, audit)
+        for ticker in ISSUERS:
+            pilot = json.loads(subprocess.check_output(
+                ["git", "show", f"{ref}:CapitalSignal/ownership/data/{ticker}.json"], stderr=subprocess.PIPE,
+            ))
+            candidate = build_payload(db, ticker, args.period, args.as_of, args.limit, audit["source_commit"])
+            comparisons[ticker] = compare_ticker(db, ticker, pilot, candidate)
+    print(json.dumps({"pilot_commit": ref, "source_commit": audit["source_commit"],
+                      "candidate_sha256": audit["database_sha256"], "issuers": comparisons}, sort_keys=True))
+    return int(any(p["source_check"] != "matches_source" or p["candidate_treatment"] != "same_position"
+                   for c in comparisons.values() for p in c["positions"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
