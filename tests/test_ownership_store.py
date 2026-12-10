@@ -77,6 +77,24 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM entities").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM securities").fetchone()[0], 1)
 
+    def test_standalone_fund_precision_matches_normalized_archive(self):
+        doc = {
+            "accession": "0000850027-26-000030", "form": "NPORT-P",
+            "registrant_cik": "0000850027", "identity_registrant_cik": "0000850027",
+            "fund_id": "CIK0000850027", "identity_basis": "explicit_not_applicable_series",
+            "report_date": "2026-09-30", "filing_date": "2026-10-21",
+            "source": "https://www.sec.gov/",
+            "holdings": [{"cusip": "49271V100", "balance": "2.7199999997392297",
+                          "reported_value_usd": "-1953.1899999999441"}],
+        }
+        self.assertTrue(store.load_filing(self.db, doc, "fixture"))
+        self.assertEqual(self.db.execute(
+            "SELECT fund_id, quantity, value_usd FROM effective_fund_holdings"
+        ).fetchone(), (
+            "fund:registrant:0000850027", Decimal("2.7199999997392297"),
+            Decimal("-1953.1899999999441"),
+        ))
+
     def test_archived_firm_and_fund_reconciliation(self):
         root = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized"
         alternate = os.getenv("OWNERSHIP_ARCHIVE_FIXTURES")

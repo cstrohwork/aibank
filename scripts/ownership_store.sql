@@ -56,10 +56,10 @@ CREATE TABLE IF NOT EXISTS fund_holdings (
     reported_cusip VARCHAR,
     reported_isin VARCHAR,
     asset_category VARCHAR,
-    quantity DECIMAL(38, 12),
+    quantity DECIMAL(38, 18),
     quantity_unit VARCHAR,
     denomination_currency VARCHAR,
-    value_usd DECIMAL(38, 12) NOT NULL,
+    value_usd DECIMAL(38, 18) NOT NULL,
     PRIMARY KEY (accession, source_row)
 );
 CREATE INDEX IF NOT EXISTS firm_by_security ON firm_holdings(security_id);

@@ -20,6 +20,7 @@ STANDALONE_FUND_BASES = {
     "matching_registrant_series_name_series_lei_not_applicable",
     "matching_registrant_series_name_zero_placeholder_series_lei",
     "explicit_none_series_zero_lei",
+    "explicit_not_applicable_series",
 }
 
 
@@ -27,7 +28,25 @@ def open_store(path, *, read_only=False):
     database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
     if not read_only:
-        database.execute(Path(__file__).with_suffix(".sql").read_text())
+        schema = Path(__file__).with_suffix(".sql").read_text()
+        legacy = database.execute("""
+            SELECT count(*) FROM information_schema.columns
+            WHERE table_schema = 'main' AND table_name = 'fund_holdings'
+              AND column_name IN ('quantity', 'value_usd') AND numeric_scale = 12
+        """).fetchone()[0]
+        database.execute("BEGIN TRANSACTION")
+        try:
+            if legacy:
+                database.execute("DROP VIEW IF EXISTS effective_fund_holdings")
+                database.execute("DROP INDEX IF EXISTS fund_by_security")
+                database.execute("ALTER TABLE fund_holdings ALTER quantity TYPE DECIMAL(38, 18)")
+                database.execute("ALTER TABLE fund_holdings ALTER value_usd TYPE DECIMAL(38, 18)")
+            database.execute(schema)
+            database.execute("COMMIT")
+        except Exception:
+            database.execute("ROLLBACK")
+            database.close()
+            raise
     return database
 
 
@@ -60,14 +79,14 @@ def revision_kind(doc):
     )
 
 
-def decimal_value(value, *, allow_unavailable=False):
+def decimal_value(value, *, allow_unavailable=False, scale=12):
     if value is None or value == "" or (allow_unavailable and value == "N/A"):
         return None
     number = Decimal(str(value))
     if not number.is_finite():
         raise ValueError("position has non-finite value")
     _, digits, exponent = number.as_tuple()
-    if exponent < -12 and any(digits[max(0, len(digits) + exponent + 12):]):
+    if exponent < -scale and any(digits[max(0, len(digits) + exponent + scale):]):
         raise ValueError("position has non-finite or unsupported precision")
     return number
 
@@ -85,9 +104,9 @@ def position_rows(doc, family):
                    quantity, row.get("share_type"), row.get("put_call") or None, value)
         else:
             yield (doc["accession"], index, sid, row.get("issuer"), cusip or None,
-                   row.get("isin"), row.get("asset_category"), decimal_value(row.get("balance"), allow_unavailable=True),
+                   row.get("isin"), row.get("asset_category"), decimal_value(row.get("balance"), allow_unavailable=True, scale=18),
                    row.get("balance_units"), row.get("currency_code"),
-                   decimal_value(row.get("reported_value_usd")))
+                   decimal_value(row.get("reported_value_usd"), scale=18))
 
 
 def insert_rows(db, table, rows, ignore_conflicts=False):
