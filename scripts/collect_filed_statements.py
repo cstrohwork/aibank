@@ -2,6 +2,9 @@
 Bounded pilot only; no fabricated normalized values. Run in the existing ingestion job.
 """
 import datetime as dt
+import gzip
+import hashlib
+import math
 import json
 import os
 import pathlib
@@ -139,11 +142,50 @@ class SecClient:
                     raise
             time.sleep(3)
 
+def cached_quarters(cik):
+    """Reuse local ingested SEC facts; don't issue redundant SEC requests."""
+    path = BASE.parent / "companyfacts" / (cik + ".json.gz")
+    raw = path.read_bytes()
+    obj = json.loads(gzip.decompress(raw))
+    if obj.get("cik") != cik:
+        raise ValueError("Quarterly cache identity mismatch")
+    history = {}
+    instant = {"equity", "assets", "liabilities", "shares_outstanding"}
+    for key, values in obj["fields"].items():
+        unit = ("shares" if key == "shares_outstanding" else
+                "USD/shares" if key in ("eps_diluted", "dividends_per_share") else "USD")
+        by_end = {}
+        for fact in values:
+            val = fact.get("val")
+            if (fact.get("unit") != unit or not isinstance(val, (int, float)) or
+                isinstance(val, bool) or not math.isfinite(val) or
+                not re.fullmatch(r"(10-K|10-Q)(/A)?", fact.get("form", ""))):
+                continue
+            end, filed, start = fact.get("end"), fact.get("filed"), fact.get("start")
+            try:
+                ed, fd = dt.date.fromisoformat(end), dt.date.fromisoformat(filed)
+                if ed > fd or fd > dt.date.today():
+                    continue
+                if key in instant:
+                    if start:
+                        continue
+                elif not start or not 75 <= (ed - dt.date.fromisoformat(start)).days <= 105:
+                    continue
+            except (ValueError, TypeError):
+                continue
+            if end not in by_end or filed > by_end[end]["filed"]:
+                by_end[end] = fact
+        history[key] = [by_end[end] for end in sorted(by_end)[-16:]]
+    return {"source_url": obj["source_url"], "retrieved_at": obj["retrieved_at"],
+            "source_sha256": hashlib.sha256(raw).hexdigest(), "history": history}
+
 def collect(client, ticker, cik, prior=None):
     prior = prior or {}
     result = {"schema_version": 1, "ticker": ticker, "cik": cik,
               "retrieved_at": dt.datetime.now(dt.timezone.utc).isoformat(),
               "periods": dict(prior.get("periods", {})), "errors": []}
+    if prior.get("quarterly_history"):
+        result["quarterly_history"] = prior["quarterly_history"]
     sub = json.loads(client.get("https://data.sec.gov/submissions/CIK" + cik + ".json"))
     if int(sub["cik"]) != int(cik):
         raise ValueError("SEC issuer identity mismatch")
@@ -196,6 +238,10 @@ def main():
             obj = dict(prior, schema_version=1, ticker=ticker, cik=cik,
                        retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                        periods=prior.get("periods", {}), errors=[{"error": str(exc)}])
+        try:
+            obj["quarterly_history"] = cached_quarters(cik)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            obj["errors"].append({"error": "Quarterly cache: " + str(exc)})
         temp = path.with_suffix(".tmp")
         temp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         temp.replace(path)
