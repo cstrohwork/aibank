@@ -85,3 +85,9 @@ python scripts/restore_ownership_baselines.py /scratch/ownership-candidate.duckd
 ```
 
 On a copy of the 9,996-accession intermediate checkpoint, this procedure examined 38 earlier documents, loaded and reconciled 30 and restored 17 of 93 missing chains to the effective view. One group changed to another withheld status and 75 still lacked a baseline. This result tests the procedure. Re-run it on a copy after the complete quarter is reconciled and verify the remaining coverage gaps before product parity.
+
+Verify an exported snapshot by reopening both the Parquet files and the candidate. The verifier checks each file's manifest size and SHA-256, typed schema, row count and exact row parity. A locally verified intermediate snapshot containing 10,026 accessions, including earlier lineage additions, used 107.3 MB compressed versus 659.6 MB for the corresponding DuckDB database. Those observations inform capacity planning and do not establish durable storage availability.
+
+```bash
+python scripts/verify_ownership_snapshot.py /scratch/ownership-candidate.duckdb /scratch/ownership-shadow-001
+```

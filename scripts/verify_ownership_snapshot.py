@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Verify a local ownership Parquet snapshot against its DuckDB candidate."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from ownership_store import SNAPSHOT_TABLES, open_store
+
+
+def verify_snapshot(db, directory):
+    manifest = json.loads((directory / "manifest.json").read_text())
+    entries = manifest.get("tables")
+    if manifest.get("schema_version") != 1 or not isinstance(entries, dict) or set(entries) != set(SNAPSHOT_TABLES):
+        raise ValueError("invalid ownership snapshot manifest")
+    verified = {}
+    for table in SNAPSHOT_TABLES:
+        path = directory / (table + ".parquet")
+        entry = entries[table]
+        if path.stat().st_size != entry["bytes"]:
+            raise ValueError(f"snapshot size differs for {table}")
+        with path.open("rb") as source:
+            actual = hashlib.file_digest(source, "sha256").hexdigest()
+        if actual != entry["sha256"]:
+            raise ValueError(f"snapshot hash differs for {table}")
+        parquet_schema = db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()
+        stored_schema = db.execute(f"DESCRIBE SELECT * FROM {table}").fetchall()
+        if [column[:2] for column in parquet_schema] != [column[:2] for column in stored_schema]:
+            raise ValueError(f"snapshot schema differs for {table}")
+        counts = db.execute(f"""
+            SELECT (SELECT count(*) FROM {table}),
+                   (SELECT count(*) FROM read_parquet(?))
+        """, [str(path)]).fetchone()
+        if counts != (entry["rows"], entry["rows"]):
+            raise ValueError(f"snapshot row count differs for {table}")
+        if table in {"firm_holdings", "fund_holdings"}:
+            # Holdings have unique accession/row keys. A join detects changed
+            # positions without materializing wide EXCEPT ALL intermediates.
+            aliases = [column[0] for column in stored_schema if column[0] not in {"accession", "source_row"}]
+            escaped = [name.replace('"', '""') for name in aliases]
+            comparisons = " OR ".join(f'd."{name}" IS DISTINCT FROM p."{name}"' for name in escaped)
+            mismatch = db.execute(f"""
+                SELECT EXISTS(
+                    SELECT 1 FROM {table} d
+                    FULL JOIN read_parquet(?) p USING (accession, source_row)
+                    WHERE d.accession IS NULL OR p.accession IS NULL OR {comparisons}
+                )
+            """, [str(path)]).fetchone()[0]
+            # Cardinality parity and a full join are sufficient because the
+            # source primary key is unique and all columns must match.
+        else:
+            mismatch = db.execute(f"""
+                SELECT EXISTS(
+                    SELECT * FROM {table} EXCEPT ALL SELECT * FROM read_parquet(?)
+                )
+            """, [str(path)]).fetchone()[0]
+        if mismatch:
+            raise ValueError(f"snapshot rows differ for {table}")
+        verified[table] = counts[0]
+    return verified
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path)
+    parser.add_argument("snapshot", type=Path)
+    args = parser.parse_args()
+    with open_store(args.database, read_only=True) as db:
+        print(json.dumps(verify_snapshot(db, args.snapshot), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
