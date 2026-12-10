@@ -115,6 +115,21 @@ class OwnershipStoreTests(unittest.TestCase):
             Decimal("-1953.1899999999441"),
         ))
 
+    def test_legacy_series_converges_with_modern_id_without_weakening_identity_checks(self):
+        cik = "cik:0000702435"
+        legacy = {"series_id": "S000032099"}
+        modern = dict(legacy, fund_id="S000032099", identity_basis="sec_series_id")
+        self.assertEqual(store.fund_identity(legacy, cik), store.fund_identity(modern, cik))
+        self.assertEqual(store.fund_identity(legacy, cik), "series:S000032099")
+        for unsupported in (
+            {"series_id": "S000000000"},
+            {"series_id": "N/A"},
+            dict(legacy, fund_id="S000032100", identity_basis="sec_series_id"),
+            dict(modern, identity_registrant_cik="0000747546"),
+        ):
+            with self.subTest(unsupported=unsupported), self.assertRaises(ValueError):
+                store.fund_identity(unsupported, cik)
+
     def test_archived_firm_and_fund_reconciliation(self):
         root = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized"
         alternate = os.getenv("OWNERSHIP_ARCHIVE_FIXTURES")

@@ -58,7 +58,9 @@ def fund_identity(doc, registrant):
     identity_cik = doc.get("identity_registrant_cik")
     if identity_cik is not None and cik_id(identity_cik) != registrant:
         raise ValueError("conflicting fund registrant")
-    if re.fullmatch(r"S\d{9}", series) and key == series and basis == "sec_series_id":
+    legacy = not any(field in doc for field in ("fund_id", "identity_basis", "identity_registrant_cik"))
+    if (re.fullmatch(r"S[0-9]{9}", series) and series != "S000000000"
+            and (legacy or (key == series and basis == "sec_series_id"))):
         return "series:" + series
     if cik_id(identity_cik) != registrant:
         raise ValueError("unverified fund registrant")

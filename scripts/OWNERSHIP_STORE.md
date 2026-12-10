@@ -147,3 +147,17 @@ python scripts/restore_ownership_snapshot.py /scratch/ownership-shadow-002 \
 The restore checks the pinned manifest and all Parquet file checksums, rebuilds the schema from the repository and validates the result by reopening it read-only. It recomputes amendment status from the restored filings and checks it against the snapshot. It also checks that restored canonical filing dates agree with their date evidence. A verification failure leaves the destination path uncreated. The restored file has owner-only permissions. This operation builds a separate database and does not change the active reader.
 
 Repeat the archive and product-read checks on the rebuilt database before promoting it. Retain the old database or rebuild it from its pinned prior snapshot for rollback. Scratch rehearsals establish the temporary disk needed for a restore. Confirm available private durable space and a read-capable serving process separately.
+
+## Measure historical loads before sizing a backfill
+
+Measure a filing-quarter checkpoint on a separate database using disjoint strata per SEC form. The SHA-256 order yields the same sample for a pinned checkpoint. The offset skips the earlier rows within each form, and small amendment cohorts can be exhausted before later windows. Re-run the same window with `--verify-only` to measure independent reconciliation, keeping the input revision and window fixed.
+
+```bash
+python scripts/audit_ownership_shadow.py /scratch/ownership-history-test.duckdb \
+  /scratch/ownership-history-sample.json --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e \
+  --quarter 2026Q3 --sample-per-form 100 --sample-offset-per-form 100
+```
+
+Compare the available and selected counts by form, newly inserted filings, source-row counts and elapsed time across successive batches. Label a local benchmark with prefetched Git objects as loader time. Missing originals or normalized documents depend on the upstream archive lane and have no loader ETA. Keep filing-quarter coverage and holdings reporting-period coverage distinct.
+
+Historical N-PORT archives can predate the structured fund identity fields. An explicit, non-placeholder SEC series ID in a legacy normalized filing resolves to the same canonical fund as the modern identity. The checkpoint audit still verifies the filing's accession, registrant, form and source URL. Where modern identity fields are present, the existing consistency rules apply. The two legacy accessions that exposed this difference were also checked against their checksum-verified SEC submission XML.

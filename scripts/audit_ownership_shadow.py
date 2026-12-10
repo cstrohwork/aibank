@@ -219,6 +219,18 @@ def next_batch(db, candidates, limit):
     return remaining[:limit], len(candidates) - len(remaining), max(0, len(remaining) - limit)
 
 
+def stratified_sample(candidates, limit, offset=0):
+    """Select repeatable disjoint windows within each available form."""
+    seen = Counter()
+    sample = []
+    for candidate in sorted(candidates, key=lambda item: hashlib.sha256(item[0]["accession"].encode()).digest()):
+        form = candidate[0]["form"]
+        if offset <= seen[form] < offset + limit:
+            sample.append(candidate)
+        seen[form] += 1
+    return sample
+
+
 def write_report(path, report):
     with NamedTemporaryFile("w", dir=path.parent, delete=False) as output:
         temporary = Path(output.name)
@@ -234,6 +246,8 @@ def main():
     parser.add_argument("--ref", required=True)
     parser.add_argument("--quarter", required=True, metavar="YYYYQn")
     parser.add_argument("--sample-per-form", type=int)
+    parser.add_argument("--sample-offset-per-form", type=int, default=0,
+                        help="skip this many accessions per form in the deterministic sample order")
     parser.add_argument("--issuer-observations", type=Path)
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--filing-date-audit", type=Path)
@@ -245,6 +259,8 @@ def main():
         parser.error("--quarter must be YYYYQ1 through YYYYQ4")
     if args.sample_per_form is not None and args.sample_per_form <= 0:
         parser.error("--sample-per-form must be positive")
+    if args.sample_offset_per_form < 0 or (args.sample_offset_per_form and args.sample_per_form is None):
+        parser.error("--sample-offset-per-form requires --sample-per-form and a nonnegative offset")
     if args.max_new is not None and (args.max_new < 1 or args.verify_only or args.sample_per_form):
         parser.error("--max-new requires a positive limit and cannot be combined with sample or verify-only")
     if args.verify_only and (not args.database.is_file() or args.issuer_observations):
@@ -269,15 +285,9 @@ def main():
         counts, candidates = inventory(catalogue, archive, start, end, dates=dates,
                                        source_commit=ref, audit_digest=args.filing_date_audit_sha256)
         del catalogue, archive
+        eligible_by_form = Counter(source["form"] for source, _ in candidates)
         if args.sample_per_form is not None:
-            selected = Counter()
-            sample = []
-            for candidate in sorted(candidates, key=lambda p: hashlib.sha256(p[0]["accession"].encode()).digest()):
-                form = candidate[0]["form"]
-                if selected[form] < args.sample_per_form:
-                    sample.append(candidate)
-                    selected[form] += 1
-            candidates = sample
+            candidates = stratified_sample(candidates, args.sample_per_form, args.sample_offset_per_form)
         prior = 0
         deferred_by_limit = 0
         with open_store(args.database, read_only=args.verify_only) as db:
@@ -298,8 +308,11 @@ def main():
     report = {
         "schema_version": 1, "source_commit": ref, "quarter": args.quarter,
         "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
+        "sample_offset_per_form": args.sample_offset_per_form,
         "filing_date_audit_sha256": args.filing_date_audit_sha256,
         "source_coverage": dict(counts), "selected": len(candidates),
+        "eligible_by_form": dict(eligible_by_form),
+        "selected_by_form": dict(Counter(source["form"] for source, _ in candidates)),
         "previously_loaded_not_rechecked": prior, "deferred_by_batch_limit": deferred_by_limit,
         "results": dict(checked), "failures": failures, "revision_status": statuses,
         "database_bytes": args.database.stat().st_size,

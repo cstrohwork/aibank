@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from audit_ownership_shadow import audited_date_evidence, inventory, next_batch
+    from audit_ownership_shadow import audited_date_evidence, inventory, next_batch, stratified_sample
     from ownership_store import decimal_value, open_store
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -16,6 +16,19 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_stratified_sample_windows_are_disjoint_stable_and_exhaust_small_forms(self):
+        candidates = [
+            (dict(accession=f"{form}-{n}", form=form), f"{form}/{n}")
+            for form, count in (("13F-HR", 5), ("NPORT-P", 3), ("NPORT-P/A", 1))
+            for n in range(count)
+        ]
+        first = stratified_sample(candidates, 2)
+        second = stratified_sample(candidates, 2, 2)
+        third = stratified_sample(candidates, 2, 4)
+        self.assertEqual([len(first), len(second), len(third)], [5, 3, 1])
+        self.assertEqual({path for _, path in first + second + third}, {path for _, path in candidates})
+        self.assertEqual(second, stratified_sample(reversed(candidates), 2, 2))
+
     def test_inventory_distinguishes_checkpoint_gaps(self):
         def row(number, **fields):
             result = dict(accession=f"0000000001-26-{number:06}", filing_date="2026-10-02",
