@@ -91,3 +91,17 @@ Verify an exported snapshot by reopening both the Parquet files and the candidat
 ```bash
 python scripts/verify_ownership_snapshot.py /scratch/ownership-candidate.duckdb /scratch/ownership-shadow-001
 ```
+
+## Rehearse the existing ownership reader
+
+The current public browser reader consumes JSON. To rehearse its input switch, pin the reviewed mirror's ownership page and keep a separate rollback copy of that exact subtree. Build disposable JSON projections from the central candidate only after the full read-only checkpoint audit. No database or Parquet file belongs in a public web root. The stage command does not touch the repository's public inputs, the mirror or the running site.
+
+```bash
+python scripts/stage_ownership_product.py /scratch/ownership-candidate.duckdb \
+  /scratch/ownership-audit.json /scratch/pinned-public/CapitalSignal/ownership/index.html \
+  /scratch/ownership-product-stage --period 2026-09-30 --as-of 2026-12-09
+```
+
+This compatibility stage contains only 100 displayed managers per issuer by default, restricted to one verified 13F common-share source line per manager. Coverage and concentration describe that bounded list. Fund data remains in its separate candidate read model. Managers requiring aggregation across source lines, conflicting mappings and unresolved amendment chains are held out. Integrating the full firm/fund workspace remains part of product acceptance.
+
+The Dec 10 rehearsal used public mirror commit `c5d738c7781c73a7e48995404124e090b6e9c6c3`. The exact HTML and three reviewed-path JSON projections total 131,206 bytes. All 300 displayed lines mapped back to 160 normalized SEC accessions. Chromium verified the three ticker routes, period and eligibility labels, source URLs, sorting, CSV downloads and a local switch back to the exact mirror HTML and prior unavailable-data behavior. The headless environment did not render text dimensions reliably, so desktop and mobile visual acceptance remains open. Keep the product integration and reviewed release coordinated with the existing ownership lane before changing any public read.
