@@ -147,7 +147,8 @@ def collect(client, ticker, cik, prior=None):
     sub = json.loads(client.get("https://data.sec.gov/submissions/CIK" + cik + ".json"))
     if int(sub["cik"]) != int(cik):
         raise ValueError("SEC issuer identity mismatch")
-    for period, filing in latest_filings(sub).items():
+    result["requested_periods"] = latest_filings(sub)
+    for period, filing in result["requested_periods"].items():
         old = result["periods"].get(period, {})
         if old.get("accession") == filing["accession"] and all(k in old.get("statements", {}) for k in KINDS):
             continue
@@ -169,7 +170,8 @@ def collect(client, ticker, cik, prior=None):
             try:
                 body = client.get(url).decode("utf-8", errors="replace")
                 statements[kind] = {"title": report["title"], "source_url": url,
-                    "role": report["role"], "rows": parse_report(body)}
+                    "role": report["role"], "retrieved_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                    "rows": parse_report(body)}
             except PermissionError:
                 raise
             except (OSError, ValueError) as exc:
@@ -191,7 +193,9 @@ def main():
             return 2
         except (OSError, ValueError, KeyError) as exc:
             print(ticker, "collection failed:", str(exc))
-            continue
+            obj = dict(prior, schema_version=1, ticker=ticker, cik=cik,
+                       retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+                       periods=prior.get("periods", {}), errors=[{"error": str(exc)}])
         temp = path.with_suffix(".tmp")
         temp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         temp.replace(path)
