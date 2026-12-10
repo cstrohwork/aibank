@@ -8,12 +8,39 @@ from pathlib import Path
 from ownership_store import LEGACY_SNAPSHOT_TABLES, SNAPSHOT_TABLES, open_store
 
 
-def verify_snapshot(db, directory):
-    manifest = json.loads((directory / "manifest.json").read_text())
+def read_manifest(directory, expected_sha256=None):
+    payload = (directory / "manifest.json").read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError("ownership snapshot manifest checksum differs")
+    manifest = json.loads(payload)
     entries = manifest.get("tables")
     tables = {1: LEGACY_SNAPSHOT_TABLES, 2: SNAPSHOT_TABLES}.get(manifest.get("schema_version"))
     if tables is None or not isinstance(entries, dict) or set(entries) != set(tables):
         raise ValueError("invalid ownership snapshot manifest")
+    return tables, entries
+
+
+def checked_snapshot_file(directory, table, entry):
+    path = directory / (table + ".parquet")
+    if path.stat().st_size != entry["bytes"]:
+        raise ValueError(f"snapshot size differs for {table}")
+    with path.open("rb") as source:
+        actual = hashlib.file_digest(source, "sha256").hexdigest()
+    if actual != entry["sha256"]:
+        raise ValueError(f"snapshot hash differs for {table}")
+    return path
+
+
+def check_snapshot_schema(db, table, path):
+    parquet_schema = db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()
+    stored_schema = db.execute(f"DESCRIBE SELECT * FROM {table}").fetchall()
+    if [column[:2] for column in parquet_schema] != [column[:2] for column in stored_schema]:
+        raise ValueError(f"snapshot schema differs for {table}")
+    return stored_schema
+
+
+def verify_snapshot(db, directory, *, manifest_sha256=None):
+    tables, entries = read_manifest(directory, manifest_sha256)
     if tables == LEGACY_SNAPSHOT_TABLES and db.execute("""
         SELECT count(*) FROM information_schema.tables
         WHERE table_schema = 'main' AND table_name = 'filing_date_evidence'
@@ -21,18 +48,9 @@ def verify_snapshot(db, directory):
         raise ValueError("legacy snapshot omits filing-date evidence")
     verified = {}
     for table in tables:
-        path = directory / (table + ".parquet")
         entry = entries[table]
-        if path.stat().st_size != entry["bytes"]:
-            raise ValueError(f"snapshot size differs for {table}")
-        with path.open("rb") as source:
-            actual = hashlib.file_digest(source, "sha256").hexdigest()
-        if actual != entry["sha256"]:
-            raise ValueError(f"snapshot hash differs for {table}")
-        parquet_schema = db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()
-        stored_schema = db.execute(f"DESCRIBE SELECT * FROM {table}").fetchall()
-        if [column[:2] for column in parquet_schema] != [column[:2] for column in stored_schema]:
-            raise ValueError(f"snapshot schema differs for {table}")
+        path = checked_snapshot_file(directory, table, entry)
+        stored_schema = check_snapshot_schema(db, table, path)
         counts = db.execute(f"""
             SELECT (SELECT count(*) FROM {table}),
                    (SELECT count(*) FROM read_parquet(?))

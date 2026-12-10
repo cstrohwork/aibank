@@ -134,3 +134,16 @@ python scripts/audit_ownership_shadow.py /scratch/ownership-date-replay.duckdb \
 ```
 
 Repeat the bounded load, then replace `--max-new 18` with `--verify-only` and use a separate report path. The verifier checks every eligible accession, normalized payload hash, position count and reported USD, including the corrected dates and persisted provenance. The canonical filing date controls amendment order and the readers' displayed filing date. The normalized payload and its hash are preserved. Filing-date evidence records the original normalized date, official date, acceptance date, raw/release hashes and checkpoint/audit references. An already-loaded accession with conflicting proof requires a clean candidate replay. Keep the prior database and snapshot for rollback. Parquet schema version 2 includes the evidence table. The verifier still supports version 1 against candidates with no date corrections.
+
+## Restore a candidate from Parquet
+
+Keep both the current and previous reviewed snapshots. Record each manifest's SHA-256 in the release evidence before transport. Rebuild to a new database on a private volume. The destination directory must support hard links so creation cannot replace an existing path.
+
+```bash
+python scripts/restore_ownership_snapshot.py /scratch/ownership-shadow-002 \
+  /scratch/ownership-restored.duckdb --manifest-sha256 <reviewed-manifest-sha256>
+```
+
+The restore checks the pinned manifest and all Parquet file checksums, rebuilds the schema from the repository and validates the result by reopening it read-only. It recomputes amendment status from the restored filings and checks it against the snapshot. It also checks that restored canonical filing dates agree with their date evidence. A verification failure leaves the destination path uncreated. The restored file has owner-only permissions. This operation builds a separate database and does not change the active reader.
+
+Repeat the archive and product-read checks on the rebuilt database before promoting it. Retain the old database or rebuild it from its pinned prior snapshot for rollback. Scratch rehearsals establish the temporary disk needed for a restore. Confirm available private durable space and a read-capable serving process separately.
