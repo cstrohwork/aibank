@@ -1,4 +1,5 @@
 import copy
+from datetime import date
 from decimal import Decimal
 import gzip
 import hashlib
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     import ownership_store as store
+    from read_ownership_shadow import csv_value, read_page
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -109,6 +111,26 @@ class OwnershipStoreTests(unittest.TestCase):
                 WHERE accession = ? AND security_id = ? AND option_side IS NULL""",
                 [accession, security],
             ).fetchall(), [(shares, value)])
+
+        columns, kdp, after = read_page(
+            self.db, "firm", date(2026, 9, 30), cusip="49271V100", limit=1,
+        )
+        self.assertIn("source_url", columns)
+        self.assertEqual(kdp[0]["quantity"], 1027978)
+        self.assertIsNone(after)
+        self.assertEqual(csv_value(" =SUM(A1)"), "' =SUM(A1)")
+        self.assertEqual(csv_value(Decimal("-1")), Decimal("-1"))
+        with self.assertRaises(ValueError):
+            read_page(self.db, "fund", date(2026, 8, 31), reporter="cik:0000005094")
+        _, fund_first, after = read_page(
+            self.db, "fund", date(2026, 8, 31), reporter="fund:registrant:0000005094",
+            limit=2,
+        )
+        _, fund_next, _ = read_page(
+            self.db, "fund", date(2026, 8, 31), reporter="fund:registrant:0000005094",
+            limit=2, after=after,
+        )
+        self.assertEqual([row["source_row"] for row in fund_first + fund_next], [1, 2, 3, 4])
 
         # A fund amendment replaces that fund's report without changing the manager lane.
         fund = json.loads(gzip.decompress(paths[2].read_bytes()), parse_float=Decimal)

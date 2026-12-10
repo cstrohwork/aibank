@@ -121,6 +121,14 @@ def audit(db, process, ref, candidates, insert):
     return checked, failures
 
 
+def next_batch(db, candidates, limit):
+    # Previously committed rows are skipped only for bounded ingestion. A full
+    # verify-only pass still checks each accession against the pinned source.
+    loaded = {row[0] for row in db.execute("SELECT accession FROM filings").fetchall()}
+    remaining = [candidate for candidate in candidates if candidate[0]["accession"] not in loaded]
+    return remaining[:limit], len(candidates) - len(remaining), max(0, len(remaining) - limit)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("database", type=Path)
@@ -130,11 +138,15 @@ def main():
     parser.add_argument("--sample-per-form", type=int)
     parser.add_argument("--issuer-observations", type=Path)
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--max-new", type=int, metavar="N",
+                        help="load at most N accessions not already in this candidate")
     args = parser.parse_args()
     if not re.fullmatch(r"[1-9][0-9]{3}Q[1-4]", args.quarter):
         parser.error("--quarter must be YYYYQ1 through YYYYQ4")
     if args.sample_per_form is not None and args.sample_per_form <= 0:
         parser.error("--sample-per-form must be positive")
+    if args.max_new is not None and (args.max_new < 1 or args.verify_only or args.sample_per_form):
+        parser.error("--max-new requires a positive limit and cannot be combined with sample or verify-only")
     if args.verify_only and (not args.database.is_file() or args.issuer_observations):
         parser.error("--verify-only requires an existing database without issuer import")
     ref = subprocess.check_output(
@@ -159,7 +171,11 @@ def main():
                     sample.append(candidate)
                     selected[form] += 1
             candidates = sample
+        prior = 0
+        deferred_by_limit = 0
         with open_store(args.database, read_only=args.verify_only) as db:
+            if args.max_new is not None:
+                candidates, prior, deferred_by_limit = next_batch(db, candidates, args.max_new)
             if args.issuer_observations:
                 load_issuer_observations(db, args.issuer_observations)
             checked, failures = audit(db, process, ref, candidates, not args.verify_only)
@@ -176,6 +192,7 @@ def main():
         "schema_version": 1, "source_commit": ref, "quarter": args.quarter,
         "sample_per_form": args.sample_per_form, "verify_only": args.verify_only,
         "source_coverage": dict(counts), "selected": len(candidates),
+        "previously_loaded_not_rechecked": prior, "deferred_by_batch_limit": deferred_by_limit,
         "results": dict(checked), "failures": failures, "revision_status": statuses,
         "database_bytes": args.database.stat().st_size,
         "elapsed_seconds": round(perf_counter() - start_time, 3),

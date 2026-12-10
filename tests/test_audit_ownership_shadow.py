@@ -5,8 +5,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from audit_ownership_shadow import inventory
-    from ownership_store import decimal_value
+    from audit_ownership_shadow import inventory, next_batch
+    from ownership_store import decimal_value, open_store
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -48,3 +48,14 @@ class OwnershipAuditTests(unittest.TestCase):
         self.assertIsNone(decimal_value("N/A", allow_unavailable=True))
         with self.assertRaises(ArithmeticError):
             decimal_value("N/A")
+
+    def test_bounded_resume_excludes_existing_accessions(self):
+        candidates = [({"accession": accession}, accession) for accession in ("a", "b", "c")]
+        with open_store(":memory:") as db:
+            db.execute("INSERT INTO entities VALUES ('cik:0000000001')")
+            db.execute("""
+                INSERT INTO filings VALUES ('b', 'cik:0000000001', 'cik:0000000001',
+                    '13F-HR', 'firm', '2026-09-30', '2026-10-01', NULL, 'original',
+                    'https://www.sec.gov/', 'hash', 0)
+            """)
+            self.assertEqual(next_batch(db, candidates, 1), (candidates[:1], 1, 1))

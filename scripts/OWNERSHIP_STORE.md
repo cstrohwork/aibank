@@ -59,3 +59,18 @@ python scripts/audit_ownership_shadow.py /scratch/ownership-audited.duckdb /scra
 Omit the sample limit for the full checkpoint. The report separates catalogue coverage, archive-state-only accessions, missing normalized documents, metadata conflicts and loaded rows. It checks source metadata, normalized payload hash, row count and reported USD at accession level. The verifier reopens the persisted database read-only. It never publishes a candidate. A zero exit code confirms the selected documents reconciled. Review the report's coverage and revision statuses before using the candidate for product parity.
 
 The pinned checkpoint contained 19,143 discovered ownership accessions across the two records. It listed normalized documents for 18,722 after excluding 18 filing-date conflicts. Another 394 archived accessions lacked a normalized document and nine were not archived. The stratified checkpoint sample reconciled 600 accessions with 196,104 manager positions and 205,218 fund positions in 49.6 seconds locally and used 94.6 MB of DuckDB storage with issuer observations. The effective views withheld 53 amendment records whose baselines were absent from the sample. These are sample results; durable storage, sustained throughput and full quarter coverage remain release gates.
+
+For bounded ingestion, use `--max-new N` with the same database and pinned source revision. Each filing commits independently. Subsequent bounded batches skip committed accessions and count them as previously loaded without rechecking them. Before accepting the candidate, run `--verify-only` with neither a sample nor a batch limit to check every eligible accession against the pinned checkpoint.
+
+## Candidate product reads
+
+The reader queries an immutable candidate read-only by report date, filing lane and CUSIP or reporting entity. It returns source-linked position lines, including precise decimal values and explicit missing quantities. Separating the two lanes and retaining the instrument, quantity unit and option side prevents aggregation across incompatible positions. The JSON next cursor and CSV page output use the same ordering.
+
+```bash
+python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb firm 2026-09-30 \
+  --cusip 49271V100 --limit 25
+python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb fund 2026-09-30 \
+  --cusip 49271V100 --limit 25 --format csv
+```
+
+The existing browser surface reads reviewed static JSON. Keep it on that reader until the authorized serving environment can read a private candidate snapshot and the candidate passes the product parity and browser checks. Compare named issuer periods, both reporting lanes, positional values and source links before routing public traffic to any new reader. Rehearse restoring the previous reader and version using the same browser checks before enabling the new path.
