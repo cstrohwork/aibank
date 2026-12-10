@@ -74,3 +74,14 @@ python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb fund 2
 ```
 
 The existing browser surface reads reviewed static JSON. Keep it on that reader until the authorized serving environment can read a private candidate snapshot and the candidate passes the product parity and browser checks. Compare named issuer periods, both reporting lanes, positional values and source links before routing public traffic to any new reader. Rehearse restoring the previous reader and version using the same browser checks before enabling the new path.
+
+## Recover prior amendment lineage
+
+After completing the quarter's load, copy the local database to a separate candidate. Run a dry scan for missing baselines and add `--apply` only on the candidate to restore matching earlier reports. The tool pins the same source revision and admits earlier accessions only when the normalized document matches the affected filing lane, reporter and reporting period. It reports unresolved chains separately from chains that become effective, including groups that remain withheld because the sequence is ambiguous.
+
+```bash
+python scripts/restore_ownership_baselines.py /scratch/ownership-candidate.duckdb /scratch/baselines.json \
+  --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e --start 2026-10-01 --end 2027-01-01
+```
+
+On a copy of the 9,996-accession intermediate checkpoint, this procedure examined 38 earlier documents, loaded and reconciled 30 and restored 17 of 93 missing chains to the effective view. One group changed to another withheld status and 75 still lacked a baseline. This result tests the procedure. Re-run it on a copy after the complete quarter is reconciled and verify the remaining coverage gaps before product parity.

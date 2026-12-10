@@ -97,6 +97,17 @@ def read_batch(process, ref, path):
     return gzip.decompress(blob)
 
 
+def decode_document(source, raw):
+    doc = json.loads(raw, parse_float=Decimal)
+    form = source["form"]
+    identity = "manager_cik" if FORMS[form] == "13f" else "registrant_cik"
+    if (doc["accession"], doc["form"], doc["filing_date"], doc[identity], doc["source"]) != (
+        source["accession"], form, source["filing_date"], source["cik"], source["source"]
+    ):
+        raise ValueError("normalized document and checkpoint metadata disagree")
+    return doc
+
+
 def audit(db, process, ref, candidates, insert):
     checked = Counter()
     failures = []
@@ -104,12 +115,7 @@ def audit(db, process, ref, candidates, insert):
         accession, form = source["accession"], source["form"]
         try:
             raw = read_batch(process, ref, path)
-            doc = json.loads(raw, parse_float=Decimal)
-            identity = "manager_cik" if FORMS[form] == "13f" else "registrant_cik"
-            if (doc["accession"], doc["form"], doc["filing_date"], doc[identity], doc["source"]) != (
-                accession, form, source["filing_date"], source["cik"], source["source"]
-            ):
-                raise ValueError("normalized document and checkpoint metadata disagree")
+            doc = decode_document(source, raw)
             changed, count = reconcile(db, accession, form, raw, doc, insert=insert)
         except (ValueError, KeyError, ArithmeticError, EOFError, FileNotFoundError,
                 gzip.BadGzipFile, ConstraintException, ConversionException) as exc:
@@ -127,6 +133,14 @@ def next_batch(db, candidates, limit):
     loaded = {row[0] for row in db.execute("SELECT accession FROM filings").fetchall()}
     remaining = [candidate for candidate in candidates if candidate[0]["accession"] not in loaded]
     return remaining[:limit], len(candidates) - len(remaining), max(0, len(remaining) - limit)
+
+
+def write_report(path, report):
+    with NamedTemporaryFile("w", dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        json.dump(report, output, indent=2, sort_keys=True)
+        output.write("\n")
+    temporary.replace(path)
 
 
 def main():
@@ -197,11 +211,7 @@ def main():
         "database_bytes": args.database.stat().st_size,
         "elapsed_seconds": round(perf_counter() - start_time, 3),
     }
-    with NamedTemporaryFile("w", dir=args.report.parent, delete=False) as output:
-        temporary = Path(output.name)
-        json.dump(report, output, indent=2, sort_keys=True)
-        output.write("\n")
-    temporary.replace(args.report)
+    write_report(args.report, report)
     return int(bool(failures))
 
 
