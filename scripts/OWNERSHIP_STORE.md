@@ -105,3 +105,18 @@ python scripts/stage_ownership_product.py /scratch/ownership-candidate.duckdb \
 This compatibility stage contains only 100 displayed managers per issuer by default, restricted to one verified 13F common-share source line per manager. Coverage and concentration describe that bounded list. Fund data remains in its separate candidate read model. Managers requiring aggregation across source lines, conflicting mappings and unresolved amendment chains are held out. Integrating the full firm/fund workspace remains part of product acceptance.
 
 The Dec 10 rehearsal used public mirror commit `c5d738c7781c73a7e48995404124e090b6e9c6c3`. The exact HTML and three reviewed-path JSON projections total 131,206 bytes. All 300 displayed lines mapped back to 160 normalized SEC accessions. Chromium verified the three ticker routes, period and eligibility labels, source URLs, sorting, CSV downloads and a local switch back to the exact mirror HTML and prior unavailable-data behavior. The headless environment did not render text dimensions reliably, so desktop and mobile visual acceptance remains open. Keep the product integration and reviewed release coordinated with the existing ownership lane before changing any public read.
+
+## Investigate source checkpoint gaps
+
+Audit exceptions against a pinned SEC archive checkpoint before changing the candidate. The SEC submission header supplies the official filing date. The acceptance day and XML reporting period are recorded separately. Use disjoint shard offsets to cover the archived exceptions without fetching the same release assets twice.
+
+```bash
+python scripts/audit_ownership_source_gaps.py /scratch/ownership-source-gaps.json \
+  --ref 0a2536f624baedf4f7543d16f24fe364d49aa99e --quarter 2026Q4 \
+  --raw-root /scratch/existing-archive --holdings-cutoff 2025-09-30 \
+  --max-shards 10
+```
+
+The audit verifies archived bytes and, for applicable date conflicts, records the original normalized payload hash and row count. A bounded run covers only its selected shards. Inspect the total shard count, unresolved selections and per-accession errors before interpreting coverage. Accessions without archived submissions are reported separately.
+
+All 18 filing-date conflicts at the pinned Dec 10 checkpoint matched the catalogue's date in the primary SEC header. The archive dates instead matched the SEC acceptance day. Their original normalized payloads contained 1,928 positions, including 1,522 for the September 2026 reporting period. The audit does not alter or load those positions. Keep the source bytes and both date fields when applying a correction and coordinate upstream normalization with #21.
