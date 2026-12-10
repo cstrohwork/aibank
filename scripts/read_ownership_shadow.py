@@ -3,7 +3,7 @@
 import argparse
 import csv
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import json
 from pathlib import Path
 import re
@@ -11,6 +11,12 @@ import sys
 
 from build_identity_master import cik_id, cusip_valid
 from ownership_store import open_store
+
+
+def valid_reporter(family, reporter):
+    if family == "firm":
+        return reporter.startswith("cik:") and cik_id(reporter[4:]) == reporter
+    return bool(re.fullmatch(r"(?:series:S[0-9]{9}|fund:lei:[A-Z0-9]{20}|fund:registrant:[0-9]{10})", reporter))
 
 
 def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=None):
@@ -22,11 +28,8 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
         raise ValueError("a security or reporting entity is required")
     if cusip is not None and (not cusip_valid(cusip) or cusip == "000000000"):
         raise ValueError("a verified CUSIP is required")
-    if reporter is not None:
-        valid = (reporter.startswith("cik:") and cik_id(reporter[4:]) == reporter if family == "firm"
-                 else re.fullmatch(r"(?:series:S[0-9]{9}|fund:lei:[A-Z0-9]{20}|fund:registrant:[0-9]{10})", reporter))
-        if not valid:
-            raise ValueError("reporter identifier is invalid for this lane")
+    if reporter is not None and not valid_reporter(family, reporter):
+        raise ValueError("reporter identifier is invalid for this lane")
     if after is not None and not (
         re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", after[0]) and after[1] > 0
     ):
@@ -68,6 +71,79 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
     return columns, rows, next_cursor
 
 
+def read_position_changes(db, family, period, prior_period, *, cusip, limit=50, after_reporter=None):
+    if family not in ("firm", "fund") or not 1 <= limit <= 250:
+        raise ValueError("provide a valid ownership lane and page size")
+    if prior_period >= period or not cusip or not cusip_valid(cusip) or cusip == "000000000":
+        raise ValueError("provide a verified CUSIP and an earlier comparison period")
+    if after_reporter is not None and not valid_reporter(family, after_reporter):
+        raise ValueError("comparison cursor is invalid for this lane")
+
+    table = "effective_firm_holdings" if family == "firm" else "effective_fund_holdings"
+    if family == "firm":
+        reporter, role = "manager_id", "13f_manager"
+        scope = "h.quantity_unit = 'SH' AND h.option_side IS NULL"
+    else:
+        reporter, role = "fund_id", "fund"
+        scope = "h.quantity_unit = 'NS' AND h.asset_category = 'EC'"
+    query = db.execute(f"""
+        WITH reports AS (
+            SELECT h.{reporter} AS reporter_id, h.report_date, count(*) AS lines,
+                   CASE WHEN count(*) = 1 THEN min(e.reported_name) END AS reporter_name,
+                   CASE WHEN count(*) = 1 THEN min(h.quantity) END AS shares,
+                   CASE WHEN count(*) = 1 THEN min(h.value_usd) END AS value_usd,
+                   CASE WHEN count(*) = 1 THEN min(f.filing_date) END AS filed,
+                   CASE WHEN count(*) = 1 THEN min(f.source_url) END AS source,
+                   CASE WHEN count(*) = 1 THEN min(h.accession) END AS accession,
+                   CASE WHEN count(*) = 1 THEN min(h.source_row) END AS source_row
+            FROM {table} h
+            JOIN filings f USING (accession)
+            LEFT JOIN entity_observations e ON e.accession = h.accession
+                AND e.entity_id = h.{reporter} AND e.role = ?
+            WHERE h.security_id = ? AND h.report_date IN (?, ?) AND h.{reporter} > ? AND {scope}
+            GROUP BY h.{reporter}, h.report_date
+        ), current_period AS (
+            SELECT * FROM reports WHERE report_date = ?
+        ), previous_period AS (
+            SELECT * FROM reports WHERE report_date = ?
+        )
+        SELECT reporter_id, coalesce(c.reporter_name, p.reporter_name) AS reporter_name,
+               CAST(? AS DATE) AS current_report_date, CAST(? AS DATE) AS prior_report_date,
+               coalesce(c.lines, 0) AS current_reported_lines, coalesce(p.lines, 0) AS prior_reported_lines,
+               c.shares AS current_shares, p.shares AS prior_shares,
+               c.value_usd AS current_value_usd, p.value_usd AS prior_value_usd,
+               c.filed AS current_filed, p.filed AS prior_filed, c.source AS current_source, p.source AS prior_source,
+               c.accession AS current_accession, p.accession AS prior_accession,
+               c.source_row AS current_source_row, p.source_row AS prior_source_row
+        FROM current_period c FULL OUTER JOIN previous_period p USING (reporter_id)
+        ORDER BY reporter_id LIMIT ?
+    """, [role, "cusip:" + cusip, period, prior_period, after_reporter or "",
+          period, prior_period, period, prior_period, limit + 1])
+    columns = [column[0] for column in query.description]
+    data = query.fetchall()
+    rows = [dict(zip(columns, row)) for row in data[:limit]]
+    for row in rows:
+        current, prior = row["current_reported_lines"], row["prior_reported_lines"]
+        row["share_change"] = None
+        row["reported_value_change_usd"] = None
+        if current > 1 or prior > 1:
+            status = "multiple_reported_lines"
+        elif not current or not prior:
+            status = "prior_not_observed" if current else "current_not_observed"
+        else:
+            status = "paired"
+            with localcontext() as ctx:
+                ctx.prec = 50
+                row["reported_value_change_usd"] = row["current_value_usd"] - row["prior_value_usd"]
+                if row["current_shares"] is None or row["prior_shares"] is None:
+                    status = "reported_shares_unavailable"
+                else:
+                    row["share_change"] = row["current_shares"] - row["prior_shares"]
+        row["comparison_status"] = status
+    cursor = rows[-1]["reporter_id"] if len(data) > limit else None
+    return columns + ["share_change", "reported_value_change_usd", "comparison_status"], rows, cursor
+
+
 def csv_value(value):
     if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
         return "'" + value
@@ -85,15 +161,27 @@ def main():
     parser.add_argument("--reporter")
     parser.add_argument("--limit", type=int, default=50)
     parser.add_argument("--after", nargs=2, metavar=("ACCESSION", "ROW"))
+    parser.add_argument("--prior-period", type=date.fromisoformat)
+    parser.add_argument("--after-reporter")
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     args = parser.parse_args()
+    if args.prior_period and (args.reporter or args.after or not args.cusip):
+        parser.error("--prior-period requires --cusip and uses --after-reporter for pagination")
+    if args.after_reporter and not args.prior_period:
+        parser.error("--after-reporter requires --prior-period")
     try:
         after = (args.after[0], int(args.after[1])) if args.after else None
         with open_store(args.database, read_only=True) as db:
-            columns, rows, cursor = read_page(
-                db, args.family, args.report_date, cusip=args.cusip, reporter=args.reporter,
-                limit=args.limit, after=after,
-            )
+            if args.prior_period:
+                columns, rows, cursor = read_position_changes(
+                    db, args.family, args.report_date, args.prior_period,
+                    cusip=args.cusip, limit=args.limit, after_reporter=args.after_reporter,
+                )
+            else:
+                columns, rows, cursor = read_page(
+                    db, args.family, args.report_date, cusip=args.cusip, reporter=args.reporter,
+                    limit=args.limit, after=after,
+                )
     except ValueError as exc:
         parser.error(str(exc))
     if args.format == "csv":
@@ -101,15 +189,23 @@ def main():
         writer.writerow(columns)
         writer.writerows([csv_value(row[column]) for column in columns] for row in rows)
         if cursor:
-            print(f"Next page: --after {cursor[0]} {cursor[1]}", file=sys.stderr)
+            next_option = f"--after-reporter {cursor}" if args.prior_period else f"--after {cursor[0]} {cursor[1]}"
+            print(f"Next page: {next_option}", file=sys.stderr)
     else:
         def encode(value):
             if isinstance(value, Decimal):
                 return format(value, "f")
             return value.isoformat()
 
-        print(json.dumps({"family": args.family, "report_date": args.report_date,
-                          "positions": rows, "next": cursor}, default=encode))
+        payload = {"family": args.family, "report_date": args.report_date, "positions": rows, "next": cursor}
+        if args.prior_period:
+            payload.update(
+                prior_report_date=args.prior_period, cusip=args.cusip,
+                methodology="Reported share lines from the effective filing versions. Changes require one comparable "
+                            "line per reporter in each period. An unobserved line is unavailable. Values are reported USD. "
+                            "Share changes are not adjusted for corporate actions.",
+            )
+        print(json.dumps(payload, default=encode))
 
 
 if __name__ == "__main__":

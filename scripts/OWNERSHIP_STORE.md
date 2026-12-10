@@ -161,3 +161,14 @@ python scripts/audit_ownership_shadow.py /scratch/ownership-history-test.duckdb 
 Compare the available and selected counts by form, newly inserted filings, source-row counts and elapsed time across successive batches. Label a local benchmark with prefetched Git objects as loader time. Missing originals or normalized documents depend on the upstream archive lane and have no loader ETA. Keep filing-quarter coverage and holdings reporting-period coverage distinct.
 
 Historical N-PORT archives can predate the structured fund identity fields. An explicit, non-placeholder SEC series ID in a legacy normalized filing resolves to the same canonical fund as the modern identity. The checkpoint audit still verifies the filing's accession, registrant, form and source URL. Where modern identity fields are present, the existing consistency rules apply. The two legacy accessions that exposed this difference were also checked against their checksum-verified SEC submission XML.
+
+## Compare reported positions across periods
+
+The candidate reader's period comparison shows changes by reporter and CUSIP within one reporting lane. The firm lane uses 13F share lines without options, and the fund lane uses N-PORT equity share balances. Both use effective filing versions. A change requires exactly one qualifying reported line per reporter in each reporting period. The output labels an unobserved period or multiple qualifying lines and leaves the change unavailable. Unavailable balances also stay unavailable while reported USD may still be compared.
+
+```bash
+python scripts/read_ownership_shadow.py /scratch/ownership-restored.duckdb firm 2026-09-30 \
+  --cusip 67066G104 --prior-period 2026-06-30 --limit 100 --format csv
+```
+
+Use the returned reporter cursor as `--after-reporter` on the same candidate. The output includes both reporting periods, filing dates, accession and source row where a single line is available. Coverage depends on the selected candidate and a missing line does not establish that the investor opened or closed a position. Changes are in reported quantities and USD, without corporate-action adjustments or estimated ownership percentages. These reads are suitable for staging the comparison column in coordination with the product lane.

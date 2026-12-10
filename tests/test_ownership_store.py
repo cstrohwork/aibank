@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import ownership_store as store
     from audit_ownership_shadow import stored_totals
-    from read_ownership_shadow import csv_value, read_page
+    from read_ownership_shadow import csv_value, read_page, read_position_changes
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -55,6 +55,54 @@ class OwnershipStoreTests(unittest.TestCase):
         self.load(4, "2026-10-05", "NEW HOLDINGS")
         self.assertEqual(self.effective(), ["0000000001-26-000003", "0000000001-26-000004"])
         self.assertEqual(self.db.execute("SELECT count(*) FROM firm_holdings").fetchone()[0], 4)
+
+    def test_position_change_uses_effective_rows_and_does_not_assume_zero(self):
+        prior = date(2026, 6, 30)
+        period = date(2026, 9, 30)
+        shares = lambda count, value: dict(cusip="67066G104", shares=count, value_usd=value, share_type="SH")
+        self.load(1, "2026-08-02", report_date=prior.isoformat(), holdings=[shares(3, 60)])
+        self.load(2, "2026-10-02", holdings=[shares(7, 150)])
+        self.load(3, "2026-10-03", "RESTATEMENT", holdings=[shares(5, 125), dict(shares(2, 9), put_call="Call")])
+        self.load(4, "2026-10-02", manager_cik="2", holdings=[shares(2, 15)])
+        self.load(5, "2026-08-02", manager_cik="3", report_date=prior.isoformat(), holdings=[shares(1, 12)])
+        self.load(6, "2026-10-02", manager_cik="4", holdings=[shares(1, 12), shares(5, 50)])
+
+        _, paired, cursor = read_position_changes(self.db, "firm", period, prior, cusip="67066G104", limit=1)
+        self.assertEqual(paired[0]["share_change"], Decimal(2))
+        self.assertEqual(paired[0]["reported_value_change_usd"], Decimal(65))
+        self.assertEqual(paired[0]["current_accession"], "0000000001-26-000003")
+        self.assertEqual(paired[0]["current_report_date"], period)
+        _, unpaired, cursor = read_position_changes(self.db, "firm", period, prior, cusip="67066G104",
+                                                     after_reporter=cursor)
+        self.assertIsNone(cursor)
+        self.assertEqual([r["comparison_status"] for r in unpaired],
+                         ["prior_not_observed", "current_not_observed", "multiple_reported_lines"])
+        self.assertTrue(all(r["share_change"] is None and r["reported_value_change_usd"] is None for r in unpaired))
+
+    def test_fund_change_preserves_exact_value_when_reported_shares_are_unavailable(self):
+        doc = {
+            "form": "NPORT-P", "registrant_cik": "0000850027", "series_id": "S000032099",
+            "source": "https://www.sec.gov/",
+        }
+        for n, report, filed, balance, value in (
+            (1, "2026-06-30", "2026-08-01", "2.25", "10.000000000000000001"),
+            (2, "2026-09-30", "2026-11-01", "N/A", "10.000000000000000002"),
+        ):
+            store.load_filing(self.db, dict(
+                doc, accession=f"0000850027-26-{n:06}", report_date=report, filing_date=filed, holdings=[
+                    dict(cusip="67066G104", asset_category="EC", balance_units="NS",
+                         balance=balance, reported_value_usd=value),
+                    dict(cusip="67066G104", asset_category="DE", balance_units="NC",
+                         balance="5", reported_value_usd="100"),
+                ],
+            ), f"digest-{n}")
+        _, rows, _ = read_position_changes(
+            self.db, "fund", date(2026, 9, 30), date(2026, 6, 30), cusip="67066G104",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["comparison_status"], "reported_shares_unavailable")
+        self.assertIsNone(rows[0]["share_change"])
+        self.assertEqual(rows[0]["reported_value_change_usd"], Decimal("0.000000000000000001"))
 
     def test_same_day_order_unknown_until_acceptance_evidence(self):
         self.load(1, "2026-10-02")
