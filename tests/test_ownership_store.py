@@ -1,0 +1,125 @@
+import copy
+from decimal import Decimal
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+try:
+    import ownership_store as store
+except ModuleNotFoundError as error:
+    if error.name != "duckdb":
+        raise
+    raise unittest.SkipTest("DuckDB is required for the ownership shadow store") from error
+
+
+class OwnershipStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.db = store.open_store(":memory:")
+        self.addCleanup(self.db.close)
+
+    def load(self, number, filed, kind=None, **changes):
+        doc = {
+            "accession": f"0000000001-26-{number:06}",
+            "form": "13F-HR/A" if kind else "13F-HR",
+            "manager_cik": "1",
+            "report_date": "2026-09-30",
+            "filing_date": filed,
+            "source": "https://www.sec.gov/",
+            "amendment_type": kind,
+            "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
+        }
+        doc.update(changes)
+        raw = json.dumps(doc).encode()
+        return store.load_filing(self.db, doc, hashlib.sha256(raw).hexdigest())
+
+    def effective(self):
+        return [row[0] for row in self.db.execute(
+            "SELECT accession FROM effective_firm_holdings ORDER BY accession"
+        ).fetchall()]
+
+    def test_late_original_and_restatement(self):
+        self.load(2, "2026-10-03", "NEW HOLDINGS")
+        self.assertEqual(self.effective(), [])
+        self.load(1, "2026-10-02")
+        self.assertEqual(self.effective(), ["0000000001-26-000001", "0000000001-26-000002"])
+        self.load(3, "2026-10-04", "RESTATEMENT")
+        self.load(4, "2026-10-05", "NEW HOLDINGS")
+        self.assertEqual(self.effective(), ["0000000001-26-000003", "0000000001-26-000004"])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM firm_holdings").fetchone()[0], 4)
+
+    def test_same_day_order_unknown_until_acceptance_evidence(self):
+        self.load(1, "2026-10-02")
+        self.load(2, "2026-10-03", "RESTATEMENT")
+        self.load(3, "2026-10-03", "NEW HOLDINGS")
+        self.assertEqual(self.effective(), [])
+        self.load(4, "2026-10-04", "RESTATEMENT", accepted_at="2026-10-04T12:00:00Z")
+        self.load(5, "2026-10-04", "NEW HOLDINGS", accepted_at="2026-10-04T13:00:00Z")
+        self.assertEqual(self.effective(), ["0000000001-26-000004", "0000000001-26-000005"])
+        self.load(6, "2026-10-05", "unrecognized")
+        self.assertEqual(self.effective(), [])
+
+    def test_replay_conflict_and_atomic_bad_position(self):
+        self.assertTrue(self.load(1, "2026-10-02"))
+        self.assertFalse(self.load(1, "2026-10-02"))
+        with self.assertRaisesRegex(ValueError, "archive changed"):
+            self.load(1, "2026-10-02", manager_name="different")
+        with self.assertRaises(store.duckdb.ConstraintException):
+            self.load(2, "2026-10-03", manager_cik="2", holdings=[{"cusip": "49271V100"}])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM filings").fetchone()[0], 1)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM entities").fetchone()[0], 1)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM securities").fetchone()[0], 1)
+
+    def test_archived_firm_and_fund_reconciliation(self):
+        root = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized"
+        alternate = os.getenv("OWNERSHIP_ARCHIVE_FIXTURES")
+        files = [
+            ("13f", "0001104659-26-117771", "firm_holdings", "value_usd"),
+            ("13f", "0000009631-26-000040", "firm_holdings", "value_usd"),
+            ("funds", "0000005094-26-000036", "fund_holdings", "reported_value_usd"),
+            ("funds", "0000005138-26-000062", "fund_holdings", "reported_value_usd"),
+        ]
+        paths = [((Path(alternate) if alternate else root / folder) / (acc + ".json.gz"))
+                 for folder, acc, _, _ in files]
+        self.assertTrue(all(path.is_file() for path in paths), paths)
+        for path, (_, accession, table, value_key) in zip(paths, files):
+            raw = gzip.decompress(path.read_bytes())
+            doc = json.loads(raw, parse_float=Decimal)
+            expected = sum(Decimal(str(row[value_key])) for row in doc["holdings"])
+            self.assertTrue(store.load_archive(self.db, path))
+            self.assertFalse(store.load_archive(self.db, path))
+            self.assertEqual(self.db.execute(
+                f"SELECT count(*), sum(value_usd) FROM {table} WHERE accession = ?", [accession]
+            ).fetchone(), (len(doc["holdings"]), expected))
+            self.assertEqual(self.db.execute(
+                "SELECT normalized_sha256, source_url FROM filings WHERE accession = ?", [accession]
+            ).fetchone(), (hashlib.sha256(raw).hexdigest(), doc["source"]))
+
+        for accession, security, shares, value in [
+            ("0001104659-26-117771", "cusip:67066G104", 1241900, 283625122),
+            ("0000009631-26-000040", "cusip:49271V100", 1027978, 31188615),
+        ]:
+            self.assertEqual(self.db.execute(
+                """SELECT quantity, value_usd FROM effective_firm_holdings
+                WHERE accession = ? AND security_id = ? AND option_side IS NULL""",
+                [accession, security],
+            ).fetchall(), [(shares, value)])
+
+        # A fund amendment replaces that fund's report without changing the manager lane.
+        fund = json.loads(gzip.decompress(paths[2].read_bytes()), parse_float=Decimal)
+        amendment = copy.copy(fund)
+        amendment.update(accession="0000005094-26-999999", form="NPORT-P/A",
+                         filing_date="2026-11-01", holdings=[])
+        store.load_filing(self.db, amendment, "synthetic amendment")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM effective_fund_holdings WHERE fund_id = ?",
+                                        ["fund:registrant:0000005094"]).fetchone()[0], 0)
+        self.assertGreater(self.db.execute("SELECT count(*) FROM effective_firm_holdings").fetchone()[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

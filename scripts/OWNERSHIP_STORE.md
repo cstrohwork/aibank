@@ -1,0 +1,44 @@
+# Ownership shadow database
+
+[P0 issue #75](https://github.com/cstrohwork/aibank/issues/75) owns the database and migration. [Issue #21](https://github.com/cstrohwork/aibank/issues/21) owns worker schedules, queue isolation and live health monitoring. This loader consumes existing normalized archives and the identity master. It does not schedule jobs, download SEC filings or modify the production read path.
+
+Run on a local volume with Python and DuckDB 1.4.3 installed. Use a database and a new snapshot directory outside the repository and public publication root. The example filters by **filing date** for the current-quarter shadow; use the holdings reporting date when querying investor positions.
+
+```bash
+python scripts/ownership_store.py /scratch/ownership.duckdb \
+  --filed-since 2026-10-01 --filed-before 2027-01-01 \
+  --issuer-observations CapitalSignal/data/intelligence/identity_master_shards/security_issuer_observations-00001.json \
+  --snapshot /scratch/ownership-shadow-001 \
+  CapitalSignal/data/history/normalized/{13f,funds}/*.json.gz
+```
+
+Batch the input paths on runners with command-line size limits. Use the same database on replay and a new directory for each Parquet export. The accession and SHA-256 of the decompressed normalized archive enforce exact replay. An unexpected change under an existing accession halts that batch and preserves previously committed accessions. Investigate upstream normalization changes and rebuild into a separate candidate if required. The filing URL and source row ordinal trace holdings to the archived filing and its normalized input. The Parquet manifest lists every file's row count, byte count and checksum. A snapshot without the manifest is incomplete.
+
+Manager reports and registered fund portfolios occupy separate tables. Issuer observations are dated evidence from the existing identity master. Unmapped positions remain in the reported counts and USD totals with no canonical security assignment. No issuer or parent organization is inferred from a name. Keep options and securities in different instrument groups and avoid summing incompatible quantity units. Never add the firm and fund lanes to estimate aggregate ownership.
+
+A 13F restatement replaces the baseline, additive disclosures apply after the most recent replacement, and an N-PORT amendment supersedes the earlier portfolio. The original holdings tables retain all versions. Unknown 13F amendment types, missing baselines and ambiguous same-day ordering are withheld from the effective views. Those views describe only inputs loaded into the candidate. A current-quarter filing-date window can omit the original report for an older-period amendment. Include missing baselines for affected reporter-periods or disclose that coverage gap before downstream use.
+
+## Initial reconciliation
+
+The December 10 local shadow used three actual normalized SEC accessions filed during the October–December quarter. Replaying all three inserted zero rows. Reopened DuckDB and Parquet counts agreed. Values below reconcile to the archived positions retained by the existing parser, whose source coverage can be partial.
+
+| Lane | SEC accession | Rows | Reported USD in stored rows |
+|---|---|---:|---:|
+| Firm | 0001104659-26-117771 | 100 | 3,300,552,206 |
+| Firm | 0000009631-26-000040 | 1,364 | 60,962,872,072 |
+| Fund | 0000005094-26-000036 | 1,744 | 181,441,176.71 |
+
+- NVDA reconciled at 1,241,900 shares and $283,625,122 in accession 0001104659-26-117771.
+- KDP reconciled at 1,027,978 shares and $31,188,615 in accession 0000009631-26-000040.
+- The fund sample retained 17 positions without a validated CUSIP as unresolved. The identity master supplied observed CIK mappings for NVDA and KDP.
+- Local prototype storage used about 7.4 MB of DuckDB and 119 KB of compressed Parquet for this sample. The source status reports about 24.1 GB of raw data in existing checksum-addressed GitHub release assets. Its 750 MB threshold applies to Git-backed raw files and does not establish free durable capacity for this database. Local scratch was sufficient for tests. Durable capacity and private read access need verification before a full shadow migration.
+
+A wider spot check scanned 60 archive files. It loaded 15 eligible accessions with 6,564 manager rows and 1,776 fund rows. The other 45 files were outside the filing-date window. All 15 reconciled by accession against normalized row counts and USD totals. A second pass inserted zero filings. The local import plus identity observations and Parquet export took 2.27 seconds; replay took 0.60 seconds. The resulting database was 16.3 MB and Parquet was 373 KB. The sample is too small and skewed for a historical ETA or a durable capacity estimate.
+
+## Migration and rollback
+
+1. Dec 12 prototype: review source shape, known coverage gaps, replay and amendment tests.
+2. Dec 16 current-quarter migration: size a wider representative sample, then stage the complete current-quarter candidate with a manifest and missing-baseline reconciliation. Verify restart and amendment handling and compare counts, USD totals and affected issuer positions with the existing source outputs.
+3. Dec 20 ownership integration: compare the old and candidate reads for issuer and investor drilldowns, separate firm and fund views, explicit missing-data states, pagination and CSV. Keep the existing reader selectable and preserve its current version. Use the reviewed release process to enable the candidate only after reconciliation and browser acceptance.
+4. Dec 24 core infrastructure: validate scheduled checkpoint handoff with #21, refresh monitoring and fundamentals dependencies, and verify rollback from production. On a material regression, restore the previously reviewed reader configuration and re-run issuer and investor smoke tests. Leave the archive and both snapshots intact.
+5. Set a historical ETA after measuring sustained ingestion and reconciliation throughput in an isolated lane.
