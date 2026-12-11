@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from audit_ownership_allocations import effective_lines
 from ownership_change_pages import change_files
+from ownership_denominators import context_from_checkpoint, reported_ownership_pct
 from ownership_store import candidate_digest, open_store
 
 
@@ -241,7 +242,7 @@ def write_ranked_pages(directory, payload, page_size, candidate_sha256):
 
 
 def stage(db, audit, page, directory, period, as_of, limit, *,
-          page_sha256, groups=None, ranked_pages=False, fund_pages=False, prior_period=None):
+          page_sha256, groups=None, ranked_pages=False, fund_pages=False, prior_period=None, share_context=None):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
@@ -302,6 +303,26 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
                         (change / name).write_bytes(contents)
                         pages += int(name != "index.json")
                     hashes[ticker]["position_change_pages"][lane] = pages
+            if share_context is not None:
+                context = root / "data/denominators"
+                context.mkdir(exist_ok=True)
+                evidence = dict(share_context[ticker])
+                verified = evidence["verified_denominator"]
+                if verified:
+                    evidence["firm_first_page"] = [
+                        {"manager_cik": row["manager_cik"], "accession": row["accession"],
+                         "reported_pct_outstanding": reported_ownership_pct(row["shares"], verified)}
+                        for row in top["positions"]
+                    ]
+                    if fund_pages:
+                        evidence["fund_first_page"] = [
+                            {"fund_id": row["fund_id"], "accession": row["accession"],
+                             "reported_pct_outstanding": reported_ownership_pct(row["shares"], verified)}
+                            for row in funds["positions"][:limit]
+                        ]
+                content = (json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode()
+                (context / f"{ticker}.json").write_bytes(content)
+                hashes[ticker]["denominator_sha256"] = hashlib.sha256(content).hexdigest()
         staged.rename(directory)
     return hashes
 
@@ -321,6 +342,9 @@ def main():
     parser.add_argument("--ranked-pages", action="store_true")
     parser.add_argument("--fund-pages", action="store_true")
     parser.add_argument("--prior-period", type=date.fromisoformat)
+    parser.add_argument("--issuer-facts-ref", help="pinned Git ref for optional SEC issuer share-facts context")
+    parser.add_argument("--share-class-evidence", type=Path)
+    parser.add_argument("--share-class-evidence-sha256")
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
@@ -328,11 +352,25 @@ def main():
     groups = None
     if args.allocation_audit:
         groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
+    if bool(args.share_class_evidence) != bool(args.share_class_evidence_sha256):
+        parser.error("provide both the class evidence and its SHA-256")
+    if args.share_class_evidence and not args.issuer_facts_ref:
+        parser.error("class evidence requires --issuer-facts-ref")
+    evidence = []
+    if args.share_class_evidence:
+        raw = args.share_class_evidence.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != args.share_class_evidence_sha256:
+            parser.error("share-class evidence checksum differs")
+        evidence = json.loads(raw)["denominators"]
+    share_context = (
+        context_from_checkpoint(args.issuer_facts_ref, ISSUERS, args.period, args.as_of, evidence)
+        if args.issuer_facts_ref else None
+    )
     with open_store(args.database, read_only=True) as db:
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
                                page_sha256=args.page_sha256, groups=groups,
                                ranked_pages=args.ranked_pages, fund_pages=args.fund_pages,
-                               prior_period=args.prior_period),
+                               prior_period=args.prior_period, share_context=share_context),
                          sort_keys=True))
 
 

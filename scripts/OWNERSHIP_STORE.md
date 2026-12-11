@@ -247,3 +247,9 @@ Use `--fund-pages <stage>/CapitalSignal/ownership/data/funds` with the pilot com
 Pass `--prior-period YYYY-MM-DD` to the stager to emit separate firm and fund comparison pages under `CapitalSignal/ownership/data/changes/<lane>/<ticker>/`. Each index identifies both reporting periods and the exact audited candidate. The index also records page checksums and coverage by comparison status. Position rows carry both accessions, dates and source row numbers where available. Share and USD changes remain exact decimal strings. Unobserved or ambiguous rows retain null changes.
 
 Pass the same `--prior-period` and `--change-pages <stage>/CapitalSignal/ownership/data/changes` to the pilot comparison to verify every emitted comparison page against the database. This handoff leaves the existing first-page, ranked and fund feeds intact. The product UI can present these pages after its separate review.
+
+### Stage ownership percentage evidence
+
+Pass `--issuer-facts-ref <reviewed-git-ref>` to stage denominator context under `CapitalSignal/ownership/data/denominators/<ticker>.json`. It records the pinned SEC Company Facts cache and the most recent eligible issuer share observation, including its as-of date and source filing. Issuer share counts alone are contextual.
+
+To supply reviewed share-class evidence, pass `--share-class-evidence <json>` and `--share-class-evidence-sha256 <reviewed-sha256>`. The file holds a `denominators` array of the existing market-input schema with the checksum of the class evidence in each row's `class_evidence_sha256`. Only a positive verified count for the same CUSIP and holdings report date, available by the cutoff, can be used. Conflicting same-date values are withheld. The sidecar includes separate first-page firm and fund percentages when supported. An unavailable denominator leaves those percentages unavailable. Percentages refer to individual reported positions and do not estimate combined beneficial ownership.
