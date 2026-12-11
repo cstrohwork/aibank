@@ -44,8 +44,15 @@ class BaselineRestoreTests(unittest.TestCase):
             load_filing(db, later_amendment, hashlib.sha256(raw).hexdigest())
             with patch("restore_ownership_baselines.read_batch",
                        side_effect=lambda _, __, path: blobs[path]):
+                dry = restore(db, None, None, archive, "2026-10-01", "2027-01-01", False)
+                self.assertEqual(db.execute("SELECT count(*) FROM filings").fetchone(), (1,))
                 report = restore(db, None, None, archive, "2026-10-01", "2027-01-01", True)
                 repeated = restore(db, None, None, archive, "2026-10-01", "2027-01-01", True)
+            self.assertEqual(dry["chains_by_family"], {"firm": {"matching_prior_filing_available": 1}, "fund": {}})
+            self.assertEqual(report["chains"], [
+                {"family": "firm", "reporter_id": "cik:0000000001", "report_date": "2026-06-30",
+                 "status": "recovered_effective", "matching_prior_accessions": [original["accession"]]},
+            ])
             self.assertEqual(report["missing_chains_before"], 1)
             self.assertEqual(report["missing_chains_after"], 0)
             self.assertEqual(report["recovered_effective_chains"], 1)

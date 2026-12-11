@@ -53,7 +53,7 @@ def restore(db, process, ref, archive, start, end, apply):
     candidates = prior_sources(archive, before, start)
     counts = Counter()
     failures = []
-    matched_groups = set()
+    matched_groups = defaultdict(list)
     for source, path, key in candidates:
         family, registrant = key
         try:
@@ -68,7 +68,7 @@ def restore(db, process, ref, archive, start, end, apply):
                 counts["other_reporter"] += 1
                 continue
             counts["matched_documents"] += 1
-            matched_groups.add((family, reporter, period))
+            matched_groups[family, reporter, period].append(source["accession"])
             if apply:
                 inserted, rows = reconcile(db, source["accession"], source["form"], raw, doc, insert=True)
                 counts["inserted"] += int(inserted)
@@ -89,13 +89,33 @@ def restore(db, process, ref, archive, start, end, apply):
                      for (family, _), groups in before.items() for reporter, period in groups}
     groups_after = {(family, reporter, period)
                     for (family, _), groups in after.items() for reporter, period in groups}
+    recovered = found & groups_before
+    changed = groups_before - groups_after - found
+    groups = []
+    by_family = {"firm": Counter(), "fund": Counter()}
+    for key in sorted(groups_before):
+        family, reporter, period = key
+        matched = matched_groups.get(key, [])
+        if key in recovered:
+            status = "recovered_effective"
+        elif key in changed:
+            status = "changed_to_other_status"
+        elif not matched:
+            status = "no_matching_prior_normalized_filing"
+        else:
+            status = "still_missing" if apply else "matching_prior_filing_available"
+        by_family[family][status] += 1
+        groups.append({"family": family, "reporter_id": reporter, "report_date": period,
+                       "status": status, "matching_prior_accessions": matched})
     return {
         "missing_chains_before": len(groups_before),
         "candidate_documents": len(candidates),
         "matched_chains": len(matched_groups),
         "missing_chains_after": len(groups_after),
-        "recovered_effective_chains": len(found & groups_before),
-        "changed_to_other_status": len(groups_before - groups_after - found),
+        "recovered_effective_chains": len(recovered),
+        "changed_to_other_status": len(changed),
+        "chains_by_family": {family: dict(counts) for family, counts in by_family.items()},
+        "chains": groups,
         "results": dict(counts),
         "failures": failures,
     }
