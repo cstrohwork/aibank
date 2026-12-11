@@ -229,3 +229,9 @@ python scripts/audit_ownership_allocations.py /scratch/ownership-restored.duckdb
 ```
 
 Pass `--allocation-audit /scratch/allocation-evidence.json` and `--allocation-audit-sha256 <reviewed-sha256>` to the stager and parity checker. A consolidated position retains its source accession and every normalized row ordinal. Totals describe what the manager reported within that filing. The stage does not combine related managers or estimate beneficial ownership.
+
+### Preserve ranked reads beyond the first page
+
+Pass `--ranked-pages` to the stager to supplement the existing first-page JSON. The new files live under `CapitalSignal/ownership/data/pages/<ticker>/`. Each ticker index lists the page checksums, row counts and total eligible managers. The pages retain the candidate digest, reporting period and absolute ranks. Ordering is reported USD descending, then manager CIK ascending.
+
+Pass `--ranked-pages <stage>/CapitalSignal/ownership/data/pages` to the pilot comparison with the same page size and allocation evidence. It compares every emitted page, position and rank to the audited candidate, then checks pilot parity against the complete paged view. The existing first-page JSON and HTML remain available with their prior contract. Adding a browser pager uses the separate product review and release.

@@ -101,7 +101,7 @@ def consolidate(db, group, period):
     }
 
 
-def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=None):
+def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=None, collect_all=False):
     if not 1 <= limit <= MAX_LIMIT:
         raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
     company, cusip, issuer = ISSUERS[ticker]
@@ -132,7 +132,7 @@ def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=Non
         SELECT manager_id, reported_name, quantity, value_usd, accession,
                source_row, filing_date, source_url, eligible_total
         FROM eligible ORDER BY value_usd DESC, manager_id LIMIT ?
-    """, [security, period, SEC_PATH, limit]).fetchall()
+    """, [security, period, SEC_PATH, None if collect_all else limit]).fetchall()
     eligible = query[0][-1] if query else 0
     positions = [{
         "institution": name, "manager_cik": manager[4:], "shares": str(int(shares)),
@@ -143,7 +143,9 @@ def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=Non
     if groups:
         extra = [consolidate(db, group, period) for (security, _), group in groups.items() if security == cusip]
         eligible += len(extra)
-        positions = sorted(positions + extra, key=lambda row: (-Decimal(row["value_usd"]), row["manager_cik"]))[:limit]
+        positions = sorted(positions + extra, key=lambda row: (-Decimal(row["value_usd"]), row["manager_cik"]))
+    if not collect_all:
+        positions = positions[:limit]
     safe_integer = 2 ** 53 - 1
     if any(sum(Decimal(row[column]) for row in positions) > safe_integer for column in ("shares", "value_usd")):
         raise ValueError("legacy browser totals exceed its safe integer range")
@@ -159,7 +161,32 @@ def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=Non
     }
 
 
-def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, groups=None):
+def write_ranked_pages(directory, payload, page_size, candidate_sha256):
+    directory.mkdir(parents=True)
+    total = len(payload["positions"])
+    files = {}
+    for offset in range(0, total, page_size):
+        number = offset // page_size + 1
+        rows = payload["positions"][offset:offset + page_size]
+        page = {
+            "ticker": payload["ticker"], "report_date": payload["period"], "source_commit": payload["source_commit"],
+            "candidate_sha256": candidate_sha256,
+            "page": number, "first_rank": offset + 1, "last_rank": offset + len(rows), "eligible_managers": total,
+            "positions": rows,
+        }
+        path = f"{number:04}.json"
+        contents = (json.dumps(page, ensure_ascii=False, indent=2) + "\n").encode()
+        (directory / path).write_bytes(contents)
+        files[path] = {"rows": len(rows), "sha256": hashlib.sha256(contents).hexdigest()}
+    (directory / "index.json").write_text(json.dumps({
+        "ticker": payload["ticker"], "report_date": payload["period"], "source_commit": payload["source_commit"],
+        "candidate_sha256": candidate_sha256,
+        "eligible_managers": total, "page_size": page_size, "pages": files,
+    }, sort_keys=True) + "\n")
+    return len(files)
+
+
+def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, groups=None, ranked_pages=False):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
@@ -170,7 +197,8 @@ def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, grou
     if hashlib.sha256(html).hexdigest() != page_sha256:
         raise ValueError("ownership index.html checksum differs from the reviewed page")
     payloads = {
-        ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"], groups=groups)
+        ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"],
+                              groups=groups, collect_all=ranked_pages)
         for ticker in ISSUERS
     }
     quarantined = len(audit.get("identity_quarantine", ()))
@@ -188,9 +216,17 @@ def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, grou
         (root / "data").mkdir(parents=True)
         (root / "index.html").write_bytes(html)
         for ticker, payload in payloads.items():
-            data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode()
+            top = payload
+            if ranked_pages:
+                count = write_ranked_pages(root / "data/pages" / ticker, payload, limit, audit["database_sha256"])
+                top = {**payload, "positions": payload["positions"][:limit]}
+                top["note"] = top["note"].replace(f"Showing {len(payload['positions'])} of ",
+                                                 f"Showing {len(top['positions'])} of ", 1)
+            data = (json.dumps(top, ensure_ascii=False, indent=2) + "\n").encode()
             (root / f"data/{ticker}.json").write_bytes(data)
-            hashes[ticker] = {"rows": len(payload["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
+            hashes[ticker] = {"rows": len(top["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
+            if ranked_pages:
+                hashes[ticker]["ranked_pages"] = count
         staged.rename(directory)
     return hashes
 
@@ -207,6 +243,7 @@ def main():
     parser.add_argument("--allocation-audit", type=Path)
     parser.add_argument("--allocation-audit-sha256")
     parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--ranked-pages", action="store_true")
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
@@ -216,7 +253,7 @@ def main():
         groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     with open_store(args.database, read_only=True) as db:
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
-                               page_sha256=args.page_sha256, groups=groups),
+                               page_sha256=args.page_sha256, groups=groups, ranked_pages=args.ranked_pages),
                          sort_keys=True))
 
 

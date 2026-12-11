@@ -1,16 +1,17 @@
 from datetime import date
 from pathlib import Path
 import sys
+import json
 from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from compare_ownership_pilot import compare_ticker
+    from compare_ownership_pilot import compare_ticker, verify_ranked_pages
     from audit_ownership_allocations import raw_allocations
     from ownership_store import candidate_digest, load_filing, open_store
-    from stage_ownership_product import build_payload, stage, validate_checkpoint
+    from stage_ownership_product import build_payload, stage, validate_checkpoint, write_ranked_pages
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -18,6 +19,26 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_ranked_export_has_complete_pages_and_rejects_a_position_change(self):
+        payload = {
+            "ticker": "KDP", "period": "2026-09-30", "source_commit": "a" * 40,
+            "positions": [{"manager_cik": str(i), "value_usd": str(100 - i)} for i in range(5)],
+            "eligible_managers": 5,
+        }
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "KDP"
+            self.assertEqual(write_ranked_pages(directory, payload, 2, "b" * 64), 3)
+            verify_ranked_pages(directory, payload, 2, "b" * 64)
+            with self.assertRaisesRegex(ValueError, "different ownership checkpoint"):
+                verify_ranked_pages(directory, payload, 2, "c" * 64)
+            path = directory / "0003.json"
+            page = json.loads(path.read_text())
+            self.assertEqual((page["first_rank"], page["last_rank"]), (5, 5))
+            page["positions"][0]["value_usd"] = "99"
+            path.write_text(json.dumps(page))
+            with self.assertRaisesRegex(ValueError, "ranked page checksum differs"):
+                verify_ranked_pages(directory, payload, 2, "b" * 64)
+
     def test_raw_allocation_proof_rejects_repeated_manager_partitions(self):
         line = (
             "<infoTable><cusip>49271V100</cusip><sshPrnamt>2</sshPrnamt>"
