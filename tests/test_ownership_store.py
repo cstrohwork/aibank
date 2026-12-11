@@ -1,4 +1,5 @@
 import copy
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 import gzip
@@ -20,6 +21,7 @@ try:
     from compare_ownership_checkpoints import compare
     from ownership_change_pages import change_files, verify_change_pages
     from read_ownership_shadow import csv_value, read_page, read_position_changes
+    from switch_ownership_checkpoint import switch_checkpoint
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -30,6 +32,31 @@ class OwnershipStoreTests(unittest.TestCase):
     def setUp(self):
         self.db = store.open_store(":memory:")
         self.addCleanup(self.db.close)
+
+    def test_checkpoint_switch_rejects_stale_writers_and_supports_rollback(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            active, prior, new = (root / name for name in ("active.duckdb", "prior.duckdb", "new.duckdb"))
+            for index, path in enumerate((prior, new), start=1):
+                with store.open_store(path) as db:
+                    db.execute("INSERT INTO entities VALUES (?)", [f"cik:{index:010}"])
+            old_sha, new_sha = (hashlib.sha256(path.read_bytes()).hexdigest() for path in (prior, new))
+            with self.assertRaisesRegex(ValueError, "existing symlink"):
+                switch_checkpoint(prior, new, old_sha, new_sha)
+            active.symlink_to(prior.name)
+            with self.assertRaisesRegex(ValueError, "replacement ownership checkpoint differs"):
+                switch_checkpoint(active, new, old_sha, old_sha)
+            self.assertEqual(active.resolve(), prior)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                attempts = [pool.submit(switch_checkpoint, active, new, old_sha, new_sha) for _ in range(2)]
+            errors = [attempt.exception() for attempt in attempts if attempt.exception()]
+            self.assertEqual(len(errors), 1)
+            self.assertIn("active ownership checkpoint differs", str(errors[0]))
+            self.assertEqual(active.resolve(), new)
+            self.assertFalse(switch_checkpoint(active, new, new_sha, new_sha)["changed"])
+            rollback = switch_checkpoint(active, prior, new_sha, old_sha)
+            self.assertEqual(rollback["active"]["sha256"], old_sha)
+            self.assertEqual(active.resolve(), prior)
 
     def test_checkpoint_comparison_keeps_accession_and_amendment_deltas_separate(self):
         filing = {
