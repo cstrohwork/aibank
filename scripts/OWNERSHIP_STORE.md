@@ -241,3 +241,9 @@ Pass `--ranked-pages <stage>/CapitalSignal/ownership/data/pages` to the pilot co
 Pass `--fund-pages` to the stager to emit the separate `CapitalSignal/ownership/data/funds/<ticker>/` index and pages. Fund ranks reflect reported USD on effective N-PORT equity share lines, with fund ID as the tie-breaker. The files retain the source accession, normalized row, registrant, filed date and denomination currency. A missing share balance stays null. Multiple qualifying lines for one fund remain withheld, and the index discloses those exclusions and the identity quarantine count.
 
 Use `--fund-pages <stage>/CapitalSignal/ownership/data/funds` with the pilot comparison to verify each emitted fund row and rank against the same audited candidate. Keep the firm ranked-pages argument to assess firm pilot parity too. Do not add positions across the firm and fund lanes. The data handoff requires a separate reviewed browser integration for the selector and fund table.
+
+### Pass position changes to the browser integration
+
+Pass `--prior-period YYYY-MM-DD` to the stager to emit separate firm and fund comparison pages under `CapitalSignal/ownership/data/changes/<lane>/<ticker>/`. Each index identifies both reporting periods and the exact audited candidate. The index also records page checksums and coverage by comparison status. Position rows carry both accessions, dates and source row numbers where available. Share and USD changes remain exact decimal strings. Unobserved or ambiguous rows retain null changes.
+
+Pass the same `--prior-period` and `--change-pages <stage>/CapitalSignal/ownership/data/changes` to the pilot comparison to verify every emitted comparison page against the database. This handoff leaves the existing first-page, ranked and fund feeds intact. The product UI can present these pages after its separate review.

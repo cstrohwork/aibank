@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from ownership_change_pages import change_files, verify_change_pages
 from ownership_store import open_store
 from stage_ownership_product import ISSUERS, allocation_groups, build_fund_payload, build_payload, validate_checkpoint
 
@@ -121,7 +122,11 @@ def main():
     parser.add_argument("--allocation-audit-sha256")
     parser.add_argument("--ranked-pages", type=Path, help="verify and compare the emitted ranked pages root")
     parser.add_argument("--fund-pages", type=Path, help="verify the separate emitted fund pages root")
+    parser.add_argument("--change-pages", type=Path, help="verify the emitted reporting period comparison root")
+    parser.add_argument("--prior-period", type=date.fromisoformat)
     args = parser.parse_args()
+    if bool(args.change_pages) != bool(args.prior_period):
+        parser.error("provide both the change-pages root and its prior reporting period")
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.pilot_ref + "^{commit}"], text=True,
     ).strip()
@@ -133,6 +138,7 @@ def main():
         groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     comparisons = {}
     funds_verified = {}
+    changes_verified = {}
     with open_store(args.database, read_only=True) as db:
         validate_checkpoint(db, audit)
         for ticker in ISSUERS:
@@ -148,11 +154,22 @@ def main():
                 funds["coverage"]["identity_quarantined"] = len(audit.get("identity_quarantine", ()))
                 verify_ranked_pages(args.fund_pages / ticker, funds, args.limit, audit["database_sha256"])
                 funds_verified[ticker] = {"eligible_funds": funds["eligible_funds"], "coverage": funds["coverage"]}
+            if args.change_pages is not None:
+                changes_verified[ticker] = {
+                    lane: verify_change_pages(
+                        args.change_pages / lane / ticker,
+                        change_files(db, ticker, ISSUERS[ticker][1], lane, args.period, args.prior_period,
+                                     args.limit, audit),
+                    )
+                    for lane in ("firm", "fund")
+                }
             comparisons[ticker] = compare_ticker(db, ticker, pilot, candidate)
     report = {"pilot_commit": ref, "source_commit": audit["source_commit"],
               "candidate_sha256": audit["database_sha256"], "issuers": comparisons}
     if args.fund_pages is not None:
         report["fund_pages_verified"] = funds_verified
+    if args.change_pages is not None:
+        report["change_pages_verified"] = changes_verified
     print(json.dumps(report, sort_keys=True))
     return int(any(p["source_check"] != "matches_source" or p["candidate_treatment"] != "same_position"
                    for c in comparisons.values() for p in c["positions"]))

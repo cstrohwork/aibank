@@ -10,6 +10,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from audit_ownership_allocations import effective_lines
+from ownership_change_pages import change_files
 from ownership_store import candidate_digest, open_store
 
 
@@ -240,11 +241,13 @@ def write_ranked_pages(directory, payload, page_size, candidate_sha256):
 
 
 def stage(db, audit, page, directory, period, as_of, limit, *,
-          page_sha256, groups=None, ranked_pages=False, fund_pages=False):
+          page_sha256, groups=None, ranked_pages=False, fund_pages=False, prior_period=None):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
         raise ValueError("dates must include the candidate checkpoint and the requested reporting period")
+    if prior_period is not None and prior_period >= period:
+        raise ValueError("the comparison period must be earlier than the requested reporting period")
     if not page.is_file() or page.name != "index.html" or not page.stat().st_size:
         raise ValueError("a pinned ownership index.html is required")
     html = page.read_bytes()
@@ -288,6 +291,17 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
                     root / "data/funds" / ticker, funds, limit, audit["database_sha256"],
                 )
                 hashes[ticker]["eligible_funds"] = funds["eligible_funds"]
+            if prior_period is not None:
+                hashes[ticker]["position_change_pages"] = {}
+                for lane in ("firm", "fund"):
+                    change = root / "data/changes" / lane / ticker
+                    change.mkdir(parents=True)
+                    pages = 0
+                    for name, contents in change_files(db, ticker, ISSUERS[ticker][1], lane, period, prior_period,
+                                                       limit, audit):
+                        (change / name).write_bytes(contents)
+                        pages += int(name != "index.json")
+                    hashes[ticker]["position_change_pages"][lane] = pages
         staged.rename(directory)
     return hashes
 
@@ -306,6 +320,7 @@ def main():
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--ranked-pages", action="store_true")
     parser.add_argument("--fund-pages", action="store_true")
+    parser.add_argument("--prior-period", type=date.fromisoformat)
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
@@ -316,7 +331,8 @@ def main():
     with open_store(args.database, read_only=True) as db:
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
                                page_sha256=args.page_sha256, groups=groups,
-                               ranked_pages=args.ranked_pages, fund_pages=args.fund_pages),
+                               ranked_pages=args.ranked_pages, fund_pages=args.fund_pages,
+                               prior_period=args.prior_period),
                          sort_keys=True))
 
 

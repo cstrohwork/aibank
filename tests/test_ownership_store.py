@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import ownership_store as store
     from audit_ownership_shadow import reconcile, stored_totals
+    from ownership_change_pages import change_files, verify_change_pages
     from read_ownership_shadow import csv_value, read_page, read_position_changes
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -79,6 +81,22 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual([r["comparison_status"] for r in unpaired],
                          ["prior_not_observed", "current_not_observed", "multiple_reported_lines"])
         self.assertTrue(all(r["share_change"] is None and r["reported_value_change_usd"] is None for r in unpaired))
+        audit = {"source_commit": "a" * 40, "database_sha256": "b" * 64}
+        args = self.db, "NVDA", "67066G104", "firm", period, prior, 2, audit
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name, payload in change_files(*args):
+                (root / name).write_bytes(payload)
+            self.assertEqual(verify_change_pages(root, change_files(*args)), 2)
+            index = json.loads((root / "index.json").read_bytes())
+            self.assertEqual(index["coverage"], {"paired": 1, "prior_not_observed": 1,
+                                                "current_not_observed": 1, "multiple_reported_lines": 1})
+            last = json.loads((root / "0002.json").read_bytes())
+            self.assertIsNone(last["next_reporter"])
+            self.assertIsNone(last["positions"][0]["share_change"])
+            (root / "0002.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "does not match|differs from audited"):
+                verify_change_pages(root, change_files(*args))
 
     def test_fund_change_preserves_exact_value_when_reported_shares_are_unavailable(self):
         doc = {
@@ -104,6 +122,14 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["comparison_status"], "reported_shares_unavailable")
         self.assertIsNone(rows[0]["share_change"])
         self.assertEqual(rows[0]["reported_value_change_usd"], Decimal("0.000000000000000001"))
+        record = next(change_files(
+            self.db, "NVDA", "67066G104", "fund", date(2026, 9, 30), date(2026, 6, 30), 100,
+            {"source_commit": "a" * 40, "database_sha256": "b" * 64},
+        ))
+        self.assertEqual(record[0], "0001.json")
+        [exported] = json.loads(record[1])["positions"]
+        self.assertIsNone(exported["share_change"])
+        self.assertEqual(exported["reported_value_change_usd"], "0.000000000000000001")
 
     def test_same_day_order_unknown_until_acceptance_evidence(self):
         self.load(1, "2026-10-02")
