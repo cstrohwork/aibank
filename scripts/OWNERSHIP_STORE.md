@@ -263,3 +263,13 @@ Pass `--filing-context` to the stager to emit `CapitalSignal/ownership/data/fili
 The shared site publisher collects the ownership page, the existing top-level ticker JSON, filing context, and the exact pilot issuer page/index paths for ranked firm, fund, change and denominator feeds. It excludes work files, raw archives, analytical databases and logs from the ownership data tree. The public validator checks page checksums, consecutive page names, declared row counts and a common candidate, source commit and period across the page families.
 
 Rehearse a candidate in a disposable source tree and run the existing public staging and validation scripts. Use the staged mirror output for browser smoke and rollback. Publish only through the reviewed release process after the browser integration, serving and approval steps are complete.
+
+### Rehearse the browser pager against the audited stage
+
+The browser rehearsal injects `scripts/ownership_pager_preview.js` into a disposable page served from the verified stage. It checks page bytes against the ticker index before rendering, keeps firm and fund ranks separate, and exports the filtered visible rows. The preview is outside the public publisher's allowlist. It does not replace the existing ownership page.
+
+```bash
+node tests/ownership_pager_browser.cjs /scratch/ownership-stage /scratch/pinned-pilot
+```
+
+Use a local Playwright installation and browser. Override the module or browser path with `OWNERSHIP_PLAYWRIGHT_MODULE` or `OWNERSHIP_BROWSER_EXECUTABLE` when necessary. The rehearsal checks the pinned September 2026 pilot fixtures for the NVDA position beyond rank 100, KDP fund paging, a deliberately altered page, mobile table scrolling and rollback.
