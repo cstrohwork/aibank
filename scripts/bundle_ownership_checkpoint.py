@@ -38,12 +38,13 @@ def validate_evidence(audit, paths):
     }
     if set(paths) != set(expected):
         raise ValueError("handoff evidence does not match the checkpoint audit")
+    evidence_ref = audit.get("evidence_source_commit", audit["source_commit"])
     if "filing-date-audit.json" in expected:
         audited_date_evidence(paths["filing-date-audit.json"].read_bytes(),
-                              expected["filing-date-audit.json"], audit["source_commit"], audit["quarter"])
+                              expected["filing-date-audit.json"], evidence_ref, audit["quarter"])
     if "identity-audit.json" in expected:
         accessions = identity_quarantine(paths["identity-audit.json"].read_bytes(),
-                                         expected["identity-audit.json"], audit["source_commit"], audit["quarter"])
+                                         expected["identity-audit.json"], evidence_ref, audit["quarter"])
         if accessions != {row["accession"] for row in audit.get("identity_quarantine", [])}:
             raise ValueError("handoff does not substantiate the recorded quarantine")
 

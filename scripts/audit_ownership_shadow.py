@@ -270,6 +270,28 @@ def added_candidates(previous, current, changed_paths):
     return [item for item in current if item[0]["accession"] not in before]
 
 
+def changed_normalized_paths(previous_ref, ref):
+    diff = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", previous_ref, ref, "--", ROOT + "normalized/"],
+        text=True,
+    )
+    return set(diff.split("\0"))
+
+
+def verify_carried_evidence(previous, current, accessions, changed_paths):
+    def source_keys(candidates):
+        fields = ("form", "cik", "filing_date", "source", "sha256", "release_asset_sha256")
+        return {
+            source["accession"]: (path, *(source[key] for key in fields))
+            for source, path in candidates if source["accession"] in accessions
+        }
+
+    before, after = source_keys(previous), source_keys(current)
+    for accession in sorted(accessions):
+        if accession not in before or before[accession] != after.get(accession) or before[accession][0] in changed_paths:
+            raise ValueError(f"carried exception source changed or disappeared: {accession}")
+
+
 def stratified_sample(candidates, limit, offset=0):
     """Select repeatable disjoint windows within each available form."""
     seen = Counter()
@@ -306,6 +328,7 @@ def main():
     parser.add_argument("--filing-date-audit-sha256")
     parser.add_argument("--identity-quarantine-audit", type=Path)
     parser.add_argument("--identity-quarantine-sha256")
+    parser.add_argument("--evidence-ref", help="older source revision that proved still-unchanged filing exceptions")
     parser.add_argument("--max-new", type=int, metavar="N",
                         help="load at most N accessions not already in this candidate")
     args = parser.parse_args()
@@ -327,6 +350,10 @@ def main():
         parser.error("identity quarantine requires a complete read-only candidate audit")
     if args.since_ref and (args.filing_date_audit or args.identity_quarantine_audit):
         parser.error("--since-ref audits new eligibility separately from full-checkpoint exceptions")
+    if args.evidence_ref and (
+        not args.verify_only or args.sample_per_form or not (args.filing_date_audit or args.identity_quarantine_audit)
+    ):
+        parser.error("--evidence-ref requires a complete read-only audit with pinned exception evidence")
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], text=True
     ).strip()
@@ -337,13 +364,20 @@ def main():
         ).strip()
         if subprocess.run(["git", "merge-base", "--is-ancestor", since, ref], check=False).returncode:
             parser.error("--since-ref must be an ancestor of --ref")
+    evidence_ref = ref
+    if args.evidence_ref:
+        evidence_ref = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", args.evidence_ref + "^{commit}"], text=True
+        ).strip()
+        if subprocess.run(["git", "merge-base", "--is-ancestor", evidence_ref, ref], check=False).returncode:
+            parser.error("--evidence-ref must be an ancestor of --ref")
     year, quarter = int(args.quarter[:4]), int(args.quarter[-1])
     start = f"{year}-{3 * quarter - 2:02}-01"
     end = f"{year}-{3 * quarter + 1:02}-01" if quarter < 4 else f"{year + 1}-01-01"
     dates = None
     if args.filing_date_audit:
         dates = audited_date_evidence(args.filing_date_audit.read_bytes(),
-                                      args.filing_date_audit_sha256, ref, args.quarter)
+                                      args.filing_date_audit_sha256, evidence_ref, args.quarter)
     start_time = perf_counter()
     verified_database_sha256 = None
     quarantine = {}
@@ -352,7 +386,7 @@ def main():
         catalogue = json.loads(read_batch(process, ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
         archive = json.loads(read_batch(process, ref, ROOT + "archive_state.json.gz"))
         counts, candidates = inventory(catalogue, archive, start, end, dates=dates,
-                                       source_commit=ref, audit_digest=args.filing_date_audit_sha256)
+                                       source_commit=evidence_ref, audit_digest=args.filing_date_audit_sha256)
         del catalogue, archive
         previous_counts = None
         if since:
@@ -360,14 +394,20 @@ def main():
             previous_archive = json.loads(read_batch(process, since, ROOT + "archive_state.json.gz"))
             previous_counts, previous = inventory(previous_catalogue, previous_archive, start, end)
             del previous_catalogue, previous_archive
-            diff = subprocess.check_output(
-                ["git", "diff", "--no-renames", "--name-only", "-z", since, ref, "--", ROOT + "normalized/"],
-                text=True,
-            )
-            candidates = added_candidates(previous, candidates, set(diff.split("\0")))
+            candidates = added_candidates(previous, candidates, changed_normalized_paths(since, ref))
+        excluded = set()
         if args.identity_quarantine_audit:
             excluded = identity_quarantine(args.identity_quarantine_audit.read_bytes(),
-                                           args.identity_quarantine_sha256, ref, args.quarter)
+                                           args.identity_quarantine_sha256, evidence_ref, args.quarter)
+        if evidence_ref != ref:
+            original_catalogue = json.loads(read_batch(process, evidence_ref, ROOT + f"catalogue/{args.quarter}.json.gz"))
+            original_archive = json.loads(read_batch(process, evidence_ref, ROOT + "archive_state.json.gz"))
+            _, original = inventory(original_catalogue, original_archive, start, end, dates=dates,
+                                    source_commit=evidence_ref, audit_digest=args.filing_date_audit_sha256)
+            del original_catalogue, original_archive
+            verify_carried_evidence(original, candidates, set(dates or ()) | excluded,
+                                    changed_normalized_paths(evidence_ref, ref))
+        if excluded:
             quarantine = quarantine_totals(process, ref, candidates, excluded)
             counts["identity_quarantined"] = len(quarantine)
             candidates = [item for item in candidates if item[0]["accession"] not in quarantine]
@@ -419,6 +459,8 @@ def main():
     if since:
         report.update(previous_source_commit=since, previous_source_coverage=dict(previous_counts),
                       audit_scope="newly_eligible")
+    if evidence_ref != ref:
+        report["evidence_source_commit"] = evidence_ref
     write_report(args.report, report)
     return int(bool(failures))
 

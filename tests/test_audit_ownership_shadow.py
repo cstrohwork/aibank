@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from audit_ownership_shadow import (
         added_candidates, audited_date_evidence, identity_quarantine, inventory, next_batch, stratified_sample,
+        verify_carried_evidence,
     )
     from ownership_store import INVALID_MATCHED_FUND_LEI, candidate_digest, decimal_value, filing_totals, load_filing, open_store
     from quarantine_ownership_identity import quarantine_copy
@@ -20,6 +21,21 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_carried_exception_requires_same_raw_release_and_normalized_sources(self):
+        original = (dict(accession="0000000001-26-000001", form="NPORT-P", cik="0000000001",
+                         filing_date="2026-10-01", source="https://www.sec.gov/", sha256="a" * 64,
+                         release_asset_sha256="b" * 64), "normalized/funds/original")
+        source, path = original
+        accessions = {source["accession"]}
+        verify_carried_evidence([original], [original], accessions, {"normalized/funds/unrelated"})
+        for field in ("sha256", "release_asset_sha256", "filing_date", "source"):
+            with self.assertRaisesRegex(ValueError, "carried exception source changed"):
+                verify_carried_evidence([original], [({**source, field: "changed"}, path)], accessions, set())
+        with self.assertRaisesRegex(ValueError, "carried exception source changed"):
+            verify_carried_evidence([original], [original], accessions, {path})
+        with self.assertRaisesRegex(ValueError, "carried exception source changed"):
+            verify_carried_evidence([original], [], accessions, set())
+
     def test_delta_selection_rejects_changed_or_missing_prior_inputs(self):
         source = {"accession": "0000000001-26-000001", "form": "13F-HR",
                   "cik": "0000000001", "filing_date": "2026-10-01"}
