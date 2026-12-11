@@ -7,9 +7,11 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 from audit_ownership_shadow import audited_date_evidence, identity_quarantine
 from ownership_store import open_store
+from restore_ownership_snapshot import restore_snapshot
 from stage_ownership_product import validate_checkpoint
 from verify_ownership_snapshot import checked_snapshot_file, read_manifest, verify_snapshot
 
@@ -47,6 +49,8 @@ def validate_evidence(audit, paths):
 
 
 def inspect_bundle(bundle, digest):
+    if bundle.is_symlink() or not bundle.is_dir():
+        raise ValueError("ownership bundle must be a direct directory")
     if not re.fullmatch(r"[0-9a-f]{64}", digest) or file_record(bundle / "bundle.json")["sha256"] != digest:
         raise ValueError("ownership bundle manifest checksum differs")
     manifest = json.loads((bundle / "bundle.json").read_bytes())
@@ -106,6 +110,27 @@ def package(db, snapshot, audit_path, evidence, destination):
     return dict(result, bundle_manifest_sha256=digest)
 
 
+def restore_bundle(bundle, destination, digest):
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    started = perf_counter()
+    evidence = inspect_bundle(bundle, digest)
+    with TemporaryDirectory(prefix=".ownership-receive-", dir=destination.parent) as temporary:
+        staged = Path(temporary) / "candidate.duckdb"
+        tables = restore_snapshot(bundle / "snapshot", staged, evidence["snapshot_manifest_sha256"])
+        # Check the complete received set again before making the candidate visible.
+        inspect_bundle(bundle, digest)
+        database = file_record(staged)
+        destination.hardlink_to(staged)
+    return {
+        **evidence,
+        "bundle_manifest_sha256": digest,
+        "restored_database": database,
+        "tables": tables,
+        "elapsed_seconds": round(perf_counter() - started, 3),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -117,9 +142,15 @@ def main():
     verify = sub.add_parser("verify")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--bundle-sha256", required=True)
+    restore = sub.add_parser("restore")
+    restore.add_argument("bundle", type=Path)
+    restore.add_argument("destination", type=Path)
+    restore.add_argument("--bundle-sha256", required=True)
     args = parser.parse_args()
     if args.mode == "verify":
         result = inspect_bundle(args.bundle, args.bundle_sha256)
+    elif args.mode == "restore":
+        result = restore_bundle(args.bundle, args.destination, args.bundle_sha256)
     else:
         evidence = {
             name: path for name, path in (("filing-date-audit.json", args.filing_date_audit),

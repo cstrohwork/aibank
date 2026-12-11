@@ -202,9 +202,11 @@ python scripts/bundle_ownership_checkpoint.py package /scratch/ownership-candida
   --identity-audit /scratch/failed-complete-audit.json
 python scripts/bundle_ownership_checkpoint.py verify /scratch/received-bundle \
   --bundle-sha256 <reviewed-bundle-manifest-sha256>
+python scripts/bundle_ownership_checkpoint.py restore /scratch/received-bundle \
+  /scratch/received-ownership.duckdb --bundle-sha256 <reviewed-bundle-manifest-sha256>
 ```
 
-Omit the optional evidence files when the audit has no corresponding corrections or quarantine. Receiver verification covers the file inventory, digests, source commit, quarter and both classes of evidence. Restore the received `snapshot` with the printed snapshot manifest SHA-256, then run the full audit against the restored database using the evidence inside the bundle. Preserve a fresh audit for the restored physical file before staging reads. Retain the previous reviewed generation separately for rollback. This command prepares a local transfer bundle. It does not upload or authorize any storage target.
+Omit the optional evidence files when the audit has no corresponding corrections or quarantine. Receiver verification covers the file inventory, digests, source commit, quarter and both classes of evidence. The bundle restore checks the entire received set before and after reconstructing the database. It publishes only a new local file and emits a receipt with its SHA-256, byte size, exact table counts and restore duration. Run the full source audit against that physical file using the evidence inside the bundle before staging reads. Retain the previous reviewed generation separately for rollback. Keep the bundle and the restored file on authorized private storage.
 
 ## Compare the pinned pilot before replacing a product read
 

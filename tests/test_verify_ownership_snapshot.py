@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from bundle_ownership_checkpoint import inspect_bundle, package
+    from bundle_ownership_checkpoint import inspect_bundle, package, restore_bundle
     from ownership_store import candidate_digest, export_snapshot, load_filing, open_store
     from restore_ownership_snapshot import restore_snapshot
     from verify_ownership_snapshot import verify_snapshot
@@ -46,6 +46,13 @@ class SnapshotVerificationTests(unittest.TestCase):
                 result = package(db, snapshot, audit_path, {}, bundle)
             digest = result["bundle_manifest_sha256"]
             self.assertEqual(inspect_bundle(bundle, digest)["quarter"], "2026Q4")
+            destination = root / "received.duckdb"
+            restored = restore_bundle(bundle, destination, digest)
+            self.assertEqual(restored["tables"]["firm_holdings"], 1)
+            self.assertEqual(restored["bundle_manifest_sha256"], digest)
+            self.assertEqual(restored["restored_database"]["sha256"], hashlib.sha256(destination.read_bytes()).hexdigest())
+            with self.assertRaises(FileExistsError):
+                restore_bundle(bundle, destination, digest)
             with self.assertRaisesRegex(ValueError, "bundle manifest checksum differs"):
                 inspect_bundle(bundle, "0" * 64)
             extra = bundle / "unexpected.json"
@@ -55,7 +62,8 @@ class SnapshotVerificationTests(unittest.TestCase):
             extra.unlink()
             (bundle / "audit.json").write_text(json.dumps({**audit, "database_sha256": "0" * 64}))
             with self.assertRaisesRegex(ValueError, "bundle file checksum or inventory differs"):
-                inspect_bundle(bundle, digest)
+                restore_bundle(bundle, root / "rejected.duckdb", digest)
+            self.assertFalse((root / "rejected.duckdb").exists())
 
     def test_reopens_snapshot_and_detects_changed_rows(self):
         with open_store(":memory:") as db, TemporaryDirectory() as temporary:
