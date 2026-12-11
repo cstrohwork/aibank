@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import ownership_store as store
     from audit_ownership_shadow import reconcile, stored_totals
+    from compare_ownership_checkpoints import compare
     from ownership_change_pages import change_files, verify_change_pages
     from read_ownership_shadow import csv_value, read_page, read_position_changes
 except ModuleNotFoundError as error:
@@ -29,6 +30,37 @@ class OwnershipStoreTests(unittest.TestCase):
     def setUp(self):
         self.db = store.open_store(":memory:")
         self.addCleanup(self.db.close)
+
+    def test_checkpoint_comparison_keeps_accession_and_amendment_deltas_separate(self):
+        filing = {
+            "accession": "0000000001-26-000001", "form": "13F-HR", "manager_cik": "1",
+            "report_date": "2026-09-30", "filing_date": "2026-10-01", "source": "https://www.sec.gov/",
+            "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
+        }
+        amendment = {
+            **filing, "accession": "0000000001-26-000002", "form": "13F-HR/A",
+            "filing_date": "2026-10-02", "amendment_type": "RESTATEMENT",
+            "holdings": [{"cusip": "67066G104", "shares": "1", "value_usd": 70}],
+        }
+        with TemporaryDirectory() as temporary:
+            prior, new = (Path(temporary) / name for name in ("prior.duckdb", "new.duckdb"))
+            for path in (prior, new):
+                with store.open_store(path) as db:
+                    store.load_filing(db, filing, "original")
+                    if path == new:
+                        store.load_filing(db, amendment, "amendment")
+            report = compare(prior, new)
+            self.assertEqual(report["added"]["accessions"], [amendment["accession"]])
+            self.assertEqual(report["removed"]["accessions"], [])
+            self.assertEqual(report["retained_changes"][filing["accession"]],
+                             {"status": {"previous": "effective", "candidate": "superseded"}})
+            self.assertEqual(Decimal(report["added"]["totals"]["firm"]["reported_usd"]), Decimal("70"))
+            self.assertEqual(report["candidate"]["fund"]["holdings_rows"], 0)
+            self.assertEqual(compare(new, prior)["removed"]["accessions"], [amendment["accession"]])
+            with store.open_store(new) as db:
+                db.execute("DELETE FROM firm_holdings WHERE accession = ?", [amendment["accession"]])
+            with self.assertRaisesRegex(ValueError, amendment["accession"]):
+                compare(prior, new)
 
     def test_pinned_reader_rejects_cursor_after_candidate_switch(self):
         with TemporaryDirectory() as directory:

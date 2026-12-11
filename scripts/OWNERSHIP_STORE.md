@@ -155,6 +155,15 @@ The restore checks the pinned manifest and all Parquet file checksums, rebuilds 
 
 Repeat the archive and product-read checks on the rebuilt database before promoting it. Retain the old database or rebuild it from its pinned prior snapshot for rollback. Scratch rehearsals establish the temporary disk needed for a restore. Confirm available private durable space and a read-capable serving process separately.
 
+Compare the prior and replacement databases before changing the read pointer:
+
+```bash
+python scripts/compare_ownership_checkpoints.py /scratch/prior.duckdb /scratch/candidate.duckdb \
+  > /scratch/ownership-checkpoint-delta.json
+```
+
+The report binds both database digests, separates added and removed accessions, and identifies retained accessions whose filing metadata, revision status, normalized checksum, position count or USD total changed. Dollar totals cover all stored rows within each filing lane, including superseded rows. Use those totals to reconcile the migration and use the filing audit and effective ownership reads to verify the product. Reverse the database arguments to reconcile a rollback.
+
 ## Measure historical loads before sizing a backfill
 
 Measure a filing-quarter checkpoint on a separate database using disjoint strata per SEC form. The SHA-256 order yields the same sample for a pinned checkpoint. The offset skips the earlier rows within each form, and small amendment cohorts can be exhausted before later windows. Re-run the same window with `--verify-only` to measure independent reconciliation, keeping the input revision and window fixed.
