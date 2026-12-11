@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from audit_ownership_shadow import (
         added_candidates, audited_date_evidence, identity_quarantine, inventory, next_batch, stratified_sample,
-        verify_carried_evidence,
+        stored_security_rows, verify_carried_evidence, verify_security_rows,
     )
     from ownership_store import INVALID_MATCHED_FUND_LEI, candidate_digest, decimal_value, filing_totals, load_filing, open_store
     from quarantine_ownership_identity import quarantine_copy
@@ -21,6 +21,28 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_security_line_verification_detects_quantity_drift_with_equal_filing_totals(self):
+        document = dict(
+            accession="0000000001-26-000001", form="13F-HR", manager_cik="1",
+            report_date="2026-09-30", filing_date="2026-10-01", source="https://www.sec.gov/",
+            holdings=[{"cusip": "037833100", "shares": 5, "value_usd": 125, "share_type": "SH"},
+                      {"cusip": "49271V100", "shares": 9, "value_usd": 270, "share_type": "SH"}],
+        )
+        accession = document["accession"]
+        security_ids = {"cusip:49271V100"}
+        with open_store(":memory:") as db:
+            load_filing(db, document, "digest")
+            original = filing_totals(db, accession, "firm")
+            rows = stored_security_rows(db, security_ids)["firm", accession]
+            self.assertEqual(verify_security_rows(document, "firm", security_ids, rows)[0][1], 2)
+            db.execute("UPDATE firm_holdings SET quantity = 8 WHERE source_row = 2")
+            self.assertEqual(filing_totals(db, accession, "firm"), original)
+            altered = stored_security_rows(db, security_ids)["firm", accession]
+            with self.assertRaisesRegex(ValueError, "position lines differ"):
+                verify_security_rows(document, "firm", security_ids, altered)
+            with self.assertRaisesRegex(ValueError, "position lines differ"):
+                verify_security_rows(document, "firm", security_ids, [])
+
     def test_carried_exception_requires_same_raw_release_and_normalized_sources(self):
         original = (dict(accession="0000000001-26-000001", form="NPORT-P", cik="0000000001",
                          filing_date="2026-10-01", source="https://www.sec.gov/", sha256="a" * 64,

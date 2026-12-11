@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Load and reconcile a shadow candidate against a pinned SEC archive checkpoint."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, localcontext
 import gzip
@@ -17,7 +17,7 @@ from duckdb import ConstraintException, ConversionException
 
 from ownership_store import (
     INVALID_MATCHED_FUND_LEI, FilingDateEvidence, assert_totals, candidate_digest, check_filing_date,
-    cik_id, filing_totals, fund_identity, load_filing, load_issuer_observations, open_store,
+    cik_id, cusip_valid, filing_totals, fund_identity, load_filing, load_issuer_observations, open_store, position_rows,
 )
 
 
@@ -211,10 +211,31 @@ def quarantine_totals(process, ref, candidates, accessions):
     return verified
 
 
-def audit(db, process, ref, candidates, insert):
+def stored_security_rows(db, security_ids):
+    records = defaultdict(list)
+    for family, table in (("firm", "firm_holdings"), ("fund", "fund_holdings")):
+        for row in db.execute(f"""
+            SELECT * FROM {table}
+            WHERE security_id IN (SELECT unnest(?))
+            ORDER BY accession, source_row
+        """, [sorted(security_ids)]).fetchall():
+            records[family, row[0]].append(row)
+    return records
+
+
+def verify_security_rows(doc, family, securities, persisted):
+    expected = list(position_rows(doc, family, security_ids=securities))
+    if expected != persisted:
+        raise ValueError("position lines differ from the normalized source for selected CUSIPs")
+    return expected
+
+
+def audit(db, process, ref, candidates, insert, security_ids=()):
     checked = Counter()
     failures = []
     stored = None if insert else stored_totals(db)
+    selected_rows = stored_security_rows(db, security_ids) if security_ids else {}
+    security_counts = {"firm": Counter(), "fund": Counter()}
     for source, path in candidates:
         accession, form = source["accession"], source["form"]
         try:
@@ -236,6 +257,10 @@ def audit(db, process, ref, candidates, insert):
                 count = assert_totals(expected_totals(raw, doc, FORMS[form] == "13f"), stored.get(accession))
                 if evidence is not None:
                     check_filing_date(db, accession, evidence)
+                if security_ids:
+                    family = "firm" if FORMS[form] == "13f" else "fund"
+                    rows = verify_security_rows(doc, family, security_ids, selected_rows.get((family, accession), []))
+                    security_counts[family].update(row[2][6:] for row in rows)
         except (ValueError, KeyError, ArithmeticError, EOFError, FileNotFoundError,
                 gzip.BadGzipFile, ConstraintException, ConversionException) as exc:
             failures.append({"accession": accession, "reason": str(exc)})
@@ -245,7 +270,7 @@ def audit(db, process, ref, candidates, insert):
             checked[FORMS[form] + "_rows"] += count
             if evidence is not None:
                 checked["filing_date_corrections_reconciled"] += 1
-    return checked, failures
+    return checked, failures, security_counts
 
 
 def next_batch(db, candidates, limit):
@@ -324,6 +349,8 @@ def main():
                         help="skip this many accessions per form in the deterministic sample order")
     parser.add_argument("--issuer-observations", type=Path)
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--verify-cusip", type=str.upper, action="append", default=[],
+                        help="check all stored source lines for a CUSIP in the audited filing scope")
     parser.add_argument("--filing-date-audit", type=Path)
     parser.add_argument("--filing-date-audit-sha256")
     parser.add_argument("--identity-quarantine-audit", type=Path)
@@ -342,6 +369,10 @@ def main():
         parser.error("--max-new requires a positive limit and cannot be combined with sample or verify-only")
     if args.verify_only and (not args.database.is_file() or args.issuer_observations):
         parser.error("--verify-only requires an existing database without issuer import")
+    if args.verify_cusip and (
+        not args.verify_only or any(not cusip_valid(cusip) or cusip == "000000000" for cusip in args.verify_cusip)
+    ):
+        parser.error("--verify-cusip requires --verify-only and valid CUSIPs")
     if bool(args.filing_date_audit) != bool(args.filing_date_audit_sha256):
         parser.error("provide both the filing-date audit and its SHA-256")
     if bool(args.identity_quarantine_audit) != bool(args.identity_quarantine_sha256):
@@ -424,7 +455,9 @@ def main():
                 candidates, prior, deferred_by_limit = next_batch(db, candidates, args.max_new)
             if args.issuer_observations:
                 load_issuer_observations(db, args.issuer_observations)
-            checked, failures = audit(db, process, ref, candidates, not args.verify_only)
+            checked, failures, security_counts = audit(
+                db, process, ref, candidates, not args.verify_only, {"cusip:" + code for code in args.verify_cusip},
+            )
             statuses = db.execute("""
                 SELECT f.family, s.status, count(*)
                 FROM ownership_revision_status s JOIN filings f USING (accession)
@@ -461,6 +494,11 @@ def main():
                       audit_scope="newly_eligible")
     if evidence_ref != ref:
         report["evidence_source_commit"] = evidence_ref
+    if args.verify_cusip:
+        report["verified_security_position_rows"] = {
+            family: {cusip: counts[cusip] for cusip in sorted(set(args.verify_cusip))}
+            for family, counts in security_counts.items()
+        }
     write_report(args.report, report)
     return int(bool(failures))
 

@@ -112,10 +112,12 @@ def decimal_value(value, *, allow_unavailable=False, scale=12):
     return number
 
 
-def position_rows(doc, family):
+def position_rows(doc, family, security_ids=None):
     for index, row in enumerate(doc["holdings"], 1):
         cusip = str(row.get("cusip") or "").strip().upper()
         sid = "cusip:" + cusip if cusip_valid(cusip) and cusip != "000000000" else None
+        if security_ids is not None and sid not in security_ids:
+            continue
         if family == "firm":
             value = decimal_value(row.get("value_usd"))
             if value is None and doc.get("legacy_value_thousands_field_contains") == "USD":
