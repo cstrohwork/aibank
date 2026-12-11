@@ -234,6 +234,8 @@ python scripts/bundle_ownership_checkpoint.py restore /scratch/received-bundle \
 
 Omit the optional evidence files when the audit has no corresponding corrections or quarantine. Receiver verification covers the file inventory, digests, source commit, quarter and both classes of evidence. The bundle restore checks the entire received set before and after reconstructing the database. It publishes only a new local file and emits a receipt with its SHA-256, byte size, exact table counts and restore duration. Run the full source audit against that physical file using the evidence inside the bundle before staging reads. Retain the previous reviewed generation separately for rollback. Keep the bundle and the restored file on authorized private storage.
 
+For storage rehearsal, leave the previous database in place and restore on the proposed destination volume. The receipt includes filesystem free bytes before the restore and with the rebuilt database present. Use `--reserve-free-bytes N` to exercise a required free-space reserve. The restore rejects a shortfall before opening the transfer when the volume is already below the reserve, and removes any staged output if keeping that output would leave too little space. These measurements cover the destination filesystem at those points in the run. Evaluate provider quotas and any separate temporary volume independently.
+
 ## Compare the pinned pilot before replacing a product read
 
 The draft pilot uses an explicitly selected manager cohort and aggregates multiple share lines from an accession. Check each legacy position against the candidate's normalized source, SEC filing date and source URL, and record whether its effective position appears in the candidate projection.

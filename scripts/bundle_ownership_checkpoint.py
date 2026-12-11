@@ -111,9 +111,14 @@ def package(db, snapshot, audit_path, evidence, destination):
     return dict(result, bundle_manifest_sha256=digest)
 
 
-def restore_bundle(bundle, destination, digest):
+def restore_bundle(bundle, destination, digest, reserve_free_bytes=0):
+    if reserve_free_bytes < 0:
+        raise ValueError("minimum remaining space cannot be negative")
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
+    free_before = shutil.disk_usage(destination.parent).free
+    if free_before < reserve_free_bytes:
+        raise ValueError("destination filesystem already has less free space than the requested reserve")
     started = perf_counter()
     evidence = inspect_bundle(bundle, digest)
     with TemporaryDirectory(prefix=".ownership-receive-", dir=destination.parent) as temporary:
@@ -122,12 +127,20 @@ def restore_bundle(bundle, destination, digest):
         # Check the complete received set again before making the candidate visible.
         inspect_bundle(bundle, digest)
         database = file_record(staged)
+        free_after = shutil.disk_usage(destination.parent).free
+        if free_after < reserve_free_bytes:
+            raise ValueError("retaining the restored database would leave less free space than the requested reserve")
         destination.hardlink_to(staged)
     return {
         **evidence,
         "bundle_manifest_sha256": digest,
         "restored_database": database,
         "tables": tables,
+        "storage": {
+            "free_bytes_before_restore": free_before,
+            "free_bytes_with_restored_database": free_after,
+            "requested_reserve_free_bytes": reserve_free_bytes,
+        },
         "elapsed_seconds": round(perf_counter() - started, 3),
     }
 
@@ -147,11 +160,16 @@ def main():
     restore.add_argument("bundle", type=Path)
     restore.add_argument("destination", type=Path)
     restore.add_argument("--bundle-sha256", required=True)
+    restore.add_argument("--reserve-free-bytes", type=int, default=0,
+                         help="minimum remaining free space on the destination filesystem")
     args = parser.parse_args()
     if args.mode == "verify":
         result = inspect_bundle(args.bundle, args.bundle_sha256)
     elif args.mode == "restore":
-        result = restore_bundle(args.bundle, args.destination, args.bundle_sha256)
+        try:
+            result = restore_bundle(args.bundle, args.destination, args.bundle_sha256, args.reserve_free_bytes)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     else:
         evidence = {
             name: path for name, path in (("filing-date-audit.json", args.filing_date_audit),

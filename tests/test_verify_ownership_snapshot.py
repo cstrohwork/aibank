@@ -1,9 +1,11 @@
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -51,6 +53,18 @@ class SnapshotVerificationTests(unittest.TestCase):
             self.assertEqual(restored["tables"]["firm_holdings"], 1)
             self.assertEqual(restored["bundle_manifest_sha256"], digest)
             self.assertEqual(restored["restored_database"]["sha256"], hashlib.sha256(destination.read_bytes()).hexdigest())
+            self.assertGreater(restored["storage"]["free_bytes_with_restored_database"], 0)
+            below_reserve = root / "below-reserve.duckdb"
+            with patch("bundle_ownership_checkpoint.shutil.disk_usage", side_effect=[
+                SimpleNamespace(free=100), SimpleNamespace(free=49),
+            ]):
+                with self.assertRaisesRegex(ValueError, "retaining the restored database"):
+                    restore_bundle(bundle, below_reserve, digest, reserve_free_bytes=50)
+            self.assertFalse(below_reserve.exists())
+            self.assertEqual(list(root.glob(".ownership-receive-*")), [])
+            with patch("bundle_ownership_checkpoint.shutil.disk_usage", return_value=SimpleNamespace(free=49)):
+                with self.assertRaisesRegex(ValueError, "already has less free space"):
+                    restore_bundle(bundle, below_reserve, digest, reserve_free_bytes=50)
             with self.assertRaises(FileExistsError):
                 restore_bundle(bundle, destination, digest)
             with self.assertRaisesRegex(ValueError, "bundle manifest checksum differs"):
