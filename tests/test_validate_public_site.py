@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -49,6 +50,36 @@ class PublicSiteValidatorTests(unittest.TestCase):
         self.write(root, "CapitalSignal/data/fundamentals/status.json", '{}')
         self.write(root, "CapitalSignal/data/fundamentals/model_status.json", '{}')
         self.write(root, "CapitalSignal/skunkworks/catalog.json", '[]')
+
+    def test_ownership_indexes_require_exact_pages_in_one_generation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_required_json(root)
+            for directory, ticker, lane, digest in (
+                ("pages", "NVDA", "firm", "b" * 64), ("funds", "KDP", "fund", "b" * 64),
+            ):
+                prefix = f"CapitalSignal/ownership/data/{directory}/{ticker}"
+                meta = {"ticker": ticker, "lane": lane, "candidate_sha256": digest,
+                        "source_commit": "a" * 40, "report_date": "2026-09-30"}
+                page = json.dumps({**meta, "page": 1, "positions": [{}]})
+                count_field = "eligible_funds" if lane == "fund" else "eligible_managers"
+                manifest = {**meta, count_field: 1, "page_size": 100, "pages": {"0001.json": {
+                    "rows": 1, "sha256": hashlib.sha256(page.encode()).hexdigest(),
+                }}}
+                self.write(root, prefix + "/index.json", json.dumps(manifest))
+                self.write(root, prefix + "/0001.json", page)
+            report = validator.validate(root)
+            self.assertEqual(report["ownership_pages"], 2)
+            self.assertEqual(report["error_count"], 0)
+            kdp = root / "CapitalSignal/ownership/data/funds/KDP"
+            manifest = json.loads((kdp / "index.json").read_text())
+            (kdp / "index.json").write_text(json.dumps({**manifest, "candidate_sha256": "c" * 64}))
+            report = validator.validate(root)
+            self.assertTrue(any("mix audited checkpoint generations" in item for item in report["errors"]))
+            self.assertTrue(any("page index" in item for item in report["errors"]))
+            (kdp / "0001.json").unlink()
+            report = validator.validate(root)
+            self.assertTrue(any("missing, unexpected or nonconsecutive" in item for item in report["errors"]))
 
     def test_validates_relative_css_and_external_references(self):
         with tempfile.TemporaryDirectory() as temp:

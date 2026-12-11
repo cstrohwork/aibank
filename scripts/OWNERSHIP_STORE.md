@@ -257,3 +257,9 @@ To supply reviewed share-class evidence, pass `--share-class-evidence <json>` an
 ### Include reported filing context
 
 Pass `--filing-context` to the stager to emit `CapitalSignal/ownership/data/filing-context.json`. It joins the visible first-page firm and fund positions by accession and covers each filing once across the pilot issuers. The context carries the reported filing address where present, the exact USD position sum from the normalized filing, and reported N-PORT total assets when available. It verifies the pinned normalized payload, filing identity, row count and stored value before emitting. These fields carry the scope of the underlying filing. They do not estimate EAUM, manager style, orientation, or turnover.
+
+### Rehearse the reviewed public publisher
+
+The shared site publisher collects the ownership page, the existing top-level ticker JSON, filing context, and the exact pilot issuer page/index paths for ranked firm, fund, change and denominator feeds. It excludes work files, raw archives, analytical databases and logs from the ownership data tree. The public validator checks page checksums, consecutive page names, declared row counts and a common candidate, source commit and period across the page families.
+
+Rehearse a candidate in a disposable source tree and run the existing public staging and validation scripts. Use the staged mirror output for browser smoke and rollback. Publish only through the reviewed release process after the browser integration, serving and approval steps are complete.

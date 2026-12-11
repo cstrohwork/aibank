@@ -119,6 +119,11 @@ ROOT_LOCAL_HTML_ATTR = re.compile(
     r"(?P<quote>[\"'])(?P<url>/[^\"']*)(?P=quote)",
     re.IGNORECASE,
 )
+OWNERSHIP_PAGED_JSON = re.compile(
+    r"CapitalSignal/ownership/data/(?:pages|funds|changes/(?:firm|fund))/"
+    r"(?:AAPL|KDP|NVDA)/(?:index|[0-9]{4}).json"
+)
+OWNERSHIP_DENOMINATOR_JSON = re.compile(r"CapitalSignal/ownership/data/denominators/(?:AAPL|KDP|NVDA).json")
 
 
 def _is_public_json(relative: PurePosixPath) -> bool:
@@ -136,7 +141,10 @@ def _is_public_json(relative: PurePosixPath) -> bool:
     if relative == PurePosixPath("CapitalSignal/skunkworks/catalog.json"):
         return True
     if parts[:3] == ("CapitalSignal", "ownership", "data"):
-        return len(parts) == 4 and relative.suffix == ".json"
+        return (len(parts) == 4 and (relative.name == "filing-context.json"
+                or re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,19}.json", relative.name))) or bool(
+            OWNERSHIP_PAGED_JSON.fullmatch(str(relative)) or OWNERSHIP_DENOMINATOR_JSON.fullmatch(str(relative))
+        )
     if parts[:3] in {
         ("CapitalSignal", "spotlight", "investors"),
         ("CapitalSignal", "spotlight", "funds"),
@@ -174,7 +182,8 @@ def _candidate_paths(root: Path):
             if not path.is_file() or path.is_symlink():
                 continue
             relative = PurePosixPath(path.relative_to(root).as_posix())
-            if path.suffix.lower() in STATIC_SUFFIXES or _is_public_json(relative):
+            is_ownership_data = relative.parts[:3] == ("CapitalSignal", "ownership", "data")
+            if (not is_ownership_data and path.suffix.lower() in STATIC_SUFFIXES) or _is_public_json(relative):
                 yield path
     for directory in (
         "CapitalSignal/data/atlas", "CapitalSignal/data/13f",
