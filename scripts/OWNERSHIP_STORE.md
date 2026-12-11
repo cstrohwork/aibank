@@ -76,6 +76,8 @@ The reader queries an immutable candidate read-only by report date, filing lane 
 
 When reading through a switchable local path, pass `--database-sha256` from the reviewed candidate audit or restore receipt on the first read and every continuation. The reader checks the opened file against the pin. JSON echoes the pin and CSV continuation instructions carry it forward. If the pointer has changed to a different file, the pinned read emits no results. Restart at the first page with the reviewed generation's digest.
 
+For a reporter's historical position in a security, add `--from-period YYYY-MM-DD`, `--cusip` and `--reporter`. The positional date becomes the inclusive upper reporting-period bound. History sorts by reporting period, then accession and source row. Its continuation uses all three values in `--after PERIOD ACCESSION ROW`. The output retains the effective source lines for each observed period and does not fill gaps or merge multiple lines.
+
 ```bash
 python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb firm 2026-09-30 \
   --cusip 49271V100 --limit 25

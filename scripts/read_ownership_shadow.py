@@ -19,7 +19,7 @@ def valid_reporter(family, reporter):
     return bool(re.fullmatch(r"(?:series:S[0-9]{9}|fund:lei:[A-Z0-9]{20}|fund:registrant:[0-9]{10})", reporter))
 
 
-def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=None):
+def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=None, from_period=None):
     if family not in ("firm", "fund"):
         raise ValueError("unknown ownership lane")
     if not 1 <= limit <= 250:
@@ -30,17 +30,29 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
         raise ValueError("a verified CUSIP is required")
     if reporter is not None and not valid_reporter(family, reporter):
         raise ValueError("reporter identifier is invalid for this lane")
-    if after is not None and not (
-        re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", after[0]) and after[1] > 0
-    ):
-        raise ValueError("invalid page cursor")
+    historical = from_period is not None
+    if historical and (from_period > period or cusip is None or reporter is None):
+        raise ValueError("history requires a CUSIP, reporter and a valid reporting period range")
+    if after is not None:
+        if len(after) != (3 if historical else 2) or not (
+            re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", after[-2]) and after[-1] > 0
+        ):
+            raise ValueError("invalid page cursor")
+        if historical and not from_period <= after[0] <= period:
+            raise ValueError("history cursor falls outside the reporting period range")
 
     table = "effective_firm_holdings" if family == "firm" else "effective_fund_holdings"
     entity_column = "manager_id" if family == "firm" else "fund_id"
     role = "13f_manager" if family == "firm" else "fund"
     instrument, option = ("h.reported_class", "h.option_side") if family == "firm" else ("h.asset_category", "NULL")
-    conditions = ["h.report_date = ?"]
-    params = [role, period]
+    if historical:
+        conditions = ["h.report_date BETWEEN ? AND ?"]
+        params = [role, from_period, period]
+        order = "h.report_date, h.accession, h.source_row"
+    else:
+        conditions = ["h.report_date = ?"]
+        params = [role, period]
+        order = "h.accession, h.source_row"
     if cusip is not None:
         conditions.append("h.security_id = ?")
         params.append("cusip:" + cusip)
@@ -48,7 +60,8 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
         conditions.append(f"h.{entity_column} = ?")
         params.append(reporter)
     if after is not None:
-        conditions.append("(h.accession, h.source_row) > (?, ?)")
+        marks = "?, ?, ?" if historical else "?, ?"
+        conditions.append(f"({order}) > ({marks})")
         params.extend(after)
     query = db.execute(f"""
         SELECT h.{entity_column} AS reporter_id, e.reported_name AS reporter_name,
@@ -61,13 +74,15 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
         LEFT JOIN entity_observations e
            ON e.entity_id = h.{entity_column} AND e.accession = h.accession AND e.role = ?
         WHERE {" AND ".join(conditions)}
-        ORDER BY h.accession, h.source_row
+        ORDER BY {order}
         LIMIT ?
     """, params + [limit + 1])
     columns = [column[0] for column in query.description]
     data = query.fetchall()
     rows = [dict(zip(columns, row)) for row in data[:limit]]
     next_cursor = [rows[-1]["accession"], rows[-1]["source_row"]] if len(data) > limit else None
+    if historical and next_cursor:
+        next_cursor.insert(0, rows[-1]["report_date"])
     return columns, rows, next_cursor
 
 
@@ -160,20 +175,27 @@ def main():
     parser.add_argument("--cusip", type=str.upper)
     parser.add_argument("--reporter")
     parser.add_argument("--limit", type=int, default=50)
-    parser.add_argument("--after", nargs=2, metavar=("ACCESSION", "ROW"))
+    parser.add_argument("--after", nargs="+", metavar="CURSOR",
+                        help="ACCESSION ROW, or PERIOD ACCESSION ROW when reading history")
+    parser.add_argument("--from-period", type=date.fromisoformat)
     parser.add_argument("--prior-period", type=date.fromisoformat)
     parser.add_argument("--after-reporter")
     parser.add_argument("--database-sha256", help="pin the physical candidate for a read or continuation")
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     args = parser.parse_args()
-    if args.prior_period and (args.reporter or args.after or not args.cusip):
+    if args.prior_period and (args.reporter or args.after or args.from_period or not args.cusip):
         parser.error("--prior-period requires --cusip and uses --after-reporter for pagination")
     if args.after_reporter and not args.prior_period:
         parser.error("--after-reporter requires --prior-period")
     if args.database_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.database_sha256):
         parser.error("--database-sha256 requires a lowercase SHA-256 digest")
     try:
-        after = (args.after[0], int(args.after[1])) if args.after else None
+        after = None
+        if args.after:
+            if len(args.after) != (3 if args.from_period else 2):
+                raise ValueError("invalid page cursor")
+            position = (args.after[-2], int(args.after[-1]))
+            after = (date.fromisoformat(args.after[0]), *position) if args.from_period else position
         # Resolve the serving pointer once. Opening and checking the same path
         # keeps a concurrent switch from pairing one database with another hash.
         with open_store(args.database.resolve(strict=True), read_only=True) as db:
@@ -187,7 +209,7 @@ def main():
             else:
                 columns, rows, cursor = read_page(
                     db, args.family, args.report_date, cusip=args.cusip, reporter=args.reporter,
-                    limit=args.limit, after=after,
+                    limit=args.limit, after=after, from_period=args.from_period,
                 )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
@@ -196,7 +218,7 @@ def main():
         writer.writerow(columns)
         writer.writerows([csv_value(row[column]) for column in columns] for row in rows)
         if cursor:
-            next_option = f"--after-reporter {cursor}" if args.prior_period else f"--after {cursor[0]} {cursor[1]}"
+            next_option = f"--after-reporter {cursor}" if args.prior_period else "--after " + " ".join(map(str, cursor))
             if args.database_sha256:
                 next_option += f" --database-sha256 {args.database_sha256}"
             print(f"Next page: {next_option}", file=sys.stderr)
@@ -209,6 +231,12 @@ def main():
         payload = {"family": args.family, "report_date": args.report_date, "positions": rows, "next": cursor}
         if args.database_sha256:
             payload["database_sha256"] = args.database_sha256
+        if args.from_period:
+            payload.update(
+                from_period=args.from_period, cusip=args.cusip, reporter=args.reporter,
+                methodology="Observed effective filing lines by reporting period. Unobserved periods are unavailable. "
+                            "Amounts and units are as reported and are not adjusted across periods.",
+            )
         if args.prior_period:
             payload.update(
                 prior_report_date=args.prior_period, cusip=args.cusip,

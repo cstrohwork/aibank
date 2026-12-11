@@ -143,6 +143,23 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.effective(), ["0000000001-26-000003", "0000000001-26-000004"])
         self.assertEqual(self.db.execute("SELECT count(*) FROM firm_holdings").fetchone()[0], 4)
 
+    def test_position_history_pages_across_periods_and_uses_effective_rows(self):
+        prior, period = date(2026, 6, 30), date(2026, 9, 30)
+        self.load(1, "2026-10-02")
+        self.load(2, "2026-07-10", report_date=prior.isoformat())
+        self.load(3, "2026-10-04", "RESTATEMENT")
+        filters = dict(cusip="67066G104", reporter="cik:0000000001", from_period=prior, limit=1)
+        _, first, cursor = read_page(self.db, "firm", period, **filters)
+        self.assertEqual((first[0]["report_date"], first[0]["accession"]), (prior, "0000000001-26-000002"))
+        self.assertEqual(cursor, [prior, "0000000001-26-000002", 1])
+        _, second, last = read_page(self.db, "firm", period, **filters, after=cursor)
+        self.assertEqual((second[0]["report_date"], second[0]["accession"]), (period, "0000000001-26-000003"))
+        self.assertIsNone(last)
+        with self.assertRaisesRegex(ValueError, "outside the reporting period range"):
+            read_page(self.db, "firm", period, **filters, after=(date(2026, 3, 31), *cursor[1:]))
+        with self.assertRaisesRegex(ValueError, "history requires"):
+            read_page(self.db, "firm", period, cusip=filters["cusip"], from_period=prior)
+
     def test_position_change_uses_effective_rows_and_does_not_assume_zero(self):
         prior = date(2026, 6, 30)
         period = date(2026, 9, 30)
