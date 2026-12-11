@@ -256,6 +256,20 @@ def next_batch(db, candidates, limit):
     return remaining[:limit], len(candidates) - len(remaining), max(0, len(remaining) - limit)
 
 
+def added_candidates(previous, current, changed_paths):
+    def identities(candidates):
+        return {
+            source["accession"]: (source["form"], source["cik"], source["filing_date"], path)
+            for source, path in candidates
+        }
+
+    before, after = identities(previous), identities(current)
+    for accession, identity in before.items():
+        if after.get(accession) != identity or identity[-1] in changed_paths:
+            raise ValueError(f"previously eligible filing changed or disappeared: {accession}")
+    return [item for item in current if item[0]["accession"] not in before]
+
+
 def stratified_sample(candidates, limit, offset=0):
     """Select repeatable disjoint windows within each available form."""
     seen = Counter()
@@ -281,6 +295,7 @@ def main():
     parser.add_argument("database", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--ref", required=True)
+    parser.add_argument("--since-ref", help="audit only filings newly eligible since this source checkpoint")
     parser.add_argument("--quarter", required=True, metavar="YYYYQn")
     parser.add_argument("--sample-per-form", type=int)
     parser.add_argument("--sample-offset-per-form", type=int, default=0,
@@ -310,9 +325,18 @@ def main():
         parser.error("provide both the identity audit and its SHA-256")
     if args.identity_quarantine_audit and (not args.verify_only or args.sample_per_form is not None):
         parser.error("identity quarantine requires a complete read-only candidate audit")
+    if args.since_ref and (args.filing_date_audit or args.identity_quarantine_audit):
+        parser.error("--since-ref audits new eligibility separately from full-checkpoint exceptions")
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], text=True
     ).strip()
+    since = None
+    if args.since_ref:
+        since = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", args.since_ref + "^{commit}"], text=True
+        ).strip()
+        if subprocess.run(["git", "merge-base", "--is-ancestor", since, ref], check=False).returncode:
+            parser.error("--since-ref must be an ancestor of --ref")
     year, quarter = int(args.quarter[:4]), int(args.quarter[-1])
     start = f"{year}-{3 * quarter - 2:02}-01"
     end = f"{year}-{3 * quarter + 1:02}-01" if quarter < 4 else f"{year + 1}-01-01"
@@ -330,6 +354,17 @@ def main():
         counts, candidates = inventory(catalogue, archive, start, end, dates=dates,
                                        source_commit=ref, audit_digest=args.filing_date_audit_sha256)
         del catalogue, archive
+        previous_counts = None
+        if since:
+            previous_catalogue = json.loads(read_batch(process, since, ROOT + f"catalogue/{args.quarter}.json.gz"))
+            previous_archive = json.loads(read_batch(process, since, ROOT + "archive_state.json.gz"))
+            previous_counts, previous = inventory(previous_catalogue, previous_archive, start, end)
+            del previous_catalogue, previous_archive
+            diff = subprocess.check_output(
+                ["git", "diff", "--no-renames", "--name-only", "-z", since, ref, "--", ROOT + "normalized/"],
+                text=True,
+            )
+            candidates = added_candidates(previous, candidates, set(diff.split("\0")))
         if args.identity_quarantine_audit:
             excluded = identity_quarantine(args.identity_quarantine_audit.read_bytes(),
                                            args.identity_quarantine_sha256, ref, args.quarter)
@@ -356,7 +391,7 @@ def main():
                 WHERE f.filing_date >= ? AND f.filing_date < ?
                 GROUP BY ALL ORDER BY ALL
             """, [start, end]).fetchall()
-            if args.verify_only and args.sample_per_form is None and not failures:
+            if args.verify_only and not since and args.sample_per_form is None and not failures:
                 verified_database_sha256 = candidate_digest(db)
         process.stdin.close()
         if process.wait() != 0:
@@ -381,6 +416,9 @@ def main():
         "database_sha256": verified_database_sha256,
         "elapsed_seconds": round(perf_counter() - start_time, 3),
     }
+    if since:
+        report.update(previous_source_commit=since, previous_source_coverage=dict(previous_counts),
+                      audit_scope="newly_eligible")
     write_report(args.report, report)
     return int(bool(failures))
 

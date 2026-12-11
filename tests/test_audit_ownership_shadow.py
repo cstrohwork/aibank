@@ -8,7 +8,9 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from audit_ownership_shadow import audited_date_evidence, identity_quarantine, inventory, next_batch, stratified_sample
+    from audit_ownership_shadow import (
+        added_candidates, audited_date_evidence, identity_quarantine, inventory, next_batch, stratified_sample,
+    )
     from ownership_store import INVALID_MATCHED_FUND_LEI, candidate_digest, decimal_value, filing_totals, load_filing, open_store
     from quarantine_ownership_identity import quarantine_copy
 except ModuleNotFoundError as error:
@@ -18,6 +20,20 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_delta_selection_rejects_changed_or_missing_prior_inputs(self):
+        source = {"accession": "0000000001-26-000001", "form": "13F-HR",
+                  "cik": "0000000001", "filing_date": "2026-10-01"}
+        original = (source, "normalized/13f/original")
+        addition = ({**source, "accession": "0000000001-26-000002"}, "normalized/13f/addition")
+        self.assertEqual(added_candidates([original], [original, addition], {addition[1]}), [addition])
+        for latest, paths in (
+            ([addition], set()),
+            ([original, addition], {original[1]}),
+            ([({**source, "filing_date": "2026-10-02"}, original[1]), addition], set()),
+        ):
+            with self.assertRaisesRegex(ValueError, source["accession"]):
+                added_candidates([original], latest, paths)
+
     def test_quarantine_evidence_requires_exact_checkpoint_and_specific_identity_failure(self):
         ref, accession = "a" * 40, "0000000001-26-000001"
         report = dict(

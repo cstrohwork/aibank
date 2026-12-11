@@ -62,6 +62,8 @@ The pinned checkpoint contained 19,143 discovered ownership accessions across th
 
 For bounded ingestion, use `--max-new N` with the same database and pinned source revision. Each filing commits independently. Subsequent bounded batches skip committed accessions and count them as previously loaded without rechecking them. Before accepting the candidate, run `--verify-only` with neither a sample nor a batch limit to check every eligible accession against the pinned checkpoint.
 
+For a new #21 archive checkpoint, add `--since-ref <previous-source-commit>` to load only newly eligible accessions onto a separate copy. The command refuses an incremental update if a previously eligible filing disappears, changes metadata, or has a changed normalized file. Re-run with `--verify-only --since-ref <previous-source-commit>` to reconcile the new filings without writing. Delta reports carry both source revisions and cannot stand in for the full audit required to serve the candidate. Run the full audit against the new checkpoint, with current filing-date and quarantine evidence when required.
+
 Audited loads compare the normalized hash, position count and reported USD total inside each filing transaction. A mismatch rolls back the filing, positions and linked identity observations together. The next bounded run can retry the accession. The full read-only check also validates fund identity from the pinned normalized document. A standalone fund record whose identity cites a matching LEI must agree with both identifiers when provided. Two zero placeholders cannot substantiate the match.
 
 ## Candidate product reads
