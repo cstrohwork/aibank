@@ -3,10 +3,12 @@
 import argparse
 from datetime import date
 from decimal import Decimal
+import gzip
 import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
 
 from audit_ownership_allocations import effective_lines
@@ -60,14 +62,40 @@ def validate_checkpoint(db, audit):
         raise ValueError("candidate position counts differ from audited checkpoint")
 
 
-def allocation_groups(raw, digest, audit, period):
+def validate_carried_allocations(report, audit):
+    origin, current = report["source_commit"], audit["source_commit"]
+    if origin != audit.get("evidence_source_commit") or any(
+        not re.fullmatch(r"[0-9a-f]{40}", ref) for ref in (origin, current)
+    ) or subprocess.run(["git", "merge-base", "--is-ancestor", origin, current], check=False).returncode:
+        raise ValueError("prior allocation evidence does not belong to the audited archive lineage")
+    archive = json.loads(gzip.decompress(subprocess.check_output(
+        ["git", "show", f"{current}:CapitalSignal/data/history/archive_state.json.gz"],
+    )))
+    for group in report["groups"]:
+        accession = group["accession"]
+        if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
+            raise ValueError("invalid accession in prior allocation evidence")
+        if archive.get(accession, {}).get("sha256") != group["raw_sha256"]:
+            raise ValueError(f"raw source differs for prior allocation {accession}")
+        path = f"CapitalSignal/data/history/normalized/13f/{accession}.json.gz"
+        blobs = [
+            subprocess.check_output(["git", "rev-parse", "--verify", f"{ref}:{path}"], text=True).strip()
+            for ref in (origin, current)
+        ]
+        if blobs[0] != blobs[1]:
+            raise ValueError(f"normalized source differs for prior allocation {accession}")
+
+
+def allocation_groups(raw, digest, audit, period, *, carry_reviewed=False):
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("allocation audit checksum differs")
     report = json.loads(raw)
-    if report["schema_version"] != 1 or (report["source_commit"], report["candidate_sha256"], report["report_date"]) != (
-        audit["source_commit"], audit["database_sha256"], period.isoformat(),
-    ):
+    if report["schema_version"] != 1 or report["report_date"] != period.isoformat():
         raise ValueError("allocation audit differs from staged checkpoint or reporting period")
+    if (report["source_commit"], report["candidate_sha256"]) != (audit["source_commit"], audit["database_sha256"]):
+        if not carry_reviewed:
+            raise ValueError("allocation audit differs from staged checkpoint or reporting period")
+        validate_carried_allocations(report, audit)
     groups = {}
     for group in report["groups"]:
         key = group["cusip"], group["manager_cik"]
@@ -350,6 +378,7 @@ def main():
     parser.add_argument("--page-sha256", required=True)
     parser.add_argument("--allocation-audit", type=Path)
     parser.add_argument("--allocation-audit-sha256")
+    parser.add_argument("--carry-reviewed-allocations", action="store_true")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--ranked-pages", action="store_true")
     parser.add_argument("--fund-pages", action="store_true")
@@ -362,9 +391,12 @@ def main():
     audit = json.loads(args.audit.read_text())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
         parser.error("provide both the allocation audit and its SHA-256")
+    if args.carry_reviewed_allocations and not args.allocation_audit:
+        parser.error("--carry-reviewed-allocations requires a pinned allocation audit")
     groups = None
     if args.allocation_audit:
-        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
+        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period,
+                                   carry_reviewed=args.carry_reviewed_allocations)
     if bool(args.share_class_evidence) != bool(args.share_class_evidence_sha256):
         parser.error("provide both the class evidence and its SHA-256")
     if args.share_class_evidence and not args.issuer_facts_ref:

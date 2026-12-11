@@ -1,9 +1,12 @@
 from datetime import date
+import gzip
+import hashlib
 from pathlib import Path
 import sys
 import json
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -11,7 +14,9 @@ try:
     from compare_ownership_pilot import compare_ticker, verify_ranked_pages
     from audit_ownership_allocations import raw_allocations
     from ownership_store import candidate_digest, load_filing, open_store
-    from stage_ownership_product import build_fund_payload, build_payload, stage, validate_checkpoint, write_ranked_pages
+    from stage_ownership_product import (
+        allocation_groups, build_fund_payload, build_payload, stage, validate_checkpoint, write_ranked_pages,
+    )
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -19,6 +24,33 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_carrying_allocations_requires_unchanged_raw_and_normalized_evidence(self):
+        period = date(2026, 9, 30)
+        accession = "0000000001-26-000001"
+        group = {"accession": accession, "cusip": "49271V100", "manager_cik": "0000000001", "raw_sha256": "c" * 64}
+        audit = {"source_commit": "b" * 40, "evidence_source_commit": "a" * 40, "database_sha256": "d" * 64}
+        report = {"schema_version": 1, "source_commit": "a" * 40, "candidate_sha256": "e" * 64,
+                  "report_date": period.isoformat(), "groups": [group]}
+        raw = json.dumps(report).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ValueError, "differs from staged checkpoint"):
+            allocation_groups(raw, digest, audit, period)
+        archive = gzip.compress(json.dumps({accession: {"sha256": group["raw_sha256"]}}).encode())
+        bad_archive = gzip.compress(json.dumps({accession: {"sha256": "f" * 64}}).encode())
+        with patch("stage_ownership_product.subprocess.run") as ancestor, patch(
+            "stage_ownership_product.subprocess.check_output"
+        ) as git:
+            ancestor.return_value.returncode = 0
+            git.side_effect = [archive, "same", "same"]
+            groups = allocation_groups(raw, digest, audit, period, carry_reviewed=True)
+            self.assertEqual(groups[("49271V100", "0000000001")], group)
+            git.side_effect = [archive, "one", "two"]
+            with self.assertRaisesRegex(ValueError, "normalized source differs"):
+                allocation_groups(raw, digest, audit, period, carry_reviewed=True)
+            git.side_effect = [bad_archive]
+            with self.assertRaisesRegex(ValueError, "raw source differs"):
+                allocation_groups(raw, digest, audit, period, carry_reviewed=True)
+
     def test_ranked_fund_pages_keep_fund_identity_units_and_missing_quantity(self):
         with open_store(":memory:") as db, TemporaryDirectory() as temporary:
             db.execute("INSERT INTO entities VALUES ('cik:0001418135')")

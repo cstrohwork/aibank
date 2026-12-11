@@ -264,6 +264,8 @@ python scripts/audit_ownership_allocations.py /scratch/ownership-restored.duckdb
 
 Pass `--allocation-audit /scratch/allocation-evidence.json` and `--allocation-audit-sha256 <reviewed-sha256>` to the stager and parity checker. A consolidated position retains its source accession and every normalized row ordinal. Totals describe what the manager reported within that filing. The stage does not combine related managers or estimate beneficial ownership.
 
+When the refreshed checkpoint audit carries the original evidence revision, pass `--carry-reviewed-allocations` to both commands to cover unchanged SEC allocations. The commands confirm the cited raw submission checksum and unchanged normalized Git blob, then reconcile every effective line against the reviewed allocation. If a filing or its effective lines changed, collect fresh allocation evidence before staging the affected issuer.
+
 ### Preserve ranked reads beyond the first page
 
 Pass `--ranked-pages` to the stager to supplement the existing first-page JSON. The new files live under `CapitalSignal/ownership/data/pages/<ticker>/`. Each ticker index lists the page checksums, row counts and total eligible managers. The pages retain the candidate digest, reporting period and absolute ranks. Ordering is reported USD descending, then manager CIK ascending.

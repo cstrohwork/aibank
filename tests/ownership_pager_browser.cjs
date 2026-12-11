@@ -8,6 +8,17 @@ const {chromium}=require(process.env.OWNERSHIP_PLAYWRIGHT_MODULE || 'playwright'
  if (!stagePath || !rollbackPath) throw new Error('Provide a staged ownership root and pinned pilot rollback root');
  let active=path.resolve(stagePath);
  const rollback=path.resolve(rollbackPath);
+ const data=path.join(active,'CapitalSignal','ownership','data');
+ const read=(...parts)=>JSON.parse(fs.readFileSync(path.join(data,...parts),'utf8'));
+ const nvda=read('pages','NVDA','index.json');
+ const kdp=read('pages','KDP','index.json');
+ const kdpFund=read('funds','KDP','index.json');
+ const nvdaFiles=Object.keys(nvda.pages).sort();
+ const nvdaPage=nvdaFiles.findIndex(file=>
+  read('pages','NVDA',file).positions.some(row=>row.manager_cik==='0000002230'));
+ assert(nvdaPage>0,'NVDA test manager must be beyond the first page');
+ const nvdaRows=read('pages','NVDA',nvdaFiles[nvdaPage]);
+ const nvdaRank=nvdaRows.first_rank+nvdaRows.positions.findIndex(row=>row.manager_cik==='0000002230');
  const preview=path.join(__dirname,'..','scripts','ownership_pager_preview.js');
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
@@ -29,23 +40,23 @@ const {chromium}=require(process.env.OWNERSHIP_PLAYWRIGHT_MODULE || 'playwright'
   const status=text=>page.waitForFunction(expected=>document.querySelector('#ownership-preview-status').textContent.includes(expected),text);
   await page.goto(origin+'?ticker=NVDA');
   await page.addScriptTag({path:preview});
-  await status('Ranks 1–100 of 5413');
-  for(let n=2;n<=4;n++){
+  await status('Ranks 1–100 of '+nvda.eligible_managers);
+  for(let n=2;n<=nvdaPage+1;n++){
    await ui('next').click();
    await status('Ranks '+((n-1)*100+1)+'–'+(n*100));
   }
   await ui('filter').fill('0000002230');
   await status('1 visible on this page');
   assert.equal(await ui('rows').locator('tr').count(),1);
-  assert.match(await ui('rows').textContent(),/323/);
+  assert.equal(await ui('rows').locator('td').nth(1).textContent(),String(nvdaRank));
   const [download]=await Promise.all([page.waitForEvent('download'),ui('export').click()]);
   const csv=fs.readFileSync(await download.path(),'utf8');
   assert.equal(csv.split('\r\n').length,2);
   assert(csv.includes('0001104659-26-117771'));
-  assert.equal(download.suggestedFilename(),'NVDA-firm-page-4.csv');
-  console.log('NVDA rank 323, SEC source and single-row filtered CSV verified');
+  assert.equal(download.suggestedFilename(),'NVDA-firm-page-'+(nvdaPage+1)+'.csv');
+  console.log('NVDA rank '+nvdaRank+', SEC source and single-row filtered CSV verified');
   await ui('ticker').selectOption('KDP');
-  await status('of 747 eligible');
+  await status('of '+kdp.eligible_managers+' eligible');
   const altered='**/data/funds/KDP/0001.json';
   await page.route(altered,async route=>{
    const response=await route.fetch();
@@ -58,9 +69,9 @@ const {chromium}=require(process.env.OWNERSHIP_PLAYWRIGHT_MODULE || 'playwright'
   assert(await ui('export').isDisabled());
   await page.unroute(altered);
   await ui('lane').selectOption('firm');
-  await status('of 747 eligible');
+  await status('of '+kdp.eligible_managers+' eligible');
   await ui('lane').selectOption('fund');
-  await status('of 384 eligible');
+  await status('of '+kdpFund.eligible_funds+' eligible');
   await ui('next').click();
   await status('Ranks 101–200');
   assert.equal(await ui('rows').locator('tr').count(),100);

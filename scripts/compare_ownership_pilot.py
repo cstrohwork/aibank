@@ -120,6 +120,7 @@ def main():
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--allocation-audit", type=Path)
     parser.add_argument("--allocation-audit-sha256")
+    parser.add_argument("--carry-reviewed-allocations", action="store_true")
     parser.add_argument("--ranked-pages", type=Path, help="verify and compare the emitted ranked pages root")
     parser.add_argument("--fund-pages", type=Path, help="verify the separate emitted fund pages root")
     parser.add_argument("--change-pages", type=Path, help="verify the emitted reporting period comparison root")
@@ -133,9 +134,12 @@ def main():
     audit = json.loads(args.audit.read_bytes())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
         parser.error("provide both the allocation audit and its SHA-256")
+    if args.carry_reviewed_allocations and not args.allocation_audit:
+        parser.error("--carry-reviewed-allocations requires a pinned allocation audit")
     groups = None
     if args.allocation_audit:
-        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
+        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period,
+                                   carry_reviewed=args.carry_reviewed_allocations)
     comparisons = {}
     funds_verified = {}
     changes_verified = {}
