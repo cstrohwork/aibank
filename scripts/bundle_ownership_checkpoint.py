@@ -6,11 +6,13 @@ import json
 from pathlib import Path
 import re
 import shutil
+import stat
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from zipfile import BadZipFile, ZipFile
 
 from audit_ownership_shadow import audited_date_evidence, identity_quarantine
-from ownership_store import open_store
+from ownership_store import SNAPSHOT_TABLES, open_store
 from restore_ownership_snapshot import restore_snapshot
 from stage_ownership_product import validate_checkpoint
 from verify_ownership_snapshot import checked_snapshot_file, read_manifest, verify_snapshot
@@ -145,6 +147,54 @@ def restore_bundle(bundle, destination, digest, reserve_free_bytes=0):
     }
 
 
+def restore_zip(archive_path, destination, archive_digest, bundle_digest, reserve_free_bytes=0):
+    if reserve_free_bytes < 0:
+        raise ValueError("minimum remaining space cannot be negative")
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    archive_record = file_record(archive_path)
+    if archive_record["sha256"] != archive_digest:
+        raise ValueError("ownership ZIP checksum differs")
+    allowed = {"audit.json", "filing-date-audit.json", "identity-audit.json", "snapshot/manifest.json"}
+    allowed.update(f"snapshot/{table}.parquet" for table in SNAPSHOT_TABLES)
+    with ZipFile(archive_path) as zipped:
+        entries = zipped.infolist()
+        names = {entry.filename: entry for entry in entries}
+        if len(names) != len(entries) or "bundle.json" not in names or any(
+            entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16) for entry in entries
+        ):
+            raise ValueError("ownership ZIP has missing, duplicate or indirect members")
+        if names["bundle.json"].file_size > 256 * 1024:
+            raise ValueError("ownership ZIP manifest exceeds the supported size")
+        raw = zipped.read("bundle.json")
+        if hashlib.sha256(raw).hexdigest() != bundle_digest:
+            raise ValueError("ownership bundle manifest checksum differs")
+        manifest = json.loads(raw)
+        declared = manifest.get("files") if isinstance(manifest, dict) else None
+        if (
+            not isinstance(declared, dict) or not declared.keys() <= allowed
+            or names.keys() != declared.keys() | {"bundle.json"}
+        ):
+            raise ValueError("ownership ZIP members differ from the pinned bundle inventory")
+        if any(
+            not isinstance(record, dict) or type(record.get("bytes")) is not int
+            or names[name].file_size != record["bytes"] for name, record in declared.items()
+        ):
+            raise ValueError("ownership ZIP member size differs from the pinned bundle inventory")
+        expanded_bytes = sum(entry.file_size for entry in entries)
+        if shutil.disk_usage(destination.parent).free < expanded_bytes + reserve_free_bytes:
+            raise ValueError("destination has insufficient free space for ZIP extraction and the requested reserve")
+        with TemporaryDirectory(prefix=".ownership-unpack-", dir=destination.parent) as temporary:
+            bundle = Path(temporary)
+            for name in sorted(names):
+                output = bundle / name
+                output.parent.mkdir(exist_ok=True)
+                with zipped.open(names[name]) as source, output.open("xb") as target:
+                    shutil.copyfileobj(source, target)
+            result = restore_bundle(bundle, destination, bundle_digest, reserve_free_bytes)
+    return {**result, "archive": archive_record, "archive_expanded_bytes": expanded_bytes}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -162,6 +212,12 @@ def main():
     restore.add_argument("--bundle-sha256", required=True)
     restore.add_argument("--reserve-free-bytes", type=int, default=0,
                          help="minimum remaining free space on the destination filesystem")
+    zipped = sub.add_parser("restore-zip")
+    zipped.add_argument("archive", type=Path)
+    zipped.add_argument("destination", type=Path)
+    zipped.add_argument("--archive-sha256", required=True)
+    zipped.add_argument("--bundle-sha256", required=True)
+    zipped.add_argument("--reserve-free-bytes", type=int, default=0)
     args = parser.parse_args()
     if args.mode == "verify":
         result = inspect_bundle(args.bundle, args.bundle_sha256)
@@ -169,6 +225,12 @@ def main():
         try:
             result = restore_bundle(args.bundle, args.destination, args.bundle_sha256, args.reserve_free_bytes)
         except (OSError, ValueError) as error:
+            parser.error(str(error))
+    elif args.mode == "restore-zip":
+        try:
+            result = restore_zip(args.archive, args.destination, args.archive_sha256,
+                                 args.bundle_sha256, args.reserve_free_bytes)
+        except (OSError, ValueError, BadZipFile) as error:
             parser.error(str(error))
     else:
         evidence = {

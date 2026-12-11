@@ -244,6 +244,8 @@ Omit the optional evidence files when the audit has no corresponding corrections
 
 For storage rehearsal, leave the previous database in place and restore on the proposed destination volume. The receipt includes filesystem free bytes before the restore and with the rebuilt database present. Use `--reserve-free-bytes N` to exercise a required free-space reserve. The restore rejects a shortfall before opening the transfer when the volume is already below the reserve, and removes any staged output if keeping that output would leave too little space. These measurements cover the destination filesystem at those points in the run. Evaluate provider quotas and any separate temporary volume independently.
 
+For a retrieved ZIP containing the bundle files at its root, use `restore-zip <archive> <new-database> --archive-sha256 <reviewed-zip-sha256> --bundle-sha256 <reviewed-manifest-sha256>`. The command checks both pins and the ZIP member names and sizes before writing temporary files. It verifies the unpacked bundle and rebuilt database through the usual restore path, removes the temporary files, and leaves any existing database untouched.
+
 ## Compare the pinned pilot before replacing a product read
 
 The draft pilot uses an explicitly selected manager cohort and aggregates multiple share lines from an accession. Check each legacy position against the candidate's normalized source, SEC filing date and source URL, and record whether its effective position appears in the candidate projection.

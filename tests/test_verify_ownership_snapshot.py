@@ -6,11 +6,12 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from bundle_ownership_checkpoint import inspect_bundle, package, restore_bundle
+    from bundle_ownership_checkpoint import inspect_bundle, package, restore_bundle, restore_zip
     from ownership_store import candidate_digest, export_snapshot, load_filing, open_store
     from restore_ownership_snapshot import restore_snapshot
     from verify_ownership_snapshot import verify_snapshot
@@ -48,6 +49,24 @@ class SnapshotVerificationTests(unittest.TestCase):
                 result = package(db, snapshot, audit_path, {}, bundle)
             digest = result["bundle_manifest_sha256"]
             self.assertEqual(inspect_bundle(bundle, digest)["quarter"], "2026Q4")
+            archive = root / "transfer.zip"
+            with ZipFile(archive, "w") as zipped:
+                for path in bundle.rglob("*"):
+                    if path.is_file():
+                        zipped.write(path, path.relative_to(bundle).as_posix())
+            archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+            zip_target = root / "zip-received.duckdb"
+            with self.assertRaisesRegex(ValueError, "ownership ZIP checksum differs"):
+                restore_zip(archive, zip_target, "0" * 64, digest)
+            self.assertEqual(restore_zip(archive, zip_target, archive_sha, digest)["tables"]["firm_holdings"], 1)
+            with ZipFile(archive, "a") as zipped:
+                zipped.writestr("../unexpected.json", "{}")
+            invalid_target = root / "invalid-zip.duckdb"
+            with self.assertRaisesRegex(ValueError, "differ from the pinned bundle inventory"):
+                restore_zip(archive, invalid_target, hashlib.sha256(archive.read_bytes()).hexdigest(), digest)
+            self.assertFalse(invalid_target.exists())
+            self.assertFalse((root / "unexpected.json").exists())
+            self.assertEqual(list(root.glob(".ownership-unpack-*")), [])
             destination = root / "received.duckdb"
             restored = restore_bundle(bundle, destination, digest)
             self.assertEqual(restored["tables"]["firm_holdings"], 1)
