@@ -172,6 +172,7 @@ def _check_ownership_pages(site: Path, errors: list[str]) -> int:
     bases = (("pages", "firm"), ("funds", "fund"), ("changes/firm", "firm"), ("changes/fund", "fund"))
     count = 0
     generations = set()
+    first_filings = {}
     for directory, lane in bases:
         for ticker in ("AAPL", "KDP", "NVDA"):
             group = data / directory / ticker
@@ -204,6 +205,7 @@ def _check_ownership_pages(site: Path, errors: list[str]) -> int:
                 errors.append(f"{label} has missing, unexpected or nonconsecutive pages")
                 continue
             rows_seen = 0
+            first_positions = None
             for number, name in enumerate(sorted(entries), 1):
                 checked = entries[name]
                 page = _json(site, label + "/" + name, errors)
@@ -218,10 +220,14 @@ def _check_ownership_pages(site: Path, errors: list[str]) -> int:
                     != (ticker, period, source, digest)
                     or page.get("lane", "firm") != lane or page.get("page") != number
                     or page.get("prior_report_date") != prior
+                    or (not is_change and (page.get("first_rank"), page.get("last_rank"))
+                        != (rows_seen + 1, rows_seen + len(rows)))
                 ):
                     errors.append(f"{label}/{name} disagrees with its ownership page index")
                 else:
                     rows_seen += len(rows)
+                    if number == 1 and not is_change:
+                        first_positions = rows
                 count += 1
             coverage = index.get("coverage")
             if is_change:
@@ -232,8 +238,36 @@ def _check_ownership_pages(site: Path, errors: list[str]) -> int:
                 declared_rows = index.get("eligible_funds" if lane == "fund" else "eligible_managers")
             if type(declared_rows) is not int or rows_seen != declared_rows:
                 errors.append(f"{label} disagrees with its published ownership position count")
+            if first_positions is not None:
+                for row in first_positions:
+                    if isinstance(row, dict) and isinstance(row.get("accession"), str):
+                        stamp = (lane, period, row.get("filed_at"), row.get("source_url"))
+                        if first_filings.setdefault(row["accession"], stamp) != stamp:
+                            errors.append(f"{label} has inconsistent first-page filing {row['accession']}")
+            if not is_change and lane == "firm":
+                top_label = f"CapitalSignal/ownership/data/{ticker}.json"
+                top = _json(site, top_label, errors)
+                if not isinstance(top, dict) or (
+                    top.get("ticker"), top.get("period"), top.get("source_commit"),
+                    top.get("eligible_managers"), top.get("positions"),
+                ) != (ticker, period, source, declared_rows, first_positions or []):
+                    errors.append(f"{top_label} disagrees with its ranked first page")
     if len(generations) > 1:
         errors.append("ownership pages mix audited checkpoint generations")
+    context_label = "CapitalSignal/ownership/data/filing-context.json"
+    if generations and (data / "filing-context.json").is_file():
+        context = _json(site, context_label, errors)
+        filings = context.get("filings") if isinstance(context, dict) else None
+        if not isinstance(filings, dict) or any(context.get("source_commit") != source for _, source, _ in generations):
+            errors.append(f"{context_label} disagrees with the ranked source checkpoint")
+        else:
+            for accession, expected in first_filings.items():
+                filing = filings.get(accession)
+                if not isinstance(filing, dict) or (
+                    filing.get("accession"), filing.get("lane"), filing.get("report_date"),
+                    filing.get("filed_at"), filing.get("source_url"),
+                ) != (accession, *expected):
+                    errors.append(f"{context_label} disagrees with first-page filing {accession}")
     return count
 
 
