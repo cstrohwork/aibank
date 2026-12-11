@@ -13,6 +13,7 @@ try:
         stored_security_rows, verify_carried_evidence, verify_security_rows,
     )
     from ownership_store import INVALID_MATCHED_FUND_LEI, candidate_digest, decimal_value, filing_totals, load_filing, open_store
+    from measure_ownership_throughput import measure
     from quarantine_ownership_identity import quarantine_copy
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -21,6 +22,19 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipAuditTests(unittest.TestCase):
+    def test_throughput_rejects_replay_and_mismatched_verification(self):
+        report = dict(schema_version=2, source_commit="a" * 40, quarter="2026Q1", selected=2,
+                      selected_by_form={"13F-HR": 2}, failures=[], elapsed_seconds=3)
+        load = dict(report, verify_only=False, results={"inserted": 2, "reconciled": 2, "13f_rows": 7})
+        verify = dict(report, verify_only=True, results={"inserted": 0, "reconciled": 2, "13f_rows": 7})
+        self.assertEqual(measure(load, verify)["local_load_and_verify_seconds_per_filing"], 3)
+        with self.assertRaisesRegex(ValueError, "different filing selections"):
+            measure(load, dict(verify, quarter="2026Q2"))
+        with self.assertRaisesRegex(ValueError, "must insert the whole selection"):
+            measure(dict(load, results={"inserted": 0, "reconciled": 2}), verify)
+        with self.assertRaisesRegex(ValueError, "position counts differ"):
+            measure(load, dict(verify, results={"reconciled": 2, "13f_rows": 8}))
+
     def test_security_line_verification_detects_quantity_drift_with_equal_filing_totals(self):
         document = dict(
             accession="0000000001-26-000001", form="13F-HR", manager_cik="1",

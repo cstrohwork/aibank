@@ -43,6 +43,8 @@ A wider spot check scanned 60 archive files. It loaded 15 eligible accessions wi
 4. Dec 24 core infrastructure: validate scheduled checkpoint handoff with #21, refresh monitoring and fundamentals dependencies, and verify rollback from production. On a material regression, restore the previously reviewed reader configuration and re-run issuer and investor smoke tests. Leave the archive and both snapshots intact.
 5. Set a historical ETA after measuring sustained ingestion and reconciliation throughput in an isolated lane.
 
+Use `python scripts/measure_ownership_throughput.py load.json verify.json` to pair the local load and read-only audit of a pinned historical selection. The check rejects replay runs, differently scoped audits and mismatched position counts. Combine measured rates with coverage by filing quarter to estimate work on available normalized documents. Measure archive acquisition and durable serving separately before setting an end-to-end ETA.
+
 ## Audit a pinned checkpoint
 
 Run the branch's audit script from the repository root. The source ref selects the SEC catalogue, archive state and normalized objects as one snapshot. The output database and report must be local or on approved private storage.
