@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from audit_ownership_allocations import effective_lines
 from ownership_change_pages import change_files
 from ownership_denominators import context_from_checkpoint, reported_ownership_pct
+from ownership_reporting_context import reporting_context
 from ownership_store import candidate_digest, open_store
 
 
@@ -242,7 +243,8 @@ def write_ranked_pages(directory, payload, page_size, candidate_sha256):
 
 
 def stage(db, audit, page, directory, period, as_of, limit, *,
-          page_sha256, groups=None, ranked_pages=False, fund_pages=False, prior_period=None, share_context=None):
+          page_sha256, groups=None, ranked_pages=False, fund_pages=False, prior_period=None, share_context=None,
+          filing_context=False):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
@@ -273,6 +275,7 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
         root = staged / "CapitalSignal/ownership"
         (root / "data").mkdir(parents=True)
         (root / "index.html").write_bytes(html)
+        accessions = set()
         for ticker, payload in payloads.items():
             top = payload
             if ranked_pages:
@@ -283,6 +286,8 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
             data = (json.dumps(top, ensure_ascii=False, indent=2) + "\n").encode()
             (root / f"data/{ticker}.json").write_bytes(data)
             hashes[ticker] = {"rows": len(top["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
+            if filing_context:
+                accessions.update(row["accession"] for row in top["positions"])
             if ranked_pages:
                 hashes[ticker]["ranked_pages"] = count
             if fund_pages:
@@ -292,6 +297,8 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
                     root / "data/funds" / ticker, funds, limit, audit["database_sha256"],
                 )
                 hashes[ticker]["eligible_funds"] = funds["eligible_funds"]
+                if filing_context:
+                    accessions.update(row["accession"] for row in funds["positions"][:limit])
             if prior_period is not None:
                 hashes[ticker]["position_change_pages"] = {}
                 for lane in ("firm", "fund"):
@@ -323,6 +330,11 @@ def stage(db, audit, page, directory, period, as_of, limit, *,
                 content = (json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode()
                 (context / f"{ticker}.json").write_bytes(content)
                 hashes[ticker]["denominator_sha256"] = hashlib.sha256(content).hexdigest()
+        if filing_context:
+            context = reporting_context(db, audit["source_commit"], accessions)
+            content = (json.dumps(context, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
+            (root / "data/filing-context.json").write_bytes(content)
+            hashes["filing_context"] = {"filings": len(accessions), "sha256": hashlib.sha256(content).hexdigest()}
         staged.rename(directory)
     return hashes
 
@@ -342,6 +354,7 @@ def main():
     parser.add_argument("--ranked-pages", action="store_true")
     parser.add_argument("--fund-pages", action="store_true")
     parser.add_argument("--prior-period", type=date.fromisoformat)
+    parser.add_argument("--filing-context", action="store_true")
     parser.add_argument("--issuer-facts-ref", help="pinned Git ref for optional SEC issuer share-facts context")
     parser.add_argument("--share-class-evidence", type=Path)
     parser.add_argument("--share-class-evidence-sha256")
@@ -370,7 +383,8 @@ def main():
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
                                page_sha256=args.page_sha256, groups=groups,
                                ranked_pages=args.ranked_pages, fund_pages=args.fund_pages,
-                               prior_period=args.prior_period, share_context=share_context),
+                               prior_period=args.prior_period, share_context=share_context,
+                               filing_context=args.filing_context),
                          sort_keys=True))
 
 
