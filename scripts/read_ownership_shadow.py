@@ -10,7 +10,7 @@ import re
 import sys
 
 from build_identity_master import cik_id, cusip_valid
-from ownership_store import candidate_digest, open_store
+from ownership_store import candidate_digest, open_store, revision_query
 
 
 def valid_reporter(family, reporter):
@@ -19,9 +19,12 @@ def valid_reporter(family, reporter):
     return bool(re.fullmatch(r"(?:series:S[0-9]{9}|fund:lei:[A-Z0-9]{20}|fund:registrant:[0-9]{10})", reporter))
 
 
-def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=None, from_period=None):
+def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=None, from_period=None,
+              filed_through=None):
     if family not in ("firm", "fund"):
         raise ValueError("unknown ownership lane")
+    if filed_through is not None and family != "firm":
+        raise ValueError("filing-date cutoff is supported for 13F only; fund public availability requires separate evidence")
     if not 1 <= limit <= 250:
         raise ValueError("page size must be 1 to 250")
     if cusip is None and reporter is None:
@@ -63,7 +66,19 @@ def read_page(db, family, period, *, cusip=None, reporter=None, limit=50, after=
         marks = "?, ?, ?" if historical else "?, ?"
         conditions.append(f"({order}) > ({marks})")
         params.extend(after)
+    prefix = ""
+    if filed_through is not None:
+        prefix = f"""
+            WITH filing_revisions AS ({revision_query(filed_through=True)}), cutoff_holdings AS (
+                SELECT r.reporter_id AS manager_id, r.report_date, h.*
+                FROM firm_holdings h JOIN filing_revisions r USING (accession)
+                WHERE r.status = 'effective'
+            )
+        """
+        params = [filed_through, from_period or period, period, reporter, reporter] + params
+        table = "cutoff_holdings"
     query = db.execute(f"""
+        {prefix}
         SELECT h.{entity_column} AS reporter_id, e.reported_name AS reporter_name,
                h.security_id, h.reported_issuer, {instrument} AS reported_instrument,
                {option} AS option_side,
@@ -178,12 +193,14 @@ def main():
     parser.add_argument("--after", nargs="+", metavar="CURSOR",
                         help="ACCESSION ROW, or PERIOD ACCESSION ROW when reading history")
     parser.add_argument("--from-period", type=date.fromisoformat)
+    parser.add_argument("--filed-through", type=date.fromisoformat,
+                        help="recompute effective 13F holdings from filings dated through this day")
     parser.add_argument("--prior-period", type=date.fromisoformat)
     parser.add_argument("--after-reporter")
     parser.add_argument("--database-sha256", help="pin the physical candidate for a read or continuation")
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     args = parser.parse_args()
-    if args.prior_period and (args.reporter or args.after or args.from_period or not args.cusip):
+    if args.prior_period and (args.reporter or args.after or args.from_period or args.filed_through or not args.cusip):
         parser.error("--prior-period requires --cusip and uses --after-reporter for pagination")
     if args.after_reporter and not args.prior_period:
         parser.error("--after-reporter requires --prior-period")
@@ -209,7 +226,7 @@ def main():
             else:
                 columns, rows, cursor = read_page(
                     db, args.family, args.report_date, cusip=args.cusip, reporter=args.reporter,
-                    limit=args.limit, after=after, from_period=args.from_period,
+                    limit=args.limit, after=after, from_period=args.from_period, filed_through=args.filed_through,
                 )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
@@ -221,6 +238,8 @@ def main():
             next_option = f"--after-reporter {cursor}" if args.prior_period else "--after " + " ".join(map(str, cursor))
             if args.database_sha256:
                 next_option += f" --database-sha256 {args.database_sha256}"
+            if args.filed_through:
+                next_option += f" --filed-through {args.filed_through.isoformat()}"
             print(f"Next page: {next_option}", file=sys.stderr)
     else:
         def encode(value):
@@ -231,6 +250,8 @@ def main():
         payload = {"family": args.family, "report_date": args.report_date, "positions": rows, "next": cursor}
         if args.database_sha256:
             payload["database_sha256"] = args.database_sha256
+        if args.filed_through:
+            payload.update(filed_through=args.filed_through, cutoff_basis="sec_filing_date_end_of_day")
         if args.from_period:
             payload.update(
                 from_period=args.from_period, cusip=args.cusip, reporter=args.reporter,

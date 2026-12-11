@@ -37,11 +37,22 @@ def candidate_digest(db):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def revision_query(*, filed_through=False):
+    query = Path(__file__).with_name("ownership_revision.sql").read_text()
+    clause = ""
+    if filed_through:
+        clause = """WHERE family = 'firm' AND filing_date <= ?
+                    AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
+    return query.replace("/* filing cutoff */", clause)
+
+
 def open_store(path, *, read_only=False):
     database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
     if not read_only:
-        schema = Path(__file__).with_suffix(".sql").read_text()
+        schema = Path(__file__).with_suffix(".sql").read_text().replace(
+            "/* ownership revision query */", revision_query(),
+        )
         legacy = database.execute("""
             SELECT count(*) FROM information_schema.columns
             WHERE table_schema = 'main' AND table_name = 'fund_holdings'

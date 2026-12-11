@@ -80,35 +80,7 @@ CREATE INDEX IF NOT EXISTS filings_by_reporter ON filings(reporter_id, report_da
 -- An ambiguous same-day sequence after the latest clear baseline is withheld.
 -- Older records stay queryable in filings and the original holdings tables.
 CREATE OR REPLACE VIEW ownership_revision_status AS
-WITH days AS (
-    SELECT *, count(*) OVER (PARTITION BY family, reporter_id, report_date, filing_date) AS same_day,
-        count(accepted_at) OVER (PARTITION BY family, reporter_id, report_date, filing_date) AS timed_on_day,
-        count(*) OVER (PARTITION BY family, reporter_id, report_date, filing_date, accepted_at) AS tied
-    FROM filings
-), ordered AS (
-    SELECT *, row_number() OVER (
-        PARTITION BY family, reporter_id, report_date
-        ORDER BY filing_date, accepted_at NULLS LAST, accession
-    ) AS sequence
-    FROM days
-), baselines AS (
-    SELECT *, max(sequence) FILTER (WHERE revision IN ('original', 'replace')
-        AND (same_day = 1 OR (timed_on_day = same_day AND tied = 1))) OVER (
-        PARTITION BY family, reporter_id, report_date
-    ) AS baseline
-    FROM ordered
-), chain AS (
-    SELECT *, bool_or(coalesce(sequence >= baseline, true) AND (
-        revision = 'unknown' OR (same_day > 1 AND (timed_on_day <> same_day OR tied > 1))
-    )) OVER (PARTITION BY family, reporter_id, report_date) AS ambiguous
-    FROM baselines
-)
-SELECT accession, reporter_id, family, report_date,
-    CASE WHEN baseline IS NULL THEN 'missing_baseline'
-         WHEN ambiguous THEN 'ambiguous_revision'
-         WHEN sequence < baseline THEN 'superseded'
-         ELSE 'effective' END AS status
-FROM chain;
+/* ownership revision query */;
 
 CREATE OR REPLACE VIEW effective_firm_holdings AS
 SELECT f.reporter_id AS manager_id, f.report_date, h.*

@@ -78,6 +78,8 @@ When reading through a switchable local path, pass `--database-sha256` from the 
 
 For a reporter's historical position in a security, add `--from-period YYYY-MM-DD`, `--cusip` and `--reporter`. The positional date becomes the inclusive upper reporting-period bound. History sorts by reporting period, then accession and source row. Its continuation uses all three values in `--after PERIOD ACCESSION ROW`. The output retains the effective source lines for each observed period and does not fill gaps or merge multiple lines.
 
+For a 13F reconstruction, add `--filed-through YYYY-MM-DD` to the single-period or history read. This recomputes the amendment chain using SEC filing dates through the end of the selected day, before selecting positions. Later restatements cannot hide the original at an earlier cutoff. Keep the cutoff and reviewed database digest on each page. The cutoff is unavailable for N-PORT, where a filing date alone does not establish public availability.
+
 ```bash
 python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb firm 2026-09-30 \
   --cusip 49271V100 --limit 25

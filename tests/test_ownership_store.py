@@ -143,6 +143,19 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.effective(), ["0000000001-26-000003", "0000000001-26-000004"])
         self.assertEqual(self.db.execute("SELECT count(*) FROM firm_holdings").fetchone()[0], 4)
 
+    def test_13f_cutoff_recomputes_amendments_before_selecting_holdings(self):
+        self.load(1, "2026-10-02")
+        self.load(2, "2026-10-03", "NEW HOLDINGS")
+        self.load(3, "2026-10-04", "RESTATEMENT")
+        options = {"cusip": "67066G104", "reporter": "cik:0000000001"}
+        period = date(2026, 9, 30)
+        for filed, expected in ((date(2026, 10, 1), []), (date(2026, 10, 2), [1]),
+                                (date(2026, 10, 3), [1, 2]), (date(2026, 10, 4), [3])):
+            _, rows, _ = read_page(self.db, "firm", period, **options, filed_through=filed)
+            self.assertEqual([int(row["accession"][-6:]) for row in rows], expected)
+        with self.assertRaisesRegex(ValueError, "13F only"):
+            read_page(self.db, "fund", period, cusip=options["cusip"], filed_through=date(2026, 10, 3))
+
     def test_position_history_pages_across_periods_and_uses_effective_rows(self):
         prior, period = date(2026, 6, 30), date(2026, 9, 30)
         self.load(1, "2026-10-02")
