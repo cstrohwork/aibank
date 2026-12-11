@@ -10,7 +10,7 @@ import re
 import sys
 
 from build_identity_master import cik_id, cusip_valid
-from ownership_store import open_store
+from ownership_store import candidate_digest, open_store
 
 
 def valid_reporter(family, reporter):
@@ -163,15 +163,22 @@ def main():
     parser.add_argument("--after", nargs=2, metavar=("ACCESSION", "ROW"))
     parser.add_argument("--prior-period", type=date.fromisoformat)
     parser.add_argument("--after-reporter")
+    parser.add_argument("--database-sha256", help="pin the physical candidate for a read or continuation")
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     args = parser.parse_args()
     if args.prior_period and (args.reporter or args.after or not args.cusip):
         parser.error("--prior-period requires --cusip and uses --after-reporter for pagination")
     if args.after_reporter and not args.prior_period:
         parser.error("--after-reporter requires --prior-period")
+    if args.database_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.database_sha256):
+        parser.error("--database-sha256 requires a lowercase SHA-256 digest")
     try:
         after = (args.after[0], int(args.after[1])) if args.after else None
-        with open_store(args.database, read_only=True) as db:
+        # Resolve the serving pointer once. Opening and checking the same path
+        # keeps a concurrent switch from pairing one database with another hash.
+        with open_store(args.database.resolve(strict=True), read_only=True) as db:
+            if args.database_sha256 is not None and candidate_digest(db) != args.database_sha256:
+                raise ValueError("ownership candidate changed; restart pagination on the reviewed database")
             if args.prior_period:
                 columns, rows, cursor = read_position_changes(
                     db, args.family, args.report_date, args.prior_period,
@@ -182,7 +189,7 @@ def main():
                     db, args.family, args.report_date, cusip=args.cusip, reporter=args.reporter,
                     limit=args.limit, after=after,
                 )
-    except ValueError as exc:
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
     if args.format == "csv":
         writer = csv.writer(sys.stdout)
@@ -190,6 +197,8 @@ def main():
         writer.writerows([csv_value(row[column]) for column in columns] for row in rows)
         if cursor:
             next_option = f"--after-reporter {cursor}" if args.prior_period else f"--after {cursor[0]} {cursor[1]}"
+            if args.database_sha256:
+                next_option += f" --database-sha256 {args.database_sha256}"
             print(f"Next page: {next_option}", file=sys.stderr)
     else:
         def encode(value):
@@ -198,6 +207,8 @@ def main():
             return value.isoformat()
 
         payload = {"family": args.family, "report_date": args.report_date, "positions": rows, "next": cursor}
+        if args.database_sha256:
+            payload["database_sha256"] = args.database_sha256
         if args.prior_period:
             payload.update(
                 prior_report_date=args.prior_period, cusip=args.cusip,

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -28,6 +29,30 @@ class OwnershipStoreTests(unittest.TestCase):
     def setUp(self):
         self.db = store.open_store(":memory:")
         self.addCleanup(self.db.close)
+
+    def test_pinned_reader_rejects_cursor_after_candidate_switch(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            previous, candidate = (root / name for name in ("previous.duckdb", "candidate.duckdb"))
+            for index, path in enumerate((previous, candidate), start=1):
+                with store.open_store(path) as db:
+                    db.execute("INSERT INTO entities VALUES (?)", [f"cik:{index:010}"])
+            digest = hashlib.sha256(previous.read_bytes()).hexdigest()
+            active = root / "active.duckdb"
+            active.symlink_to(previous)
+            reader = Path(__file__).resolve().parents[1] / "scripts" / "read_ownership_shadow.py"
+            command = [sys.executable, str(reader), str(active), "firm", "2026-09-30",
+                       "--cusip", "67066G104", "--database-sha256", digest,
+                       "--after", "0000000001-26-000001", "1"]
+            pinned = subprocess.run(command, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(pinned.stdout)["database_sha256"], digest)
+            replacement = root / "next.duckdb"
+            replacement.symlink_to(candidate)
+            replacement.replace(active)
+            rejected = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertIn("ownership candidate changed", rejected.stderr)
+            self.assertEqual(rejected.stdout, "")
 
     def load(self, number, filed, kind=None, *, evidence=None, **changes):
         doc = {

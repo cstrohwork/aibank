@@ -68,6 +68,8 @@ Audited loads compare the normalized hash, position count and reported USD total
 
 The reader queries an immutable candidate read-only by report date, filing lane and CUSIP or reporting entity. It returns source-linked position lines, including precise decimal values and explicit missing quantities. Separating the two lanes and retaining the instrument, quantity unit and option side prevents aggregation across incompatible positions. The JSON next cursor and CSV page output use the same ordering.
 
+When reading through a switchable local path, pass `--database-sha256` from the reviewed candidate audit or restore receipt on the first read and every continuation. The reader checks the opened file against the pin. JSON echoes the pin and CSV continuation instructions carry it forward. If the pointer has changed to a different file, the pinned read emits no results. Restart at the first page with the reviewed generation's digest.
+
 ```bash
 python scripts/read_ownership_shadow.py /scratch/ownership-audited.duckdb firm 2026-09-30 \
   --cusip 49271V100 --limit 25
