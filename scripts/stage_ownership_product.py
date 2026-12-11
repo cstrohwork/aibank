@@ -101,9 +101,7 @@ def consolidate(db, group, period):
     }
 
 
-def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=None, collect_all=False):
-    if not 1 <= limit <= MAX_LIMIT:
-        raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
+def issuer_security(db, ticker, as_of):
     company, cusip, issuer = ISSUERS[ticker]
     security = "cusip:" + cusip
     mapped = db.execute("""
@@ -112,6 +110,13 @@ def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=Non
     """, [security, as_of]).fetchall()
     if set(mapped) != {(issuer, "observed_mapping_only")}:
         raise ValueError(f"unresolved security-to-issuer mapping for {ticker}")
+    return company, cusip, security
+
+
+def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=None, collect_all=False):
+    if not 1 <= limit <= MAX_LIMIT:
+        raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
+    company, cusip, security = issuer_security(db, ticker, as_of)
     query = db.execute("""
         WITH firm_share_lines AS (
             SELECT h.manager_id, e.reported_name, h.quantity, h.value_usd,
@@ -161,9 +166,56 @@ def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=Non
     }
 
 
+def build_fund_payload(db, ticker, period, as_of, source_commit):
+    _, cusip, security = issuer_security(db, ticker, as_of)
+    result = db.execute("""
+        WITH observed AS (
+            SELECT h.fund_id, e.reported_name, f.registrant_id, h.quantity, h.value_usd,
+                   h.denomination_currency, h.accession, h.source_row, f.filing_date, f.source_url,
+                   count(*) OVER (PARTITION BY h.fund_id) AS lines
+            FROM effective_fund_holdings h
+            JOIN filings f USING (accession)
+            LEFT JOIN entity_observations e
+                ON e.accession = h.accession AND e.entity_id = h.fund_id AND e.role = 'fund'
+            WHERE h.security_id = ? AND h.report_date = ?
+              AND h.asset_category = 'EC' AND h.quantity_unit = 'NS'
+        )
+        SELECT *
+        FROM observed ORDER BY value_usd DESC, fund_id, accession, source_row
+    """, [security, period]).fetchall()
+    positions = []
+    multiple = set()
+    unverified = 0
+    for fund, name, registrant, shares, value, currency, accession, ordinal, filed, url, count in result:
+        if count > 1:
+            multiple.add(fund)
+        elif not re.fullmatch(SEC_PATH, url):
+            unverified += 1
+        else:
+            positions.append({
+                "fund_id": fund, "fund_name": name or None, "registrant_id": registrant,
+                "cusip": cusip, "shares": format(shares, "f") if shares is not None else None,
+                "value_usd": format(value, "f"), "denomination_currency": currency,
+                "filed_at": filed.isoformat(), "source_url": url, "accession": accession, "source_row": ordinal,
+            })
+    return {
+        "ticker": ticker, "period": period.isoformat(), "source_commit": source_commit,
+        "lane": "fund", "eligible_funds": len(positions), "positions": positions,
+        "coverage": {
+            "scope": "Effective N-PORT equity share balances with an observed CUSIP",
+            "multiple_lines_excluded": len(multiple), "unverified_links_excluded": unverified,
+            "quantity_unavailable": sum(row["shares"] is None for row in positions),
+        },
+    }
+
+
 def write_ranked_pages(directory, payload, page_size, candidate_sha256):
     directory.mkdir(parents=True)
     total = len(payload["positions"])
+    fund_metadata = {}
+    if payload.get("lane") == "fund":
+        fund_metadata = {"lane": "fund", "coverage": payload["coverage"]}
+    total_field = "eligible_funds" if fund_metadata else "eligible_managers"
     files = {}
     for offset in range(0, total, page_size):
         number = offset // page_size + 1
@@ -171,8 +223,9 @@ def write_ranked_pages(directory, payload, page_size, candidate_sha256):
         page = {
             "ticker": payload["ticker"], "report_date": payload["period"], "source_commit": payload["source_commit"],
             "candidate_sha256": candidate_sha256,
-            "page": number, "first_rank": offset + 1, "last_rank": offset + len(rows), "eligible_managers": total,
+            "page": number, "first_rank": offset + 1, "last_rank": offset + len(rows), total_field: total,
             "positions": rows,
+            **fund_metadata,
         }
         path = f"{number:04}.json"
         contents = (json.dumps(page, ensure_ascii=False, indent=2) + "\n").encode()
@@ -181,12 +234,13 @@ def write_ranked_pages(directory, payload, page_size, candidate_sha256):
     (directory / "index.json").write_text(json.dumps({
         "ticker": payload["ticker"], "report_date": payload["period"], "source_commit": payload["source_commit"],
         "candidate_sha256": candidate_sha256,
-        "eligible_managers": total, "page_size": page_size, "pages": files,
+        total_field: total, "page_size": page_size, "pages": files, **fund_metadata,
     }, sort_keys=True) + "\n")
     return len(files)
 
 
-def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, groups=None, ranked_pages=False):
+def stage(db, audit, page, directory, period, as_of, limit, *,
+          page_sha256, groups=None, ranked_pages=False, fund_pages=False):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
@@ -227,6 +281,13 @@ def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, grou
             hashes[ticker] = {"rows": len(top["positions"]), "sha256": hashlib.sha256(data).hexdigest()}
             if ranked_pages:
                 hashes[ticker]["ranked_pages"] = count
+            if fund_pages:
+                funds = build_fund_payload(db, ticker, period, as_of, audit["source_commit"])
+                funds["coverage"]["identity_quarantined"] = quarantined
+                hashes[ticker]["fund_pages"] = write_ranked_pages(
+                    root / "data/funds" / ticker, funds, limit, audit["database_sha256"],
+                )
+                hashes[ticker]["eligible_funds"] = funds["eligible_funds"]
         staged.rename(directory)
     return hashes
 
@@ -244,6 +305,7 @@ def main():
     parser.add_argument("--allocation-audit-sha256")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--ranked-pages", action="store_true")
+    parser.add_argument("--fund-pages", action="store_true")
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
     if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
@@ -253,7 +315,8 @@ def main():
         groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     with open_store(args.database, read_only=True) as db:
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
-                               page_sha256=args.page_sha256, groups=groups, ranked_pages=args.ranked_pages),
+                               page_sha256=args.page_sha256, groups=groups,
+                               ranked_pages=args.ranked_pages, fund_pages=args.fund_pages),
                          sort_keys=True))
 
 

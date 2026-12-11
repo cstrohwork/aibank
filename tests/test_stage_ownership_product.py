@@ -11,7 +11,7 @@ try:
     from compare_ownership_pilot import compare_ticker, verify_ranked_pages
     from audit_ownership_allocations import raw_allocations
     from ownership_store import candidate_digest, load_filing, open_store
-    from stage_ownership_product import build_payload, stage, validate_checkpoint, write_ranked_pages
+    from stage_ownership_product import build_fund_payload, build_payload, stage, validate_checkpoint, write_ranked_pages
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -19,6 +19,36 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_ranked_fund_pages_keep_fund_identity_units_and_missing_quantity(self):
+        with open_store(":memory:") as db, TemporaryDirectory() as temporary:
+            db.execute("INSERT INTO entities VALUES ('cik:0001418135')")
+            db.execute("INSERT INTO securities VALUES ('cusip:49271V100')")
+            db.execute("""INSERT INTO issuer_observations VALUES (
+                'cusip:49271V100', 'cik:0001418135', '2026-01-01', 'source', 'observed_mapping_only'
+            )""")
+            base = dict(cusip="49271V100", asset_category="EC", balance_units="NS", reported_value_usd="250.25",
+                        currency_code="CAD", balance="N/A")
+            for i, rows in ((1, [base]), (2, [base, {**base, "balance": "4"}]),
+                            (3, [{**base, "asset_category": "DBT"}])):
+                accession = f"0000000001-26-{i:06}"
+                load_filing(db, dict(
+                    accession=accession, form="NPORT-P", report_date="2026-09-30", filing_date="2026-10-22",
+                    registrant_cik="1", series_id=f"S{i:09}", source=f"https://www.sec.gov/Archives/edgar/data/1/{accession}.txt",
+                    holdings=rows,
+                ), str(i))
+            output = build_fund_payload(db, "KDP", date(2026, 9, 30), date(2026, 12, 9), "a" * 40)
+            self.assertEqual(output["eligible_funds"], 1)
+            self.assertEqual(output["coverage"]["multiple_lines_excluded"], 1)
+            self.assertEqual(output["coverage"]["quantity_unavailable"], 1)
+            fund = output["positions"][0]
+            self.assertEqual(fund["fund_id"], "series:S000000001")
+            self.assertEqual(fund["denomination_currency"], "CAD")
+            self.assertIsNone(fund["shares"])
+            self.assertNotIn("manager_cik", fund)
+            target = Path(temporary) / "KDP"
+            self.assertEqual(write_ranked_pages(target, output, 100, "b" * 64), 1)
+            verify_ranked_pages(target, output, 100, "b" * 64)
+
     def test_ranked_export_has_complete_pages_and_rejects_a_position_change(self):
         payload = {
             "ticker": "KDP", "period": "2026-09-30", "source_commit": "a" * 40,

@@ -235,3 +235,9 @@ Pass `--allocation-audit /scratch/allocation-evidence.json` and `--allocation-au
 Pass `--ranked-pages` to the stager to supplement the existing first-page JSON. The new files live under `CapitalSignal/ownership/data/pages/<ticker>/`. Each ticker index lists the page checksums, row counts and total eligible managers. The pages retain the candidate digest, reporting period and absolute ranks. Ordering is reported USD descending, then manager CIK ascending.
 
 Pass `--ranked-pages <stage>/CapitalSignal/ownership/data/pages` to the pilot comparison with the same page size and allocation evidence. It compares every emitted page, position and rank to the audited candidate, then checks pilot parity against the complete paged view. The existing first-page JSON and HTML remain available with their prior contract. Adding a browser pager uses the separate product review and release.
+
+### Stage a separate ranked N-PORT fund view
+
+Pass `--fund-pages` to the stager to emit the separate `CapitalSignal/ownership/data/funds/<ticker>/` index and pages. Fund ranks reflect reported USD on effective N-PORT equity share lines, with fund ID as the tie-breaker. The files retain the source accession, normalized row, registrant, filed date and denomination currency. A missing share balance stays null. Multiple qualifying lines for one fund remain withheld, and the index discloses those exclusions and the identity quarantine count.
+
+Use `--fund-pages <stage>/CapitalSignal/ownership/data/funds` with the pilot comparison to verify each emitted fund row and rank against the same audited candidate. Keep the firm ranked-pages argument to assess firm pilot parity too. Do not add positions across the firm and fund lanes. The data handoff requires a separate reviewed browser integration for the selector and fund table.

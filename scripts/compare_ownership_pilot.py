@@ -10,15 +10,21 @@ import re
 import subprocess
 
 from ownership_store import open_store
-from stage_ownership_product import ISSUERS, allocation_groups, build_payload, validate_checkpoint
+from stage_ownership_product import ISSUERS, allocation_groups, build_fund_payload, build_payload, validate_checkpoint
 
 
 def verify_ranked_pages(directory, candidate, page_size, candidate_sha256):
     index = json.loads((directory / "index.json").read_bytes())
     metadata = (candidate["ticker"], candidate["period"], candidate["source_commit"], candidate_sha256)
+    lane = candidate.get("lane", "firm")
+    total_field = "eligible_funds" if lane == "fund" else "eligible_managers"
+    coverage = candidate["coverage"] if lane == "fund" else None
     if (index["ticker"], index["report_date"], index["source_commit"], index["candidate_sha256"]) != metadata:
         raise ValueError("ranked page index identifies a different ownership checkpoint")
-    if index["page_size"] != page_size or index["eligible_managers"] != candidate["eligible_managers"]:
+    if (
+        index["page_size"] != page_size or index[total_field] != candidate[total_field]
+        or index.get("lane", "firm") != lane or index.get("coverage") != coverage
+    ):
         raise ValueError("ranked page index has a different page size or coverage")
     declared = index["pages"]
     all_rows = candidate["positions"]
@@ -37,7 +43,8 @@ def verify_ranked_pages(directory, candidate, page_size, candidate_sha256):
         if (
             (page["ticker"], page["report_date"], page["source_commit"], page["candidate_sha256"]) != metadata
             or (page["page"], page["first_rank"], page["last_rank"]) != (number, offset + 1, offset + len(expected))
-            or page["eligible_managers"] != len(all_rows)
+            or page[total_field] != len(all_rows)
+            or page.get("lane", "firm") != lane or page.get("coverage") != coverage
             or entry["rows"] != len(expected)
             or page["positions"] != expected
         ):
@@ -113,6 +120,7 @@ def main():
     parser.add_argument("--allocation-audit", type=Path)
     parser.add_argument("--allocation-audit-sha256")
     parser.add_argument("--ranked-pages", type=Path, help="verify and compare the emitted ranked pages root")
+    parser.add_argument("--fund-pages", type=Path, help="verify the separate emitted fund pages root")
     args = parser.parse_args()
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.pilot_ref + "^{commit}"], text=True,
@@ -124,6 +132,7 @@ def main():
     if args.allocation_audit:
         groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     comparisons = {}
+    funds_verified = {}
     with open_store(args.database, read_only=True) as db:
         validate_checkpoint(db, audit)
         for ticker in ISSUERS:
@@ -134,9 +143,17 @@ def main():
                                       groups=groups, collect_all=args.ranked_pages is not None)
             if args.ranked_pages is not None:
                 verify_ranked_pages(args.ranked_pages / ticker, candidate, args.limit, audit["database_sha256"])
+            if args.fund_pages is not None:
+                funds = build_fund_payload(db, ticker, args.period, args.as_of, audit["source_commit"])
+                funds["coverage"]["identity_quarantined"] = len(audit.get("identity_quarantine", ()))
+                verify_ranked_pages(args.fund_pages / ticker, funds, args.limit, audit["database_sha256"])
+                funds_verified[ticker] = {"eligible_funds": funds["eligible_funds"], "coverage": funds["coverage"]}
             comparisons[ticker] = compare_ticker(db, ticker, pilot, candidate)
-    print(json.dumps({"pilot_commit": ref, "source_commit": audit["source_commit"],
-                      "candidate_sha256": audit["database_sha256"], "issuers": comparisons}, sort_keys=True))
+    report = {"pilot_commit": ref, "source_commit": audit["source_commit"],
+              "candidate_sha256": audit["database_sha256"], "issuers": comparisons}
+    if args.fund_pages is not None:
+        report["fund_pages_verified"] = funds_verified
+    print(json.dumps(report, sort_keys=True))
     return int(any(p["source_check"] != "matches_source" or p["candidate_treatment"] != "same_position"
                    for c in comparisons.values() for p in c["positions"]))
 
