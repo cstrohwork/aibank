@@ -2,12 +2,14 @@
 """Materialize review-only, bounded public ownership payloads from one shadow store."""
 import argparse
 from datetime import date
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from audit_ownership_allocations import effective_lines
 from ownership_store import candidate_digest, open_store
 
 
@@ -55,7 +57,51 @@ def validate_checkpoint(db, audit):
         raise ValueError("candidate position counts differ from audited checkpoint")
 
 
-def build_payload(db, ticker, period, as_of, limit, source_commit):
+def allocation_groups(raw, digest, audit, period):
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("allocation audit checksum differs")
+    report = json.loads(raw)
+    if report["schema_version"] != 1 or (report["source_commit"], report["candidate_sha256"], report["report_date"]) != (
+        audit["source_commit"], audit["database_sha256"], period.isoformat(),
+    ):
+        raise ValueError("allocation audit differs from staged checkpoint or reporting period")
+    groups = {}
+    for group in report["groups"]:
+        key = group["cusip"], group["manager_cik"]
+        if key in groups:
+            raise ValueError("duplicate certified manager allocation")
+        groups[key] = group
+    return groups
+
+
+def consolidate(db, group, period):
+    observed = effective_lines(db, group["manager_cik"], group["cusip"], period)
+    expected = group["lines"]
+    if len(observed) != len(expected) or len(expected) < 2 or len({
+        (r["discretion"], tuple(r["other_manager_ids"])) for r in expected
+    }) != len(expected):
+        raise ValueError("certified allocation does not identify distinct effective share lines")
+    for row, proof in zip(observed, expected):
+        if (
+            (row[0], row[1], row[2], row[3], row[4]) !=
+            (group["accession"], proof["source_row"], Decimal(proof["shares"]),
+             Decimal(proof["value_usd"]), group["normalized_sha256"])
+            or row[2] <= 0 or row[2] != row[2].to_integral_value() or row[3] < 0
+        ):
+            raise ValueError("certified allocation differs from effective positions")
+    accession, _, _, _, _, url, filed, name = observed[0]
+    if not name or not name.strip() or not re.fullmatch(SEC_PATH, url):
+        raise ValueError("certified allocation lacks a verified manager name or SEC URL")
+    return {
+        "institution": name, "manager_cik": group["manager_cik"],
+        "shares": str(sum(int(r[2]) for r in observed)),
+        "value_usd": format(sum(r[3] for r in observed), "f"),
+        "period": period.isoformat(), "filed_at": filed.isoformat(), "source_url": url,
+        "accession": accession, "source_rows": [r[1] for r in observed],
+    }
+
+
+def build_payload(db, ticker, period, as_of, limit, source_commit, *, groups=None):
     if not 1 <= limit <= MAX_LIMIT:
         raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
     company, cusip, issuer = ISSUERS[ticker]
@@ -88,28 +134,32 @@ def build_payload(db, ticker, period, as_of, limit, source_commit):
         FROM eligible ORDER BY value_usd DESC, manager_id LIMIT ?
     """, [security, period, SEC_PATH, limit]).fetchall()
     eligible = query[0][-1] if query else 0
-    safe_integer = 2 ** 53 - 1
-    if any(sum(row[column] for row in query) > safe_integer for column in (2, 3)):
-        raise ValueError("legacy browser totals exceed its safe integer range")
     positions = [{
         "institution": name, "manager_cik": manager[4:], "shares": str(int(shares)),
         "value_usd": format(value, "f"), "period": period.isoformat(),
         "filed_at": filed.isoformat(), "source_url": source, "accession": accession,
         "source_row": source_row,
     } for manager, name, shares, value, accession, source_row, filed, source, _ in query]
+    if groups:
+        extra = [consolidate(db, group, period) for (security, _), group in groups.items() if security == cusip]
+        eligible += len(extra)
+        positions = sorted(positions + extra, key=lambda row: (-Decimal(row["value_usd"]), row["manager_cik"]))[:limit]
+    safe_integer = 2 ** 53 - 1
+    if any(sum(Decimal(row[column]) for row in positions) > safe_integer for column in ("shares", "value_usd")):
+        raise ValueError("legacy browser totals exceed its safe integer range")
     return {
         "ticker": ticker, "company": company, "cusip": cusip, "period": period.isoformat(),
         "updated_at": as_of.isoformat(), "coverage": "Bounded stage · reported firm holdings",
         "note": (f"Showing {len(positions)} of {eligible} eligible managers from the audited checkpoint and its recovered amendment baselines. "
                  "Totals and concentration describe the displayed subset. Options, non-share units, "
-                 "unresolved amendment chains and managers with multiple qualifying source rows are excluded. "
+                 "unresolved amendment chains, and uncertified multi-line manager positions are excluded. "
                  "Fund filings remain separate. No ownership percentages are estimated."),
         "positions": positions, "eligible_managers": eligible,
         "source_commit": source_commit,
     }
 
 
-def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256):
+def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256, groups=None):
     validate_checkpoint(db, audit)
     latest = db.execute("SELECT max(filing_date) FROM filings").fetchone()[0]
     if latest is None or not period <= latest <= as_of:
@@ -120,7 +170,7 @@ def stage(db, audit, page, directory, period, as_of, limit, *, page_sha256):
     if hashlib.sha256(html).hexdigest() != page_sha256:
         raise ValueError("ownership index.html checksum differs from the reviewed page")
     payloads = {
-        ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"])
+        ticker: build_payload(db, ticker, period, as_of, limit, audit["source_commit"], groups=groups)
         for ticker in ISSUERS
     }
     quarantined = len(audit.get("identity_quarantine", ()))
@@ -154,12 +204,19 @@ def main():
     parser.add_argument("--period", required=True, type=date.fromisoformat)
     parser.add_argument("--as-of", required=True, type=date.fromisoformat)
     parser.add_argument("--page-sha256", required=True)
+    parser.add_argument("--allocation-audit", type=Path)
+    parser.add_argument("--allocation-audit-sha256")
     parser.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
     audit = json.loads(args.audit.read_text())
+    if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
+        parser.error("provide both the allocation audit and its SHA-256")
+    groups = None
+    if args.allocation_audit:
+        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     with open_store(args.database, read_only=True) as db:
         print(json.dumps(stage(db, audit, args.page, args.directory, args.period, args.as_of, args.limit,
-                               page_sha256=args.page_sha256),
+                               page_sha256=args.page_sha256, groups=groups),
                          sort_keys=True))
 
 

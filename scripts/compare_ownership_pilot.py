@@ -9,7 +9,7 @@ import re
 import subprocess
 
 from ownership_store import open_store
-from stage_ownership_product import ISSUERS, build_payload, validate_checkpoint
+from stage_ownership_product import ISSUERS, allocation_groups, build_payload, validate_checkpoint
 
 
 def compare_ticker(db, ticker, pilot, candidate):
@@ -78,11 +78,18 @@ def main():
     parser.add_argument("--period", required=True, type=date.fromisoformat)
     parser.add_argument("--as-of", required=True, type=date.fromisoformat)
     parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--allocation-audit", type=Path)
+    parser.add_argument("--allocation-audit-sha256")
     args = parser.parse_args()
     ref = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", args.pilot_ref + "^{commit}"], text=True,
     ).strip()
     audit = json.loads(args.audit.read_bytes())
+    if bool(args.allocation_audit) != bool(args.allocation_audit_sha256):
+        parser.error("provide both the allocation audit and its SHA-256")
+    groups = None
+    if args.allocation_audit:
+        groups = allocation_groups(args.allocation_audit.read_bytes(), args.allocation_audit_sha256, audit, args.period)
     comparisons = {}
     with open_store(args.database, read_only=True) as db:
         validate_checkpoint(db, audit)
@@ -90,7 +97,8 @@ def main():
             pilot = json.loads(subprocess.check_output(
                 ["git", "show", f"{ref}:CapitalSignal/ownership/data/{ticker}.json"], stderr=subprocess.PIPE,
             ))
-            candidate = build_payload(db, ticker, args.period, args.as_of, args.limit, audit["source_commit"])
+            candidate = build_payload(db, ticker, args.period, args.as_of, args.limit, audit["source_commit"],
+                                      groups=groups)
             comparisons[ticker] = compare_ticker(db, ticker, pilot, candidate)
     print(json.dumps({"pilot_commit": ref, "source_commit": audit["source_commit"],
                       "candidate_sha256": audit["database_sha256"], "issuers": comparisons}, sort_keys=True))

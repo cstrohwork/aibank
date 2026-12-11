@@ -217,3 +217,15 @@ python scripts/compare_ownership_pilot.py /scratch/ownership-restored.duckdb \
 ```
 
 The command writes the full comparison as JSON. A nonzero exit after the report means at least one pilot position differed in source evidence or would be absent or changed in the replacement. Review rank-limit exclusions and multiple effective lines before authorizing a product switch. Keep the exact pilot data and its HTML available to rehearse rollback without publishing either version.
+
+### Stage verified multi-line manager positions
+
+Use the pilot comparison to select same-accession share lines for review. The allocation audit rereads the archived SEC information table, requires distinct reported discretion/other-manager combinations, and matches each original share/value pair to one effective normalized row. It holds out duplicate or ambiguous pairs, mismatched dates, and groups spanning different accessions.
+
+```bash
+python scripts/audit_ownership_allocations.py /scratch/ownership-restored.duckdb \
+  /scratch/pilot-comparison.json /scratch/allocation-evidence.json --raw-root /scratch/existing-archive \
+  --period 2026-09-30
+```
+
+Pass `--allocation-audit /scratch/allocation-evidence.json` and `--allocation-audit-sha256 <reviewed-sha256>` to the stager and parity checker. A consolidated position retains its source accession and every normalized row ordinal. Totals describe what the manager reported within that filing. The stage does not combine related managers or estimate beneficial ownership.

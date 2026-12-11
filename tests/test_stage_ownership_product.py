@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     from compare_ownership_pilot import compare_ticker
+    from audit_ownership_allocations import raw_allocations
     from ownership_store import candidate_digest, load_filing, open_store
     from stage_ownership_product import build_payload, stage, validate_checkpoint
 except ModuleNotFoundError as error:
@@ -17,6 +18,18 @@ except ModuleNotFoundError as error:
 
 
 class StagedOwnershipTests(unittest.TestCase):
+    def test_raw_allocation_proof_rejects_repeated_manager_partitions(self):
+        line = (
+            "<infoTable><cusip>49271V100</cusip><sshPrnamt>2</sshPrnamt>"
+            "<sshPrnamtType>SH</sshPrnamtType><value>5</value>"
+            "<investmentDiscretion>DFND</investmentDiscretion><otherManager>{ids}</otherManager></infoTable>"
+        )
+        xml = line.format(ids="12,1") + line.format(ids="1,12")
+        raw = ("<DOCUMENT>\n<TYPE>INFORMATION TABLE\n<XML><informationTable>" + xml
+               + "</informationTable></XML>\n</DOCUMENT>").encode()
+        with self.assertRaisesRegex(ValueError, "distinct allocation fields"):
+            raw_allocations(raw, "49271V100")
+
     def test_pilot_parity_distinguishes_exact_aggregate_from_candidate_omission(self):
         with open_store(":memory:") as db:
             basic = dict(cusip="49271V100", shares="2", value_usd="5", share_type="SH")
@@ -103,5 +116,23 @@ class StagedOwnershipTests(unittest.TestCase):
             self.assertEqual(payload["positions"][0]["manager_cik"], "0000000001")
             self.assertEqual(payload["positions"][0]["shares"], "200")
             self.assertIn("displayed subset", payload["note"])
+            group = dict(
+                manager_cik="0000000002", cusip="49271V100", accession="0000000001-26-000002",
+                normalized_sha256="2",
+                lines=[
+                    dict(source_row=1, shares="200", value_usd="2500", discretion="DFND", other_manager_ids=[1]),
+                    dict(source_row=2, shares="999", value_usd="2500", discretion="DFND", other_manager_ids=[2]),
+                ],
+            )
+            groups = {("49271V100", "0000000002"): group}
+            certified = build_payload(
+                db, "KDP", date(2026, 9, 30), date(2026, 12, 9), 1, "a" * 40, groups=groups,
+            )
+            self.assertEqual(certified["eligible_managers"], 3)
+            self.assertEqual(certified["positions"][0]["shares"], "1199")
+            self.assertEqual(certified["positions"][0]["source_rows"], [1, 2])
+            group["lines"][0]["shares"] = "201"
+            with self.assertRaisesRegex(ValueError, "differs from effective positions"):
+                build_payload(db, "KDP", date(2026, 9, 30), date(2026, 12, 9), 1, "a" * 40, groups=groups)
             with self.assertRaisesRegex(ValueError, "complete, read-only audit"):
                 validate_checkpoint(db, {})
