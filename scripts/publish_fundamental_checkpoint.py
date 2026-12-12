@@ -36,6 +36,16 @@ def rank(path, relative):
         if obj.get('cik') != path.name.split('.')[0] or not isinstance(obj.get('fields'), dict):
             raise ValueError('Invalid company cache identity/fields')
         return (stamp(obj['retrieved_at']),)
+    if relative.parts[0] == 'filed_statements':
+        if obj.get('cik') != path.stem or not isinstance(obj.get('periods'), dict):
+            raise ValueError('Invalid filed statement cache identity/periods')
+        for period, record in obj['periods'].items():
+            if period not in ('annual', 'quarterly') or not isinstance(record.get('statements'), dict):
+                raise ValueError('Invalid statement period')
+            for report in record['statements'].values():
+                if not report.get('source_url', '').startswith('https://www.sec.gov/Archives/edgar/data/') or not report.get('rows'):
+                    raise ValueError('Missing statement provenance or rows')
+        return (stamp(obj['retrieved_at']),)
     if relative.name == 'universe.json' or relative.parts[0] == 'universes':
         if not obj.get('securities'):
             raise ValueError('Empty universe')
@@ -50,7 +60,7 @@ def input_files(folder):
     for name in ('universe.json', 'large_megacap_outside_proxies.json', 'last_attempt.json'):
         p = folder/name
         if p.is_file(): yield p
-    for pattern in ('companyfacts/[0-9]*.json.gz', 'universes/*.json'):
+    for pattern in ('companyfacts/[0-9]*.json.gz', 'universes/*.json', 'filed_statements/[0-9]*.json'):
         yield from sorted(folder.glob(pattern))
 
 def merge_inputs(source, target):
