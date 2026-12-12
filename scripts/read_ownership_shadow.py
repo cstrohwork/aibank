@@ -11,6 +11,7 @@ import sys
 
 from build_identity_master import cik_id, cusip_valid
 from ownership_store import candidate_digest, open_store, revision_query
+from verify_ownership_snapshot import open_snapshot_reader
 
 
 def valid_reporter(family, reporter):
@@ -184,7 +185,7 @@ def csv_value(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("database", type=Path)
+    parser.add_argument("database", type=Path, help="DuckDB file or a pinned Parquet snapshot directory")
     parser.add_argument("family", choices=("firm", "fund"))
     parser.add_argument("report_date", type=date.fromisoformat)
     parser.add_argument("--cusip", type=str.upper)
@@ -197,7 +198,9 @@ def main():
                         help="recompute effective 13F holdings from filings dated through this day")
     parser.add_argument("--prior-period", type=date.fromisoformat)
     parser.add_argument("--after-reporter")
-    parser.add_argument("--database-sha256", help="pin the physical candidate for a read or continuation")
+    pins = parser.add_mutually_exclusive_group()
+    pins.add_argument("--database-sha256", help="pin the physical candidate for a read or continuation")
+    pins.add_argument("--snapshot-manifest-sha256", help="read a verified Parquet snapshot without restoring it")
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     args = parser.parse_args()
     if args.prior_period and (args.reporter or args.after or args.from_period or args.filed_through or not args.cusip):
@@ -206,6 +209,8 @@ def main():
         parser.error("--after-reporter requires --prior-period")
     if args.database_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.database_sha256):
         parser.error("--database-sha256 requires a lowercase SHA-256 digest")
+    if args.snapshot_manifest_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", args.snapshot_manifest_sha256):
+        parser.error("--snapshot-manifest-sha256 requires a lowercase SHA-256 digest")
     try:
         after = None
         if args.after:
@@ -215,7 +220,14 @@ def main():
             after = (date.fromisoformat(args.after[0]), *position) if args.from_period else position
         # Resolve the serving pointer once. Opening and checking the same path
         # keeps a concurrent switch from pairing one database with another hash.
-        with open_store(args.database.resolve(strict=True), read_only=True) as db:
+        source = args.database.resolve(strict=True)
+        if args.snapshot_manifest_sha256:
+            connection = open_snapshot_reader(source, args.snapshot_manifest_sha256)
+        else:
+            if source.is_dir():
+                raise ValueError("use --snapshot-manifest-sha256 to read a snapshot directory")
+            connection = open_store(source, read_only=True)
+        with connection as db:
             if args.database_sha256 is not None and candidate_digest(db) != args.database_sha256:
                 raise ValueError("ownership candidate changed; restart pagination on the reviewed database")
             if args.prior_period:
@@ -238,6 +250,8 @@ def main():
             next_option = f"--after-reporter {cursor}" if args.prior_period else "--after " + " ".join(map(str, cursor))
             if args.database_sha256:
                 next_option += f" --database-sha256 {args.database_sha256}"
+            if args.snapshot_manifest_sha256:
+                next_option += f" --snapshot-manifest-sha256 {args.snapshot_manifest_sha256}"
             if args.filed_through:
                 next_option += f" --filed-through {args.filed_through.isoformat()}"
             print(f"Next page: {next_option}", file=sys.stderr)
@@ -250,6 +264,8 @@ def main():
         payload = {"family": args.family, "report_date": args.report_date, "positions": rows, "next": cursor}
         if args.database_sha256:
             payload["database_sha256"] = args.database_sha256
+        if args.snapshot_manifest_sha256:
+            payload["snapshot_manifest_sha256"] = args.snapshot_manifest_sha256
         if args.filed_through:
             payload.update(filed_through=args.filed_through, cutoff_basis="sec_filing_date_end_of_day")
         if args.from_period:

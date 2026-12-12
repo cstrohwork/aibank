@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 import sys
 from tempfile import TemporaryDirectory
@@ -22,6 +23,37 @@ except ModuleNotFoundError as error:
 
 
 class SnapshotVerificationTests(unittest.TestCase):
+    def test_shadow_cli_reads_pinned_snapshot_and_rejects_corruption(self):
+        with TemporaryDirectory() as temporary:
+            snapshot = Path(temporary) / "snapshot"
+            with open_store(":memory:") as db:
+                load_filing(db, {
+                    "accession": "0000000001-26-000001", "form": "13F-HR", "filing_date": "2026-10-22",
+                    "report_date": "2026-09-30", "manager_cik": "1", "source": "https://www.sec.gov/",
+                    "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500}],
+                }, "digest")
+                export_snapshot(db, snapshot)
+            digest = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+            script = Path(__file__).resolve().parents[1] / "scripts" / "read_ownership_shadow.py"
+            command = [sys.executable, str(script), str(snapshot), "firm", "2026-09-30", "--cusip", "49271V100"]
+
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertIn("use --snapshot-manifest-sha256", missing.stderr)
+            pinned = command + ["--snapshot-manifest-sha256", digest]
+            response = subprocess.run(pinned, capture_output=True, text=True, check=True)
+            payload = json.loads(response.stdout)
+            self.assertEqual(payload["snapshot_manifest_sha256"], digest)
+            self.assertEqual(payload["positions"][0]["quantity"], "200.000000000000")
+
+            holdings = snapshot / "firm_holdings.parquet"
+            content = holdings.read_bytes()
+            holdings.write_bytes(bytes([content[0] ^ 1]) + content[1:])
+            corrupted = subprocess.run(pinned, capture_output=True, text=True)
+            self.assertEqual(corrupted.returncode, 2)
+            self.assertEqual(corrupted.stdout, "")
+            self.assertIn("snapshot hash differs for firm_holdings", corrupted.stderr)
+            self.assertEqual(list(snapshot.parent.glob("*.duckdb")), [])
+
     def test_checkpoint_handoff_requires_evidence_and_rejects_unexpected_files(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

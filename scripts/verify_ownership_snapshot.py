@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import duckdb
+
 from ownership_store import LEGACY_SNAPSHOT_TABLES, SNAPSHOT_TABLES, open_store
 
 
@@ -29,6 +31,32 @@ def checked_snapshot_file(directory, table, entry):
     if actual != entry["sha256"]:
         raise ValueError(f"snapshot hash differs for {table}")
     return path
+
+
+def open_snapshot_reader(directory, manifest_sha256):
+    """Open reviewed, immutable Parquet files without restoring a database."""
+    if not manifest_sha256:
+        raise ValueError("ownership snapshot reads require a pinned manifest")
+    directory = directory.resolve(strict=True)
+    tables, entries = read_manifest(directory, manifest_sha256)
+    paths = {table: checked_snapshot_file(directory, table, entries[table]) for table in tables}
+    db = duckdb.connect()
+    try:
+        db.execute("SET TimeZone = 'UTC'")
+        for table, path in paths.items():
+            escaped_path = str(path).replace("'", "''")
+            db.execute(f"CREATE VIEW {table} AS SELECT * FROM read_parquet('{escaped_path}')")
+        for lane, entity in (("firm", "manager_id"), ("fund", "fund_id")):
+            db.execute(f"""
+                CREATE VIEW effective_{lane}_holdings AS
+                SELECT f.reporter_id AS {entity}, f.report_date, h.*
+                FROM {lane}_holdings h JOIN ownership_revision_status f USING (accession)
+                WHERE f.status = 'effective'
+            """)
+    except Exception:
+        db.close()
+        raise
+    return db
 
 
 def check_snapshot_schema(db, table, path):
