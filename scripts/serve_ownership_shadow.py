@@ -59,7 +59,11 @@ def make_server(active, approved_digests, port=0):
                     accession, row = fields["cursor"].split(":", 1)
                     cursor = accession, int(row)
                 with open_store(active.resolve(strict=True), read_only=True) as db:
-                    digest = candidate_digest(db)
+                    try:
+                        digest = candidate_digest(db)
+                    except ValueError:
+                        self.send_json(503, {"error": "ownership checkpoint unavailable"})
+                        return
                     if digest not in approved_digests:
                         self.send_json(503, {"error": "unapproved ownership checkpoint"})
                         return

@@ -6,12 +6,13 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
-    from ownership_store import load_filing, open_store
+    from ownership_store import candidate_digest, load_filing, open_store
     from serve_ownership_shadow import make_server
     from switch_ownership_checkpoint import switch_checkpoint
 except ModuleNotFoundError as error:
@@ -63,6 +64,17 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                     self.assertEqual(request(pinned)[0], 409)
                     self.assertEqual(request()[1]["positions"][0]["quantity"], "2.000000000000")
                     switch_checkpoint(active, prior, digests[1], digests[0])
+                    self.assertEqual(request(), (200, page))
+                    def digest_with_pending_wal(db):
+                        wal = prior.with_suffix(".duckdb.wal")
+                        wal.touch()
+                        try:
+                            return candidate_digest(db)
+                        finally:
+                            wal.unlink()
+
+                    with patch("serve_ownership_shadow.candidate_digest", side_effect=digest_with_pending_wal):
+                        self.assertEqual(request(), (503, {"error": "ownership checkpoint unavailable"}))
                     self.assertEqual(request(), (200, page))
                     switch_checkpoint(active, unapproved, digests[0], digests[2])
                     self.assertEqual(request()[0], 503)
