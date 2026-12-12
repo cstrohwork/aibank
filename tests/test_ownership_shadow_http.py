@@ -1,0 +1,84 @@
+import hashlib
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+import unittest
+from unittest.mock import patch
+from urllib.parse import urlencode
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+try:
+    from ownership_store import candidate_digest, load_filing, open_store
+    from serve_ownership_shadow import make_server
+    from switch_ownership_checkpoint import switch_checkpoint
+except ModuleNotFoundError as error:
+    if error.name != "duckdb":
+        raise
+    raise unittest.SkipTest("DuckDB is required for shadow HTTP reads") from error
+
+
+class OwnershipShadowHTTPTests(unittest.TestCase):
+    def test_approved_switch_rejects_old_cursor_and_restores_original_page(self):
+        with TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            active = root / "active.duckdb"
+            prior, candidate, unapproved = [root / f"{n}.duckdb" for n in ("prior", "candidate", "unapproved")]
+            digests = []
+            for index, path in enumerate((prior, candidate, unapproved), 1):
+                with open_store(path) as db:
+                    for n in range(1, 3):
+                        load_filing(db, {
+                            "accession": f"{n:010}-26-000001", "manager_cik": str(n), "form": "13F-HR",
+                            "report_date": "2026-09-30", "filing_date": "2026-10-05",
+                            "source": f"https://www.sec.gov/Archives/edgar/data/{n}/filing.txt",
+                            "holdings": [{"cusip": "49271V100", "shares": index, "value_usd": 10}],
+                        }, str(index))
+                digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
+            active.symlink_to(prior)
+            with make_server(active, frozenset(digests[:2])) as server:
+                def request(fields=None, host=None):
+                    query = {"lane": "firm", "period": "2026-09-30", "cusip": "49271V100", "limit": 1}
+                    query.update(fields or {})
+                    connection = HTTPConnection(*server.server_address, timeout=5)
+                    try:
+                        connection.request("GET", "/ownership/v1/positions?" + urlencode(query),
+                                           headers={"Host": host} if host else {})
+                        response = connection.getresponse()
+                        return response.status, json.loads(response.read())
+                    finally:
+                        connection.close()
+
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    code, page = request()
+                    self.assertEqual(code, 200)
+                    self.assertEqual(request({"cursor": page["next"]})[0], 400)
+                    pinned = {"cursor": page["next"], "database_sha256": digests[0]}
+                    self.assertEqual(request(pinned)[0], 200)
+                    switch_checkpoint(active, candidate, *digests[:2])
+                    self.assertEqual(request(pinned)[0], 409)
+                    self.assertEqual(request()[1]["positions"][0]["quantity"], "2.000000000000")
+                    switch_checkpoint(active, prior, digests[1], digests[0])
+                    self.assertEqual(request(), (200, page))
+                    def digest_with_pending_wal(db):
+                        wal = prior.with_suffix(".duckdb.wal")
+                        wal.touch()
+                        try:
+                            return candidate_digest(db)
+                        finally:
+                            wal.unlink()
+
+                    with patch("serve_ownership_shadow.candidate_digest", side_effect=digest_with_pending_wal):
+                        self.assertEqual(request(), (503, {"error": "ownership checkpoint unavailable"}))
+                    self.assertEqual(request(), (200, page))
+                    switch_checkpoint(active, unapproved, digests[0], digests[2])
+                    self.assertEqual(request()[0], 503)
+                    self.assertEqual(request(host="example.org")[0], 403)
+                finally:
+                    server.shutdown()
+                    thread.join()

@@ -57,6 +57,11 @@ class PublicSiteSyncTests(unittest.TestCase):
             included = {
                 "CapitalSignal/atlas/atlas.js": "console.log('public')",
                 "CapitalSignal/ownership/data/NVDA.json": "{}",
+                "CapitalSignal/ownership/data/pages/NVDA/index.json": "{}",
+                "CapitalSignal/ownership/data/funds/KDP/0001.json": "{}",
+                "CapitalSignal/ownership/data/changes/fund/AAPL/index.json": "{}",
+                "CapitalSignal/ownership/data/denominators/KDP.json": "{}",
+                "CapitalSignal/ownership/data/filing-context.json": "{}",
                 "CapitalSignal/spotlight/investors/1/profile.json": "{}",
                 "CapitalSignal/spotlight/funds/1/S1/versions/a.json": "{}",
                 "CapitalSignal/data/atlas/manifest.json": "{}",
@@ -75,6 +80,12 @@ class PublicSiteSyncTests(unittest.TestCase):
                 "CapitalSignal/data/history/status.json": "worker state",
                 "CapitalSignal/data/fundamentals/companyfacts/secret.json": "raw cache",
                 "CapitalSignal/spotlight/investors/1/debug.json": "internal",
+                "CapitalSignal/ownership/data/pages/NVDA/worker.json": "{}",
+                "CapitalSignal/ownership/data/funds/NVDA/snapshot.parquet": "private",
+                "CapitalSignal/ownership/data/pages/OTHER/index.json": "{}",
+                "CapitalSignal/ownership/data/changes/internal/KDP/index.json": "{}",
+                "CapitalSignal/ownership/data/worker-audit.json": "{}",
+                "CapitalSignal/ownership/data/pages/NVDA/staging.log.txt": "private",
             }
             for name, content in excluded.items():
                 path = root / name
