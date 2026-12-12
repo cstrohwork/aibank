@@ -83,6 +83,7 @@ def inspect_bundle(bundle, digest):
     validate_evidence(audit, evidence)
     return {"source_commit": manifest["source_commit"], "quarter": manifest["quarter"],
             "snapshot_manifest_sha256": manifest["snapshot_manifest_sha256"],
+            "audit_sha256": actual["audit.json"]["sha256"],
             "files": len(actual), "bytes": sum(x["bytes"] for x in actual.values())}
 
 
@@ -130,6 +131,21 @@ def restore_bundle(bundle, destination, digest, reserve_free_bytes=0):
         # Check the complete received set again before making the candidate visible.
         inspect_bundle(bundle, digest)
         database = file_record(staged)
+        audit_bytes = (bundle / "audit.json").read_bytes()
+        if hashlib.sha256(audit_bytes).hexdigest() != evidence["audit_sha256"]:
+            raise ValueError("received ownership audit checksum differs")
+        original_audit = json.loads(audit_bytes)
+        restored_audit = {
+            **original_audit,
+            "database_sha256": database["sha256"],
+            "restored_from": {
+                "audited_database_sha256": original_audit["database_sha256"],
+                "bundle_manifest_sha256": digest,
+                "snapshot_manifest_sha256": evidence["snapshot_manifest_sha256"],
+            },
+        }
+        with open_store(staged, read_only=True) as db:
+            validate_checkpoint(db, restored_audit)
         free_after = shutil.disk_usage(destination.parent).free
         if free_after < reserve_free_bytes:
             raise ValueError("retaining the restored database would leave less free space than the requested reserve")
@@ -138,6 +154,7 @@ def restore_bundle(bundle, destination, digest, reserve_free_bytes=0):
         **evidence,
         "bundle_manifest_sha256": digest,
         "restored_database": database,
+        "restored_audit": restored_audit,
         "tables": tables,
         "storage": {
             "free_bytes_before_restore": free_before,

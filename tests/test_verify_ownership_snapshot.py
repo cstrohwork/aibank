@@ -15,6 +15,7 @@ try:
     from bundle_ownership_checkpoint import inspect_bundle, package, restore_bundle, restore_zip
     from ownership_store import candidate_digest, export_snapshot, load_filing, open_store
     from restore_ownership_snapshot import restore_snapshot
+    from stage_ownership_product import validate_checkpoint
     from verify_ownership_snapshot import verify_snapshot
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
@@ -122,6 +123,17 @@ with patch("shutil.copyfileobj", side_effect=lambda *_: signal.raise_signal(sign
             self.assertEqual(restored["tables"]["firm_holdings"], 1)
             self.assertEqual(restored["bundle_manifest_sha256"], digest)
             self.assertEqual(restored["restored_database"]["sha256"], hashlib.sha256(destination.read_bytes()).hexdigest())
+            received_audit = restored["restored_audit"]
+            self.assertEqual(received_audit["restored_from"], {
+                "audited_database_sha256": audit["database_sha256"],
+                "bundle_manifest_sha256": digest,
+                "snapshot_manifest_sha256": restored["snapshot_manifest_sha256"],
+            })
+            self.assertEqual(received_audit["database_sha256"], restored["restored_database"]["sha256"])
+            with open_store(destination, read_only=True) as db:
+                validate_checkpoint(db, received_audit)
+                with self.assertRaisesRegex(ValueError, "reconciled"):
+                    validate_checkpoint(db, {**received_audit, "results": {"reconciled": 0}})
             self.assertGreater(restored["storage"]["free_bytes_with_restored_database"], 0)
             below_reserve = root / "below-reserve.duckdb"
             with patch("bundle_ownership_checkpoint.shutil.disk_usage", side_effect=[
