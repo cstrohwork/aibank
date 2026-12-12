@@ -187,6 +187,8 @@ python scripts/switch_ownership_checkpoint.py /scratch/active.duckdb /scratch/ca
 
 Use the same command for rollback with the prior file as the destination and the digests reversed. It checks both databases read-only, serializes competing switches, rejects a stale expected digest and atomically replaces the symlink. Leave both immutable files available for readers with in-flight work. If a switch is interrupted after replacement, verify the pointer with a pinned read before retrying. This command drives the private reader rehearsal. Public deployment still uses the reviewed projection and release workflow.
 
+For an HTTP product-read rehearsal, run `python scripts/serve_ownership_shadow.py /scratch/active.duckdb --approved-sha256 <prior> --approved-sha256 <candidate>`. It listens only on loopback. Request `/ownership/v1/positions?lane=firm&period=2026-09-30&cusip=49271V100` with the local origin, and pass both `next` as `cursor` and `database_sha256` for the next page. The reader checks the active database against the approved digests and rejects a cross-checkpoint continuation. This adapter is for local smoke tests. The production service requires a reviewed deployment and its own authentication and runtime controls.
+
 ## Measure historical loads before sizing a backfill
 
 Measure a filing-quarter checkpoint on a separate database using disjoint strata per SEC form. The SHA-256 order yields the same sample for a pinned checkpoint. The offset skips the earlier rows within each form, and small amendment cohorts can be exhausted before later windows. Re-run the same window with `--verify-only` to measure independent reconciliation, keeping the input revision and window fixed.
