@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -195,6 +196,11 @@ def restore_zip(archive_path, destination, archive_digest, bundle_digest, reserv
     return {**result, "archive": archive_record, "archive_expanded_bytes": expanded_bytes}
 
 
+def terminate(signum, _frame):
+    # Unwind private staging directories on the worker's normal stop signal.
+    raise SystemExit(128 + signum)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -244,4 +250,5 @@ def main():
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, terminate)
     main()

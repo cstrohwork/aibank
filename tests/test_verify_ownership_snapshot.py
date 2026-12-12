@@ -87,6 +87,24 @@ class SnapshotVerificationTests(unittest.TestCase):
                     if path.is_file():
                         zipped.write(path, path.relative_to(bundle).as_posix())
             archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+            script = Path(__file__).resolve().parents[1] / "scripts" / "bundle_ownership_checkpoint.py"
+            interrupted_target = root / "interrupted.duckdb"
+            driver = """
+import pathlib, runpy, signal, sys
+from unittest.mock import patch
+script = sys.argv.pop(1)
+sys.path.insert(0, str(pathlib.Path(script).parent))
+with patch("shutil.copyfileobj", side_effect=lambda *_: signal.raise_signal(signal.SIGTERM)):
+    runpy.run_path(script, run_name="__main__")
+"""
+            interrupted = subprocess.run([
+                sys.executable, "-c", driver, str(script), "restore-zip", str(archive), str(interrupted_target),
+                "--archive-sha256", archive_sha, "--bundle-sha256", digest,
+            ], capture_output=True, text=True)
+            self.assertEqual(interrupted.returncode, 143)
+            self.assertEqual(interrupted.stdout, "")
+            self.assertFalse(interrupted_target.exists())
+            self.assertEqual(list(root.glob(".ownership-*")), [])
             zip_target = root / "zip-received.duckdb"
             with self.assertRaisesRegex(ValueError, "ownership ZIP checksum differs"):
                 restore_zip(archive, zip_target, "0" * 64, digest)
