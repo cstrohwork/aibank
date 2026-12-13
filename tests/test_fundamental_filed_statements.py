@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
-from collect_filed_statements import parse_report, latest_filings, collect
+from collect_filed_statements import PILOTS, parse_report, latest_filings, collect
 from sec_statement_index import discover
 
 XML = """<FilingSummary><MyReports>
@@ -38,6 +38,11 @@ class FakeClient:
         return HTML.encode()
 
 class FiledTests(unittest.TestCase):
+    def test_required_pilot_identities(self):
+        self.assertEqual({k: PILOTS[k] for k in ('NVDA', 'KDP', 'AAPL', 'SPGI')},
+                         {'NVDA': '0001045810', 'KDP': '0001418135',
+                          'AAPL': '0000320193', 'SPGI': '0000064040'})
+
     def test_statement_discovery(self):
         self.assertEqual(set(discover(XML)), {"income_statement", "balance_sheet", "cash_flow"})
     def test_original_cells(self):
