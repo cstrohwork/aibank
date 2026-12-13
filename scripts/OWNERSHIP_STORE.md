@@ -189,6 +189,24 @@ Use the same command for rollback with the prior file as the destination and the
 
 For an HTTP product-read rehearsal, run `python scripts/serve_ownership_shadow.py /scratch/active.duckdb --approved-sha256 <prior> --approved-sha256 <candidate>`. It listens only on loopback. Request `/ownership/v1/positions?lane=firm&period=2026-09-30&cusip=49271V100` with the local origin, and pass both `next` as `cursor` and `database_sha256` for the next page. The reader checks the active database against the approved digests and rejects a cross-checkpoint continuation. This adapter is for local smoke tests. The production service requires a reviewed deployment and its own authentication and runtime controls.
 
+
+## Ownership consumer contract
+
+The security ownership and investor profile consumers use the same generation. The transport used for testing is the loopback adapter. The production hostname, authentication and rollout are release configuration.
+
+| Input or result | Contract |
+| --- | --- |
+| Request | `GET /ownership/v1/positions`. Supply `lane=firm` or `lane=fund`, and the holdings reporting period as `period=YYYY-MM-DD`. Supply a verified nine-character `cusip`, a canonical `reporter`, or both. The default page size is 50 and the accepted range is 1–250. |
+| Reporter identifier | The firm lane uses `cik:` followed by a zero-padded 10-digit CIK. The fund lane uses a verified `series:S#########`, `fund:lei:<LEI>`, or `fund:registrant:<CIK>`. Names and tickers are display or search fields. Resolve a ticker to its security and issuer before reading positions. |
+| Success envelope | HTTP 200 with `lane`, `report_date`, `database_sha256`, `positions` and `next`. An empty `positions` array means this checkpoint has no matching effective reported rows. Coverage accompanies the consumer display. |
+| Row identity and provenance | Key a position by `accession` and `source_row` within its lane. Each position retains `reporter_id`, `reporter_name`, `security_id`, `reported_issuer`, `reported_instrument`, `option_side`, `quantity`, `quantity_unit`, `value_usd`, `report_date`, `filing_date` and `source_url`. Allow null for unavailable fields. Quantities and USD values use decimal strings. Display quantities with their original unit. |
+| Pagination | Treat `next` as opaque. Pass it as `cursor` with the returned `database_sha256` and the same filters. A null cursor ends the result. Discard a partially fetched list and restart at page one on HTTP 409, including after rollback. |
+| Other responses | HTTP 400 identifies invalid inputs, including a cursor without its database pin. HTTP 503 indicates that the active checkpoint could not be opened or approved. Keep the last verified view visible and identify it as stale until a fresh read succeeds. Responses use `Cache-Control: no-store`. |
+
+The reader exposes effective filing rows in accession and source-row order. A ranked delivery view must do its own eligible-row filtering and ranking. A provenance or coverage gap is unavailable. Keep 13F manager positions and N-PORT fund positions separate in tables, totals and exports. Ownership percentages require a verified shares-outstanding denominator for the observation date. Period comparisons and derived investment profile measures use the documented comparison reader and explicit coverage.
+
+Use AAPL `037833100`, KDP `49271V100`, NVDA `67066G104` and SPGI `78409V104` for two-lane September 30, 2026 smoke checks. Validate the first two pages against the shadow and compare counts, quantities, exact USD, cursor continuity and SEC provenance. The consumer release also verifies the live route and repeats the checks after a rehearsed rollback.
+
 ## Measure historical loads before sizing a backfill
 
 Measure a filing-quarter checkpoint on a separate database using disjoint strata per SEC form. The SHA-256 order yields the same sample for a pinned checkpoint. The offset skips the earlier rows within each form, and small amendment cohorts can be exhausted before later windows. Re-run the same window with `--verify-only` to measure independent reconciliation, keeping the input revision and window fixed.
