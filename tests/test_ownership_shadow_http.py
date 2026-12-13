@@ -1,10 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from http.client import HTTPConnection
 import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 import unittest
 from unittest.mock import patch
 from urllib.parse import urlencode
@@ -13,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     from ownership_store import candidate_digest, load_filing, open_store
+    from read_ownership_shadow import read_page
     from serve_ownership_shadow import make_server
     from switch_ownership_checkpoint import switch_checkpoint
 except ModuleNotFoundError as error:
@@ -60,7 +62,27 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                     self.assertEqual(request({"cursor": page["next"]})[0], 400)
                     pinned = {"cursor": page["next"], "database_sha256": digests[0]}
                     self.assertEqual(request(pinned)[0], 200)
-                    switch_checkpoint(active, candidate, *digests[:2])
+                    reading_prior = Event()
+                    continue_read = Event()
+
+                    def paused_page(*args, **kwargs):
+                        reading_prior.set()
+                        if not continue_read.wait(timeout=5):
+                            raise RuntimeError("timed out waiting for the checkpoint switch")
+                        return read_page(*args, **kwargs)
+
+                    with patch("serve_ownership_shadow.read_page", side_effect=paused_page):
+                        with ThreadPoolExecutor(max_workers=1) as pool:
+                            in_flight = pool.submit(request, pinned)
+                            try:
+                                self.assertTrue(reading_prior.wait(timeout=5))
+                                switch_checkpoint(active, candidate, *digests[:2])
+                            finally:
+                                continue_read.set()
+                            code, previous_page = in_flight.result(timeout=5)
+                    self.assertEqual(code, 200)
+                    self.assertEqual(previous_page["database_sha256"], digests[0])
+                    self.assertEqual(previous_page["positions"][0]["quantity"], "1.000000000000")
                     self.assertEqual(request(pinned)[0], 409)
                     self.assertEqual(request()[1]["positions"][0]["quantity"], "2.000000000000")
                     switch_checkpoint(active, prior, digests[1], digests[0])
