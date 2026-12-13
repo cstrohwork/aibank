@@ -15,7 +15,7 @@ import urllib.error
 from html.parser import HTMLParser
 from sec_statement_index import discover
 
-PILOTS = {"AAPL": "0000320193", "SPGI": "0000064040", "KDP": "0001418135"}
+PILOTS = {"NVDA": "0001045810", "AAPL": "0000320193", "SPGI": "0000064040", "KDP": "0001418135"}
 BASE = pathlib.Path("CapitalSignal/data/fundamentals/filed_statements")
 KINDS = ("income_statement", "balance_sheet", "cash_flow")
 MAX_BYTES = 8 * 1024 * 1024
