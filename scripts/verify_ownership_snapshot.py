@@ -10,6 +10,9 @@ import duckdb
 from ownership_store import LEGACY_SNAPSHOT_TABLES, SNAPSHOT_TABLES, open_store
 
 
+ACCEPTANCE_EVIDENCE_FILE = "acceptance_evidence.json"
+
+
 def read_manifest(directory, expected_sha256=None):
     payload = (directory / "manifest.json").read_bytes()
     if expected_sha256 is not None and hashlib.sha256(payload).hexdigest() != expected_sha256:
@@ -19,6 +22,15 @@ def read_manifest(directory, expected_sha256=None):
     tables = {1: LEGACY_SNAPSHOT_TABLES, 2: SNAPSHOT_TABLES}.get(manifest.get("schema_version"))
     if tables is None or not isinstance(entries, dict) or set(entries) != set(tables):
         raise ValueError("invalid ownership snapshot manifest")
+    evidence = directory / ACCEPTANCE_EVIDENCE_FILE
+    if "acceptance_evidence_sha256" in manifest:
+        if evidence.is_symlink() or not evidence.is_file():
+            raise ValueError("snapshot acceptance evidence is missing or indirect")
+        with evidence.open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != manifest["acceptance_evidence_sha256"]:
+                raise ValueError("snapshot acceptance evidence checksum differs")
+    elif evidence.exists() or evidence.is_symlink():
+        raise ValueError("snapshot acceptance evidence is unpinned")
     return tables, entries
 
 

@@ -16,7 +16,8 @@ try:
     from ownership_store import candidate_digest, export_snapshot, load_filing, open_store
     from restore_ownership_snapshot import restore_snapshot
     from stage_ownership_product import validate_checkpoint
-    from verify_ownership_snapshot import verify_snapshot
+    from stage_ownership_acceptance import stage_acceptance
+    from verify_ownership_snapshot import open_snapshot_reader, verify_snapshot
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -24,6 +25,61 @@ except ModuleNotFoundError as error:
 
 
 class SnapshotVerificationTests(unittest.TestCase):
+    def test_acceptance_evidence_survives_bundle_and_zip_restore(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            original = root / "original"
+            corrected = root / "corrected"
+            evidence = root / "proof.json"
+            accession = "0000000001-26-000001"
+            normalized_digest = "a" * 64
+            with open_store(":memory:") as db:
+                load_filing(db, {
+                    "accession": accession, "form": "13F-HR", "filing_date": "2026-10-22",
+                    "report_date": "2026-09-30", "manager_cik": "1", "source": "https://www.sec.gov/",
+                    "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500}],
+                }, normalized_digest)
+                export_snapshot(db, original)
+            evidence.write_text(json.dumps([{
+                "accession": accession, "normalized_sha256": normalized_digest,
+                "accepted_at": "2026-10-22T11:00:00-04:00",
+                "raw_sha256": "b" * 64, "release_sha256": "c" * 64,
+            }]))
+            manifest = hashlib.sha256((original / "manifest.json").read_bytes()).hexdigest()
+            proof = hashlib.sha256(evidence.read_bytes()).hexdigest()
+            staged = stage_acceptance(original, corrected, manifest, evidence, proof)
+            self.assertEqual(staged["changed_filings"], 1)
+            database = root / "corrected.duckdb"
+            restore_snapshot(corrected, database, staged["manifest_sha256"])
+            bundle = root / "bundle"
+            audit_path = root / "audit.json"
+            with open_store(database, read_only=True) as db:
+                audit_path.write_text(json.dumps({
+                    "schema_version": 2, "verify_only": True, "quarter": "2026Q4",
+                    "source_commit": "e" * 40, "database_sha256": candidate_digest(db),
+                    "source_coverage": {"normalized_document_listed": 1},
+                    "results": {"reconciled": 1, "13f_rows": 1},
+                }))
+                result = package(db, corrected, audit_path, {}, bundle)
+            digest = result["bundle_manifest_sha256"]
+            sidecar = bundle / "snapshot/acceptance_evidence.json"
+            self.assertEqual(sidecar.read_bytes(), evidence.read_bytes())
+            archive = root / "transfer.zip"
+            with ZipFile(archive, "w") as zipped:
+                for path in bundle.rglob("*"):
+                    if path.is_file():
+                        zipped.write(path, path.relative_to(bundle).as_posix())
+            restored = root / "round-trip.duckdb"
+            restore_zip(archive, restored, hashlib.sha256(archive.read_bytes()).hexdigest(), digest)
+            with open_store(restored, read_only=True) as db:
+                self.assertEqual(db.execute("SELECT hour(accepted_at) FROM filings").fetchone(), (15,))
+            sidecar.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "acceptance evidence checksum differs"):
+                inspect_bundle(bundle, digest)
+            (corrected / "acceptance_evidence.json").unlink()
+            with self.assertRaisesRegex(ValueError, "acceptance evidence is missing"):
+                open_snapshot_reader(corrected, staged["manifest_sha256"])
+
     def test_shadow_cli_reads_pinned_snapshot_and_rejects_corruption(self):
         with TemporaryDirectory() as temporary:
             snapshot = Path(temporary) / "snapshot"

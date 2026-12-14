@@ -16,7 +16,9 @@ from audit_ownership_shadow import audited_date_evidence, identity_quarantine
 from ownership_store import SNAPSHOT_TABLES, open_store
 from restore_ownership_snapshot import restore_snapshot
 from stage_ownership_product import validate_checkpoint
-from verify_ownership_snapshot import checked_snapshot_file, read_manifest, verify_snapshot
+from verify_ownership_snapshot import (
+    ACCEPTANCE_EVIDENCE_FILE, checked_snapshot_file, read_manifest, verify_snapshot,
+)
 
 
 def file_record(path):
@@ -70,6 +72,9 @@ def inspect_bundle(bundle, digest):
         raise ValueError("bundle and audit identify different source checkpoints")
     paths = [bundle / "bundle.json", audit_path, snapshot / "manifest.json"]
     paths.extend(checked_snapshot_file(snapshot, table, entries[table]) for table in tables)
+    acceptance = snapshot / ACCEPTANCE_EVIDENCE_FILE
+    if acceptance.is_file():
+        paths.append(acceptance)
     evidence = {
         name: bundle / name for name in ("filing-date-audit.json", "identity-audit.json")
         if (bundle / name).exists()
@@ -96,6 +101,9 @@ def package(db, snapshot, audit_path, evidence, destination):
     tables = verify_snapshot(db, snapshot)
     sources = {"audit.json": audit_path, "snapshot/manifest.json": snapshot / "manifest.json", **evidence}
     sources.update({f"snapshot/{table}.parquet": snapshot / f"{table}.parquet" for table in tables})
+    acceptance = snapshot / ACCEPTANCE_EVIDENCE_FILE
+    if acceptance.is_file():
+        sources[f"snapshot/{ACCEPTANCE_EVIDENCE_FILE}"] = acceptance
     entries = {name: file_record(source) for name, source in sources.items()}
     manifest = {
         "schema_version": 1, "source_commit": audit["source_commit"], "quarter": audit["quarter"],
@@ -174,6 +182,7 @@ def restore_zip(archive_path, destination, archive_digest, bundle_digest, reserv
     if archive_record["sha256"] != archive_digest:
         raise ValueError("ownership ZIP checksum differs")
     allowed = {"audit.json", "filing-date-audit.json", "identity-audit.json", "snapshot/manifest.json"}
+    allowed.add(f"snapshot/{ACCEPTANCE_EVIDENCE_FILE}")
     allowed.update(f"snapshot/{table}.parquet" for table in SNAPSHOT_TABLES)
     with ZipFile(archive_path) as zipped:
         entries = zipped.infolist()

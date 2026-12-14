@@ -11,7 +11,7 @@ import shutil
 from duckdb import Error
 
 from ownership_store import revision_query
-from verify_ownership_snapshot import checked_snapshot_file, open_snapshot_reader
+from verify_ownership_snapshot import ACCEPTANCE_EVIDENCE_FILE, checked_snapshot_file, open_snapshot_reader
 
 SHA256 = re.compile(r"[0-9a-f]{64}")
 ACCESSION = re.compile(r"[0-9]{10}-[0-9]{2}-[0-9]{6}")
@@ -78,7 +78,7 @@ def stage_acceptance(source, target, source_pin, evidence_file, evidence_pin):
                 else:
                     shutil.copyfile(source / path.name, path)
                     checked_snapshot_file(target, table, tables[table])
-            (target / "acceptance_evidence.json").write_bytes(payload)
+            (target / ACCEPTANCE_EVIDENCE_FILE).write_bytes(payload)
             manifest.update(tables=tables, acceptance_evidence_sha256=evidence_pin, parent_manifest_sha256=source_pin)
             final = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
             pending = target / "manifest.json.tmp"
