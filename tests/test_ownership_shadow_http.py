@@ -41,7 +41,7 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                         }, str(index))
                 digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
             active.symlink_to(prior)
-            with make_server(active, frozenset(digests[:2])) as server:
+            with make_server(active, frozenset(digests[:2]), memory_mb=64, threads=1) as server:
                 def request(fields=None, host=None):
                     query = {"lane": "firm", "period": "2026-09-30", "cusip": "49271V100", "limit": 1}
                     query.update(fields or {})
@@ -57,7 +57,17 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    code, page = request()
+                    settings = []
+
+                    def measured_read(db, *args, **kwargs):
+                        settings.append(db.execute(
+                            "SELECT current_setting('memory_limit'), current_setting('threads')"
+                        ).fetchone())
+                        return read_page(db, *args, **kwargs)
+
+                    with patch("serve_ownership_shadow.read_page", side_effect=measured_read):
+                        code, page = request()
+                    self.assertEqual(settings, [("61.0 MiB", 1)])
                     self.assertEqual(code, 200)
                     self.assertEqual(request({"cursor": page["next"]})[0], 400)
                     pinned = {"cursor": page["next"], "database_sha256": digests[0]}

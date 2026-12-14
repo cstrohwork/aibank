@@ -22,7 +22,10 @@ def encode(value):
     return format(value, "f") if isinstance(value, Decimal) else value.isoformat()
 
 
-def make_server(active, approved_digests, port=0):
+def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=None):
+    for name, value in (("memory_mb", memory_mb), ("threads", threads)):
+        if value is not None and (type(value) is not int or value < 1):
+            raise ValueError(f"{name} must be a positive integer")
     if not approved_digests or not all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in approved_digests):
         raise ValueError("at least one approved database SHA-256 is required")
 
@@ -59,6 +62,10 @@ def make_server(active, approved_digests, port=0):
                     accession, row = fields["cursor"].split(":", 1)
                     cursor = accession, int(row)
                 with open_store(active.resolve(strict=True), read_only=True) as db:
+                    if memory_mb is not None:
+                        db.execute("SET memory_limit = ?", [f"{memory_mb}MB"])
+                    if threads is not None:
+                        db.execute("SET threads = ?", [threads])
                     try:
                         digest = candidate_digest(db)
                     except ValueError:
@@ -90,9 +97,14 @@ def main():
     parser.add_argument("active", type=Path)
     parser.add_argument("--approved-sha256", action="append", required=True)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--memory-mb", type=int, help="DuckDB memory limit in MB")
+    parser.add_argument("--threads", type=int, help="DuckDB query thread limit")
     args = parser.parse_args()
     try:
-        with make_server(args.active, frozenset(args.approved_sha256), args.port) as server:
+        with make_server(
+            args.active, frozenset(args.approved_sha256), args.port,
+            memory_mb=args.memory_mb, threads=args.threads,
+        ) as server:
             print(f"http://127.0.0.1:{server.server_port}/ownership/v1/positions", flush=True)
             server.serve_forever()
     except (OSError, ValueError) as error:
