@@ -53,7 +53,7 @@ async function filedView(token,issuer,kind,selectedPeriod){
     if(token!==renderSerial||issuer!==company?.cik)return;
     if(record.cik!==issuer||record.schema_version!==1)throw Error("Statement cache identity or schema mismatch");
     const entry=record.periods?.[selectedPeriod],report=entry?.statements?.[key];
-    if(!report||!Array.isArray(report.rows)||!report.rows.length)throw Error("No validated "+selectedPeriod+" "+kind.toLowerCase()+" available");
+    if(!report||!Array.isArray(report.rows)||!report.rows.some(row=>Array.isArray(row)&&row.some(cell=>cell&&typeof cell.text==="string"&&cell.text.trim())))throw Error("No validated "+selectedPeriod+" "+kind.toLowerCase()+" available");
     const url=new URL(report.source_url);
     const base="/Archives/edgar/data/"+Number(issuer)+"/"+String(entry.accession).replaceAll("-","")+"/";
     if(url.protocol!=="https:"||url.hostname!=="www.sec.gov"||!url.pathname.startsWith(base)||!/^R\d+\.html?$/i.test(url.pathname.slice(base.length)))throw Error("Invalid SEC source reference");
@@ -64,7 +64,7 @@ async function filedView(token,issuer,kind,selectedPeriod){
     if(record.errors?.length)note("Some source reports were unavailable at the last collection attempt. Coverage is partial.");
     note("SEC-rendered XBRL statement presentation. Original labels, display units, period headers and values are retained; quarterly cash flows may be year-to-date as filed.");
     const t=node("table");t.className="filed-report";
-    for(const row of report.rows){if(!Array.isArray(row))continue;const tr=node("tr");for(const cell of row){const td=node(cell.header?"th":"td",String(cell.text??""));td.colSpan=Math.max(1,Math.min(30,Number(cell.colspan)||1));td.rowSpan=Math.max(1,Math.min(30,Number(cell.rowspan)||1));if(tr.cells.length===0&&cell.indent)td.style.paddingLeft=(12+Math.min(80,Math.max(0,Number(cell.indent)||0)))+"px";tr.append(td)}t.append(tr)}
+    for(const row of report.rows){if(!Array.isArray(row))continue;const tr=node("tr");for(const cell of row){if(!cell||typeof cell!=="object")continue;const td=node(cell.header?"th":"td",String(cell.text??""));td.colSpan=Math.max(1,Math.min(30,Number(cell.colspan)||1));td.rowSpan=Math.max(1,Math.min(30,Number(cell.rowspan)||1));if(tr.cells.length===0&&cell.indent)td.style.paddingLeft=(12+Math.min(80,Math.max(0,Number(cell.indent)||0)))+"px";tr.append(td)}t.append(tr)}
     root.append(t);csvExport(t,issuer+"-"+key+"-"+selectedPeriod+".csv");
   }catch(e){if(token!==renderSerial)return;loading.textContent=e.message+"; original filing links remain available.";const seen=new Set();for(const f of groups[kind].flatMap(k=>facts(k)).filter(f=>/^\d{10}-\d{2}-\d{6}$/.test(f.accn)&&(selectedPeriod==="annual"?/^10-K(\/A)?$/:/^10-Q(\/A)?$/).test(f.form||"")).sort((a,b)=>String(b.filed).localeCompare(String(a.filed)))){if(seen.has(f.accn))continue;seen.add(f.accn);const p=node("p");p.append(filing(f));root.append(p);if(seen.size>=3)break}}
 }
