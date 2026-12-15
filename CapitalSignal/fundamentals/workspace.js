@@ -5,7 +5,7 @@ let data,company,pilotRecord,tab="Financial Summary",serial=0,mode="Normalized",
 const node=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
 const label=k=>k.replaceAll("_"," ").replace(/^./,x=>x.toUpperCase());
 const fmt=f=>!f||!Number.isFinite(f.val)?"—":f.unit==="USD/shares"?"$"+f.val.toFixed(2):new Intl.NumberFormat("en-US",{maximumFractionDigits:2,notation:"compact"}).format(f.val)+" "+f.unit;
-const annual=f=>f&&f.start&&((Date.parse(f.end)-Date.parse(f.start))/86400000)>=330&&((Date.parse(f.end)-Date.parse(f.start))/86400000)<=385;
+const annual=f=>!!(f&&f.start&&Number.isFinite(f.val)&&((Date.parse(f.end)-Date.parse(f.start))/86400000)>=330&&((Date.parse(f.end)-Date.parse(f.start))/86400000)<=385);
 const facts=k=>{const values=company?.history?.[k];return Array.isArray(values)?values.filter(f=>f&&typeof f==="object"):[]};
 const qfacts=k=>{const cached=pilotRecord?.quarterly_history?.history?.[k];const usable=Array.isArray(cached)?cached.filter(f=>f&&typeof f==="object"&&Number.isFinite(f.val)):[];return usable.length?usable:facts(k)};
 function filing(f){const a=node("a",f.form+" · "+f.filed);if(/^\d{10}-\d{2}-\d{6}$/.test(f.accn)){a.href="https://www.sec.gov/Archives/edgar/data/"+Number(company.cik)+"/"+f.accn.replaceAll("-","")+"/"+f.accn+"-index.htm";a.target="_blank";a.rel="noopener"}return a}
