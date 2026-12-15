@@ -20,7 +20,7 @@ function estimates(){
   const rev=distinctAnnual(facts("revenue")),last=rev.at(-1),prev=rev.at(-2),ni=distinctAnnual(facts("net_income")).find(f=>f.end===last?.end);
   if(!last||!prev||!ni||last.val<=0||prev.val<=0){note("Insufficient comparable annual data.");return}
   const eps=facts("eps_diluted").filter(f=>f.end===last.end&&annual(f)&&f.unit==="USD/shares"&&Number.isFinite(f.val)).sort((a,b)=>String(b.filed).localeCompare(String(a.filed)))[0];
-  const impliedShares=eps&&eps.val!==0&&ni.val/eps.val>0?ni.val/eps.val:null;
+  const impliedShares=eps&&eps.val!==0&&Number.isFinite(ni.val/eps.val)&&ni.val/eps.val>0?ni.val/eps.val:null;
   const defaults=[Math.max(-30,Math.min(30,(last.val/prev.val-1)*100)),ni.val/last.val*100,0,5];
   note("Historical baseline: "+last.end+"; EPS uses implied diluted shares (net income / reported diluted EPS), not reported share count. Model assumptions are editable. No guidance adjustment or calibrated confidence interval.");
   const controls=node("div");controls.className="forecast-inputs";const fields=[];
