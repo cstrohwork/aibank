@@ -33,7 +33,7 @@ function estimates(){
     const chart=node("div");chart.append(node("h3","Base-case modeled EPS by fiscal year"));const points=[];
     for(let y=1;y<=5;y++)for(const [scenario,delta] of [["Bear",-spread],["Base",0],["Bull",spread]]){
       const yr=Number(last.end.slice(0,4))+y,g=Math.max(-99,growth+delta),v=last.val*(1+g/100)**y,net=v*margin/100,shares=impliedShares?impliedShares*(1+shareChange/100)**y:null,e=shares?net/shares:null;const tr=node("tr");
-      for(const x of [yr,scenario,fmt({val:v,unit:"USD"}),fmt({val:net,unit:"USD"}),e===null?"—":fmt({val:e,unit:"USD/shares"}),price&&e>0?(price/e).toFixed(1)+"x":"—"])tr.append(node("td",x));t.append(tr);
+      for(const x of [yr,scenario,fmt({val:v,unit:"USD"}),fmt({val:net,unit:"USD"}),e===null?"—":fmt({val:e,unit:"USD/shares"}),price&&Number.isFinite(e)&&e>0&&Number.isFinite(price/e)?(price/e).toFixed(1)+"x":"—"])tr.append(node("td",x));t.append(tr);
       if(scenario==="Base"&&Number.isFinite(e))points.push({yr,e});
     }
     output.append(t);if(points.length){const max=Math.max(.01,...points.map(p=>Math.abs(p.e)));for(const p of points){const row=node("div");row.className="chartrow";const track=node("div"),bar=node("div");track.style.background="#e5edf4";bar.style.cssText="height:12px;background:"+(p.e<0?"#b34b4b":"#2376a8")+";width:"+Math.abs(p.e)/max*100+"%";track.append(bar);row.append(node("span",String(p.yr)),track,node("span",fmt({val:p.e,unit:"USD/shares"})));chart.append(row)}output.append(chart)}
