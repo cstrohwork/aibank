@@ -6,8 +6,8 @@ const node=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.text
 const label=k=>k.replaceAll("_"," ").replace(/^./,x=>x.toUpperCase());
 const fmt=f=>!f||!Number.isFinite(f.val)?"—":f.unit==="USD/shares"?"$"+f.val.toFixed(2):new Intl.NumberFormat("en-US",{maximumFractionDigits:2,notation:"compact"}).format(f.val)+" "+f.unit;
 const annual=f=>f&&f.start&&((Date.parse(f.end)-Date.parse(f.start))/86400000)>=330&&((Date.parse(f.end)-Date.parse(f.start))/86400000)<=385;
-const facts=k=>company?.history?.[k]||[];
-const qfacts=k=>{const cached=pilotRecord?.quarterly_history?.history?.[k];return Array.isArray(cached)&&cached.length?cached:facts(k)};
+const facts=k=>{const values=company?.history?.[k];return Array.isArray(values)?values.filter(f=>f&&typeof f==="object"):[]};
+const qfacts=k=>{const cached=pilotRecord?.quarterly_history?.history?.[k];const usable=Array.isArray(cached)?cached.filter(f=>f&&typeof f==="object"&&Number.isFinite(f.val)):[];return usable.length?usable:facts(k)};
 function filing(f){const a=node("a",f.form+" · "+f.filed);if(/^\d{10}-\d{2}-\d{6}$/.test(f.accn)){a.href="https://www.sec.gov/Archives/edgar/data/"+Number(company.cik)+"/"+f.accn.replaceAll("-","")+"/"+f.accn+"-index.htm";a.target="_blank";a.rel="noopener"}return a}
 function statementReports(xml,kind){const doc=new DOMParser().parseFromString(xml,"application/xml");if(doc.querySelector("parsererror"))throw Error("Invalid FilingSummary XML");const patterns={"Income Statement":/statements? of (?:operations|income|earnings|loss|profit)/i,"Balance Sheet":/balance sheets?|statements? of financial position/i,"Cash Flow":/statements? of cash flows/i};return [...doc.querySelectorAll("Report")].filter(r=>r.querySelector("MenuCategory")?.textContent.trim()==="Statements").map(r=>({name:r.querySelector("ShortName")?.textContent.trim(),file:r.querySelector("HtmlFileName")?.textContent.trim()})).filter(r=>r.name&&patterns[kind]?.test(r.name)&&/^R\d+\.htm$/i.test(r.file||""))}
 function note(t){root.append(node("p",t))}
