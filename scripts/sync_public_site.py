@@ -155,7 +155,7 @@ def _is_public_json(relative: PurePosixPath) -> bool:
         }:
             return True
         if len(parts) == 5 and parts[3] == "filed_statements":
-            return relative.name in {"0000320193.json", "0000064040.json", "0001418135.json"}
+            return relative.name in {"0000320193.json", "0000064040.json", "0001418135.json", "0001045810.json"}
         return (
             len(parts) == 5 and parts[3] == "model_companies"
             and relative.suffix == ".json"
