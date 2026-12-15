@@ -84,6 +84,15 @@ class PublicSiteSyncTests(unittest.TestCase):
             self.assertTrue(set(included).issubset(files))
             self.assertTrue(set(excluded).isdisjoint(files))
 
+    def test_filed_statement_publication_is_limited_to_four_pilots(self):
+        from pathlib import PurePosixPath
+        base = PurePosixPath("CapitalSignal/data/fundamentals/filed_statements")
+        for cik in ("0001045810", "0001418135", "0000320193", "0000064040"):
+            with self.subTest(cik=cik):
+                self.assertTrue(sync._is_public_json(base / (cik + ".json")))
+        self.assertFalse(sync._is_public_json(base / "0000000001.json"))
+        self.assertFalse(sync._is_public_json(base / "checkpoint.json"))
+
     def test_audit_rejects_high_confidence_secret(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "index.html"
