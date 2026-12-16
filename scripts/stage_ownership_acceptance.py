@@ -68,7 +68,8 @@ def stage_acceptance(source, target, source_pin, evidence_file, evidence_pin):
                 path = target / f"{table}.parquet"
                 if table in RECOMPUTED:
                     relation = "corrected_revisions" if table == "ownership_revision_status" else "accepted_filings"
-                    db.execute(f"COPY (SELECT * FROM {relation}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
+                    order = " ORDER BY accession" if table == "ownership_revision_status" else ""
+                    db.execute(f"COPY (SELECT * FROM {relation}{order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
                     count = db.execute("SELECT count(*) FROM read_parquet(?)", [str(path)]).fetchone()[0]
                     if count != tables[table]["rows"]:
                         raise ValueError(f"acceptance correction changed row count for {table}")

@@ -312,7 +312,8 @@ def export_snapshot(db, directory):
     try:
         for table in SNAPSHOT_TABLES:
             path = directory / (table + ".parquet")
-            db.execute(f"COPY (SELECT * FROM {table}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
+            order = " ORDER BY accession" if table == "ownership_revision_status" else ""
+            db.execute(f"COPY (SELECT * FROM {table}{order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
             expected = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
             actual = db.execute("SELECT count(*) FROM read_parquet(?)", [str(path)]).fetchone()[0]
             if actual != expected:
