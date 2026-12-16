@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownership Explorer | Capital Signal Intelligence</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172e43;background:#eef2f5}*{box-sizing:border-box}
+body{margin:0}header{background:#112c43;color:white;padding:18px max(20px,calc((100vw - 1200px)/2))}header a{color:white}
+main{max-width:1240px;margin:auto;padding:24px 20px}h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.3em 0}
+h2{font-size:1.25rem}p,summary{line-height:1.55}a,button.link{color:#005b88}.panel{background:white;border:1px solid #ccd6dd;border-radius:8px;margin:14px 0;padding:18px}
+.controls{display:flex;align-items:end;gap:16px;flex-wrap:wrap}label{font-weight:600;font-size:.875rem}select,input,button{font:inherit;color:inherit;border:1px solid #859bab;border-radius:4px;padding:8px;background:white}select,input{display:block;margin-top:4px;max-width:100%}
+button{cursor:pointer}button.link{border:0;padding:0;text-align:left;text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid #efab42}
+.summary{color:#445d70}.scroll{overflow:auto;max-height:52vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem}th,td{padding:9px 10px;border-bottom:1px solid #dfE5ea;text-align:left}th{background:#eaf0f4;position:sticky;top:0;white-space:nowrap}th button{border:0;background:transparent;padding:0;font-weight:700}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+figure{margin:16px 0}figcaption{font-weight:600}.barrow{display:grid;grid-template-columns:minmax(110px,1fr) minmax(55px,2fr) auto;align-items:center;gap:10px;font-size:.82rem;margin:6px 0}.barrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar{height:9px;background:#28688b}.barrow strong{font-variant-numeric:tabular-nums}details{margin:12px 0}.id{font-family:monospace}small{color:#445d70}button:disabled{color:#677984}#profile[hidden]{display:none}
+</style></head>
+<body><header><a href="../">Capital Signal Intelligence</a> &nbsp; / &nbsp; <a href="./">Security ownership</a></header>
+<main><h1>Ownership explorer</h1>
+<section class="panel controls" aria-label="Ownership filters">
+<label>Reporting entity<select id="lane"><option value="firm">Institutional firms · 13F</option><option value="fund">Individual funds · N-PORT</option></select></label>
+<label>Security<select id="issuer"></select></label><label>Find a covered investor<input id="find" type="search" placeholder="Name or identifier" autocomplete="off"></label><button id="csv" disabled>Export visible rows</button></section>
+<p id="status" role="status">Loading reported positions…</p>
+<section class="panel"><h2 id="title">Reported holders</h2><p id="coverage" class="summary"></p><figure id="chart"></figure><div class="scroll"><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" id="profile" hidden><h2 id="investor"></h2><p id="metadata"></p><p id="analytics"></p><h3>Largest eligible reported positions</h3><div class="scroll"><table><thead><tr><th>Reported issuer</th><th>Security ID</th><th>Shares</th><th>Reported USD</th><th>Filing</th></tr></thead><tbody id="portfolio"></tbody></table></div></section>
+<details class="panel"><summary>Coverage and calculation methods</summary><p>September 30, 2026 holdings from the December 13 archived checkpoint. Each security shows up to 25 holders by reported USD value in the selected lane. Search spans the firms or funds represented in those four lists. Each investor view shows up to 15 positions. The coverage count excludes unmapped securities, ambiguous amendments, nonpositive quantities, missing source links and multiple lines for one security and reporter. Firm rows exclude options and non-share quantities. Fund rows require reported equity share balances. Individual funds may overlap their managers.</p><p>Share changes require eligible positions in both September and June in this checkpoint. Missing comparatives are unavailable. Share changes are unadjusted for corporate actions. Dollar columns display rounded USD. CSV preserves reported precision. Source links identify filings; fractional fund shares are preserved in the export.</p></details>
+</main><script src="explorer.js" defer></script></body></html>
