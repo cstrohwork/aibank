@@ -22,7 +22,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: capitalsignal-health
+  group: ${{ github.event_name == 'pull_request' && format('capitalsignal-health-pr-{0}', github.event.pull_request.number) || 'capitalsignal-health' }}
   cancel-in-progress: false
 jobs:
   health:

@@ -27,7 +27,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: public-site-publish
+  group: ${{ github.event_name == 'pull_request' && format('public-site-publish-pr-{0}', github.event.pull_request.number) || 'public-site-publish' }}
   cancel-in-progress: false
 jobs:
   publish:
