@@ -1,0 +1,55 @@
+{
+  "ticker": "KDP",
+  "company": "Keurig Dr Pepper Inc.",
+  "cusip": "49271V100",
+  "period": "2026-09-30",
+  "updated_at": "2026-12-07",
+  "coverage": "Partial pilot — six selected cached managers",
+  "note": "2 of six selected cached managers disclosed this CUSIP. Options and non-share units excluded. Not a complete holder register; totals and concentration describe this subset only. Cache not independently reconciled against SEC originals.",
+  "positions": [
+    {
+      "institution": "FMR LLC",
+      "manager_cik": "0000315066",
+      "shares": 171448039,
+      "value_usd": 5201733517,
+      "period": "2026-09-30",
+      "filed_at": "2026-11-10",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/315066/0000315066-26-002964.txt",
+      "accession": "0000315066-26-002964"
+    },
+    {
+      "institution": "STATE STREET CORP",
+      "manager_cik": "0000093751",
+      "shares": 64903446,
+      "value_usd": 1983977190,
+      "period": "2026-09-30",
+      "filed_at": "2026-11-12",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/93751/0000093751-26-000747.txt",
+      "accession": "0000093751-26-000747"
+    }
+  ],
+  "methodology": {
+    "selected_manager_ciks": [
+      "0000002230",
+      "0000003520",
+      "0000007195",
+      "0000007789",
+      "0000093751",
+      "0000315066"
+    ],
+    "scope": "Derived delivery views of shared 13F records, not separate databases.",
+    "excluded_candidate": {
+      "cik": "0001364742",
+      "reason": "Cache retrieval failed"
+    },
+    "source_paths": [
+      "CapitalSignal/data/13f/0000002230-2026-09-30.json",
+      "CapitalSignal/data/13f/0000003520-2026-09-30.json",
+      "CapitalSignal/data/13f/0000007195-2026-09-30.json",
+      "CapitalSignal/data/13f/0000007789-2026-09-30.json",
+      "CapitalSignal/data/13f/0000093751-2026-09-30.json",
+      "CapitalSignal/data/13f/0000315066-2026-09-30.json"
+    ],
+    "aggregation": "Group matching common-share CUSIP rows by manager CIK and period; sum explicitly USD values and shares; exclude options and unresolved amendment flags."
+  }
+}
