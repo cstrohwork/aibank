@@ -54,6 +54,16 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                     finally:
                         connection.close()
 
+                def readiness(path="/ownership/v1/ready", host=None):
+                    connection = HTTPConnection(*server.server_address, timeout=5)
+                    try:
+                        connection.request("GET", path, headers={"Host": host} if host else {})
+                        response = connection.getresponse()
+                        self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                        return response.status, json.loads(response.read())
+                    finally:
+                        connection.close()
+
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
@@ -65,6 +75,9 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                         ).fetchone())
                         return read_page(db, *args, **kwargs)
 
+                    self.assertEqual(readiness(), (200, {"status": "ready", "database_sha256": digests[0]}))
+                    self.assertEqual(readiness("/ownership/v1/ready?lane=firm")[0], 400)
+                    self.assertEqual(readiness(host="example.org")[0], 403)
                     with patch("serve_ownership_shadow.read_page", side_effect=measured_read):
                         code, page = request()
                     self.assertEqual(settings, [("61.0 MiB", 1)])
@@ -94,8 +107,10 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                     self.assertEqual(previous_page["database_sha256"], digests[0])
                     self.assertEqual(previous_page["positions"][0]["quantity"], "1.000000000000")
                     self.assertEqual(request(pinned)[0], 409)
+                    self.assertEqual(readiness(), (200, {"status": "ready", "database_sha256": digests[1]}))
                     self.assertEqual(request()[1]["positions"][0]["quantity"], "2.000000000000")
                     switch_checkpoint(active, prior, digests[1], digests[0])
+                    self.assertEqual(readiness(), (200, {"status": "ready", "database_sha256": digests[0]}))
                     self.assertEqual(request(), (200, page))
                     def digest_with_pending_wal(db):
                         wal = prior.with_suffix(".duckdb.wal")
@@ -107,10 +122,12 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
 
                     with patch("serve_ownership_shadow.candidate_digest", side_effect=digest_with_pending_wal):
                         self.assertEqual(request(), (503, {"error": "ownership checkpoint unavailable"}))
+                        self.assertEqual(readiness()[0], 503)
                     self.assertEqual(request(), (200, page))
                     switch_checkpoint(active, unapproved, digests[0], digests[2])
                     self.assertEqual(request()[0], 503)
                     self.assertEqual(request(host="example.org")[0], 403)
+                    self.assertEqual(readiness()[0], 503)
                 finally:
                     server.shutdown()
                     thread.join()

@@ -15,6 +15,7 @@ from ownership_store import candidate_digest, open_store
 from read_ownership_shadow import read_page
 
 
+READINESS_PATH = "/ownership/v1/ready"
 QUERY_FIELDS = {"lane", "period", "cusip", "reporter", "limit", "cursor", "database_sha256"}
 
 
@@ -44,7 +45,8 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                 self.send_json(403, {"error": "loopback origin required"})
                 return
             path, _, query = self.path.partition("?")
-            if path != "/ownership/v1/positions":
+            ready = path == READINESS_PATH
+            if not ready and path != "/ownership/v1/positions":
                 self.send_json(404, {"error": "unknown ownership route"})
                 return
             try:
@@ -52,8 +54,11 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                 if params.keys() - QUERY_FIELDS or any(len(values) != 1 for values in params.values()):
                     raise ValueError("unknown or repeated ownership query field")
                 fields = {name: values[0] for name, values in params.items()}
-                period = date.fromisoformat(fields["period"])
-                lane = fields["lane"]
+                if ready and fields:
+                    raise ValueError("readiness requests do not accept query fields")
+                if not ready:
+                    period = date.fromisoformat(fields["period"])
+                    lane = fields["lane"]
                 pin = fields.get("database_sha256")
                 cursor = None
                 if "cursor" in fields:
@@ -76,6 +81,11 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                         return
                     if pin is not None and pin != digest:
                         self.send_json(409, {"error": "ownership checkpoint changed; restart pagination"})
+                        return
+                    if ready:
+                        for table in ("filings", "effective_firm_holdings", "effective_fund_holdings"):
+                            db.execute(f"SELECT accession FROM {table} LIMIT 1").fetchone()
+                        self.send_json(200, {"status": "ready", "database_sha256": digest})
                         return
                     _, rows, after = read_page(
                         db, lane, period, cusip=fields.get("cusip"), reporter=fields.get("reporter"),
