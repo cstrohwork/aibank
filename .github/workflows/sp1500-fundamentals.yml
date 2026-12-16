@@ -23,7 +23,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: sp1500-fundamentals
+  group: ${{ github.event_name == 'pull_request' && format('sp1500-fundamentals-pr-{0}', github.event.pull_request.number) || 'sp1500-fundamentals' }}
   cancel-in-progress: false
 jobs:
   validate_pr:
