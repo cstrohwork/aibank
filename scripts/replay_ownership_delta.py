@@ -20,6 +20,25 @@ from stage_ownership_acceptance import stage_acceptance
 from verify_ownership_snapshot import open_snapshot_reader
 
 
+def reconcile_addition(db, addition):
+    compressed = b64decode(addition["normalized_gzip_base64"], validate=True)
+    if sha256(compressed).hexdigest() != addition["gzip_sha256"]:
+        raise ValueError("ownership delta compressed filing checksum differs")
+    raw = gzip.decompress(compressed)
+    doc = json.loads(raw, parse_float=Decimal)
+    accession, form = addition["accession"], addition["form"]
+    expected = (addition["normalized_sha256"], addition["position_count"],
+                Decimal(addition["reported_usd"]))
+    if accession != doc["accession"] or form != doc["form"] or expected != expected_totals(
+        raw, doc, form.startswith("13F")
+    ):
+        raise ValueError("ownership delta filing or source totals differ")
+    changed, count = reconcile(db, accession, form, raw, doc, insert=True)
+    if count != expected[1] or reconcile(db, accession, form, raw, doc, insert=True) != (False, count):
+        raise ValueError("ownership delta did not reconcile on replay")
+    return doc, changed
+
+
 def replay(source, destination, receipt, receipt_sha256):
     payload = receipt.read_bytes()
     if not re.fullmatch(r"[0-9a-f]{64}", receipt_sha256) or sha256(payload).hexdigest() != receipt_sha256:
@@ -42,21 +61,7 @@ def replay(source, destination, receipt, receipt_sha256):
         added_years = set()
         with open_store(database) as db:
             for addition in delta["additions"]:
-                compressed = b64decode(addition["normalized_gzip_base64"], validate=True)
-                if sha256(compressed).hexdigest() != addition["gzip_sha256"]:
-                    raise ValueError("ownership delta compressed filing checksum differs")
-                raw = gzip.decompress(compressed)
-                doc = json.loads(raw, parse_float=Decimal)
-                accession, form = addition["accession"], addition["form"]
-                expected = (addition["normalized_sha256"], addition["position_count"],
-                            Decimal(addition["reported_usd"]))
-                if accession != doc["accession"] or form != doc["form"] or expected != expected_totals(
-                    raw, doc, form.startswith("13F")
-                ):
-                    raise ValueError("ownership delta filing or source totals differ")
-                changed, count = reconcile(db, accession, form, raw, doc, insert=True)
-                if count != expected[1] or reconcile(db, accession, form, raw, doc, insert=True) != (False, count):
-                    raise ValueError("ownership delta did not reconcile on replay")
+                doc, changed = reconcile_addition(db, addition)
                 filed = date.fromisoformat(doc["filing_date"])
                 if filed.month < 10:
                     raise ValueError("ownership delta v1 requires fourth-quarter filings")
@@ -64,6 +69,28 @@ def replay(source, destination, receipt, receipt_sha256):
                 inserted += int(changed)
             if len(added_years) != 1:
                 raise ValueError("ownership delta v1 must cover a single fourth quarter")
+            baseline_filings = 0
+            quarter_accessions = {row["accession"] for row in delta["additions"]}
+            for dependency in delta.get("baseline_dependencies", []):
+                amendment = dependency["for_accession"]
+                if amendment not in quarter_accessions or dependency["accession"] in quarter_accessions:
+                    raise ValueError("ownership baseline must support a filing in the Q4 delta")
+                baseline, changed = reconcile_addition(db, dependency)
+                match = db.execute("""
+                    SELECT count(*)
+                    FROM filings b JOIN filings a
+                      ON a.reporter_id = b.reporter_id AND a.report_date = b.report_date
+                    JOIN ownership_revision_status earlier ON earlier.accession = b.accession
+                    JOIN ownership_revision_status later ON later.accession = a.accession
+                    WHERE b.accession = ? AND a.accession = ?
+                      AND b.form = '13F-HR' AND b.revision = 'original'
+                      AND a.form = '13F-HR/A' AND a.revision = 'add'
+                      AND b.filing_date < a.filing_date
+                      AND earlier.status = 'effective' AND later.status = 'effective'
+                """, [baseline["accession"], amendment]).fetchone()
+                if match != (1,):
+                    raise ValueError("ownership baseline does not resolve its linked 13F amendment")
+                baseline_filings += int(changed)
             export_snapshot(db, snapshot)
         parent_manifest = sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
         evidence = work / "acceptance.json"
@@ -94,7 +121,8 @@ def replay(source, destination, receipt, receipt_sha256):
         except BaseException:
             shutil.rmtree(destination)
             raise
-    return {"new_filings": inserted, "acceptance_updates": correction["changed_filings"],
+    return {"new_filings": inserted, "baseline_filings": baseline_filings,
+            "acceptance_updates": correction["changed_filings"],
             "eligible_q4": scoped, "snapshot_manifest_sha256": pin}
 
 
