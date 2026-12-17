@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -49,6 +50,75 @@ class PublicSiteValidatorTests(unittest.TestCase):
         self.write(root, "CapitalSignal/data/fundamentals/status.json", '{}')
         self.write(root, "CapitalSignal/data/fundamentals/model_status.json", '{}')
         self.write(root, "CapitalSignal/skunkworks/catalog.json", '[]')
+
+    def test_ownership_indexes_require_exact_pages_in_one_generation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_required_json(root)
+            for directory, ticker, lane, digest in (
+                ("pages", "NVDA", "firm", "b" * 64), ("funds", "KDP", "fund", "b" * 64),
+            ):
+                prefix = f"CapitalSignal/ownership/data/{directory}/{ticker}"
+                meta = {"ticker": ticker, "lane": lane, "candidate_sha256": digest,
+                        "source_commit": "a" * 40, "report_date": "2026-09-30"}
+                holding = {"accession": f"{ticker}-filing", "filed_at": "2026-10-06",
+                           "source_url": f"https://www.sec.gov/{ticker}"}
+                page = json.dumps({**meta, "page": 1, "first_rank": 1, "last_rank": 1, "positions": [holding]})
+                count_field = "eligible_funds" if lane == "fund" else "eligible_managers"
+                manifest = {**meta, count_field: 1, "page_size": 100, "pages": {"0001.json": {
+                    "rows": 1, "sha256": hashlib.sha256(page.encode()).hexdigest(),
+                }}}
+                self.write(root, prefix + "/index.json", json.dumps(manifest))
+                self.write(root, prefix + "/0001.json", page)
+                if lane == "firm":
+                    self.write(root, "CapitalSignal/ownership/data/NVDA.json", json.dumps({
+                        "ticker": ticker, "period": meta["report_date"], "source_commit": meta["source_commit"],
+                        "eligible_managers": 1, "positions": [holding],
+                    }))
+            report = validator.validate(root)
+            self.assertEqual(report["ownership_pages"], 2)
+            self.assertEqual(report["error_count"], 0)
+            top = root / "CapitalSignal/ownership/data/NVDA.json"
+            original = json.loads(top.read_text())
+            top.write_text(json.dumps({**original, "positions": []}))
+            report = validator.validate(root)
+            self.assertTrue(any("disagrees with its ranked first page" in item for item in report["errors"]))
+            top.write_text(json.dumps(original))
+            self.write(root, "CapitalSignal/ownership/data/filing-context.json", json.dumps({
+                "source_commit": "a" * 40,
+                "filings": {ticker + "-filing": {
+                    "accession": ticker + "-filing", "lane": lane, "report_date": "2026-09-30",
+                    "filed_at": "2026-10-06", "source_url": f"https://www.sec.gov/{ticker}",
+                } for ticker, lane in (("NVDA", "firm"), ("KDP", "fund"))},
+            }))
+            self.assertEqual(validator.validate(root)["error_count"], 0)
+            context = root / "CapitalSignal/ownership/data/filing-context.json"
+            corrupted = json.loads(context.read_text())
+            corrupted["filings"]["KDP-filing"]["filed_at"] = "2026-10-07"
+            context.write_text(json.dumps(corrupted))
+            self.assertTrue(any("disagrees with first-page filing KDP-filing" in item
+                                for item in validator.validate(root)["errors"]))
+            context.unlink()
+            kdp = root / "CapitalSignal/ownership/data/funds/KDP"
+            manifest = json.loads((kdp / "index.json").read_text())
+            kdp_page = kdp / "0001.json"
+            original_page = kdp_page.read_text()
+            bad_page = json.dumps({**json.loads(original_page), "first_rank": 2})
+            kdp_page.write_text(bad_page)
+            bad_rank_manifest = {**manifest, "pages": {"0001.json": {
+                "rows": 1, "sha256": hashlib.sha256(bad_page.encode()).hexdigest(),
+            }}}
+            (kdp / "index.json").write_text(json.dumps(bad_rank_manifest))
+            self.assertTrue(any("disagrees with its ownership page index" in item
+                                for item in validator.validate(root)["errors"]))
+            kdp_page.write_text(original_page)
+            (kdp / "index.json").write_text(json.dumps({**manifest, "candidate_sha256": "c" * 64}))
+            report = validator.validate(root)
+            self.assertTrue(any("mix audited checkpoint generations" in item for item in report["errors"]))
+            self.assertTrue(any("page index" in item for item in report["errors"]))
+            (kdp / "0001.json").unlink()
+            report = validator.validate(root)
+            self.assertTrue(any("missing, unexpected or nonconsecutive" in item for item in report["errors"]))
 
     def test_validates_relative_css_and_external_references(self):
         with tempfile.TemporaryDirectory() as temp:
