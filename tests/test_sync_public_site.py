@@ -57,6 +57,7 @@ class PublicSiteSyncTests(unittest.TestCase):
             included = {
                 "CapitalSignal/atlas/atlas.js": "console.log('public')",
                 "CapitalSignal/ownership/data/NVDA.json": "{}",
+                "CapitalSignal/ownership/data/reported-holdings.json": "{}",
                 "CapitalSignal/ownership/data/pages/NVDA/index.json": "{}",
                 "CapitalSignal/ownership/data/funds/KDP/0001.json": "{}",
                 "CapitalSignal/ownership/data/changes/fund/AAPL/index.json": "{}",
@@ -85,6 +86,8 @@ class PublicSiteSyncTests(unittest.TestCase):
                 "CapitalSignal/ownership/data/pages/OTHER/index.json": "{}",
                 "CapitalSignal/ownership/data/changes/internal/KDP/index.json": "{}",
                 "CapitalSignal/ownership/data/worker-audit.json": "{}",
+                "CapitalSignal/ownership/data/reported-holdings-private.json": "{}",
+                "CapitalSignal/ownership/data/reported-holdings.duckdb": "private",
                 "CapitalSignal/ownership/data/pages/NVDA/staging.log.txt": "private",
             }
             for name, content in excluded.items():

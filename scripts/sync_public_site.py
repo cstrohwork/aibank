@@ -141,7 +141,7 @@ def _is_public_json(relative: PurePosixPath) -> bool:
     if relative == PurePosixPath("CapitalSignal/skunkworks/catalog.json"):
         return True
     if parts[:3] == ("CapitalSignal", "ownership", "data"):
-        return (len(parts) == 4 and (relative.name == "filing-context.json"
+        return (len(parts) == 4 and (relative.name in {"filing-context.json", "reported-holdings.json"}
                 or re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,19}.json", relative.name))) or bool(
             OWNERSHIP_PAGED_JSON.fullmatch(str(relative)) or OWNERSHIP_DENOMINATOR_JSON.fullmatch(str(relative))
         )
