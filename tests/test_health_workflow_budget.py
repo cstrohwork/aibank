@@ -20,7 +20,12 @@ class HealthWorkflowBudgetTests(unittest.TestCase):
 
     def test_health_report_and_serialization_safeguards_remain(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertRegex(text, r"(?m)^\s*group:\s*capitalsignal-health\s*$")
+        self.assertIn(
+            "group: ${{ github.event_name == 'pull_request' && "
+            "format('capitalsignal-health-pr-{0}', github.event.pull_request.number) "
+            "|| 'capitalsignal-health' }}",
+            text,
+        )
         self.assertRegex(text, r"(?m)^\s*cancel-in-progress:\s*false\s*$")
         self.assertIn("python -m unittest discover -s tests -v", text)
         self.assertIn("node --test tests/atlas-core.test.cjs", text)
