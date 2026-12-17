@@ -16,9 +16,27 @@ on:
       - '.github/workflows/publish-public-site.yml'
   push:
     branches: [main]
+    # Public releases are triggered by reviewed product-shell changes and
+    # selected compact manifests, not raw SEC archives or every generated page.
+    # The investor-profile queue has an explicit publication dispatch.
     paths:
       - 'index.html'
-      - 'CapitalSignal/**'
+      - 'CapitalSignal/index.html'
+      - 'CapitalSignal/daily/**'
+      - 'CapitalSignal/weekly/**'
+      - 'CapitalSignal/spotlight/index.html'
+      - 'CapitalSignal/spotlight/public.html'
+      - 'CapitalSignal/ownership/index.html'
+      - 'CapitalSignal/fundamentals/index.html'
+      - 'CapitalSignal/model/index.html'
+      - 'CapitalSignal/skunkworks/index.html'
+      - 'CapitalSignal/atlas/index.html'
+      - 'CapitalSignal/workerdashboard/index.html'
+      - 'CapitalSignal/tools/index.html'
+      - 'CapitalSignal/subscribe/index.html'
+      - 'CapitalSignal/data/atlas/manifest.json'
+      - 'CapitalSignal/data/13f/index.json'
+      - 'CapitalSignal/data/fundamentals/status.json'
       - 'scripts/sync_public_site.py'
       - 'scripts/validate_public_site.py'
       - 'tests/test_sync_public_site.py'
