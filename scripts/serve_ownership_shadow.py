@@ -31,6 +31,9 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
         raise ValueError("at least one approved database SHA-256 is required")
 
     class OwnershipHandler(BaseHTTPRequestHandler):
+        # Bound the time a gateway can leave an I/O operation idle.
+        timeout = 5.0
+
         def send_json(self, status, payload):
             body = json.dumps(payload, default=encode, sort_keys=True).encode()
             self.send_response(status)

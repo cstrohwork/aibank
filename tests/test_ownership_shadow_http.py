@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler
 import json
 from pathlib import Path
 import sys
@@ -24,6 +25,26 @@ except ModuleNotFoundError as error:
 
 
 class OwnershipShadowHTTPTests(unittest.TestCase):
+    def test_http_reader_bounds_connection_io(self):
+        configured_timeouts = []
+        setup = BaseHTTPRequestHandler.setup
+
+        def observe_connection(handler):
+            setup(handler)
+            configured_timeouts.append(handler.connection.gettimeout())
+
+        with make_server(Path("unused.duckdb"), {"a" * 64}) as server:
+            connection = HTTPConnection(*server.server_address, timeout=3)
+            try:
+                with patch.object(BaseHTTPRequestHandler, "setup", observe_connection):
+                    connection.request("GET", "/unknown")
+                    server.handle_request()
+                    self.assertEqual(connection.getresponse().status, 404)
+            finally:
+                connection.close()
+
+        self.assertEqual(configured_timeouts, [5.0])
+
     def test_approved_switch_rejects_old_cursor_and_restores_original_page(self):
         with TemporaryDirectory() as scratch:
             root = Path(scratch)
