@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 import hashlib
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from ownership_store import candidate_digest, load_filing, open_store
     from read_ownership_shadow import read_page
+    from probe_ownership_reader import probe_selection
     from serve_ownership_shadow import make_server
     from switch_ownership_checkpoint import switch_checkpoint
 except ModuleNotFoundError as error:
@@ -106,6 +108,14 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                     self.assertEqual(request({"cursor": page["next"]})[0], 400)
                     pinned = {"cursor": page["next"], "database_sha256": digests[0]}
                     self.assertEqual(request(pinned)[0], 200)
+                    connection = HTTPConnection(*server.server_address, timeout=5)
+                    try:
+                        self.assertEqual(probe_selection(
+                            connection, digests[0], date(2026, 9, 30), "firm", "49271V100", limit=1
+                        ), 2)
+                    finally:
+                        connection.close()
+
                     reading_prior = Event()
                     continue_read = Event()
 
