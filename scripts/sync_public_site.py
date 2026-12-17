@@ -356,6 +356,49 @@ def _portable_public_bytes(relative: str, source: Path) -> tuple[bytes, int]:
     return rendered.encode("utf-8"), rewritten
 
 
+CASE_REDIRECT_PAGE = b"""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | AIBank</title></head>
+<body><main><h1>Page not found</h1><p><a href="/">AIBank home</a></p></main>
+<script>
+(async () => {
+    const parts = location.pathname.split("/");
+    const root = parts.findIndex(part => part.toLowerCase() === "capitalsignal");
+    if (root !== 1 && (root !== 2 || parts[1] !== "aibank_public")) return;
+    const base = parts.slice(0, root).join("/") + "/";
+    const path = parts.slice(root).join("/");
+    const response = await fetch(base + "public-page-routes.json");
+    if (!response.ok) return;
+    const routes = await response.json();
+    const key = path.toLowerCase();
+    if (!Object.hasOwn(routes, key)) return;
+    const canonical = base + routes[key];
+    if (canonical !== location.pathname) {
+        location.replace(canonical + location.search + location.hash);
+    }
+})().catch(() => {});
+</script></body></html>
+"""
+
+
+def _public_page_routes(files: dict[str, Path]) -> bytes:
+    """Index only the staged Capital Signal HTML pages and omit ambiguous spellings."""
+    routes: dict[str, str] = {}
+    ambiguous: set[str] = set()
+    for relative in sorted(files):
+        if not relative.startswith("CapitalSignal/") or not relative.endswith(".html"):
+            continue
+        canonical = relative.removesuffix("index.html") if relative.endswith("/index.html") else relative
+        for alias in {relative, canonical, canonical.rstrip("/")}:
+            key = alias.lower()
+            if routes.setdefault(key, canonical) != canonical:
+                ambiguous.add(key)
+    for key in ambiguous:
+        del routes[key]
+    return (json.dumps(routes, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
+
+
 def stage(files: dict[str, Path], destination: Path, root: Path = ROOT) -> dict:
     if destination.exists():
         shutil.rmtree(destination)
@@ -364,6 +407,8 @@ def stage(files: dict[str, Path], destination: Path, root: Path = ROOT) -> dict:
     total_bytes = 0
     rewritten_root_references = 0
     generated_files = dict(GENERATED_PUBLIC_FILES)
+    generated_files["404.html"] = CASE_REDIRECT_PAGE
+    generated_files["public-page-routes.json"] = _public_page_routes(files)
     generated_files["CapitalSignal/data/history/status.json"] = _public_history_status(root)
     generated_files["CapitalSignal/spotlight/investors/manifest.json"] = _public_profile_status(root)
     for relative, data in sorted(generated_files.items()):
