@@ -28,9 +28,27 @@ Use the reviewed audit digest and the currently reviewed active release ID. Run 
 ```bash
 python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" > "$READBACK_SQL"
 npx wrangler d1 execute capitalsignal-ownership-pilot --remote --command "$(cat "$READBACK_SQL")" --json > "$READBACK_JSON"
-python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" --readback "$READBACK_JSON"
+python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" --readback "$READBACK_JSON" > "$READBACK_RECEIPT"
 ```
 
 The verifier requires the expected active rollback release and an independently staged candidate. It compares every position field, including decimal values, accession, source row and SEC URL, and emits a count-only receipt. A count match alone is insufficient. This gate runs read-only. Activation must be separately reviewed and use a D1 atomic batch rather than an explicit SQL transaction.
 
 See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [Wrangler D1 execute](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-execute).
+
+### Prepare the reviewed activation and rollback batches
+
+Use the exact readback receipt and the separately verified position count of the retained active release.
+
+```bash
+python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" --retained-rows "$RETAINED_ROW_COUNT" > "$PLAN_FILE"
+```
+
+Through the existing authorized operator context, execute the reviewed `activate` or `rollback` array as one D1 batch. The public read Worker has no transition route.
+
+```js
+await db.batch(statements.map(({ sql, params }) => db.prepare(sql).bind(...params)))
+```
+
+The batch checks both release statuses and row counts before changing the active release and checks the resulting states before committing. A failed guard aborts the entire batch. Complete the exact audited readback before activation, then smoke-test the live issuer, firm and fund reads against the newly active release. If the batch fails or its response is lost, reread the active release and row counts before retrying. Preserve the retired release for rollback and verify its live reads after any rollback.
+
+See [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
