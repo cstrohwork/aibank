@@ -177,7 +177,7 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20):
     chosen = {}
     for p in points:
         key = (p['start_date'], p['end_date'])
-        priority = (preference.get(p['tag'], 999), -int(p['filed'].replace('-', '')),
+        priority = (-int(p['filed'].replace('-', '')), preference.get(p['tag'], 999),
                     p['accession'])
         if key not in chosen or priority < chosen[key][0]:
             chosen[key] = (priority, p)
@@ -215,6 +215,114 @@ def statements(db, cik, period_type='annual', asof=None):
                        (cik, period_type, asof, asof))]
 
 
+
+# Only additive cash-flow amounts can be differenced. EPS and balance-sheet
+# snapshots must never be inferred by subtracting cumulative observations.
+NORMALIZED_CATALOG = {
+    'income_statement': ('revenue', 'operating_income', 'net_income', 'eps_diluted'),
+    'balance_sheet': ('assets', 'liabilities', 'equity'),
+    'cash_flow': ('operating_cash_flow', 'capital_expenditure'),
+}
+ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure'}
+NORMALIZATION_VERSION = '1.0'
+
+
+def quarter_cash_flow(db, cik, metric, period_end, asof):
+    """Derive a discrete quarter from compatible cumulative observations.
+
+    Prefer direct quarter facts. A derived value requires the same taxonomy,
+    tag, unit and fiscal start, a contiguous quarter-sized residual and a prior
+    observation available when the later cumulative number was filed.
+    """
+    if metric not in ADDITIVE_CASH_FLOW:
+        raise ValueError('not an additive cash flow metric')
+    from ingest_sp1500_fundamentals import TAGS
+    preference = {tag: i for i, tag in enumerate(TAGS.get(metric, ()))}
+    rows = [dict(r) for r in db.execute(
+        'SELECT * FROM fact WHERE cik=? AND metric=? AND unit=? AND filed<=? '
+        'AND end_date<=? AND start_date<>? AND form IN (?, ?, ?, ?) '
+        'ORDER BY filed DESC, accession DESC',
+        (cik, metric, 'USD', asof, period_end, '', '10-K', '10-K/A', '10-Q', '10-Q/A'))]
+    def days(a, b):
+        return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+    direct = [p for p in rows if p['end_date'] == period_end
+              and 65 <= days(p['start_date'], p['end_date']) <= 110]
+    def rank(p):
+        return (-int(p['filed'].replace('-', '')), preference.get(p['tag'], 999),
+                p['accession'])
+    if direct:
+        # Distinct duration contexts cannot safely be collapsed into one quarter.
+        if len({p['start_date'] for p in direct}) != 1:
+            return None
+        p = min(direct, key=rank)
+        return {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
+                'end_date': period_end, 'method': 'reported_discrete', 'inputs': [p]}
+    candidates = []
+    for current in rows:
+        if current['end_date'] != period_end or not 130 <= days(current['start_date'], period_end) <= 400:
+            continue
+        previous = [p for p in rows if p['start_date'] == current['start_date']
+                    and p['taxonomy'] == current['taxonomy'] and p['tag'] == current['tag']
+                    and p['unit'] == current['unit'] and p['filed'] <= current['filed']
+                    and 65 <= days(p['start_date'], p['end_date']) <= 310
+                    and 65 <= days(p['end_date'], period_end) <= 110
+                    and (p['filed'] != current['filed'] or p['accession'] == current['accession'])]
+        if not previous or len({p['end_date'] for p in previous}) != 1:
+            continue
+        prior = min(previous, key=lambda p: (p['accession'] != current['accession'], rank(p)))
+        start = (dt.date.fromisoformat(prior['end_date']) + dt.timedelta(days=1)).isoformat()
+        candidates.append((current, prior, start))
+    if not candidates or len({c[2] for c in candidates}) != 1:
+        return None
+    current, prior, start = min(candidates, key=lambda c: rank(c[0]))
+    return {'value': current['value'] - prior['value'], 'unit': current['unit'],
+            'start_date': start, 'end_date': period_end, 'method': 'cumulative_difference',
+            'formula': 'current_ytd_minus_prior_ytd', 'inputs': [current, prior],
+            'mixed_filing_vintages': current['accession'] != prior['accession']}
+
+
+def normalized_statements(db, cik, period_type='annual', asof=None, period_end=None):
+    """Return a period-aligned, explicitly incomplete normalized statement view."""
+    if period_type not in FORMATS:
+        raise ValueError('period_type must be annual or quarterly')
+    asof = asof or dt.date.today().isoformat()
+    dt.date.fromisoformat(asof)
+    if period_end is None:
+        row = db.execute(
+            'SELECT max(period_end) FROM filed_statement WHERE cik=? AND period_type=? '
+            'AND filed<=? AND period_end<=?', (cik, period_type, asof, asof)).fetchone()
+        period_end = row[0]
+    if period_end is not None:
+        dt.date.fromisoformat(period_end)
+        if period_end > asof:
+            raise ValueError('period_end cannot follow asof')
+    tables = {}
+    for statement, names in NORMALIZED_CATALOG.items():
+        table = []
+        for metric in names:
+            value = None
+            if period_end and period_type == 'quarterly' and metric in ADDITIVE_CASH_FLOW:
+                value = quarter_cash_flow(db, cik, metric, period_end, asof)
+            elif period_end:
+                frequency = 'instant' if metric in INSTANT else period_type
+                points = [p for p in history(db, cik, metric, frequency, asof, 100)
+                          if p['end_date'] == period_end]
+                if len(points) == 1:
+                    p = points[0]
+                    value = {'value': p['value'], 'unit': p['unit'],
+                             'start_date': p['start_date'], 'end_date': p['end_date'],
+                             'method': 'reported', 'inputs': [p]}
+            table.append({'metric': metric, 'status': 'available' if value else 'unavailable',
+                          'observation': value})
+        tables[statement] = table
+    available = sum(r['observation'] is not None for table in tables.values() for r in table)
+    return {'cik': cik, 'period_type': period_type, 'period_end': period_end, 'as_of': asof,
+            'normalization_version': NORMALIZATION_VERSION, 'statements': tables,
+            'coverage': {'available': available,
+                         'catalog_metrics': sum(map(len, NORMALIZED_CATALOG.values())),
+                         'scope': 'limited cached concept catalog; not full statement coverage'}}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db', type=pathlib.Path, required=True)
@@ -222,7 +330,7 @@ def main():
     build_p = commands.add_parser('build')
     build_p.add_argument('--source', type=pathlib.Path, default=SOURCE)
     build_p.add_argument('--limit', type=int)
-    for name in ('history', 'metrics', 'statements'):
+    for name in ('history', 'metrics', 'statements', 'normalized'):
         q = commands.add_parser(name)
         q.add_argument('cik')
         q.add_argument('--asof')
@@ -231,8 +339,10 @@ def main():
             q.add_argument('--frequency', default='annual')
         if name == 'metrics':
             q.add_argument('--frequency', default='annual')
-        if name == 'statements':
+        if name in ('statements', 'normalized'):
             q.add_argument('--period', default='annual')
+        if name == 'normalized':
+            q.add_argument('--period-end')
     args = p.parse_args()
     with connect(args.db) as db:
         if args.command == 'build':
@@ -241,6 +351,8 @@ def main():
             output = history(db, args.cik, args.metric, args.frequency, args.asof)
         elif args.command == 'metrics':
             output = metrics(db, args.cik, args.frequency, args.asof)
+        elif args.command == 'normalized':
+            output = normalized_statements(db, args.cik, args.period, args.asof, args.period_end)
         else:
             output = statements(db, args.cik, args.period, args.asof)
     print(json.dumps(output, separators=(',', ':')))
