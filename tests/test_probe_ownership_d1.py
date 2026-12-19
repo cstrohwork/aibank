@@ -1,0 +1,78 @@
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from probe_ownership_d1 import FIELDS, SECURITIES, probe
+
+
+class OwnershipProbeTests(unittest.TestCase):
+    def setUp(self):
+        self.period = "2026-09-30"
+        self.rows = [
+            ["firm", SECURITIES["KDP"], "cik:0000000001", "Manager", self.period,
+             "5", "100.005", "0000000001-26-000001", ordinal, "2026-11-01",
+             "https://www.sec.gov/Archives/edgar/data/1/manager.txt"]
+            for ordinal in (2, 10)
+        ] + [
+            ["fund", SECURITIES["KDP"], "series:S000000001", "Fund", self.period,
+             "5", "90", "0000000002-26-000001", 1, "2026-11-02",
+             "https://www.sec.gov/Archives/edgar/data/2/fund.txt"],
+        ]
+        self.audit = {"period": self.period, "rows": self.rows}
+        self.calls = []
+
+    def fetch(self, route, fields):
+        self.calls.append((route, dict(fields)))
+        common = {"release_id": "active", "period": self.period}
+        if route == "coverage":
+            return {**common, "issuers": [
+                {"ticker": ticker, "security_id": security, "firm": ticker == "KDP", "fund": ticker == "KDP"}
+                for ticker, security in SECURITIES.items()
+            ]}
+        selector = "ticker" if "ticker" in fields else "reporter_id"
+        value, lane = fields[selector], fields["lane"]
+        rows = [row for row in self.rows
+                if row[0] == lane and (row[1] == SECURITIES[value] if selector == "ticker" else row[2] == value)]
+        if "cursor" in fields:
+            rows = rows[1:]
+        page = rows[:fields.get("limit", 250)]
+        positions = []
+        for row in page:
+            position = dict(zip(FIELDS, [row[2], row[3], *row[5:]]))
+            if selector == "reporter_id":
+                position["security_id"] = row[1]
+            positions.append(position)
+        cursor = f"{lane}/{value}/{page[-1][7]}:{page[-1][8]}" if len(rows) > len(page) else None
+        return {**common, selector: value, "lane": lane, "positions": positions, "next_cursor": cursor}
+
+    def test_reads_pinned_issuer_reporter_and_coverage_pages(self):
+        result = probe(self.fetch, self.audit, "active", page_size=1)
+        self.assertEqual(result["issuer_counts"], {"firm:KDP": 2, "fund:KDP": 1})
+        self.assertEqual(result["reporter_counts"], {"firm:cik:0000000001": 2, "fund:series:S000000001": 1})
+        self.assertTrue(result["coverage_verified"])
+        self.assertEqual(self.calls[0], self.calls[-1])
+        self.assertTrue(all(fields["release_id"] == "active" for _, fields in self.calls))
+
+    def test_legacy_check_uses_only_existing_unpinned_issuer_queries(self):
+        result = probe(self.fetch, self.audit, "active", issuer_only=True)
+        self.assertFalse(result["coverage_verified"])
+        self.assertEqual(result["reporter_counts"], {})
+        self.assertEqual(self.calls, [("positions", {"ticker": "KDP", "lane": lane}) for lane in ("firm", "fund")])
+
+    def test_rejects_wrong_release_same_count_changes_and_bad_continuation(self):
+        def broken(route, fields):
+            result = self.fetch(route, fields)
+            if route == "positions":
+                if failure == "release":
+                    result["release_id"] = "other"
+                elif failure == "value":
+                    result["positions"][0]["value_usd"] = "100.006"
+                else:
+                    result["next_cursor"] = "invalid"
+            return result
+        for failure, message in (("release", "release differs"), ("value", "positions differ"),
+                                 ("cursor", "invalid continuation")):
+            with self.subTest(failure=failure), self.assertRaisesRegex(ValueError, message):
+                probe(broken, self.audit, "active", page_size=1)
