@@ -86,6 +86,11 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.assertEqual(first, second)
         audit = json.loads((self.root / "first" / "audit.json").read_bytes())
         self.assertEqual(first["coverage"], {"firm:KDP": 2, "fund:KDP": 1})
+        self.assertEqual(first["coverage_detail"], {
+            "firm:KDP": {"position_rows": 2, "distinct_reporters": 1, "distinct_filings": 2},
+            "fund:KDP": {"position_rows": 1, "distinct_reporters": 1, "distinct_filings": 1},
+        })
+        self.assertEqual(audit["coverage_detail"], first["coverage_detail"])
         self.assertEqual(audit["filings"], {
             "0000000001-26-000002": "2" * 64, "0000000001-26-000003": "3" * 64,
             "0000000002-26-000001": "4" * 64,

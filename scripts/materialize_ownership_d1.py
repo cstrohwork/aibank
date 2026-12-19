@@ -88,6 +88,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         raise ValueError("staging chunk byte budget must be positive")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
     coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
+    reporters_by_scope = {scope: set() for scope in coverage}
+    filings_by_scope = {scope: set() for scope in coverage}
     ticker_by_security = {security: ticker for ticker, security in securities.items()}
     rows, filings = [], {}
     with open_snapshot_reader(snapshot, manifest_sha256) as db:
@@ -105,18 +107,30 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
                 raise ValueError("D1 row budget exceeded; narrow the ticker scope")
             for (security, reporter, name, reported, shares, value, accession,
                  source_row, filed, url, source_hash) in positions:
-                coverage[lane + ":" + ticker_by_security[security]] += 1
+                scope = lane + ":" + ticker_by_security[security]
+                coverage[scope] += 1
+                reporters_by_scope[scope].add(reporter)
+                filings_by_scope[scope].add(accession)
                 filings[accession] = source_hash
                 rows.append([lane, security, reporter, name, reported.isoformat(),
                              format_value(shares), format_value(value), accession,
                              source_row, filed.isoformat(), url])
     if not rows:
         raise ValueError("no eligible source positions")
+    coverage_detail = {
+        scope: {
+            "position_rows": count,
+            "distinct_reporters": len(reporters_by_scope[scope]),
+            "distinct_filings": len(filings_by_scope[scope]),
+        }
+        for scope, count in coverage.items()
+    }
     audit = {
         "manifest_sha256": manifest_sha256,
         "period": period.isoformat(),
         "release_date": release_date.isoformat(),
         "coverage": coverage,
+        "coverage_detail": coverage_detail,
         "filings": filings,
         "rows": rows,
     }
@@ -139,7 +153,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         checksums = [f"{digest}  audit.json\n"]
         checksums.extend(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in scripts.items())
         (output / "stage.sha256").write_text("".join(checksums), encoding="ascii")
-    return {"release_id": release, "audit_sha256": digest, "rows": len(rows), "coverage": coverage}
+    return {"release_id": release, "audit_sha256": digest, "rows": len(rows),
+            "coverage": coverage, "coverage_detail": coverage_detail}
 
 
 def main():

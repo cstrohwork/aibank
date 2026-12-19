@@ -18,7 +18,7 @@ python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest
   --max-rows <row-budget> --max-chunk-bytes <chunk-byte-budget>
 ```
 
-Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports each lane and ticker separately and includes normalized filing digests. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
+Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports position rows, distinct reporter IDs and distinct filing accessions by lane and ticker, and includes normalized filing digests. These counts describe the audited release scope and may overlap across tickers. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
 
 A chunked export includes ordered SQL files and `stage.sha256` with checksums for the audit and every SQL file. Set a byte budget within the supported Cloudflare limits and allow for the account’s actual free write and storage capacity. Verify the audited release and checksum list from the reviewed export before running an authorized staging operation. From that export directory, apply only its listed SQL files.
 
