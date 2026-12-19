@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const calls=[];
+const env={OWNERSHIP_DB:{prepare(sql){calls.push(sql);return {all:async()=>({results:[{release_id:'a',report_period:'2026-09-30',published_at:'2026-12-19'}]}),bind(...args){calls.push(args);return {all:async()=>({results:[{reporter_id:'source',source_row:4}]})}}}}}};
+const req=(suffix='',init={})=>new Request('https://example.invalid/ownership/v1/positions'+suffix,init);
+test('parameterized firm and fund queries preserve separate lanes and coverage',async()=>{for(const [ticker,lane] of [['NVDA','firm'],['KDP','fund']]){const r=await worker.fetch(req('?ticker='+ticker+'&lane='+lane,{headers:{Origin:'https://ainvestmentbank.ai'}}),env);assert.equal(r.status,200);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://ainvestmentbank.ai');const v=await r.json();assert.equal(v.lane,lane);assert.equal(v.positions.length,1);assert.match(v.coverage,/not a complete register/);assert.deepEqual(calls.at(-1),['a',lane,ticker==='NVDA'?'cusip:67066G104':'cusip:49271V100','2026-09-30']);}});
+test('rejects unbounded queries, duplicate parameters, unknown origin and writes',async()=>{for(const [suffix,init,status] of [['?ticker=AAPL&lane=firm',{},400],['?ticker=NVDA&ticker=KDP&lane=firm',{},400],['?ticker=NVDA&lane=firm&sql=1',{},400],['?ticker=NVDA&lane=firm',{headers:{Origin:'https://evil.invalid'}},403],['?ticker=NVDA&lane=firm',{method:'POST'},405]]){assert.equal((await worker.fetch(req(suffix,init),env)).status,status);}});
+test('fails closed without unique active release',async()=>{for(const results of [[],[{},{}]]){const db={OWNERSHIP_DB:{prepare:()=>({all:async()=>({results})})}};assert.equal((await worker.fetch(req('?ticker=NVDA&lane=firm'),db)).status,503)}});
