@@ -20,3 +20,17 @@ python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest
 Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports each lane and ticker separately and includes normalized filing digests. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
 
 Apply only reviewed `stage.sql` to the existing database. An interrupted staged import can resume by replaying the script. Existing rows are left intact, and an active or retired release cannot receive new rows from a stage retry. Before any separate activation, compare all stored rows and coverage to `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage.
+
+### Verify the staged release before activation
+
+Use the reviewed audit digest and the currently reviewed active release ID. Run the generated SELECT statements with the existing authorized database connection and save the JSON response privately.
+
+```bash
+python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" > "$READBACK_SQL"
+npx wrangler d1 execute capitalsignal-ownership-pilot --remote --command "$(cat "$READBACK_SQL")" --json > "$READBACK_JSON"
+python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" --readback "$READBACK_JSON"
+```
+
+The verifier requires the expected active rollback release and an independently staged candidate. It compares every position field, including decimal values, accession, source row and SEC URL, and emits a count-only receipt. A count match alone is insufficient. This gate runs read-only. Activation must be separately reviewed and use a D1 atomic batch rather than an explicit SQL transaction.
+
+See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [Wrangler D1 execute](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-execute).

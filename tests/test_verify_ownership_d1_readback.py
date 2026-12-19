@@ -1,0 +1,98 @@
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from verify_ownership_d1_readback import POSITION_COLUMNS, read_audit, readback_queries, verify_readback
+
+
+class OwnershipD1ReadbackTests(unittest.TestCase):
+    def setUp(self):
+        self.audit = {
+            "period": "2026-09-30", "release_date": "2026-12-19",
+            "coverage": {"firm:NVDA": 1, "fund:NVDA": 1},
+            "rows": [
+                ["firm", "cusip:67066G104", "cik:0000000001", "Manager", "2026-09-30",
+                 "5.000000000000", "100.000000000000", "0000000001-26-000001", 1,
+                 "2026-11-02", "https://www.sec.gov/Archives/edgar/data/1/firm.txt"],
+                ["fund", "cusip:67066G104", "series:S000000001", "Fund", "2026-09-30",
+                 "6.000000000000000000", "8.123456789012345678", "0000000002-26-000002", 2,
+                 "2026-11-03", "https://www.sec.gov/Archives/edgar/data/2/fund.txt"],
+            ],
+        }
+        self.payload = json.dumps(self.audit, sort_keys=True).encode()
+        self.pin = hashlib.sha256(self.payload).hexdigest()
+        self.release = "canonical-" + self.pin
+        self.active = "expanded-20261219-89fa457013ac"
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.executescript("""
+            CREATE TABLE ownership_releases (release_id TEXT PRIMARY KEY, status TEXT,
+                report_period TEXT, published_at TEXT);
+            CREATE TABLE ownership_positions (release_id TEXT, lane TEXT, security_id TEXT,
+                reporter_id TEXT, reporter_name TEXT, report_period TEXT, shares TEXT,
+                value_usd TEXT, accession TEXT, source_row INTEGER, filing_date TEXT, source_url TEXT);
+        """)
+        db.executemany("INSERT INTO ownership_releases VALUES (?, ?, ?, ?)", [
+            (self.release, "staged", self.audit["period"], self.audit["release_date"]),
+            (self.active, "active", self.audit["period"], self.audit["release_date"]),
+            ("older", "retired", self.audit["period"], self.audit["release_date"]),
+        ])
+        db.executemany("INSERT INTO ownership_positions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                       [(self.release, *row) for row in self.audit["rows"]])
+        self.results = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
+                        for query in readback_queries(self.release)]
+        self.releases = self.results[0]["results"]
+        self.positions = self.results[1]["results"]
+
+    def verify(self):
+        return verify_readback(self.audit, self.pin, self.active, self.results)
+
+    def test_returns_count_only_after_exact_sql_readback(self):
+        self.assertEqual(set(self.positions[0]), set(POSITION_COLUMNS))
+        self.positions[0]["shares"] = "5"
+        self.assertEqual(self.verify(), {
+            "release_id": self.release, "retained_release_id": self.active,
+            "audit_sha256": self.pin, "verified_rows": 2, "coverage": self.audit["coverage"],
+        })
+
+    def test_rejects_changed_rows_even_with_equal_counts(self):
+        for field, value in (
+            ("value_usd", "8.123456789012345677"), ("source_row", 3),
+            ("source_url", "https://www.sec.gov/Archives/edgar/data/2/other.txt"),
+        ):
+            original = self.positions[1][field]
+            self.positions[1][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "1 missing, 1 unexpected"):
+                self.verify()
+            self.positions[1][field] = original
+        self.positions[1] = deepcopy(self.positions[0])
+        with self.assertRaisesRegex(ValueError, "1 missing, 1 unexpected"):
+            self.verify()
+
+    def test_rejects_unpinned_or_incomplete_readback(self):
+        with self.assertRaisesRegex(ValueError, "active release"):
+            verify_readback(self.audit, self.pin, "older", self.results)
+        self.positions.pop()
+        with self.assertRaisesRegex(ValueError, "1 missing, 0 unexpected"):
+            self.verify()
+        self.results[1]["success"] = False
+        with self.assertRaisesRegex(ValueError, "two successful"):
+            self.verify()
+
+    def test_rejects_bad_input_digest_and_release_id(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "audit.json"
+            path.write_bytes(self.payload)
+            self.assertEqual(read_audit(path, self.pin), self.audit)
+            with self.assertRaisesRegex(ValueError, "checksum differs"):
+                read_audit(path, "a" * 64)
+        with self.assertRaisesRegex(ValueError, "canonical staging release"):
+            readback_queries("other")
