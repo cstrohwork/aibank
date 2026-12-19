@@ -103,7 +103,8 @@ def ingest(db, cache, statement_path=None):
             # history. Keep the original observation, source and CIK together.
             dt.datetime.fromisoformat(observed_at)
             db.execute('INSERT OR IGNORE INTO ticker_observation VALUES (?,?,?,?,?)',
-                       (cik, ticker, observed_at, statement_digest, record['source_url']))
+                       (cik, ticker, observed_at, statement_digest,
+                        'CapitalSignal/data/fundamentals/filed_statements/' + cik + '.json'))
         if old.get('companyfacts') != digest:
             db.execute('DELETE FROM fact WHERE cik=?', (cik,))
             for metric, observations in record['fields'].items():
@@ -360,9 +361,14 @@ def search(db, query, limit=20):
         "SELECT i.cik,i.name,i.retrieved_at,i.companyfacts_url,"
         "(SELECT t.ticker FROM ticker_observation t WHERE t.cik=i.cik "
         "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker,"
-        "(SELECT max(observed_at) FROM ticker_observation t WHERE t.cik=i.cik) AS ticker_observed_at "
+        "(SELECT max(observed_at) FROM ticker_observation t WHERE t.cik=i.cik) AS ticker_observed_at,"
+        "(SELECT source_url FROM ticker_observation t WHERE t.cik=i.cik "
+        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker_source_ref,"
+        "(SELECT source_sha256 FROM ticker_observation t WHERE t.cik=i.cik "
+        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker_source_sha256 "
         "FROM issuer i WHERE i.cik=? OR i.name LIKE ? ESCAPE '!' COLLATE NOCASE "
-        "OR i.cik IN (SELECT cik FROM ticker_observation WHERE ticker LIKE ? ESCAPE '!' COLLATE NOCASE) "
+        "OR i.cik IN (SELECT t.cik FROM ticker_observation t WHERE ticker LIKE ? ESCAPE '!' COLLATE NOCASE "
+        "AND observed_at=(SELECT max(observed_at) FROM ticker_observation WHERE cik=t.cik)) "
         "ORDER BY CASE WHEN i.cik=? THEN 0 ELSE 1 END, i.name COLLATE NOCASE,i.cik LIMIT ?",
         (cik, prefix, prefix, cik, limit))
     return {'query': query, 'results': [dict(row) for row in rows],
