@@ -24,3 +24,7 @@ Omit `--limit` to ingest every locally available `companyfacts/*.json.gz` cache.
 4. Add a reviewed read-only serving endpoint and connect the fundamentals site to it, with bounded pagination, release switching and rollback. Smoke production lookups and source links for NVDA, AAPL and KDP before claiming completion.
 
 The ownership database is neither a prerequisite nor a target of this schema. Any future combined product needs a separately reviewed scope and dated identifier contract.
+
+## Catalog v2 (branch candidate)
+
+The next ordinary SEC cache refresh extracts additional exact US-GAAP concepts for income, current/noncurrent balance sheet and cash flow, including separate continuing/discontinued operating cash flow, EPS and weighted-average diluted shares. It does not force a second SEC request lane or upgrade stale caches by inference. Older caches remain valid and missing new concepts remain unavailable until refreshed. Weighted-average diluted shares are a period denominator, not a current share count for market capitalization. Current and noncurrent long-term debt are separate line items, not total debt. The existing total operating cash flow tag is not replaced by a continuing-only tag, and no total is inferred from partial segments. No new concept coverage is claimed from the synthetic extraction test.

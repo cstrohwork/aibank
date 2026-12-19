@@ -43,7 +43,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                 normalized = sf.normalized_statements(self.db, cik, frequency)
                 self.assertEqual(set(normalized['statements']), set(sf.NORMALIZED_CATALOG))
                 self.assertGreater(normalized['coverage']['available'], 0)
-                self.assertEqual(normalized['coverage']['catalog_metrics'], 9)
+                self.assertEqual(normalized['coverage']['catalog_metrics'], sum(map(len, sf.NORMALIZED_CATALOG.values())))
                 for table in normalized['statements'].values():
                     for row in table:
                         if row['status'] == 'available':
@@ -65,6 +65,45 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.db.execute('select count(*) from ticker_observation').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from issuer').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from filed_statement').fetchone()[0], 24)
+
+
+    def test_expanded_catalog_extraction_and_scope(self):
+        from ingest_sp1500_fundamentals import extract, snapshot
+        cik = '0000000001'
+        def tag(value, start='2025-01-01', unit='USD'):
+            point = {'end': '2025-12-31', 'filed': '2026-02-01', 'accn': 'annual',
+                     'form': '10-K', 'val': value}
+            if start:
+                point['start'] = start
+            return {'units': {unit: [point]}}
+        facts = {'us-gaap': {
+            'AssetsCurrent': tag(500, None),
+            'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations': tag(100),
+            'CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations': tag(-5),
+            'WeightedAverageNumberOfDilutedSharesOutstanding': tag(12, unit='shares'),
+            'EarningsPerShareBasic': tag(2, unit='USD/shares'),
+        }}
+        url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
+        record = extract({'cik': 1, 'entityName': 'Example Corp', 'facts': facts}, url)
+        self.assertEqual(record['concept_catalog_version'], 2)
+        self.assertEqual(record['fields']['operating_cash_flow'], [])
+        latest = snapshot(record, '2026-03-01')
+        self.assertEqual(latest['current_assets']['val'], 500)
+        self.assertEqual(latest['eps_basic']['val'], 2)
+        self.assertEqual(latest['weighted_average_diluted_shares']['val'], 12)
+        cache = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        with gzip.open(cache, 'wt') as handle:
+            json.dump(record, handle)
+        sf.ingest(self.db, cache)
+        normalized = sf.normalized_statements(self.db, cik, 'annual', '2026-03-01', '2025-12-31')
+        rows = {r['metric']: r for table in normalized['statements'].values() for r in table}
+        self.assertIsNone(rows['operating_cash_flow']['observation'])
+        self.assertEqual(rows['operating_cash_flow_continuing']['observation']['value'], 100)
+        self.assertEqual(rows['operating_cash_flow_discontinued']['observation']['value'], -5)
+        self.assertEqual(rows['weighted_average_diluted_shares']['observation']['unit'], 'shares')
+        self.assertEqual(rows['current_assets']['observation']['value'], 500)
+        self.assertEqual(rows['eps_basic']['observation']['unit'], 'USD/shares')
+        self.assertIsNone(rows['liabilities']['observation'])
 
     def test_vintage_selection_and_transactional_refresh(self):
         source = pathlib.Path(self.temp.name) / '0000000001.json.gz'

@@ -160,9 +160,8 @@ def build(db, folder, limit=None):
             'stored_statements': db.execute('SELECT count(*) FROM filed_statement').fetchone()[0]}
 
 
-UNITS = {'eps_diluted': 'USD/shares', 'dividends_per_share': 'USD/shares',
-         'shares_outstanding': 'shares'}
-INSTANT = {'equity', 'assets', 'liabilities', 'shares_outstanding'}
+from ingest_sp1500_fundamentals import INSTANT, SHARE_UNITS, PER_SHARE_UNITS
+UNITS = {**dict.fromkeys(SHARE_UNITS, 'shares'), **dict.fromkeys(PER_SHARE_UNITS, 'USD/shares')}
 FORMATS = {'annual': (330, 400), 'quarterly': (65, 110)}
 
 
@@ -240,12 +239,15 @@ def statements(db, cik, period_type='annual', asof=None):
 # Only additive cash-flow amounts can be differenced. EPS and balance-sheet
 # snapshots must never be inferred by subtracting cumulative observations.
 NORMALIZED_CATALOG = {
-    'income_statement': ('revenue', 'operating_income', 'net_income', 'eps_diluted'),
-    'balance_sheet': ('assets', 'liabilities', 'equity'),
-    'cash_flow': ('operating_cash_flow', 'capital_expenditure'),
+    'income_statement': ('revenue', 'cost_of_revenue', 'gross_profit', 'research_and_development',
+                         'selling_general_administrative', 'operating_income', 'interest_expense',
+                         'pretax_income', 'income_tax_expense', 'net_income', 'eps_basic',
+                         'eps_diluted', 'weighted_average_diluted_shares'),
+    'balance_sheet': ('assets', 'liabilities', 'equity', 'current_assets', 'current_liabilities', 'cash_and_equivalents', 'inventory', 'accounts_receivable', 'property_plant_equipment', 'goodwill', 'accounts_payable', 'long_term_debt', 'current_long_term_debt', 'retained_earnings'),
+    'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
-ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure'}
-NORMALIZATION_VERSION = '1.0'
+ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
+NORMALIZATION_VERSION = '2.0'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):

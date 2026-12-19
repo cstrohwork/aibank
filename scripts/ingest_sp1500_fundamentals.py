@@ -28,7 +28,39 @@ TAGS = {
  'shares_outstanding': ('EntityCommonStockSharesOutstanding','CommonStockSharesOutstanding'),
  'dividends_per_share': ('CommonStockDividendsPerShareDeclared','CommonStockDividendsPerShareCashPaid'),
 }
-INSTANT = {'equity','assets','liabilities','shares_outstanding'}
+# v2 adds separate US-GAAP concepts; it never substitutes continuing operations for total.
+TAGS.update({
+ 'gross_profit': ('GrossProfit',),
+ 'cost_of_revenue': ('CostOfRevenue',),
+ 'research_and_development': ('ResearchAndDevelopmentExpense',),
+ 'selling_general_administrative': ('SellingGeneralAndAdministrativeExpense',),
+ 'interest_expense': ('InterestExpense',),
+ 'income_tax_expense': ('IncomeTaxExpenseBenefit',),
+ 'pretax_income': ('IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',),
+ 'eps_basic': ('EarningsPerShareBasic',),
+ 'weighted_average_diluted_shares': ('WeightedAverageNumberOfDilutedSharesOutstanding',),
+ 'current_assets': ('AssetsCurrent',),
+ 'current_liabilities': ('LiabilitiesCurrent',),
+ 'cash_and_equivalents': ('CashAndCashEquivalentsAtCarryingValue',),
+ 'inventory': ('InventoryNet',),
+ 'accounts_receivable': ('AccountsReceivableNetCurrent',),
+ 'property_plant_equipment': ('PropertyPlantAndEquipmentNet',),
+ 'goodwill': ('Goodwill',),
+ 'accounts_payable': ('AccountsPayableCurrent',),
+ 'long_term_debt': ('LongTermDebtNoncurrent',),
+ 'current_long_term_debt': ('LongTermDebtCurrent',),
+ 'retained_earnings': ('RetainedEarningsAccumulatedDeficit',),
+ 'investing_cash_flow': ('NetCashProvidedByUsedInInvestingActivities',),
+ 'financing_cash_flow': ('NetCashProvidedByUsedInFinancingActivities',),
+ 'operating_cash_flow_continuing': ('NetCashProvidedByUsedInOperatingActivitiesContinuingOperations',),
+ 'operating_cash_flow_discontinued': ('CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations',),
+ 'depreciation_amortization': ('DepreciationDepletionAndAmortization',),
+ 'dividends_paid': ('PaymentsOfDividends',),
+ 'share_repurchases': ('PaymentsForRepurchaseOfCommonStock',),
+})
+INSTANT = {'equity','assets','liabilities','shares_outstanding', 'current_assets', 'current_liabilities', 'cash_and_equivalents', 'inventory', 'accounts_receivable', 'property_plant_equipment', 'goodwill', 'accounts_payable', 'long_term_debt', 'current_long_term_debt', 'retained_earnings'}
+SHARE_UNITS = {'shares_outstanding','weighted_average_diluted_shares'}
+PER_SHARE_UNITS = {'eps_diluted','eps_basic','dividends_per_share'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
 def dump(path, data):
  path.parent.mkdir(parents=True,exist_ok=True)
@@ -232,12 +264,12 @@ def extract(data,url):
       if p.get('filed') and p.get('end') and isinstance(p.get('val'),(int,float)):
        observations.append(dict(p,taxonomy=taxonomy,tag=tag,unit=unit))
   fields[field]=observations
- return {'cik':str(data['cik']).zfill(10),'entity_name':data['entityName'],'source_url':url,'retrieved_at':now(),'fields':fields}
+ return {'cik':str(data['cik']).zfill(10),'entity_name':data['entityName'],'source_url':url,'retrieved_at':now(),'concept_catalog_version':2,'fields':fields}
 
 def snapshot(record,asof):
  result={}
  for field,points in record['fields'].items():
-  unit='shares' if field=='shares_outstanding' else 'USD/shares' if field in ('eps_diluted','dividends_per_share') else 'USD'
+  unit='shares' if field in SHARE_UNITS else 'USD/shares' if field in PER_SHARE_UNITS else 'USD'
   eligible=[]
   for p in points:
    if p['unit']!=unit or p['filed']>asof or p['end']>asof: continue
