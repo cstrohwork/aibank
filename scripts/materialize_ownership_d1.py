@@ -43,7 +43,11 @@ def sql_literal(value):
 
 def stage_statements(audit, release, digest):
     quoted = sql_literal(release)
-    staged = f"EXISTS (SELECT 1 FROM ownership_releases WHERE release_id={quoted} AND status='staged')"
+    staged = (
+        f"EXISTS (SELECT 1 FROM ownership_releases WHERE release_id={quoted} AND status='staged'"
+        f" AND source_database_sha256={sql_literal(audit['manifest_sha256'])}"
+        f" AND audit_sha256={sql_literal(digest)})"
+    )
     header = [release, audit["manifest_sha256"], digest, audit["period"], audit["release_date"], "staged"]
     yield ("INSERT INTO ownership_releases SELECT "
            + ",".join(map(sql_literal, header))
@@ -59,12 +63,29 @@ def stage_statements(audit, release, digest):
                + f" WHERE {staged} AND NOT EXISTS (SELECT 1 FROM ownership_positions WHERE {key});")
 
 
-def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows):
+def stage_chunks(statements, max_bytes):
+    chunk = bytearray()
+    for statement in statements:
+        encoded = (statement + "\n").encode("utf-8")
+        if len(encoded) > max_bytes:
+            raise ValueError("one staging statement exceeds the chunk byte budget")
+        if len(chunk) + len(encoded) > max_bytes:
+            yield bytes(chunk)
+            chunk.clear()
+        chunk.extend(encoded)
+    if chunk:
+        yield bytes(chunk)
+
+
+def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows,
+                max_chunk_bytes=None):
     if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
         raise ValueError("the exact reviewed snapshot manifest digest is required")
     tickers = sorted(set(tickers))
     if not tickers or any(ticker not in ISSUERS for ticker in tickers) or max_rows < 1:
         raise ValueError("verified tickers and a positive row budget are required")
+    if max_chunk_bytes is not None and max_chunk_bytes < 1:
+        raise ValueError("staging chunk byte budget must be positive")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
     coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
     ticker_by_security = {security: ticker for ticker, security in securities.items()}
@@ -102,10 +123,22 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     payload = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(payload).hexdigest()
     release = "canonical-" + digest
-    script = "\n".join(stage_statements(audit, release, digest)) + "\n"
+    statements = stage_statements(audit, release, digest)
+    if max_chunk_bytes is None:
+        scripts = {"stage.sql": ("\n".join(statements) + "\n").encode("utf-8")}
+    else:
+        scripts = {
+            f"stage-{index:08d}.sql": content
+            for index, content in enumerate(stage_chunks(statements, max_chunk_bytes), start=1)
+        }
     output.mkdir(mode=0o700)
     (output / "audit.json").write_bytes(payload)
-    (output / "stage.sql").write_text(script, encoding="utf-8")
+    for name, data in scripts.items():
+        (output / name).write_bytes(data)
+    if max_chunk_bytes is not None:
+        checksums = [f"{digest}  audit.json\n"]
+        checksums.extend(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in scripts.items())
+        (output / "stage.sha256").write_text("".join(checksums), encoding="ascii")
     return {"release_id": release, "audit_sha256": digest, "rows": len(rows), "coverage": coverage}
 
 
@@ -118,11 +151,14 @@ def main():
     parser.add_argument("--release-date", type=date.fromisoformat, required=True)
     parser.add_argument("--ticker", choices=ISSUERS, action="append", required=True)
     parser.add_argument("--max-rows", type=int, required=True)
+    parser.add_argument("--max-chunk-bytes", type=int,
+                        help="emit numbered staging files with a UTF-8 size bound and checksum list")
     args = parser.parse_args()
     try:
         receipt = materialize(
             args.snapshot, args.manifest_sha256, args.output, period=args.period,
             release_date=args.release_date, tickers=args.ticker, max_rows=args.max_rows,
+            max_chunk_bytes=args.max_chunk_bytes,
         )
     except (ValueError, OSError) as error:
         parser.error(str(error))

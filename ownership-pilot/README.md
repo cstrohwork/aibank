@@ -14,12 +14,27 @@ Generate a staged release from the reviewed, local Parquet snapshot produced by 
 
 ```bash
 python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest-sha256> /private/new-stage \
-  --period 2026-09-30 --release-date 2026-12-19 --ticker NVDA --ticker KDP --ticker AAPL --max-rows <row-budget>
+  --period 2026-09-30 --release-date 2026-12-19 --ticker NVDA --ticker KDP --ticker AAPL \
+  --max-rows <row-budget> --max-chunk-bytes <chunk-byte-budget>
 ```
 
 Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports each lane and ticker separately and includes normalized filing digests. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
 
-Apply only reviewed `stage.sql` to the existing database. An interrupted staged import can resume by replaying the script. Existing rows are left intact, and an active or retired release cannot receive new rows from a stage retry. Before any separate activation, compare all stored rows and coverage to `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage.
+A chunked export includes ordered SQL files and `stage.sha256` with checksums for the audit and every SQL file. Set a byte budget within the supported Cloudflare limits and allow for the account’s actual free write and storage capacity. Verify the audited release and checksum list from the reviewed export before running an authorized staging operation. From that export directory, apply only its listed SQL files.
+
+```bash
+(
+  set -eu
+  sha256sum --check --strict stage.sha256
+  while read -r checksum name; do
+    if [[ $name =~ ^stage-[0-9]{8}\.sql$ ]]; then
+      npx wrangler d1 execute capitalsignal-ownership-pilot --remote --file "$name"
+    fi
+  done < stage.sha256
+)
+```
+
+For a small export, omitting the chunk option produces the single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
 ### Verify the staged release before activation
 
