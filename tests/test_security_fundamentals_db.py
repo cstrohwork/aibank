@@ -356,5 +356,88 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         }, separators=(',', ':')), flush=True)
 
 
+
+    def test_read_api_pins_generation_and_validates_queries(self):
+        from security_fundamentals_api import create_app
+        from urllib.parse import urlencode
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        root = pathlib.Path(self.temp.name)
+        inputs = root / 'api-inputs'
+        for kind in ('companyfacts', 'filed_statements'):
+            (inputs / kind).mkdir(parents=True)
+        pairs = [('NVDA', '0001045810'), ('AAPL', '0000320193'),
+                 ('KDP', '0001418135'), ('SPGI', '0000064040')]
+        for _, cik in pairs:
+            for kind, suffix in (('companyfacts', '.json.gz'), ('filed_statements', '.json')):
+                name = cik + suffix
+                shutil.copyfile(source / kind / name, inputs / kind / name)
+        dest = root / 'api-snapshots'
+        manifest = sf.publish_snapshot(inputs, dest, 'four-issuer-api-fixture')
+        app = create_app(dest)
+        def request(route, params=None, method='GET', raw=None):
+            headers = {}
+            def start(status, fields):
+                headers.update(status=status, fields=dict(fields))
+            body = b''.join(app({'REQUEST_METHOD': method,
+                                 'PATH_INFO': '/v1/fundamentals/' + route,
+                                 'QUERY_STRING': raw if raw is not None else urlencode(params or {})}, start))
+            self.assertEqual(int(headers['fields']['Content-Length']), len(body))
+            return headers['status'], json.loads(body)
+        status, body = request('coverage')
+        self.assertEqual(status, '200 OK')
+        self.assertEqual(body['data']['cache_issuer_denominator'], 4)
+        self.assertEqual(body['generation']['sha256'], manifest['sha256'])
+        for ticker, cik in pairs:
+            status, body = request('search', {'q': ticker})
+            self.assertEqual(status, '200 OK')
+            self.assertEqual(body['data']['results'][0]['cik'], cik)
+            for frequency in ('annual', 'quarterly'):
+                for route in ('filed', 'normalized', 'summary', 'multiples', 'history'):
+                    params = {'cik': cik, 'frequency': frequency}
+                    if route == 'history':
+                        params['metric'] = 'revenue'
+                    status, body = request(route, params)
+                    self.assertEqual(status, '200 OK', (cik, route, frequency))
+                    self.assertEqual(body['generation']['sha256'], manifest['sha256'])
+                    if route == 'filed':
+                        self.assertEqual(len(body['data']), 3)
+                        self.assertTrue(all(t['source_url'].startswith('https://www.sec.gov/') for t in body['data']))
+                    elif route == 'normalized':
+                        self.assertGreater(body['data']['coverage']['available'], 0)
+                    elif route == 'multiples':
+                        self.assertIsNone(body['data']['multiples']['pe'])
+        self.assertEqual(request('search', raw='q=AAPL&q=NVDA')[0], '400 Bad Request')
+        self.assertEqual(request('search', {'q': 'A', 'limit': 101})[0], '400 Bad Request')
+        self.assertEqual(request('history', {'cik': pairs[0][1], 'metric': 'bogus'})[0], '400 Bad Request')
+        self.assertEqual(request('filed', {'cik': '0000000000'})[0], '404 Not Found')
+        self.assertEqual(request('coverage', method='POST')[0], '405 Method Not Allowed')
+        self.assertEqual(request('unknown')[0], '404 Not Found')
+        # A process pins its validated generation; it never reads a changed pointer
+        # during a request. No writes to the snapshot are needed for API operation.
+        (dest / 'current.json').write_text('{}')
+        self.assertEqual(request('coverage')[1]['generation']['sha256'], manifest['sha256'])
+        rollback_app = create_app(dest, manifest['database'] + '.json')
+        self.assertTrue(callable(rollback_app))
+        self.assertEqual(sf.file_sha256(dest / manifest['database']), manifest['sha256'])
+        # Measured WSGI dispatch + JSON only; not a network or production SLA.
+        timings = {}
+        for route, args in [('search', {'q': 'NVDA'}),
+                            ('filed', {'cik': pairs[0][1], 'frequency': 'quarterly'}),
+                            ('normalized', {'cik': pairs[0][1], 'frequency': 'quarterly'}),
+                            ('history', {'cik': pairs[0][1], 'metric': 'revenue'}),
+                            ('multiples', {'cik': pairs[0][1]})]:
+            samples = []
+            for _ in range(20):
+                start = time.perf_counter_ns()
+                self.assertEqual(request(route, args)[0], '200 OK')
+                samples.append((time.perf_counter_ns() - start) / 1e6)
+            samples.sort()
+            timings[route] = {'samples': len(samples), 'p50_ms': samples[9], 'p95_ms': samples[18]}
+        print('FUNDAMENTALS_API_EVIDENCE ' + json.dumps({
+            'scope': 'local WSGI dispatch and JSON encode/decode, not HTTP or production',
+            'counts': manifest['counts'], 'bytes': manifest['bytes'], 'timing': timings,
+        }, separators=(',', ':')), flush=True)
+
+
 if __name__ == '__main__':
     unittest.main()
