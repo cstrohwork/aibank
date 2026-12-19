@@ -156,9 +156,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                     # Quarterly cash flow is usually YTD; compare like-for-like source facts.
                     expected = None
                     if candidates and len(candidates[0]) > 1 and scale:
-                        raw = candidates[0][1]['text'].strip().replace('
-    unittest.main()
-, '').replace(',', '').strip()
+                        raw = candidates[0][1]['text'].strip().replace('$', '').replace(',', '').strip()
                         if re.fullmatch(r'-?\d+(?:\.\d+)?', raw):
                             expected = float(raw) * scale
                         elif re.fullmatch(r'\(\d+(?:\.\d+)?\)', raw):
