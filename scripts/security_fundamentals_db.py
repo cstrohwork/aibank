@@ -7,6 +7,10 @@ Input caches remain the source of truth and are replaced per issuer transactiona
 import argparse
 import datetime as dt
 import gzip
+import fcntl
+import os
+import tempfile
+from contextlib import closing
 import hashlib
 import json
 import pathlib
@@ -377,13 +381,102 @@ def search(db, query, limit=20):
             'limit': limit, 'ticker_basis': 'filed statement collector observation; not effective-dated listing history'}
 
 
+def publish_snapshot(source, destination, source_revision):
+    """Build an isolated, immutable read generation and atomically switch its pointer.
+
+    Local persistent filesystem only; callers must provision durable storage.
+    Source must be a pinned, complete cache checkout. No network or Git writes.
+    """
+    source, destination = pathlib.Path(source), pathlib.Path(destination)
+    if not source_revision or len(source_revision) > 128:
+        raise ValueError('source revision required')
+    destination.mkdir(parents=True, exist_ok=True)
+    pointer = destination / 'current.json'
+    with (destination / '.refresh.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        previous = json.loads(pointer.read_text()) if pointer.exists() else None
+        caches = sorted((source / 'companyfacts').glob('[0-9]*.json.gz'))
+        if not caches:
+            raise ValueError('no companyfacts caches')
+        expected = {p.name.split('.')[0] for p in caches}
+        with tempfile.TemporaryDirectory(dir=destination, prefix='.staging-') as work:
+            stage = pathlib.Path(work) / 'fundamentals.sqlite'
+            with closing(connect(stage)) as db:
+                if previous:
+                    old = destination / previous['database']
+                    if old.parent != destination or not old.is_file():
+                        raise ValueError('previous snapshot missing')
+                    if file_sha256(old) != previous['sha256']:
+                        raise ValueError('previous snapshot checksum mismatch')
+                    with closing(sqlite3.connect(old.resolve().as_uri() + '?mode=ro', uri=True)) as prior:
+                        prior.backup(db)
+                    old_ciks = {r[0] for r in db.execute('SELECT cik FROM issuer')}
+                    if not old_ciks <= expected:
+                        raise ValueError('source checkout lost previously covered issuers')
+                    for row in db.execute("SELECT cik FROM source_file WHERE kind='filed_statements'"):
+                        if not (source / 'filed_statements' / (row[0] + '.json')).is_file():
+                            raise ValueError('source checkout lost previously covered filing tables')
+                result = build(db, source)
+                if result['issuers'] != len(expected) or db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                    raise ValueError('snapshot integrity or issuer coverage mismatch')
+                if db.execute('PRAGMA foreign_key_check').fetchone():
+                    raise ValueError('snapshot foreign key check failed')
+            if previous and not result['changed'] and previous['normalization_version'] == NORMALIZATION_VERSION:
+                return dict(previous, published=False, refresh=result)
+            digest = file_sha256(stage)
+            filename = 'fundamentals-' + digest + '.sqlite'
+            target = destination / filename
+            if target.exists():
+                if file_sha256(target) != digest:
+                    raise ValueError('existing generation checksum mismatch')
+            else:
+                with stage.open('rb') as handle:
+                    os.fsync(handle.fileno())
+                os.replace(stage, target)
+            manifest = {
+                'database': filename, 'sha256': digest, 'bytes': target.stat().st_size,
+                'source_revision': source_revision, 'published_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+                'normalization_version': NORMALIZATION_VERSION,
+                'cache_issuer_denominator': len(expected),
+                'counts': {k: result[k] for k in ('issuers', 'stored_facts', 'stored_statements')},
+                'previous_database': previous['database'] if previous else None,
+                'scope': 'available local SEC caches; not index universe or production coverage',
+            }
+            # Store a manifest for each generation before switching the active pointer.
+            for path in (destination / (filename + '.json'), pointer):
+                tmp = pathlib.Path(work) / 'manifest.json'
+                with tmp.open('w') as handle:
+                    json.dump(manifest, handle, sort_keys=True)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(tmp, path)
+            fd = os.open(destination, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            return dict(manifest, published=True, refresh=result)
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with pathlib.Path(path).open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--db', type=pathlib.Path, required=True)
+    p.add_argument('--db', type=pathlib.Path)
     commands = p.add_subparsers(dest='command', required=True)
     build_p = commands.add_parser('build')
     build_p.add_argument('--source', type=pathlib.Path, default=SOURCE)
     build_p.add_argument('--limit', type=int)
+    snapshot_p = commands.add_parser('snapshot')
+    snapshot_p.add_argument('--source', type=pathlib.Path, default=SOURCE)
+    snapshot_p.add_argument('--destination', type=pathlib.Path, required=True)
+    snapshot_p.add_argument('--source-revision', required=True)
     search_p = commands.add_parser('search')
     search_p.add_argument('query')
     search_p.add_argument('--limit', type=int, default=20)
@@ -401,6 +494,11 @@ def main():
         if name == 'normalized':
             q.add_argument('--period-end')
     args = p.parse_args()
+    if args.command == 'snapshot':
+        print(json.dumps(publish_snapshot(args.source, args.destination, args.source_revision), separators=(',', ':')))
+        return
+    if args.db is None:
+        p.error('--db is required for this command')
     with connect(args.db) as db:
         if args.command == 'build':
             output = build(db, args.source, args.limit)

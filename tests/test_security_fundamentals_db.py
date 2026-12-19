@@ -8,6 +8,8 @@ import time
 import math
 import re
 import unittest
+import shutil
+import sqlite3
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -65,6 +67,59 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.db.execute('select count(*) from ticker_observation').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from issuer').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from filed_statement').fetchone()[0], 24)
+
+
+    def test_snapshot_publication_replay_and_failed_refresh(self):
+        root = pathlib.Path(self.temp.name)
+        source = root / 'source'
+        for name in ('companyfacts', 'filed_statements'):
+            (source / name).mkdir(parents=True)
+        fixture = ROOT / 'CapitalSignal/data/fundamentals'
+        cik = '0001045810'
+        cache = source / 'companyfacts' / (cik + '.json.gz')
+        filed = source / 'filed_statements' / (cik + '.json')
+        shutil.copyfile(fixture / 'companyfacts' / cache.name, cache)
+        shutil.copyfile(fixture / 'filed_statements' / filed.name, filed)
+        dest = root / 'snapshots'
+        first = sf.publish_snapshot(source, dest, 'fixture-1')
+        self.assertTrue(first['published'])
+        self.assertEqual(first['counts']['issuers'], 1)
+        self.assertEqual(first['counts']['stored_statements'], 6)
+        pointer = dest / 'current.json'
+        initial = pointer.read_bytes()
+        self.assertEqual(sf.file_sha256(dest / first['database']), first['sha256'])
+        replay = sf.publish_snapshot(source, dest, 'fixture-1')
+        self.assertFalse(replay['published'])
+        self.assertEqual(replay['refresh']['changed'], 0)
+        self.assertEqual(pointer.read_bytes(), initial)
+        # A corrupt cache cannot replace the last good snapshot.
+        original = cache.read_bytes()
+        cache.write_bytes(b'corrupt gzip')
+        with self.assertRaises(OSError):
+            sf.publish_snapshot(source, dest, 'bad')
+        self.assertEqual(pointer.read_bytes(), initial)
+        cache.write_bytes(original)
+        # Incrementally add a second real issuer, retaining the prior generation.
+        second_cik = '0000320193'
+        for kind, suffix in (('companyfacts', '.json.gz'), ('filed_statements', '.json')):
+            name = second_cik + suffix
+            shutil.copyfile(fixture / kind / name, source / kind / name)
+        second = sf.publish_snapshot(source, dest, 'fixture-2')
+        self.assertTrue(second['published'])
+        self.assertEqual(second['refresh']['changed'], 1)
+        self.assertEqual(second['counts']['issuers'], 2)
+        self.assertEqual(second['previous_database'], first['database'])
+        self.assertEqual(sf.file_sha256(dest / first['database']), first['sha256'])
+        prior = sqlite3.connect((dest / first['database']).resolve().as_uri() + '?mode=ro', uri=True)
+        try:
+            self.assertEqual(prior.execute('SELECT count(*) FROM issuer').fetchone()[0], 1)
+        finally:
+            prior.close()
+        current = pointer.read_bytes()
+        cache.unlink()
+        with self.assertRaisesRegex(ValueError, 'lost previously covered issuers'):
+            sf.publish_snapshot(source, dest, 'incomplete')
+        self.assertEqual(pointer.read_bytes(), current)
 
 
     def test_expanded_catalog_extraction_and_scope(self):
