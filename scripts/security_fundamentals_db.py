@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS source_file (
  cik TEXT NOT NULL, kind TEXT NOT NULL, sha256 TEXT NOT NULL,
  PRIMARY KEY(cik,kind), FOREIGN KEY(cik) REFERENCES issuer(cik)
 );
+CREATE TABLE IF NOT EXISTS ticker_observation (
+ cik TEXT NOT NULL, ticker TEXT NOT NULL COLLATE NOCASE, observed_at TEXT NOT NULL,
+ source_sha256 TEXT NOT NULL, source_url TEXT NOT NULL,
+ PRIMARY KEY(cik,ticker,observed_at), FOREIGN KEY(cik) REFERENCES issuer(cik)
+);
+CREATE INDEX IF NOT EXISTS ticker_lookup ON ticker_observation(ticker,observed_at DESC);
+CREATE INDEX IF NOT EXISTS issuer_name_lookup ON issuer(name COLLATE NOCASE);
 CREATE TABLE IF NOT EXISTS fact (
  cik TEXT NOT NULL, metric TEXT NOT NULL, taxonomy TEXT NOT NULL, tag TEXT NOT NULL,
  unit TEXT NOT NULL, start_date TEXT NOT NULL DEFAULT '', end_date TEXT NOT NULL,
@@ -75,7 +82,14 @@ def ingest(db, cache, statement_path=None):
     if statement is not None and statement.get('cik') != cik:
         raise ValueError(f'Filed statement CIK mismatch: {statement_path}')
     old = dict(db.execute('SELECT kind,sha256 FROM source_file WHERE cik=?', (cik,)))
-    if old.get('companyfacts') == digest and (statement is None or old.get('filed_statements') == statement_digest):
+    # Older pilot databases must backfill the ticker observation even when the
+    # cached financial facts and original tables have not changed.
+    ticker = statement.get('ticker') if statement else None
+    observed_at = statement.get('retrieved_at') if statement else None
+    ticker_missing = bool(ticker and observed_at and not db.execute(
+        'SELECT 1 FROM ticker_observation WHERE cik=? AND ticker=? AND observed_at=?',
+        (cik, ticker, observed_at)).fetchone())
+    if not ticker_missing and old.get('companyfacts') == digest and (statement is None or old.get('filed_statements') == statement_digest):
         return {'cik': cik, 'changed': False, 'facts': 0, 'statements': 0}
     count = statements = 0
     with db:
@@ -84,6 +98,12 @@ def ingest(db, cache, statement_path=None):
                    'retrieved_at=excluded.retrieved_at,source_sha256=excluded.source_sha256',
                    (cik, record['entity_name'], record['source_url'], record['retrieved_at'],
                     record.get('source_sha256', digest)))
+        if ticker_missing:
+            # A current collector observation is NOT an effective-dated listing
+            # history. Keep the original observation, source and CIK together.
+            dt.datetime.fromisoformat(observed_at)
+            db.execute('INSERT OR IGNORE INTO ticker_observation VALUES (?,?,?,?,?)',
+                       (cik, ticker, observed_at, statement_digest, record['source_url']))
         if old.get('companyfacts') != digest:
             db.execute('DELETE FROM fact WHERE cik=?', (cik,))
             for metric, observations in record['fields'].items():
@@ -323,6 +343,32 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                          'scope': 'limited cached concept catalog; not full statement coverage'}}
 
 
+def search(db, query, limit=20):
+    """Bounded issuer CIK, name-prefix and observed-ticker-prefix lookup.
+
+    Ticker observations are collector snapshot metadata, not proof of listing
+    effective dates. Never collapse multiple CIKs sharing a ticker.
+    """
+    if not 1 <= limit <= 100:
+        raise ValueError('limit must be 1..100')
+    query = query.strip()
+    if not query or len(query) > 128:
+        raise ValueError('query length must be 1..128')
+    prefix = query.replace('!', '!!').replace('%', '!%').replace('_', '!_') + '%'
+    cik = query.zfill(10) if query.isascii() and query.isdigit() and len(query) <= 10 else ''
+    rows = db.execute(
+        "SELECT i.cik,i.name,i.retrieved_at,i.companyfacts_url,"
+        "(SELECT t.ticker FROM ticker_observation t WHERE t.cik=i.cik "
+        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker,"
+        "(SELECT max(observed_at) FROM ticker_observation t WHERE t.cik=i.cik) AS ticker_observed_at "
+        "FROM issuer i WHERE i.cik=? OR i.name LIKE ? ESCAPE '!' COLLATE NOCASE "
+        "OR i.cik IN (SELECT cik FROM ticker_observation WHERE ticker LIKE ? ESCAPE '!' COLLATE NOCASE) "
+        "ORDER BY CASE WHEN i.cik=? THEN 0 ELSE 1 END, i.name COLLATE NOCASE,i.cik LIMIT ?",
+        (cik, prefix, prefix, cik, limit))
+    return {'query': query, 'results': [dict(row) for row in rows],
+            'limit': limit, 'ticker_basis': 'filed statement collector observation; not effective-dated listing history'}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db', type=pathlib.Path, required=True)
@@ -330,6 +376,9 @@ def main():
     build_p = commands.add_parser('build')
     build_p.add_argument('--source', type=pathlib.Path, default=SOURCE)
     build_p.add_argument('--limit', type=int)
+    search_p = commands.add_parser('search')
+    search_p.add_argument('query')
+    search_p.add_argument('--limit', type=int, default=20)
     for name in ('history', 'metrics', 'statements', 'normalized'):
         q = commands.add_parser(name)
         q.add_argument('cik')
@@ -347,6 +396,8 @@ def main():
     with connect(args.db) as db:
         if args.command == 'build':
             output = build(db, args.source, args.limit)
+        elif args.command == 'search':
+            output = search(db, args.query, args.limit)
         elif args.command == 'history':
             output = history(db, args.cik, args.metric, args.frequency, args.asof)
         elif args.command == 'metrics':
