@@ -58,6 +58,98 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
       - run: python -m unittest tests/test_security_fundamentals_db.py -v
       - run: node --check CapitalSignal/fundamentals/workspace.js
+      - name: Bounded standalone cache capacity rehearsal (no SEC requests)
+        if: github.event.pull_request.number == 85
+        timeout-minutes: 2
+        env:
+          SAMPLE_LIMIT: '32'
+        run: |
+          set -eu
+          export REHEARSAL_DIR="$(mktemp -d)"
+          trap 'rm -rf "$REHEARSAL_DIR"' EXIT
+          git ls-tree -r --name-only HEAD -- CapitalSignal/data/fundamentals/companyfacts CapitalSignal/data/fundamentals/filed_statements > "$REHEARSAL_DIR/tree.txt"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re
+          root = pathlib.Path(os.environ['REHEARSAL_DIR'])
+          paths = (root / 'tree.txt').read_text().splitlines()
+          caches = {pathlib.PurePosixPath(p).name.split('.')[0]: p for p in paths
+                    if re.fullmatch(r'CapitalSignal/data/fundamentals/companyfacts/\d{10}\.json\.gz', p)}
+          filed = {pathlib.PurePosixPath(p).stem: p for p in paths
+                   if re.fullmatch(r'CapitalSignal/data/fundamentals/filed_statements/\d{10}\.json', p)}
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert pilots <= caches.keys(), 'required pilot caches missing'
+          limit = int(os.environ['SAMPLE_LIMIT'])
+          remaining = sorted(caches.keys() - pilots,
+                             key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())
+          selected = sorted(pilots | set(remaining[:limit-len(pilots)]))
+          selected_paths = [caches[cik] for cik in selected]
+          selected_paths += [filed[cik] for cik in selected if cik in filed]
+          (root / 'selected.txt').write_text('\n'.join('/' + p for p in selected_paths) + '\n')
+          (root / 'inventory.json').write_text(json.dumps({
+              'tree_cache_issuer_denominator': len(caches),
+              'tree_filed_issuer_denominator': len(filed),
+              'sample_ciks': selected,
+              'sample_filed_issuers': len(set(selected) & filed),
+              'sample_selection': 'four fixed pilot CIKs plus deterministic SHA256-ranked remainder',
+          }))
+          PY
+          git sparse-checkout add --stdin < "$REHEARSAL_DIR/selected.txt"
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, pathlib, resource, sqlite3, subprocess, time
+          from contextlib import closing
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+          root = pathlib.Path(os.environ['REHEARSAL_DIR'])
+          inventory = json.loads((root / 'inventory.json').read_text())
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          ciks = set(inventory['sample_ciks'])
+          assert {p.name.split('.')[0] for p in (source / 'companyfacts').glob('*.json.gz')} == ciks
+          source_bytes = sum(p.stat().st_size for kind in ('companyfacts', 'filed_statements')
+                             for p in (source / kind).glob('*') if p.is_file())
+          revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          start = time.perf_counter()
+          manifest = sf.publish_snapshot(source, root / 'snapshots', revision)
+          build_seconds = time.perf_counter() - start
+          start = time.perf_counter()
+          replay = sf.publish_snapshot(source, root / 'snapshots', revision)
+          replay_seconds = time.perf_counter() - start
+          assert manifest['counts']['issuers'] == len(ciks)
+          assert not replay['published'] and replay['refresh']['changed'] == 0
+          assert manifest['sha256'] == replay['sha256']
+          db_path = root / 'snapshots' / manifest['database']
+          with closing(sqlite3.connect(db_path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+              coverage = dict(db.execute('SELECT metric,count(DISTINCT cik) FROM fact GROUP BY metric'))
+              ticker_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation').fetchone()[0]
+              filed_issuers = db.execute('SELECT count(DISTINCT cik) FROM filed_statement').fetchone()[0]
+          app = create_app(root / 'snapshots')
+          samples = []
+          for cik in sorted(ciks):
+              for _ in range(3):
+                  status = []
+                  start = time.perf_counter_ns()
+                  body = b''.join(app({'REQUEST_METHOD': 'GET',
+                      'PATH_INFO': '/v1/fundamentals/normalized',
+                      'QUERY_STRING': 'cik=' + cik + '&frequency=quarterly'},
+                      lambda s, h: status.append(s)))
+                  elapsed = (time.perf_counter_ns() - start) / 1e6
+                  assert status == ['200 OK'], (cik, status, body[:200])
+                  assert json.loads(body)['generation']['sha256'] == manifest['sha256']
+                  samples.append(elapsed)
+          samples.sort()
+          import math
+          print('FUNDAMENTALS_CAPACITY_EVIDENCE ' + json.dumps({
+              **inventory, 'source_revision': revision, 'sample_source_bytes': source_bytes,
+              'sample_database_bytes': manifest['bytes'], 'sample_counts': manifest['counts'],
+              'sample_metric_issuer_counts': coverage, 'sample_ticker_issuers': ticker_issuers,
+              'sample_filed_table_issuers': filed_issuers,
+              'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
+              'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              'normalized_local_dispatch_ms': {'samples': len(samples),
+                  'p50': samples[math.ceil(.5*len(samples))-1],
+                  'p95': samples[math.ceil(.95*len(samples))-1]},
+              'scope': 'bounded cache sample on isolated PR runner; not full universe, HTTP, hosted storage or production'
+          }, separators=(',', ':')), flush=True)
+          PY
   ingest:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
