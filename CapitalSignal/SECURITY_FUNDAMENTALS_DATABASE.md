@@ -1,0 +1,26 @@
+# Standalone security fundamentals read database
+
+This read model uses the existing SEC companyfacts caches and original filing statement tables. It contains **no investor or fund holdings**. The original caches stay authoritative; the SQLite file can be rebuilt. This first increment is an isolated local pilot, not a production endpoint or complete coverage claim.
+
+## Run the pilot
+
+```bash
+python scripts/security_fundamentals_db.py --db /tmp/security-fundamentals.sqlite build --limit 3
+python scripts/security_fundamentals_db.py --db /tmp/security-fundamentals.sqlite history 0001045810 revenue --frequency annual --asof 2026-12-19
+python scripts/security_fundamentals_db.py --db /tmp/security-fundamentals.sqlite statements 0001418135 --period quarterly
+python scripts/security_fundamentals_db.py --db /tmp/security-fundamentals.sqlite metrics 0000320193
+python -m unittest tests/test_security_fundamentals_db.py -v
+```
+
+Omit `--limit` to ingest every locally available `companyfacts/*.json.gz` cache. Each issuer refresh is transactional. Unchanged source hashes skip replay, while changed hashes replace only that issuer's derived facts. Original filing tables are separate and preserve the SEC report URL, accession, period, filing date and cell layout. Lookup indexes cover issuer, metric, period and filing vintage.
+
+`history` requires both the financial period end and filing date to precede `--asof`. Annual and quarterly duration filters avoid presenting YTD cash flow as a discrete quarter. The latest eligible filing of each period is chosen; original vintages remain in `fact` for earlier as-of queries. Derived margins require matching revenue and earnings start/end dates and expose input accessions. The API currently marks market multiples unavailable, because the existing cache has no validated dated security prices and enterprise value inputs. Never infer prices or historical ticker identity from current universe holdings.
+
+## Production gates
+
+1. Extend source extraction and reconciliation to complete balance sheets and cash flow concepts, including debt, cash and the share basis needed for source-backed multiples. Obtain an authorized dated price source, with currency and timestamp, before computing valuation multiples.
+2. Validate annual and quarterly statements and amended facts for NVDA, AAPL and KDP; compare selected values to linked original filings. Measure full universe coverage and query p50/p95 latency. Keep unavailable fields explicit.
+3. Run the database build in a separate worker with independent storage and checkpoint from ownership reconstruction. Verify both make durable progress during overlapping runs and respect the shared SEC request budget. Avoid generated database files in Git history.
+4. Add a reviewed read-only serving endpoint and connect the fundamentals site to it, with bounded pagination, release switching and rollback. Smoke production lookups and source links for NVDA, AAPL and KDP before claiming completion.
+
+The ownership database is neither a prerequisite nor a target of this schema. Any future combined product needs a separately reviewed scope and dated identifier contract.
