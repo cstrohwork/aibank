@@ -15,6 +15,7 @@ from verify_ownership_d1_readback import POSITION_COLUMNS, read_audit, readback_
 class OwnershipD1ReadbackTests(unittest.TestCase):
     def setUp(self):
         self.audit = {
+            "manifest_sha256": "c" * 64,
             "period": "2026-09-30", "release_date": "2026-12-19",
             "coverage": {"firm:NVDA": 1, "fund:NVDA": 1},
             "rows": [
@@ -30,30 +31,34 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
         self.pin = hashlib.sha256(self.payload).hexdigest()
         self.release = "canonical-" + self.pin
         self.active = "expanded-20261219-89fa457013ac"
-        db = sqlite3.connect(":memory:")
+        db = self.db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.row_factory = sqlite3.Row
         db.executescript("""
             CREATE TABLE ownership_releases (release_id TEXT PRIMARY KEY, status TEXT,
-                report_period TEXT, published_at TEXT);
+                report_period TEXT, published_at TEXT, source_database_sha256 TEXT, audit_sha256 TEXT);
             CREATE TABLE ownership_positions (release_id TEXT, lane TEXT, security_id TEXT,
                 reporter_id TEXT, reporter_name TEXT, report_period TEXT, shares TEXT,
                 value_usd TEXT, accession TEXT, source_row INTEGER, filing_date TEXT, source_url TEXT);
         """)
-        db.executemany("INSERT INTO ownership_releases VALUES (?, ?, ?, ?)", [
-            (self.release, "staged", self.audit["period"], self.audit["release_date"]),
-            (self.active, "active", self.audit["period"], self.audit["release_date"]),
-            ("older", "retired", self.audit["period"], self.audit["release_date"]),
+        db.executemany("INSERT INTO ownership_releases VALUES (?, ?, ?, ?, ?, ?)", [
+            (self.release, "staged", self.audit["period"], self.audit["release_date"],
+             self.audit["manifest_sha256"], self.pin),
+            (self.active, "active", self.audit["period"], self.audit["release_date"], "d" * 64, "e" * 64),
+            ("older", "retired", self.audit["period"], self.audit["release_date"], "d" * 64, "f" * 64),
         ])
         db.executemany("INSERT INTO ownership_positions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                        [(self.release, *row) for row in self.audit["rows"]])
-        self.results = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
-                        for query in readback_queries(self.release)]
+        self.results = self.read_results()
         self.releases = self.results[0]["results"]
         self.positions = self.results[1]["results"]
 
     def verify(self):
         return verify_readback(self.audit, self.pin, self.active, self.results)
+
+    def read_results(self, page_size=250):
+        return [{"success": True, "results": [dict(row) for row in self.db.execute(query)]}
+                for query in readback_queries(self.release, self.audit, page_size)]
 
     def test_returns_count_only_after_exact_sql_readback(self):
         self.assertEqual(set(self.positions[0]), set(POSITION_COLUMNS))
@@ -84,8 +89,43 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "1 missing, 0 unexpected"):
             self.verify()
         self.results[1]["success"] = False
-        with self.assertRaisesRegex(ValueError, "two successful"):
+        with self.assertRaisesRegex(ValueError, "all ordered position pages"):
             self.verify()
+
+    def test_checks_recorded_manifest_and_audit_digests(self):
+        staged = next(row for row in self.releases if row["status"] == "staged")
+        for field in ("audit_sha256", "source_database_sha256"):
+            with self.subTest(field=field):
+                original = staged[field]
+                staged[field] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "metadata does not match"):
+                    self.verify()
+                staged[field] = original
+
+    def test_range_readback_rejects_truncated_reordered_and_unexpected_rows(self):
+        results = self.read_results(1)
+        self.assertEqual(verify_readback(self.audit, self.pin, self.active, results, 1)["verified_rows"], 2)
+        with self.assertRaisesRegex(ValueError, "all ordered position pages"):
+            verify_readback(self.audit, self.pin, self.active, results[:-1], 1)
+        with self.assertRaisesRegex(ValueError, "differ on page 1"):
+            verify_readback(self.audit, self.pin, self.active, [results[0], results[2], results[1]], 1)
+        for after in (False, True):
+            row = list(self.audit["rows"][1 if after else 0])
+            row[7] = "9999999999-26-999999" if after else "0000000000-26-000001"
+            with self.subTest(after=after), self.db:
+                self.db.execute("INSERT INTO ownership_positions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                (self.release, *row))
+                with self.assertRaisesRegex(ValueError, f"page {2 if after else 1}: 0 missing, 1 unexpected"):
+                    verify_readback(self.audit, self.pin, self.active, self.read_results(1), 1)
+                self.db.execute("DELETE FROM ownership_positions WHERE accession=?", (row[7],))
+
+    def test_rejects_ambiguous_or_unbounded_query_plans(self):
+        for size in (0, 251):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "page size"):
+                readback_queries(self.release, self.audit, size)
+        audit = {**self.audit, "rows": self.audit["rows"] * 2}
+        with self.assertRaisesRegex(ValueError, "unique position keys"):
+            readback_queries(self.release, audit)
 
     def test_rejects_bad_input_digest_and_release_id(self):
         with TemporaryDirectory() as root:
@@ -95,4 +135,4 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checksum differs"):
                 read_audit(path, "a" * 64)
         with self.assertRaisesRegex(ValueError, "canonical staging release"):
-            readback_queries("other")
+            readback_queries("other", self.audit)

@@ -23,15 +23,28 @@ Apply only reviewed `stage.sql` to the existing database. An interrupted staged 
 
 ### Verify the staged release before activation
 
-Use the reviewed audit digest and the currently reviewed active release ID. Run the generated SELECT statements with the existing authorized database connection and save the JSON response privately.
+Use the reviewed audit digest and the currently reviewed active release ID. Use one D1 call per generated SELECT and retain the ordered JSON results in a new private directory under the existing approved workspace. Choose a page size within the documented verifier range of 1–250 and use the same size for both commands.
 
 ```bash
-python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" > "$READBACK_SQL"
-npx wrangler d1 execute capitalsignal-ownership-pilot --remote --command "$(cat "$READBACK_SQL")" --json > "$READBACK_JSON"
-python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" --readback "$READBACK_JSON" > "$READBACK_RECEIPT"
+(
+  set -eu
+  umask 077
+  READBACK_DIR=$(mktemp -d "$PRIVATE_WORKDIR/readback.XXXXXX")
+  python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" \
+    --page-size "$PAGE_SIZE" > "$READBACK_DIR/queries.sql"
+  n=0
+  while IFS= read -r sql; do
+    n=$((n + 1))
+    result=$(printf '%08d.json' "$n")
+    npx wrangler d1 execute capitalsignal-ownership-pilot --remote --command "$sql" --json > "$READBACK_DIR/$result"
+  done < "$READBACK_DIR/queries.sql"
+  jq -s add "$READBACK_DIR"/*.json > "$READBACK_DIR/results"
+  python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" \
+    --page-size "$PAGE_SIZE" --readback "$READBACK_DIR/results" > "$READBACK_RECEIPT"
+)
 ```
 
-The verifier requires the expected active rollback release and an independently staged candidate. It compares every position field, including decimal values, accession, source row and SEC URL, and emits a count-only receipt. A count match alone is insufficient. This gate runs read-only. Activation must be separately reviewed and use a D1 atomic batch rather than an explicit SQL transaction.
+The verifier checks the active rollback release and the staged candidate’s stored snapshot and audit digests. It compares every position field, including decimal values, accession, source row and SEC URL, and emits a count-only receipt. The pages cover the complete ordered key space, including before and after the audited positions. Each query returns up to one extra line to detect unexpected data. Reuse a receipt only for the candidate and retained release it identifies. Activation must be separately reviewed and use a D1 atomic batch.
 
 See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [Wrangler D1 execute](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-execute).
 
