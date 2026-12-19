@@ -9,6 +9,7 @@ tested only after GitHub Pages is available.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
@@ -166,6 +167,110 @@ def _check_manifest_references(site: Path, errors: list[str]) -> int:
     return checked
 
 
+def _check_ownership_pages(site: Path, errors: list[str]) -> int:
+    data = site / "CapitalSignal/ownership/data"
+    bases = (("pages", "firm"), ("funds", "fund"), ("changes/firm", "firm"), ("changes/fund", "fund"))
+    count = 0
+    generations = set()
+    first_filings = {}
+    for directory, lane in bases:
+        for ticker in ("AAPL", "KDP", "NVDA"):
+            group = data / directory / ticker
+            if not group.is_dir():
+                continue
+            label = group.relative_to(site).as_posix()
+            index = _json(site, label + "/index.json", errors)
+            if not isinstance(index, dict):
+                continue
+            entries = index.get("pages")
+            digest = index.get("candidate_sha256")
+            source = index.get("source_commit")
+            period = index.get("report_date")
+            prior = index.get("prior_report_date")
+            is_change = directory.startswith("changes/")
+            page_size = index.get("page_size")
+            if (
+                not isinstance(entries, dict) or index.get("ticker") != ticker or index.get("lane", "firm") != lane
+                or not re.fullmatch(r"[0-9a-f]{64}", str(digest))
+                or not re.fullmatch(r"[0-9a-f]{40}", str(source))
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", str(period))
+                or type(page_size) is not int or not 1 <= page_size <= 250
+                or (is_change and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", str(prior)) or prior >= period))
+            ):
+                errors.append(f"{label} has invalid ownership page index")
+                continue
+            generations.add((digest, source, period))
+            expected_names = {f"{number:04}.json" for number in range(1, len(entries) + 1)}
+            if entries.keys() != expected_names or {p.name for p in group.iterdir() if p.is_file()} != expected_names | {"index.json"}:
+                errors.append(f"{label} has missing, unexpected or nonconsecutive pages")
+                continue
+            rows_seen = 0
+            first_positions = None
+            for number, name in enumerate(sorted(entries), 1):
+                checked = entries[name]
+                page = _json(site, label + "/" + name, errors)
+                data_bytes = (group / name).read_bytes()
+                rows = page.get("positions") if isinstance(page, dict) else None
+                if (
+                    not isinstance(checked, dict) or not isinstance(page, dict)
+                    or hashlib.sha256(data_bytes).hexdigest() != checked.get("sha256")
+                    or not isinstance(rows, list) or not 1 <= len(rows) <= page_size
+                    or (number < len(entries) and len(rows) != page_size) or len(rows) != checked.get("rows")
+                    or (page.get("ticker"), page.get("report_date"), page.get("source_commit"), page.get("candidate_sha256"))
+                    != (ticker, period, source, digest)
+                    or page.get("lane", "firm") != lane or page.get("page") != number
+                    or page.get("prior_report_date") != prior
+                    or (not is_change and (page.get("first_rank"), page.get("last_rank"))
+                        != (rows_seen + 1, rows_seen + len(rows)))
+                ):
+                    errors.append(f"{label}/{name} disagrees with its ownership page index")
+                else:
+                    rows_seen += len(rows)
+                    if number == 1 and not is_change:
+                        first_positions = rows
+                count += 1
+            coverage = index.get("coverage")
+            if is_change:
+                declared_rows = sum(coverage.values()) if isinstance(coverage, dict) and all(
+                    type(value) is int and value >= 0 for value in coverage.values()
+                ) else None
+            else:
+                declared_rows = index.get("eligible_funds" if lane == "fund" else "eligible_managers")
+            if type(declared_rows) is not int or rows_seen != declared_rows:
+                errors.append(f"{label} disagrees with its published ownership position count")
+            if first_positions is not None:
+                for row in first_positions:
+                    if isinstance(row, dict) and isinstance(row.get("accession"), str):
+                        stamp = (lane, period, row.get("filed_at"), row.get("source_url"))
+                        if first_filings.setdefault(row["accession"], stamp) != stamp:
+                            errors.append(f"{label} has inconsistent first-page filing {row['accession']}")
+            if not is_change and lane == "firm":
+                top_label = f"CapitalSignal/ownership/data/{ticker}.json"
+                top = _json(site, top_label, errors)
+                if not isinstance(top, dict) or (
+                    top.get("ticker"), top.get("period"), top.get("source_commit"),
+                    top.get("eligible_managers"), top.get("positions"),
+                ) != (ticker, period, source, declared_rows, first_positions or []):
+                    errors.append(f"{top_label} disagrees with its ranked first page")
+    if len(generations) > 1:
+        errors.append("ownership pages mix audited checkpoint generations")
+    context_label = "CapitalSignal/ownership/data/filing-context.json"
+    if generations and (data / "filing-context.json").is_file():
+        context = _json(site, context_label, errors)
+        filings = context.get("filings") if isinstance(context, dict) else None
+        if not isinstance(filings, dict) or any(context.get("source_commit") != source for _, source, _ in generations):
+            errors.append(f"{context_label} disagrees with the ranked source checkpoint")
+        else:
+            for accession, expected in first_filings.items():
+                filing = filings.get(accession)
+                if not isinstance(filing, dict) or (
+                    filing.get("accession"), filing.get("lane"), filing.get("report_date"),
+                    filing.get("filed_at"), filing.get("source_url"),
+                ) != (accession, *expected):
+                    errors.append(f"{context_label} disagrees with first-page filing {accession}")
+    return count
+
+
 def validate(site: Path) -> dict:
     errors: list[str] = []
     nojekyll = site / ".nojekyll"
@@ -246,6 +351,7 @@ def validate(site: Path) -> dict:
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             errors.append(f"invalid JSON {path.relative_to(site)}: {exc}")
     manifest_references = _check_manifest_references(site, errors)
+    ownership_pages = _check_ownership_pages(site, errors)
     return {
         "html_files": len(html_files),
         "css_files": len(css_files),
@@ -256,6 +362,7 @@ def validate(site: Path) -> dict:
         "root_local_references": root_local_references,
         "root_code_requests": root_code_requests,
         "manifest_references": manifest_references,
+        "ownership_pages": ownership_pages,
         "nojekyll_ready": nojekyll_ready,
         "pages_workflow_ready": pages_workflow_ready,
         "error_count": len(errors),

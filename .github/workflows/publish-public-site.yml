@@ -2,7 +2,7 @@ name: Stage reviewed public site
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: [Refresh sustainability disclosures]
+    workflows: [Refresh sustainability disclosures, S&P 1500 fundamentals ingestion]
     types: [completed]
     branches: [main]
   pull_request:
@@ -27,10 +27,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: public-site-publish
+  group: ${{ github.event_name == 'pull_request' && format('public-site-publish-pr-{0}', github.event.pull_request.number) || 'public-site-publish' }}
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

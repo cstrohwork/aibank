@@ -21,7 +21,31 @@
   <p class="subtitle">Project, data pipeline, and GitHub worker status</p>
   <a class="skunk-nav" href="#initiative-calendar">View initiative calendar ↓</a> <a class="skunk-nav" href="#skunkworks">Explore Skunkworks initiatives ↓</a>
 </header>
-<main class="wrap">
+<main class="wrap"><section id="fundamentals-pilot-recovery" class="card" style="margin:20px 0;padding:18px">
+<h2>Financial statement coverage</h2><p>Annual and quarterly SEC income statements, balance sheets and cash-flow statements. Counts below reflect files this dashboard can retrieve.</p>
+<table><thead><tr><th>Issuer</th><th>Annual statements</th><th>Quarterly statements</th></tr></thead><tbody id="fundPilotRows">
+<tr data-cik="0001045810"><th>NVDA</th><td>Loading…</td><td>Loading…</td></tr>
+<tr data-cik="0001418135"><th>KDP</th><td>Loading…</td><td>Loading…</td></tr>
+<tr data-cik="0000320193"><th>AAPL</th><td>Loading…</td><td>Loading…</td></tr>
+<tr data-cik="0000064040"><th>SPGI</th><td>Loading…</td><td>Loading…</td></tr>
+</tbody></table><p>Original December 6 and December 8–9 delivery targets were missed. <a href="../fundamentals/">Open financial statements</a> · <a href="https://github.com/cstrohwork/aibank/commit/71b43d4eb18a8938807895781135c58f4d3b024c">SEC collection record</a> · <a href="https://github.com/cstrohwork/aibank/issues/21">Release registry</a></p></section>
+<script>
+for (const row of document.querySelectorAll('#fundPilotRows tr')) {
+  const cik = row.dataset.cik;
+  fetch('../data/fundamentals/filed_statements/' + cik + '.json').then(async response => {
+    if (!response.ok) throw Error();
+    const filing = await response.json();
+    if (filing.cik !== cik) throw Error();
+    ['annual', 'quarterly'].forEach((period, index) => {
+      const record = filing.periods?.[period];
+      const count = ['income_statement','balance_sheet','cash_flow'].filter(key =>
+        record?.statements?.[key]?.rows?.length && record.statements[key].source_url
+      ).length;
+      row.cells[index + 1].textContent = count + ' / 3' + (record ? ' · ' + record.period_end : '');
+    });
+  }).catch(() => { row.cells[1].textContent = row.cells[2].textContent = 'Unavailable'; });
+}
+</script>
 <section class="ops-overview" id="operations-overview" aria-labelledby="opsTitle">
   <div class="section-head"><div><h2 id="opsTitle">Operations overview</h2><p id="opsCheckpoint">Loading published checkpoints…</p></div></div>
   <div class="ops-grid">
