@@ -7,6 +7,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/**'
+      - 'ownership-pilot/**'
   push:
     branches: [main]
     paths:
@@ -44,6 +45,9 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: --retries 2 --timeout 15 duckdb==1.4.3
       - name: Verify ingestion and calculation regressions
         run: python -m unittest discover -s tests -v
+      - name: Verify D1 ownership reader contract
+        if: ${{ github.event_name == 'pull_request' && hashFiles('ownership-pilot/worker.test.mjs') != '' }}
+        run: node --test ownership-pilot/worker.test.mjs
       - name: Verify ownership visualization gates
         run: node --test tests/atlas-core.test.cjs
       - name: Validate latest committed data

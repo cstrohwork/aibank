@@ -4,6 +4,50 @@ import worker from './worker.mjs';
 const calls=[];
 const env={OWNERSHIP_DB:{prepare(sql){calls.push(sql);return {all:async()=>({results:[{release_id:'a',report_period:'2026-09-30',published_at:'2026-12-19'}]}),bind(...args){calls.push(args);return {all:async()=>({results:[{reporter_id:'source',source_row:4}]})}}}}}};
 const req=(suffix='',init={})=>new Request('https://example.invalid/ownership/v1/positions'+suffix,init);
-test('parameterized firm and fund queries preserve separate lanes and coverage',async()=>{for(const [ticker,lane,id] of [['NVDA','firm','67066G104'],['KDP','fund','49271V100'],['AAPL','firm','037833100']]){const r=await worker.fetch(req('?ticker='+ticker+'&lane='+lane,{headers:{Origin:'https://ainvestmentbank.ai'}}),env);assert.equal(r.status,200);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://ainvestmentbank.ai');const v=await r.json();assert.equal(v.lane,lane);assert.equal(v.positions.length,1);assert.match(v.coverage,/not a complete register/);assert.deepEqual(calls.at(-1),['a',lane,'cusip:'+id,'2026-09-30']);}});
+test('parameterized firm and fund queries preserve separate lanes and coverage',async()=>{for(const [ticker,lane,id] of [['NVDA','firm','67066G104'],['KDP','fund','49271V100'],['AAPL','firm','037833100']]){const r=await worker.fetch(req('?ticker='+ticker+'&lane='+lane,{headers:{Origin:'https://ainvestmentbank.ai'}}),env);assert.equal(r.status,200);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://ainvestmentbank.ai');const v=await r.json();assert.equal(v.lane,lane);assert.equal(v.positions.length,1);assert.match(v.coverage,/not a complete register/);assert.equal(v.next_cursor,null);assert.deepEqual(calls.at(-1),['a',lane,'cusip:'+id,'2026-09-30',251]);}});
 test('rejects unbounded queries, duplicate parameters, unknown origin and writes',async()=>{for(const [suffix,init,status] of [['?ticker=BAD&lane=firm',{},400],['?ticker=NVDA&ticker=KDP&lane=firm',{},400],['?ticker=NVDA&lane=firm&sql=1',{},400],['?ticker=NVDA&lane=firm',{headers:{Origin:'https://evil.invalid'}},403],['?ticker=NVDA&lane=firm',{method:'POST'},405]]){assert.equal((await worker.fetch(req(suffix,init),env)).status,status);}});
 test('fails closed without unique active release',async()=>{for(const results of [[],[{},{}]]){const db={OWNERSHIP_DB:{prepare:()=>({all:async()=>({results})})}};assert.equal((await worker.fetch(req('?ticker=NVDA&lane=firm'),db)).status,503)}});
+
+test('continues on the same release with accession and numeric row ordering', async () => {
+  const first = '0000000001-26-000001';
+  const second = '0000000002-26-000001';
+  const source = [{accession:first,source_row:2},{accession:first,source_row:10},
+    {accession:second,source_row:1}];
+  const select = [];
+  const fixtures = {OWNERSHIP_DB:{prepare(sql) {return {
+    all: async () => ({results:[{release_id:'active-1',report_period:'2026-09-30'}]}),
+    bind(...args) {
+      select.push([sql,args]);
+      const boundary = args.length === 7 ? args.slice(4,6) : null;
+      return {all:async()=>({results:source.filter(row=>!boundary ||
+        row.accession>boundary[0] || row.accession===boundary[0] && row.source_row>boundary[1]
+      ).slice(0,args.at(-1))})};
+    }
+  };}}};
+  const page1 = await worker.fetch(req('?ticker=NVDA&lane=firm&limit=2'),fixtures);
+  assert.equal(page1.status,200);
+  const start = await page1.json();
+  assert.deepEqual(start.positions,source.slice(0,2));
+  assert.equal(start.next_cursor,first+':10');
+  const query = new URLSearchParams({ticker:'NVDA',lane:'firm',limit:'2',release_id:start.release_id,cursor:start.next_cursor});
+  const page2 = await worker.fetch(req('?'+query),fixtures);
+  assert.equal(page2.status,200);
+  const end = await page2.json();
+  assert.deepEqual(end.positions,source.slice(2));
+  assert.equal(end.next_cursor,null);
+  assert.match(select[1][0],/\(accession, source_row\) > \(\?, \?\).*ORDER BY accession,source_row LIMIT \?/);
+  assert.deepEqual(select[1][1],['active-1','firm','cusip:67066G104','2026-09-30',first,10,3]);
+  query.set('release_id','retired');
+  assert.equal((await worker.fetch(req('?'+query),fixtures)).status,409);
+  assert.equal(select.length,2);
+});
+
+test('validates limits, ordering keys and release pins before reading', async () => {
+  const base = '?ticker=NVDA&lane=firm';
+  for (const query of ['&limit=251','&limit=0','&limit=1.5','&limit=2&limit=3',
+    '&cursor=0000000001-26-000001:1','&release_id=a&cursor=bad',
+    '&release_id=a&cursor=0000000001-26-000001:0','&release_id=',
+    '&release_id=a&release_id=b']) {
+    assert.equal((await worker.fetch(req(base+query),{})).status,400,query);
+  }
+});
