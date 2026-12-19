@@ -1,10 +1,50 @@
 // Read-only, bounded public SEC filing pilot. No raw archives or admin endpoints.
-const securities = Object.freeze({NVDA:'cusip:67066G104',KDP:'cusip:49271V100',AAPL:'cusip:037833100'});
+const securities = Object.freeze({
+  AAPL: 'cusip:037833100', KDP: 'cusip:49271V100',
+  NVDA: 'cusip:67066G104', SPGI: 'cusip:78409V104',
+});
 const maxPageSize = 250;
 const queryFields = ['ticker', 'reporter_id', 'lane', 'limit', 'release_id', 'cursor'];
 const cursorPattern = /^([0-9]{10}-[0-9]{2}-[0-9]{6}):([1-9][0-9]{0,14})$/;
 const reporterPatterns = {firm: /^cik:[0-9]{10}$/, fund: /^series:S[0-9]{9}$/};
 const origins = new Set(['https://ainvestmentbank.ai','https://www.ainvestmentbank.ai']);
+
+function positionRequest(params, releasePin) {
+  if (params.has('ticker') === params.has('reporter_id')) return null;
+  const ticker = params.get('ticker'), reporterId = params.get('reporter_id'), lane = params.get('lane');
+  if (!Object.hasOwn(reporterPatterns, lane) ||
+      (ticker !== null ? !Object.hasOwn(securities, ticker) : !reporterPatterns[lane].test(reporterId))) {
+    return null;
+  }
+  const scope = lane + '/' + (ticker ?? reporterId) + '/';
+  const max = params.get('limit') ?? String(maxPageSize);
+  const cursorValue = params.get('cursor');
+  const cursor = cursorValue?.startsWith(scope) ? cursorPattern.exec(cursorValue.slice(scope.length)) : null;
+  if (!/^[1-9][0-9]{0,2}$/.test(max) || Number(max) > maxPageSize || (cursorValue !== null && (!releasePin || !cursor))) {
+    return null;
+  }
+  return {ticker, reporterId, lane, scope, cursor, limit: Number(max)};
+}
+
+async function releaseCoverage(db, meta) {
+  const approved = Object.entries(securities);
+  const placeholders = approved.map(() => '(?, ?)').join(', ');
+  const hasLane = lane => `EXISTS (
+    SELECT 1 FROM ownership_positions p
+    WHERE p.release_id = scope.release_id AND p.report_period = scope.report_period
+      AND p.security_id = approved.security_id AND p.lane = '${lane}'
+  ) AS ${lane}`;
+  const result = await db.prepare(`
+    WITH approved(ticker, security_id) AS (VALUES ${placeholders}),
+         scope(release_id, report_period) AS (VALUES (?, ?))
+    SELECT ticker, security_id, ${hasLane('firm')}, ${hasLane('fund')}
+    FROM approved CROSS JOIN scope ORDER BY ticker
+  `).bind(...approved.flat(), meta.release_id, meta.report_period).all();
+  return result.results.map(({ticker, security_id, firm, fund}) => ({
+    ticker, security_id, firm: firm === 1, fund: fund === 1,
+  }));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
@@ -13,24 +53,17 @@ export default {
     const reply = (body,status=200) => new Response(JSON.stringify(body),{status,headers});
     if (origin && !origins.has(origin)) return reply({error:'origin not supported'},403);
     if (request.method !== 'GET') return reply({error:'method not allowed'},405);
-    if (url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
+    const coverageRoute = url.pathname === '/ownership/v1/coverage';
+    if (!coverageRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
     const params = url.searchParams;
-    if ([...params.keys()].some(key => !queryFields.includes(key) || params.getAll(key).length !== 1) ||
-        params.has('ticker') === params.has('reporter_id')) return reply({error:'invalid ownership query'},400);
-    const ticker = params.get('ticker'), reporterId = params.get('reporter_id'), lane = params.get('lane');
-    if (!Object.hasOwn(reporterPatterns, lane) ||
-        (ticker !== null ? !Object.hasOwn(securities, ticker) : !reporterPatterns[lane].test(reporterId))) {
-      return reply({error:'unsupported ticker or reporter ID for lane'},400);
+    const allowedFields = coverageRoute ? ['release_id'] : queryFields;
+    if ([...params.keys()].some(key => !allowedFields.includes(key) || params.getAll(key).length !== 1)) {
+      return reply({error:'invalid ownership query'},400);
     }
-    const scope = lane + '/' + (ticker ?? reporterId) + '/';
-    const max = params.get('limit') ?? String(maxPageSize);
     const releasePin = params.get('release_id');
-    const cursorValue = params.get('cursor');
-    const cursor = cursorValue?.startsWith(scope) ? cursorPattern.exec(cursorValue.slice(scope.length)) : null;
-    if (!/^[1-9][0-9]{0,2}$/.test(max) || Number(max) > maxPageSize ||
-        (releasePin !== null && !/^[a-z0-9-]{1,128}$/.test(releasePin)) ||
-        (params.has('cursor') && (!releasePin || !cursor))) return reply({error:'invalid ownership page'},400);
-    const limit = Number(max);
+    if (releasePin !== null && !/^[a-z0-9-]{1,128}$/.test(releasePin)) return reply({error:'invalid release pin'},400);
+    const position = coverageRoute ? null : positionRequest(params, releasePin);
+    if (!coverageRoute && position === null) return reply({error:'invalid ownership page'},400);
     try {
       const release = await env.OWNERSHIP_DB.prepare("SELECT release_id,report_period,published_at FROM ownership_releases WHERE status='active' LIMIT 2").all();
       if (release.results.length!==1) return reply({error:'no unique active release'},503);
@@ -38,6 +71,11 @@ export default {
       if (releasePin !== null && releasePin !== meta.release_id) {
         return reply({error:'ownership release changed; restart pagination'},409);
       }
+      if (coverageRoute) {
+        const issuers = await releaseCoverage(env.OWNERSHIP_DB, meta);
+        return reply({release_id: meta.release_id, period: meta.report_period, issuers});
+      }
+      const {ticker, reporterId, lane, scope, cursor, limit} = position;
       const args = [meta.release_id,lane,ticker === null ? reporterId : securities[ticker],meta.report_period];
       if (cursor) args.push(cursor[1],Number(cursor[2]));
       const after = cursor ? ' AND (accession, source_row) > (?, ?)' : '';
