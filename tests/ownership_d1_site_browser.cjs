@@ -5,8 +5,10 @@ const {chromium} = require(process.env.OWNERSHIP_PLAYWRIGHT_MODULE || 'playwrigh
 
 const pageUrl = pathToFileURL(path.join(__dirname, '../CapitalSignal/ownership/index.html')).href;
 const period = '2026-09-30';
-const position = source_row => ({
-  reporter_name: '=Firm A', reporter_id: 'cik:0000000001', shares: '10.25', value_usd: '100.0001',
+const reporterFor = lane => lane === 'fund' ? 'series:S000000001' : 'cik:0000000001';
+const position = (source_row, lane) => ({
+  reporter_name: lane === 'fund' ? '=Fund A' : '=Firm A', reporter_id: reporterFor(lane),
+  shares: '10.25', value_usd: '100.0001',
   accession: '0000000001-26-000001', source_row, filing_date: '2026-11-01',
   source_url: 'https://www.sec.gov/Archives/edgar/data/1/firm.txt',
 });
@@ -33,11 +35,14 @@ const position = source_row => ({
         issuers: ['AAPL', 'KDP', 'NVDA', 'SPGI'].map(ticker => ({ticker, firm: true, fund: true})),
       });
       if (stale && fields.cursor) return reply(409, {});
-      const {ticker, lane, cursor} = fields;
+      const {ticker, reporter_id, lane, cursor} = fields;
+      const selector = reporter_id ? {reporter_id} : {ticker};
       const count = release === 'legacy' ? 2 : (cursor ? 1 : 25);
-      const next_cursor = !cursor && release !== 'legacy' ? lane + '/' + ticker + '/0000000001-26-000001:25' : null;
-      return reply(200, {ticker, lane, release_id: release, period, next_cursor,
-        positions: Array.from({length: count}, (_, i) => position(cursor ? 26 : i + 1))});
+      const next_cursor = !cursor && release !== 'legacy' ?
+        lane + '/' + (reporter_id ?? ticker) + '/0000000001-26-000001:25' : null;
+      return reply(200, {...selector, lane, release_id: release, period, next_cursor,
+        positions: Array.from({length: count}, (_, i) => ({...position(cursor ? 26 : i + 1, lane),
+          ...(reporter_id ? {security_id: cursor ? 'cusip:49271V100' : 'cusip:78409V104'} : {})}))});
     });
 
     await page.goto(pageUrl);
@@ -45,17 +50,24 @@ const position = source_row => ({
     assert.equal(await page.locator('#db-rows tr').count(), 2);
     assert.equal(await page.locator('#db-ticker option[value="SPGI"]').count(), 0);
     assert.equal(await page.locator('#db-next').isDisabled(), true);
+    assert.equal(await page.locator('#db-rows button').count(), 0);
     assert.deepEqual(calls.find(([kind]) => kind === 'positions')[1], {ticker: 'NVDA', lane: 'firm'});
 
     release = 'canonical-reviewed';
     await page.locator('#db-search button[type="submit"]').click();
     await waitForStatus('25 source lines');
     await page.selectOption('#db-ticker', 'SPGI');
-    await waitForStatus('SPGI · Page 1');
+    await waitForStatus('SPGI · firm · Page 1');
+    await page.locator('#db-rows .db-reporter').first().click();
+    await waitForStatus('=Firm A · firm · Page 1');
+    assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('firm'), lane: 'firm', release_id: release, limit: '25'});
+    assert.equal(await page.locator('#db-rows tr').first().locator('td').nth(1).textContent(), 'SPGI');
+    await page.locator('#db-back').click();
+    await waitForStatus('SPGI · firm · Page 1');
     await page.selectOption('#db-lane', 'fund');
     await page.waitForFunction(() => !document.querySelector('#db-next').disabled);
     await page.locator('#db-next').click();
-    await waitForStatus('SPGI · Page 2');
+    await waitForStatus('SPGI · fund · Page 2');
     assert.equal(await page.locator('#db-rows tr').count(), 1);
     assert.deepEqual(calls.at(-1)[1], {
       ticker: 'SPGI', lane: 'fund', release_id: release, limit: '25', cursor: 'fund/SPGI/0000000001-26-000001:25',
@@ -69,17 +81,27 @@ const position = source_row => ({
     const csv = Buffer.concat(parts).toString();
     assert.equal(download.suggestedFilename(), 'SPGI-fund-ownership-page-2.csv');
     assert.match(csv, /"canonical-reviewed"/);
-    assert.match(csv, /"'=Firm A"/);
+    assert.match(csv, /"'=Fund A"/);
+    await page.locator('#db-rows .db-reporter').click();
+    await waitForStatus('=Fund A · fund · Page 1');
+    assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('fund'), lane: 'fund', release_id: release, limit: '25'});
+    await page.locator('#db-next').click();
+    await waitForStatus('=Fund A · fund · Page 2');
+    assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('fund'), lane: 'fund', release_id: release,
+      limit: '25', cursor: 'fund/series:S000000001/0000000001-26-000001:25'});
+    assert.equal(await page.locator('#db-rows td').nth(1).textContent(), 'KDP');
 
     stale = true;
-    await page.locator('#db-search button[type="submit"]').click();
-    await page.waitForFunction(() => !document.querySelector('#db-next').disabled);
+    await page.locator('#db-back').click();
+    await waitForStatus('SPGI · fund · Page 1');
+    await page.locator('#db-rows .db-reporter').first().click();
+    await waitForStatus('=Fund A · fund · Page 1');
     await page.locator('#db-next').click();
     await waitForStatus('release changed');
     assert.equal(await page.locator('#db-rows tr').count(), 0);
     assert.equal(await page.locator('#db-export').isDisabled(), true);
     assert.equal(await page.locator('#db-next').isDisabled(), true);
-    console.log('Ownership browser checks passed for legacy, pinned pages, CSV and a stale release.');
+    console.log('Ownership browser checks passed for legacy, pinned issuer and firm/fund pages, CSV and a stale release.');
   } finally {
     await browser.close();
   }
