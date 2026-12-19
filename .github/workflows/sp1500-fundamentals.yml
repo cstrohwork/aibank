@@ -6,7 +6,9 @@ on:
       - 'scripts/collect_filed_statements.py'
       - 'scripts/sec_statement_index.py'
       - 'scripts/publish_fundamental_checkpoint.py'
+      - 'scripts/security_fundamentals_db.py'
       - 'tests/test_fundamental_filed_statements.py'
+      - 'tests/test_security_fundamentals_db.py'
       - 'CapitalSignal/fundamentals/**'
       - '.github/workflows/sp1500-fundamentals.yml'
   push:
@@ -35,15 +37,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            scripts
-            tests
-            CapitalSignal/fundamentals
+            /scripts/
+            /tests/
+            /CapitalSignal/fundamentals/
+            /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
+            /CapitalSignal/data/fundamentals/filed_statements/0001045810.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000320193.json
+            /CapitalSignal/data/fundamentals/filed_statements/0001418135.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install openpyxl==3.1.5
       - run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
+      - run: python -m unittest tests/test_security_fundamentals_db.py -v
       - run: node --check CapitalSignal/fundamentals/workspace.js
   ingest:
     if: github.event_name != 'pull_request'
