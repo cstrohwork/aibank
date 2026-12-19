@@ -50,6 +50,19 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                             observation = row['observation']
                             self.assertEqual(observation['end_date'], normalized['period_end'])
                             self.assertTrue(all(p['accession'] and p['source_url'] for p in observation['inputs']))
+        for ticker, cik in (('NVDA', '0001045810'), ('AAPL', '0000320193'),
+                            ('KDP', '0001418135'), ('SPGI', '0000064040')):
+            results = sf.search(self.db, ticker.lower())['results']
+            self.assertEqual([r['cik'] for r in results], [cik])
+            self.assertEqual(results[0]['ticker'], ticker)
+            self.assertTrue(results[0]['ticker_observed_at'])
+            self.assertEqual(sf.search(self.db, str(int(cik)))['results'][0]['cik'], cik)
+        self.assertEqual(sf.search(self.db, '%')['results'], [])
+        with self.assertRaises(ValueError):
+            sf.search(self.db, '')
+        with self.assertRaises(ValueError):
+            sf.search(self.db, 'N', 101)
+        self.assertEqual(self.db.execute('select count(*) from ticker_observation').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from issuer').fetchone()[0], 4)
         self.assertEqual(self.db.execute('select count(*) from filed_statement').fetchone()[0], 24)
 
@@ -155,12 +168,26 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                     # Compare the first consolidated row only, never segment subtotals.
                     # Quarterly cash flow is usually YTD; compare like-for-like source facts.
                     expected = None
-                    if candidates and len(candidates[0]) > 1 and scale:
-                        raw = candidates[0][1]['text'].strip().replace('$', '').replace(',', '').strip()
+                    # The first header cell spans the label and optional footnote
+                    # column. Do not skip blank financial-period cells, which
+                    # could accidentally select the prior year's value.
+                    value_column = rows[0][0].get('colspan', 1)
+                    if candidates and len(candidates[0]) > value_column and scale:
+                        raw = candidates[0][value_column]['text'].strip().replace('$', '').replace(',', '').strip()
                         if re.fullmatch(r'-?\d+(?:\.\d+)?', raw):
                             expected = float(raw) * scale
                         elif re.fullmatch(r'\(\d+(?:\.\d+)?\)', raw):
                             expected = -float(raw[1:-1]) * scale
+                    split_scope = (metric == 'operating_cash_flow' and any(
+                        r and r[0]['text'].strip().lower() ==
+                        'cash provided by operating activities from continuing operations'
+                        for r in rows) and any(
+                        r and r[0]['text'].strip().lower().rstrip(':') == 'discontinued operations'
+                        for r in rows))
+                    if split_scope:
+                        # An unqualified row in the discontinued section is not
+                        # consolidated operating cash flow. Keep this case open.
+                        expected = None
                     facts = [dict(p) for p in self.db.execute(
                         'SELECT * FROM fact WHERE cik=? AND metric=? AND accession=? '
                         'AND end_date=? AND unit=?', (cik, metric, table['accession'],
@@ -184,7 +211,8 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                             facts = [p for p in facts if months and
                                      abs(duration(p) - months * 30.4375) <= 18]
                     values = sorted({p['value'] for p in facts})
-                    status = ('unavailable_filed_cell' if expected is None else
+                    status = ('unavailable_split_operations_scope' if split_scope else
+                              'unavailable_filed_cell' if expected is None else
                               'unavailable_matching_context' if not values else
                               'ambiguous_context' if len(values) != 1 else
                               'matched' if abs(values[0] - expected) <= scale / 2 else 'mismatch')
@@ -196,9 +224,17 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         # Source mismatches are reported as unresolved evidence, not silently ignored
         # or asserted to be full product reconciliation.
         self.assertTrue(any(c['status'] == 'matched' for c in checks))
+        for metric in ('revenue', 'assets'):
+            kdp = next(c for c in checks if c['cik'] == '0001418135' and
+                       c['frequency'] == 'annual' and c['metric'] == metric)
+            self.assertEqual(kdp['status'], 'matched')
+        spgi = next(c for c in checks if c['cik'] == '0000064040' and
+                    c['frequency'] == 'quarterly' and c['metric'] == 'operating_cash_flow')
+        self.assertEqual(spgi['status'], 'unavailable_split_operations_scope')
         operations = {
-            'issuer_cik_lookup': lambda cik: dict(self.db.execute(
-                'SELECT * FROM issuer WHERE cik=?', (cik,)).fetchone()),
+            'issuer_cik_lookup': lambda cik: sf.search(self.db, cik),
+            'issuer_ticker_lookup': lambda cik: sf.search(self.db, dict(zip(
+                ciks, ('NVDA', 'AAPL', 'KDP', 'SPGI')))[cik]),
             'filed_statements': lambda cik: sf.statements(self.db, cik, 'quarterly'),
             'normalized_statements': lambda cik: sf.normalized_statements(self.db, cik, 'quarterly'),
             'metric_history': lambda cik: sf.history(self.db, cik, 'revenue'),
