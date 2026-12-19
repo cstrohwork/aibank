@@ -7,3 +7,16 @@ Load `stage-release.sql` then `stage-positions.sql` into the existing D1 databas
 Deploy `worker.mjs` as a separate Worker with `OWNERSHIP_DB` bound to that D1 database, retaining all existing dashboard routes and Access policies. Only GET `/ownership/v1/positions?ticker=NVDA&lane=firm` (or KDP; fund) is accepted. Do not change DNS or enable a paid plan. Verify the actual endpoint and origin restrictions before wiring the website. The code-only pilot files are outside the public mirror allowlist.
 
 Run `node --test ownership-pilot/worker.test.mjs`.
+
+## Canonical snapshot staging
+
+Generate a staged release from the reviewed, local Parquet snapshot produced by the canonical SEC ownership store.
+
+```bash
+python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest-sha256> /private/new-stage \
+  --period 2026-09-30 --release-date 2026-12-19 --ticker NVDA --ticker KDP --ticker AAPL --max-rows <row-budget>
+```
+
+Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports each lane and ticker separately and includes normalized filing digests. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
+
+Apply only reviewed `stage.sql` to the existing database. An interrupted staged import can resume by replaying the script. Existing rows are left intact, and an active or retired release cannot receive new rows from a stage retry. Before any separate activation, compare all stored rows and coverage to `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage.

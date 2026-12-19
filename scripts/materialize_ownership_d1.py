@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Generate bounded, retryable D1 staging SQL from a pinned ownership snapshot."""
+
+import argparse
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
+from verify_ownership_snapshot import open_snapshot_reader
+
+
+def select_positions(db, lane, period, securities, limit):
+    reporter, role, eligible = {
+        "firm": ("manager_id", "13f_manager", "quantity_unit = 'SH' AND option_side IS NULL"),
+        "fund": ("fund_id", "fund", "asset_category = 'EC' AND quantity_unit = 'NS'"),
+    }[lane]
+    return db.execute(f"""
+        SELECT h.security_id, h.{reporter}, e.reported_name, h.report_date,
+               h.quantity, h.value_usd, h.accession, h.source_row,
+               f.filing_date, f.source_url, f.normalized_sha256
+        FROM effective_{lane}_holdings h
+        JOIN filings f USING (accession)
+        JOIN entity_observations e
+          ON e.entity_id = h.{reporter} AND e.accession = h.accession AND e.role = ?
+        WHERE h.report_date = ? AND h.security_id IN (SELECT unnest(?))
+          AND {eligible} AND h.quantity > 0 AND h.value_usd >= 0
+          AND trim(e.reported_name) <> '' AND regexp_full_match(f.source_url, ?)
+        ORDER BY h.security_id, h.accession, h.source_row
+        LIMIT ?
+    """, [role, period, securities, SEC_FILE, limit]).fetchall()
+
+
+def sql_literal(value):
+    if isinstance(value, int):
+        return str(value)
+    if "\x00" in value:
+        raise ValueError("cannot stage text containing a NUL")
+    return "'" + value.replace("'", "''") + "'"
+
+
+def stage_statements(audit, release, digest):
+    quoted = sql_literal(release)
+    staged = f"EXISTS (SELECT 1 FROM ownership_releases WHERE release_id={quoted} AND status='staged')"
+    header = [release, audit["manifest_sha256"], digest, audit["period"], audit["release_date"], "staged"]
+    yield ("INSERT INTO ownership_releases SELECT "
+           + ",".join(map(sql_literal, header))
+           + f" WHERE NOT EXISTS (SELECT 1 FROM ownership_releases WHERE release_id={quoted});")
+    for row in audit["rows"]:
+        lane, security, _, _, _, _, _, accession, source_row, _, _ = row
+        key = (
+            f"release_id={quoted} AND lane={sql_literal(lane)} AND security_id={sql_literal(security)}"
+            f" AND accession={sql_literal(accession)} AND source_row={source_row}"
+        )
+        yield ("INSERT INTO ownership_positions SELECT "
+               + ",".join(map(sql_literal, [release, *row]))
+               + f" WHERE {staged} AND NOT EXISTS (SELECT 1 FROM ownership_positions WHERE {key});")
+
+
+def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows):
+    if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
+        raise ValueError("the exact reviewed snapshot manifest digest is required")
+    tickers = sorted(set(tickers))
+    if not tickers or any(ticker not in ISSUERS for ticker in tickers) or max_rows < 1:
+        raise ValueError("verified tickers and a positive row budget are required")
+    securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
+    coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
+    ticker_by_security = {security: ticker for ticker, security in securities.items()}
+    rows, filings = [], {}
+    with open_snapshot_reader(snapshot, manifest_sha256) as db:
+        db.execute("SET threads=2")
+        for ticker, security in securities.items():
+            cik = ISSUERS[ticker][2]
+            mapping = db.execute("""
+                SELECT DISTINCT issuer_id, resolution_status FROM issuer_observations WHERE security_id=?
+            """, [security]).fetchall()
+            if mapping != [("cik:" + cik, "observed_mapping_only")]:
+                raise ValueError("unresolved issuer identity: " + ticker)
+        for lane in ("firm", "fund"):
+            positions = select_positions(db, lane, period, list(securities.values()), max_rows - len(rows) + 1)
+            if len(rows) + len(positions) > max_rows:
+                raise ValueError("D1 row budget exceeded; narrow the ticker scope")
+            for (security, reporter, name, reported, shares, value, accession,
+                 source_row, filed, url, source_hash) in positions:
+                coverage[lane + ":" + ticker_by_security[security]] += 1
+                filings[accession] = source_hash
+                rows.append([lane, security, reporter, name, reported.isoformat(),
+                             format_value(shares), format_value(value), accession,
+                             source_row, filed.isoformat(), url])
+    if not rows:
+        raise ValueError("no eligible source positions")
+    audit = {
+        "manifest_sha256": manifest_sha256,
+        "period": period.isoformat(),
+        "release_date": release_date.isoformat(),
+        "coverage": coverage,
+        "filings": filings,
+        "rows": rows,
+    }
+    payload = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    release = "canonical-" + digest
+    script = "\n".join(stage_statements(audit, release, digest)) + "\n"
+    output.mkdir(mode=0o700)
+    (output / "audit.json").write_bytes(payload)
+    (output / "stage.sql").write_text(script, encoding="utf-8")
+    return {"release_id": release, "audit_sha256": digest, "rows": len(rows), "coverage": coverage}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path)
+    parser.add_argument("manifest_sha256")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--period", type=date.fromisoformat, required=True)
+    parser.add_argument("--release-date", type=date.fromisoformat, required=True)
+    parser.add_argument("--ticker", choices=ISSUERS, action="append", required=True)
+    parser.add_argument("--max-rows", type=int, required=True)
+    args = parser.parse_args()
+    try:
+        receipt = materialize(
+            args.snapshot, args.manifest_sha256, args.output, period=args.period,
+            release_date=args.release_date, tickers=args.ticker, max_rows=args.max_rows,
+        )
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
+    print(json.dumps(receipt, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
