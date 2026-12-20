@@ -48,6 +48,17 @@ python scripts/verify_13f_filing_periods.py "$CATALOGUE" "$CATALOGUE_SHA" "$SEC_
 
 The receipt separates the target reporting period from older filings and retains each accession, form and filing date. Any missing or conflicting entry in the two inventories invalidates the result. Use a company submissions snapshot that covers the reviewed window. This check verifies SEC metadata and catalogue agreement. Verify the normalized position rows separately.
 
+### Reconcile 13F positions to SEC cover and information-table XML
+
+Pin the two SEC XML documents from the reviewed accession and the decompressed normalized JSON separately. Use the SEC information-table ordinals as source keys. The utility checks form, manager, period, amendment type, full filing line count and exact information-table USD total. It compares ordinals, shares and USD for the scoped share lines and excludes options.
+
+```bash
+python scripts/verify_13f_source.py "$SEC_COVER" "$COVER_SHA" "$SEC_INFO_TABLE" "$TABLE_SHA" \
+  "$NORMALIZED_ARCHIVE" "$NORMALIZED_SHA" --cusip 037833100 --cusip 49271V100 --cusip 67066G104 --cusip 78409V104
+```
+
+A disagreement between the filed summary and the sum of filed position values stops the audit by default. After reviewing both pinned SEC documents, pass the exact signed difference with `--expected-cover-delta-usd` to retain the discrepancy in the receipt. The normalized archive must still match the information-table total and scoped rows exactly.
+
 ### Reconcile N-PORT positions to SEC primary XML
 
 Pin the original primary XML and the decompressed normalized JSON separately. Run this check for public N-PORT series filings and use the scoped result alongside the canonical archive audit.
