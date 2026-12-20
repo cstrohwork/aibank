@@ -61,9 +61,9 @@ jobs:
       - run: node --check CapitalSignal/fundamentals/workspace.js
       - name: Bounded standalone cache capacity rehearsal (no SEC requests)
         if: github.event.pull_request.number == 85
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
-          SAMPLE_LIMIT: '128'
+          SAMPLE_LIMIT: '512'
         run: |
           set -eu
           export REHEARSAL_DIR="$(mktemp -d)"
@@ -97,7 +97,7 @@ jobs:
           PY
           git sparse-checkout add --stdin < "$REHEARSAL_DIR/selected.txt"
           PYTHONPATH=scripts python - <<'PY'
-          import json, os, pathlib, resource, sqlite3, subprocess, time
+          import json, os, pathlib, resource, shutil, sqlite3, subprocess, time
           from contextlib import closing
           import security_fundamentals_db as sf
           from security_fundamentals_api import create_app
@@ -109,6 +109,10 @@ jobs:
           source_bytes = sum(p.stat().st_size for kind in ('companyfacts', 'filed_statements')
                              for p in (source / kind).glob('*') if p.is_file())
           revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          free_before = shutil.disk_usage(root).free
+          # Bound staging + retained generation + replay copies; do not compete
+          # with other lanes if the hosted runner has insufficient free space.
+          assert free_before >= 4 * 1024**3, 'insufficient runner free disk for isolated 512-cache rehearsal'
           start = time.perf_counter()
           manifest = sf.publish_snapshot(source, root / 'snapshots', revision)
           build_seconds = time.perf_counter() - start
@@ -138,15 +142,15 @@ jobs:
                   assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
                   assert result[0]['ticker_source_ref'] == sf.PROXY_TICKER_SOURCE
           app = create_app(root / 'snapshots')
-          samples = []
-          normalized_coverage = {}
+          samples = {'annual': [], 'quarterly': []}
+          normalized_coverage = {'annual': {}, 'quarterly': {}}
           for cik in sorted(ciks):
-              for _ in range(3):
+              for frequency in ('annual', 'quarterly'):
                   status = []
                   start = time.perf_counter_ns()
                   body = b''.join(app({'REQUEST_METHOD': 'GET',
                       'PATH_INFO': '/v1/fundamentals/normalized',
-                      'QUERY_STRING': 'cik=' + cik + '&frequency=quarterly'},
+                      'QUERY_STRING': 'cik=' + cik + '&frequency=' + frequency},
                       lambda s, h: status.append(s)))
                   elapsed = (time.perf_counter_ns() - start) / 1e6
                   assert status == ['200 OK'], (cik, status, body[:200])
@@ -154,15 +158,33 @@ jobs:
                   assert payload['generation']['sha256'] == manifest['sha256']
                   data = payload['data']
                   assert data['cik'] == cik
-                  normalized_coverage[cik] = {
+                  normalized_coverage[frequency][cik] = {
                       'available': data['coverage']['available'],
                       'catalog_metrics': data['coverage']['catalog_metrics'],
                       'period_selection_basis': data['period_selection_basis'],
                       'period_end': data['period_end'],
+                      'statement_available': {name: sum(row['observation'] is not None for row in rows)
+                                              for name, rows in data['statements'].items()},
                   }
-                  samples.append(elapsed)
-          samples.sort()
+                  samples[frequency].append(elapsed)
           import math
+          frequency_evidence = {}
+          for frequency, rows_by_cik in normalized_coverage.items():
+              timings = sorted(samples[frequency])
+              assert len(timings) == len(ciks)
+              rows = list(rows_by_cik.values())
+              frequency_evidence[frequency] = {
+                  'issuer_denominator': len(ciks),
+                  'nonempty_issuers': sum(r['available'] > 0 for r in rows),
+                  'period_issuers': sum(r['period_end'] is not None for r in rows),
+                  'available_metrics': sum(r['available'] for r in rows),
+                  'catalog_metric_denominator': sum(r['catalog_metrics'] for r in rows),
+                  'statement_nonempty_issuers': {name: sum(r['statement_available'].get(name, 0) > 0 for r in rows) for name in sf.NORMALIZED_CATALOG},
+                  'three_statement_nonempty_issuers': sum(all(r['statement_available'].get(name, 0) > 0 for name in sf.NORMALIZED_CATALOG) for r in rows),
+                  'period_basis_counts': {basis: sum(r['period_selection_basis'] == basis for r in rows) for basis in ('filed_statement_period', 'reported_duration_fact_period', 'unavailable')},
+                  'local_dispatch_ms': {'samples': len(timings), 'p50': timings[math.ceil(.5*len(timings))-1], 'p95': timings[math.ceil(.95*len(timings))-1]},
+                  'pilot_coverage': {cik: rows_by_cik[cik] for cik in ('0001045810', '0000320193', '0001418135', '0000064040')},
+              }
           print('FUNDAMENTALS_CAPACITY_EVIDENCE ' + json.dumps({
               **inventory, 'source_revision': revision, 'sample_source_bytes': source_bytes,
               'sample_database_bytes': manifest['bytes'], 'sample_counts': manifest['counts'],
@@ -172,16 +194,11 @@ jobs:
               'proxy_identity_as_of': universe['as_of'],
               'proxy_identity_retrieved_at': universe['retrieved_at'],
               'sample_filed_table_issuers': filed_issuers,
-              'sample_usable_normalized_issuers': sum(r['available'] > 0 for r in normalized_coverage.values()),
-              'sample_normalized_period_issuers': sum(r['period_end'] is not None for r in normalized_coverage.values()),
-              'sample_normalized_available_metrics': sum(r['available'] for r in normalized_coverage.values()),
-              'sample_normalized_catalog_denominator': sum(r['catalog_metrics'] for r in normalized_coverage.values()),
-              'sample_normalized_period_basis_counts': {basis: sum(r['period_selection_basis'] == basis for r in normalized_coverage.values()) for basis in ('filed_statement_period', 'reported_duration_fact_period', 'unavailable')},
+              'normalized_coverage_by_frequency': frequency_evidence,
+              'runner_free_bytes_before': free_before,
+              'runner_free_bytes_after': shutil.disk_usage(root).free,
               'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
               'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-              'normalized_local_dispatch_ms': {'samples': len(samples),
-                  'p50': samples[math.ceil(.5*len(samples))-1],
-                  'p95': samples[math.ceil(.95*len(samples))-1]},
               'scope': 'bounded cache sample on isolated PR runner; not full universe, HTTP, hosted storage or production'
           }, separators=(',', ':')), flush=True)
           PY
