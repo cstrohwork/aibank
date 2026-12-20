@@ -6,7 +6,10 @@ const securities = Object.freeze({
 const maxPageSize = 250;
 const queryFields = ['ticker', 'reporter_id', 'lane', 'limit', 'release_id', 'cursor'];
 const cursorPattern = /^([0-9]{10}-[0-9]{2}-[0-9]{6}):([1-9][0-9]{0,14})$/;
-const reporterPatterns = {firm: /^cik:[0-9]{10}$/, fund: /^series:S[0-9]{9}$/};
+const reporterPatterns = {
+  firm: /^cik:(?!0{10})[0-9]{10}$/,
+  fund: /^(?:series:S(?!0{9})[0-9]{9}|fund:lei:(?!0{20})[A-Z0-9]{20}|fund:registrant:(?!0{10})[0-9]{10})$/,
+};
 const origins = new Set(['https://ainvestmentbank.ai','https://www.ainvestmentbank.ai']);
 
 function positionRequest(params, releasePin) {

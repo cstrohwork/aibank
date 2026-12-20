@@ -57,7 +57,12 @@ test('validates limits, ordering keys and release pins before reading', async ()
 });
 
 test('reads exact firm or fund reporter scope and returns security identifiers', async () => {
-  for (const [lane, reporter] of [['firm', 'cik:0000009631'], ['fund', 'series:S000007877']]) {
+  for (const [lane, reporter] of [
+    ['firm', 'cik:0000009631'],
+    ['fund', 'series:S000007877'],
+    ['fund', 'fund:lei:549300KR7BCWAQBKVZ78'],
+    ['fund', 'fund:registrant:0000005094'],
+  ]) {
     const response = await worker.fetch(req('?' + new URLSearchParams({lane, reporter_id: reporter})), env);
     assert.equal(response.status, 200);
     const body = await response.json();
@@ -74,6 +79,15 @@ test('rejects mixed selection, wrong lane and a cursor from another reporter bef
     {lane: 'firm'},
     {lane: 'firm', ticker: 'NVDA', reporter_id: 'cik:0000009631'},
     {lane: 'firm', reporter_id: 'series:S000007877'},
+    {lane: 'firm', reporter_id: 'fund:registrant:0000005094'},
+    {lane: 'firm', reporter_id: 'fund:lei:549300KR7BCWAQBKVZ78'},
+    {lane: 'firm', reporter_id: 'cik:0000000000'},
+    {lane: 'fund', reporter_id: 'series:S000000000'},
+    {lane: 'fund', reporter_id: 'fund:registrant:0000000000'},
+    {lane: 'fund', reporter_id: 'fund:lei:00000000000000000000'},
+    {lane: 'fund', reporter_id: 'fund:lei:549300kr7bcwaqbkvz78'},
+    {lane: 'fund', reporter_id: 'fund:registrant:0000005094', release_id: 'a',
+      cursor: 'fund/series:S000007877/0000000001-26-000001:4'},
     {lane: 'fund', reporter_id: 'cik:0000009631'},
     {lane: 'firm', reporter_id: 'cik:0000009631', release_id: 'a',
       cursor: 'firm/cik:0000002230/0000000001-26-000001:4'},
