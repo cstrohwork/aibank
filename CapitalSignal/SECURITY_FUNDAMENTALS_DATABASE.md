@@ -40,3 +40,28 @@ Run `python scripts/security_fundamentals_api.py /path/to/fundamentals-snapshots
 ## Historical multiple candidate (reviewed SEC disclosures only)
 
 The standalone snapshot now materializes a separate reviewed `market_inputs.json` catalog. `/v1/fundamentals/multiples?cik=0000320193&price_date=2025-09-26&asof=2026-01-08` requests a retrospective fiscal-year-end P/E, not current or point-in-time P/E. Apple disclosed the $255.46 closing price in its January 8, 2026 proxy and reported FY2025 diluted EPS of $7.46 (weighted-average diluted shares of 15,004,697,000) in its October 31, 2025 10-K. The API must reconcile the exact original annual EPS accession and disclose both sources before calculating. This is a post-filing comparison, never a backtest value available on the price date; earlier vintages and unsupported dates return unavailable. No market-cap or EV inference from weighted-average shares, no current multiples or market-feed claim. Source input changes require a new immutable generation; loss of a previously materialized catalog fails refresh. No new external requests or production jobs.
+
+## Reproduce the four-issuer website staging projection (no publication)
+
+After building a checksum-pinned snapshot, use a **new** output directory and
+the retained generation manifest filename (replace the example arguments):
+
+```bash
+python scripts/security_fundamentals_projection.py /path/to/snapshots /path/to/new-staging \
+  --manifest <database-filename>.json --asof 2026-12-19 \
+  --cik 0001045810 --price-date 0001045810=2026-01-23 \
+  --cik 0000320193 --price-date 0000320193=2025-09-26 \
+  --cik 0001418135 --price-date 0001418135=2025-12-31 \
+  --cik 0000064040 --price-date 0000064040=2025-12-31
+```
+
+The four dates identify reviewed SEC-disclosed fiscal closes, not a live price
+feed. Historical P/E is retrospective and requires both disclosures available
+by the cutoff. Current and unsupported multiples stay unavailable. Each
+selected issuer receives a content-addressed JSON read bundle from the single
+snapshot; the staging manifest lists coverage and checksums. The existing
+workspace adapter can consume this manifest when placed under its reviewed
+`data/fundamentals/read_projection/` location. No automatic promotion,
+production routing, durable hosted snapshot or additional SEC acquisition is
+performed by this command. The release engineer owns deployment and rollback;
+an absent or rejected projection falls back to the legacy cache.

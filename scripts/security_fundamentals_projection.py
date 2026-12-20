@@ -35,6 +35,9 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
     price_dates = price_dates or {}
     if set(price_dates) - set(ciks):
         raise ValueError('price dates must belong to selected issuers')
+    for date in price_dates.values():
+        if dt.date.fromisoformat(date).isoformat() != date:
+            raise ValueError('ISO historical price date required')
     output = pathlib.Path(output).resolve()
     if output.exists():
         raise FileExistsError('use a new staging directory')
@@ -116,13 +119,33 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
             shutil.rmtree(temp)
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshot')
     parser.add_argument('output')
     parser.add_argument('--cik', action='append', required=True)
     parser.add_argument('--asof', required=True)
     parser.add_argument('--manifest', default='current.json')
-    args = parser.parse_args()
+    parser.add_argument('--price-date', action='append', default=[],
+                        metavar='CIK=YYYY-MM-DD',
+                        help='explicit reviewed fiscal-close date for a selected issuer; repeat per issuer')
+    args = parser.parse_args(argv)
+    dates = {}
+    for entry in args.price_date:
+        cik, sep, date = entry.partition('=')
+        if not sep or not CIK.fullmatch(cik) or cik not in args.cik or cik in dates:
+            parser.error('--price-date requires one selected CIK=YYYY-MM-DD per issuer')
+        try:
+            valid = dt.date.fromisoformat(date).isoformat() == date
+        except ValueError:
+            valid = False
+        if not valid:
+            parser.error('--price-date must use YYYY-MM-DD')
+        dates[cik] = date
     print(json.dumps(export_projection(args.snapshot, args.output, args.cik,
-                                       args.asof, manifest_name=args.manifest)))
+                                       args.asof, price_dates=dates,
+                                       manifest_name=args.manifest)))
+
+
+if __name__ == '__main__':
+    main()

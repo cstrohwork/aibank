@@ -776,6 +776,35 @@ const tick=()=>new Promise(r=>setImmediate(r));
             'generation': exported['generation']['sha256'],
             'scope': 'local static staging only; no hosted URL or publication',
         }), flush=True)
+        # Release staging must be reproducible from the CLI, including the
+        # four explicit reviewed fiscal-price dates (never inferred from ticker).
+        import sys
+        cli_stage = root / 'website-cli-stage'
+        command = [sys.executable, str(ROOT / 'scripts/security_fundamentals_projection.py'),
+                   str(dest), str(cli_stage), '--asof', '2026-12-19',
+                   '--manifest', manifest['database'] + '.json']
+        for _, cik in pairs:
+            command += ['--cik', cik, '--price-date', cik + '=' + dates[cik]]
+        run = subprocess.run(command, capture_output=True, text=True, timeout=25)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(json.loads(run.stdout), exported)
+        self.assertEqual({p.name: p.read_bytes() for p in cli_stage.iterdir()},
+                         {p.name: p.read_bytes() for p in staging.iterdir()})
+        for invalid in ('0001045810=2026-01-23', '0000000000=2026-01-23',
+                        '0001045810=20260123', 'not-a-mapping'):
+            invalid_dest = root / 'invalid-cli-stage'
+            invalid_command = command.copy()
+            invalid_command[3] = str(invalid_dest)
+            # For malformed-date testing use a distinct selected issuer with
+            # no existing mapping; otherwise duplicate validation masks it.
+            if invalid == '0001045810=20260123':
+                pos = invalid_command.index('0001045810=2026-01-23')
+                del invalid_command[pos-1:pos+1]
+            run = subprocess.run(invalid_command + ['--price-date', invalid],
+                                 capture_output=True, text=True, timeout=10)
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertFalse(invalid_dest.exists())
+        print('FUNDAMENTALS_PROJECTION_CLI_EVIDENCE four reviewed dates; pinned manifest; byte-identical staging; invalid mappings rejected', flush=True)
         # A process pins its validated generation; it never reads a changed pointer
         # during a request. No writes to the snapshot are needed for API operation.
         (dest / 'current.json').write_text('{}')
