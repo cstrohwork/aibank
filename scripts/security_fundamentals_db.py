@@ -271,8 +271,8 @@ UNITS = {**dict.fromkeys(SHARE_UNITS, 'shares'), **dict.fromkeys(PER_SHARE_UNITS
 FORMATS = {'annual': (330, 400), 'quarterly': (65, 110)}
 
 
-def history(db, cik, metric, frequency='annual', asof=None, limit=20):
-    """Latest filed version per financial period, filtered by point-in-time availability."""
+def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None):
+    """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
         raise ValueError('frequency must be annual, quarterly or instant')
     if not 1 <= limit <= 100:
@@ -282,8 +282,16 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20):
     dt.date.fromisoformat(asof)
     unit = UNITS.get(metric, 'USD')
     points = []
-    for p in db.execute('SELECT * FROM fact WHERE cik=? AND metric=? AND unit=? AND filed<=? AND end_date<=? '
-                        'ORDER BY end_date DESC,filed DESC,accession DESC', (cik, metric, unit, asof, asof)):
+    sql = 'SELECT * FROM fact WHERE cik=? AND metric=? AND unit=? AND filed<=? AND end_date<=?'
+    args = [cik, metric, unit, asof, asof]
+    if period_end is not None:
+        dt.date.fromisoformat(period_end)
+        if period_end > asof:
+            raise ValueError('period_end cannot follow asof')
+        sql += ' AND end_date=?'
+        args.append(period_end)
+    sql += ' ORDER BY end_date DESC,filed DESC,accession DESC'
+    for p in db.execute(sql, args):
         p = dict(p)
         if frequency == 'instant':
             if metric not in INSTANT or p['start_date']:
@@ -367,11 +375,14 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         raise ValueError('not an additive cash flow metric')
     from ingest_sp1500_fundamentals import TAGS
     preference = {tag: i for i, tag in enumerate(TAGS.get(metric, ()))}
+    # Only the target quarter end and an immediately preceding quarter end
+    # (at most 110 days earlier) can contribute to this calculation.
+    earliest_end = (dt.date.fromisoformat(period_end) - dt.timedelta(days=110)).isoformat()
     rows = [dict(r) for r in db.execute(
         'SELECT * FROM fact WHERE cik=? AND metric=? AND unit=? AND filed<=? '
-        'AND end_date<=? AND start_date<>? AND form IN (?, ?, ?, ?) '
+        'AND end_date BETWEEN ? AND ? AND start_date<>? AND form IN (?, ?, ?, ?) '
         'ORDER BY filed DESC, accession DESC',
-        (cik, metric, 'USD', asof, period_end, '', '10-K', '10-K/A', '10-Q', '10-Q/A'))]
+        (cik, metric, 'USD', asof, earliest_end, period_end, '', '10-K', '10-K/A', '10-Q', '10-Q/A'))]
     def days(a, b):
         return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
     direct = [p for p in rows if p['end_date'] == period_end
@@ -447,8 +458,9 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                 value = quarter_cash_flow(db, cik, metric, period_end, asof)
             elif period_end:
                 frequency = 'instant' if metric in INSTANT else period_type
-                points = [p for p in history(db, cik, metric, frequency, asof, 100)
-                          if p['end_date'] == period_end]
+                # Query the indexed exact date, not a truncated list of recent
+                # periods. Two different duration contexts remain ambiguous.
+                points = history(db, cik, metric, frequency, asof, 2, period_end=period_end)
                 if len(points) == 1:
                     p = points[0]
                     value = {'value': p['value'], 'unit': p['unit'],
