@@ -82,6 +82,7 @@ jobs:
           remaining = sorted(caches.keys() - pilots,
                              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())
           selected = sorted(pilots | set(remaining[:limit-len(pilots)]))
+          assert len(selected) == min(limit, len(caches)) and pilots <= set(selected)
           selected_paths = [caches[cik] for cik in selected]
           selected_paths += [filed[cik] for cik in selected if cik in filed]
           (root / 'selected.txt').write_text('\n'.join('/' + p for p in selected_paths) + '\n')
@@ -89,7 +90,7 @@ jobs:
               'tree_cache_issuer_denominator': len(caches),
               'tree_filed_issuer_denominator': len(filed),
               'sample_ciks': selected,
-              'sample_filed_issuers': len(set(selected) & filed),
+              'sample_filed_issuers': len(set(selected) & filed.keys()),
               'sample_selection': 'four fixed pilot CIKs plus deterministic SHA256-ranked remainder',
           }))
           PY
