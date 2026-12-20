@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from materialize_ownership_d1 import materialize, stage_chunks
     from ownership_store import export_snapshot, load_filing, open_store
+    from verify_ownership_d1_export import verify_export
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -176,3 +177,35 @@ class MaterializeOwnershipTests(unittest.TestCase):
             list(stage_chunks([statement], len(statement) + 1))
         encoded = (statement + "\n").encode("utf-8")
         self.assertEqual(list(stage_chunks([statement, statement], len(encoded))), [encoded, encoded])
+
+    def test_export_verifier_rejects_modified_sql_even_with_updated_checksums(self):
+        receipt = self.build("verify", max_chunk_bytes=1000)
+        root = self.root / "verify"
+        pin = receipt["audit_sha256"]
+        verification = verify_export(root, pin, 1000)
+        self.assertEqual(verification["release_id"], receipt["release_id"])
+        self.assertEqual(verification["rows"], 3)
+        self.assertLessEqual(verification["largest_file_bytes"], 1000)
+        path = root / verification["files"][-1]
+        original_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        changed = path.read_bytes() + b"SELECT 1;\n"
+        path.write_bytes(changed)
+        checksums = root / "stage.sha256"
+        checksums.write_text(checksums.read_text().replace(original_hash, hashlib.sha256(changed).hexdigest()))
+        with self.assertRaisesRegex(ValueError, "SQL differs"):
+            verify_export(root, pin, 1000)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "file set"):
+            verify_export(root, pin, 1000)
+
+    def test_export_verifier_rejects_an_incomplete_list_and_checks_single_file(self):
+        receipt = self.build("numbered", max_chunk_bytes=1000)
+        root = self.root / "numbered"
+        checksums = root / "stage.sha256"
+        checksums.write_text("\n".join(checksums.read_text().splitlines()[:-1]) + "\n")
+        with self.assertRaisesRegex(ValueError, "checksum list"):
+            verify_export(root, receipt["audit_sha256"], 1000)
+        self.assertEqual(self.build("single"), receipt)
+        self.assertEqual(verify_export(self.root / "single", receipt["audit_sha256"])["files"], ["stage.sql"])
+        with self.assertRaisesRegex(ValueError, "audit checksum"):
+            verify_export(self.root / "single", "1" * 64)

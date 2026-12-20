@@ -77,6 +77,22 @@ def stage_chunks(statements, max_bytes):
         yield bytes(chunk)
 
 
+def stage_files(audit, digest, max_chunk_bytes):
+    statements = stage_statements(audit, "canonical-" + digest, digest)
+    if max_chunk_bytes is None:
+        return {"stage.sql": ("\n".join(statements) + "\n").encode("utf-8")}
+    return {
+        f"stage-{index:08d}.sql": content
+        for index, content in enumerate(stage_chunks(statements, max_chunk_bytes), start=1)
+    }
+
+
+def stage_checksum_text(digest, scripts):
+    checksums = [f"{digest}  audit.json\n"]
+    checksums.extend(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in scripts.items())
+    return "".join(checksums)
+
+
 def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows,
                 max_chunk_bytes=None):
     if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
@@ -137,22 +153,13 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     payload = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(payload).hexdigest()
     release = "canonical-" + digest
-    statements = stage_statements(audit, release, digest)
-    if max_chunk_bytes is None:
-        scripts = {"stage.sql": ("\n".join(statements) + "\n").encode("utf-8")}
-    else:
-        scripts = {
-            f"stage-{index:08d}.sql": content
-            for index, content in enumerate(stage_chunks(statements, max_chunk_bytes), start=1)
-        }
+    scripts = stage_files(audit, digest, max_chunk_bytes)
     output.mkdir(mode=0o700)
     (output / "audit.json").write_bytes(payload)
     for name, data in scripts.items():
         (output / name).write_bytes(data)
     if max_chunk_bytes is not None:
-        checksums = [f"{digest}  audit.json\n"]
-        checksums.extend(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in scripts.items())
-        (output / "stage.sha256").write_text("".join(checksums), encoding="ascii")
+        (output / "stage.sha256").write_text(stage_checksum_text(digest, scripts), encoding="ascii")
     return {"release_id": release, "audit_sha256": digest, "rows": len(rows),
             "coverage": coverage, "coverage_detail": coverage_detail}
 

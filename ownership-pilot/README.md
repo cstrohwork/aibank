@@ -20,21 +20,20 @@ python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest
 
 Set the row budget from the existing account’s available capacity. The generator requires a pinned manifest and resolved issuer mappings. It uses the canonical effective 13F and N-PORT holdings views, preserving accession, source row, reported shares, exact USD and source linkage. The audit reports position rows, distinct reporter IDs and distinct filing accessions by lane and ticker, and includes normalized filing digests. These counts describe the audited release scope and may overlap across tickers. The period describes holdings, while amendment effectiveness is the state of the reviewed snapshot.
 
-A chunked export includes ordered SQL files and `stage.sha256` with checksums for the audit and every SQL file. Set a byte budget within the supported Cloudflare limits and allow for the account’s actual free write and storage capacity. Verify the audited release and checksum list from the reviewed export before running an authorized staging operation. From that export directory, apply only its listed SQL files.
+A chunked export includes ordered SQL files and `stage.sha256` with checksums for the audit and every SQL file. Set a byte budget within the supported Cloudflare limits and allow for the account’s actual free write and storage capacity. Run the local verifier with the independently reviewed audit digest and the original chunk budget. It regenerates the expected bytes, checks the complete file set and checksum list, and reports the row and byte counts. Use the verified file list for authorized staging.
 
 ```bash
 (
-  set -eu
-  sha256sum --check --strict stage.sha256
-  while read -r checksum name; do
-    if [[ $name =~ ^stage-[0-9]{8}\.sql$ ]]; then
-      npx wrangler d1 execute capitalsignal-ownership-pilot --remote --file "$name"
-    fi
-  done < stage.sha256
+  set -euo pipefail
+  files=$(python scripts/verify_ownership_d1_export.py "$STAGE_DIR" "$AUDIT_SHA" \
+    --max-chunk-bytes "$CHUNK_BYTES" | jq -er '.files[]')
+  while IFS= read -r name; do
+    npx wrangler d1 execute capitalsignal-ownership-pilot --remote --file "$STAGE_DIR/$name"
+  done <<< "$files"
 )
 ```
 
-For a small export, omitting the chunk option produces the single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+For a small export, omit the chunk option in both commands to produce and verify a single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
 ### Reconcile successive audits for the same period
 
