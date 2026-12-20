@@ -204,6 +204,79 @@ jobs:
                   }
                   samples[frequency].append(elapsed)
           import math
+          from urllib.parse import urlencode
+          # Bounded read-contract benchmark, not an HTTP or production SLA.
+          route_ciks = pilots | set(sorted(ciks - pilots,
+              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())[:28])
+          route_samples, route_available = {}, {}
+          def probe(route, params, check):
+              status = []
+              start = time.perf_counter_ns()
+              body = b''.join(app({'REQUEST_METHOD': 'GET',
+                  'PATH_INFO': '/v1/fundamentals/' + route,
+                  'QUERY_STRING': urlencode(params)}, lambda s, h: status.append(s)))
+              elapsed = (time.perf_counter_ns() - start) / 1e6
+              assert status == ['200 OK'], (route, params, status, body[:200])
+              payload = json.loads(body)
+              assert payload['generation']['sha256'] == manifest['sha256']
+              available = check(payload['data'])
+              route_samples.setdefault(route, []).append(elapsed)
+              route_available[route] = route_available.get(route, 0) + int(available)
+          def search_check(data, cik):
+              assert data['results'] and data['results'][0]['cik'] == cik
+              return True
+          def history_check(data, cik):
+              assert all(row['cik'] == cik and row['metric'] == 'revenue'
+                         and row['accession'] and row['unit'] for row in data)
+              return bool(data)
+          def summary_check(data, cik):
+              assert data['cik'] == cik
+              return any(row is not None for row in data['facts'].values())
+          def filed_check(data, cik):
+              assert len(data) == 3 and all(row['cik'] == cik and row['rows']
+                     and row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/')
+                     for row in data)
+              return True
+          def multiple_check(data, cik, expected):
+              assert data['cik'] == cik
+              value = data['multiples']['pe']
+              if expected is None:
+                  assert value is None
+              else:
+                  assert value is not None and math.isclose(value, expected, rel_tol=1e-10)
+              assert data['multiples']['ev_revenue'] is None and data['multiples']['ev_ebitda'] is None
+              return value is not None
+          for cik in sorted(route_ciks):
+              probe('search', {'q': cik, 'limit': 10}, lambda data: search_check(data, cik))
+              for frequency in ('annual', 'quarterly'):
+                  probe('history', {'cik': cik, 'metric': 'revenue', 'frequency': frequency,
+                        'limit': 20}, lambda data: history_check(data, cik))
+                  probe('summary', {'cik': cik, 'frequency': frequency},
+                        lambda data: summary_check(data, cik))
+          reviewed = {'0000320193': ('2025-09-26', '2026-01-08', 255.46 / 7.46),
+                      '0001045810': ('2026-01-23', '2026-05-12', 187.67 / 4.90),
+                      '0001418135': ('2025-12-31', '2026-04-24', 28.01 / 1.53),
+                      '0000064040': ('2025-12-31', '2026-03-31', 522.59 / 14.66)}
+          for cik in sorted(pilots):
+              for frequency in ('annual', 'quarterly'):
+                  probe('filed', {'cik': cik, 'frequency': frequency},
+                        lambda data: filed_check(data, cik))
+              price_date, asof, expected = reviewed[cik]
+              probe('multiples', {'cik': cik, 'price_date': price_date, 'asof': asof},
+                    lambda data: multiple_check(data, cik, expected))
+              probe('multiples', {'cik': cik},
+                    lambda data: multiple_check(data, cik, None))
+          print('FUNDAMENTALS_READ_CONTRACT_EVIDENCE ' + json.dumps({
+              'generation': manifest['sha256'], 'source_revision': revision,
+              'issuer_denominator': len(route_ciks),
+              'issuer_selection': 'fixed four pilots plus up to 28 deterministic cached CIKs',
+              'issuer_sample_sha256': hashlib.sha256('\n'.join(sorted(route_ciks)).encode()).hexdigest(),
+              'routes': {route: {'samples': len(values), 'available_responses': route_available[route],
+                  'p50_ms': sorted(values)[math.ceil(.5*len(values))-1],
+                  'p95_ms': sorted(values)[math.ceil(.95*len(values))-1]}
+                  for route, values in route_samples.items()},
+              'scope': 'local WSGI dispatch including serialization; filed and multiples four pilots only; not production HTTP'
+          }, separators=(',', ':')), flush=True)
           frequency_evidence = {}
           for frequency, rows_by_cik in normalized_coverage.items():
               timings = sorted(samples[frequency])
