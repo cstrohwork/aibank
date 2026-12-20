@@ -44,7 +44,7 @@ class OwnershipProbeTests(unittest.TestCase):
             if selector == "reporter_id":
                 position["security_id"] = row[1]
             positions.append(position)
-        cursor = f"{lane}/{value}/{page[-1][7]}:{page[-1][8]}" if len(rows) > len(page) else None
+        cursor = f"active/{lane}/{value}/{page[-1][7]}:{page[-1][8]}" if len(rows) > len(page) else None
         return {**common, selector: value, "lane": lane, "positions": positions, "next_cursor": cursor}
 
     def test_reads_pinned_issuer_reporter_and_coverage_pages(self):
@@ -70,7 +70,7 @@ class OwnershipProbeTests(unittest.TestCase):
                 elif failure == "value":
                     result["positions"][0]["value_usd"] = "100.006"
                 else:
-                    result["next_cursor"] = "invalid"
+                    result["next_cursor"] = result["next_cursor"].replace("active/", "other/", 1)
             return result
         for failure, message in (("release", "release differs"), ("value", "positions differ"),
                                  ("cursor", "invalid continuation")):

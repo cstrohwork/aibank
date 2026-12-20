@@ -22,7 +22,9 @@ function positionRequest(params, releasePin) {
   const scope = lane + '/' + (ticker ?? reporterId) + '/';
   const max = params.get('limit') ?? String(maxPageSize);
   const cursorValue = params.get('cursor');
-  const cursor = cursorValue?.startsWith(scope) ? cursorPattern.exec(cursorValue.slice(scope.length)) : null;
+  const cursorPrefix = releasePin + '/' + scope;
+  const cursor = releasePin && cursorValue?.startsWith(cursorPrefix) ?
+    cursorPattern.exec(cursorValue.slice(cursorPrefix.length)) : null;
   if (!/^[1-9][0-9]{0,2}$/.test(max) || Number(max) > maxPageSize || (cursorValue !== null && (!releasePin || !cursor))) {
     return null;
   }
@@ -91,7 +93,7 @@ export default {
       ).bind(...args,limit + 1).all();
       const positions = result.results.slice(0,limit);
       const last = positions.at(-1);
-      const next_cursor = result.results.length > limit ? scope + last.accession + ':' + last.source_row : null;
+      const next_cursor = result.results.length > limit ? meta.release_id + '/' + scope + last.accession + ':' + last.source_row : null;
       const selection = ticker === null ? {reporter_id: reporterId} : {ticker};
       return reply({...selection,lane,period:meta.report_period,release_id:meta.release_id,published_at:meta.published_at,coverage:'Selected archived normalized SEC filings; not a complete register or independently reconciled to raw SEC originals. Firm and fund rows overlap and must not be combined. Multiple source lines may represent one reporter.',positions,next_cursor});
     } catch {return reply({error:'ownership pilot unavailable'},503);}

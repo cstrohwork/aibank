@@ -15,8 +15,9 @@ test('continues on the same release with accession and numeric row ordering', as
   const source = [{accession:first,source_row:2},{accession:first,source_row:10},
     {accession:second,source_row:1}];
   const select = [];
+  let activeRelease = 'active-1';
   const fixtures = {OWNERSHIP_DB:{prepare(sql) {return {
-    all: async () => ({results:[{release_id:'active-1',report_period:'2026-09-30'}]}),
+    all: async () => ({results:[{release_id:activeRelease,report_period:'2026-09-30'}]}),
     bind(...args) {
       select.push([sql,args]);
       const boundary = args.length === 7 ? args.slice(4,6) : null;
@@ -29,7 +30,7 @@ test('continues on the same release with accession and numeric row ordering', as
   assert.equal(page1.status,200);
   const start = await page1.json();
   assert.deepEqual(start.positions,source.slice(0,2));
-  assert.equal(start.next_cursor,'firm/NVDA/'+first+':10');
+  assert.equal(start.next_cursor,'active-1/firm/NVDA/'+first+':10');
   const query = new URLSearchParams({ticker:'NVDA',lane:'firm',limit:'2',release_id:start.release_id,cursor:start.next_cursor});
   const page2 = await worker.fetch(req('?'+query),fixtures);
   assert.equal(page2.status,200);
@@ -38,19 +39,28 @@ test('continues on the same release with accession and numeric row ordering', as
   assert.equal(end.next_cursor,null);
   assert.match(select[1][0],/\(accession, source_row\) > \(\?, \?\).*ORDER BY accession,source_row LIMIT \?/);
   assert.deepEqual(select[1][1],['active-1','firm','cusip:67066G104','2026-09-30',first,10,3]);
-  query.set('release_id','retired');
+  activeRelease = 'active-2';
   assert.equal((await worker.fetch(req('?'+query),fixtures)).status,409);
-  query.set('release_id', 'active-1');
+  query.set('release_id', activeRelease);
+  assert.equal((await worker.fetch(req('?'+query),fixtures)).status,400);
+  activeRelease = 'active-1';
+  query.set('release_id', activeRelease);
   query.set('ticker', 'KDP');
   assert.equal((await worker.fetch(req('?'+query),fixtures)).status,400);
   assert.equal(select.length,2);
+  query.set('ticker', 'NVDA');
+  const restored = await worker.fetch(req('?'+query),fixtures);
+  assert.equal(restored.status,200);
+  assert.deepEqual(await restored.json(), end);
+  assert.equal(select.length,3);
 });
 
 test('validates limits, ordering keys and release pins before reading', async () => {
   const base = '?ticker=NVDA&lane=firm';
   for (const query of ['&limit=251','&limit=0','&limit=1.5','&limit=2&limit=3',
     '&cursor=0000000001-26-000001:1','&release_id=a&cursor=bad',
-    '&release_id=a&cursor=firm/NVDA/0000000001-26-000001:0','&release_id=',
+    '&release_id=a&cursor=a/firm/NVDA/0000000001-26-000001:0',
+    '&release_id=a&cursor=firm/NVDA/0000000001-26-000001:1','&release_id=',
     '&release_id=a&release_id=b']) {
     assert.equal((await worker.fetch(req(base+query),{})).status,400,query);
   }
@@ -87,10 +97,10 @@ test('rejects mixed selection, wrong lane and a cursor from another reporter bef
     {lane: 'fund', reporter_id: 'fund:lei:00000000000000000000'},
     {lane: 'fund', reporter_id: 'fund:lei:549300kr7bcwaqbkvz78'},
     {lane: 'fund', reporter_id: 'fund:registrant:0000005094', release_id: 'a',
-      cursor: 'fund/series:S000007877/0000000001-26-000001:4'},
+      cursor: 'a/fund/series:S000007877/0000000001-26-000001:4'},
     {lane: 'fund', reporter_id: 'cik:0000009631'},
     {lane: 'firm', reporter_id: 'cik:0000009631', release_id: 'a',
-      cursor: 'firm/cik:0000002230/0000000001-26-000001:4'},
+      cursor: 'a/firm/cik:0000002230/0000000001-26-000001:4'},
   ];
   for (const params of invalid) {
     assert.equal((await worker.fetch(req('?' + new URLSearchParams(params)), {})).status, 400);

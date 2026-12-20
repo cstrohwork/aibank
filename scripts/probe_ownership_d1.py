@@ -69,7 +69,7 @@ def probe_selection(fetch, release, period, selector, value, lane, expected, *, 
             cursor = None
             if start + step < len(ordered):
                 accession, ordinal = wanted[-1][:2]
-                cursor = f"{lane}/{value}/{accession}:{ordinal}"
+                cursor = f"{release}/{lane}/{value}/{accession}:{ordinal}"
             if data["next_cursor"] != cursor:
                 raise ValueError(f"{lane} {value}: invalid continuation")
             fields["cursor"] = cursor
