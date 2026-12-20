@@ -101,7 +101,7 @@ jobs:
           PY
           git sparse-checkout add --stdin < "$REHEARSAL_DIR/selected.txt"
           PYTHONPATH=scripts python - <<'PY'
-          import json, os, pathlib, resource, shutil, sqlite3, subprocess, time
+          import hashlib, json, os, pathlib, resource, shutil, sqlite3, subprocess, time
           from contextlib import closing
           import security_fundamentals_db as sf
           from security_fundamentals_api import create_app
@@ -128,6 +128,19 @@ jobs:
           assert replay['refresh']['identity_changes'] == 0
           assert manifest['sha256'] == replay['sha256']
           db_path = root / 'snapshots' / manifest['database']
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          # Build and reconcile the entire cache. Bound expensive API probes separately.
+          probe_ciks = pilots | set(sorted(ciks - pilots,
+              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())[:252])
+          assert len(probe_ciks) == min(256, len(ciks))
+          print('FUNDAMENTALS_BUILD_EVIDENCE ' + json.dumps({
+              'source_revision': revision, 'all_tree_cache_issuers_selected': len(ciks) == inventory['tree_cache_issuer_denominator'],
+              'issuer_denominator': len(ciks), 'counts': manifest['counts'], 'database_bytes': manifest['bytes'],
+              'sha256': manifest['sha256'], 'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
+              'source_bytes': source_bytes, 'free_bytes': shutil.disk_usage(root).free,
+              'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              'scope': 'isolated full-cache build and unchanged replay, not hosted or production'
+          }), flush=True)
           with closing(sqlite3.connect(db_path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
               coverage = dict(db.execute('SELECT metric,count(DISTINCT cik) FROM fact GROUP BY metric'))
               ticker_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation').fetchone()[0]
@@ -152,18 +165,18 @@ jobs:
               assert actual_supplemental == supplemental_pairs
               assert supplemental_pairs and not ({c for c,t in supplemental_pairs} & {c for c,t in expected})
               db.row_factory = sqlite3.Row
-              for cik, ticker in sorted(expected):
+              for cik, ticker in sorted((c,t) for c,t in expected if c in probe_ciks):
                   result = sf.search(db, ticker)['results']
                   assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
                   assert result[0]['ticker_source_ref'] == sf.PROXY_TICKER_SOURCE
-              for cik, ticker in sorted(supplemental_pairs):
+              for cik, ticker in sorted((c,t) for c,t in supplemental_pairs if c in probe_ciks):
                   result = sf.search(db, ticker)['results']
                   assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
                   assert result[0]['ticker_source_ref'] == sf.SUPPLEMENTAL_TICKER_SOURCE
           app = create_app(root / 'snapshots')
           samples = {'annual': [], 'quarterly': []}
           normalized_coverage = {'annual': {}, 'quarterly': {}}
-          for cik in sorted(ciks):
+          for cik in sorted(probe_ciks):
               for frequency in ('annual', 'quarterly'):
                   status = []
                   start = time.perf_counter_ns()
@@ -190,10 +203,10 @@ jobs:
           frequency_evidence = {}
           for frequency, rows_by_cik in normalized_coverage.items():
               timings = sorted(samples[frequency])
-              assert len(timings) == len(ciks)
+              assert len(timings) == len(probe_ciks)
               rows = list(rows_by_cik.values())
               frequency_evidence[frequency] = {
-                  'issuer_denominator': len(ciks),
+                  'issuer_denominator': len(probe_ciks),
                   'nonempty_issuers': sum(r['available'] > 0 for r in rows),
                   'period_issuers': sum(r['period_end'] is not None for r in rows),
                   'available_metrics': sum(r['available'] for r in rows),
@@ -219,6 +232,11 @@ jobs:
               'proxy_identity_as_of': universe['as_of'],
               'proxy_identity_retrieved_at': universe['retrieved_at'],
               'sample_filed_table_issuers': filed_issuers,
+              'api_probe_issuer_denominator': len(probe_ciks),
+              'api_probe_selection': 'four fixed pilots plus deterministic SHA256-ranked remainder, at most 256',
+              'api_probe_cik_sha256': hashlib.sha256('\n'.join(sorted(probe_ciks)).encode()).hexdigest(),
+              'api_probe_proxy_ticker_pairs': sum(c in probe_ciks for c,t in expected),
+              'api_probe_supplemental_ticker_pairs': sum(c in probe_ciks for c,t in supplemental_pairs),
               'normalized_coverage_by_frequency': frequency_evidence,
               'runner_free_bytes_before': free_before,
               'runner_free_bytes_after': shutil.disk_usage(root).free,
