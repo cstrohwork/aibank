@@ -69,6 +69,38 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.db.execute('select count(*) from filed_statement').fetchone()[0], 24)
 
 
+    def test_normalized_cache_only_period_selection(self):
+        cik = '0000320193'
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        sf.ingest(self.db, source / 'companyfacts' / (cik + '.json.gz'))
+        self.assertEqual(sf.statements(self.db, cik), [])
+        for frequency in ('annual', 'quarterly'):
+            for asof in ('2024-03-01', '2026-12-19'):
+                result = sf.normalized_statements(self.db, cik, frequency, asof)
+                self.assertEqual(result['period_selection_basis'], 'reported_duration_fact_period')
+                self.assertLessEqual(result['period_end'], asof)
+                self.assertGreater(result['coverage']['available'], 0)
+                for table in result['statements'].values():
+                    for row in table:
+                        observation = row['observation']
+                        if observation is not None:
+                            self.assertEqual(observation['end_date'], result['period_end'])
+                            self.assertTrue(all(p['filed'] <= asof and p['accession']
+                                                for p in observation['inputs']))
+                explicit = sf.normalized_statements(self.db, cik, frequency, asof,
+                                                    result['period_end'])
+                self.assertEqual(explicit['period_selection_basis'], 'explicit_period_end')
+                self.assertEqual(explicit['statements'], result['statements'])
+        missing = sf.normalized_statements(self.db, cik, 'annual', '1900-01-01')
+        self.assertIsNone(missing['period_end'])
+        self.assertEqual(missing['period_selection_basis'], 'unavailable')
+        self.assertEqual(missing['coverage']['available'], 0)
+        sf.ingest(self.db, source / 'companyfacts' / (cik + '.json.gz'),
+                  source / 'filed_statements' / (cik + '.json'))
+        self.assertEqual(sf.normalized_statements(self.db, cik)['period_selection_basis'],
+                         'filed_statement_period')
+
+
     def test_snapshot_publication_replay_and_failed_refresh(self):
         root = pathlib.Path(self.temp.name)
         source = root / 'source'
