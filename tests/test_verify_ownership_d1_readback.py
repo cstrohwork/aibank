@@ -60,12 +60,14 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
         return [{"success": True, "results": [dict(row) for row in self.db.execute(query)]}
                 for query in readback_queries(self.release, self.audit, page_size)]
 
-    def test_returns_count_only_after_exact_sql_readback(self):
+    def test_returns_release_pins_and_counts_after_exact_sql_readback(self):
         self.assertEqual(set(self.positions[0]), set(POSITION_COLUMNS))
         self.positions[0]["shares"] = "5"
         self.assertEqual(self.verify(), {
             "release_id": self.release, "retained_release_id": self.active,
-            "audit_sha256": self.pin, "verified_rows": 2, "coverage": self.audit["coverage"],
+            "audit_sha256": self.pin, "source_database_sha256": self.audit["manifest_sha256"],
+            "retained_audit_sha256": "e" * 64, "retained_source_database_sha256": "d" * 64,
+            "verified_rows": 2, "coverage": self.audit["coverage"],
         })
 
     def test_rejects_changed_rows_even_with_equal_counts(self):
@@ -101,6 +103,12 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "metadata does not match"):
                     self.verify()
                 staged[field] = original
+
+    def test_retained_release_must_supply_both_digests(self):
+        active = next(row for row in self.releases if row["status"] == "active")
+        active["audit_sha256"] = ""
+        with self.assertRaisesRegex(ValueError, "active release is missing"):
+            self.verify()
 
     def test_range_readback_rejects_truncated_reordered_and_unexpected_rows(self):
         results = self.read_results(1)

@@ -15,6 +15,8 @@ class OwnershipD1TransitionTests(unittest.TestCase):
         self.receipt = {
             "audit_sha256": "a" * 64, "release_id": self.candidate,
             "retained_release_id": self.active, "verified_rows": 36,
+            "source_database_sha256": "b" * 64,
+            "retained_audit_sha256": "c" * 64, "retained_source_database_sha256": "d" * 64,
             "coverage": {"firm:NVDA": 5, "fund:NVDA": 8, "firm:KDP": 1,
                          "fund:KDP": 8, "firm:AAPL": 6, "fund:AAPL": 8},
         }
@@ -24,14 +26,17 @@ class OwnershipD1TransitionTests(unittest.TestCase):
         self.db.executescript("""
             CREATE TABLE ownership_releases (
                 release_id TEXT PRIMARY KEY,
-                status TEXT CHECK (status IN ('active', 'staged', 'retired'))
+                status TEXT CHECK (status IN ('active', 'staged', 'retired')),
+                audit_sha256 TEXT NOT NULL, source_database_sha256 TEXT NOT NULL
             );
             CREATE UNIQUE INDEX sole_active ON ownership_releases(status) WHERE status='active';
             CREATE TABLE ownership_positions (release_id TEXT, source_row INTEGER,
                 PRIMARY KEY (release_id, source_row));
         """)
-        self.db.executemany("INSERT INTO ownership_releases VALUES (?, ?)",
-                            [(self.active, "active"), (self.candidate, "staged")])
+        self.db.executemany("INSERT INTO ownership_releases VALUES (?, ?, ?, ?)", [
+            (self.active, "active", "c" * 64, "d" * 64),
+            (self.candidate, "staged", "a" * 64, "b" * 64),
+        ])
         self.db.executemany("INSERT INTO ownership_positions VALUES (?, ?)",
                             [(release, i) for release, count in ((self.active, 22), (self.candidate, 36))
                              for i in range(1, count + 1)])
@@ -87,6 +92,23 @@ class OwnershipD1TransitionTests(unittest.TestCase):
 
     def test_rejects_a_receipt_with_inconsistent_pins_or_coverage(self):
         for fields in ({"audit_sha256": "b" * 64}, {"verified_rows": 35},
-                       {"retained_release_id": self.candidate}):
+                       {"retained_release_id": self.candidate}, {"retained_audit_sha256": ""}):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 plan_transitions({**self.receipt, **fields}, 22)
+
+    def test_rejects_candidate_provenance_drift_at_same_count(self):
+        with self.db:
+            self.db.execute("UPDATE ownership_releases SET source_database_sha256=? WHERE release_id=?",
+                            ("e" * 64, self.candidate))
+        with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+            self.batch("activate")
+        self.assertEqual(self.current(), [(self.active,)])
+
+    def test_rejects_retained_provenance_drift_before_rollback(self):
+        self.batch("activate")
+        with self.db:
+            self.db.execute("UPDATE ownership_releases SET audit_sha256=? WHERE release_id=?",
+                            ("e" * 64, self.active))
+        with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+            self.batch("rollback")
+        self.assertEqual(self.current(), [(self.candidate,)])

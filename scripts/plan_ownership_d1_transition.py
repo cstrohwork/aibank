@@ -2,9 +2,21 @@
 """Build guarded D1 batch plans from a verified ownership readback receipt."""
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
+
+
+@dataclass(frozen=True)
+class ReleasePin:
+    release_id: str
+    audit_sha256: str
+    source_database_sha256: str
+    rows: int
+
+    def bind(self, status):
+        return [self.release_id, status, self.audit_sha256, self.source_database_sha256]
 
 
 def require(condition, params, failure):
@@ -15,27 +27,25 @@ def require(condition, params, failure):
     }
 
 
-def transition(source, target, target_status, source_rows, target_rows):
-    only_active = """
-        (SELECT count(*) FROM ownership_releases WHERE status='active') = 1
-        AND EXISTS (SELECT 1 FROM ownership_releases WHERE release_id=? AND status='active')
-    """
-    before = only_active + """
-        AND EXISTS (SELECT 1 FROM ownership_releases WHERE release_id=? AND status=?)
+def transition(source, target, target_status):
+    release_check = """EXISTS (SELECT 1 FROM ownership_releases
+        WHERE release_id=? AND status=? AND audit_sha256=? AND source_database_sha256=?)"""
+    states = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
+    states += " AND " + release_check + " AND " + release_check
+    before = states + """
         AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?
         AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?
-    """
-    after = only_active + """
-        AND EXISTS (SELECT 1 FROM ownership_releases WHERE release_id=? AND status='retired')
     """
     return [
-        require(before, [source, target, target_status, source, source_rows, target, target_rows],
+        require(before, [*source.bind("active"), *target.bind(target_status),
+                         source.release_id, source.rows, target.release_id, target.rows],
                 "ownership transition precondition failed"),
         {"sql": "UPDATE ownership_releases SET status='retired' WHERE release_id=? AND status='active'",
-         "params": [source]},
+         "params": [source.release_id]},
         {"sql": "UPDATE ownership_releases SET status='active' WHERE release_id=? AND status=?",
-         "params": [target, target_status]},
-        require(after, [target, source], "ownership transition postcondition failed"),
+         "params": [target.release_id, target_status]},
+        require(states, [*target.bind("active"), *source.bind("retired")],
+                "ownership transition postcondition failed"),
     ]
 
 
@@ -50,6 +60,13 @@ def plan_transitions(receipt, retained_rows):
         raise ValueError("expected a distinct retained release")
     if any(type(count) is not int or count < 1 for count in (retained_rows, new_rows)):
         raise ValueError("both release row counts must be positive integers")
+    candidate_pin = ReleasePin(candidate, pin, receipt["source_database_sha256"], new_rows)
+    retained_pin = ReleasePin(retained, receipt["retained_audit_sha256"],
+                              receipt["retained_source_database_sha256"], retained_rows)
+    if any(not re.fullmatch(r"[0-9a-f]{64}", digest) for digest in (
+        candidate_pin.source_database_sha256, retained_pin.audit_sha256, retained_pin.source_database_sha256
+    )):
+        raise ValueError("expected valid snapshot and retained audit digests")
     coverage = receipt["coverage"]
     if (
         not isinstance(coverage, dict)
@@ -61,8 +78,8 @@ def plan_transitions(receipt, retained_rows):
         "audit_sha256": pin,
         "candidate_release_id": candidate,
         "retained_release_id": retained,
-        "activate": transition(retained, candidate, "staged", retained_rows, new_rows),
-        "rollback": transition(candidate, retained, "retired", new_rows, retained_rows),
+        "activate": transition(retained_pin, candidate_pin, "staged"),
+        "rollback": transition(candidate_pin, retained_pin, "retired"),
     }
 
 

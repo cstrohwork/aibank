@@ -94,9 +94,13 @@ def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SI
         raise ValueError("expected one successful D1 metadata result and all ordered position pages")
     releases = observed[0]["results"]
 
-    active = [item.get("release_id") for item in releases if item.get("status") == "active"]
-    if active != [expected_active]:
+    active = [item for item in releases if item.get("status") == "active"]
+    if len(active) != 1 or active[0].get("release_id") != expected_active:
         raise ValueError("active release does not match the reviewed rollback pin")
+    retained = active[0]
+    if any(not re.fullmatch(r"[0-9a-f]{64}", retained.get(field) or "")
+           for field in ("source_database_sha256", "audit_sha256")):
+        raise ValueError("active release is missing valid snapshot or audit digests")
     staged = [item for item in releases if item.get("release_id") == release]
     if len(releases) != 2 or staged != [{
         "release_id": release, "status": "staged",
@@ -114,7 +118,10 @@ def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SI
                 f"{sum((actual - expected).values())} unexpected"
             )
     return {"release_id": release, "retained_release_id": expected_active,
-            "audit_sha256": pin, "verified_rows": sum(map(len, pages)), "coverage": audit["coverage"]}
+            "audit_sha256": pin, "source_database_sha256": audit["manifest_sha256"],
+            "retained_audit_sha256": retained["audit_sha256"],
+            "retained_source_database_sha256": retained["source_database_sha256"],
+            "verified_rows": sum(map(len, pages)), "coverage": audit["coverage"]}
 
 
 def main():
