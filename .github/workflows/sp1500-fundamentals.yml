@@ -322,7 +322,40 @@ jobs:
               'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
               'scope': 'bounded cache rehearsal on isolated PR runner; not official index universe, HTTP, hosted storage or production'
           }, separators=(',', ':')), flush=True)
+          # Retain only the four public SEC-derived website bundles, not the 2 GB DB.
+          # This artifact is release-review input; it does not publish or activate anything.
+          from security_fundamentals_projection import export_projection
+          stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'fundamentals-release-staging'
+          stage_manifest = export_projection(root / 'snapshots', stage, sorted(pilots),
+              '2026-12-19', price_dates={cik: values[0] for cik, values in reviewed.items()})
+          assert stage_manifest['generation']['sha256'] == manifest['sha256']
+          assert stage_manifest['generation']['source_revision'] == revision
+          assert stage_manifest['selected_issuer_count'] == 4
+          assert {row['cik'] for row in stage_manifest['issuers']} == pilots
+          expected_names = {'manifest.json'}
+          for row in stage_manifest['issuers']:
+              expected_names.add(row['file'])
+              body = (stage / row['file']).read_bytes()
+              assert len(body) == row['bytes']
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+          assert {p.name for p in stage.iterdir()} == expected_names
+          stage_bytes = sum(p.stat().st_size for p in stage.iterdir())
+          assert stage_bytes <= 2 * 1024**2, 'review artifact exceeds free-capacity bound'
+          print('FUNDAMENTALS_RELEASE_STAGING_EVIDENCE ' + json.dumps({
+              'generation': manifest['sha256'], 'source_revision': revision,
+              'issuer_count': 4, 'bytes': stage_bytes, 'cutoff': stage_manifest['as_of'],
+              'manifest_sha256': hashlib.sha256((stage / 'manifest.json').read_bytes()).hexdigest(),
+              'scope': 'four public SEC-derived staged website bundles; not production, not durable database'
+          }), flush=True)
           PY
+      - name: Retain bounded fundamentals release-review staging
+        if: github.event.pull_request.number == 85
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-release-staging
+          path: ${{ runner.temp }}/fundamentals-release-staging/
+          if-no-files-found: error
+          retention-days: 1
   ingest:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
