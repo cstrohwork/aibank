@@ -261,9 +261,9 @@ jobs:
               for frequency in ('annual', 'quarterly'):
                   probe('filed', {'cik': cik, 'frequency': frequency},
                         lambda data: filed_check(data, cik))
-              price_date, asof, expected = reviewed[cik]
+              price_date, asof, expected_pe = reviewed[cik]
               probe('multiples', {'cik': cik, 'price_date': price_date, 'asof': asof},
-                    lambda data: multiple_check(data, cik, expected))
+                    lambda data: multiple_check(data, cik, expected_pe))
               probe('multiples', {'cik': cik},
                     lambda data: multiple_check(data, cik, None))
           print('FUNDAMENTALS_READ_CONTRACT_EVIDENCE ' + json.dumps({
