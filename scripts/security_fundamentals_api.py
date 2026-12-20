@@ -25,7 +25,7 @@ ROUTES = {
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'summary': {'cik', 'frequency', 'asof'},
-    'multiples': {'cik', 'frequency', 'asof'},
+    'multiples': {'cik', 'frequency', 'asof', 'price_date'},
 }
 
 
@@ -113,6 +113,10 @@ def create_app(directory, manifest_name='current.json'):
                             if metric not in TAGS:
                                 raise ValueError('unknown metric')
                             data = sf.history(db, cik, metric, frequency, asof, int(p.get('limit', 20)))
+                        elif route == 'multiples' and 'price_date' in p:
+                            if frequency != 'annual':
+                                raise ValueError('historical fiscal multiples require annual frequency')
+                            data = sf.historical_fiscal_multiples(db, cik, p['price_date'], asof)
                         else:
                             data = sf.metrics(db, cik, frequency, asof)
                             if route == 'multiples':

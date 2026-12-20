@@ -551,6 +551,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
             for kind, suffix in (('companyfacts', '.json.gz'), ('filed_statements', '.json')):
                 name = cik + suffix
                 shutil.copyfile(source / kind / name, inputs / kind / name)
+        shutil.copyfile(source / 'market_inputs.json', inputs / 'market_inputs.json')
         dest = root / 'api-snapshots'
         manifest = sf.publish_snapshot(inputs, dest, 'four-issuer-api-fixture')
         app = create_app(dest)
@@ -586,6 +587,25 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                         self.assertGreater(body['data']['coverage']['available'], 0)
                     elif route == 'multiples':
                         self.assertIsNone(body['data']['multiples']['pe'])
+        historical = {'cik': '0000320193', 'price_date': '2025-09-26', 'asof': '2026-01-08'}
+        status, payload = request('multiples', historical)
+        self.assertEqual(status, '200 OK')
+        data = payload['data']
+        self.assertEqual(manifest['counts']['stored_market_inputs'], 1)
+        self.assertAlmostEqual(data['multiples']['pe'], 255.46 / 7.46)
+        self.assertIsNone(data['multiples']['ev_revenue'])
+        self.assertIsNone(data['multiples']['ev_ebitda'])
+        self.assertEqual(data['inputs']['eps_fact']['accession'], '0000320193-25-000079')
+        self.assertEqual(data['inputs']['market']['weighted_average_diluted_shares'], 15004697000)
+        self.assertEqual(data['basis'], 'retrospective_fiscal_year_end_not_point_in_time_or_current')
+        for params in (dict(historical, asof='2026-01-07'),
+                       dict(historical, price_date='2025-09-25'),
+                       dict(historical, cik='0001045810')):
+            self.assertIsNone(request('multiples', params)[1]['data']['multiples']['pe'])
+        self.assertEqual(request('multiples', dict(historical, frequency='quarterly'))[0], '400 Bad Request')
+        self.assertEqual(request('multiples', dict(historical, price_date='bad'))[0], '400 Bad Request')
+        self.assertFalse(sf.publish_snapshot(inputs, dest, 'four-issuer-api-fixture')['published'])
+        print('FUNDAMENTALS_HISTORICAL_MULTIPLE_EVIDENCE ' + json.dumps(data, separators=(',', ':')), flush=True)
         self.assertEqual(request('search', raw='q=AAPL&q=NVDA')[0], '400 Bad Request')
         self.assertEqual(request('search', {'q': 'A', 'limit': 101})[0], '400 Bad Request')
         self.assertEqual(request('history', {'cik': pairs[0][1], 'metric': 'bogus'})[0], '400 Bad Request')

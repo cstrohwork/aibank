@@ -12,6 +12,8 @@ import os
 import tempfile
 from contextlib import closing
 import hashlib
+import math
+import re
 import json
 import pathlib
 import sqlite3
@@ -55,6 +57,11 @@ CREATE TABLE IF NOT EXISTS filed_statement (
  FOREIGN KEY(cik) REFERENCES issuer(cik)
 );
 CREATE INDEX IF NOT EXISTS statement_lookup ON filed_statement(cik,period_type,statement,period_end DESC);
+CREATE TABLE IF NOT EXISTS market_input (
+ cik TEXT NOT NULL, price_date TEXT NOT NULL, disclosed_date TEXT NOT NULL,
+ source_sha256 TEXT NOT NULL, record_json TEXT NOT NULL,
+ PRIMARY KEY(cik,price_date), FOREIGN KEY(cik) REFERENCES issuer(cik)
+);
 '''
 
 
@@ -245,6 +252,102 @@ def refresh_supplemental_tickers(db, path, proxy_path):
     return len(old.symmetric_difference(rows))
 
 
+
+def refresh_market_inputs(db, path):
+    """Materialize manually reviewed SEC issuer-disclosed historical closes.
+
+    No network, live quote, interpolation, or vendor redistribution. Each
+    input is explicitly linked to the fiscal-period EPS filing it is paired with.
+    """
+    path = pathlib.Path(path)
+    old = set(tuple(row) for row in db.execute('SELECT * FROM market_input'))
+    if not path.is_file():
+        if old:
+            raise ValueError('source checkout lost reviewed market inputs')
+        return 0
+    payload, digest = read(path)
+    if payload.get('version') != 1 or not isinstance(payload.get('observations'), list):
+        raise ValueError('invalid market input catalog')
+    covered = {row[0] for row in db.execute('SELECT cik FROM issuer')}
+    seen, new = set(), set()
+    for p in payload['observations']:
+        cik = p['cik']
+        if not re.fullmatch(r'[0-9]{10}', cik):
+            raise ValueError('invalid market input CIK')
+        dates = [p[k] for k in ('price_date', 'fiscal_period_end', 'eps_filed_date', 'disclosed_date')]
+        if any(dt.date.fromisoformat(v).isoformat() != v for v in dates):
+            raise ValueError('invalid market input date')
+        close, period, eps_filed, disclosed = map(dt.date.fromisoformat, dates)
+        if not 0 <= (period-close).days <= 4 or not period < eps_filed <= disclosed:
+            raise ValueError('historical fiscal close/filing mismatch')
+        if p['currency'] != 'USD' or p['price_basis'] != 'issuer_reported_unadjusted_common_stock_close':
+            raise ValueError('unsupported market input basis')
+        for name in ('close_price', 'reported_diluted_eps', 'weighted_average_diluted_shares'):
+            if type(p[name]) not in (float, int) or not math.isfinite(p[name]) or p[name] <= 0:
+                raise ValueError('invalid positive market input: ' + name)
+        for accession_key, url_key in (('price_accession', 'price_source_url'),
+                                       ('eps_accession', 'eps_source_url')):
+            accession = p[accession_key]
+            if not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession):
+                raise ValueError('invalid market input accession')
+            prefix = 'https://www.sec.gov/Archives/edgar/data/' + str(int(cik)) + '/' + accession.replace('-', '') + '/'
+            if not p[url_key].startswith(prefix) or not p[url_key].endswith('.htm'):
+                raise ValueError('invalid SEC market input source')
+        identity = (cik, p['price_date'])
+        if identity in seen:
+            raise ValueError('duplicate market input')
+        seen.add(identity)
+        if cik in covered:
+            new.add((cik, p['price_date'], p['disclosed_date'], digest,
+                     json.dumps(p, sort_keys=True, separators=(',', ':'))))
+    if old == new:
+        return 0
+    with db:
+        db.execute('DELETE FROM market_input')
+        db.executemany('INSERT INTO market_input VALUES (?,?,?,?,?)', sorted(new))
+    return len(old.symmetric_difference(new))
+
+
+def historical_fiscal_multiples(db, cik, price_date, asof=None):
+    """Retrospective fiscal-year-end P/E, never a contemporaneous/TTM quote."""
+    asof = asof or dt.date.today().isoformat()
+    for date in (price_date, asof):
+        if dt.date.fromisoformat(date).isoformat() != date:
+            raise ValueError('ISO date required')
+    result = {'cik': cik, 'frequency': 'annual', 'as_of': asof, 'price_date': price_date,
+              'multiples': {'pe': None, 'ev_revenue': None, 'ev_ebitda': None},
+              'multiples_status': 'unavailable_no_reviewed_historical_close',
+              'basis': 'retrospective_fiscal_year_end_not_point_in_time_or_current',
+              'inputs': None}
+    # Old retained read generations are valid rollbacks, but lack this catalog.
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_input'").fetchone():
+        return result
+    row = db.execute('SELECT * FROM market_input WHERE cik=? AND price_date=? AND disclosed_date<=?',
+                     (cik, price_date, asof)).fetchone()
+    if row is None:
+        return result
+    p = json.loads(row['record_json'])
+    if p['eps_filed_date'] > asof:
+        return result
+    result['inputs'] = {'market': p, 'catalog_sha256': row['source_sha256']}
+    facts = [dict(r) for r in db.execute(
+        "SELECT * FROM fact WHERE cik=? AND metric='eps_diluted' AND unit='USD/shares' "
+        "AND taxonomy='us-gaap' AND tag='EarningsPerShareDiluted' AND accession=? "
+        "AND form='10-K' AND end_date=? AND filed=?",
+        (cik, p['eps_accession'], p['fiscal_period_end'], p['eps_filed_date']))]
+    facts = [f for f in facts if f['start_date'] and 330 <= (
+        dt.date.fromisoformat(f['end_date']) - dt.date.fromisoformat(f['start_date'])).days <= 400]
+    if (len({(f['start_date'], f['value']) for f in facts}) != 1 or
+            facts[0]['value'] != p['reported_diluted_eps']):
+        result['multiples_status'] = 'unavailable_missing_or_unreconciled_original_eps'
+        return result
+    result['multiples']['pe'] = p['close_price'] / facts[0]['value']
+    result['multiples_status'] = 'historical_pe_available_ev_inputs_unavailable'
+    result['formula_version'] = 'fiscal_close_divided_by_original_fy_diluted_eps_v1'
+    result['inputs']['eps_fact'] = facts[0]
+    return result
+
+
 def build(db, folder, limit=None):
     folder = pathlib.Path(folder)
     results = []
@@ -257,7 +360,10 @@ def build(db, folder, limit=None):
     identity_changes = refresh_proxy_tickers(db, folder / 'universe.json')
     identity_changes += refresh_supplemental_tickers(
         db, folder / 'large_megacap_outside_proxies.json', folder / 'universe.json')
+    market_changes = refresh_market_inputs(db, folder / 'market_inputs.json')
     return {'scanned': len(results), 'changed': sum(x['changed'] for x in results),
+            'market_changes': market_changes,
+            'stored_market_inputs': db.execute('SELECT count(*) FROM market_input').fetchone()[0],
             'identity_changes': identity_changes,
             'facts_written': sum(x['facts'] for x in results),
             'statements_written': sum(x['statements'] for x in results),
@@ -542,6 +648,7 @@ def publish_snapshot(source, destination, source_revision):
                         raise ValueError('previous snapshot checksum mismatch')
                     with closing(sqlite3.connect(old.resolve().as_uri() + '?mode=ro', uri=True)) as prior:
                         prior.backup(db)
+                    db.executescript(SCHEMA)  # add tables absent in retained older generations
                     old_ciks = {r[0] for r in db.execute('SELECT cik FROM issuer')}
                     if not old_ciks <= expected:
                         raise ValueError('source checkout lost previously covered issuers')
@@ -553,7 +660,7 @@ def publish_snapshot(source, destination, source_revision):
                     raise ValueError('snapshot integrity or issuer coverage mismatch')
                 if db.execute('PRAGMA foreign_key_check').fetchone():
                     raise ValueError('snapshot foreign key check failed')
-            if previous and not result['changed'] and not result['identity_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION:
+            if previous and not result['changed'] and not result['identity_changes'] and not result['market_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION:
                 return dict(previous, published=False, refresh=result)
             digest = file_sha256(stage)
             filename = 'fundamentals-' + digest + '.sqlite'
@@ -570,7 +677,7 @@ def publish_snapshot(source, destination, source_revision):
                 'source_revision': source_revision, 'published_at': dt.datetime.now(dt.timezone.utc).isoformat(),
                 'normalization_version': NORMALIZATION_VERSION,
                 'cache_issuer_denominator': len(expected),
-                'counts': {k: result[k] for k in ('issuers', 'stored_facts', 'stored_statements')},
+                'counts': {k: result[k] for k in ('issuers', 'stored_facts', 'stored_statements', 'stored_market_inputs')},
                 'previous_database': previous['database'] if previous else None,
                 'scope': 'available local SEC caches; not index universe or production coverage',
             }
