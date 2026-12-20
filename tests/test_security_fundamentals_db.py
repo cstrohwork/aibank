@@ -353,7 +353,21 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(result['derived']['free_cash_flow']['input_accessions'], ['q2', 'q1', 'q2', 'q1'])
         self.assertAlmostEqual(result['derived']['net_margin']['value'], .1)
         self.assertIsNone(result['derived']['current_ratio'])
-        self.assertIsNone(sf.metrics(self.db, cik, 'quarterly', '2025-07-31')['derived']['free_cash_flow'])
+        # Before Q2 is filed, the default view must remain on the latest
+        # genuinely available quarter (Q1), not advance to the calendar date.
+        before = sf.metrics(self.db, cik, 'quarterly', '2025-07-31')
+        self.assertEqual(before['period_end'], '2025-03-31')
+        self.assertEqual(before['derived']['free_cash_flow']['value'], 80)
+        self.assertEqual(before['derived']['free_cash_flow']['input_accessions'], ['q1', 'q1'])
+        self.assertIsNone(before['observations']['revenue'])
+        # An explicit request for the unfiled Q2 must not leak Q2 or fall
+        # back to Q1 observations. Check the complete statement coverage.
+        unfiled = sf.normalized_statements(self.db, cik, 'quarterly', '2025-07-31',
+                                           period_end='2025-06-30')
+        self.assertEqual(unfiled['period_end'], '2025-06-30')
+        self.assertEqual(unfiled['coverage']['available'], 0)
+        self.assertTrue(all(row['observation'] is None
+                            for table in unfiled['statements'].values() for row in table))
 
     def test_exact_historical_period_beyond_history_limit(self):
         cik = '0000000001'
