@@ -68,7 +68,7 @@ python scripts/verify_nport_source.py "$SEC_XML" "$XML_SHA" "$NORMALIZED_ARCHIVE
   --cusip 037833100 --cusip 49271V100 --cusip 67066G104 --cusip 78409V104
 ```
 
-The check matches the SEC series, registrant, form, report date and filing row count. It also compares the source ordinal, reported shares and exact USD values for equity share lines in the requested CUSIPs. The receipt reports zero when both sources agree that a requested CUSIP has no matching lines. Its numeric verification applies to the scoped CUSIPs.
+The check matches the SEC series, registrant, form, report date and filing row count. If the filing has no SEC series ID, it verifies the reported series LEI or the standalone registrant evidence against the primary XML and emits the canonical fund reporter ID. It also compares the source ordinal, reported shares and exact USD values for equity share lines in the requested CUSIPs. The receipt reports zero when both sources agree that a requested CUSIP has no matching lines. Its numeric verification applies to the scoped CUSIPs.
 
 ### Verify original SEC evidence for a complete D1 candidate
 

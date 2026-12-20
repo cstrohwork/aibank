@@ -58,6 +58,43 @@ class VerifyNportSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "series, registrant or reporting period"):
             verify_positions(XML, self.doc, self.cusips)
 
+    def test_verifies_alternate_reporter_from_sec_identity_fields(self):
+        lei = "5493000TUAHPA5P8NM98"
+        for series_name, series_lei, basis, key, expected in (
+            ("Archive Fund", lei, "matching_registrant_series_lei_and_name", "CIK0000036405",
+             "fund:registrant:0000036405"),
+            ("N/A", "N/A", "explicit_not_applicable_series", "CIK0000036405", "fund:registrant:0000036405"),
+            ("Separate Fund", "6QVMFZKY1QSOOIHD7Y77", "sec_series_lei_without_series_id",
+             "LEI6QVMFZKY1QSOOIHD7Y77", "fund:lei:6QVMFZKY1QSOOIHD7Y77"),
+        ):
+            with self.subTest(basis=basis):
+                identity = (f"<regName>Archive Fund</regName><regLei>{lei}</regLei>"
+                            f"<seriesName>{series_name}</seriesName><seriesLei>{series_lei}</seriesLei>").encode()
+                xml = XML.replace(b"<seriesId>S000002839</seriesId>", identity)
+                doc = dict(self.doc, series_id=None, fund_id=key, identity_basis=basis,
+                           identity_registrant_cik=self.doc["registrant_cik"], registrant_lei=lei,
+                           series_name_reported=series_name, series_lei_reported=series_lei)
+                proof = verify_positions(xml, doc, self.cusips)
+                self.assertEqual(proof["reporter_id"], expected)
+                self.assertEqual(proof["verified_source_rows"], [1])
+                with self.assertRaisesRegex(ValueError, "alternate fund identity"):
+                    verify_positions(xml, dict(doc, fund_id="CIK0000000001"), self.cusips)
+                with self.assertRaisesRegex(ValueError, "alternate fund identity"):
+                    verify_positions(xml, dict(doc, series_name_reported="Different Fund"), self.cusips)
+
+    def test_rejects_distinct_series_lei_used_to_claim_a_registrant_portfolio(self):
+        xml = XML.replace(
+            b"<seriesId>S000002839</seriesId>",
+            b"<regName>Archive Fund</regName><regLei>5493000TUAHPA5P8NM98</regLei>"
+            b"<seriesName>Archive Fund</seriesName><seriesLei>6QVMFZKY1QSOOIHD7Y77</seriesLei>",
+        )
+        doc = dict(self.doc, series_id=None, fund_id="CIK0000036405",
+                   identity_basis="matching_registrant_series_lei_and_name",
+                   identity_registrant_cik="0000036405", registrant_lei="5493000TUAHPA5P8NM98",
+                   series_name_reported="Archive Fund", series_lei_reported="6QVMFZKY1QSOOIHD7Y77")
+        with self.assertRaisesRegex(ValueError, "alternate fund identity is unverified"):
+            verify_positions(xml, doc, self.cusips)
+
     def test_rejects_a_truncated_archive(self):
         self.doc["holdings"].pop()
         with self.assertRaisesRegex(ValueError, "position count differs"):

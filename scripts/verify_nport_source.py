@@ -23,6 +23,51 @@ def decimal_value(value):
     return result
 
 
+def filing_reporter(fund, doc, registrant):
+    series = (fund.findtext("n:seriesId", namespaces=NPORT) or "").strip()
+    if series:
+        if (not re.fullmatch(r"S[0-9]{9}", series) or series == "S000000000"
+                or series != doc.get("series_id")):
+            raise ValueError("SEC series, registrant or reporting period differs from the normalized archive")
+        return {"series_id": series}
+
+    def value(tag):
+        return (fund.findtext("n:" + tag, namespaces=NPORT) or "").strip()
+
+    reg_name = " ".join(value("regName").casefold().split())
+    series_name = value("seriesName") or value("seriesNm") or value("seriesNameOfFund")
+    reg_lei, series_lei = value("regLei").upper(), value("seriesLei").upper()
+    same_name = bool(reg_name) and reg_name == " ".join(series_name.casefold().split())
+    reg_lei_valid = bool(re.fullmatch(r"[A-Z0-9]{20}", reg_lei)) and reg_lei != "0" * 20
+    series_lei_valid = bool(re.fullmatch(r"[A-Z0-9]{20}", series_lei)) and series_lei != "0" * 20
+    same_lei = reg_lei_valid and reg_lei == series_lei
+    basis = doc.get("identity_basis")
+    if (not re.fullmatch(r"[0-9]{10}", registrant or "") or registrant == "0" * 10
+            or not reg_name or doc.get("series_id")
+            or (registrant, reg_lei, series_lei, series_name) != (
+                doc.get("identity_registrant_cik"), doc.get("registrant_lei"),
+                doc.get("series_lei_reported"), doc.get("series_name_reported")
+            )):
+        raise ValueError("SEC alternate fund identity differs from the normalized archive")
+
+    if basis == "sec_series_lei_without_series_id":
+        if series_name and series_lei_valid and reg_lei != series_lei and doc.get("fund_id") == "LEI" + series_lei:
+            return {"reporter_id": "fund:lei:" + series_lei}
+    else:
+        placeholder = series_lei == "0" * 20
+        supported = {
+            "matching_registrant_series_lei_and_name": same_lei and same_name,
+            "matching_registrant_series_lei": same_lei,
+            "matching_registrant_series_name_series_lei_not_applicable": same_name and series_lei == "N/A",
+            "matching_registrant_series_name_zero_placeholder_series_lei": same_name and placeholder and reg_lei_valid,
+            "explicit_none_series_zero_lei": series_name.upper() == "NONE" and placeholder and reg_lei_valid,
+            "explicit_not_applicable_series": series_name.upper() == "N/A" and series_lei == "N/A",
+        }
+        if supported.get(basis) and doc.get("fund_id") == "CIK" + registrant:
+            return {"reporter_id": "fund:registrant:" + registrant}
+    raise ValueError("SEC alternate fund identity is unverified")
+
+
 def verify_positions(xml, doc, cusips):
     if not cusips or any(not cusip_valid(cusip) or cusip == "000000000" for cusip in cusips):
         raise ValueError("expected selected CUSIPs with valid check digits")
@@ -37,13 +82,12 @@ def verify_positions(xml, doc, cusips):
     if header is None or fund is None or portfolio is None:
         raise ValueError("SEC N-PORT document is missing filing metadata or its position table")
     form = header.findtext("n:submissionType", namespaces=NPORT)
-    series = fund.findtext("n:seriesId", namespaces=NPORT)
-    if (form not in {"NPORT-P", "NPORT-P/A"} or not re.fullmatch(r"S[0-9]{9}", series or "")
-            or series == "S000000000"
-            or (form, series, fund.findtext("n:regCik", namespaces=NPORT),
-                fund.findtext("n:repPdDate", namespaces=NPORT))
-            != (doc["form"], doc["series_id"], doc["registrant_cik"], doc["report_date"])):
-        raise ValueError("SEC form, series, registrant or reporting period differs from the normalized archive")
+    registrant = fund.findtext("n:regCik", namespaces=NPORT)
+    if (form not in {"NPORT-P", "NPORT-P/A"}
+            or (form, registrant, fund.findtext("n:repPdDate", namespaces=NPORT))
+            != (doc["form"], doc["registrant_cik"], doc["report_date"])):
+        raise ValueError("SEC form, registrant or reporting period differs from the normalized archive")
+    reporter = filing_reporter(fund, doc, registrant)
     positions = portfolio.findall("n:invstOrSec", NPORT)
     if len(positions) != len(doc["holdings"]):
         raise ValueError("SEC position count differs from the normalized archive")
@@ -65,7 +109,7 @@ def verify_positions(xml, doc, cusips):
                              if raw.get(ordinal) != normalized.get(ordinal))
         raise ValueError(f"SEC equity position differs at source rows {differences[:10]}")
     return {
-        "accession": doc["accession"], "series_id": series, "report_date": doc["report_date"],
+        "accession": doc["accession"], **reporter, "report_date": doc["report_date"],
         "filing_position_count": len(positions),
         "scoped_position_counts": {cusip: sum(item[0] == cusip for item in raw.values()) for cusip in sorted(cusips)},
         "verified_source_rows": sorted(raw),

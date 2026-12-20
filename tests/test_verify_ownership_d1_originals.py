@@ -65,6 +65,18 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "another period"):
             self.verify()
 
+    def test_matches_canonical_alternate_fund_reporter_without_inventing_a_series(self):
+        self.fund.pop("series_id")
+        self.fund["reporter_id"] = "fund:registrant:0000000002"
+        self.audit["rows"][1][2] = self.fund["reporter_id"]
+        self.assertEqual(self.verify()["verified_positions"], 2)
+        self.fund["reporter_id"] = "fund:lei:5493000TUAHPA5P8NM98"
+        with self.assertRaisesRegex(ValueError, "candidate position differs"):
+            self.verify()
+        self.fund["reporter_id"] = "cik:0000000002"
+        with self.assertRaisesRegex(ValueError, "invalid SEC alternate fund receipt"):
+            self.verify()
+
     def test_transition_cli_requires_matching_originals_and_both_reviewed_audits(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

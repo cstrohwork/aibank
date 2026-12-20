@@ -26,7 +26,16 @@ def verify_originals(audit, receipts):
             lane, reporter = "firm", "cik:" + receipt["manager_cik"]
             digests = (receipt["cover_sha256"], receipt["table_sha256"])
         else:
-            lane, reporter = "fund", "series:" + receipt["series_id"]
+            lane = "fund"
+            if "series_id" in receipt:
+                series = receipt["series_id"]
+                if not re.fullmatch(r"S[0-9]{9}", series) or series == "S000000000" or "reporter_id" in receipt:
+                    raise ValueError(f"invalid SEC series receipt for {accession}")
+                reporter = "series:" + series
+            else:
+                reporter = receipt["reporter_id"]
+                if not re.fullmatch(r"fund:(?:lei:(?!0{20})[A-Z0-9]{20}|registrant:(?!0{10})[0-9]{10})", reporter):
+                    raise ValueError(f"invalid SEC alternate fund receipt for {accession}")
             digests = (receipt["xml_sha256"],)
         normalized_pin = receipt["normalized_sha256"]
         if (normalized_pin != audit["filings"][accession]
