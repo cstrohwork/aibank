@@ -71,15 +71,25 @@ async function filedView(token,issuer,kind,selectedPeriod){
 
 /* Optional release-staged projection. An absent manifest preserves the legacy
    workspace. A corrupt or mismatched bundle is never displayed as verified. */
-let projection=null,projectionError="",legacyAvailable=false;
+let projection=null,projectionError="",legacyAvailable=false,searchScope="";
 const projectionBase="../data/fundamentals/read_projection/";
 const shaPattern=/^[a-f0-9]{64}$/;
-async function loadProjection(cik){
+async function projectionManifest(){
   const response=await fetch(projectionBase+"manifest.json",{cache:"no-store"});
   if(response.status===404)return null;
   if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
   const m=await response.json();
-  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length>32||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>32||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  const seen=new Set();
+  for(const e of m.issuers){
+    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!e.name.trim()||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
+    seen.add(e.cik);
+  }
+  return m;
+}
+async function loadProjection(cik){
+  const m=await projectionManifest();
+  if(!m)return null;
   const entries=m.issuers.filter(x=>x.cik===cik);
   if(!entries.length)return null;
   if(entries.length!==1)throw Error("Duplicate projection issuer");
@@ -165,13 +175,26 @@ async function select(s){
     if(l.status==="fulfilled"){company=l.value;legacyAvailable=true}
     if(!company&&!projection)throw Error("Issuer data unavailable"+(projectionError?": "+projectionError:""));
     if(!company)company={cik:s.cik};
-    $("issuerMeta").textContent="CIK "+s.cik+(projection?" · Database cutoff "+projection.as_of: " · Retrieved "+company.retrieved_at)+" · Historical facts may be stale; not live pricing.";
+    $("issuerMeta").textContent="CIK "+s.cik+(projection?" · Database cutoff "+projection.as_of: " · Retrieved "+company.retrieved_at)+" · Historical facts may be stale; not live pricing."+searchScope;
     render();
     if(legacyAvailable&&!projection&&["0000320193","0000064040","0001418135","0001045810"].includes(s.cik)){
       try{const q=await fetch("../data/fundamentals/filed_statements/"+s.cik+".json");if(q.ok){const d=await q.json();if(token===serial&&d.cik===s.cik&&d.schema_version===1){pilotRecord=d;if(period==="quarterly"&&mode==="Normalized"&&groups[tab]?.length)render()}}}catch(e){/* Missing cache remains explicitly unavailable. */}
     }
   }catch(e){if(token===serial)$("issuerMeta").textContent=e.message}
 }
-function search(){const q=$("issuerSearch").value.trim().toUpperCase(),box=$("issuerResults");box.replaceChildren();const rows=data.securities.filter(s=>q?(s.ticker+" "+s.name).toUpperCase().includes(q):["AAPL","SPGI","KDP","NVDA"].includes(s.ticker)).slice(0,12);for(const s of rows){const b=node("button",s.ticker+" · "+s.name);b.onclick=()=>select(s);box.append(b)}if(!rows.length)box.append(node("span","No matching securities"))}
-for(const t of ["Financial Summary","Income Statement","Balance Sheet","Cash Flow","Estimates"]){const b=node("button",t);b.onclick=()=>{tab=t;render()};tabs.append(b)}fetch("../data/fundamentals/model_data.json").then(r=>{if(!r.ok)throw Error("Index unavailable");return r.json()}).then(d=>{data=d;$("issuerSearch").addEventListener("input",search);search();const a=d.securities.find(s=>s.ticker==="AAPL");if(a)select(a)}).catch(e=>{$("issuerMeta").textContent=e.message});
+function search(){const q=$("issuerSearch").value.trim().toUpperCase(),box=$("issuerResults");box.replaceChildren();const rows=data.securities.filter(s=>q?(s.ticker+" "+s.name+" "+s.cik).toUpperCase().includes(q):["AAPL","SPGI","KDP","NVDA"].includes(s.ticker)).slice(0,12);for(const s of rows){const b=node("button",s.ticker+" · "+s.name);b.onclick=()=>select(s);box.append(b)}if(!rows.length)box.append(node("span","No matching securities"))}
+async function initialize(){
+  const legacy=async()=>{const r=await fetch("../data/fundamentals/model_data.json");if(!r.ok)throw Error("Legacy index unavailable");const d=await r.json();if(!Array.isArray(d.securities))throw Error("Invalid legacy index");return d.securities};
+  const [p,l]=await Promise.allSettled([projectionManifest(),legacy()]);
+  const projected=p.status==="fulfilled"&&p.value?p.value.issuers:[];
+  const rows=l.status==="fulfilled"?l.value:[];
+  if(l.status!=="fulfilled"&&!projected.length)throw Error("Issuer index unavailable"+(p.status==="rejected"?": "+p.reason.message:""));
+  const known=new Set(rows.map(e=>e.cik));
+  data={securities:[...projected.filter(e=>!known.has(e.cik)).map(e=>({cik:e.cik,ticker:e.ticker||e.cik,name:e.name})),...rows]};
+  if(l.status!=="fulfilled")searchScope=" · Search limited to "+projected.length+" staged issuers; legacy universe unavailable.";
+  $("issuerSearch").addEventListener("input",search);search();
+  const a=data.securities.find(s=>s.ticker==="AAPL")||data.securities[0];if(a)await select(a);
+}
+for(const t of ["Financial Summary","Income Statement","Balance Sheet","Cash Flow","Estimates"]){const b=node("button",t);b.onclick=()=>{tab=t;render()};tabs.append(b)}
+initialize().catch(e=>{$("issuerMeta").textContent=e.message});
 })();

@@ -698,15 +698,16 @@ class E {
 }
 const ids=Object.fromEntries(['financialView','financialTabs','issuerTitle','issuerMeta','issuerSearch','issuerResults'].map(k=>[k,new E('div')]));
 const securities=manifest.issuers.map(e=>({cik:e.cik,ticker:e.ticker,name:e.name}));
-let failure='',legacyFailure='';
+let failure='',legacyFailure='',indexFailure='';
 const reply=(body,status=200)=>({status,ok:status===200,json:async()=>JSON.parse(body),arrayBuffer:async()=>{const b=Buffer.from(body);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}});
 async function fetch(url){
-  if(url.endsWith('/model_data.json'))return reply(JSON.stringify({securities}));
+  if(url.endsWith('/model_data.json'))return indexFailure==='absent'?reply('{}',404):reply(JSON.stringify({securities}));
   if(url.includes('/model_companies/')){const cik=url.split('/').at(-1).split('.')[0];if(legacyFailure==='absent')return reply('{}',404);return reply(JSON.stringify({cik:legacyFailure==='wrong-cik'?'0000000000':cik,retrieved_at:'fixture',history:{}}))}
   if(url.includes('/filed_statements/'))return reply('{}',404);
   if(url.includes('/read_projection/')){
     const name=url.split('/').at(-1);
     if(name==='manifest.json'&&failure==='absent')return reply('{}',404);
+    if(name==='manifest.json'&&failure==='invalid-index')return reply(JSON.stringify({...manifest,issuers:[manifest.issuers[0],...manifest.issuers.slice(0,-1)]}));
     let body=fs.readFileSync(path.join(stage,name));
     if(name!=='manifest.json'&&failure==='corrupt'){body=Buffer.from(body);body[0]^=1}
     return reply(body)
@@ -775,7 +776,28 @@ const tick=()=>new Promise(r=>setImmediate(r));
   failure='absent';
   await ids.issuerResults.all('button')[0].onclick();
   assert.doesNotMatch(view.textContent,/Database projection · as of|checksum mismatch/);
-  console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; standalone projection with missing or mismatched legacy model; DOM harness only');
+  indexFailure='absent';legacyFailure='absent';failure='';
+  for(const k of Object.keys(ids))ids[k]=new E('div');
+  vm.runInNewContext(script,context);
+  for(let i=0;i<80&&!ids.issuerMeta.textContent.includes('Search limited');i++)await tick();
+  assert.match(ids.issuerMeta.textContent,/Search limited to 4 staged issuers/);
+  assert.equal(ids.issuerResults.all('button').length,4);
+  for(const e of manifest.issuers){
+    ids.issuerSearch.value=e.cik;ids.issuerSearch.oninput();
+    const matches=ids.issuerResults.all('button');
+    assert.equal(matches.length,1);
+    assert.ok(matches[0].textContent.startsWith(e.ticker+' ·'));
+    await matches[0].onclick();
+    assert.match(ids.financialView.textContent,/Database projection · as of/);
+    assert.match(ids.issuerMeta.textContent,/Search limited to 4 staged issuers/);
+  }
+  failure='invalid-index';
+  for(const k of Object.keys(ids))ids[k]=new E('div');
+  vm.runInNewContext(script,context);
+  for(let i=0;i<40&&!ids.issuerMeta.textContent.includes('Issuer index unavailable');i++)await tick();
+  assert.match(ids.issuerMeta.textContent,/Invalid projection issuer index/);
+  assert.equal(ids.issuerResults.all('button').length,0);
+  console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; standalone projection with missing or mismatched legacy model and missing legacy index; duplicate manifest rejected; DOM harness only');
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
         completed = subprocess.run(['node', '-e', harness, str(staging),
