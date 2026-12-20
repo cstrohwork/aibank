@@ -147,6 +147,49 @@ def ingest(db, cache, statement_path=None):
     return {'cik': cik, 'changed': True, 'facts': count, 'statements': statements}
 
 
+PROXY_TICKER_SOURCE = 'CapitalSignal/data/fundamentals/universe.json'
+
+
+def refresh_proxy_tickers(db, path):
+    """Load current uniquely SEC-mapped proxy observations, not listing history."""
+    path = pathlib.Path(path)
+    old = set(tuple(r) for r in db.execute(
+        'SELECT * FROM ticker_observation WHERE source_url=?', (PROXY_TICKER_SOURCE,)))
+    if not path.is_file():
+        if old:
+            raise ValueError('source checkout lost prior proxy ticker mapping')
+        return 0
+    record, digest = read(path)
+    observed = record['retrieved_at']
+    dt.datetime.fromisoformat(observed)
+    dt.date.fromisoformat(record['as_of'])
+    members = record['securities']
+    if not isinstance(members, list) or not members:
+        raise ValueError('invalid proxy mapping')
+    from ingest_sp1500_fundamentals import key
+    mapped = {}
+    for member in members:
+        if member.get('mapping_status') != 'unique_sec_ticker_match_current':
+            continue
+        cik, ticker = member.get('cik'), member.get('ticker')
+        if not isinstance(cik, str) or len(cik) != 10 or not cik.isascii() or not cik.isdigit():
+            raise ValueError('invalid mapped CIK')
+        if not isinstance(ticker, str) or not ticker.strip() or len(ticker) > 32:
+            raise ValueError('invalid mapped ticker')
+        mapped.setdefault(key(ticker), set()).add(cik)
+    if not mapped or any(len(ciks) != 1 for ciks in mapped.values()):
+        raise ValueError('empty or conflicting proxy ticker mapping')
+    covered = {r[0] for r in db.execute('SELECT cik FROM issuer')}
+    rows = {(cik, ticker, observed, digest, PROXY_TICKER_SOURCE)
+            for ticker, ciks in mapped.items() for cik in ciks if cik in covered}
+    if old == rows:
+        return 0
+    with db:
+        db.execute('DELETE FROM ticker_observation WHERE source_url=?', (PROXY_TICKER_SOURCE,))
+        db.executemany('INSERT OR REPLACE INTO ticker_observation VALUES (?,?,?,?,?)', sorted(rows))
+    return len(old.symmetric_difference(rows))
+
+
 def build(db, folder, limit=None):
     folder = pathlib.Path(folder)
     results = []
@@ -156,7 +199,9 @@ def build(db, folder, limit=None):
         results.append(ingest(db, cache, statement if statement.is_file() else None))
         if limit is not None and len(results) >= limit:
             break
+    identity_changes = refresh_proxy_tickers(db, folder / 'universe.json')
     return {'scanned': len(results), 'changed': sum(x['changed'] for x in results),
+            'identity_changes': identity_changes,
             'facts_written': sum(x['facts'] for x in results),
             'statements_written': sum(x['statements'] for x in results),
             'issuers': db.execute('SELECT count(*) FROM issuer').fetchone()[0],
@@ -378,21 +423,24 @@ def search(db, query, limit=20):
     prefix = query.replace('!', '!!').replace('%', '!%').replace('_', '!_') + '%'
     cik = query.zfill(10) if query.isascii() and query.isdigit() and len(query) <= 10 else ''
     rows = db.execute(
-        "SELECT i.cik,i.name,i.retrieved_at,i.companyfacts_url,"
-        "(SELECT t.ticker FROM ticker_observation t WHERE t.cik=i.cik "
-        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker,"
-        "(SELECT max(observed_at) FROM ticker_observation t WHERE t.cik=i.cik) AS ticker_observed_at,"
-        "(SELECT source_url FROM ticker_observation t WHERE t.cik=i.cik "
-        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker_source_ref,"
-        "(SELECT source_sha256 FROM ticker_observation t WHERE t.cik=i.cik "
-        "ORDER BY observed_at DESC,ticker LIMIT 1) AS ticker_source_sha256 "
-        "FROM issuer i WHERE i.cik=? OR i.name LIKE ? ESCAPE '!' COLLATE NOCASE "
-        "OR i.cik IN (SELECT t.cik FROM ticker_observation t WHERE ticker LIKE ? ESCAPE '!' COLLATE NOCASE "
-        "AND observed_at=(SELECT max(observed_at) FROM ticker_observation WHERE cik=t.cik)) "
-        "ORDER BY CASE WHEN i.cik=? THEN 0 ELSE 1 END, i.name COLLATE NOCASE,i.cik LIMIT ?",
-        (cik, prefix, prefix, cik, limit))
+        "WITH eligible AS (SELECT t.* FROM ticker_observation t WHERE "
+        "t.source_url=? OR (NOT EXISTS (SELECT 1 FROM ticker_observation p "
+        "WHERE p.cik=t.cik AND p.source_url=?) AND t.observed_at="
+        "(SELECT max(observed_at) FROM ticker_observation WHERE cik=t.cik))), "
+        "ranked AS (SELECT e.*,row_number() OVER (PARTITION BY cik ORDER BY "
+        "CASE WHEN ticker=? COLLATE NOCASE THEN 0 WHEN ticker LIKE ? ESCAPE '!' THEN 1 ELSE 2 END,"
+        "observed_at DESC,ticker) AS rn FROM eligible e) "
+        "SELECT i.cik,i.name,i.retrieved_at,i.companyfacts_url,t.ticker,"
+        "t.observed_at AS ticker_observed_at,t.source_url AS ticker_source_ref,"
+        "t.source_sha256 AS ticker_source_sha256 FROM issuer i LEFT JOIN ranked t "
+        "ON t.cik=i.cik AND t.rn=1 WHERE i.cik=? OR i.name LIKE ? ESCAPE '!' COLLATE NOCASE "
+        "OR t.ticker LIKE ? ESCAPE '!' COLLATE NOCASE "
+        "ORDER BY CASE WHEN i.cik=? THEN 0 WHEN t.ticker=? COLLATE NOCASE THEN 1 ELSE 2 END,"
+        "i.name COLLATE NOCASE,i.cik LIMIT ?",
+        (PROXY_TICKER_SOURCE, PROXY_TICKER_SOURCE, query, prefix, cik, prefix, prefix, cik, query, limit))
     return {'query': query, 'results': [dict(row) for row in rows],
-            'limit': limit, 'ticker_basis': 'filed statement collector observation; not effective-dated listing history'}
+            'limit': limit, 'ticker_basis': 'current unique SEC-mapped cached proxy observation; filed collector fallback; not effective-dated listing history'}
+
 
 
 def publish_snapshot(source, destination, source_revision):
@@ -435,7 +483,7 @@ def publish_snapshot(source, destination, source_revision):
                     raise ValueError('snapshot integrity or issuer coverage mismatch')
                 if db.execute('PRAGMA foreign_key_check').fetchone():
                     raise ValueError('snapshot foreign key check failed')
-            if previous and not result['changed'] and previous['normalization_version'] == NORMALIZATION_VERSION:
+            if previous and not result['changed'] and not result['identity_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION:
                 return dict(previous, published=False, refresh=result)
             digest = file_sha256(stage)
             filename = 'fundamentals-' + digest + '.sqlite'
