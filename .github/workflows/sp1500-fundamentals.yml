@@ -65,14 +65,14 @@ jobs:
         if: github.event.pull_request.number == 85
         timeout-minutes: 3
         env:
-          SAMPLE_LIMIT: '512'
+          SAMPLE_LIMIT: '3000'
         run: |
           set -eu
           export REHEARSAL_DIR="$(mktemp -d)"
           trap 'rm -rf "$REHEARSAL_DIR"' EXIT
           git ls-tree -r --name-only HEAD -- CapitalSignal/data/fundamentals/companyfacts CapitalSignal/data/fundamentals/filed_statements > "$REHEARSAL_DIR/tree.txt"
           python - <<'PY'
-          import hashlib, json, os, pathlib, re
+          import hashlib, json, os, pathlib, re, shutil
           root = pathlib.Path(os.environ['REHEARSAL_DIR'])
           paths = (root / 'tree.txt').read_text().splitlines()
           caches = {pathlib.PurePosixPath(p).name.split('.')[0]: p for p in paths
@@ -82,6 +82,8 @@ jobs:
           pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
           assert pilots <= caches.keys(), 'required pilot caches missing'
           limit = int(os.environ['SAMPLE_LIMIT'])
+          assert 4 <= limit <= 3000, 'rehearsal capacity cap exceeded'
+          assert shutil.disk_usage(root).free >= 16 * 1024**3, 'insufficient runner disk for full-cache materialization'
           remaining = sorted(caches.keys() - pilots,
                              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())
           selected = sorted(pilots | set(remaining[:limit-len(pilots)]))
@@ -94,7 +96,7 @@ jobs:
               'tree_filed_issuer_denominator': len(filed),
               'sample_ciks': selected,
               'sample_filed_issuers': len(set(selected) & filed.keys()),
-              'sample_selection': 'four fixed pilot CIKs plus deterministic SHA256-ranked remainder',
+              'sample_selection': 'all available cache CIKs' if len(selected) == len(caches) else 'four fixed pilot CIKs plus deterministic SHA256-ranked remainder',
           }))
           PY
           git sparse-checkout add --stdin < "$REHEARSAL_DIR/selected.txt"
@@ -114,7 +116,7 @@ jobs:
           free_before = shutil.disk_usage(root).free
           # Bound staging + retained generation + replay copies; do not compete
           # with other lanes if the hosted runner has insufficient free space.
-          assert free_before >= 4 * 1024**3, 'insufficient runner free disk for isolated 512-cache rehearsal'
+          assert free_before >= 16 * 1024**3, 'insufficient runner free disk for isolated full-cache rehearsal'
           start = time.perf_counter()
           manifest = sf.publish_snapshot(source, root / 'snapshots', revision)
           build_seconds = time.perf_counter() - start
@@ -203,7 +205,10 @@ jobs:
                   'pilot_coverage': {cik: rows_by_cik[cik] for cik in ('0001045810', '0000320193', '0001418135', '0000064040')},
               }
           print('FUNDAMENTALS_CAPACITY_EVIDENCE ' + json.dumps({
-              **inventory, 'source_revision': revision, 'sample_source_bytes': source_bytes,
+              **{k: v for k, v in inventory.items() if k != 'sample_ciks'},
+              'sample_cik_sha256': __import__('hashlib').sha256('\n'.join(sorted(ciks)).encode()).hexdigest(),
+              'all_tree_cache_issuers_selected': len(ciks) == inventory['tree_cache_issuer_denominator'],
+              'source_revision': revision, 'sample_source_bytes': source_bytes,
               'sample_database_bytes': manifest['bytes'], 'sample_counts': manifest['counts'],
               'sample_metric_issuer_counts': coverage, 'sample_ticker_issuers': ticker_issuers,
               'sample_proxy_ticker_issuers': proxy_issuers,
@@ -219,7 +224,7 @@ jobs:
               'runner_free_bytes_after': shutil.disk_usage(root).free,
               'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
               'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-              'scope': 'bounded cache sample on isolated PR runner; not full universe, HTTP, hosted storage or production'
+              'scope': 'bounded cache rehearsal on isolated PR runner; not official index universe, HTTP, hosted storage or production'
           }, separators=(',', ':')), flush=True)
           PY
   ingest:
