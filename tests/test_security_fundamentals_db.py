@@ -591,7 +591,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         status, payload = request('multiples', historical)
         self.assertEqual(status, '200 OK')
         data = payload['data']
-        self.assertEqual(manifest['counts']['stored_market_inputs'], 1)
+        self.assertEqual(manifest['counts']['stored_market_inputs'], 2)
         self.assertAlmostEqual(data['multiples']['pe'], 255.46 / 7.46)
         self.assertIsNone(data['multiples']['ev_revenue'])
         self.assertIsNone(data['multiples']['ev_ebitda'])
@@ -606,6 +606,19 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(request('multiples', dict(historical, price_date='bad'))[0], '400 Bad Request')
         self.assertFalse(sf.publish_snapshot(inputs, dest, 'four-issuer-api-fixture')['published'])
         print('FUNDAMENTALS_HISTORICAL_MULTIPLE_EVIDENCE ' + json.dumps(data, separators=(',', ':')), flush=True)
+        nvda = {'cik': '0001045810', 'price_date': '2026-01-23', 'asof': '2026-05-12'}
+        status, payload = request('multiples', nvda)
+        self.assertEqual(status, '200 OK')
+        nv = payload['data']
+        self.assertAlmostEqual(nv['multiples']['pe'], 187.67 / 4.90)
+        self.assertEqual(nv['inputs']['eps_fact']['accession'], '0001045810-26-000021')
+        self.assertEqual(nv['inputs']['market']['weighted_average_diluted_shares'], 24514000000)
+        self.assertIsNone(nv['multiples']['ev_revenue'])
+        self.assertIsNone(nv['multiples']['ev_ebitda'])
+        for params in (dict(nvda, asof='2026-05-11'), dict(nvda, cik='0001418135'),
+                       dict(nvda, cik='0000064040'), dict(nvda, price_date='2026-01-22')):
+            self.assertIsNone(request('multiples', params)[1]['data']['multiples']['pe'])
+        print('FUNDAMENTALS_HISTORICAL_MULTIPLE_EVIDENCE ' + json.dumps(nv, separators=(',', ':')), flush=True)
         self.assertEqual(request('search', raw='q=AAPL&q=NVDA')[0], '400 Bad Request')
         self.assertEqual(request('search', {'q': 'A', 'limit': 101})[0], '400 Bad Request')
         self.assertEqual(request('history', {'cik': pairs[0][1], 'metric': 'bogus'})[0], '400 Bad Request')
