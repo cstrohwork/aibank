@@ -35,6 +35,16 @@ A chunked export includes ordered SQL files and `stage.sha256` with checksums fo
 
 For a small export, omit the chunk option in both commands to produce and verify a single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
+### Measure the local staging footprint
+
+For local storage measurements, run the same export verifier with
+`--measure-sqlite --retained-audit "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA"`.
+Repeat the retained-audit argument for any other generation included in the rehearsal.
+The verifier loads the pinned positions and the verified candidate into a fresh SQLite database
+with the pilot schema and indexes, then measures page bytes before staging, after staging and
+after a replay. SQLite page bytes help compare releases locally. Confirm actual account usage
+and headroom separately before staging in Cloudflare.
+
 ### Reconcile successive audits for the same period
 
 ```bash

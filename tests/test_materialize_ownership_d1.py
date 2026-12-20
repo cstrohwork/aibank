@@ -209,3 +209,21 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.assertEqual(verify_export(self.root / "single", receipt["audit_sha256"])["files"], ["stage.sql"])
         with self.assertRaisesRegex(ValueError, "audit checksum"):
             verify_export(self.root / "single", "1" * 64)
+
+    def test_measures_sqlite_with_legacy_retained_rows_and_idempotent_replay(self):
+        receipt = self.build("candidate", max_chunk_bytes=1000)
+        candidate = self.root / "candidate"
+        saved = json.loads((candidate / "audit.json").read_bytes())
+        legacy = self.root / "legacy.json"
+        legacy.write_text(json.dumps({"period": saved["period"], "rows": saved["rows"]}))
+        legacy_pin = hashlib.sha256(legacy.read_bytes()).hexdigest()
+        result = verify_export(candidate, receipt["audit_sha256"], 1000,
+                               retained_audits=[(legacy, legacy_pin)])
+        metrics = result["local_sqlite"]
+        self.assertEqual((metrics["retained_rows"], metrics["total_rows"]), (3, 6))
+        self.assertEqual(metrics["total_bytes"], metrics["retained_bytes"] + metrics["candidate_growth_bytes"])
+        self.assertEqual((metrics["replay_added_rows"], metrics["replay_growth_bytes"]), (0, 0))
+        self.assertGreater(metrics["retained_bytes"], 0)
+        with self.assertRaisesRegex(ValueError, "distinct audited releases"):
+            verify_export(candidate, receipt["audit_sha256"], 1000,
+                          retained_audits=[(legacy, legacy_pin), (legacy, legacy_pin)])
