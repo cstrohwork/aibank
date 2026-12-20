@@ -564,16 +564,16 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
         period_end = row[0]
         if period_end is not None:
             period_basis = 'filed_statement_period'
-        else:
-            # Most cache issuers lack an original rendered filing table. Select
-            # a period only from an eligible reported duration fact, never from
-            # an instant balance-sheet fact or cumulative quarter cash flow.
-            anchors = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow')
-            ends = [p['end_date'] for metric in anchors
-                    for p in history(db, cik, metric, period_type, asof, 1)]
-            if ends:
-                period_end = max(ends)
-                period_basis = 'reported_duration_fact_period'
+        # Original rendered tables and companyfacts refresh independently.
+        # A stale original table must not pin newer eligible normalized facts.
+        # Select only from reported duration anchors, never from an instant
+        # balance-sheet fact or cumulative quarter cash flow.
+        anchors = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow')
+        ends = [p['end_date'] for metric in anchors
+                for p in history(db, cik, metric, period_type, asof, 1)]
+        if ends and (period_end is None or max(ends) > period_end):
+            period_end = max(ends)
+            period_basis = 'reported_duration_fact_period'
     if period_end is not None:
         dt.date.fromisoformat(period_end)
         if period_end > asof:

@@ -97,8 +97,12 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(missing['coverage']['available'], 0)
         sf.ingest(self.db, source / 'companyfacts' / (cik + '.json.gz'),
                   source / 'filed_statements' / (cik + '.json'))
-        self.assertEqual(sf.normalized_statements(self.db, cik)['period_selection_basis'],
-                         'filed_statement_period')
+        combined = sf.normalized_statements(self.db, cik)
+        filed_end = max(row['period_end'] for row in sf.statements(self.db, cik))
+        self.assertGreaterEqual(combined['period_end'], filed_end)
+        self.assertEqual(combined['period_selection_basis'],
+                         'filed_statement_period' if combined['period_end'] == filed_end
+                         else 'reported_duration_fact_period')
 
 
     def test_snapshot_publication_replay_and_failed_refresh(self):
@@ -368,6 +372,43 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(unfiled['coverage']['available'], 0)
         self.assertTrue(all(row['observation'] is None
                             for table in unfiled['statements'].values() for row in table))
+
+    def test_stale_original_table_does_not_pin_normalized_period(self):
+        cik = '0000000001'
+        cache = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        points = [
+            dict(taxonomy='us-gaap', tag='Revenues', unit='USD',
+                 start='2025-01-01', end='2025-03-31', val=100,
+                 filed='2025-05-01', accn='q1', form='10-Q'),
+            dict(taxonomy='us-gaap', tag='Revenues', unit='USD',
+                 start='2025-04-01', end='2025-06-30', val=120,
+                 filed='2025-08-01', accn='q2', form='10-Q'),
+        ]
+        with gzip.open(cache, 'wt') as handle:
+            json.dump(dict(cik=cik, entity_name='Example Corp',
+                           retrieved_at='2025-08-02T00:00:00+00:00',
+                           source_url='https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json',
+                           fields={'revenue': points}), handle)
+        sf.ingest(self.db, cache)
+        with self.db:
+            self.db.execute('INSERT INTO filed_statement VALUES (?,?,?,?,?,?,?,?,?,?)',
+                            (cik, 'quarterly', 'income_statement', 'q1', '10-Q',
+                             '2025-03-31', '2025-05-01', 'Income Statement',
+                             'https://www.sec.gov/Archives/example', '[]'))
+        before = sf.normalized_statements(self.db, cik, 'quarterly', '2025-07-31')
+        self.assertEqual(before['period_end'], '2025-03-31')
+        self.assertEqual(before['period_selection_basis'], 'filed_statement_period')
+        after = sf.normalized_statements(self.db, cik, 'quarterly', '2025-08-02')
+        self.assertEqual(after['period_end'], '2025-06-30')
+        self.assertEqual(after['period_selection_basis'], 'reported_duration_fact_period')
+        self.assertEqual(sf.metrics(self.db, cik, 'quarterly', '2025-08-02')
+                         ['observations']['revenue']['value'], 120)
+        self.assertEqual(sf.statements(self.db, cik, 'quarterly', '2025-08-02')
+                         [0]['period_end'], '2025-03-31')
+        explicit = sf.normalized_statements(self.db, cik, 'quarterly', '2025-08-02',
+                                            period_end='2025-03-31')
+        self.assertEqual(explicit['period_selection_basis'], 'explicit_period_end')
+        self.assertEqual(explicit['period_end'], '2025-03-31')
 
     def test_exact_historical_period_beyond_history_limit(self):
         cik = '0000000001'
