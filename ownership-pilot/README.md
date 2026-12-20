@@ -36,6 +36,14 @@ A chunked export includes ordered SQL files and `stage.sha256` with checksums fo
 
 For a small export, omitting the chunk option produces the single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
+### Reconcile successive audits for the same period
+
+```bash
+python scripts/compare_ownership_d1_audits.py "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA" "$AUDIT_FILE" "$AUDIT_SHA"
+```
+
+The report compares source keys (lane, SEC accession and normalized source row) and checks exact decimal values and provenance. It lists added, removed, changed and unchanged source lines and before/after coverage by lane and security. A source line that moves to another security is one change in its lane and a removal and addition in the respective security groups. These are release changes within one reporting period. They do not show trades or establish portfolio changes between quarters.
+
 ### Verify the staged release before activation
 
 Use the reviewed audit digest and the currently reviewed active release ID. Use one D1 call per generated SELECT and retain the ordered JSON results in a new private directory under the existing approved workspace. Choose a page size within the documented verifier range of 1–250 and use the same size for both commands.
