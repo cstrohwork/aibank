@@ -68,8 +68,90 @@ async function filedView(token,issuer,kind,selectedPeriod){
     root.append(t);csvExport(t,issuer+"-"+key+"-"+selectedPeriod+".csv");
   }catch(e){if(token!==renderSerial)return;loading.textContent=e.message+"; original filing links remain available.";const seen=new Set();for(const f of groups[kind].flatMap(k=>facts(k)).filter(f=>/^\d{10}-\d{2}-\d{6}$/.test(f.accn)&&(selectedPeriod==="annual"?/^10-K(\/A)?$/:/^10-Q(\/A)?$/).test(f.form||"")).sort((a,b)=>String(b.filed).localeCompare(String(a.filed)))){if(seen.has(f.accn))continue;seen.add(f.accn);const p=node("p");p.append(filing(f));root.append(p);if(seen.size>=3)break}}
 }
-function render(){const token=++renderSerial;root.replaceChildren();for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===tab));if(!company)return;if(tab==="Financial Summary"){summary();return}if(tab==="Estimates"){estimates();return}const controls=node("div");controls.className="statement-controls";controls.setAttribute("aria-label","Statement format and period");for(const m of ["Normalized","As filed"]){const b=node("button",m);b.setAttribute("aria-pressed",String(mode===m));b.onclick=()=>{mode=m;render()};controls.append(b)}for(const p of ["annual","quarterly"]){const b=node("button",label(p));b.setAttribute("aria-pressed",String(period===p));b.onclick=()=>{period=p;render()};controls.append(b)}root.append(controls);if(mode==="As filed"){filedView(token,company.cik,tab,period);return}if(period==="quarterly")quarterly(groups[tab]);else{note("Annual selected normalized facts only; not a complete financial statement.");table(groups[tab])}const t=root.querySelector("table");if(t)csvExport(t,company.cik+"-"+tab.replaceAll(" ","-")+"-"+period+"-normalized.csv")}
-async function select(s){const token=++serial;++renderSerial;company=null;pilotRecord=null;$("issuerTitle").textContent=s.name+" · "+s.ticker;$("issuerMeta").textContent="Loading stored issuer facts…";root.replaceChildren();try{if(!/^\d{10}$/.test(s.cik))throw Error("Issuer not mapped");const r=await fetch("../data/fundamentals/model_companies/"+s.cik+".json");if(!r.ok)throw Error("Issuer data unavailable");const c=await r.json();if(token!==serial)return;if(c.cik!==s.cik)throw Error("Issuer identity mismatch");company=c;$("issuerMeta").textContent="CIK "+c.cik+" · Retrieved "+c.retrieved_at+" · Historical facts may be stale; not live pricing.";render();if(["0000320193","0000064040","0001418135","0001045810"].includes(c.cik)){try{const q=await fetch("../data/fundamentals/filed_statements/"+c.cik+".json");if(q.ok){const d=await q.json();if(token===serial&&d.cik===c.cik&&d.schema_version===1){pilotRecord=d;if(period==="quarterly"&&mode==="Normalized"&&groups[tab]?.length)render()}}}catch(e){/* Missing cache remains explicitly unavailable. */}}}catch(e){if(token===serial)$("issuerMeta").textContent=e.message}}
+
+/* Optional release-staged projection. An absent manifest preserves the legacy
+   workspace. A corrupt or mismatched bundle is never displayed as verified. */
+let projection=null,projectionError="";
+const projectionBase="../data/fundamentals/read_projection/";
+const shaPattern=/^[a-f0-9]{64}$/;
+async function loadProjection(cik){
+  const response=await fetch(projectionBase+"manifest.json",{cache:"no-store"});
+  if(response.status===404)return null;
+  if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
+  const m=await response.json();
+  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length>32||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  const entries=m.issuers.filter(x=>x.cik===cik);
+  if(!entries.length)return null;
+  if(entries.length!==1)throw Error("Duplicate projection issuer");
+  const e=entries[0];
+  if(!shaPattern.test(e.sha256)||e.file!==cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection bundle reference");
+  const res=await fetch(projectionBase+e.file);
+  if(!res.ok)throw Error("Projection bundle HTTP "+res.status);
+  const bytes=await res.arrayBuffer();
+  if(bytes.byteLength!==e.bytes)throw Error("Projection bundle length mismatch");
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+  if(digest!==e.sha256)throw Error("Projection bundle checksum mismatch");
+  const v=JSON.parse(new TextDecoder().decode(bytes));
+  if(v.schema_version!==1||v.issuer?.cik!==cik||v.as_of!==m.as_of||v.generation?.sha256!==m.generation.sha256||v.generation?.source_revision!==m.generation.source_revision)throw Error("Projection identity mismatch");
+  for(const frequency of ["annual","quarterly"]){
+    const view=v.views?.[frequency];
+    if(!view||view.normalized?.cik!==cik||view.normalized.period_type!==frequency||view.normalized.as_of!==m.as_of||view.summary?.cik!==cik||!Array.isArray(view.filed)||!view.filed.every(x=>x.cik===cik&&x.period_type===frequency))throw Error("Projection view mismatch");
+  }
+  return v;
+}
+function sourceFact(f){
+  return filing({accn:f.accession,form:f.form,filed:f.filed});
+}
+function secReportLink(report,cik){
+  if(!/^\d{10}-\d{2}-\d{6}$/.test(report.accession))throw Error("Invalid SEC accession");
+  const url=new URL(report.source_url),prefix="/Archives/edgar/data/"+Number(cik)+"/"+report.accession.replaceAll("-","")+"/";
+  if(url.protocol!=="https:"||url.hostname!=="www.sec.gov"||!url.pathname.startsWith(prefix)||!/^R\d+\.html?$/i.test(url.pathname.slice(prefix.length)))throw Error("Invalid SEC statement source");
+  const a=node("a","SEC-rendered statement (source)");a.href=url.href;a.target="_blank";a.rel="noopener";return a;
+}
+function projectedView(){
+  const view=projection.views[period], norm=view.normalized;
+  note("Database projection · as of "+projection.as_of+" · generation "+projection.generation.sha256.slice(0,12)+" · source revision "+projection.generation.source_revision.slice(0,12)+". Bounded cached coverage; not a live API.");
+  const controls=node("div");controls.className="statement-controls";
+  for(const p of ["annual","quarterly"]){const b=node("button",label(p));b.setAttribute("aria-pressed",String(period===p));b.onclick=()=>{period=p;render()};controls.append(b)}
+  if(tab!=="Financial Summary")for(const m of ["Normalized","As filed"]){const b=node("button",m);b.setAttribute("aria-pressed",String(mode===m));b.onclick=()=>{mode=m;render()};controls.append(b)}
+  root.append(controls);
+  if(tab==="Financial Summary"){
+    const grid=node("div");grid.className="grid";
+    for(const [metric,f] of Object.entries(view.summary.facts||{})){
+      const card=node("div");card.className="card";card.append(node("div",label(metric)),node("h3",fmt(f&&{val:f.value,unit:f.unit})),node("small",f?.end_date||"Unavailable"));if(f)card.append(sourceFact(f));grid.append(card)
+    }
+    root.append(grid);note("Summary observations may have different period ends; see each date and source.");
+    for(const [metric,series] of Object.entries(view.history||{})){
+      const points=series.filter(f=>Number.isFinite(f.value)&&f.unit===series[0]?.unit).slice().sort((a,b)=>a.end_date.localeCompare(b.end_date));
+      if(!points.length)continue;
+      root.append(node("h3",label(metric)+" — reported "+period+" history ("+points[0].unit+")"));
+      const max=Math.max(1,...points.map(f=>Math.abs(f.value)));
+      for(const f of points){const row=node("div");row.className="chartrow";const track=node("div"),bar=node("div");bar.style.cssText="height:12px;background:"+(f.value<0?"#b34b4b":"#2376a8")+";width:"+Math.abs(f.value)/max*100+"%";track.append(bar);const value=node("span",fmt({val:f.value,unit:f.unit}));value.append(sourceFact(f));row.append(node("span",f.end_date),track,value);root.append(row)}
+    }
+    note("Current multiples: unavailable without validated dated market inputs.");
+    const h=projection.historical_fiscal_multiples;
+    if(Number.isFinite(h?.multiples?.pe)){note("Historical retrospective fiscal P/E: "+h.multiples.pe.toFixed(2)+"x · price date "+h.price_date+" · disclosed "+h.inputs.market.disclosed_date+" · not a current or point-in-time valuation.");for(const [labelText,url] of [["Price disclosure",h.inputs.market.price_source_url],["Original EPS disclosure",h.inputs.market.eps_source_url]]){const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="www.sec.gov"){const a=node("a",labelText);a.href=u.href;a.target="_blank";a.rel="noopener";root.append(a,node("p",""))}}}
+    return;
+  }
+  const key={"Income Statement":"income_statement","Balance Sheet":"balance_sheet","Cash Flow":"cash_flow"}[tab];
+  if(mode==="As filed"){
+    const report=view.filed.find(x=>x.statement===key);
+    if(!report){note("Original filed table unavailable for this period.");return}
+    let a;try{a=secReportLink(report,company.cik)}catch(e){note(e.message);return}
+    root.append(node("h3",report.title),node("p",report.form+" · Period end "+report.period_end+" · Filed "+report.filed),a);
+    note("Original presentation and display units; quarterly cash flow may be cumulative year-to-date.");
+    const t=node("table");t.className="filed-report";
+    for(const row of report.rows){if(!Array.isArray(row))continue;const tr=node("tr");for(const cell of row){if(!cell||typeof cell!=="object")continue;const td=node(cell.header?"th":"td",String(cell.text??""));td.colSpan=Math.max(1,Math.min(30,Number(cell.colspan)||1));td.rowSpan=Math.max(1,Math.min(30,Number(cell.rowspan)||1));tr.append(td)}t.append(tr)}
+    root.append(t);csvExport(t,company.cik+"-"+key+"-"+period+"-filed.csv");return;
+  }
+  note("Period end "+(norm.period_end||"Unavailable")+" · "+norm.coverage.available+"/"+norm.coverage.catalog_metrics+" catalog metrics across all statements · "+norm.period_selection_basis+" · normalized cash flow is discrete when supported.");
+  const t=node("table"),head=node("tr");for(const h of ["Metric","Value","Unit","Method / provenance"])head.append(node("th",h));t.append(head);
+  for(const row of norm.statements[key]||[]){const o=row.observation,tr=node("tr"),src=node("td",o?.method||"Unavailable");for(const f of o?.inputs||[]){const p=node("div",f.taxonomy+":"+f.tag+" · "+f.start_date+" – "+f.end_date+" · ");p.append(sourceFact(f));src.append(p)}tr.append(node("th",label(row.metric)),node("td",o?new Intl.NumberFormat("en-US",{maximumFractionDigits:6}).format(o.value):"—"),node("td",o?.unit||"—"),src);t.append(tr)}
+  root.append(t);csvExport(t,company.cik+"-"+key+"-"+period+"-normalized.csv");
+}
+
+function render(){const token=++renderSerial;root.replaceChildren();for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===tab));if(!company)return;if(projection&&tab!=="Estimates"){projectedView();return}if(projectionError)note("Database projection unavailable: "+projectionError+". Showing legacy cached view.");if(tab==="Financial Summary"){summary();return}if(tab==="Estimates"){estimates();return}const controls=node("div");controls.className="statement-controls";controls.setAttribute("aria-label","Statement format and period");for(const m of ["Normalized","As filed"]){const b=node("button",m);b.setAttribute("aria-pressed",String(mode===m));b.onclick=()=>{mode=m;render()};controls.append(b)}for(const p of ["annual","quarterly"]){const b=node("button",label(p));b.setAttribute("aria-pressed",String(period===p));b.onclick=()=>{period=p;render()};controls.append(b)}root.append(controls);if(mode==="As filed"){filedView(token,company.cik,tab,period);return}if(period==="quarterly")quarterly(groups[tab]);else{note("Annual selected normalized facts only; not a complete financial statement.");table(groups[tab])}const t=root.querySelector("table");if(t)csvExport(t,company.cik+"-"+tab.replaceAll(" ","-")+"-"+period+"-normalized.csv")}
+async function select(s){const token=++serial;++renderSerial;company=null;pilotRecord=null;projection=null;projectionError="";$("issuerTitle").textContent=s.name+" · "+s.ticker;$("issuerMeta").textContent="Loading stored issuer facts…";root.replaceChildren();try{if(!/^\d{10}$/.test(s.cik))throw Error("Issuer not mapped");const r=await fetch("../data/fundamentals/model_companies/"+s.cik+".json");if(!r.ok)throw Error("Issuer data unavailable");const c=await r.json();if(token!==serial)return;if(c.cik!==s.cik)throw Error("Issuer identity mismatch");company=c;try{const projected=await loadProjection(c.cik);if(token!==serial)return;projection=projected}catch(e){if(token!==serial)return;projectionError=e.message}if(token!==serial)return;$("issuerMeta").textContent="CIK "+c.cik+" · Retrieved "+c.retrieved_at+" · Historical facts may be stale; not live pricing.";render();if(["0000320193","0000064040","0001418135","0001045810"].includes(c.cik)){try{const q=await fetch("../data/fundamentals/filed_statements/"+c.cik+".json");if(q.ok){const d=await q.json();if(token===serial&&d.cik===c.cik&&d.schema_version===1){pilotRecord=d;if(period==="quarterly"&&mode==="Normalized"&&groups[tab]?.length)render()}}}catch(e){/* Missing cache remains explicitly unavailable. */}}}catch(e){if(token===serial)$("issuerMeta").textContent=e.message}}
 function search(){const q=$("issuerSearch").value.trim().toUpperCase(),box=$("issuerResults");box.replaceChildren();const rows=data.securities.filter(s=>q?(s.ticker+" "+s.name).toUpperCase().includes(q):["AAPL","SPGI","KDP","NVDA"].includes(s.ticker)).slice(0,12);for(const s of rows){const b=node("button",s.ticker+" · "+s.name);b.onclick=()=>select(s);box.append(b)}if(!rows.length)box.append(node("span","No matching securities"))}
 for(const t of ["Financial Summary","Income Statement","Balance Sheet","Cash Flow","Estimates"]){const b=node("button",t);b.onclick=()=>{tab=t;render()};tabs.append(b)}fetch("../data/fundamentals/model_data.json").then(r=>{if(!r.ok)throw Error("Index unavailable");return r.json()}).then(d=>{data=d;$("issuerSearch").addEventListener("input",search);search();const a=d.securities.find(s=>s.ticker==="AAPL");if(a)select(a)}).catch(e=>{$("issuerMeta").textContent=e.message});
 })();
