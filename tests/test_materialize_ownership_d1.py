@@ -231,6 +231,17 @@ class MaterializeOwnershipTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "file set"):
             verify_export(root, pin, 1000)
 
+    def test_export_verifier_rejects_a_pinned_audit_with_false_coverage(self):
+        self.build("wrong-coverage")
+        root = self.root / "wrong-coverage"
+        path = root / "audit.json"
+        audit = json.loads(path.read_bytes())
+        audit["coverage"] = {"firm:KDP": 1, "fund:KDP": 2}
+        payload = json.dumps(audit).encode()
+        path.write_bytes(payload)
+        with self.assertRaisesRegex(ValueError, "coverage differs from position counts"):
+            verify_export(root, hashlib.sha256(payload).hexdigest())
+
     def test_export_verifier_rejects_an_incomplete_list_and_checks_single_file(self):
         receipt = self.build("numbered", max_chunk_bytes=1000)
         root = self.root / "numbered"

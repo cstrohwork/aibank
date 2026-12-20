@@ -15,6 +15,15 @@ POSITION_COLUMNS = (
     "shares", "value_usd", "accession", "source_row", "filing_date", "source_url",
 )
 MAX_PAGE_SIZE = 250
+# The reviewed public pilot identity contract. An audit cannot redefine these mappings.
+TICKER_BY_SECURITY = {
+    "cusip:037833100": "AAPL", "cusip:49271V100": "KDP",
+    "cusip:67066G104": "NVDA", "cusip:78409V104": "SPGI",
+}
+SCOPE_OUTCOMES = {
+    "published", "superseded", "missing_baseline", "ambiguous_revision",
+    "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
+}
 
 
 def read_audit(path, pin):
@@ -88,6 +97,51 @@ def signature(row):
     return (*row[:5], shares, value, *row[7:])
 
 
+def verify_audit_coverage(audit):
+    coverage = audit["coverage"]
+    allowed = {f"{lane}:{ticker}" for lane in ("firm", "fund") for ticker in TICKER_BY_SECURITY.values()}
+    if (not isinstance(coverage, dict) or not coverage or coverage.keys() - allowed
+            or any(type(count) is not int or count < 0 for count in coverage.values())):
+        raise ValueError("invalid audit coverage scopes or counts")
+
+    counts = dict.fromkeys(coverage, 0)
+    reporters = {scope: set() for scope in coverage}
+    filings = {scope: set() for scope in coverage}
+    for row in audit["rows"]:
+        lane, security, reporter, _, period, _, _, accession, *_ = row
+        scope = f"{lane}:{TICKER_BY_SECURITY.get(security)}"
+        if scope not in counts or period != audit["period"]:
+            raise ValueError("audit position is outside the declared coverage scope or period")
+        counts[scope] += 1
+        reporters[scope].add(reporter)
+        filings[scope].add(accession)
+    if coverage != counts:
+        raise ValueError("audit coverage differs from position counts by issuer and lane")
+
+    if "coverage_detail" in audit:
+        expected_detail = {
+            scope: {"position_rows": count, "distinct_reporters": len(reporters[scope]),
+                    "distinct_filings": len(filings[scope])}
+            for scope, count in counts.items()
+        }
+        detail = audit["coverage_detail"]
+        if (not isinstance(detail, dict) or detail != expected_detail
+                or any(type(count) is not int for row in detail.values() for count in row.values())):
+            raise ValueError("audit reporter or filing coverage differs from positions")
+
+    if "scope_reconciliation" in audit:
+        reconciliation = audit["scope_reconciliation"]
+        if not isinstance(reconciliation, dict) or reconciliation.keys() != counts.keys():
+            raise ValueError("audit reconciliation scopes differ from coverage")
+        for scope, outcomes in reconciliation.items():
+            if (not isinstance(outcomes, dict) or outcomes.keys() != SCOPE_OUTCOMES | {"normalized_rows"}
+                    or any(type(count) is not int or count < 0 for count in outcomes.values())
+                    or outcomes["published"] != counts[scope]
+                    or outcomes["normalized_rows"] != sum(outcomes[key] for key in SCOPE_OUTCOMES)):
+                raise ValueError(f"audit reconciliation does not balance for {scope}")
+    return counts
+
+
 def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SIZE, *, retained_audit=None):
     release = "canonical-" + pin
     if not expected_active or expected_active == release:
@@ -122,11 +176,12 @@ def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SI
 
     verify_pages("staged", release, pages, observed[1:len(pages) + 1])
     verify_pages("retained", expected_active, retained_pages, observed[len(pages) + 1:])
+    coverage = verify_audit_coverage(audit)
     receipt = {"release_id": release, "retained_release_id": expected_active,
                "audit_sha256": pin, "source_database_sha256": audit["manifest_sha256"],
                "retained_audit_sha256": retained["audit_sha256"],
                "retained_source_database_sha256": retained["source_database_sha256"],
-               "verified_rows": sum(map(len, pages)), "coverage": audit["coverage"]}
+               "verified_rows": sum(map(len, pages)), "coverage": coverage}
     if retained_audit is not None:
         receipt["verified_retained_rows"] = sum(map(len, retained_pages))
     return receipt

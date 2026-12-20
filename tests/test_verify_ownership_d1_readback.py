@@ -70,6 +70,32 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
             "verified_rows": 2, "coverage": self.audit["coverage"],
         })
 
+    def test_rejects_coverage_redistributed_at_the_same_total(self):
+        self.audit["coverage"] = {"firm:NVDA": 2, "fund:NVDA": 0}
+        with self.assertRaisesRegex(ValueError, "coverage differs from position counts"):
+            self.verify()
+        self.audit["coverage"] = {"firm:NVDA": 1, "fund:AAPL": 1}
+        with self.assertRaisesRegex(ValueError, "outside the declared coverage scope"):
+            self.verify()
+
+    def test_rejects_inconsistent_distinct_counts_and_exclusion_totals(self):
+        details = {"position_rows": 1, "distinct_reporters": 1, "distinct_filings": 1}
+        self.audit["coverage_detail"] = {scope: details.copy() for scope in self.audit["coverage"]}
+        self.assertEqual(self.verify()["verified_rows"], 2)
+        self.audit["coverage_detail"]["fund:NVDA"]["distinct_filings"] = 2
+        with self.assertRaisesRegex(ValueError, "reporter or filing coverage differs"):
+            self.verify()
+        self.audit["coverage_detail"]["fund:NVDA"]["distinct_filings"] = 1
+
+        outcomes = {"published": 1, "normalized_rows": 2, "superseded": 1, "missing_baseline": 0,
+                    "ambiguous_revision": 0, "ineligible_instrument": 0,
+                    "ineligible_quantity_or_value": 0, "unverified_provenance": 0}
+        self.audit["scope_reconciliation"] = {scope: outcomes.copy() for scope in self.audit["coverage"]}
+        self.assertEqual(self.verify()["verified_rows"], 2)
+        self.audit["scope_reconciliation"]["fund:NVDA"]["normalized_rows"] = 3
+        with self.assertRaisesRegex(ValueError, "reconciliation does not balance"):
+            self.verify()
+
     def test_rejects_changed_rows_even_with_equal_counts(self):
         for field, value in (
             ("value_usd", "8.123456789012345677"), ("source_row", 3),

@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 
 from materialize_ownership_d1 import stage_checksum_text, stage_files
-from verify_ownership_d1_readback import MAX_PAGE_SIZE, audit_pages, read_audit
+from verify_ownership_d1_readback import MAX_PAGE_SIZE, audit_pages, read_audit, verify_audit_coverage
 
 
 def verify_export(directory, pin, max_chunk_bytes=None, *, measure_sqlite=False, retained_audits=()):
@@ -17,6 +17,7 @@ def verify_export(directory, pin, max_chunk_bytes=None, *, measure_sqlite=False,
         raise ValueError("staging chunk byte budget must be positive")
     audit = read_audit(directory / "audit.json", pin)
     audit_pages(audit, MAX_PAGE_SIZE)
+    verify_audit_coverage(audit)
     expected = stage_files(audit, pin, max_chunk_bytes)
     actual_names = {path.name for path in directory.glob("stage*.sql")}
     if actual_names != expected.keys():
