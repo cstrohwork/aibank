@@ -698,11 +698,11 @@ class E {
 }
 const ids=Object.fromEntries(['financialView','financialTabs','issuerTitle','issuerMeta','issuerSearch','issuerResults'].map(k=>[k,new E('div')]));
 const securities=manifest.issuers.map(e=>({cik:e.cik,ticker:e.ticker,name:e.name}));
-let failure='';
+let failure='',legacyFailure='';
 const reply=(body,status=200)=>({status,ok:status===200,json:async()=>JSON.parse(body),arrayBuffer:async()=>{const b=Buffer.from(body);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}});
 async function fetch(url){
   if(url.endsWith('/model_data.json'))return reply(JSON.stringify({securities}));
-  if(url.includes('/model_companies/')){const cik=url.split('/').at(-1).split('.')[0];return reply(JSON.stringify({cik,retrieved_at:'fixture',history:{}}))}
+  if(url.includes('/model_companies/')){const cik=url.split('/').at(-1).split('.')[0];if(legacyFailure==='absent')return reply('{}',404);return reply(JSON.stringify({cik:legacyFailure==='wrong-cik'?'0000000000':cik,retrieved_at:'fixture',history:{}}))}
   if(url.includes('/filed_statements/'))return reply('{}',404);
   if(url.includes('/read_projection/')){
     const name=url.split('/').at(-1);
@@ -748,6 +748,25 @@ const tick=()=>new Promise(r=>setImmediate(r));
       click(ids.financialTabs,'Financial Summary');
     }
   }
+  // A valid standalone projection remains usable even without a legacy model.
+  for(const problem of ['absent','wrong-cik']){
+    legacyFailure=problem;
+    for(const b of ids.issuerResults.all('button')){
+      await b.onclick();
+      click(ids.financialTabs,'Financial Summary');
+      assert.match(view.textContent,/Database projection · as of/);
+      click(ids.financialTabs,'Balance Sheet');
+      click(view,'As filed');
+      assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/Archives/edgar/data/')));
+      click(ids.financialTabs,'Estimates');
+      assert.match(view.textContent,/Legacy estimate inputs unavailable/);
+    }
+  }
+  failure='absent';
+  await ids.issuerResults.all('button')[0].onclick();
+  assert.match(ids.issuerMeta.textContent,/Issuer data unavailable/);
+  legacyFailure='';
+  click(ids.financialTabs,'Financial Summary');
   failure='corrupt';
   await ids.issuerResults.all('button')[0].onclick();
   assert.match(view.textContent,/checksum mismatch/);
@@ -756,7 +775,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
   failure='absent';
   await ids.issuerResults.all('button')[0].onclick();
   assert.doesNotMatch(view.textContent,/Database projection · as of|checksum mismatch/);
-  console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; DOM harness only');
+  console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; standalone projection with missing or mismatched legacy model; DOM harness only');
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
         completed = subprocess.run(['node', '-e', harness, str(staging),
