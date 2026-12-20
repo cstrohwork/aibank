@@ -285,6 +285,44 @@ class MaterializeOwnershipTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "filed after the cutoff"):
                         verify_audit_coverage(dict(audit, filed_through="2026-11-29"))
 
+    def test_fund_without_selected_positions_remains_in_the_archive_only(self):
+        archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/funds"
+        scoped = "0000910472-26-017296"
+        unscoped = "0000910472-26-018927"
+        filings = (
+            (scoped, "805426684f71d147370e5a3d5fd12957eb73ce16103f43b42266be1035f8e393", 30, "71999598.41"),
+            (unscoped, "19f5317f60e818425c39c9124d6153d44f5f079da1b06474ed322f2d52f10011", 143, "271620223.89"),
+        )
+        snapshot = self.root / "fund-coverage-snapshot"
+        with open_store(":memory:") as db:
+            for accession, pin, count, total in filings:
+                raw = gzip.decompress((archive / f"{accession}.json.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), pin)
+                doc = json.loads(raw, parse_float=Decimal)
+                totals = (pin, count, Decimal(total))
+                self.assertTrue(load_filing(db, doc, pin, source_totals=totals))
+                self.assertFalse(load_filing(db, doc, pin, source_totals=totals))
+            for _, cusip, cik in ISSUERS.values():
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT OR IGNORE INTO securities VALUES (?)", ["cusip:" + cusip])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            self.assertEqual(db.execute("SELECT count(*) FROM effective_fund_holdings").fetchone()[0], 173)
+            export_snapshot(db, snapshot)
+
+        output = self.root / "fund-coverage-stage"
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        result = materialize(snapshot, pin, output, period=self.period, release_date=self.release_date,
+                             tickers=ISSUERS, max_rows=2)
+        self.assertEqual(verify_export(output, result["audit_sha256"])["rows"], 2)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual(audit["filings"], {scoped: filings[0][1]})
+        self.assertEqual([(r[1], r[2], r[8], Decimal(r[5]), Decimal(r[6])) for r in audit["rows"]],
+                         [("cusip:037833100", "series:S000081357", 4, Decimal("12000"), Decimal("3996240")),
+                          ("cusip:67066G104", "series:S000081357", 16, Decimal("22500"), Decimal("5138550"))])
+        self.assertEqual(audit["coverage"]["fund:KDP"], 0)
+        self.assertEqual(audit["coverage"]["fund:SPGI"], 0)
+
     def test_archived_new_holdings_withhold_repeats_and_keep_nonoverlapping_lines(self):
         archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/13f"
         filings = (
