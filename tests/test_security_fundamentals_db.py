@@ -203,6 +203,59 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual((dest / 'current.json').read_bytes(), pointer)
 
 
+    def test_supplemental_identity_collision_and_snapshot_replay(self):
+        root = pathlib.Path(self.temp.name)
+        source = root / 'supplement-source'
+        (source / 'companyfacts').mkdir(parents=True)
+        nvda, aapl, kdp = '0001045810', '0000320193', '0001418135'
+        for cik in (nvda, aapl, kdp):
+            filename = cik + '.json.gz'
+            shutil.copyfile(ROOT / 'CapitalSignal/data/fundamentals/companyfacts' / filename,
+                            source / 'companyfacts' / filename)
+        def member(ticker, cik):
+            return {'ticker': ticker, 'cik': cik,
+                    'mapping_status': 'unique_sec_ticker_match_current'}
+        def write(path, rows, day):
+            path.write_text(json.dumps({'retrieved_at': day + 'T10:00:00+00:00',
+                                        'as_of': day, 'securities': rows}))
+        proxy = source / 'universe.json'
+        supplemental = source / 'large_megacap_outside_proxies.json'
+        write(proxy, [member('NVDA', nvda), member('RESERVED', '0000000001')], '2026-12-19')
+        rows = [member('AAPL', aapl), member('KDP', kdp), member('NVDA', kdp),
+                member('RESERVED', aapl), member('OLD-NVDA', nvda)]
+        write(supplemental, rows, '2026-11-15')
+        dest = root / 'supplement-snapshots'
+        first = sf.publish_snapshot(source, dest, 'supplement-1')
+        self.assertEqual(first['refresh']['identity_changes'], 3)
+        def query(manifest, ticker):
+            db = sqlite3.connect((dest / manifest['database']).resolve().as_uri() + '?mode=ro', uri=True)
+            db.row_factory = sqlite3.Row
+            try:
+                return sf.search(db, ticker)['results']
+            finally:
+                db.close()
+        self.assertEqual(query(first, 'AAPL')[0]['ticker_source_ref'], sf.SUPPLEMENTAL_TICKER_SOURCE)
+        self.assertEqual(query(first, 'KDP')[0]['cik'], kdp)
+        self.assertEqual(query(first, 'NVDA')[0]['cik'], nvda)
+        self.assertEqual(query(first, 'RESERVED'), [])
+        self.assertEqual(query(first, 'OLD-NVDA'), [])
+        self.assertFalse(sf.publish_snapshot(source, dest, 'supplement-1')['published'])
+        write(proxy, [member('NVDA', nvda), member('AAPL', aapl)], '2026-12-20')
+        second = sf.publish_snapshot(source, dest, 'supplement-2')
+        self.assertTrue(second['published'])
+        self.assertEqual(second['refresh']['changed'], 0)
+        self.assertEqual(query(second, 'AAPL')[0]['ticker_source_ref'], sf.PROXY_TICKER_SOURCE)
+        self.assertEqual(query(first, 'AAPL')[0]['ticker_source_ref'], sf.SUPPLEMENTAL_TICKER_SOURCE)
+        pointer = (dest / 'current.json').read_bytes()
+        write(supplemental, rows + [member('KDP', aapl)], '2026-11-15')
+        with self.assertRaisesRegex(ValueError, 'conflicting supplemental'):
+            sf.publish_snapshot(source, dest, 'conflict')
+        self.assertEqual((dest / 'current.json').read_bytes(), pointer)
+        supplemental.unlink()
+        with self.assertRaisesRegex(ValueError, 'lost prior supplemental'):
+            sf.publish_snapshot(source, dest, 'missing')
+        self.assertEqual((dest / 'current.json').read_bytes(), pointer)
+
     def test_expanded_catalog_extraction_and_scope(self):
         from ingest_sp1500_fundamentals import extract, snapshot
         cik = '0000000001'
