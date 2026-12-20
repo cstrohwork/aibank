@@ -322,6 +322,39 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(sf.history(self.db, record['cik'], 'revenue', asof='2025-06-01')[0]['value'], 120)
 
 
+    def test_period_aligned_summary_and_derived_cash_flow(self):
+        cik = '0000000001'
+        path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        def point(tag, start, end, filed, value, accn):
+            return dict(taxonomy='us-gaap', tag=tag, unit='USD', start=start,
+                        end=end, filed=filed, val=value, accn=accn, form='10-Q')
+        fields = {
+            'revenue': [point('Revenues', '2025-04-01', '2025-06-30', '2025-08-01', 300, 'q2')],
+            'net_income': [point('NetIncomeLoss', '2025-04-01', '2025-06-30', '2025-08-01', 30, 'q2')],
+            'assets': [point('Assets', '', '2025-03-31', '2025-05-01', 500, 'q1')],
+            'operating_cash_flow': [
+                point('NetCashProvidedByUsedInOperatingActivities', '2025-01-01', '2025-03-31', '2025-05-01', 100, 'q1'),
+                point('NetCashProvidedByUsedInOperatingActivities', '2025-01-01', '2025-06-30', '2025-08-01', 250, 'q2')],
+            'capital_expenditure': [
+                point('PaymentsToAcquirePropertyPlantAndEquipment', '2025-01-01', '2025-03-31', '2025-05-01', 20, 'q1'),
+                point('PaymentsToAcquirePropertyPlantAndEquipment', '2025-01-01', '2025-06-30', '2025-08-01', 60, 'q2')],
+        }
+        record = dict(cik=cik, entity_name='Example Corp', retrieved_at='2025-08-02T00:00:00+00:00',
+                      source_url='https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json', fields=fields)
+        with gzip.open(path, 'wt') as handle:
+            json.dump(record, handle)
+        sf.ingest(self.db, path)
+        result = sf.metrics(self.db, cik, 'quarterly', '2025-08-02')
+        self.assertEqual(result['period_end'], '2025-06-30')
+        self.assertIsNone(result['facts']['assets'])
+        self.assertIsNone(result['facts']['operating_cash_flow'])
+        self.assertEqual(result['observations']['operating_cash_flow']['value'], 150)
+        self.assertEqual(result['derived']['free_cash_flow']['value'], 110)
+        self.assertEqual(result['derived']['free_cash_flow']['input_accessions'], ['q2', 'q1', 'q2', 'q1'])
+        self.assertAlmostEqual(result['derived']['net_margin']['value'], .1)
+        self.assertIsNone(result['derived']['current_ratio'])
+        self.assertIsNone(sf.metrics(self.db, cik, 'quarterly', '2025-07-31')['derived']['free_cash_flow'])
+
     def test_exact_historical_period_beyond_history_limit(self):
         cik = '0000000001'
         path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
@@ -734,6 +767,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
     for(const frequency of ['Annual','Quarterly']){
       click(view,frequency);
       assert.ok(view.all('h3').length>0);
+      assert.match(view.textContent,/Period-aligned summary/);
       for(const tab of ['Income Statement','Balance Sheet','Cash Flow']){
         click(ids.financialTabs,tab);
         click(view,'Normalized');

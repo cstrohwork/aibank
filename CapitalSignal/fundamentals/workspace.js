@@ -127,10 +127,22 @@ function projectedView(){
   root.append(controls);
   if(tab==="Financial Summary"){
     const grid=node("div");grid.className="grid";
-    for(const [metric,f] of Object.entries(view.summary.facts||{})){
-      const card=node("div");card.className="card";card.append(node("div",label(metric)),node("h3",fmt(f&&{val:f.value,unit:f.unit})),node("small",f?.end_date||"Unavailable"));if(f)card.append(sourceFact(f));grid.append(card)
+    const aligned=view.summary.observations;
+    if(aligned){
+      for(const [metric,o] of Object.entries(aligned)){
+        const card=node("div");card.className="card";card.append(node("div",label(metric)),node("h3",fmt(o&&{val:o.value,unit:o.unit})),node("small",o?o.end_date+" · "+o.method:"Unavailable"));for(const f of o?.inputs||[])card.append(sourceFact(f));grid.append(card)
+      }
+      for(const [metric,o] of Object.entries(view.summary.derived||{})){
+        const card=node("div");card.className="card";const value=o?(o.unit==="ratio"?(metric.endsWith("_margin")?(o.value*100).toFixed(2)+"%":o.value.toFixed(2)+"x"):fmt({val:o.value,unit:o.unit})):"—";
+        card.append(node("div",label(metric)),node("h3",value),node("small",o?o.period_end+" · "+o.formula+" · v"+o.formula_version:"Unavailable"));for(const f of o?.inputs||[])card.append(sourceFact(f));grid.append(card)
+      }
+      root.append(grid);note("Period-aligned summary · "+(view.summary.period_end||"Unavailable")+" · "+view.summary.period_selection_basis+". Missing or ambiguous observations are not substituted.");
+    }else{
+      for(const [metric,f] of Object.entries(view.summary.facts||{})){
+        const card=node("div");card.className="card";card.append(node("div",label(metric)),node("h3",fmt(f&&{val:f.value,unit:f.unit})),node("small",f?.end_date||"Unavailable"));if(f)card.append(sourceFact(f));grid.append(card)
+      }
+      root.append(grid);note("Summary observations may have different period ends; see each date and source.");
     }
-    root.append(grid);note("Summary observations may have different period ends; see each date and source.");
     for(const [metric,series] of Object.entries(view.history||{})){
       const points=series.filter(f=>Number.isFinite(f.value)&&f.unit===series[0]?.unit).slice().sort((a,b)=>a.end_date.localeCompare(b.end_date));
       if(!points.length)continue;

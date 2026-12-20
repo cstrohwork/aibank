@@ -425,21 +425,44 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
 
 
 def metrics(db, cik, frequency='annual', asof=None):
+    """Period-aligned summary; never silently substitute a different quarter."""
+    view = normalized_statements(db, cik, frequency, asof)
     names = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow',
-             'capital_expenditure', 'assets', 'liabilities', 'equity', 'eps_diluted')
-    result = {name: (history(db, cik, name, 'instant' if name in INSTANT else frequency,
-                             asof, 1) or [None])[0] for name in names}
-    def ratio(numerator, denominator):
-        a, b = result[numerator], result[denominator]
-        if not a or not b or a['end_date'] != b['end_date'] or not b['value']:
+             'capital_expenditure', 'assets', 'liabilities', 'equity', 'eps_diluted',
+             'gross_profit', 'current_assets', 'current_liabilities')
+    available = {row['metric']: row['observation']
+                 for table in view['statements'].values() for row in table}
+    observations = {name: available[name] for name in names}
+    # Keep the raw-fact compatibility field strictly source facts. A derived
+    # quarterly cash flow is not a SEC fact; consumers use observations.
+    facts = {name: (o['inputs'][0] if o and len(o['inputs']) == 1 else None)
+             for name, o in observations.items()}
+
+    def calculation(numerator, denominator, operation):
+        a, b = observations[numerator], observations[denominator]
+        if not a or not b or a['unit'] != 'USD' or b['unit'] != 'USD':
             return None
-        if a['start_date'] != b['start_date']:
+        if (a['start_date'], a['end_date']) != (b['start_date'], b['end_date']):
             return None
-        return {'value': a['value'] / b['value'], 'formula': f'{numerator}/{denominator}',
-                'input_accessions': [a['accession'], b['accession']], 'period_end': a['end_date']}
-    return {'cik': cik, 'frequency': frequency, 'as_of': asof or dt.date.today().isoformat(),
-            'facts': result, 'derived': {'net_margin': ratio('net_income', 'revenue'),
-                                       'operating_margin': ratio('operating_income', 'revenue')},
+        if operation == 'divide' and not b['value']:
+            return None
+        inputs = a['inputs'] + b['inputs']
+        value = a['value'] / b['value'] if operation == 'divide' else a['value'] - b['value']
+        if not math.isfinite(value):
+            return None
+        return {'value': value, 'unit': 'ratio' if operation == 'divide' else 'USD',
+                'formula': numerator + ('/' if operation == 'divide' else '-') + denominator,
+                'formula_version': '1.0', 'input_accessions': [p['accession'] for p in inputs],
+                'inputs': inputs, 'start_date': a['start_date'], 'period_end': a['end_date']}
+
+    return {'cik': cik, 'frequency': frequency, 'as_of': view['as_of'],
+            'period_end': view['period_end'], 'period_selection_basis': view['period_selection_basis'],
+            'facts': facts, 'observations': observations,
+            'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
+                        'operating_margin': calculation('operating_income', 'revenue', 'divide'),
+                        'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
+                        'current_ratio': calculation('current_assets', 'current_liabilities', 'divide'),
+                        'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract')},
             'multiples': {'pe': None, 'ev_revenue': None, 'ev_ebitda': None},
             'multiples_status': 'unavailable_without_dated_price_and_share_count_source'}
 

@@ -65,3 +65,7 @@ workspace adapter can consume this manifest when placed under its reviewed
 production routing, durable hosted snapshot or additional SEC acquisition is
 performed by this command. The release engineer owns deployment and rollback;
 an absent or rejected projection falls back to the legacy cache.
+
+## Period-aligned summary candidate
+
+The summary shares the normalized statement period selector. Missing or ambiguous same-period values stay unavailable instead of displaying a previous quarter as current. `facts` remains raw single-input SEC facts; `observations` includes explicitly derived discrete quarterly cash flows with all input lineage. Versioned net/operating/gross margins, current ratio and free cash flow require matching period contexts and USD inputs. Free cash flow is operating cash flow less reported capital expenditure (payments), not an inferred substitute for absent inputs. The workspace displays source links and the formula version. This is a branch candidate, not evidence of newly acquired facts or production deployment.
