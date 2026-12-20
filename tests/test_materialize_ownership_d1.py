@@ -1,6 +1,8 @@
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import gzip
 import hashlib
 import json
 import sqlite3
@@ -10,6 +12,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
+    from build_reported_ownership_view import ISSUERS
     from materialize_ownership_d1 import materialize, stage_chunks
     from ownership_store import export_snapshot, load_filing, open_store
     from verify_ownership_d1_export import verify_export
@@ -140,6 +143,43 @@ class MaterializeOwnershipTests(unittest.TestCase):
         db.execute("DELETE FROM ownership_positions WHERE lane='fund'")
         db.executescript(sql)
         self.assertEqual(db.execute("SELECT count(*) FROM ownership_positions").fetchone(), (2,))
+
+    def test_archived_firm_incrementally_materializes_all_reviewed_issuers(self):
+        normalized = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/13f"
+        accession = "0000093751-26-000747"
+        raw = gzip.decompress((normalized / f"{accession}.json.gz").read_bytes())
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(digest, "cd37baacc46dafe449815e3d4a77bb213beee2b43cdf49005af320c27c8e7b4c")
+        doc = json.loads(raw, parse_float=Decimal)
+        snapshot = self.root / "archived-snapshot"
+        with open_store(":memory:") as db:
+            totals = (digest, 4310, Decimal("3435560457924"))
+            self.assertTrue(load_filing(db, doc, digest, source_totals=totals))
+            self.assertFalse(load_filing(db, doc, digest, source_totals=totals))
+            for _, cusip, cik in ISSUERS.values():
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            export_snapshot(db, snapshot)
+        output = self.root / "archived-stage"
+        receipt = materialize(
+            snapshot, hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest(),
+            output, period=self.period, release_date=self.release_date,
+            tickers=ISSUERS, max_rows=4, max_chunk_bytes=4096,
+        )
+        self.assertEqual(verify_export(output, receipt["audit_sha256"], 4096)["rows"], 4)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual(audit["filings"], {accession: digest})
+        self.assertEqual(
+            {r[1]: (r[2], r[8], Decimal(r[5]), Decimal(r[6])) for r in audit["rows"]},
+            {
+                "cusip:037833100": ("cik:0000093751", 289, Decimal(622507478), Decimal(207307440324)),
+                "cusip:49271V100": ("cik:0000093751", 2148, Decimal(64903446), Decimal(1983977190)),
+                "cusip:67066G104": ("cik:0000093751", 2765, Decimal(1025075347), Decimal(234355573846)),
+                "cusip:78409V104": ("cik:0000093751", 3310, Decimal(14479644), Decimal(5711785169)),
+            },
+        )
+        self.assertTrue(all(row[10] == doc["source"] for row in audit["rows"]))
 
     def test_reconciles_normalized_scope_and_explains_exclusions(self):
         receipt = self.build("reconciled")
