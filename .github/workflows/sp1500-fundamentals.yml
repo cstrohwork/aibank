@@ -43,6 +43,7 @@ jobs:
             /scripts/
             /tests/
             /CapitalSignal/fundamentals/
+            /CapitalSignal/data/fundamentals/universe.json
             /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
             /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
             /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
@@ -116,12 +117,26 @@ jobs:
           replay_seconds = time.perf_counter() - start
           assert manifest['counts']['issuers'] == len(ciks)
           assert not replay['published'] and replay['refresh']['changed'] == 0
+          assert replay['refresh']['identity_changes'] == 0
           assert manifest['sha256'] == replay['sha256']
           db_path = root / 'snapshots' / manifest['database']
           with closing(sqlite3.connect(db_path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
               coverage = dict(db.execute('SELECT metric,count(DISTINCT cik) FROM fact GROUP BY metric'))
               ticker_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation').fetchone()[0]
               filed_issuers = db.execute('SELECT count(DISTINCT cik) FROM filed_statement').fetchone()[0]
+              proxy_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation WHERE source_url=?', (sf.PROXY_TICKER_SOURCE,)).fetchone()[0]
+              from ingest_sp1500_fundamentals import key
+              universe = json.loads((source / 'universe.json').read_text())
+              expected = {(m['cik'], key(m['ticker'])) for m in universe['securities']
+                          if m.get('mapping_status') == 'unique_sec_ticker_match_current' and m['cik'] in ciks}
+              actual = set(db.execute('SELECT cik,ticker FROM ticker_observation WHERE source_url=?',
+                                      (sf.PROXY_TICKER_SOURCE,)))
+              assert expected == actual and proxy_issuers > 4
+              db.row_factory = sqlite3.Row
+              for cik, ticker in sorted(expected):
+                  result = sf.search(db, ticker)['results']
+                  assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
+                  assert result[0]['ticker_source_ref'] == sf.PROXY_TICKER_SOURCE
           app = create_app(root / 'snapshots')
           samples = []
           normalized_coverage = {}
@@ -152,6 +167,10 @@ jobs:
               **inventory, 'source_revision': revision, 'sample_source_bytes': source_bytes,
               'sample_database_bytes': manifest['bytes'], 'sample_counts': manifest['counts'],
               'sample_metric_issuer_counts': coverage, 'sample_ticker_issuers': ticker_issuers,
+              'sample_proxy_ticker_issuers': proxy_issuers,
+              'sample_proxy_ticker_pairs': len(expected),
+              'proxy_identity_as_of': universe['as_of'],
+              'proxy_identity_retrieved_at': universe['retrieved_at'],
               'sample_filed_table_issuers': filed_issuers,
               'sample_usable_normalized_issuers': sum(r['available'] > 0 for r in normalized_coverage.values()),
               'sample_normalized_period_issuers': sum(r['period_end'] is not None for r in normalized_coverage.values()),
