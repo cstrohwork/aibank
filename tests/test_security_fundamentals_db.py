@@ -154,6 +154,55 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(pointer.read_bytes(), current)
 
 
+    def test_proxy_identity_refresh_publishes_without_fact_changes(self):
+        root = pathlib.Path(self.temp.name)
+        source = root / 'identity-source'
+        (source / 'companyfacts').mkdir(parents=True)
+        cik = '0001045810'
+        name = cik + '.json.gz'
+        shutil.copyfile(ROOT / 'CapitalSignal/data/fundamentals/companyfacts' / name,
+                        source / 'companyfacts' / name)
+        mapping = source / 'universe.json'
+        def member(ticker, cik=cik):
+            return {'ticker': ticker, 'cik': cik,
+                    'mapping_status': 'unique_sec_ticker_match_current'}
+        def write(rows):
+            mapping.write_text(json.dumps({'retrieved_at': '2026-12-19T10:00:00+00:00',
+                                           'as_of': '2026-12-18', 'securities': rows}))
+        write([member('NVDA'), member('NVD-A'), member('ABSENT', '0000000001')])
+        dest = root / 'identity-snapshots'
+        first = sf.publish_snapshot(source, dest, 'mapping-1')
+        self.assertEqual(first['refresh']['identity_changes'], 2)
+        def query(manifest, ticker):
+            db = sqlite3.connect((dest / manifest['database']).resolve().as_uri() + '?mode=ro', uri=True)
+            db.row_factory = sqlite3.Row
+            try:
+                return sf.search(db, ticker)['results']
+            finally:
+                db.close()
+        self.assertEqual(query(first, 'NVD-A')[0]['ticker'], 'NVD-A')
+        self.assertEqual(query(first, 'NVDA')[0]['cik'], cik)
+        self.assertEqual(query(first, 'ABSENT'), [])
+        self.assertEqual(query(first, 'NVDA')[0]['ticker_source_ref'], sf.PROXY_TICKER_SOURCE)
+        self.assertFalse(sf.publish_snapshot(source, dest, 'mapping-1')['published'])
+        write([member('NVDA')])
+        second = sf.publish_snapshot(source, dest, 'mapping-2')
+        self.assertTrue(second['published'])
+        self.assertEqual(second['refresh']['changed'], 0)
+        self.assertGreater(second['refresh']['identity_changes'], 0)
+        self.assertEqual(query(second, 'NVD-A'), [])
+        self.assertEqual(query(first, 'NVD-A')[0]['cik'], cik)
+        pointer = (dest / 'current.json').read_bytes()
+        write([member('NVDA'), member('NVDA', '0000000001')])
+        with self.assertRaisesRegex(ValueError, 'conflicting proxy'):
+            sf.publish_snapshot(source, dest, 'conflict')
+        self.assertEqual((dest / 'current.json').read_bytes(), pointer)
+        mapping.unlink()
+        with self.assertRaisesRegex(ValueError, 'lost prior proxy'):
+            sf.publish_snapshot(source, dest, 'missing')
+        self.assertEqual((dest / 'current.json').read_bytes(), pointer)
+
+
     def test_expanded_catalog_extraction_and_scope(self):
         from ingest_sp1500_fundamentals import extract, snapshot
         cik = '0000000001'
