@@ -647,6 +647,45 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(request('filed', {'cik': '0000000000'})[0], '404 Not Found')
         self.assertEqual(request('coverage', method='POST')[0], '405 Method Not Allowed')
         self.assertEqual(request('unknown')[0], '404 Not Found')
+        # A static website staging projection is derived from the same pinned
+        # read model, not a second issuer database or a production publication.
+        from security_fundamentals_projection import export_projection
+        import hashlib
+        staging = root / 'website-stage'
+        dates = {pairs[0][1]: '2026-01-23', pairs[1][1]: '2025-09-26',
+                 pairs[2][1]: '2025-12-31', pairs[3][1]: '2025-12-31'}
+        exported = export_projection(dest, staging, [c for _, c in pairs],
+                                     '2026-12-19', dates)
+        self.assertEqual(exported['selected_issuer_count'], 4)
+        self.assertEqual(exported['generation']['sha256'], manifest['sha256'])
+        self.assertEqual(json.loads((staging / 'manifest.json').read_text()), exported)
+        for entry in exported['issuers']:
+            cik = entry['cik']
+            raw = (staging / entry['file']).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), entry['sha256'])
+            self.assertEqual(len(raw), entry['bytes'])
+            bundle = json.loads(raw)
+            self.assertEqual(bundle['issuer']['cik'], cik)
+            for frequency, view in bundle['views'].items():
+                params = {'cik': cik, 'frequency': frequency, 'asof': '2026-12-19'}
+                for route in ('filed', 'normalized', 'summary', 'multiples'):
+                    self.assertEqual(view[route], request(route, params)[1]['data'])
+                self.assertIsNone(view['multiples']['multiples']['pe'])
+                self.assertEqual(view['history']['revenue'], request('history',
+                    dict(params, metric='revenue', limit=8))[1]['data'])
+            self.assertGreater(bundle['historical_fiscal_multiples']['multiples']['pe'], 0)
+        with self.assertRaises(FileExistsError):
+            export_projection(dest, staging, [pairs[0][1]], '2026-12-19')
+        bad_stage = root / 'bad-stage'
+        with self.assertRaises(ValueError):
+            export_projection(dest, bad_stage, ['0000000000'], '2026-12-19')
+        self.assertFalse(bad_stage.exists())
+        print('FUNDAMENTALS_PROJECTION_EVIDENCE ' + json.dumps({
+            'issuer_count': len(exported['issuers']),
+            'bundle_bytes': sum(e['bytes'] for e in exported['issuers']),
+            'generation': exported['generation']['sha256'],
+            'scope': 'local static staging only; no hosted URL or publication',
+        }), flush=True)
         # A process pins its validated generation; it never reads a changed pointer
         # during a request. No writes to the snapshot are needed for API operation.
         (dest / 'current.json').write_text('{}')
