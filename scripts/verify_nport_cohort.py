@@ -10,8 +10,13 @@ from pathlib import Path
 import re
 
 from build_identity_master import cusip_valid
+from build_reported_ownership_view import format_value
+from materialize_ownership_d1 import select_positions
 from ownership_store import revision_query
 from verify_13f_filing_periods import read_pinned_json
+from verify_ownership_d1_readback import (
+    MAX_PAGE_SIZE, TICKER_BY_SECURITY, audit_pages, signature, verify_audit_coverage,
+)
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -83,6 +88,39 @@ def verify_cohort(db, denominator, receipts, cusips):
             "effective_positions_by_cusip": effective_counts, "by_accession": by_accession}
 
 
+def verify_release_rows(db, cohort, cusips, audit, manifest_pin):
+    audit_pages(audit, MAX_PAGE_SIZE)
+    coverage = verify_audit_coverage(audit)
+    if (audit["manifest_sha256"], audit["period"], audit.get("filed_through", audit["release_date"])) != (
+        manifest_pin, cohort["report_period"], cohort["filed_through"]
+    ):
+        raise ValueError("D1 audit and verified cohort must use the same snapshot, period and filing cutoff")
+    securities = sorted("cusip:" + cusip for cusip in cusips)
+    if {f"fund:{TICKER_BY_SECURITY.get(security)}" for security in securities} != {
+        scope for scope in coverage if scope.startswith("fund:")
+    }:
+        raise ValueError("D1 audit and verified cohort have different fund security scopes")
+
+    accessions = sorted(cohort["by_accession"])
+    scoped_source_count = sum(cohort["effective_positions_by_cusip"].values())
+    positions, _ = select_positions(
+        db, "fund", date.fromisoformat(cohort["report_period"]), securities, scoped_source_count,
+        filed_through=date.fromisoformat(cohort["filed_through"]), fund_accessions=accessions,
+    )
+    expected = Counter()
+    for security, reporter, name, period, quantity, usd, accession, ordinal, filed, url, source_hash in positions:
+        if audit["filings"].get(accession) != source_hash:
+            raise ValueError(f"D1 audit source digest differs for cohort accession {accession}")
+        expected[signature(["fund", security, reporter, name, period.isoformat(), format_value(quantity),
+                            format_value(usd), accession, ordinal, filed.isoformat(), url])] += 1
+
+    observed = Counter(signature(row) for row in audit["rows"] if row[7] in cohort["by_accession"])
+    if expected != observed:
+        raise ValueError(f"D1 audit cohort positions differ: {sum((expected - observed).values())} missing, "
+                         f"{sum((observed - expected).values())} unexpected")
+    return sum(expected.values())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
@@ -91,12 +129,20 @@ def main():
     parser.add_argument("denominator_sha256")
     parser.add_argument("--receipt", required=True, action="append", nargs=2, metavar=("PATH", "SHA256"))
     parser.add_argument("--cusip", required=True, action="append")
+    parser.add_argument("--release-audit", nargs=2, metavar=("PATH", "SHA256"),
+                        help="verify the cohort's complete eligible row set in a pinned D1 release audit")
     args = parser.parse_args()
     try:
         denominator = read_pinned_json(args.denominator, args.denominator_sha256)
         receipts = [read_pinned_json(Path(path), pin) for path, pin in args.receipt]
         with open_snapshot_reader(args.snapshot, args.manifest_sha256) as db:
-            result = verify_cohort(db, denominator, receipts, set(args.cusip))
+            cusips = set(args.cusip)
+            result = verify_cohort(db, denominator, receipts, cusips)
+            if args.release_audit:
+                audit_path, audit_pin = args.release_audit
+                audit = read_pinned_json(Path(audit_path), audit_pin)
+                result["verified_release_rows"] = verify_release_rows(db, result, cusips, audit, args.manifest_sha256)
+                result["release_audit_sha256"] = audit_pin
     except (OSError, ValueError, KeyError, TypeError, InvalidOperation) as error:
         parser.error(str(error))
     result.update(manifest_sha256=args.manifest_sha256, denominator_sha256=args.denominator_sha256,

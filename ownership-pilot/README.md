@@ -58,7 +58,7 @@ python scripts/verify_nport_cohort.py "$SNAPSHOT" "$MANIFEST_SHA" "$DENOMINATOR"
   --receipt "$FIRST_XML_RECEIPT" "$FIRST_XML_RECEIPT_SHA" --receipt "$NEXT_XML_RECEIPT" "$NEXT_XML_RECEIPT_SHA"
 ```
 
-Use the same CUSIP scope for every XML receipt. The check recomputes revisions at the denominator cutoff and compares exact scoped shares, dollars and source ordinals. Its output distinguishes effective filings with verified zero scoped positions from effective filings with positions and superseded or unresolved revisions. This verifies the stated registrant and filing window. Use the separate D1 readback gate for deployed row signatures.
+Use the same CUSIP scope for every XML receipt. The check recomputes revisions at the denominator cutoff and compares exact scoped shares, dollars and source ordinals. Its output distinguishes effective filings with verified zero scoped positions from effective filings with positions and superseded or unresolved revisions. This verifies the stated registrant and filing window. Add `--release-audit PATH SHA256` to compare every eligible cohort row with the reviewed D1 candidate from the same snapshot, period, cutoff and security scope. The check rejects both missing and unexpected rows. For current releases without an explicit cutoff, use the release date as the cohort cutoff. Use the separate D1 readback gate for deployed row signatures.
 
 ### Reconcile 13F positions to SEC cover and information-table XML
 

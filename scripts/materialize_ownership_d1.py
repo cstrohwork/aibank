@@ -22,7 +22,7 @@ OUTCOMES = (
 )
 
 
-def select_positions(db, lane, period, securities, limit, *, filed_through=None):
+def select_positions(db, lane, period, securities, limit, *, filed_through=None, fund_accessions=None):
     role, eligible = {
         "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
@@ -35,6 +35,11 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None)
         revisions = "(" + revision_query(filed_through=True, family=lane) + ")"
         dates = [filed_through, period, period, None, None]
         filing_filter = "AND f.filing_date <= ?"
+    accession_filter = ""
+    if fund_accessions is not None:
+        if lane != "fund":
+            raise ValueError("accession filtering is only supported for fund verification")
+        accession_filter = "AND h.accession IN (SELECT unnest(?))"
     scope = f"""
         SELECT h.security_id, f.reporter_id, e.reported_name, f.report_date,
                h.quantity, h.value_usd, h.accession, h.source_row,
@@ -54,7 +59,7 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None)
         LEFT JOIN {revisions} r USING (accession)
         LEFT JOIN entity_observations e
           ON e.entity_id = f.reporter_id AND e.accession = h.accession AND e.role = ?
-        WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?)) {filing_filter}
+        WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?)) {filing_filter} {accession_filter}
     """
     if lane == "firm":
         # Some NEW HOLDINGS accessions repeat effective lines from the original filing.
@@ -71,6 +76,8 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None)
     args = [SEC_FILE, *dates, role, period, securities]
     if filed_through is not None:
         args.append(filed_through)
+    if fund_accessions is not None:
+        args.append(fund_accessions)
     counts = db.execute(f"""
         SELECT security_id, outcome, count(*) FROM ({scope})
         GROUP BY security_id, outcome

@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     from ownership_store import load_filing, open_store
-    from verify_nport_cohort import verify_cohort
+    from verify_nport_cohort import verify_cohort, verify_release_rows
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -51,6 +51,21 @@ class VerifyNportCohortTests(unittest.TestCase):
                 verify_cohort(db, denominator, receipts[:1] + receipts[2:], {"49271V100"})
             with self.assertRaisesRegex(ValueError, "does not match the denominator"):
                 verify_cohort(db, dict(denominator, target_period=target[:2]), receipts[:2], {"49271V100"})
+            release_row = ["fund", "cusip:49271V100", "series:S000000002", "S000000002",
+                           "2026-09-30", "3.5", "17.125", target[2]["accession"], 1, "2026-11-03",
+                           "https://www.sec.gov/Archives/edgar/data/100/sample.txt"]
+            other_row = [*release_row]
+            other_row[7] = "0000001000-26-000001"
+            audit = {"manifest_sha256": "f" * 64, "period": "2026-09-30", "release_date": "2026-12-20",
+                     "coverage": {"fund:KDP": 2}, "rows": [release_row, other_row],
+                     "filings": {release_row[7]: receipts[2]["normalized_sha256"]}}
+            self.assertEqual(verify_release_rows(db, result, {"49271V100"}, audit, "f" * 64), 1)
+            omission = dict(audit, rows=[other_row], coverage={"fund:KDP": 1})
+            with self.assertRaisesRegex(ValueError, "1 missing, 0 unexpected"):
+                verify_release_rows(db, result, {"49271V100"}, omission, "f" * 64)
+            wrong_cutoff = dict(audit, filed_through="2026-11-30")
+            with self.assertRaisesRegex(ValueError, "same snapshot, period and filing cutoff"):
+                verify_release_rows(db, result, {"49271V100"}, wrong_cutoff, "f" * 64)
             receipts[2]["verified_positions"][0][-1] = "17.12"
             with self.assertRaisesRegex(ValueError, "scoped positions differ"):
                 verify_cohort(db, denominator, receipts, {"49271V100"})
