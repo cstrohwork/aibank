@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     from build_reported_ownership_view import ISSUERS
+    from compare_ownership_d1_audits import compare_audits
     from materialize_ownership_d1 import materialize, stage_chunks
     from ownership_store import export_snapshot, load_filing, open_store
     from verify_ownership_d1_export import verify_export
@@ -180,6 +181,49 @@ class MaterializeOwnershipTests(unittest.TestCase):
             },
         )
         self.assertTrue(all(row[10] == doc["source"] for row in audit["rows"]))
+
+    def test_archived_restatement_replaces_source_rows_without_doubling_positions(self):
+        archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/13f"
+        original = "0001172661-26-005270"
+        amended = "0001172661-26-005497"
+        filings = (
+            (original, "4ce0a5fad94a741dc169f3eccf5450d89b8ab1d2cc736bf0c8db66349534c3de", 29358966012),
+            (amended, "f0c100c63158e5b6a1373e7f5d53668585aa3007382f18b307f2f5cd3d6ffd7e", 29354578386),
+        )
+        audits = []
+        with open_store(":memory:") as db:
+            for _, cusip, cik in ISSUERS.values():
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO securities VALUES (?)", ["cusip:" + cusip])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            for accession, pin, usd in filings:
+                raw = gzip.decompress((archive / f"{accession}.json.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), pin)
+                doc = json.loads(raw, parse_float=Decimal)
+                totals = (pin, 1891, Decimal(usd))
+                self.assertTrue(load_filing(db, doc, pin, source_totals=totals))
+                self.assertFalse(load_filing(db, doc, pin, source_totals=totals))
+                snapshot = self.root / (accession + "-snapshot")
+                output = self.root / accession
+                export_snapshot(db, snapshot)
+                manifest_pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+                receipt = materialize(snapshot, manifest_pin, output, period=self.period,
+                                      release_date=self.release_date, tickers=ISSUERS, max_rows=4)
+                self.assertEqual(verify_export(output, receipt["audit_sha256"])["rows"], 4)
+                audit = json.loads((output / "audit.json").read_bytes())
+                self.assertEqual(audit["filings"], {accession: pin})
+                audits.append(audit)
+            self.assertEqual(db.execute(
+                "SELECT accession, status FROM ownership_revision_status ORDER BY accession"
+            ).fetchall(), [(original, "superseded"), (amended, "effective")])
+            self.assertEqual(db.execute("SELECT count(*) FROM firm_holdings").fetchone()[0], 3782)
+
+        before, after = audits
+        self.assertEqual([row[1:7] for row in before["rows"]], [row[1:7] for row in after["rows"]])
+        self.assertEqual(after["scope_reconciliation"]["firm:KDP"]["superseded"], 1)
+        delta = compare_audits(before, after)["by_lane"]["firm"]
+        self.assertEqual((delta["added"], delta["removed"], delta["unchanged"]), (4, 4, 0))
 
     def test_reconciles_normalized_scope_and_explains_exclusions(self):
         receipt = self.build("reconciled")
