@@ -70,6 +70,17 @@ python scripts/verify_nport_source.py "$SEC_XML" "$XML_SHA" "$NORMALIZED_ARCHIVE
 
 The check matches the SEC series, registrant, form, report date and filing row count. It also compares the source ordinal, reported shares and exact USD values for equity share lines in the requested CUSIPs. The receipt reports zero when both sources agree that a requested CUSIP has no matching lines. Its numeric verification applies to the scoped CUSIPs.
 
+### Verify original SEC evidence for a complete D1 candidate
+
+Keep the XML verification receipts alongside the reviewed audit. Supply the exact digest of each receipt. Include one receipt for every filing that contributes a candidate position.
+
+```bash
+python scripts/verify_ownership_d1_originals.py "$AUDIT_FILE" "$AUDIT_SHA" \
+  --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" --receipt "$FUND_RECEIPT" "$FUND_RECEIPT_SHA"
+```
+
+The gate compares report period, lane, reporter, normalized archive digest, security, source ordinal, shares and USD. A receipt can verify additional lines that were excluded from the candidate. Any candidate line without an exact receipt fails the check. This check is separate from D1 staged readback and rollback verification.
+
 ### Measure the local staging footprint
 
 For local storage measurements, run the same export verifier with

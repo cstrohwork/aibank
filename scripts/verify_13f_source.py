@@ -96,6 +96,10 @@ def verify_positions(cover_xml, table_xml, doc, cusips, *, expected_cover_delta=
         "cover_usd": str(cover_total), "cover_delta_usd": str(delta),
         "scoped_position_counts": {cusip: sum(row[0] == cusip for row in raw.values()) for cusip in sorted(cusips)},
         "verified_source_rows": sorted(raw),
+        "verified_positions": [
+            [ordinal, cusip, str(shares), str(usd)]
+            for ordinal, (cusip, shares, usd) in sorted(raw.items())
+        ],
     }
 
 

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Match every D1 candidate position to independently pinned SEC XML verification receipts."""
+
+import argparse
+from collections import Counter
+from decimal import Decimal, InvalidOperation
+import json
+from pathlib import Path
+import re
+
+from verify_ownership_d1_readback import MAX_PAGE_SIZE, audit_pages, read_audit, verify_audit_coverage
+
+
+DIGEST = re.compile(r"[0-9a-f]{64}")
+
+
+def verify_originals(audit, receipts):
+    audit_pages(audit, MAX_PAGE_SIZE)
+    coverage = verify_audit_coverage(audit)
+    proofs = {}
+    for receipt in receipts:
+        accession = receipt["accession"]
+        if accession in proofs or accession not in audit["filings"]:
+            raise ValueError(f"duplicate or unexpected SEC XML receipt for {accession}")
+        if "manager_cik" in receipt:
+            lane, reporter = "firm", "cik:" + receipt["manager_cik"]
+            digests = (receipt["cover_sha256"], receipt["table_sha256"])
+        else:
+            lane, reporter = "fund", "series:" + receipt["series_id"]
+            digests = (receipt["xml_sha256"],)
+        normalized_pin = receipt["normalized_sha256"]
+        if (normalized_pin != audit["filings"][accession]
+                or any(not DIGEST.fullmatch(pin) for pin in (normalized_pin, *digests))):
+            raise ValueError(f"SEC XML or normalized source pin differs for {accession}")
+        if receipt["report_date"] != audit["period"]:
+            raise ValueError(f"SEC XML receipt belongs to another period for {accession}")
+
+        positions = {}
+        for ordinal, cusip, shares, usd in receipt["verified_positions"]:
+            if type(ordinal) is not int or ordinal < 1 or ordinal in positions:
+                raise ValueError(f"invalid or duplicate source ordinal for {accession}")
+            positions[ordinal] = ("cusip:" + cusip, Decimal(shares), Decimal(usd))
+        proofs[accession] = (lane, reporter, positions)
+
+    counts = Counter()
+    for lane, security, reporter, _, _, shares, usd, accession, ordinal, _, _ in audit["rows"]:
+        proof = proofs.get(accession)
+        if proof is None:
+            raise ValueError(f"missing SEC XML receipt for {accession}")
+        expected_lane, expected_reporter, positions = proof
+        if (lane, reporter) != (expected_lane, expected_reporter) or positions.get(ordinal) != (
+            security, Decimal(shares), Decimal(usd)
+        ):
+            raise ValueError(f"D1 candidate position differs from SEC XML evidence at {accession}:{ordinal}")
+        counts[lane] += 1
+    return {"verified_positions": sum(counts.values()), "by_lane": dict(counts), "coverage": coverage}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("audit", type=Path)
+    parser.add_argument("audit_sha256")
+    parser.add_argument("--receipt", required=True, action="append", nargs=2, metavar=("PATH", "SHA256"))
+    args = parser.parse_args()
+    try:
+        audit = read_audit(args.audit, args.audit_sha256)
+        receipts = [read_audit(Path(path), pin) for path, pin in args.receipt]
+        result = verify_originals(audit, receipts)
+    except (OSError, ValueError, KeyError, TypeError, InvalidOperation) as exc:
+        parser.error(str(exc))
+    result.update(release_id="canonical-" + args.audit_sha256, audit_sha256=args.audit_sha256,
+                  receipt_sha256={doc["accession"]: pin for doc, (_, pin) in zip(receipts, args.receipt, strict=True)})
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

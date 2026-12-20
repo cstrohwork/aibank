@@ -69,6 +69,10 @@ def verify_positions(xml, doc, cusips):
         "filing_position_count": len(positions),
         "scoped_position_counts": {cusip: sum(item[0] == cusip for item in raw.values()) for cusip in sorted(cusips)},
         "verified_source_rows": sorted(raw),
+        "verified_positions": [
+            [ordinal, cusip, str(shares), str(usd)]
+            for ordinal, (cusip, shares, usd) in sorted(raw.items())
+        ],
     }
 
 
