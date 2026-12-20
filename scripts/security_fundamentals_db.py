@@ -314,11 +314,24 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
         raise ValueError('period_type must be annual or quarterly')
     asof = asof or dt.date.today().isoformat()
     dt.date.fromisoformat(asof)
+    period_basis = 'explicit_period_end' if period_end is not None else 'unavailable'
     if period_end is None:
         row = db.execute(
             'SELECT max(period_end) FROM filed_statement WHERE cik=? AND period_type=? '
             'AND filed<=? AND period_end<=?', (cik, period_type, asof, asof)).fetchone()
         period_end = row[0]
+        if period_end is not None:
+            period_basis = 'filed_statement_period'
+        else:
+            # Most cache issuers lack an original rendered filing table. Select
+            # a period only from an eligible reported duration fact, never from
+            # an instant balance-sheet fact or cumulative quarter cash flow.
+            anchors = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow')
+            ends = [p['end_date'] for metric in anchors
+                    for p in history(db, cik, metric, period_type, asof, 1)]
+            if ends:
+                period_end = max(ends)
+                period_basis = 'reported_duration_fact_period'
     if period_end is not None:
         dt.date.fromisoformat(period_end)
         if period_end > asof:
@@ -344,7 +357,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
         tables[statement] = table
     available = sum(r['observation'] is not None for table in tables.values() for r in table)
     return {'cik': cik, 'period_type': period_type, 'period_end': period_end, 'as_of': asof,
-            'normalization_version': NORMALIZATION_VERSION, 'statements': tables,
+            'normalization_version': NORMALIZATION_VERSION, 'period_selection_basis': period_basis,
+            'statements': tables,
             'coverage': {'available': available,
                          'catalog_metrics': sum(map(len, NORMALIZED_CATALOG.values())),
                          'scope': 'limited cached concept catalog; not full statement coverage'}}
