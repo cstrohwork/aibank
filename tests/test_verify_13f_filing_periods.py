@@ -58,6 +58,49 @@ class Verify13FFilingPeriodsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different filer"):
             self.reconcile()
 
+    def test_reconciles_nport_target_accession_denominator_and_normalization_stages(self):
+        accessions = [f"0000000100-26-{n:06}" for n in range(4)]
+        forms = ["NPORT-P", "NPORT-P/A", "NPORT-P", "NPORT-P/A"]
+        filing_dates = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+        catalogue = [
+            {"accession": accession, "cik": "100", "form": form, "filing_date": filed}
+            for accession, form, filed in zip(accessions, forms, filing_dates, strict=True)
+        ]
+        recent = {
+            "accessionNumber": accessions + ["0000000100-26-000004"],
+            "form": forms + ["8-K"],
+            "filingDate": filing_dates + ["2026-09-15"],
+            "reportDate": ["2026-09-30"] * 3 + ["2026-08-31", ""],
+        }
+        archive = {
+            accessions[0]: dict(catalogue[0], status="archived",
+                                normalized_files=[f"history/normalized/funds/{accessions[0]}.json.gz"]),
+            accessions[1]: dict(catalogue[1], status="archived", normalized_files=[]),
+        }
+
+        def check():
+            return reconcile_periods(catalogue, {"cik": "100", "filings": {"recent": recent}},
+                                     cik="100", family="fund", archive_state=archive,
+                                     period=date(2026, 9, 30), start=date(2026, 10, 1), end=date(2026, 12, 20))
+
+        receipt = check()
+        self.assertEqual(receipt["verified_filings"], 4)
+        self.assertEqual(receipt["target_archive_coverage"], {
+            "denominator": 3, "normalized_recorded": 1, "archived_without_normalized_file": 1, "not_archived": 1,
+            "by_accession": dict(zip(accessions[:3],
+                                     ("normalized_recorded", "archived_without_normalized_file", "not_archived"),
+                                     strict=True)),
+        })
+        archive[accessions[0]]["normalized_files"] = [f"history/normalized/13f/{accessions[0]}.json.gz"]
+        with self.assertRaisesRegex(ValueError, "normalized path differs"):
+            check()
+        archive[accessions[0]]["normalized_files"] = [f"history/normalized/funds/{accessions[0]}.json.gz"]
+        catalogue.pop(1)
+        self.assertEqual(check()["archive_only_accessions"], [accessions[1]])
+        catalogue.pop(1)
+        with self.assertRaisesRegex(ValueError, "Missing from catalogue and archive"):
+            check()
+
     def test_checks_compressed_input_bytes_before_reading(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "catalogue.json.gz"

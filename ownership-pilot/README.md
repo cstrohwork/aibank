@@ -37,7 +37,7 @@ A chunked export includes ordered SQL files and `stage.sha256` with checksums fo
 
 For a small export, omit the chunk option in both commands to produce and verify a single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
-### Verify the reporting period for a 13F filing window
+### Verify a 13F or N-PORT filing window
 
 Reconcile the reviewed catalogue with a saved official SEC company submissions response before deciding which filings belong to a reporting-period candidate. A 13F amendment filed during the same window can refer to an older reporting period. Keep the normalized archive checks and amendment resolution in the canonical store.
 
@@ -46,7 +46,7 @@ python scripts/verify_13f_filing_periods.py "$CATALOGUE" "$CATALOGUE_SHA" "$SEC_
   --cik 315066 --period 2026-09-30 --filed-from 2026-10-01 --filed-through 2026-12-20
 ```
 
-The receipt separates the target reporting period from older filings and retains each accession, form and filing date. Any missing or conflicting entry in the two inventories invalidates the result. Use a company submissions snapshot that covers the reviewed window. This check verifies SEC metadata and catalogue agreement. Verify the normalized position rows separately.
+The receipt separates the target reporting period from older filings and retains each accession, form and filing date. Any official accession missing from the selected intake inventories or metadata conflict invalidates the result. Use a company submissions snapshot that covers the reviewed window. This check verifies SEC metadata and catalogue agreement. Verify the normalized position rows separately. For an N-PORT registrant use `--family fund`. Add `--archive-state PATH SHA256` to include SEC-confirmed accessions already archived through another intake path. The receipt lists accessions absent from the discovery catalogue and splits the target-period denominator into normalized file recorded, archived without a normalized file, and unarchived. For a historical release, use the same `--filed-through` date for both checks. This counts filings for the named registrant. It does not verify the normalized file content or give an issuer-wide or distinct-fund denominator.
 
 ### Reconcile 13F positions to SEC cover and information-table XML
 
