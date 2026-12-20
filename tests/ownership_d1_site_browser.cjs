@@ -23,7 +23,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     const waitForStatus = text => page.waitForFunction(value =>
       document.querySelector('#db-health').textContent.includes(value), text);
     let release = 'legacy', calls = [];
-    let stale = false, fundId = reporterFor('fund');
+    let stale = false, wrongCursorRelease = false, fundId = reporterFor('fund');
     await page.route('**/ownership/v1/**', route => {
       const url = new URL(route.request().url());
       const fields = Object.fromEntries(url.searchParams);
@@ -39,7 +39,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       const selector = reporter_id ? {reporter_id} : {ticker};
       const count = release === 'legacy' ? 2 : (cursor ? 1 : 25);
       const next_cursor = !cursor && release !== 'legacy' ?
-        lane + '/' + (reporter_id ?? ticker) + '/0000000001-26-000001:25' : null;
+        (wrongCursorRelease ? 'earlier-release' : release) + '/' + lane + '/' + (reporter_id ?? ticker) + '/0000000001-26-000001:25' : null;
       return reply(200, {...selector, lane, release_id: release, period, next_cursor,
         positions: Array.from({length: count}, (_, i) => ({...position(cursor ? 26 : i + 1, lane, lane === 'fund' ? fundId : reporterFor(lane)),
           ...(reporter_id ? {security_id: cursor ? 'cusip:49271V100' : 'cusip:78409V104'} : {})}))});
@@ -70,7 +70,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await waitForStatus('SPGI · fund · Page 2');
     assert.equal(await page.locator('#db-rows tr').count(), 1);
     assert.deepEqual(calls.at(-1)[1], {
-      ticker: 'SPGI', lane: 'fund', release_id: release, limit: '25', cursor: 'fund/SPGI/0000000001-26-000001:25',
+      ticker: 'SPGI', lane: 'fund', release_id: release, limit: '25', cursor: release + '/fund/SPGI/0000000001-26-000001:25',
     });
     assert.equal(await page.locator('#db-rows a').getAttribute('href'), position(26).source_url);
     const downloadEvent = page.waitForEvent('download');
@@ -88,7 +88,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await page.locator('#db-next').click();
     await waitForStatus('=Fund A · fund · Page 2');
     assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('fund'), lane: 'fund', release_id: release,
-      limit: '25', cursor: 'fund/series:S000000001/0000000001-26-000001:25'});
+      limit: '25', cursor: release + '/fund/series:S000000001/0000000001-26-000001:25'});
     assert.equal(await page.locator('#db-rows td').nth(1).textContent(), 'KDP');
 
     for (const id of ['fund:lei:549300KR7BCWAQBKVZ78', 'fund:registrant:0000005094']) {
@@ -101,15 +101,21 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       await page.locator('#db-next').click();
       await waitForStatus('=Fund A · fund · Page 2');
       assert.deepEqual(calls.at(-1)[1], {reporter_id: id, lane: 'fund', release_id: release,
-        limit: '25', cursor: 'fund/' + id + '/0000000001-26-000001:25'});
+        limit: '25', cursor: release + '/fund/' + id + '/0000000001-26-000001:25'});
       const downloadEvent = page.waitForEvent('download');
       await page.locator('#db-export').click();
       const download = await downloadEvent;
       assert.equal(download.suggestedFilename(), id.replaceAll(':', '-') + '-fund-ownership-page-2.csv');
     }
 
-    stale = true;
+    wrongCursorRelease = true;
     await page.locator('#db-back').click();
+    await waitForStatus('Live pilot unavailable');
+    assert.equal(await page.locator('#db-rows tr').count(), 0);
+    assert.equal(await page.locator('#db-next').isDisabled(), true);
+    wrongCursorRelease = false;
+    stale = true;
+    await page.locator('#db-search button[type="submit"]').click();
     await waitForStatus('SPGI · fund · Page 1');
     await page.locator('#db-rows .db-reporter').first().click();
     await waitForStatus('=Fund A · fund · Page 1');

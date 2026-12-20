@@ -134,7 +134,7 @@
       if (data.next_cursor) {
         const last = data.positions.at(-1);
         if (!release || !last || data.positions.length !== pageSize ||
-            data.next_cursor !== lane + '/' + selected + '/' + last.accession + ':' + last.source_row) {
+            data.next_cursor !== release + '/' + lane + '/' + selected + '/' + last.accession + ':' + last.source_row) {
           throw Error('invalid continuation');
         }
       }
