@@ -591,7 +591,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         status, payload = request('multiples', historical)
         self.assertEqual(status, '200 OK')
         data = payload['data']
-        self.assertEqual(manifest['counts']['stored_market_inputs'], 2)
+        self.assertEqual(manifest['counts']['stored_market_inputs'], 4)
         self.assertAlmostEqual(data['multiples']['pe'], 255.46 / 7.46)
         self.assertIsNone(data['multiples']['ev_revenue'])
         self.assertIsNone(data['multiples']['ev_ebitda'])
@@ -619,6 +619,28 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                        dict(nvda, cik='0000064040'), dict(nvda, price_date='2026-01-22')):
             self.assertIsNone(request('multiples', params)[1]['data']['multiples']['pe'])
         print('FUNDAMENTALS_HISTORICAL_MULTIPLE_EVIDENCE ' + json.dumps(nv, separators=(',', ':')), flush=True)
+        # Both calendar-year pilots use the original annual GAAP EPS,
+        # not later restated, adjusted or continuing-operations EPS.
+        for cik, cutoff, previous, price, eps, accession, shares in (
+            ('0001418135', '2026-04-24', '2026-04-23', 28.01, 1.53,
+             '0001418135-26-000016', 1362800000),
+            ('0000064040', '2026-03-31', '2026-03-30', 522.59, 14.66,
+             '0000064040-26-000013', 305100000),
+        ):
+            params = {'cik': cik, 'price_date': '2025-12-31', 'asof': cutoff}
+            status, payload = request('multiples', params)
+            self.assertEqual(status, '200 OK')
+            value = payload['data']
+            self.assertEqual(value['multiples_status'], 'historical_pe_available_ev_inputs_unavailable')
+            self.assertAlmostEqual(value['multiples']['pe'], price / eps)
+            self.assertEqual(value['inputs']['eps_fact']['accession'], accession)
+            self.assertEqual(value['inputs']['market']['weighted_average_diluted_shares'], shares)
+            self.assertEqual(value['inputs']['market']['close_price'], price)
+            self.assertIsNone(value['multiples']['ev_revenue'])
+            self.assertIsNone(value['multiples']['ev_ebitda'])
+            self.assertIsNone(request('multiples', dict(params, asof=previous))[1]['data']['multiples']['pe'])
+            self.assertIsNone(request('multiples', dict(params, price_date='2025-12-30'))[1]['data']['multiples']['pe'])
+            print('FUNDAMENTALS_HISTORICAL_MULTIPLE_EVIDENCE ' + json.dumps(value, separators=(',', ':')), flush=True)
         self.assertEqual(request('search', raw='q=AAPL&q=NVDA')[0], '400 Bad Request')
         self.assertEqual(request('search', {'q': 'A', 'limit': 101})[0], '400 Bad Request')
         self.assertEqual(request('history', {'cik': pairs[0][1], 'metric': 'bogus'})[0], '400 Bad Request')
