@@ -17,6 +17,7 @@ from verify_ownership_snapshot import open_snapshot_reader
 OUTCOMES = (
     "published", "superseded", "missing_baseline", "ambiguous_revision",
     "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
+    "ambiguous_additive_overlap",
 )
 
 
@@ -25,10 +26,11 @@ def select_positions(db, lane, period, securities, limit):
         "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
     }[lane]
+    revision_columns = "f.revision, upper(trim(h.reported_class)) AS share_class," if lane == "firm" else ""
     scope = f"""
         SELECT h.security_id, f.reporter_id, e.reported_name, f.report_date,
                h.quantity, h.value_usd, h.accession, h.source_row,
-               f.filing_date, f.source_url, f.normalized_sha256,
+               f.filing_date, f.source_url, f.normalized_sha256, {revision_columns}
                CASE
                    WHEN r.status IS NULL THEN 'unresolved_revision'
                    WHEN r.status <> 'effective' THEN r.status
@@ -46,6 +48,18 @@ def select_positions(db, lane, period, securities, limit):
           ON e.entity_id = f.reporter_id AND e.accession = h.accession AND e.role = ?
         WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?))
     """
+    if lane == "firm":
+        # Some NEW HOLDINGS accessions repeat effective lines from the original filing.
+        # Preserve both archive rows and withhold the ambiguous public matches.
+        scope = f"""
+            SELECT * EXCLUDE (revision, share_class, outcome),
+                   CASE WHEN outcome = 'published'
+                        AND count(DISTINCT accession) FILTER (WHERE outcome = 'published') OVER same_position > 1
+                        AND bool_or(revision = 'add' AND outcome = 'published') OVER same_position
+                        THEN 'ambiguous_additive_overlap' ELSE outcome END AS outcome
+            FROM ({scope})
+            WINDOW same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
+        """
     args = [SEC_FILE, role, period, securities]
     counts = db.execute(f"""
         SELECT security_id, outcome, count(*) FROM ({scope})
@@ -176,6 +190,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     for scope, outcomes in reconciliation.items():
         if outcomes["published"] != coverage[scope]:
             raise ValueError("published row count differs from scoped archive reconciliation")
+        if not outcomes["ambiguous_additive_overlap"]:
+            del outcomes["ambiguous_additive_overlap"]
         outcomes["normalized_rows"] = sum(outcomes.values())
     audit = {
         "manifest_sha256": manifest_sha256,

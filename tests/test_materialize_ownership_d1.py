@@ -225,6 +225,44 @@ class MaterializeOwnershipTests(unittest.TestCase):
         delta = compare_audits(before, after)["by_lane"]["firm"]
         self.assertEqual((delta["added"], delta["removed"], delta["unchanged"]), (4, 4, 0))
 
+    def test_archived_new_holdings_withhold_repeats_and_keep_nonoverlapping_lines(self):
+        archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/13f"
+        filings = (
+            ("0001389848-26-000011", "99b8e37a164014abd08b4ea7a86553b8954a40aff34c2d0c5f75830ae0283263"),
+            ("0001389848-26-000019", "b92ccb184f9b9ae8e30adbac6287d8edb575daf8c6ea38be09c18141fa2d00d9"),
+            ("0002013499-26-000005", "ddaf27cf496f0594be9748929462ea51dae235d3fbc1ad9c43ac637f1bfa207f"),
+            ("0002013499-26-000006", "5771669f38352a0ec6c37f6bf6fb749ead12aeda462890652fbc6ca5ce747d7d"),
+        )
+        snapshot = self.root / "additive"
+        with open_store(":memory:") as db:
+            for accession, pin in filings:
+                raw = gzip.decompress((archive / f"{accession}.json.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), pin)
+                doc = json.loads(raw, parse_float=Decimal)
+                self.assertTrue(load_filing(db, doc, pin))
+                self.assertFalse(load_filing(db, doc, pin))
+            for _, cusip, cik in ISSUERS.values():
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT OR IGNORE INTO securities VALUES (?)", ["cusip:" + cusip])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            self.assertEqual(db.execute(
+                "SELECT count(*) FROM ownership_revision_status WHERE status='effective'"
+            ).fetchone()[0], 4)
+            export_snapshot(db, snapshot)
+        output = self.root / "additive-stage"
+        manifest_pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        receipt = materialize(snapshot, manifest_pin, output, period=self.period,
+                              release_date=self.release_date, tickers=ISSUERS, max_rows=2)
+        self.assertEqual(verify_export(output, receipt["audit_sha256"])["rows"], 2)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual([(row[2], row[7], row[8]) for row in audit["rows"]],
+                         [("cik:0001389848", "0001389848-26-000019", ordinal) for ordinal in (14, 88)])
+        for scope in ("firm:AAPL", "firm:NVDA"):
+            reconciliation = audit["scope_reconciliation"][scope]
+            self.assertEqual((reconciliation["normalized_rows"], reconciliation["published"],
+                              reconciliation["ambiguous_additive_overlap"]), (3, 1, 2))
+
     def test_reconciles_normalized_scope_and_explains_exclusions(self):
         receipt = self.build("reconciled")
         audit = json.loads((self.root / "reconciled" / "audit.json").read_bytes())
