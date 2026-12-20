@@ -322,6 +322,52 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(sf.history(self.db, record['cik'], 'revenue', asof='2025-06-01')[0]['value'], 120)
 
 
+    def test_exact_historical_period_beyond_history_limit(self):
+        cik = '0000000001'
+        path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        points = []
+        # More than the history endpoint's maximum page of discrete quarters.
+        for year in range(1995, 2026):
+            for month, end_month, end_day in ((1, 3, 31), (4, 6, 30),
+                                               (7, 9, 30), (10, 12, 31)):
+                start = f'{year}-{month:02d}-01'
+                end = f'{year}-{end_month:02d}-{end_day:02d}'
+                filed = (sf.dt.date.fromisoformat(end) + sf.dt.timedelta(days=30)).isoformat()
+                points.append({'taxonomy': 'us-gaap', 'tag': 'Revenues', 'unit': 'USD',
+                               'start': start, 'end': end, 'filed': filed,
+                               'accn': 'original-' + end, 'form': '10-Q', 'val': len(points)+1})
+        first = points[0]
+        revised = dict(first, filed='1995-08-01', accn='amended', form='10-Q/A', val=42)
+        points.append(revised)
+        record = {'cik': cik, 'entity_name': 'Example Corp',
+                  'retrieved_at': '2026-02-01T00:00:00+00:00',
+                  'source_url': 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json',
+                  'fields': {'revenue': points}}
+        def refresh():
+            with gzip.open(path, 'wt') as handle:
+                json.dump(record, handle)
+            sf.ingest(self.db, path)
+        refresh()
+        end = first['end']
+        self.assertNotIn(end, [p['end_date'] for p in sf.history(
+            self.db, cik, 'revenue', 'quarterly', '2026-02-01', 100)])
+        for asof, expected, accession in (('1995-06-01', 1, first['accn']),
+                                         ('2026-02-01', 42, 'amended')):
+            result = sf.normalized_statements(self.db, cik, 'quarterly', asof, end)
+            row = next(r for r in result['statements']['income_statement']
+                       if r['metric'] == 'revenue')
+            self.assertEqual(row['observation']['value'], expected)
+            self.assertEqual(row['observation']['inputs'][0]['accession'], accession)
+        with self.assertRaises(ValueError):
+            sf.history(self.db, cik, 'revenue', 'quarterly', '1995-01-01', 2, period_end=end)
+        # Two different start dates for the same end date remain ambiguous.
+        points.append(dict(revised, start='1995-01-05', accn='different-duration'))
+        refresh()
+        result = sf.normalized_statements(self.db, cik, 'quarterly', '2026-02-01', end)
+        row = next(r for r in result['statements']['income_statement'] if r['metric'] == 'revenue')
+        self.assertIsNone(row['observation'])
+
+
     def test_cash_flow_ytd_derivation_and_point_in_time(self):
         cik = '0000000001'
         path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
