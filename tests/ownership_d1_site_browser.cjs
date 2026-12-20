@@ -6,8 +6,8 @@ const {chromium} = require(process.env.OWNERSHIP_PLAYWRIGHT_MODULE || 'playwrigh
 const pageUrl = pathToFileURL(path.join(__dirname, '../CapitalSignal/ownership/index.html')).href;
 const period = '2026-09-30';
 const reporterFor = lane => lane === 'fund' ? 'series:S000000001' : 'cik:0000000001';
-const position = (source_row, lane) => ({
-  reporter_name: lane === 'fund' ? '=Fund A' : '=Firm A', reporter_id: reporterFor(lane),
+const position = (source_row, lane, reporter = reporterFor(lane)) => ({
+  reporter_name: lane === 'fund' ? '=Fund A' : '=Firm A', reporter_id: reporter,
   shares: '10.25', value_usd: '100.0001',
   accession: '0000000001-26-000001', source_row, filing_date: '2026-11-01',
   source_url: 'https://www.sec.gov/Archives/edgar/data/1/firm.txt',
@@ -23,7 +23,7 @@ const position = (source_row, lane) => ({
     const waitForStatus = text => page.waitForFunction(value =>
       document.querySelector('#db-health').textContent.includes(value), text);
     let release = 'legacy', calls = [];
-    let stale = false;
+    let stale = false, fundId = reporterFor('fund');
     await page.route('**/ownership/v1/**', route => {
       const url = new URL(route.request().url());
       const fields = Object.fromEntries(url.searchParams);
@@ -41,7 +41,7 @@ const position = (source_row, lane) => ({
       const next_cursor = !cursor && release !== 'legacy' ?
         lane + '/' + (reporter_id ?? ticker) + '/0000000001-26-000001:25' : null;
       return reply(200, {...selector, lane, release_id: release, period, next_cursor,
-        positions: Array.from({length: count}, (_, i) => ({...position(cursor ? 26 : i + 1, lane),
+        positions: Array.from({length: count}, (_, i) => ({...position(cursor ? 26 : i + 1, lane, lane === 'fund' ? fundId : reporterFor(lane)),
           ...(reporter_id ? {security_id: cursor ? 'cusip:49271V100' : 'cusip:78409V104'} : {})}))});
     });
 
@@ -90,6 +90,23 @@ const position = (source_row, lane) => ({
     assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('fund'), lane: 'fund', release_id: release,
       limit: '25', cursor: 'fund/series:S000000001/0000000001-26-000001:25'});
     assert.equal(await page.locator('#db-rows td').nth(1).textContent(), 'KDP');
+
+    for (const id of ['fund:lei:549300KR7BCWAQBKVZ78', 'fund:registrant:0000005094']) {
+      fundId = id;
+      await page.locator('#db-back').click();
+      await waitForStatus('SPGI · fund · Page 1');
+      await page.locator('#db-rows .db-reporter').first().click();
+      await waitForStatus('=Fund A · fund · Page 1');
+      assert.deepEqual(calls.at(-1)[1], {reporter_id: id, lane: 'fund', release_id: release, limit: '25'});
+      await page.locator('#db-next').click();
+      await waitForStatus('=Fund A · fund · Page 2');
+      assert.deepEqual(calls.at(-1)[1], {reporter_id: id, lane: 'fund', release_id: release,
+        limit: '25', cursor: 'fund/' + id + '/0000000001-26-000001:25'});
+      const downloadEvent = page.waitForEvent('download');
+      await page.locator('#db-export').click();
+      const download = await downloadEvent;
+      assert.equal(download.suggestedFilename(), id.replaceAll(':', '-') + '-fund-ownership-page-2.csv');
+    }
 
     stale = true;
     await page.locator('#db-back').click();
