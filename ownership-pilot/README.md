@@ -88,3 +88,12 @@ await db.batch(statements.map(({ sql, params }) => db.prepare(sql).bind(...param
 The batch checks both release statuses and row counts before changing the active release and checks the resulting states before committing. A failed guard aborts the entire batch. Complete the exact audited readback before activation, then smoke-test the live issuer, firm and fund reads against the newly active release. If the batch fails or its response is lost, reread the active release and row counts before retrying. Preserve the retired release for rollback and verify its live reads after any rollback.
 
 See [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
+
+### Rehearse the complete release locally
+
+With the repository’s ownership test dependencies installed, run
+`python -m unittest discover -s tests -p test_ownership_d1_release_rehearsal.py -v`.
+The regression loads both published fixture generations into a temporary SQLite database.
+It exercises interrupted staging and replay, exact readback, activation and rollback.
+It reopens the database to verify the restored active release and preserved rows.
+Remote D1 staging and production smoke tests remain separate release checks.

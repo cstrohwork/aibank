@@ -1,0 +1,106 @@
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+try:
+    from materialize_ownership_d1 import stage_chunks, stage_statements
+except ModuleNotFoundError as error:
+    if error.name != "duckdb":
+        raise
+    raise unittest.SkipTest("DuckDB is required by the materializer module") from error
+
+from plan_ownership_d1_transition import plan_transitions
+from verify_ownership_d1_readback import readback_queries, verify_readback
+
+
+class D1OwnershipReleaseRehearsal(unittest.TestCase):
+    def test_interrupted_candidate_readback_activation_and_durable_rollback(self):
+        baseline = "expanded-20261219-89fa457013ac"
+        retained = "pilot-20261219-07dcc223a7ab"
+        published = ROOT / "ownership-pilot" / "expanded-20261219"
+        data = (published / "audit.json").read_bytes()
+        source = json.loads(data)
+        audit = {
+            "period": source["period"], "release_date": "2026-12-19",
+            "manifest_sha256": hashlib.sha256(data).hexdigest(),
+            "rows": source["rows"],
+            "coverage": {"firm:NVDA": 5, "fund:NVDA": 8, "firm:KDP": 1,
+                         "fund:KDP": 8, "firm:AAPL": 6, "fund:AAPL": 8},
+        }
+        pin = hashlib.sha256(json.dumps(audit, sort_keys=True).encode()).hexdigest()
+        candidate = "canonical-" + pin
+        with TemporaryDirectory() as temp:
+            db = sqlite3.connect(Path(temp) / "rehearsal.sqlite")
+            self.addCleanup(db.close)
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
+            for path in (ROOT / "scripts" / "ownership_d1_pilot.sql",
+                         ROOT / "ownership-pilot" / "stage-release.sql",
+                         ROOT / "ownership-pilot" / "stage-positions.sql", published / "stage.sql"):
+                db.executescript(path.read_text())
+            db.execute("UPDATE ownership_releases SET status='retired' WHERE release_id=?", (retained,))
+            db.execute("UPDATE ownership_releases SET status='active' WHERE release_id=?", (baseline,))
+            db.commit()
+
+            def readback():
+                observed = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
+                            for query in readback_queries(candidate, audit, 5)]
+                return verify_readback(audit, pin, baseline, observed, 5)
+
+            def active():
+                return db.execute("SELECT release_id FROM ownership_releases WHERE status='active'").fetchone()[0]
+
+            def positions():
+                return [tuple(row) for row in db.execute(
+                    "SELECT * FROM ownership_positions ORDER BY release_id, lane, accession, source_row"
+                )]
+
+            def apply(statements):
+                with db:
+                    db.execute("BEGIN")
+                    for statement in statements:
+                        db.execute(statement["sql"], statement["params"]).fetchall()
+
+            before = positions()
+            self.assertEqual(len(before), 58)
+            chunks = list(stage_chunks(stage_statements(audit, candidate, pin), 4096))
+            db.executescript(chunks[0].decode())
+            with self.assertRaisesRegex(ValueError, "staged positions differ"):
+                readback()
+            self.assertEqual(active(), baseline)
+            for chunk in chunks + chunks:
+                db.executescript(chunk.decode())
+            receipt = readback()
+            self.assertEqual(receipt["verified_rows"], 36)
+            self.assertEqual(sum(receipt["coverage"].values()), 36)
+            staged = positions()
+            self.assertEqual(len(staged), 94)
+            self.assertEqual([row for row in staged if row[0] != candidate], before)
+
+            # A same-count mutation cannot supply an exact readback receipt.
+            db.execute("SAVEPOINT altered")
+            db.execute("UPDATE ownership_positions SET value_usd='0' WHERE release_id=?", (candidate,))
+            with self.assertRaisesRegex(ValueError, "staged positions differ"):
+                readback()
+            db.execute("ROLLBACK TO altered")
+            db.execute("RELEASE altered")
+
+            plan = plan_transitions(receipt, 36)
+            apply(plan["activate"])
+            self.assertEqual(active(), candidate)
+            apply(plan["rollback"])
+            self.assertEqual(active(), baseline)
+            db.close()
+            db = sqlite3.connect(Path(temp) / "rehearsal.sqlite")
+            self.addCleanup(db.close)
+            self.assertEqual(active(), baseline)
+            self.assertEqual(positions(), staged)
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
