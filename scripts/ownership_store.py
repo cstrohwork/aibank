@@ -302,6 +302,19 @@ LEGACY_SNAPSHOT_TABLES = (
     "filings", "firm_holdings", "fund_holdings", "ownership_revision_status",
 )
 SNAPSHOT_TABLES = (*LEGACY_SNAPSHOT_TABLES, "filing_date_evidence")
+# Export by logical key. DuckDB may insert or scan the same rows in a different physical order.
+SNAPSHOT_SORT_KEYS = {
+    "entities": "entity_id",
+    "entity_observations": "entity_id, accession, role",
+    "funds": "fund_id",
+    "securities": "security_id",
+    "issuer_observations": "security_id, issuer_id, observed_on, source",
+    "filings": "accession",
+    "firm_holdings": "accession, source_row",
+    "fund_holdings": "accession, source_row",
+    "ownership_revision_status": "accession",
+    "filing_date_evidence": "accession",
+}
 
 
 def export_snapshot(db, directory):
@@ -312,8 +325,9 @@ def export_snapshot(db, directory):
     try:
         for table in SNAPSHOT_TABLES:
             path = directory / (table + ".parquet")
-            order = " ORDER BY accession" if table == "ownership_revision_status" else ""
-            db.execute(f"COPY (SELECT * FROM {table}{order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
+            order = SNAPSHOT_SORT_KEYS[table]
+            db.execute(f"COPY (SELECT * FROM {table} ORDER BY {order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)",
+                       [str(path)])
             expected = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
             actual = db.execute("SELECT count(*) FROM read_parquet(?)", [str(path)]).fetchone()[0]
             if actual != expected:
