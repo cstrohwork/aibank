@@ -48,6 +48,17 @@ python scripts/verify_13f_filing_periods.py "$CATALOGUE" "$CATALOGUE_SHA" "$SEC_
 
 The receipt separates the target reporting period from older filings and retains each accession, form and filing date. Any missing or conflicting entry in the two inventories invalidates the result. Use a company submissions snapshot that covers the reviewed window. This check verifies SEC metadata and catalogue agreement. Verify the normalized position rows separately.
 
+### Reconcile N-PORT positions to SEC primary XML
+
+Pin the original primary XML and the decompressed normalized JSON separately. Run this check for public N-PORT series filings and use the scoped result alongside the canonical archive audit.
+
+```bash
+python scripts/verify_nport_source.py "$SEC_XML" "$XML_SHA" "$NORMALIZED_ARCHIVE" "$NORMALIZED_SHA" \
+  --cusip 037833100 --cusip 49271V100 --cusip 67066G104 --cusip 78409V104
+```
+
+The check matches the SEC series, registrant, form, report date and filing row count. It also compares the source ordinal, reported shares and exact USD values for equity share lines in the requested CUSIPs. The receipt reports zero when both sources agree that a requested CUSIP has no matching lines. Its numeric verification applies to the scoped CUSIPs.
+
 ### Measure the local staging footprint
 
 For local storage measurements, run the same export verifier with
