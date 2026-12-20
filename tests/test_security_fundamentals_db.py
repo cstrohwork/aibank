@@ -674,6 +674,96 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                 self.assertEqual(view['history']['revenue'], request('history',
                     dict(params, metric='revenue', limit=8))[1]['data'])
             self.assertGreater(bundle['historical_fiscal_multiples']['multiples']['pe'], 0)
+        # Execute the actual workspace script against the four real staged
+        # bundles using a dependency-free DOM/fetch harness (not a browser).
+        import subprocess
+        harness = r"""
+const assert = require('node:assert/strict'), fs = require('node:fs'),
+      vm = require('node:vm'), path = require('node:path');
+const stage = process.argv[1], script = fs.readFileSync(process.argv[2], 'utf8');
+const manifest = JSON.parse(fs.readFileSync(path.join(stage,'manifest.json')));
+class E {
+  constructor(tag){this.tag=tag;this.children=[];this.own='';this.style={};this.value='';this.attrs={};}
+  set textContent(t){this.own=String(t);this.children=[]}
+  get textContent(){return this.own+this.children.map(c=>c.textContent).join(' ')}
+  append(...children){for(const c of children){c.parent=this;this.children.push(c)}}
+  replaceChildren(){this.own='';this.children=[]}
+  setAttribute(k,v){this.attrs[k]=v}
+  addEventListener(k,v){this['on'+k]=v}
+  get cells(){return this.children.filter(c=>['td','th'].includes(c.tag))}
+  get rows(){return this.children.filter(c=>c.tag==='tr')}
+  all(tag){return this.children.flatMap(c=>[...(c.tag===tag?[c]:[]),...c.all(tag)])}
+  querySelector(tag){return this.all(tag)[0]||null}
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)}
+}
+const ids=Object.fromEntries(['financialView','financialTabs','issuerTitle','issuerMeta','issuerSearch','issuerResults'].map(k=>[k,new E('div')]));
+const securities=manifest.issuers.map(e=>({cik:e.cik,ticker:e.ticker,name:e.name}));
+let failure='';
+const reply=(body,status=200)=>({status,ok:status===200,json:async()=>JSON.parse(body),arrayBuffer:async()=>{const b=Buffer.from(body);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}});
+async function fetch(url){
+  if(url.endsWith('/model_data.json'))return reply(JSON.stringify({securities}));
+  if(url.includes('/model_companies/')){const cik=url.split('/').at(-1).split('.')[0];return reply(JSON.stringify({cik,retrieved_at:'fixture',history:{}}))}
+  if(url.includes('/filed_statements/'))return reply('{}',404);
+  if(url.includes('/read_projection/')){
+    const name=url.split('/').at(-1);
+    if(name==='manifest.json'&&failure==='absent')return reply('{}',404);
+    let body=fs.readFileSync(path.join(stage,name));
+    if(name!=='manifest.json'&&failure==='corrupt'){body=Buffer.from(body);body[0]^=1}
+    return reply(body)
+  }
+  throw Error('unexpected fetch '+url)
+}
+const context={document:{getElementById:k=>ids[k],createElement:t=>new E(t)},fetch,
+  crypto:require('node:crypto').webcrypto,TextDecoder,URL,console,Intl};
+vm.runInNewContext(script,context);
+const view=ids.financialView, find=(root,text)=>root.all('button').find(b=>b.textContent===text);
+const click=(root,text)=>{const b=find(root,text);assert.ok(b,'missing '+text);return b.onclick()};
+const tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+  for(let i=0;i<40&&!view.textContent.includes('Database projection');i++)await tick();
+  for(const e of manifest.issuers){
+    const button=ids.issuerResults.all('button').find(b=>b.textContent.startsWith(e.ticker+' ·'));
+    assert.ok(button,'issuer search '+e.ticker);
+    await button.onclick();
+    click(ids.financialTabs,'Financial Summary');
+    assert.match(view.textContent,/Database projection · as of/);
+    assert.match(view.textContent,/Historical retrospective fiscal P\/E/);
+    assert.match(view.textContent,/Current multiples: unavailable/);
+    assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/')));
+    for(const frequency of ['Annual','Quarterly']){
+      click(view,frequency);
+      assert.ok(view.all('h3').length>0);
+      for(const tab of ['Income Statement','Balance Sheet','Cash Flow']){
+        click(ids.financialTabs,tab);
+        click(view,'Normalized');
+        assert.match(view.textContent,/catalog metrics across all statements/);
+        assert.match(view.textContent,/Method \/ provenance/);
+        assert.ok(view.all('table').length===1);
+        assert.ok(find(view,'Export CSV'));
+        click(view,'As filed');
+        assert.ok(view.all('table').length===1, e.ticker+' '+frequency+' '+tab+' '+view.textContent);
+        assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/Archives/edgar/data/')));
+        assert.ok(find(view,'Export CSV'));
+      }
+      click(ids.financialTabs,'Financial Summary');
+    }
+  }
+  failure='corrupt';
+  await ids.issuerResults.all('button')[0].onclick();
+  assert.match(view.textContent,/checksum mismatch/);
+  assert.match(view.textContent,/Showing legacy cached view/);
+  assert.doesNotMatch(view.textContent,/Database projection · as of/);
+  failure='absent';
+  await ids.issuerResults.all('button')[0].onclick();
+  assert.doesNotMatch(view.textContent,/Database projection · as of|checksum mismatch/);
+  console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; DOM harness only');
+})().catch(e=>{console.error(e);process.exitCode=1});
+"""
+        completed = subprocess.run(['node', '-e', harness, str(staging),
+                                    str(ROOT / 'CapitalSignal/fundamentals/workspace.js')],
+                                   capture_output=True, text=True, timeout=25)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        print(completed.stdout, flush=True)
         with self.assertRaises(FileExistsError):
             export_projection(dest, staging, [pairs[0][1]], '2026-12-19')
         bad_stage = root / 'bad-stage'
