@@ -7,6 +7,7 @@ on:
       - 'scripts/sec_statement_index.py'
       - 'scripts/publish_fundamental_checkpoint.py'
       - 'scripts/security_fundamentals_db.py'
+      - 'scripts/security_fundamentals_api.py'
       - 'tests/test_fundamental_filed_statements.py'
       - 'tests/test_security_fundamentals_db.py'
       - 'CapitalSignal/fundamentals/**'
@@ -44,6 +45,7 @@ jobs:
             /tests/
             /CapitalSignal/fundamentals/
             /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
             /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
             /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
             /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
@@ -136,11 +138,26 @@ jobs:
               actual = set(db.execute('SELECT cik,ticker FROM ticker_observation WHERE source_url=?',
                                       (sf.PROXY_TICKER_SOURCE,)))
               assert expected == actual and proxy_issuers > 4
+              supplemental = json.loads((source / 'large_megacap_outside_proxies.json').read_text())
+              proxy_members = [m for m in universe['securities'] if m.get('mapping_status') == 'unique_sec_ticker_match_current']
+              proxy_ciks = {m['cik'] for m in proxy_members}
+              proxy_aliases = {key(m['ticker']) for m in proxy_members}
+              supplemental_pairs = {(m['cik'], key(m['ticker'])) for m in supplemental['securities']
+                  if m.get('mapping_status') == 'unique_sec_ticker_match_current'
+                  and m['cik'] in ciks and m['cik'] not in proxy_ciks and key(m['ticker']) not in proxy_aliases}
+              actual_supplemental = set(db.execute('SELECT cik,ticker FROM ticker_observation WHERE source_url=?',
+                                      (sf.SUPPLEMENTAL_TICKER_SOURCE,)))
+              assert actual_supplemental == supplemental_pairs
+              assert supplemental_pairs and not ({c for c,t in supplemental_pairs} & {c for c,t in expected})
               db.row_factory = sqlite3.Row
               for cik, ticker in sorted(expected):
                   result = sf.search(db, ticker)['results']
                   assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
                   assert result[0]['ticker_source_ref'] == sf.PROXY_TICKER_SOURCE
+              for cik, ticker in sorted(supplemental_pairs):
+                  result = sf.search(db, ticker)['results']
+                  assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
+                  assert result[0]['ticker_source_ref'] == sf.SUPPLEMENTAL_TICKER_SOURCE
           app = create_app(root / 'snapshots')
           samples = {'annual': [], 'quarterly': []}
           normalized_coverage = {'annual': {}, 'quarterly': {}}
@@ -191,6 +208,9 @@ jobs:
               'sample_metric_issuer_counts': coverage, 'sample_ticker_issuers': ticker_issuers,
               'sample_proxy_ticker_issuers': proxy_issuers,
               'sample_proxy_ticker_pairs': len(expected),
+              'sample_supplemental_ticker_issuers': len({c for c,t in supplemental_pairs}),
+              'sample_supplemental_ticker_pairs': len(supplemental_pairs),
+              'supplemental_identity_retrieved_at': supplemental['retrieved_at'],
               'proxy_identity_as_of': universe['as_of'],
               'proxy_identity_retrieved_at': universe['retrieved_at'],
               'sample_filed_table_issuers': filed_issuers,
