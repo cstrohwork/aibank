@@ -52,10 +52,14 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 (2, "13F-HR/A", "RESTATEMENT", "20.25"),
                 (3, "13F-HR/A", "NEW HOLDINGS", "30.75"),
             ):
+                holding = {"cusip": "49271V100", "shares": 10, "share_type": "SH", "value_usd": amount}
+                holdings = [holding]
+                if n == 3:
+                    holdings.extend([{**holding, "put_call": "CALL"}, {**holding, "shares": None}])
                 load_filing(db, {
                     **base, "accession": f"0000000001-26-{n:06}", "form": form,
                     "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
-                    "holdings": [{"cusip": "49271V100", "shares": 10, "share_type": "SH", "value_usd": amount}],
+                    "holdings": holdings,
                 }, str(n) * 64)
             load_filing(db, {
                 "accession": "0000000002-26-000001", "form": "NPORT-P",
@@ -66,6 +70,18 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 "holdings": [{"cusip": "49271V100", "balance": "1.25", "balance_units": "NS",
                               "asset_category": "EC", "reported_value_usd": "8.123456789012345678"}],
             }, "4" * 64)
+            for cik, n, form, amendment, name in (
+                (3, 1, "13F-HR", None, "Ambiguous manager"),
+                (3, 2, "13F-HR/A", None, "Ambiguous manager"),
+                (4, 1, "13F-HR/A", "NEW HOLDINGS", "Missing baseline manager"),
+                (5, 1, "13F-HR", None, None),
+            ):
+                load_filing(db, {
+                    **base, "manager_cik": str(cik), "manager_name": name,
+                    "accession": f"{cik:010}-26-{n:06}", "form": form,
+                    "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
+                    "holdings": [holding],
+                }, str(cik) * 64)
             db.execute("INSERT INTO entities VALUES ('cik:0001418135')")
             db.execute("""
                 INSERT INTO issuer_observations VALUES
@@ -124,6 +140,23 @@ class MaterializeOwnershipTests(unittest.TestCase):
         db.execute("DELETE FROM ownership_positions WHERE lane='fund'")
         db.executescript(sql)
         self.assertEqual(db.execute("SELECT count(*) FROM ownership_positions").fetchone(), (2,))
+
+    def test_reconciles_normalized_scope_and_explains_exclusions(self):
+        receipt = self.build("reconciled")
+        audit = json.loads((self.root / "reconciled" / "audit.json").read_bytes())
+        self.assertEqual(receipt["scope_reconciliation"], audit["scope_reconciliation"])
+        self.assertEqual(audit["scope_reconciliation"], {
+            "firm:KDP": {
+                "normalized_rows": 9, "published": 2, "superseded": 1, "missing_baseline": 1,
+                "ambiguous_revision": 2, "ineligible_instrument": 1,
+                "ineligible_quantity_or_value": 1, "unverified_provenance": 1,
+            },
+            "fund:KDP": {
+                "normalized_rows": 1, "published": 1, "superseded": 0, "missing_baseline": 0,
+                "ambiguous_revision": 0, "ineligible_instrument": 0,
+                "ineligible_quantity_or_value": 0, "unverified_provenance": 0,
+            },
+        })
 
     def test_rejects_budget_bad_pin_and_unresolved_issuer_before_writing(self):
         for name, expected, kwargs in (

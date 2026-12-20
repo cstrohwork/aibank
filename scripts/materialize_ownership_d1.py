@@ -12,25 +12,56 @@ from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
 from verify_ownership_snapshot import open_snapshot_reader
 
 
+# Each scoped archive row receives one outcome. Revision decisions take precedence
+# over the read model's financial filters so withheld amendments remain visible.
+OUTCOMES = (
+    "published", "superseded", "missing_baseline", "ambiguous_revision",
+    "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
+)
+
+
 def select_positions(db, lane, period, securities, limit):
-    reporter, role, eligible = {
-        "firm": ("manager_id", "13f_manager", "quantity_unit = 'SH' AND option_side IS NULL"),
-        "fund": ("fund_id", "fund", "asset_category = 'EC' AND quantity_unit = 'NS'"),
+    role, eligible = {
+        "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
+        "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
     }[lane]
-    return db.execute(f"""
-        SELECT h.security_id, h.{reporter}, e.reported_name, h.report_date,
+    scope = f"""
+        SELECT h.security_id, f.reporter_id, e.reported_name, f.report_date,
                h.quantity, h.value_usd, h.accession, h.source_row,
-               f.filing_date, f.source_url, f.normalized_sha256
-        FROM effective_{lane}_holdings h
+               f.filing_date, f.source_url, f.normalized_sha256,
+               CASE
+                   WHEN r.status IS NULL THEN 'unresolved_revision'
+                   WHEN r.status <> 'effective' THEN r.status
+                   WHEN NOT coalesce(({eligible}), false) THEN 'ineligible_instrument'
+                   WHEN NOT coalesce(h.quantity > 0 AND h.value_usd >= 0, false)
+                       THEN 'ineligible_quantity_or_value'
+                   WHEN NOT coalesce(trim(e.reported_name) <> ''
+                       AND regexp_full_match(f.source_url, ?), false) THEN 'unverified_provenance'
+                   ELSE 'published'
+               END AS outcome
+        FROM {lane}_holdings h
         JOIN filings f USING (accession)
-        JOIN entity_observations e
-          ON e.entity_id = h.{reporter} AND e.accession = h.accession AND e.role = ?
-        WHERE h.report_date = ? AND h.security_id IN (SELECT unnest(?))
-          AND {eligible} AND h.quantity > 0 AND h.value_usd >= 0
-          AND trim(e.reported_name) <> '' AND regexp_full_match(f.source_url, ?)
-        ORDER BY h.security_id, h.accession, h.source_row
+        LEFT JOIN ownership_revision_status r USING (accession)
+        LEFT JOIN entity_observations e
+          ON e.entity_id = f.reporter_id AND e.accession = h.accession AND e.role = ?
+        WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?))
+    """
+    args = [SEC_FILE, role, period, securities]
+    counts = db.execute(f"""
+        SELECT security_id, outcome, count(*) FROM ({scope})
+        GROUP BY security_id, outcome
+    """, args).fetchall()
+    if any(outcome not in OUTCOMES for _, outcome, _ in counts):
+        raise ValueError("unresolved filing revision in the selected scope")
+    if sum(count for _, outcome, count in counts if outcome == "published") > limit:
+        raise ValueError("D1 row budget exceeded; narrow the ticker scope")
+    positions = db.execute(f"""
+        SELECT * EXCLUDE (outcome) FROM ({scope})
+        WHERE outcome = 'published'
+        ORDER BY security_id, accession, source_row
         LIMIT ?
-    """, [role, period, securities, SEC_FILE, limit]).fetchall()
+    """, [*args, limit]).fetchall()
+    return positions, counts
 
 
 def sql_literal(value):
@@ -104,6 +135,7 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         raise ValueError("staging chunk byte budget must be positive")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
     coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
+    reconciliation = {scope: dict.fromkeys(OUTCOMES, 0) for scope in coverage}
     reporters_by_scope = {scope: set() for scope in coverage}
     filings_by_scope = {scope: set() for scope in coverage}
     ticker_by_security = {security: ticker for ticker, security in securities.items()}
@@ -118,9 +150,9 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
             if mapping != [("cik:" + cik, "observed_mapping_only")]:
                 raise ValueError("unresolved issuer identity: " + ticker)
         for lane in ("firm", "fund"):
-            positions = select_positions(db, lane, period, list(securities.values()), max_rows - len(rows) + 1)
-            if len(rows) + len(positions) > max_rows:
-                raise ValueError("D1 row budget exceeded; narrow the ticker scope")
+            positions, counts = select_positions(db, lane, period, list(securities.values()), max_rows - len(rows))
+            for security, outcome, count in counts:
+                reconciliation[lane + ":" + ticker_by_security[security]][outcome] = count
             for (security, reporter, name, reported, shares, value, accession,
                  source_row, filed, url, source_hash) in positions:
                 scope = lane + ":" + ticker_by_security[security]
@@ -141,12 +173,17 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         }
         for scope, count in coverage.items()
     }
+    for scope, outcomes in reconciliation.items():
+        if outcomes["published"] != coverage[scope]:
+            raise ValueError("published row count differs from scoped archive reconciliation")
+        outcomes["normalized_rows"] = sum(outcomes.values())
     audit = {
         "manifest_sha256": manifest_sha256,
         "period": period.isoformat(),
         "release_date": release_date.isoformat(),
         "coverage": coverage,
         "coverage_detail": coverage_detail,
+        "scope_reconciliation": reconciliation,
         "filings": filings,
         "rows": rows,
     }
@@ -161,7 +198,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     if max_chunk_bytes is not None:
         (output / "stage.sha256").write_text(stage_checksum_text(digest, scripts), encoding="ascii")
     return {"release_id": release, "audit_sha256": digest, "rows": len(rows),
-            "coverage": coverage, "coverage_detail": coverage_detail}
+            "coverage": coverage, "coverage_detail": coverage_detail,
+            "scope_reconciliation": reconciliation}
 
 
 def main():
