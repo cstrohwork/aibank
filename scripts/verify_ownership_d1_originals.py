@@ -56,6 +56,13 @@ def verify_originals(audit, receipts):
     return {"verified_positions": sum(counts.values()), "by_lane": dict(counts), "coverage": coverage}
 
 
+def verify_pinned_originals(audit, audit_pin, receipt_pins):
+    receipts = [read_audit(Path(path), pin) for path, pin in receipt_pins]
+    result = verify_originals(audit, receipts)
+    return dict(result, release_id="canonical-" + audit_pin, audit_sha256=audit_pin,
+                receipt_sha256={doc["accession"]: pin for doc, (_, pin) in zip(receipts, receipt_pins, strict=True)})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit", type=Path)
@@ -64,12 +71,9 @@ def main():
     args = parser.parse_args()
     try:
         audit = read_audit(args.audit, args.audit_sha256)
-        receipts = [read_audit(Path(path), pin) for path, pin in args.receipt]
-        result = verify_originals(audit, receipts)
+        result = verify_pinned_originals(audit, args.audit_sha256, args.receipt)
     except (OSError, ValueError, KeyError, TypeError, InvalidOperation) as exc:
         parser.error(str(exc))
-    result.update(release_id="canonical-" + args.audit_sha256, audit_sha256=args.audit_sha256,
-                  receipt_sha256={doc["accession"]: pin for doc, (_, pin) in zip(receipts, args.receipt, strict=True)})
     print(json.dumps(result, sort_keys=True))
 
 

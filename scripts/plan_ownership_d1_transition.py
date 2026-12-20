@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Build guarded D1 batch plans from a verified ownership readback receipt."""
+"""Build guarded D1 batches after exact staged readback and SEC original verification."""
 
 import argparse
 from dataclasses import dataclass
+from decimal import InvalidOperation
 import json
 from pathlib import Path
 import re
+
+from verify_ownership_d1_originals import verify_pinned_originals
+from verify_ownership_d1_readback import read_audit
 
 
 @dataclass(frozen=True)
@@ -84,13 +88,41 @@ def plan_transitions(receipt):
     }
 
 
+def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pin, receipt_pins):
+    audit = read_audit(audit_path, audit_pin)
+    if (
+        readback["audit_sha256"] != audit_pin
+        or readback["release_id"] != "canonical-" + audit_pin
+        or readback["source_database_sha256"] != audit["manifest_sha256"]
+        or readback["verified_rows"] != len(audit["rows"])
+        or readback["coverage"] != audit["coverage"]
+    ):
+        raise ValueError("readback does not match the reviewed candidate audit")
+    if (
+        not re.fullmatch(r"[0-9a-f]{64}", retained_audit_pin)
+        or readback.get("reviewed_retained_audit_sha256") != retained_audit_pin
+    ):
+        raise ValueError("readback does not match the reviewed retained audit")
+
+    original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
+    plan = plan_transitions(readback)
+    return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("readback_receipt", type=Path)
+    parser.add_argument("audit", type=Path)
+    parser.add_argument("audit_sha256")
+    parser.add_argument("retained_audit_sha256")
+    parser.add_argument("--receipt", required=True, action="append", nargs=2, metavar=("PATH", "SHA256"))
     args = parser.parse_args()
     try:
-        plan = plan_transitions(json.loads(args.readback_receipt.read_bytes()))
-    except (OSError, KeyError, TypeError, ValueError) as error:
+        plan = plan_verified_transitions(
+            json.loads(args.readback_receipt.read_bytes()), args.audit, args.audit_sha256,
+            args.retained_audit_sha256, args.receipt,
+        )
+    except (OSError, KeyError, TypeError, ValueError, InvalidOperation) as error:
         parser.error(str(error))
     print(json.dumps(plan, sort_keys=True, indent=2))
 

@@ -1,5 +1,9 @@
+import hashlib
+import json
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -60,3 +64,62 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
         self.firm["report_date"] = "2026-06-30"
         with self.assertRaisesRegex(ValueError, "another period"):
             self.verify()
+
+    def test_transition_cli_requires_matching_originals_and_both_reviewed_audits(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def write(name, data):
+                path = root / name
+                payload = json.dumps(data).encode()
+                path.write_bytes(payload)
+                return str(path), hashlib.sha256(payload).hexdigest()
+
+            self.audit["manifest_sha256"] = "a" * 64
+            audit_path, audit_pin = write("audit.json", self.audit)
+            firm_pin = write("firm.json", self.firm)
+            fund_pin = write("fund.json", self.fund)
+            retained_audit_pin = "b" * 64
+            readback = {
+                "audit_sha256": audit_pin, "release_id": "canonical-" + audit_pin,
+                "source_database_sha256": self.audit["manifest_sha256"],
+                "verified_rows": 2, "coverage": self.audit["coverage"],
+                "retained_release_id": "prior", "verified_retained_rows": 22,
+                "retained_audit_sha256": "c" * 64, "retained_source_database_sha256": "d" * 64,
+                "reviewed_retained_audit_sha256": retained_audit_pin,
+            }
+            planner = Path(__file__).resolve().parents[1] / "scripts/plan_ownership_d1_transition.py"
+
+            def run(receipt, pins, retained_pin=retained_audit_pin):
+                readback_path, _ = write("readback.json", receipt)
+                command = [sys.executable, str(planner), readback_path, audit_path, audit_pin, retained_pin]
+                for path, digest in pins:
+                    command.extend(("--receipt", path, digest))
+                return subprocess.run(command, text=True, capture_output=True)
+
+            result = run(readback, [firm_pin, fund_pin])
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads(result.stdout)
+            self.assertIn("activate", plan)
+            self.assertIn("rollback", plan)
+            self.assertEqual(plan["reviewed_retained_audit_sha256"], retained_audit_pin)
+            self.assertEqual(plan["original_evidence"]["receipt_sha256"], {
+                self.firm["accession"]: firm_pin[1], self.fund["accession"]: fund_pin[1],
+            })
+
+            bad_fund_pin = write("other-fund.json", {**self.fund, "verified_positions": [[2, "49271V100", "3.5", "70"]]})
+            failures = [
+                (readback, [], retained_audit_pin, "required: --receipt"),
+                (readback, [firm_pin], retained_audit_pin, "missing SEC XML receipt"),
+                (readback, [firm_pin, (fund_pin[0], "e" * 64)], retained_audit_pin, "checksum differs"),
+                (readback, [firm_pin, bad_fund_pin], retained_audit_pin, "candidate position differs"),
+                ({**readback, "coverage": {"firm:KDP": 2}}, [firm_pin, fund_pin], retained_audit_pin,
+                 "does not match the reviewed candidate audit"),
+                (readback, [firm_pin, fund_pin], "f" * 64, "does not match the reviewed retained audit"),
+            ]
+            for receipt, pins, retained_pin, error in failures:
+                with self.subTest(error=error):
+                    result = run(receipt, pins, retained_pin)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(error, result.stderr)
+                    self.assertEqual(result.stdout, "")

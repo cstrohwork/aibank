@@ -79,7 +79,7 @@ python scripts/verify_ownership_d1_originals.py "$AUDIT_FILE" "$AUDIT_SHA" \
   --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" --receipt "$FUND_RECEIPT" "$FUND_RECEIPT_SHA"
 ```
 
-The gate compares report period, lane, reporter, normalized archive digest, security, source ordinal, shares and USD. A receipt can verify additional lines that were excluded from the candidate. Any candidate line without an exact receipt fails the check. This check is separate from D1 staged readback and rollback verification.
+The gate compares report period, lane, reporter, normalized archive digest, security, source ordinal, shares and USD. A receipt can verify additional lines that were excluded from the candidate. Any candidate line without an exact receipt fails the check. Run this check before staging. The transition planner repeats the SEC check against the same candidate audit used for exact D1 readback.
 
 ### Measure the local staging footprint
 
@@ -130,10 +130,12 @@ See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-stateme
 
 ### Prepare the reviewed activation and rollback batches
 
-Use the exact readback receipt with verified counts from both releases.
+Use the exact readback receipt with verified counts from both releases, both reviewed audit digests, and every contributing filing’s pinned SEC verification receipt. The planner emits both guarded batches and records the receipt digests, counts by lane and coverage for the candidate. A mismatched audit, digest, issuer count or original position prevents either batch from being generated.
 
 ```bash
-python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" > "$PLAN_FILE"
+python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" "$AUDIT_FILE" "$AUDIT_SHA" \
+  "$ACTIVE_AUDIT_SHA" --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" \
+  --receipt "$FUND_RECEIPT" "$FUND_RECEIPT_SHA" > "$PLAN_FILE"
 ```
 
 Through the existing authorized operator context, execute the reviewed `activate` or `rollback` array as one D1 batch. The public read Worker has no transition route.
