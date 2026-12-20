@@ -48,6 +48,18 @@ python scripts/verify_13f_filing_periods.py "$CATALOGUE" "$CATALOGUE_SHA" "$SEC_
 
 The receipt separates the target reporting period from older filings and retains each accession, form and filing date. Any official accession missing from the selected intake inventories or metadata conflict invalidates the result. Use a company submissions snapshot that covers the reviewed window. This check verifies SEC metadata and catalogue agreement. Verify the normalized position rows separately. For an N-PORT registrant use `--family fund`. Add `--archive-state PATH SHA256` to include SEC-confirmed accessions already archived through another intake path. The receipt lists accessions absent from the discovery catalogue and splits the target-period denominator into normalized file recorded, archived without a normalized file, and unarchived. For a historical release, use the same `--filed-through` date for both checks. This counts filings for the named registrant. It does not verify the normalized file content or give an issuer-wide or distinct-fund denominator.
 
+### Verify a complete registrant cohort against N-PORT source receipts
+
+Supply the pinned filing-window receipt and archived snapshot, plus one checksum-pinned XML verification receipt per target accession. Include superseded accessions and effective filings with no qualifying equity share positions in the selected securities.
+
+```bash
+python scripts/verify_nport_cohort.py "$SNAPSHOT" "$MANIFEST_SHA" "$DENOMINATOR" "$DENOMINATOR_SHA" \
+  --cusip 037833100 --cusip 49271V100 --cusip 67066G104 --cusip 78409V104 \
+  --receipt "$FIRST_XML_RECEIPT" "$FIRST_XML_RECEIPT_SHA" --receipt "$NEXT_XML_RECEIPT" "$NEXT_XML_RECEIPT_SHA"
+```
+
+Use the same CUSIP scope for every XML receipt. The check recomputes revisions at the denominator cutoff and compares exact scoped shares, dollars and source ordinals. Its output distinguishes effective filings with verified zero scoped positions from effective filings with positions and superseded or unresolved revisions. This verifies the stated registrant and filing window. Use the separate D1 readback gate for deployed row signatures.
+
 ### Reconcile 13F positions to SEC cover and information-table XML
 
 Pin the two SEC XML documents from the reviewed accession and the decompressed normalized JSON separately. Use the SEC information-table ordinals as source keys. The utility checks form, manager, period, amendment type, full filing line count and exact information-table USD total. It compares ordinals, shares and USD for the scoped share lines and excludes options.
