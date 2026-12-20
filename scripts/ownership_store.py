@@ -37,11 +37,13 @@ def candidate_digest(db):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def revision_query(*, filed_through=False):
+def revision_query(*, filed_through=False, family="firm"):
     query = Path(__file__).with_name("ownership_revision.sql").read_text()
     clause = ""
     if filed_through:
-        clause = """WHERE family = 'firm' AND filing_date <= ?
+        if family not in {"firm", "fund"}:
+            raise ValueError("expected a firm or fund filing family")
+        clause = f"""WHERE family = '{family}' AND filing_date <= ?
                     AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
     return query.replace("/* filing cutoff */", clause)
 

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
+from ownership_store import revision_query
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -21,12 +22,19 @@ OUTCOMES = (
 )
 
 
-def select_positions(db, lane, period, securities, limit):
+def select_positions(db, lane, period, securities, limit, *, filed_through=None):
     role, eligible = {
         "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
     }[lane]
     revision_columns = "f.revision, upper(trim(h.reported_class)) AS share_class," if lane == "firm" else ""
+    revisions = "ownership_revision_status"
+    dates = []
+    filing_filter = ""
+    if filed_through is not None:
+        revisions = "(" + revision_query(filed_through=True, family=lane) + ")"
+        dates = [filed_through, period, period, None, None]
+        filing_filter = "AND f.filing_date <= ?"
     scope = f"""
         SELECT h.security_id, f.reporter_id, e.reported_name, f.report_date,
                h.quantity, h.value_usd, h.accession, h.source_row,
@@ -43,10 +51,10 @@ def select_positions(db, lane, period, securities, limit):
                END AS outcome
         FROM {lane}_holdings h
         JOIN filings f USING (accession)
-        LEFT JOIN ownership_revision_status r USING (accession)
+        LEFT JOIN {revisions} r USING (accession)
         LEFT JOIN entity_observations e
           ON e.entity_id = f.reporter_id AND e.accession = h.accession AND e.role = ?
-        WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?))
+        WHERE f.report_date = ? AND h.security_id IN (SELECT unnest(?)) {filing_filter}
     """
     if lane == "firm":
         # Some NEW HOLDINGS accessions repeat effective lines from the original filing.
@@ -60,7 +68,9 @@ def select_positions(db, lane, period, securities, limit):
             FROM ({scope})
             WINDOW same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
         """
-    args = [SEC_FILE, role, period, securities]
+    args = [SEC_FILE, *dates, role, period, securities]
+    if filed_through is not None:
+        args.append(filed_through)
     counts = db.execute(f"""
         SELECT security_id, outcome, count(*) FROM ({scope})
         GROUP BY security_id, outcome
@@ -139,7 +149,7 @@ def stage_checksum_text(digest, scripts):
 
 
 def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows,
-                max_chunk_bytes=None):
+                max_chunk_bytes=None, filed_through=None):
     if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
         raise ValueError("the exact reviewed snapshot manifest digest is required")
     tickers = sorted(set(tickers))
@@ -147,6 +157,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         raise ValueError("verified tickers and a positive row budget are required")
     if max_chunk_bytes is not None and max_chunk_bytes < 1:
         raise ValueError("staging chunk byte budget must be positive")
+    if filed_through is not None and not period <= filed_through <= release_date:
+        raise ValueError("filing cutoff must fall between the reporting period and release date")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
     coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
     reconciliation = {scope: dict.fromkeys(OUTCOMES, 0) for scope in coverage}
@@ -164,7 +176,9 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
             if mapping != [("cik:" + cik, "observed_mapping_only")]:
                 raise ValueError("unresolved issuer identity: " + ticker)
         for lane in ("firm", "fund"):
-            positions, counts = select_positions(db, lane, period, list(securities.values()), max_rows - len(rows))
+            positions, counts = select_positions(
+                db, lane, period, list(securities.values()), max_rows - len(rows), filed_through=filed_through,
+            )
             for security, outcome, count in counts:
                 reconciliation[lane + ":" + ticker_by_security[security]][outcome] = count
             for (security, reporter, name, reported, shares, value, accession,
@@ -203,6 +217,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         "filings": filings,
         "rows": rows,
     }
+    if filed_through is not None:
+        audit["filed_through"] = filed_through.isoformat()
     payload = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(payload).hexdigest()
     release = "canonical-" + digest
@@ -225,6 +241,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--period", type=date.fromisoformat, required=True)
     parser.add_argument("--release-date", type=date.fromisoformat, required=True)
+    parser.add_argument("--filed-through", type=date.fromisoformat,
+                        help="reconstruct effective holdings using archived filings dated through this day")
     parser.add_argument("--ticker", choices=ISSUERS, action="append", required=True)
     parser.add_argument("--max-rows", type=int, required=True)
     parser.add_argument("--max-chunk-bytes", type=int,
@@ -234,7 +252,7 @@ def main():
         receipt = materialize(
             args.snapshot, args.manifest_sha256, args.output, period=args.period,
             release_date=args.release_date, tickers=args.ticker, max_rows=args.max_rows,
-            max_chunk_bytes=args.max_chunk_bytes,
+            max_chunk_bytes=args.max_chunk_bytes, filed_through=args.filed_through,
         )
     except (ValueError, OSError) as error:
         parser.error(str(error))

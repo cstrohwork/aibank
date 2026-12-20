@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+from datetime import date
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
@@ -104,11 +105,19 @@ def verify_audit_coverage(audit):
             or any(type(count) is not int or count < 0 for count in coverage.values())):
         raise ValueError("invalid audit coverage scopes or counts")
 
+    cutoff = None
+    if "filed_through" in audit:
+        cutoff = date.fromisoformat(audit["filed_through"])
+        if not date.fromisoformat(audit["period"]) <= cutoff <= date.fromisoformat(audit["release_date"]):
+            raise ValueError("audit filing cutoff is outside the reporting and release dates")
+
     counts = dict.fromkeys(coverage, 0)
     reporters = {scope: set() for scope in coverage}
     filings = {scope: set() for scope in coverage}
     for row in audit["rows"]:
-        lane, security, reporter, _, period, _, _, accession, *_ = row
+        lane, security, reporter, _, period, _, _, accession, _, filed, _ = row
+        if cutoff is not None and date.fromisoformat(filed) > cutoff:
+            raise ValueError("audit position was filed after the cutoff")
         scope = f"{lane}:{TICKER_BY_SECURITY.get(security)}"
         if scope not in counts or period != audit["period"]:
             raise ValueError("audit position is outside the declared coverage scope or period")

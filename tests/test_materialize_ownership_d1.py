@@ -17,6 +17,7 @@ try:
     from materialize_ownership_d1 import materialize, stage_chunks
     from ownership_store import export_snapshot, load_filing, open_store
     from verify_ownership_d1_export import verify_export
+    from verify_ownership_d1_readback import verify_audit_coverage
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -224,6 +225,65 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.assertEqual(after["scope_reconciliation"]["firm:KDP"]["superseded"], 1)
         delta = compare_audits(before, after)["by_lane"]["firm"]
         self.assertEqual((delta["added"], delta["removed"], delta["unchanged"]), (4, 4, 0))
+
+    def test_historical_export_uses_the_nport_filing_effective_at_the_cutoff(self):
+        normalized = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized"
+        filings = (
+            ("13f", "0000093751-26-000747",
+             "cd37baacc46dafe449815e3d4a77bb213beee2b43cdf49005af320c27c8e7b4c", 4310, "3435560457924"),
+            ("funds", "0000910472-26-017170",
+             "795e98d0988ed7921babe363e3148c33155eb47361d8a3e11185963dc7962542", 95, "316779487.59"),
+            ("funds", "0000910472-26-017171",
+             "94989ea91055c99efeebb0ecae1fe73ae371430f00ac2556fd010456191bfe09", 221, "213574104.2"),
+            ("funds", "0000910472-26-018925",
+             "914f69c13b7c29ad38c0d570cb516ccb125533a6a80b23dc8f9c272b2b14171b", 95, "316779487.59"),
+            ("funds", "0000910472-26-018926",
+             "eec00e1c5dffe024d7c54c8e6768dd653b8b6dd801e943a0c717bc8fc496ceea", 221, "213574104.2"),
+        )
+        snapshot = self.root / "history-snapshot"
+        with open_store(":memory:") as db:
+            for lane, accession, pin, count, usd in reversed(filings):
+                raw = gzip.decompress((normalized / lane / f"{accession}.json.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), pin)
+                doc = json.loads(raw, parse_float=Decimal)
+                totals = (pin, count, Decimal(usd))
+                self.assertTrue(load_filing(db, doc, pin, source_totals=totals))
+                self.assertFalse(load_filing(db, doc, pin, source_totals=totals))
+            for _, cusip, cik in ISSUERS.values():
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            export_snapshot(db, snapshot)
+
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        expected_fund_positions = {
+            ("cusip:67066G104", "series:S000102349", 45): (Decimal("211771"), Decimal("48364260.98")),
+            ("cusip:037833100", "series:S000102349", 84): (Decimal("76931"), Decimal("25619561.62")),
+            ("cusip:037833100", "series:S000102350", 87): (Decimal("21660"), Decimal("7213213.2")),
+        }
+
+        for cutoff, effective, superseded in (
+            (date(2026, 11, 29), {"0000910472-26-017170", "0000910472-26-017171"}, 0),
+            (date(2026, 11, 30), {"0000910472-26-018925", "0000910472-26-018926"}, 3),
+        ):
+            with self.subTest(cutoff=cutoff):
+                output = self.root / cutoff.isoformat()
+                result = materialize(snapshot, pin, output, period=self.period, release_date=self.release_date,
+                                     tickers=ISSUERS, max_rows=7, filed_through=cutoff)
+                self.assertEqual(verify_export(output, result["audit_sha256"])["rows"], 7)
+                audit = json.loads((output / "audit.json").read_bytes())
+                self.assertEqual(audit["filed_through"], cutoff.isoformat())
+                fund = [row for row in audit["rows"] if row[0] == "fund"]
+                self.assertEqual({row[7] for row in fund}, effective)
+                self.assertEqual({(row[1], row[2], row[8]): (Decimal(row[5]), Decimal(row[6])) for row in fund},
+                                 expected_fund_positions)
+                self.assertEqual(sum(scope["superseded"] for scope in audit["scope_reconciliation"].values()),
+                                 superseded)
+                self.assertEqual(audit["coverage"]["firm:KDP"], 1)
+                self.assertEqual(audit["coverage"]["fund:KDP"], 0)
+                if superseded:
+                    with self.assertRaisesRegex(ValueError, "filed after the cutoff"):
+                        verify_audit_coverage(dict(audit, filed_through="2026-11-29"))
 
     def test_archived_new_holdings_withhold_repeats_and_keep_nonoverlapping_lines(self):
         archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/13f"
