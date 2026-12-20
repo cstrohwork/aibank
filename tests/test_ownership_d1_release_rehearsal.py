@@ -52,8 +52,8 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
 
             def readback():
                 observed = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
-                            for query in readback_queries(candidate, audit, 5)]
-                return verify_readback(audit, pin, baseline, observed, 5)
+                            for query in readback_queries(candidate, audit, 5, retained=(baseline, source))]
+                return verify_readback(audit, pin, baseline, observed, 5, retained_audit=source)
 
             def active():
                 return db.execute("SELECT release_id FROM ownership_releases WHERE status='active'").fetchone()[0]
@@ -80,20 +80,29 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
                 db.executescript(chunk.decode())
             receipt = readback()
             self.assertEqual(receipt["verified_rows"], 36)
+            self.assertEqual(receipt["verified_retained_rows"], 36)
+            queries = readback_queries(candidate, audit, 5, retained=(baseline, source))
+            reordered = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
+                         for query in queries]
+            # The two sets of position signatures match, so a replay must still fail on the release ID.
+            reordered[-8:] = reordered[1:9]
+            with self.assertRaisesRegex(ValueError, "retained readback page 1 belongs to another release"):
+                verify_readback(audit, pin, baseline, reordered, 5, retained_audit=source)
             self.assertEqual(sum(receipt["coverage"].values()), 36)
             staged = positions()
             self.assertEqual(len(staged), 94)
             self.assertEqual([row for row in staged if row[0] != candidate], before)
 
-            # A same-count mutation cannot supply an exact readback receipt.
-            db.execute("SAVEPOINT altered")
-            db.execute("UPDATE ownership_positions SET value_usd='0' WHERE release_id=?", (candidate,))
-            with self.assertRaisesRegex(ValueError, "staged positions differ"):
-                readback()
-            db.execute("ROLLBACK TO altered")
-            db.execute("RELEASE altered")
+            for label, release in (("staged", candidate), ("retained", baseline)):
+                # A same-count mutation in either generation invalidates the receipt.
+                db.execute("SAVEPOINT altered")
+                db.execute("UPDATE ownership_positions SET value_usd='0' WHERE release_id=?", (release,))
+                with self.assertRaisesRegex(ValueError, label + " positions differ"):
+                    readback()
+                db.execute("ROLLBACK TO altered")
+                db.execute("RELEASE altered")
 
-            plan = plan_transitions(receipt, 36)
+            plan = plan_transitions(receipt)
             apply(plan["activate"])
             self.assertEqual(active(), candidate)
             apply(plan["rollback"])

@@ -15,12 +15,13 @@ class OwnershipD1TransitionTests(unittest.TestCase):
         self.receipt = {
             "audit_sha256": "a" * 64, "release_id": self.candidate,
             "retained_release_id": self.active, "verified_rows": 36,
+            "verified_retained_rows": 22,
             "source_database_sha256": "b" * 64,
             "retained_audit_sha256": "c" * 64, "retained_source_database_sha256": "d" * 64,
             "coverage": {"firm:NVDA": 5, "fund:NVDA": 8, "firm:KDP": 1,
                          "fund:KDP": 8, "firm:AAPL": 6, "fund:AAPL": 8},
         }
-        self.plan = plan_transitions(self.receipt, 22)
+        self.plan = plan_transitions(self.receipt)
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.executescript("""
@@ -92,9 +93,10 @@ class OwnershipD1TransitionTests(unittest.TestCase):
 
     def test_rejects_a_receipt_with_inconsistent_pins_or_coverage(self):
         for fields in ({"audit_sha256": "b" * 64}, {"verified_rows": 35},
-                       {"retained_release_id": self.candidate}, {"retained_audit_sha256": ""}):
+                       {"retained_release_id": self.candidate}, {"retained_audit_sha256": ""},
+                       {"verified_retained_rows": None}):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
-                plan_transitions({**self.receipt, **fields}, 22)
+                plan_transitions({**self.receipt, **fields})
 
     def test_rejects_candidate_provenance_drift_at_same_count(self):
         with self.db:

@@ -45,7 +45,7 @@ The report compares source keys (lane, SEC accession and normalized source row) 
 
 ### Verify the staged release before activation
 
-Use the reviewed audit digest and the currently reviewed active release ID. Use one D1 call per generated SELECT and retain the ordered JSON results in a new private directory under the existing approved workspace. Choose a page size within the documented verifier range of 1–250 and use the same size for both commands.
+Use independently reviewed audit digests for the candidate and the active release identified as the rollback target. Use one D1 call per generated SELECT and retain the ordered JSON results in a new private directory under the existing approved workspace. Choose a page size within the documented verifier range of 1–250 and use the same size for both commands.
 
 ```bash
 (
@@ -53,6 +53,7 @@ Use the reviewed audit digest and the currently reviewed active release ID. Use 
   umask 077
   READBACK_DIR=$(mktemp -d "$PRIVATE_WORKDIR/readback.XXXXXX")
   python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" \
+    --retained-audit "$ACTIVE_AUDIT" --retained-audit-sha256 "$ACTIVE_AUDIT_SHA" \
     --page-size "$PAGE_SIZE" > "$READBACK_DIR/queries.sql"
   n=0
   while IFS= read -r sql; do
@@ -62,20 +63,21 @@ Use the reviewed audit digest and the currently reviewed active release ID. Use 
   done < "$READBACK_DIR/queries.sql"
   jq -s add "$READBACK_DIR"/*.json > "$READBACK_DIR/results"
   python scripts/verify_ownership_d1_readback.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" \
+    --retained-audit "$ACTIVE_AUDIT" --retained-audit-sha256 "$ACTIVE_AUDIT_SHA" \
     --page-size "$PAGE_SIZE" --readback "$READBACK_DIR/results" > "$READBACK_RECEIPT"
 )
 ```
 
-The verifier checks the active rollback release and the staged candidate’s stored snapshot and audit digests. It compares every position field, including decimal values, accession, source row and SEC URL, and emits coverage counts and metadata pins for both releases. The pages cover the complete ordered key space, including before and after the audited positions. Each query returns up to one extra line to detect unexpected data. Reuse a receipt only for the candidate and retained release it identifies. Activation must be separately reviewed and use a D1 atomic batch.
+The verifier checks the active rollback release and the staged candidate’s stored snapshot and audit digests. It matches every position field for both releases to the respective reviewed audits, including decimal values, accession, source row and SEC URL. It emits both verified row counts and metadata pins. A legacy release’s stored digest can differ from the digest of its published audit, so the receipt identifies the separately reviewed retained audit digest. The pages cover the complete ordered key space, including before and after the audited positions. Each query returns up to one extra line to detect unexpected data. Reuse a receipt only for the candidate and retained release it identifies. Activation must be separately reviewed and use a D1 atomic batch.
 
 See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [Wrangler D1 execute](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-execute).
 
 ### Prepare the reviewed activation and rollback batches
 
-Use the exact readback receipt and the separately verified position count of the retained active release.
+Use the exact readback receipt with verified counts from both releases.
 
 ```bash
-python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" --retained-rows "$RETAINED_ROW_COUNT" > "$PLAN_FILE"
+python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" > "$PLAN_FILE"
 ```
 
 Through the existing authorized operator context, execute the reviewed `activate` or `rollback` array as one D1 batch. The public read Worker has no transition route.

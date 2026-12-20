@@ -49,17 +49,18 @@ def transition(source, target, target_status):
     ]
 
 
-def plan_transitions(receipt, retained_rows):
+def plan_transitions(receipt):
     pin = receipt["audit_sha256"]
     candidate = receipt["release_id"]
     retained = receipt["retained_release_id"]
     new_rows = receipt["verified_rows"]
+    retained_rows = receipt.get("verified_retained_rows")
     if not re.fullmatch(r"[0-9a-f]{64}", pin) or candidate != "canonical-" + pin:
         raise ValueError("expected a verified canonical release receipt")
     if not re.fullmatch(r"[a-z0-9-]{1,128}", retained) or retained == candidate:
         raise ValueError("expected a distinct retained release")
     if any(type(count) is not int or count < 1 for count in (retained_rows, new_rows)):
-        raise ValueError("both release row counts must be positive integers")
+        raise ValueError("exact readback must verify both release row counts")
     candidate_pin = ReleasePin(candidate, pin, receipt["source_database_sha256"], new_rows)
     retained_pin = ReleasePin(retained, receipt["retained_audit_sha256"],
                               receipt["retained_source_database_sha256"], retained_rows)
@@ -86,11 +87,9 @@ def plan_transitions(receipt, retained_rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("readback_receipt", type=Path)
-    parser.add_argument("--retained-rows", type=int, required=True,
-                        help="independently verified position count of the active release")
     args = parser.parse_args()
     try:
-        plan = plan_transitions(json.loads(args.readback_receipt.read_bytes()), args.retained_rows)
+        plan = plan_transitions(json.loads(args.readback_receipt.read_bytes()))
     except (OSError, KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(plan, sort_keys=True, indent=2))

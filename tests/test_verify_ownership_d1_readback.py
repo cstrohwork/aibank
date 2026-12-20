@@ -61,7 +61,7 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
                 for query in readback_queries(self.release, self.audit, page_size)]
 
     def test_returns_release_pins_and_counts_after_exact_sql_readback(self):
-        self.assertEqual(set(self.positions[0]), set(POSITION_COLUMNS))
+        self.assertEqual(set(self.positions[0]), {*POSITION_COLUMNS, "release_id"})
         self.positions[0]["shares"] = "5"
         self.assertEqual(self.verify(), {
             "release_id": self.release, "retained_release_id": self.active,
