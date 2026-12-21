@@ -50,10 +50,11 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
             db.execute("UPDATE ownership_releases SET status='active' WHERE release_id=?", (baseline,))
             db.commit()
 
-            def readback():
+            def readback(phase="staged"):
+                queries = readback_queries(candidate, audit, 5, retained=(baseline, source), phase=phase)
                 observed = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
-                            for query in readback_queries(candidate, audit, 5, retained=(baseline, source))]
-                return verify_readback(audit, pin, baseline, observed, 5, retained_audit=source)
+                            for query in queries]
+                return verify_readback(audit, pin, baseline, observed, 5, retained_audit=source, phase=phase)
 
             def active():
                 return db.execute("SELECT release_id FROM ownership_releases WHERE status='active'").fetchone()[0]
@@ -137,6 +138,12 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
 
             apply(plan["activate"])
             self.assertEqual(active(), candidate)
+            self.assertEqual(readback("activated")["verified_rows"], 36)
+            self.assertEqual(readback("activated")["verified_retained_rows"], 36)
+            with self.assertRaisesRegex(ValueError, "staging readback receipt"):
+                plan_transitions(readback("activated"))
+            with self.assertRaisesRegex(ValueError, "active release does not match"):
+                readback("rolled-back")
             old = alter_one(baseline)
             with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
                 apply(plan["rollback"])
@@ -163,6 +170,10 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
                 db.execute("UPDATE ownership_releases SET report_period='2026-06-30' WHERE release_id=?", (candidate,))
             apply(plan["rollback"])
             self.assertEqual(active(), baseline)
+            restored = readback("rolled-back")
+            self.assertEqual(restored["active_release_id"], baseline)
+            self.assertEqual(restored["verified_retained_rows"], 36)
+            self.assertNotIn("verified_rows", restored)
             self.assertEqual([row for row in positions() if row[0] == baseline],
                              [row for row in before if row[0] == baseline])
             self.assertEqual(len(positions()), len(staged) - 1)

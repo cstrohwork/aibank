@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate read-only D1 staging queries and verify their exact results."""
+"""Generate read-only D1 release queries and independently verify their results."""
 
 import argparse
 from collections import Counter
@@ -16,6 +16,9 @@ POSITION_COLUMNS = (
     "shares", "value_usd", "accession", "source_row", "filing_date", "source_url",
 )
 MAX_PAGE_SIZE = 250
+PHASE_STATUSES = {"staged": ("staged", "active"),
+                  "activated": ("active", "retired"),
+                  "rolled-back": ("retired", "active")}
 # The reviewed public pilot identity contract. An audit cannot redefine these mappings.
 TICKER_BY_SECURITY = {
     "cusip:037833100": "AAPL", "cusip:49271V100": "KDP",
@@ -55,19 +58,25 @@ def key_literal(row):
     return f"('{lane}','{accession}',{source_row})"
 
 
-def readback_queries(release, audit, page_size=MAX_PAGE_SIZE, *, retained=None):
+def readback_queries(release, audit, page_size=MAX_PAGE_SIZE, *, retained=None, phase="staged"):
     if not re.fullmatch(r"canonical-[0-9a-f]{64}", release):
         raise ValueError("expected a canonical staging release ID")
-    queries = [
-        ("SELECT release_id, status, report_period, published_at, source_database_sha256, audit_sha256 "
-         f"FROM ownership_releases WHERE status='active' OR release_id='{release}' "
-         "ORDER BY release_id LIMIT 3;"),
-    ]
-    queries.extend(position_queries(release, audit_pages(audit, page_size)))
+    if phase not in PHASE_STATUSES or (phase != "staged" and retained is None):
+        raise ValueError("post-transition readback requires a reviewed retained release")
+    retained_filter = ""
     if retained is not None:
         retained_id, retained_audit = retained
         if not re.fullmatch(r"[a-z0-9-]{1,128}", retained_id) or retained_id == release:
             raise ValueError("expected a distinct retained release ID")
+        retained_filter = f" OR release_id='{retained_id}'"
+    queries = [
+        ("SELECT release_id, status, report_period, published_at, source_database_sha256, audit_sha256 "
+         f"FROM ownership_releases WHERE status='active' OR release_id='{release}'{retained_filter} "
+         "ORDER BY release_id LIMIT 3;"),
+    ]
+    if phase != "rolled-back":
+        queries.extend(position_queries(release, audit_pages(audit, page_size)))
+    if retained is not None:
         queries.extend(position_queries(retained_id, audit_pages(retained_audit, page_size)))
     return queries
 
@@ -151,11 +160,16 @@ def verify_audit_coverage(audit):
     return counts
 
 
-def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SIZE, *, retained_audit=None):
+def verify_readback(audit, pin, retained_id, observed, page_size=MAX_PAGE_SIZE, *,
+                    retained_audit=None, phase="staged"):
     release = "canonical-" + pin
-    if not expected_active or expected_active == release:
+    if not retained_id or retained_id == release:
         raise ValueError("an independent active rollback release ID is required")
-    pages = audit_pages(audit, page_size)
+    if phase not in PHASE_STATUSES or (phase != "staged" and retained_audit is None):
+        raise ValueError("post-transition readback requires a reviewed retained release")
+    candidate_status, retained_status = PHASE_STATUSES[phase]
+    active_id = release if phase == "activated" else retained_id
+    pages = audit_pages(audit, page_size) if phase != "rolled-back" else []
     retained_pages = audit_pages(retained_audit, page_size) if retained_audit is not None else []
     if not isinstance(observed, list) or len(observed) != len(pages) + len(retained_pages) + 1 or any(
         not isinstance(item, dict) or item.get("success") is not True
@@ -165,34 +179,44 @@ def verify_readback(audit, pin, expected_active, observed, page_size=MAX_PAGE_SI
     ):
         raise ValueError("expected one successful D1 metadata result and all ordered position pages")
     releases = observed[0]["results"]
-
     active = [item for item in releases if item.get("status") == "active"]
-    if len(active) != 1 or active[0].get("release_id") != expected_active:
-        raise ValueError("active release does not match the reviewed rollback pin")
-    retained = active[0]
-    if retained_audit is not None and retained.get("report_period") != retained_audit["period"]:
-        raise ValueError("active release period does not match the retained audit")
+    if len(active) != 1 or active[0].get("release_id") != active_id:
+        raise ValueError("active release does not match the reviewed phase")
+    by_id = {item.get("release_id"): item for item in releases}
+    if len(releases) != 2 or by_id.keys() != {release, retained_id}:
+        raise ValueError("expected exactly the candidate and retained release metadata")
+    retained = by_id[retained_id]
+    if retained.get("status") != retained_status:
+        raise ValueError("retained release status does not match the reviewed phase")
+    if retained_audit is not None:
+        if retained.get("report_period") != retained_audit["period"]:
+            raise ValueError("retained release period does not match the retained audit")
+        if "release_date" in retained_audit and retained.get("published_at") != retained_audit["release_date"]:
+            raise ValueError("retained publication date does not match the retained audit")
     if any(not re.fullmatch(r"[0-9a-f]{64}", retained.get(field) or "")
            for field in ("source_database_sha256", "audit_sha256")):
-        raise ValueError("active release is missing valid snapshot or audit digests")
-    staged = [item for item in releases if item.get("release_id") == release]
-    if len(releases) != 2 or staged != [{
-        "release_id": release, "status": "staged",
-        "report_period": audit["period"], "published_at": audit["release_date"],
-        "source_database_sha256": audit["manifest_sha256"], "audit_sha256": pin,
-    }]:
-        raise ValueError("staged release metadata does not match the audit")
+        raise ValueError("active release is missing valid snapshot or audit digests" if retained_status == "active"
+                         else "retained release is missing valid snapshot or audit digests")
+    expected_candidate = {
+        "status": candidate_status, "source_database_sha256": audit["manifest_sha256"], "audit_sha256": pin,
+    }
+    if phase != "rolled-back":
+        expected_candidate.update(report_period=audit["period"], published_at=audit["release_date"])
+    if any(by_id[release].get(key) != value for key, value in expected_candidate.items()):
+        raise ValueError(f"{candidate_status} release metadata does not match the audit")
 
-    verify_pages("staged", release, pages, observed[1:len(pages) + 1])
-    verify_pages("retained", expected_active, retained_pages, observed[len(pages) + 1:])
-    coverage = verify_audit_coverage(audit)
-    receipt = {"release_id": release, "retained_release_id": expected_active,
+    verify_pages(candidate_status, release, pages, observed[1:len(pages) + 1])
+    verify_pages("retained", retained_id, retained_pages, observed[len(pages) + 1:])
+    receipt = {"release_id": release, "retained_release_id": retained_id,
                "audit_sha256": pin, "source_database_sha256": audit["manifest_sha256"],
                "retained_audit_sha256": retained["audit_sha256"],
-               "retained_source_database_sha256": retained["source_database_sha256"],
-               "verified_rows": sum(map(len, pages)), "coverage": coverage}
+               "retained_source_database_sha256": retained["source_database_sha256"]}
+    if phase != "rolled-back":
+        receipt.update(verified_rows=sum(map(len, pages)), coverage=verify_audit_coverage(audit))
     if retained_audit is not None:
         receipt["verified_retained_rows"] = sum(map(len, retained_pages))
+    if phase != "staged":
+        receipt.update(phase=phase, active_release_id=active_id)
     return receipt
 
 
@@ -213,7 +237,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit", type=Path)
     parser.add_argument("audit_sha256")
-    parser.add_argument("expected_active")
+    parser.add_argument("retained_release")
+    parser.add_argument("--phase", choices=PHASE_STATUSES, default="staged")
     parser.add_argument("--retained-audit", type=Path, required=True)
     parser.add_argument("--retained-audit-sha256", required=True)
     parser.add_argument("--page-size", type=int, default=MAX_PAGE_SIZE)
@@ -224,11 +249,11 @@ def main():
         retained = read_audit(args.retained_audit, args.retained_audit_sha256)
         if args.readback is None:
             print("\n".join(readback_queries("canonical-" + args.audit_sha256, audit, args.page_size,
-                                             retained=(args.expected_active, retained))))
+                                             retained=(args.retained_release, retained), phase=args.phase)))
         else:
             receipt = verify_readback(
-                audit, args.audit_sha256, args.expected_active, json.loads(args.readback.read_bytes()),
-                args.page_size, retained_audit=retained
+                audit, args.audit_sha256, args.retained_release, json.loads(args.readback.read_bytes()),
+                args.page_size, retained_audit=retained, phase=args.phase
             )
             receipt["reviewed_retained_audit_sha256"] = args.retained_audit_sha256
             print(json.dumps(receipt, sort_keys=True))

@@ -90,6 +90,8 @@ def transition(source, target, target_status, *, source_rows=(), target_rows=())
 
 def plan_transitions(receipt, *, candidate_rows=(), retained_rows=(),
                      candidate_dates=(None, None), retained_dates=(None, None)):
+    if receipt.get("phase", "staged") != "staged":
+        raise ValueError("a staging readback receipt is required to plan a transition")
     pin = receipt["audit_sha256"]
     candidate = receipt["release_id"]
     retained = receipt["retained_release_id"]

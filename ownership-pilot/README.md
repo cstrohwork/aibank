@@ -162,6 +162,10 @@ The batch checks both releases’ statuses and stored digests before changing th
 
 See [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
 
+### Verify the database after activation or rollback
+
+Repeat the exact readback query generation and receipt verification above with `--phase activated` after activation or `--phase rolled-back` after rollback. Keep both audit inputs and use the retained release ID as the positional release argument in all phases. An activation receipt checks both generations and identifies the candidate as active. A rollback receipt checks the retained release’s exact rows and identifies it as active. The retired candidate’s status and identity are checked, but a rollback receipt makes no claim about its damaged rows. Save the phase receipt with the separate live issuer and reporter query evidence.
+
 ### Rehearse the complete release locally
 
 With the repository’s ownership test dependencies installed, run
