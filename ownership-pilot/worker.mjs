@@ -4,6 +4,7 @@ const securities = Object.freeze({
   NVDA: 'cusip:67066G104', SPGI: 'cusip:78409V104',
 });
 const maxPageSize = 250;
+const reporterSearchLimit = 25;
 const queryFields = ['ticker', 'reporter_id', 'lane', 'limit', 'release_id', 'cursor'];
 const cursorPattern = /^([0-9]{10}-[0-9]{2}-[0-9]{6}):([1-9][0-9]{0,14})$/;
 const reporterPatterns = {
@@ -76,6 +77,18 @@ async function releaseCoverageCounts(db, meta) {
   return [...issuers.values()].sort((a,b) => a.ticker.localeCompare(b.ticker));
 }
 
+async function searchReporters(db, meta, lane, query) {
+  const result = await db.prepare(`
+    SELECT reporter_id, MIN(reporter_name) AS reporter_name
+    FROM ownership_positions
+    WHERE release_id=? AND lane=? AND report_period=?
+      AND (instr(lower(reporter_name), lower(?)) > 0 OR lower(reporter_id) = lower(?))
+    GROUP BY reporter_id
+    ORDER BY reporter_name COLLATE NOCASE, reporter_id LIMIT ?
+  `).bind(meta.release_id, lane, meta.report_period, query, query, reporterSearchLimit + 1).all();
+  return {reporters: result.results.slice(0,reporterSearchLimit), truncated: result.results.length > reporterSearchLimit};
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
@@ -85,9 +98,11 @@ export default {
     if (origin && !origins.has(origin)) return reply({error:'origin not supported'},403);
     if (request.method !== 'GET') return reply({error:'method not allowed'},405);
     const coverageRoute = url.pathname === '/ownership/v1/coverage';
-    if (!coverageRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
+    const reporterRoute = url.pathname === '/ownership/v1/reporters';
+    if (!coverageRoute && !reporterRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
     const params = url.searchParams;
-    const allowedFields = coverageRoute ? ['release_id', 'include_counts'] : queryFields;
+    const allowedFields = coverageRoute ? ['release_id', 'include_counts']
+      : reporterRoute ? ['release_id', 'lane', 'q'] : queryFields;
     if ([...params.keys()].some(key => !allowedFields.includes(key) || params.getAll(key).length !== 1)) {
       return reply({error:'invalid ownership query'},400);
     }
@@ -95,8 +110,14 @@ export default {
     if (counts !== null && counts !== '1') return reply({error:'invalid coverage count option'},400);
     const releasePin = params.get('release_id');
     if (releasePin !== null && !/^[a-z0-9-]{1,128}$/.test(releasePin)) return reply({error:'invalid release pin'},400);
-    const position = coverageRoute ? null : positionRequest(params, releasePin);
-    if (!coverageRoute && position === null) return reply({error:'invalid ownership page'},400);
+    const searchLane = params.get('lane');
+    const searchQuery = params.get('q')?.trim();
+    if (reporterRoute && (!Object.hasOwn(reporterPatterns,searchLane) || !searchQuery ||
+        searchQuery.length < 2 || searchQuery.length > 80 || /[\x00-\x1f\x7f]/.test(searchQuery))) {
+      return reply({error:'invalid reporter search'},400);
+    }
+    const position = coverageRoute || reporterRoute ? null : positionRequest(params, releasePin);
+    if (!coverageRoute && !reporterRoute && position === null) return reply({error:'invalid ownership page'},400);
     try {
       const release = await env.OWNERSHIP_DB.prepare("SELECT release_id,report_period,published_at FROM ownership_releases WHERE status='active' LIMIT 2").all();
       if (release.results.length!==1) return reply({error:'no unique active release'},503);
@@ -108,6 +129,10 @@ export default {
         const issuers = counts === '1' ? await releaseCoverageCounts(env.OWNERSHIP_DB, meta)
           : await releaseCoverage(env.OWNERSHIP_DB, meta);
         return reply({release_id: meta.release_id, period: meta.report_period, issuers});
+      }
+      if (reporterRoute) {
+        const matches = await searchReporters(env.OWNERSHIP_DB, meta, searchLane, searchQuery);
+        return reply({release_id:meta.release_id, period:meta.report_period, lane:searchLane, ...matches});
       }
       const {ticker, reporterId, lane, scope, cursor, limit} = position;
       const args = [meta.release_id,lane,ticker === null ? reporterId : securities[ticker],meta.report_period];

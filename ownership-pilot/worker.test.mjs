@@ -180,3 +180,29 @@ test('opt-in coverage counts preserve distinct filings and reporters within each
   assert.equal((await worker.fetch(coverageReq('?include_counts=1&include_counts=1'), {})).status, 400);
   assert.equal((await worker.fetch(coverageReq('?include_counts=1&release_id=retired'), db)).status, 409);
 });
+
+test('reporter search is release-pinned, literal, deduplicated by query and bounded', async () => {
+  const data=Array.from({length:26},(_,i)=>({reporter_id:'cik:'+String(i+1).padStart(10,'0'),reporter_name:'Manager '+i}));
+  const db={OWNERSHIP_DB:{prepare(sql) {
+    return {
+      all:async()=>({results:[{release_id:'active-1',report_period:'2026-09-30'}]}),
+      bind(...params) {
+        assert.match(sql,/GROUP BY reporter_id/);
+        assert.match(sql,/instr\(lower\(reporter_name\), lower\(\?\)\)/);
+        assert.deepEqual(params,['active-1','firm','2026-09-30','%North_','%North_',26]);
+        return {all:async()=>({results:data})};
+      }
+    };
+  }}};
+  const query = suffix => new Request('https://example.invalid/ownership/v1/reporters' + suffix);
+  const response=await worker.fetch(query('?lane=firm&q=%25North_&release_id=active-1'),db);
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{release_id:'active-1',period:'2026-09-30',lane:'firm',
+    reporters:data.slice(0,25),truncated:true});
+  assert.equal((await worker.fetch(query('?lane=firm&q=JPM&release_id=retired'),db)).status,409);
+  for(const suffix of ['?lane=fund&q=x','?lane=fund&q=%20%20','?lane=other&q=North',
+    '?lane=fund&q=two&q=three','?lane=fund&q=North&limit=250','?lane=fund&q=A%00B',
+    '?lane=fund&q='+'x'.repeat(81)]) {
+    assert.equal((await worker.fetch(query(suffix),{})).status,400);
+  }
+});
