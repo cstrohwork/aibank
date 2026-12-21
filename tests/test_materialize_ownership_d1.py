@@ -285,6 +285,37 @@ class MaterializeOwnershipTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "filed after the cutoff"):
                         verify_audit_coverage(dict(audit, filed_through="2026-11-29"))
 
+    def test_archived_state_street_fund_preserves_its_kdp_filing_row(self):
+        accession = "0001410368-26-123615"
+        archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/funds"
+        payload = gzip.decompress((archive / f"{accession}.json.gz").read_bytes())
+        digest = hashlib.sha256(payload).hexdigest()
+        self.assertEqual(digest, "1e37846bdc71ed0a45228ecdd459865d87ce144e018cd164ddfdf89af0aab7e1")
+        doc = json.loads(payload, parse_float=Decimal)
+        snapshot = self.root / "state-street-snapshot"
+        with open_store(":memory:") as db:
+            totals = (digest, 4715, Decimal("1050705220.52"))
+            self.assertTrue(load_filing(db, doc, digest, source_totals=totals))
+            self.assertFalse(load_filing(db, doc, digest, source_totals=totals))
+            db.execute("INSERT INTO entities VALUES ('cik:0001418135')")
+            db.execute("""
+                INSERT INTO issuer_observations VALUES
+                    ('cusip:49271V100','cik:0001418135','2026-09-30','fixture','observed_mapping_only')
+            """)
+            export_snapshot(db, snapshot)
+        output = self.root / "state-street-release"
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        result = materialize(snapshot, pin, output, period=self.period, release_date=self.release_date,
+                             tickers=("KDP",), max_rows=1)
+        self.assertEqual(verify_export(output, result["audit_sha256"])["rows"], 1)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual(audit["filings"], {accession: digest})
+        row, = audit["rows"]
+        self.assertEqual((row[0], row[1], row[2], Decimal(row[5]), Decimal(row[6]), row[7], row[8]),
+                         ("fund", "cusip:49271V100", "series:S000001637",
+                          Decimal("6051"), Decimal("183587.34"), accession, 1576))
+        self.assertEqual(row[10], doc["source"])
+
     def test_fund_without_selected_positions_remains_in_the_archive_only(self):
         archive = Path(__file__).resolve().parents[1] / "CapitalSignal/data/history/normalized/funds"
         scoped = "0000910472-26-017296"
