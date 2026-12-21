@@ -471,4 +471,133 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python scripts/publish_fundamental_checkpoint.py --checkpoint CapitalSignal/data/fundamentals/
 
+
+  # Independently bounded read-model artifact; no SEC/network acquisition,
+  # deployment or repo writes. Scheduled activation requires release review.
+  retain_pilot_snapshot:
+    needs: [validate_pr, ingest]
+    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && github.event.pull_request.number == 85 && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && needs.ingest.result == 'success')) }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
+            /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000064040.json.gz
+            /CapitalSignal/data/fundamentals/filed_statements/0001045810.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000320193.json
+            /CapitalSignal/data/fundamentals/filed_statements/0001418135.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000064040.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build retained four-issuer SQLite generation from committed cache
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, pathlib, subprocess, shutil
+          import security_fundamentals_db as sf
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'standalone-fundamentals-pilot-db'
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert {p.name.split('.')[0] for p in (source/'companyfacts').glob('*.json.gz')} == pilots
+          assert {p.stem for p in (source/'filed_statements').glob('*.json')} == pilots
+          assert shutil.disk_usage(root.parent).free >= 256 * 1024**2
+          revision = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          manifest = sf.publish_snapshot(source, root, revision)
+          assert manifest['cache_issuer_denominator'] == manifest['counts']['issuers'] == 4
+          assert manifest['counts']['stored_facts'] > 0
+          assert manifest['counts']['stored_statements'] >= 24
+          replay = sf.publish_snapshot(source, root, revision)
+          assert not replay['published'] and replay['sha256'] == manifest['sha256']
+          assert sf.file_sha256(root / manifest['database']) == manifest['sha256']
+          files = [p for p in root.iterdir() if p.suffix in ('.sqlite','.json')]
+          assert {p.name for p in files} == {manifest['database'], manifest['database']+'.json', 'current.json'}
+          total = sum(p.stat().st_size for p in files)
+          assert total <= 32 * 1024**2, 'pilot artifact exceeds free-capacity bound'
+          print('FUNDAMENTALS_RETAINED_PILOT_BUILD '+json.dumps({
+              'revision': revision, 'generation': manifest['sha256'],
+              'counts': manifest['counts'], 'artifact_uncompressed_bytes': total,
+              'unchanged_replay': True, 'scope': 'four-issuer cache-only pilot, not hosted or full coverage'
+          }),flush=True)
+          PY
+      - name: Retain bounded pilot database for release engineering
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-pilot-db
+          path: |
+            ${{ runner.temp }}/standalone-fundamentals-pilot-db/*.sqlite
+            ${{ runner.temp }}/standalone-fundamentals-pilot-db/*.json
+          if-no-files-found: error
+          retention-days: 2
+      - name: Retrieve retained database into clean directory
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-pilot-db
+          path: ${{ runner.temp }}/standalone-fundamentals-pilot-readback/
+      - name: Verify retained database via actual read contracts
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, pathlib, time
+          from urllib.parse import urlencode
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          root = base / 'standalone-fundamentals-pilot-readback'
+          original = base / 'standalone-fundamentals-pilot-db'
+          manifest_bytes = (root/'current.json').read_bytes()
+          assert manifest_bytes == (original/'current.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          expected = {manifest['database'], manifest['database']+'.json', 'current.json'}
+          assert {p.name for p in root.iterdir()} == expected
+          assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          assert (root/(manifest['database']+'.json')).read_bytes() == manifest_bytes
+          assert sf.file_sha256(root/manifest['database']) == manifest['sha256']
+          assert sf.file_sha256(original/manifest['database']) == manifest['sha256']
+          app = create_app(root)
+          retained = create_app(root, manifest['database']+'.json')
+          def request(reader, route, **params):
+              status = []
+              started = time.perf_counter()
+              body = b''.join(reader({'REQUEST_METHOD':'GET',
+                  'PATH_INFO':'/v1/fundamentals/'+route,'QUERY_STRING':urlencode(params)},
+                  lambda s,h:status.append(s)))
+              assert status == ['200 OK'], (route,status)
+              payload = json.loads(body)
+              assert payload['generation']['sha256'] == manifest['sha256']
+              return payload['data'], (time.perf_counter()-started)*1000
+          evidence = {}
+          for cik in ('0001045810','0000320193','0001418135','0000064040'):
+              search, _ = request(app,'search',q=cik)
+              assert any(r['cik']==cik for r in search['results'])
+              evidence[cik] = {}
+              for frequency in ('annual','quarterly'):
+                  params = dict(cik=cik,frequency=frequency)
+                  normalized, elapsed = request(app,'normalized',**params)
+                  filed, _ = request(app,'filed',**params)
+                  assert len(filed)==3 and all(r['cik']==cik and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in filed)
+                  assert normalized['coverage']['available'] > 0
+                  assert normalized == request(retained,'normalized',**params)[0]
+                  evidence[cik][frequency] = {'coverage':normalized['coverage'],
+                      'filed_statement_count':len(filed),'local_dispatch_ms':elapsed}
+          print('FUNDAMENTALS_RETAINED_PILOT_READBACK '+json.dumps({
+              'generation':manifest['sha256'],'revision':manifest['source_revision'],
+              'issuer_denominator':4,'issuer_reads':evidence,
+              'scope':'transported SQLite artifact, explicit retained-manifest reads; no hosted storage or production'
+          }),flush=True)
+          PY
+
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
