@@ -50,6 +50,15 @@ jobs:
         run: node --test ownership-pilot/worker.test.mjs
       - name: Verify ownership visualization gates
         run: node --test tests/atlas-core.test.cjs
+      - name: Set up Node for the D1 SQL rehearsal
+        if: ${{ github.event_name == 'pull_request' && hashFiles('ownership-pilot/worker.integration.test.mjs') != '' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Rehearse D1 reads and rollback against checked-in SQL
+        if: ${{ github.event_name == 'pull_request' && hashFiles('ownership-pilot/worker.integration.test.mjs') != '' }}
+        run: node --test ownership-pilot/worker.integration.test.mjs
       - name: Validate latest committed data
         if: always()
         run: python scripts/check_capitalsignal.py
