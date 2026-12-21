@@ -223,6 +223,7 @@ jobs:
               available = check(payload['data'])
               route_samples.setdefault(route, []).append(elapsed)
               route_available[route] = route_available.get(route, 0) + int(available)
+              return payload['data']
           def search_check(data, cik):
               assert data['results'] and data['results'][0]['cik'] == cik
               return True
@@ -238,6 +239,17 @@ jobs:
                      and row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/')
                      for row in data)
               return True
+          def source_check(data, cik, report):
+              assert (data['cik'], data['accession'], data['filed']) == (
+                  cik, report['accession'], report['filed'])
+              assert len(data['original_reports']) == 3
+              assert report['source_url'] in {r['source_url'] for r in data['original_reports']}
+              assert data['source_index_url'].endswith(report['accession'] + '-index.htm')
+              assert all((r['cik'], r['accession'], r['filed']) ==
+                         (cik, report['accession'], report['filed']) for r in data['facts'])
+              assert len(data['facts']) <= data['limit']
+              assert data['total_active_facts'] >= len(data['facts'])
+              return bool(data['facts'])
           def multiple_check(data, cik, expected):
               assert data['cik'] == cik
               value = data['multiples']['pe']
@@ -260,8 +272,19 @@ jobs:
                       '0000064040': ('2025-12-31', '2026-03-31', 522.59 / 14.66)}
           for cik in sorted(pilots):
               for frequency in ('annual', 'quarterly'):
-                  probe('filed', {'cik': cik, 'frequency': frequency},
-                        lambda data: filed_check(data, cik))
+                  reports = probe('filed', {'cik': cik, 'frequency': frequency},
+                                  lambda data: filed_check(data, cik))
+                  report = reports[0]
+                  source_params = {'cik': cik, 'accession': report['accession'],
+                                   'filed': report['filed'], 'asof': report['filed'], 'limit': 20}
+                  first = probe('source', source_params,
+                                lambda data: source_check(data, cik, report))
+                  if first['next_offset'] is not None:
+                      second = probe('source', dict(source_params, offset=first['next_offset']),
+                                     lambda data: source_check(data, cik, report))
+                      assert second['total_active_facts'] == first['total_active_facts']
+                      assert second['offset'] == first['next_offset']
+                      assert not any(row in first['facts'] for row in second['facts'])
               price_date, asof, expected_pe = reviewed[cik]
               probe('multiples', {'cik': cik, 'price_date': price_date, 'asof': asof},
                     lambda data: multiple_check(data, cik, expected_pe))
@@ -276,7 +299,7 @@ jobs:
                   'p50_ms': sorted(values)[math.ceil(.5*len(values))-1],
                   'p95_ms': sorted(values)[math.ceil(.95*len(values))-1]}
                   for route, values in route_samples.items()},
-              'scope': 'local WSGI dispatch including serialization; filed and multiples four pilots only; not production HTTP'
+              'scope': 'local WSGI dispatch including serialization; filed, source and multiples four pilots only; not production HTTP'
           }, separators=(',', ':')), flush=True)
           frequency_evidence = {}
           for frequency, rows_by_cik in normalized_coverage.items():
@@ -356,6 +379,58 @@ jobs:
           path: ${{ runner.temp }}/fundamentals-release-staging/
           if-no-files-found: error
           retention-days: 1
+      - name: Download uploaded fundamentals staging for roundtrip verification
+        if: github.event.pull_request.number == 85
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-release-staging
+          path: ${{ runner.temp }}/fundamentals-release-readback/
+      - name: Verify transported artifact in clean directory
+        if: github.event.pull_request.number == 85
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          original = root / 'fundamentals-release-staging'
+          downloaded = root / 'fundamentals-release-readback'
+          manifest_bytes = (downloaded / 'manifest.json').read_bytes()
+          assert manifest_bytes == (original / 'manifest.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert manifest['selected_issuer_count'] == 4
+          assert {r['cik'] for r in manifest['issuers']} == pilots
+          expected = {'manifest.json'}
+          for row in manifest['issuers']:
+              name = row['cik'] + '-' + row['sha256'] + '.json'
+              assert row['file'] == name and name not in expected
+              expected.add(name)
+              path = downloaded / name
+              assert path.is_file() and not path.is_symlink()
+              body = path.read_bytes()
+              assert len(body) == row['bytes']
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+              assert body == (original / name).read_bytes()
+              payload = json.loads(body)
+              assert payload['issuer']['cik'] == row['cik']
+              assert payload['generation'] == manifest['generation']
+              assert payload['as_of'] == manifest['as_of']
+              for frequency in ('annual', 'quarterly'):
+                  view = payload['views'][frequency]
+                  assert view['normalized']['coverage'] == row['coverage'][frequency]
+                  assert len(view['filed']) == 3
+                  assert all(r['cik'] == row['cik'] and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in view['filed'])
+          assert {p.name for p in downloaded.iterdir()} == expected
+          total = sum(p.stat().st_size for p in downloaded.iterdir())
+          assert total <= 2 * 1024**2
+          print('FUNDAMENTALS_ARTIFACT_READBACK_EVIDENCE ' + json.dumps({
+              'generation': manifest['generation']['sha256'],
+              'source_revision': manifest['generation']['source_revision'],
+              'issuer_count': len(pilots), 'bytes': total,
+              'manifest_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
+              'scope': 'uploaded artifact downloaded and byte-verified in clean directory on PR runner; not independent production review'
+          }), flush=True)
+          PY
   ingest:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
