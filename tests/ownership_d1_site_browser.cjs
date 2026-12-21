@@ -53,9 +53,19 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     assert.equal(await page.locator('#db-rows button').count(), 0);
     assert.deepEqual(calls.find(([kind]) => kind === 'positions')[1], {ticker: 'NVDA', lane: 'firm'});
 
-    release = 'canonical-reviewed';
+    release = 'canonical-' + 'a'.repeat(64);
     await page.locator('#db-search button[type="submit"]').click();
     await waitForStatus('25 source lines');
+    await page.setViewportSize({width:390,height:844});
+    const mobile = await page.locator('#db-rows').evaluate(rows => {
+      const tableViewport = rows.closest('.scroll');
+      return {
+        pageFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        tableScrolls: tableViewport.scrollWidth > tableViewport.clientWidth,
+      };
+    });
+    assert.deepEqual(mobile, {pageFits:true,tableScrolls:true});
+    await page.setViewportSize({width:1280,height:720});
     await page.selectOption('#db-ticker', 'SPGI');
     await waitForStatus('SPGI · firm · Page 1');
     await page.locator('#db-rows .db-reporter').first().click();
@@ -80,7 +90,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     for await (const part of await download.createReadStream()) parts.push(part);
     const csv = Buffer.concat(parts).toString();
     assert.equal(download.suggestedFilename(), 'SPGI-fund-ownership-page-2.csv');
-    assert.match(csv, /"canonical-reviewed"/);
+    assert.ok(csv.includes('"' + release + '"'));
     assert.match(csv, /"'=Fund A"/);
     await page.locator('#db-rows .db-reporter').click();
     await waitForStatus('=Fund A · fund · Page 1');
