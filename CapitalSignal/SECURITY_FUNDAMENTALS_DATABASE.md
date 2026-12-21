@@ -206,3 +206,16 @@ by the selected current filing date. Regression includes earlier as-of queries,
 a later correction and ambiguity. This is a branch candidate using date-only
 SEC filing metadata, not an acceptance-time vintage implementation or new
 source acquisition. Exact-head CI and release review are required.
+
+## Parent-attributable net income (normalization v2.7 candidate)
+
+The historic extraction catalog groups US-GAAP NetIncomeLoss (parent attributable)
+and ProfitLoss (including noncontrolling interests) under net_income. Raw facts
+and exact source drilldown preserve both tags. Normalized history, statements
+and summary accept only US-GAAP NetIncomeLoss for net_income; net_margin v1.1
+uses that amount and same-period revenue. ProfitLoss alone is not a substitute.
+The workspace labels the scope explicitly; old projections retain a legacy-scope
+warning. No new consolidated metric, cache refresh or raw count is implied.
+Scope reference: https://www.xbrlsite.com/LinkedData/GetObjectInfo_HTML.aspx?name=us-gaap%3ANetIncomeLoss .
+Synthetic regression covers later consolidated-only amendments and missing parent
+quarters; production release and coverage remain unverified.

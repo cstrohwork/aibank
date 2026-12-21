@@ -430,6 +430,10 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
             raise ValueError('period_end cannot follow asof')
         sql += ' AND end_date=?'
         args.append(period_end)
+    # ProfitLoss includes noncontrolling interests; retain it in raw facts
+    # but never substitute it in the parent-attributable earnings series.
+    if metric == 'net_income':
+        sql += " AND taxonomy='us-gaap' AND tag='NetIncomeLoss'"
     sql += ' ORDER BY end_date DESC,filed DESC,accession DESC'
     for p in db.execute(sql, args):
         p = dict(p)
@@ -486,12 +490,14 @@ def metrics(db, cik, frequency='annual', asof=None):
             return None
         return {'value': value, 'unit': 'ratio' if operation == 'divide' else 'USD',
                 'formula': numerator + ('/' if operation == 'divide' else '-') + denominator,
-                'formula_version': '1.0', 'input_accessions': [p['accession'] for p in inputs],
+                'formula_version': '1.1' if numerator == 'net_income' else '1.0',
+                'input_accessions': [p['accession'] for p in inputs],
                 'inputs': inputs, 'start_date': a['start_date'], 'period_end': a['end_date']}
 
     return {'cik': cik, 'frequency': frequency, 'as_of': view['as_of'],
             'period_end': view['period_end'], 'period_selection_basis': view['period_selection_basis'],
             'facts': facts, 'observations': observations,
+            'net_income_scope': 'parent_attributable_only',
             'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
                         'operating_margin': calculation('operating_income', 'revenue', 'divide'),
                         'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
@@ -540,7 +546,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.6'
+NORMALIZATION_VERSION = '2.7'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -1188,6 +1194,7 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
     available = sum(r['observation'] is not None for table in tables.values() for r in table)
     return {'cik': cik, 'period_type': period_type, 'period_end': period_end, 'as_of': asof,
             'normalization_version': NORMALIZATION_VERSION, 'period_selection_basis': period_basis,
+            'net_income_scope': 'parent_attributable_only',
             'statements': tables,
             'coverage': {'available': available,
                          'catalog_metrics': sum(map(len, NORMALIZED_CATALOG.values())),

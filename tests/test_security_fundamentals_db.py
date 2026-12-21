@@ -725,6 +725,48 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertTrue(all(row['observation'] is None
                             for table in unfiled['statements'].values() for row in table))
 
+    def test_net_income_scope_is_not_substituted(self):
+        cik = '0000000001'
+        cache = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        def point(tag, start, end, filed, value, accn, form):
+            return dict(taxonomy='us-gaap', tag=tag, unit='USD', start=start,
+                        end=end, filed=filed, val=value, accn=accn, form=form)
+        q2 = ('2025-04-01', '2025-06-30')
+        q3 = ('2025-07-01', '2025-09-30')
+        fy = ('2024-01-01', '2024-12-31')
+        record = dict(cik=cik, entity_name='Scope Example', retrieved_at='2025-11-02T00:00:00+00:00',
+                      source_url='https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json',
+                      fields={'revenue': [
+                          point('Revenues', *q2, '2025-08-01', 300, 'q2', '10-Q'),
+                          point('Revenues', *q3, '2025-11-01', 400, 'q3', '10-Q'),
+                          point('Revenues', *fy, '2025-02-01', 1200, 'fy', '10-K')],
+                          'net_income': [
+                          point('NetIncomeLoss', *q2, '2025-08-01', 30, 'q2', '10-Q'),
+                          point('ProfitLoss', *q2, '2025-08-01', 40, 'q2', '10-Q'),
+                          point('ProfitLoss', *q2, '2025-09-01', 45, 'q2a', '10-Q/A'),
+                          point('ProfitLoss', *q3, '2025-11-01', 50, 'q3', '10-Q'),
+                          point('NetIncomeLoss', *fy, '2025-02-01', 100, 'fy', '10-K'),
+                          point('ProfitLoss', *fy, '2025-03-01', 130, 'fya', '10-K/A')]})
+        with gzip.open(cache, 'wt') as handle:
+            json.dump(record, handle)
+        sf.ingest(self.db, cache)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fact WHERE metric='net_income'").fetchone()[0], 6)
+        for frequency, expected in (('annual', 100), ('quarterly', 30)):
+            history = sf.history(self.db, cik, 'net_income', frequency, '2025-11-02')
+            self.assertEqual([r['value'] for r in history], [expected])
+            self.assertEqual(history[0]['tag'], 'NetIncomeLoss')
+        before = sf.metrics(self.db, cik, 'quarterly', '2025-10-01')
+        self.assertEqual(before['observations']['net_income']['value'], 30)
+        self.assertAlmostEqual(before['derived']['net_margin']['value'], .1)
+        self.assertEqual(before['derived']['net_margin']['formula_version'], '1.1')
+        after = sf.metrics(self.db, cik, 'quarterly', '2025-11-02')
+        self.assertEqual(after['period_end'], q3[1])
+        self.assertIsNone(after['observations']['net_income'])
+        self.assertIsNone(after['derived']['net_margin'])
+        self.assertEqual(after['net_income_scope'], 'parent_attributable_only')
+        annual = sf.metrics(self.db, cik, 'annual', '2025-11-02')
+        self.assertAlmostEqual(annual['derived']['net_margin']['value'], 100/1200)
+
     def test_stale_original_table_does_not_pin_normalized_period(self):
         cik = '0000000001'
         cache = pathlib.Path(self.temp.name) / (cik + '.json.gz')
