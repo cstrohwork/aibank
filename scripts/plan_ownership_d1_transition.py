@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 from verify_ownership_d1_originals import verify_pinned_originals
-from verify_ownership_d1_readback import read_audit
+from verify_ownership_d1_readback import MAX_PAGE_SIZE, POSITION_COLUMNS, audit_pages, read_audit
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,25 @@ def require(condition, params, failure):
     }
 
 
-def transition(source, target, target_status):
+def row_checks(release, rows):
+    # Match via the release/lane/accession/ordinal primary key. Values and source
+    # metadata are included so that equal row counts cannot hide a changed record.
+    columns = " AND ".join(
+        f"p.{column} IS json_extract(a.value, '$[{index}]')"
+        for index, column in enumerate(POSITION_COLUMNS)
+    )
+    condition = f"""NOT EXISTS (
+        SELECT 1 FROM json_each(?) a WHERE NOT EXISTS (
+            SELECT 1 FROM ownership_positions p WHERE p.release_id=? AND {columns}
+        )
+    )"""
+    rows_per_check = 20
+    for start in range(0, len(rows), rows_per_check):
+        yield require(condition, [json.dumps(rows[start:start + rows_per_check], separators=(",", ":")), release],
+                      "ownership position precondition failed")
+
+
+def transition(source, target, target_status, *, source_rows=(), target_rows=()):
     release_check = """EXISTS (SELECT 1 FROM ownership_releases
         WHERE release_id=? AND status=? AND audit_sha256=? AND source_database_sha256=?)"""
     states = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
@@ -44,6 +62,8 @@ def transition(source, target, target_status):
         require(before, [*source.bind("active"), *target.bind(target_status),
                          source.release_id, source.rows, target.release_id, target.rows],
                 "ownership transition precondition failed"),
+        *row_checks(source.release_id, source_rows),
+        *row_checks(target.release_id, target_rows),
         {"sql": "UPDATE ownership_releases SET status='retired' WHERE release_id=? AND status='active'",
          "params": [source.release_id]},
         {"sql": "UPDATE ownership_releases SET status='active' WHERE release_id=? AND status=?",
@@ -53,21 +73,21 @@ def transition(source, target, target_status):
     ]
 
 
-def plan_transitions(receipt):
+def plan_transitions(receipt, *, candidate_rows=(), retained_rows=()):
     pin = receipt["audit_sha256"]
     candidate = receipt["release_id"]
     retained = receipt["retained_release_id"]
     new_rows = receipt["verified_rows"]
-    retained_rows = receipt.get("verified_retained_rows")
+    retained_count = receipt.get("verified_retained_rows")
     if not re.fullmatch(r"[0-9a-f]{64}", pin) or candidate != "canonical-" + pin:
         raise ValueError("expected a verified canonical release receipt")
     if not re.fullmatch(r"[a-z0-9-]{1,128}", retained) or retained == candidate:
         raise ValueError("expected a distinct retained release")
-    if any(type(count) is not int or count < 1 for count in (retained_rows, new_rows)):
+    if any(type(count) is not int or count < 1 for count in (retained_count, new_rows)):
         raise ValueError("exact readback must verify both release row counts")
     candidate_pin = ReleasePin(candidate, pin, receipt["source_database_sha256"], new_rows)
     retained_pin = ReleasePin(retained, receipt["retained_audit_sha256"],
-                              receipt["retained_source_database_sha256"], retained_rows)
+                              receipt["retained_source_database_sha256"], retained_count)
     if any(not re.fullmatch(r"[0-9a-f]{64}", digest) for digest in (
         candidate_pin.source_database_sha256, retained_pin.audit_sha256, retained_pin.source_database_sha256
     )):
@@ -83,12 +103,13 @@ def plan_transitions(receipt):
         "audit_sha256": pin,
         "candidate_release_id": candidate,
         "retained_release_id": retained,
-        "activate": transition(retained_pin, candidate_pin, "staged"),
-        "rollback": transition(candidate_pin, retained_pin, "retired"),
+        "activate": transition(retained_pin, candidate_pin, "staged",
+                               source_rows=retained_rows, target_rows=candidate_rows),
+        "rollback": transition(candidate_pin, retained_pin, "retired", target_rows=retained_rows),
     }
 
 
-def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pin, receipt_pins):
+def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_path, retained_audit_pin, receipt_pins):
     audit = read_audit(audit_path, audit_pin)
     if (
         readback["audit_sha256"] != audit_pin
@@ -104,8 +125,12 @@ def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pi
     ):
         raise ValueError("readback does not match the reviewed retained audit")
 
+    retained = read_audit(retained_audit_path, retained_audit_pin)
+    audit_pages(retained, MAX_PAGE_SIZE)
+    if readback["verified_retained_rows"] != len(retained["rows"]):
+        raise ValueError("readback row count does not match the reviewed retained audit")
     original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
-    plan = plan_transitions(readback)
+    plan = plan_transitions(readback, candidate_rows=audit["rows"], retained_rows=retained["rows"])
     return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence)
 
 
@@ -114,13 +139,14 @@ def main():
     parser.add_argument("readback_receipt", type=Path)
     parser.add_argument("audit", type=Path)
     parser.add_argument("audit_sha256")
+    parser.add_argument("retained_audit", type=Path)
     parser.add_argument("retained_audit_sha256")
     parser.add_argument("--receipt", required=True, action="append", nargs=2, metavar=("PATH", "SHA256"))
     args = parser.parse_args()
     try:
         plan = plan_verified_transitions(
             json.loads(args.readback_receipt.read_bytes()), args.audit, args.audit_sha256,
-            args.retained_audit_sha256, args.receipt,
+            args.retained_audit, args.retained_audit_sha256, args.receipt,
         )
     except (OSError, KeyError, TypeError, ValueError, InvalidOperation) as error:
         parser.error(str(error))

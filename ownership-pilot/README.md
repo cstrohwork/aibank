@@ -148,7 +148,7 @@ Use the exact readback receipt with verified counts from both releases, both rev
 
 ```bash
 python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" "$AUDIT_FILE" "$AUDIT_SHA" \
-  "$ACTIVE_AUDIT_SHA" --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" \
+  "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA" --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" \
   --receipt "$FUND_RECEIPT" "$FUND_RECEIPT_SHA" > "$PLAN_FILE"
 ```
 
@@ -158,7 +158,7 @@ Through the existing authorized operator context, execute the reviewed `activate
 await db.batch(statements.map(({ sql, params }) => db.prepare(sql).bind(...params)))
 ```
 
-The batch checks both releases’ statuses, row counts and stored digests before changing the active release. It checks the resulting statuses and digests before committing. A failed guard aborts the entire batch. If a stored digest changes after readback, obtain and review a new receipt before retrying. Complete the exact audited readback before activation, then smoke-test the live issuer, firm and fund reads against the newly active release. If the batch response is lost, reread the active release and row counts before retrying. Preserve the retired release for rollback and verify its live reads after any rollback.
+The batch checks both releases’ statuses, row counts and stored digests before changing the active release. Activation also matches every audited row in both releases, including the stored decimal text and source metadata. Rollback matches every row in the retained release, so a same-count change in the current candidate’s data cannot block restoration of a verified retained release. It checks the resulting statuses and digests before committing. A failed guard aborts the entire batch. If a stored digest changes after readback, obtain and review a new receipt before retrying. Complete the exact audited readback before activation, then smoke-test the live issuer, firm and fund reads against the newly active release. If the batch response is lost, reread the active release and row counts before retrying. Preserve the retired release for rollback and verify its live reads after any rollback.
 
 See [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
 

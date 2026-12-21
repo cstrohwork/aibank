@@ -91,12 +91,12 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
             audit_path, audit_pin = write("audit.json", self.audit)
             firm_pin = write("firm.json", self.firm)
             fund_pin = write("fund.json", self.fund)
-            retained_audit_pin = "b" * 64
+            retained_path, retained_audit_pin = write("retained.json", dict(self.audit, rows=self.audit["rows"][:1]))
             readback = {
                 "audit_sha256": audit_pin, "release_id": "canonical-" + audit_pin,
                 "source_database_sha256": self.audit["manifest_sha256"],
                 "verified_rows": 2, "coverage": self.audit["coverage"],
-                "retained_release_id": "prior", "verified_retained_rows": 22,
+                "retained_release_id": "prior", "verified_retained_rows": 1,
                 "retained_audit_sha256": "c" * 64, "retained_source_database_sha256": "d" * 64,
                 "reviewed_retained_audit_sha256": retained_audit_pin,
             }
@@ -104,7 +104,7 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
 
             def run(receipt, pins, retained_pin=retained_audit_pin):
                 readback_path, _ = write("readback.json", receipt)
-                command = [sys.executable, str(planner), readback_path, audit_path, audit_pin, retained_pin]
+                command = [sys.executable, str(planner), readback_path, audit_path, audit_pin, retained_path, retained_pin]
                 for path, digest in pins:
                     command.extend(("--receipt", path, digest))
                 return subprocess.run(command, text=True, capture_output=True)

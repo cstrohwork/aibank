@@ -102,11 +102,39 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
                 db.execute("ROLLBACK TO altered")
                 db.execute("RELEASE altered")
 
-            plan = plan_transitions(receipt)
+            plan = plan_transitions(receipt, candidate_rows=audit["rows"], retained_rows=source["rows"])
+
+            def alter_one(release):
+                row = db.execute(
+                    "SELECT rowid, value_usd FROM ownership_positions WHERE release_id=? LIMIT 1", (release,)
+                ).fetchone()
+                with db:
+                    db.execute("UPDATE ownership_positions SET value_usd='0' WHERE rowid=?", (row[0],))
+                return row
+
+            def restore(row):
+                with db:
+                    db.execute("UPDATE ownership_positions SET value_usd=? WHERE rowid=?", (row[1], row[0]))
+
+            for release in (candidate, baseline):
+                old = alter_one(release)
+                with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+                    apply(plan["activate"])
+                self.assertEqual(active(), baseline)
+                restore(old)
+
             apply(plan["activate"])
             self.assertEqual(active(), candidate)
+            old = alter_one(baseline)
+            with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+                apply(plan["rollback"])
+            self.assertEqual(active(), candidate)
+            restore(old)
+
+            old = alter_one(candidate)
             apply(plan["rollback"])
             self.assertEqual(active(), baseline)
+            restore(old)
             db.close()
             db = sqlite3.connect(Path(temp) / "rehearsal.sqlite")
             self.addCleanup(db.close)
