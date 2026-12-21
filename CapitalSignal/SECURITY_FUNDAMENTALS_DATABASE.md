@@ -219,3 +219,8 @@ warning. No new consolidated metric, cache refresh or raw count is implied.
 Scope reference: https://www.xbrlsite.com/LinkedData/GetObjectInfo_HTML.aspx?name=us-gaap%3ANetIncomeLoss .
 Synthetic regression covers later consolidated-only amendments and missing parent
 quarters; production release and coverage remain unverified.
+
+
+## Filed per-share and weighted-average share fallback (four-issuer pilot)
+
+Normalization v2.8 extends the exact original income-statement fallback to basic/diluted EPS and weighted-average diluted shares. It uses the discrete current column and existing same-accession duration anchor, exact issuer section labels and basic/diluted row pairs, with a separate share scale from the rendered header. EPS is never multiplied by the financial dollar scale; weighted shares are integral and positive, not period-end shares or market-cap denominators. SPGI's total net-income EPS section is used instead of continuing/discontinued EPS. Missing or altered layouts remain unavailable; existing eligible XBRL facts take precedence. Regression checks compare against all eight retained pilot originals where a duration anchor exists. No fresh SEC acquisition, production publication or market feed is implied. Exact-head CI and coverage measurement are pending.

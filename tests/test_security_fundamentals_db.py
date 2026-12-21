@@ -116,6 +116,55 @@ class FundamentalsDatabaseTests(unittest.TestCase):
             'scope':'retained filed tables, not new acquisition'}),flush=True)
         self.assertGreater(actual_anchors,0)
 
+    def test_filed_per_share_and_weighted_share_units(self):
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        expected = {
+            '0001045810': {'annual': (4.93, 4.90, 24514000000), 'quarterly': (2.71, 2.70, 24186000000)},
+            '0000320193': {'annual': (9.01, 8.98, 14720306000), 'quarterly': (2.03, 2.02, 14714676000)},
+            '0001418135': {'annual': (1.53, 1.53, 1362800000), 'quarterly': (0.60, 0.59, 1366100000)},
+            '0000064040': {'annual': (14.67, 14.66, 305100000), 'quarterly': (4.25, 4.25, 291600000)},
+        }
+        names = ('eps_basic', 'eps_diluted', 'weighted_average_diluted_shares')
+        units = ('USD/shares', 'USD/shares', 'shares')
+        tested = 0
+        for cik, frequencies in expected.items():
+            sf.ingest(self.db, source/'companyfacts'/(cik+'.json.gz'),
+                      source/'filed_statements'/(cik+'.json'))
+            for frequency, amounts in frequencies.items():
+                report = next(r for r in sf.statements(self.db, cik, frequency)
+                              if r['statement'] == 'income_statement')
+                end, filed, acc = report['period_end'], report['filed'], report['accession']
+                observations = sf.filed_income_observations(self.db, cik, frequency, end, filed)
+                if not observations:
+                    # No duration anchor: do not synthesize one or report coverage.
+                    continue
+                tested += 1
+                for metric, amount, unit in zip(names, amounts, units):
+                    value = observations[metric]
+                    self.assertEqual(value['value'], amount, (cik, frequency, metric))
+                    self.assertEqual(value['unit'], unit)
+                    self.assertEqual(value['inputs'][0]['accession'], acc)
+                    self.assertEqual(value['inputs'][0]['source_url'], report['source_url'])
+                    self.db.execute('DELETE FROM fact WHERE cik=? AND metric=? AND end_date=?',
+                                    (cik, metric, end))
+                view = sf.normalized_statements(self.db, cik, frequency, filed, end)
+                normalized = {r['metric']: r['observation'] for r in view['statements']['income_statement']}
+                for metric in names:
+                    self.assertEqual(normalized[metric], observations[metric])
+                # Missing section label must never turn actual shares into weighted shares.
+                rows = report['rows']
+                section = observations[names[2]]['inputs'][0]['reported_section']
+                next(row for row in rows if row[0]['text'].strip().lower() == section)[0]['text'] = 'Actual shares outstanding:'
+                self.db.execute('UPDATE filed_statement SET rows_json=? WHERE cik=? AND accession=? AND statement=?',
+                                (json.dumps(rows), cik, acc, 'income_statement'))
+                bad = sf.filed_income_observations(self.db, cik, frequency, end, filed)
+                self.assertNotIn(names[2], bad)
+                self.assertEqual(bad['eps_basic']['value'], amounts[0])
+        self.assertGreater(tested, 0)
+        print('FUNDAMENTALS_PER_SHARE_ROW_EVIDENCE '+json.dumps({
+            'duration_anchored_tables': tested, 'original_table_denominator': 8,
+            'scope': 'retained original tables; EPS and weighted shares, not current shares'}), flush=True)
+
     def test_real_pilot_filing_statements_and_replay(self):
         source = ROOT / 'CapitalSignal/data/fundamentals'
         # Pinned SEC caches and original filing tables, including the KDP test case.
