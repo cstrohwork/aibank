@@ -13,6 +13,7 @@
   };
   const pageSize = 25;
   const validRelease = value => typeof value === 'string' && /^[a-z0-9-]{1,128}$/.test(value);
+  const reporterSubmit = e('db-reporter-search').querySelector('button[type="submit"]');
   let serial = 0, searchSerial = 0, current = null;
   const append = (row, value, className) => {
     const td = row.insertCell();
@@ -35,10 +36,28 @@
     e('db-reporter-status').textContent = '';
   }
 
+  function clearPage(reporterId) {
+    current = null;
+    e('db-export').disabled = true;
+    e('db-next').disabled = true;
+    e('db-back').hidden = !reporterId;
+    e('db-rows').replaceChildren();
+  }
+
+  function releaseChanged() {
+    serial++;
+    clearPage();
+    resetReporterSearch();
+    reporterSubmit.disabled = false;
+    e('db-health').textContent = 'The live release changed. Query the database to start again.';
+  }
+
   async function findReporters() {
+    if (reporterSubmit.disabled) return;
     resetReporterSearch();
     const token = searchSerial;
     const lane = e('db-lane').value;
+    const pinned = current?.pinned ? current.data : null;
     const q = e('db-reporter-query').value.trim();
     const status = e('db-reporter-status');
     if (q.length < 2) {
@@ -47,8 +66,14 @@
     }
     status.textContent = 'Searching the active release…';
     try {
-      const response = await get('reporters', {lane, q});
+      const fields = {lane, q};
+      if (pinned) fields.release_id = pinned.release_id;
+      const response = await get('reporters', fields);
       if (token !== searchSerial) return;
+      if (response.status === 409) {
+        releaseChanged();
+        return;
+      }
       if (response.status === 404) {
         status.textContent = 'Reporter search is unavailable on the current reader.';
         return;
@@ -57,6 +82,7 @@
       const data = await response.json();
       if (token !== searchSerial) return;
       if (data.lane !== lane || !validRelease(data.release_id) || !/^\d{4}-\d{2}-\d{2}$/.test(data.period) ||
+          (pinned && (data.release_id !== pinned.release_id || data.period !== pinned.period)) ||
           typeof data.truncated !== 'boolean' || !Array.isArray(data.reporters) || data.reporters.length > 25 ||
           data.reporters.some(row => !reporterPatterns[lane].test(row.reporter_id) ||
             typeof row.reporter_name !== 'string' || !row.reporter_name.trim())) throw Error('invalid reporter search');
@@ -134,7 +160,7 @@
         label(position_rows, 'source line'), label(distinct_reporters, 'reporter'), label(distinct_filings, 'filing'),
       ].join(', ');
     }
-    current = {data, rows, page, reporterName, issuerCounts};
+    current = {data, rows, page, reporterName, issuerCounts, pinned};
     e('db-back').hidden = !data.reporter_id;
     e('db-export').disabled = !rows.length;
     e('db-next').disabled = !data.next_cursor;
@@ -145,11 +171,9 @@
     const lane = previous?.data.lane ?? e('db-lane').value;
     const reporterId = reporter?.id ?? previous?.data.reporter_id;
     const reporterName = reporter?.name ?? previous?.reporterName;
-    current = null;
-    e('db-export').disabled = true;
-    e('db-next').disabled = true;
-    e('db-back').hidden = !reporterId;
-    e('db-rows').replaceChildren();
+    if (!previous) resetReporterSearch();
+    clearPage(reporterId);
+    reporterSubmit.disabled = true;
     e('db-health').textContent = 'Querying live Cloudflare database…';
     try {
       let release = previous?.data.release_id;
@@ -190,8 +214,7 @@
       const response = await get('positions', fields);
       if (token !== serial) return;
       if (response.status === 409) {
-        resetReporterSearch();
-        e('db-health').textContent = 'The live release changed. Query the database to start again.';
+        releaseChanged();
         return;
       }
       if (!response.ok) throw Error('database unavailable');
@@ -215,12 +238,14 @@
     } catch (error) {
       if (token !== serial) return;
       e('db-health').textContent = 'Live pilot unavailable. Existing ownership snapshot above remains available; retry this query.';
+    } finally {
+      if (token === serial) reporterSubmit.disabled = false;
     }
   }
 
   e('db-search').addEventListener('submit', event => { event.preventDefault(); run(); });
   e('db-reporter-search').addEventListener('submit', event => { event.preventDefault(); findReporters(); });
-  e('db-lane').addEventListener('change', () => { resetReporterSearch(); run(); });
+  e('db-lane').addEventListener('change', () => run());
   e('db-ticker').addEventListener('change', () => run());
   e('db-back').addEventListener('click', () => run());
   e('db-next').addEventListener('click', () => { if (current?.data.next_cursor) run(current); });

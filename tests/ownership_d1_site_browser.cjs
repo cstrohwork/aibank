@@ -34,6 +34,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       const reply = (status, json) => route.fulfill({status, json, headers: {'Access-Control-Allow-Origin': '*'}});
       if (search) {
         if (release === 'legacy') return reply(404, {});
+        if (fields.release_id && fields.release_id !== release) return reply(409, {});
         const reporter = position(1,fields.lane);
         return reply(200,{release_id:release,period,lane:fields.lane,
           reporters:[{reporter_id:reporter.reporter_id,reporter_name:reporter.reporter_name}],truncated:false});
@@ -84,7 +85,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     countsEnabled = true;
     await submitReporter('Firm A');
     await page.getByRole('button', {name:'=Firm A · cik:0000000001'}).waitFor();
-    assert.deepEqual(calls.at(-1), ['reporters',{lane:'firm',q:'Firm A'}]);
+    assert.deepEqual(calls.at(-1), ['reporters',{lane:'firm',q:'Firm A',release_id:release}]);
     await page.getByRole('button', {name:'=Firm A · cik:0000000001'}).click();
     await waitForStatus('=Firm A · firm · Page 1');
     assert.deepEqual(calls.at(-1)[1], {reporter_id:reporterFor('firm'),lane:'firm',release_id:release,limit:'25'});
@@ -154,6 +155,25 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       const download = await downloadEvent;
       assert.equal(download.suggestedFilename(), id.replaceAll(':', '-') + '-fund-ownership-page-2.csv');
     }
+
+    await page.locator('#db-back').click();
+    await waitForStatus('SPGI · fund · Page 1');
+    const displayedRelease = release;
+    release = 'canonical-' + 'b'.repeat(64);
+    await submitReporter('Fund A');
+    await waitForStatus('release changed');
+    assert.deepEqual(calls.at(-1), ['reporters',{lane:'fund',q:'Fund A',release_id:displayedRelease}]);
+    assert.equal(await page.locator('#db-reporter-results li').count(), 0);
+    assert.equal(await page.locator('#db-rows tr').count(), 0);
+    assert.equal(await page.locator('#db-next').isDisabled(), true);
+    assert.equal(await page.locator('#db-export').isDisabled(), true);
+
+    await page.locator('#db-search button[type="submit"]').click();
+    await waitForStatus(release);
+    await submitReporter('Fund A');
+    await page.getByRole('button', {name:'=Fund A · series:S000000001'}).click();
+    await waitForStatus('=Fund A · fund · Page 1');
+    assert.deepEqual(calls.at(-1)[1], {reporter_id:reporterFor('fund'),lane:'fund',release_id:release,limit:'25'});
 
     wrongCursorRelease = true;
     await page.locator('#db-back').click();
