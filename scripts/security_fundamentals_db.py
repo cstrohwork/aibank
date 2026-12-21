@@ -895,8 +895,23 @@ def publish_snapshot(source, destination, source_revision):
                     raise ValueError('snapshot integrity or issuer coverage mismatch')
                 if db.execute('PRAGMA foreign_key_check').fetchone():
                     raise ValueError('snapshot foreign key check failed')
-            if previous and not result['changed'] and not result['identity_changes'] and not result['market_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION and previous['counts'].get('stored_archived_facts') == result['stored_archived_facts']:
-                return dict(previous, published=False, refresh=result)
+                # Bind the read contract to the database bytes. A normalization-only
+                # upgrade must not overwrite a retained manifest with the same DB hash.
+                db.execute('CREATE TABLE IF NOT EXISTS snapshot_contract ('
+                           'singleton INTEGER PRIMARY KEY CHECK(singleton=1), '
+                           'normalization_version TEXT NOT NULL, source_revision TEXT NOT NULL)')
+                contract = db.execute('SELECT normalization_version,source_revision '
+                                      'FROM snapshot_contract WHERE singleton=1').fetchone()
+                unchanged = (previous and not result['changed'] and not result['identity_changes']
+                             and not result['market_changes']
+                             and previous['normalization_version'] == NORMALIZATION_VERSION
+                             and previous['counts'].get('stored_archived_facts') == result['stored_archived_facts'])
+                if unchanged and contract is not None and tuple(contract) == (
+                        previous['normalization_version'], previous['source_revision']):
+                    return dict(previous, published=False, refresh=result)
+                db.execute('INSERT OR REPLACE INTO snapshot_contract VALUES (1,?,?)',
+                           (NORMALIZATION_VERSION, source_revision))
+                db.commit()
             digest = file_sha256(stage)
             filename = 'fundamentals-' + digest + '.sqlite'
             target = destination / filename
@@ -916,8 +931,21 @@ def publish_snapshot(source, destination, source_revision):
                 'previous_database': previous['database'] if previous else None,
                 'scope': 'available local SEC caches; not index universe or production coverage',
             }
-            # Store a manifest for each generation before switching the active pointer.
-            for path in (destination / (filename + '.json'), pointer):
+            # A content-addressed manifest is immutable. Reuse an already retained
+            # identical generation, but refuse conflicting metadata rather than
+            # silently destroying the rollback record.
+            retained_manifest = destination / (filename + '.json')
+            if retained_manifest.exists():
+                retained = json.loads(retained_manifest.read_text())
+                identity = ('database', 'sha256', 'bytes', 'source_revision',
+                            'normalization_version', 'cache_issuer_denominator', 'counts', 'scope')
+                if any(retained.get(k) != manifest[k] for k in identity):
+                    raise ValueError('retained generation manifest conflict')
+                manifest = retained
+                paths = (pointer,)
+            else:
+                paths = (retained_manifest, pointer)
+            for path in paths:
                 tmp = pathlib.Path(work) / 'manifest.json'
                 with tmp.open('w') as handle:
                     json.dump(manifest, handle, sort_keys=True)

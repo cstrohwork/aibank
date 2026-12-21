@@ -148,3 +148,15 @@ later visible filings/amendments for the reviewed periods and early cutoffs.
 It does not infer continuing-only quarterly amounts, other metrics or future
 periods. This is a narrow source-backed pilot bridge pending branch CI and
 independent release review; actual new catalog extraction remains open.
+
+## Read-contract generation identity
+
+Snapshot SQLite bytes now include a singleton normalization-version and pinned
+source-revision record. A normalization-only upgrade with unchanged facts
+therefore creates a distinct checksum-addressed generation rather than replacing
+the previous generation's manifest. Unchanged compatible replays keep the
+original generation; a legacy snapshot without the record is migrated once.
+An existing retained manifest is reused only if its immutable metadata agrees;
+conflicting metadata fails closed before the current pointer changes. Rollback
+across normalization versions requires the corresponding compatible reader code.
+This is an isolated branch candidate, not a hosted storage or release change.

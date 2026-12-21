@@ -192,6 +192,37 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(pointer.read_bytes(), current)
 
 
+    def test_normalization_upgrade_preserves_generation_manifest(self):
+        from unittest.mock import patch
+        root = pathlib.Path(self.temp.name)
+        source = root / 'contract-source'
+        (source / 'companyfacts').mkdir(parents=True)
+        cik = '0000320193'
+        fixture = ROOT / 'CapitalSignal/data/fundamentals/companyfacts'
+        shutil.copyfile(fixture / (cik + '.json.gz'),
+                        source / 'companyfacts' / (cik + '.json.gz'))
+        destination = root / 'contract-snapshots'
+        first = sf.publish_snapshot(source, destination, 'pinned-revision-1')
+        prior_path = destination / (first['database'] + '.json')
+        prior_bytes = prior_path.read_bytes()
+        prior_db = destination / first['database']
+        self.assertFalse(sf.publish_snapshot(source, destination, 'unchanged-revision')['published'])
+        with patch.object(sf, 'NORMALIZATION_VERSION', 'test-next-contract'):
+            second = sf.publish_snapshot(source, destination, 'pinned-revision-2')
+            self.assertTrue(second['published'])
+            self.assertEqual(second['refresh']['changed'], 0)
+            self.assertNotEqual(first['sha256'], second['sha256'])
+            self.assertEqual(second['previous_database'], first['database'])
+            self.assertEqual(prior_path.read_bytes(), prior_bytes)
+            self.assertEqual(sf.file_sha256(prior_db), first['sha256'])
+            with sqlite3.connect(destination / second['database']) as db:
+                self.assertEqual(db.execute('SELECT normalization_version,source_revision '
+                                            'FROM snapshot_contract').fetchone(),
+                                 ('test-next-contract', 'pinned-revision-2'))
+            self.assertFalse(sf.publish_snapshot(source, destination, 'unchanged-revision')['published'])
+        self.assertEqual(json.loads(prior_bytes)['normalization_version'], sf.NORMALIZATION_VERSION)
+
+
     def test_original_filing_history_survives_incremental_refresh(self):
         # Synthetic subsequent filings exercise retention, not claimed SEC data.
         root = pathlib.Path(self.temp.name)
