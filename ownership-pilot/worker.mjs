@@ -50,6 +50,32 @@ async function releaseCoverage(db, meta) {
   }));
 }
 
+async function releaseCoverageCounts(db, meta) {
+  const approved = Object.entries(securities);
+  const placeholders = approved.map(() => '(?, ?)').join(', ');
+  const result = await db.prepare(`
+    WITH approved(ticker, security_id) AS (VALUES ${placeholders}),
+         lanes(lane) AS (VALUES ('firm'), ('fund'))
+    SELECT approved.ticker, approved.security_id, lanes.lane,
+           COUNT(p.accession) AS position_rows,
+           COUNT(DISTINCT p.reporter_id) AS distinct_reporters,
+           COUNT(DISTINCT p.accession) AS distinct_filings
+    FROM approved CROSS JOIN lanes
+    LEFT JOIN ownership_positions p ON p.release_id = ? AND p.report_period = ?
+       AND p.security_id = approved.security_id AND p.lane = lanes.lane
+    GROUP BY approved.ticker, approved.security_id, lanes.lane
+    ORDER BY approved.ticker, lanes.lane
+  `).bind(...approved.flat(), meta.release_id, meta.report_period).all();
+  const issuers = new Map(approved.map(([ticker, security_id]) =>
+    [ticker, {ticker, security_id, firm:false, fund:false, counts:{}}]));
+  for (const {ticker, lane, position_rows, distinct_reporters, distinct_filings} of result.results) {
+    const issuer = issuers.get(ticker);
+    issuer[lane] = position_rows > 0;
+    issuer.counts[lane] = {position_rows, distinct_reporters, distinct_filings};
+  }
+  return [...issuers.values()].sort((a,b) => a.ticker.localeCompare(b.ticker));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
@@ -61,10 +87,12 @@ export default {
     const coverageRoute = url.pathname === '/ownership/v1/coverage';
     if (!coverageRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
     const params = url.searchParams;
-    const allowedFields = coverageRoute ? ['release_id'] : queryFields;
+    const allowedFields = coverageRoute ? ['release_id', 'include_counts'] : queryFields;
     if ([...params.keys()].some(key => !allowedFields.includes(key) || params.getAll(key).length !== 1)) {
       return reply({error:'invalid ownership query'},400);
     }
+    const counts = params.get('include_counts');
+    if (counts !== null && counts !== '1') return reply({error:'invalid coverage count option'},400);
     const releasePin = params.get('release_id');
     if (releasePin !== null && !/^[a-z0-9-]{1,128}$/.test(releasePin)) return reply({error:'invalid release pin'},400);
     const position = coverageRoute ? null : positionRequest(params, releasePin);
@@ -77,7 +105,8 @@ export default {
         return reply({error:'ownership release changed; restart pagination'},409);
       }
       if (coverageRoute) {
-        const issuers = await releaseCoverage(env.OWNERSHIP_DB, meta);
+        const issuers = counts === '1' ? await releaseCoverageCounts(env.OWNERSHIP_DB, meta)
+          : await releaseCoverage(env.OWNERSHIP_DB, meta);
         return reply({release_id: meta.release_id, period: meta.report_period, issuers});
       }
       const {ticker, reporterId, lane, scope, cursor, limit} = position;

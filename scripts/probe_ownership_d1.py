@@ -76,7 +76,7 @@ def probe_selection(fetch, release, period, selector, value, lane, expected, *, 
     return len(ordered)
 
 
-def probe(fetch, audit, release, *, page_size=25, issuer_only=False):
+def probe(fetch, audit, release, *, page_size=25, issuer_only=False, verify_counts=False):
     if not 1 <= page_size <= 250 or not audit["rows"]:
         raise ValueError("a nonempty audit and a page size between 1 and 250 are required")
     period = audit["period"]
@@ -88,6 +88,8 @@ def probe(fetch, audit, release, *, page_size=25, issuer_only=False):
         expected = signature(security, [reporter, name, *rest])
         by_ticker[tickers[security], lane].append(expected)
         by_reporter[reporter, lane].append(expected)
+    if verify_counts and issuer_only:
+        raise ValueError("coverage counts require the paginated Worker")
     availability = {
         "release_id": release, "period": period,
         "issuers": [
@@ -96,8 +98,20 @@ def probe(fetch, audit, release, *, page_size=25, issuer_only=False):
             for ticker, sid in SECURITIES.items()
         ],
     }
-    if not issuer_only and fetch("coverage", {"release_id": release}) != availability:
-        raise ValueError("issuer and lane availability differs from the audit")
+    coverage_fields = {"release_id": release}
+    if verify_counts:
+        coverage_fields["include_counts"] = "1"
+        for issuer in availability["issuers"]:
+            counts = {}
+            for lane in ("firm", "fund"):
+                rows = by_ticker.get((issuer["ticker"], lane), ())
+                # signature() starts with accession, source ordinal, security and reporter.
+                counts[lane] = {"position_rows": len(rows),
+                                "distinct_reporters": len({row[3] for row in rows}),
+                                "distinct_filings": len({row[0] for row in rows})}
+            issuer["counts"] = counts
+    if not issuer_only and fetch("coverage", coverage_fields) != availability:
+        raise ValueError("issuer and lane coverage differs from the audit")
     issuer_counts = {
         f"{lane}:{ticker}": probe_selection(fetch, release, period, "ticker", ticker, lane, rows,
                                              page_size=page_size, issuer_only=issuer_only)
@@ -110,7 +124,7 @@ def probe(fetch, audit, release, *, page_size=25, issuer_only=False):
                                                   lane, rows, page_size=page_size, issuer_only=False)
             for (reporter, lane), rows in sorted(by_reporter.items())
         }
-        if fetch("coverage", {"release_id": release}) != availability:
+        if fetch("coverage", coverage_fields) != availability:
             raise ValueError("release coverage changed during the probe")
     return {"release_id": release, "period": period, "issuer_counts": issuer_counts,
             "reporter_counts": reporter_counts, "coverage_verified": not issuer_only}
@@ -124,6 +138,7 @@ def main():
     parser.add_argument("--page-size", type=int, default=25)
     parser.add_argument("--issuer-only", action="store_true",
                         help="check the existing unpaginated issuer contract only")
+    parser.add_argument("--coverage-counts", action="store_true", help="also reconcile issuer/lane counts")
     args = parser.parse_args()
     try:
         audit = args.audit.read_bytes()
@@ -134,7 +149,7 @@ def main():
         ):
             raise ValueError("release ID does not match the reviewed audit")
         result = probe(get_json, json.loads(audit), args.release_id,
-                       page_size=args.page_size, issuer_only=args.issuer_only)
+                       page_size=args.page_size, issuer_only=args.issuer_only, verify_counts=args.coverage_counts)
     except (HTTPException, OSError, AttributeError, KeyError, TypeError, ValueError, InvalidOperation) as error:
         parser.error(str(error))
     print(json.dumps(result, sort_keys=True))

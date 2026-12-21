@@ -55,6 +55,31 @@ class OwnershipProbeTests(unittest.TestCase):
         self.assertEqual(self.calls[0], self.calls[-1])
         self.assertTrue(all(fields["release_id"] == "active" for _, fields in self.calls))
 
+    def test_verifies_counts_without_confusing_rows_filers_and_reporters(self):
+        def fetch(route, fields):
+            result = self.fetch(route, fields)
+            if route == "coverage":
+                self.assertEqual(fields["include_counts"], "1")
+                for issuer in result["issuers"]:
+                    count = issuer["ticker"] == "KDP"
+                    issuer["counts"] = {
+                        lane: {"position_rows": int(count) * (2 if lane == "firm" else 1),
+                               "distinct_reporters": int(count), "distinct_filings": int(count)}
+                        for lane in ("firm", "fund")
+                    }
+            return result
+
+        self.assertTrue(probe(fetch, self.audit, "active", verify_counts=True)["coverage_verified"])
+
+        def overcounts(route, fields):
+            result = fetch(route, fields)
+            if route == "coverage":
+                next(i for i in result["issuers"] if i["ticker"] == "KDP")["counts"]["firm"]["distinct_reporters"] = 2
+            return result
+
+        with self.assertRaisesRegex(ValueError, "coverage differs"):
+            probe(overcounts, self.audit, "active", verify_counts=True)
+
     def test_legacy_check_uses_only_existing_unpinned_issuer_queries(self):
         result = probe(self.fetch, self.audit, "active", issuer_only=True)
         self.assertFalse(result["coverage_verified"])

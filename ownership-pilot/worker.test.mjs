@@ -149,3 +149,34 @@ test('coverage rejects selectors, duplicate pins, unapproved origins and writes'
     assert.equal((await worker.fetch(coverageReq(suffix, init), {})).status, status);
   }
 });
+
+test('opt-in coverage counts preserve distinct filings and reporters within each lane', async () => {
+  const data = [
+    {ticker: 'KDP', security_id: 'cusip:49271V100', lane: 'firm',
+      position_rows: 12, distinct_reporters: 3, distinct_filings: 4},
+    {ticker: 'KDP', security_id: 'cusip:49271V100', lane: 'fund',
+      position_rows: 7, distinct_reporters: 7, distinct_filings: 7},
+  ];
+  const db = {OWNERSHIP_DB: {prepare(sql) {
+    return {
+      all: async () => ({results: [{release_id: 'active-1', report_period: '2026-09-30'}]}),
+      bind(...params) {
+        assert.match(sql, /COUNT\(DISTINCT p\.reporter_id\)/);
+        assert.match(sql, /COUNT\(DISTINCT p\.accession\)/);
+        assert.deepEqual(params.slice(-2), ['active-1', '2026-09-30']);
+        return {all: async () => ({results: data})};
+      },
+    };
+  }}};
+  const response = await worker.fetch(coverageReq('?include_counts=1&release_id=active-1'), db);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.issuers.find(row => row.ticker === 'KDP'), {
+    ticker: 'KDP', security_id: 'cusip:49271V100', firm: true, fund: true,
+    counts: {firm: {position_rows: 12, distinct_reporters: 3, distinct_filings: 4},
+             fund: {position_rows: 7, distinct_reporters: 7, distinct_filings: 7}},
+  });
+  assert.equal((await worker.fetch(coverageReq('?include_counts=0'), {})).status, 400);
+  assert.equal((await worker.fetch(coverageReq('?include_counts=1&include_counts=1'), {})).status, 400);
+  assert.equal((await worker.fetch(coverageReq('?include_counts=1&release_id=retired'), db)).status, 409);
+});
