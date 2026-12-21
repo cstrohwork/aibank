@@ -152,6 +152,8 @@ See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-stateme
 
 Use the exact readback receipt with verified counts from both releases, both reviewed audit digests, and every contributing filing’s pinned SEC verification receipt. The planner emits both guarded batches and records the receipt digests, counts by lane and coverage for the candidate. A mismatched audit, digest, issuer count or original position prevents either batch from being generated.
 
+Activation can retain or advance the reporting period. An older period can pass historical staging and readback without replacing the current release. The separately generated rollback batch can still restore the previously active period after a quarter rollover.
+
 ```bash
 python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" "$AUDIT_FILE" "$AUDIT_SHA" \
   "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA" --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" \

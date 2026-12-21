@@ -72,6 +72,26 @@ class OwnershipD1TransitionTests(unittest.TestCase):
             self.batch("activate")
         self.assertEqual(self.current(), [(self.active,)])
 
+    def test_older_period_cannot_activate_but_a_new_period_can_roll_back(self):
+        june = ("2026-06-30", "2026-12-19")
+        september = ("2026-09-30", "2026-12-19")
+        with self.assertRaisesRegex(ValueError, "report period predates the current release"):
+            plan_transitions(self.receipt, candidate_dates=june, retained_dates=september)
+        self.assertEqual(self.current(), [(self.active,)])
+
+        self.db.execute("ALTER TABLE ownership_releases ADD COLUMN report_period TEXT")
+        self.db.execute("ALTER TABLE ownership_releases ADD COLUMN published_at TEXT")
+        self.db.executemany("UPDATE ownership_releases SET report_period=?, published_at=? WHERE release_id=?",
+                            [(*june, self.active), (*september, self.candidate)])
+        self.db.commit()
+        self.plan = plan_transitions(self.receipt, candidate_dates=september, retained_dates=june)
+        self.batch("activate")
+        self.assertEqual(self.current(), [(self.candidate,)])
+        self.batch("rollback")
+        self.assertEqual(self.current(), [(self.active,)])
+        self.assertEqual(self.db.execute("SELECT report_period FROM ownership_releases WHERE status='active'").fetchone(),
+                         (june[0],))
+
     def test_postcondition_rolls_back_failed_second_update(self):
         self.db.executescript("""
             CREATE TRIGGER skip_stage_activation BEFORE UPDATE ON ownership_releases

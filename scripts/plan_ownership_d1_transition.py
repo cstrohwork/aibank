@@ -3,6 +3,7 @@
 
 import argparse
 from dataclasses import dataclass
+from datetime import date
 from decimal import InvalidOperation
 import json
 from pathlib import Path
@@ -62,6 +63,9 @@ def row_checks(release, rows):
 
 def transition(source, target, target_status, *, source_rows=(), target_rows=()):
     forward = target_status == "staged"
+    if (forward and source.report_period is not None and target.report_period is not None
+            and date.fromisoformat(target.report_period) < date.fromisoformat(source.report_period)):
+        raise ValueError("candidate report period predates the current release; keep it staged for historical review")
     source_check, source_params = source.check("active", check_dates=forward)
     target_check, target_params = target.check(target_status, check_dates=True)
     sole_active = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
