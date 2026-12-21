@@ -97,3 +97,15 @@ stale status counters. The mapped issuer denominator excludes out-of-universe
 pilots, while all four fixed pilot CIKs are checked separately. A cache with all
 catalog keys but no observations is extraction-complete, not financial-statement
 coverage. This does not add a schedule or request any SEC data.
+
+## Incremental original-filing history
+
+A refresh of the collector's latest annual and quarterly tables retains previously
+observed accessions in the incremental SQLite snapshot. An updated parse of the
+same accession replaces only the corresponding table. The filed read endpoint
+selects one eligible accession (latest period, then filed date and deterministic
+accession tie-break), not a mixture of different filings. Optional ISO
+`period_end` selects an exact historical period, subject to the filing cutoff.
+A partial newer amendment stays partial. A cold build from latest-only caches
+cannot reconstruct filings that were never retained; acceptance timestamps and
+historical backfill remain separate gates. No new source data is claimed.

@@ -21,7 +21,7 @@ CIK = re.compile(r'[0-9]{10}\Z')
 GENERATION = re.compile(r'fundamentals-([a-f0-9]{64})\.sqlite\Z')
 ROUTES = {
     'coverage': set(), 'search': {'q', 'limit'},
-    'filed': {'cik', 'frequency', 'asof'},
+    'filed': {'cik', 'frequency', 'asof', 'period_end'},
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'summary': {'cik', 'frequency', 'asof'},
@@ -101,13 +101,12 @@ def create_app(directory, manifest_name='current.json'):
                             raise ValueError('invalid frequency')
                         if not db.execute('SELECT 1 FROM issuer WHERE cik=?', (cik,)).fetchone():
                             return respond(start_response, '404 Not Found', {'error': 'issuer not covered'})
-                        if route == 'filed':
-                            data = sf.statements(db, cik, frequency, asof)
-                        elif route == 'normalized':
+                        if route in ('filed', 'normalized'):
                             end = p.get('period_end')
                             if end and dt.date.fromisoformat(end).isoformat() != end:
                                 raise ValueError('ISO date required')
-                            data = sf.normalized_statements(db, cik, frequency, asof, end)
+                            reader = sf.statements if route == 'filed' else sf.normalized_statements
+                            data = reader(db, cik, frequency, asof, end)
                         elif route == 'history':
                             metric = p.get('metric', '')
                             if metric not in TAGS:

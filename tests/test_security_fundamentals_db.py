@@ -158,6 +158,65 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(pointer.read_bytes(), current)
 
 
+    def test_original_filing_history_survives_incremental_refresh(self):
+        # Synthetic subsequent filings exercise retention, not claimed SEC data.
+        root = pathlib.Path(self.temp.name)
+        source = root / 'filed-history-source'
+        (source / 'companyfacts').mkdir(parents=True)
+        (source / 'filed_statements').mkdir()
+        cik = '0000320193'
+        fixture = ROOT / 'CapitalSignal/data/fundamentals'
+        cache = source / 'companyfacts' / (cik + '.json.gz')
+        filed = source / 'filed_statements' / (cik + '.json')
+        shutil.copyfile(fixture / 'companyfacts' / cache.name, cache)
+        shutil.copyfile(fixture / 'filed_statements' / filed.name, filed)
+        original = json.loads(filed.read_text())
+        annual = original['periods']['annual']
+        # Use a controlled earlier and later filing date, leaving table content
+        # as a fixture. The first snapshot must remain independently readable.
+        annual.update(accession='fixture-old', period_end='2024-12-31', filed='2025-02-01')
+        filed.write_text(json.dumps(original))
+        dest = root / 'filed-history-snapshots'
+        first = sf.publish_snapshot(source, dest, 'old')
+        annual.update(accession='fixture-new', period_end='2025-12-31', filed='2026-02-01')
+        filed.write_text(json.dumps(original))
+        second = sf.publish_snapshot(source, dest, 'new')
+        self.assertEqual(second['counts']['stored_statements'], first['counts']['stored_statements'] + 3)
+        self.assertFalse(sf.publish_snapshot(source, dest, 'new')['published'])
+        # An amendment containing only one table cannot borrow two older
+        # tables and pretend that the three came from the same filing.
+        annual.update(accession='fixture-amended', filed='2026-03-01')
+        name = next(iter(annual['statements']))
+        annual['statements'] = {name: annual['statements'][name]}
+        filed.write_text(json.dumps(original))
+        third = sf.publish_snapshot(source, dest, 'amended')
+        self.assertEqual(third['counts']['stored_statements'], second['counts']['stored_statements'] + 1)
+        from security_fundamentals_api import create_app
+        from urllib.parse import urlencode
+        app = create_app(dest)
+        def query(asof, period_end=None):
+            status = []
+            params = dict(cik=cik, frequency='annual', asof=asof)
+            if period_end is not None:
+                params['period_end'] = period_end
+            body = b''.join(app({'REQUEST_METHOD': 'GET', 'PATH_INFO': '/v1/fundamentals/filed',
+                                'QUERY_STRING': urlencode(params)}, lambda s, h: status.append(s)))
+            self.assertEqual(status, ['200 OK'])
+            return json.loads(body)['data']
+        for asof, end, accession, count in (
+                ('2025-03-01', None, 'fixture-old', 3),
+                ('2026-02-15', None, 'fixture-new', 3),
+                ('2026-03-02', None, 'fixture-amended', 1),
+                ('2026-03-02', '2024-12-31', 'fixture-old', 3)):
+            result = query(asof, end)
+            self.assertEqual(len(result), count)
+            self.assertEqual({row['accession'] for row in result}, {accession})
+        self.assertEqual(query('2026-03-02', '2023-12-31'), [])
+        self.assertEqual(query('2025-01-01'), [])
+        self.assertEqual(sf.file_sha256(dest / first['database']), first['sha256'])
+        self.assertEqual(sf.file_sha256(dest / second['database']), second['sha256'])
+
+
     def test_proxy_identity_refresh_publishes_without_fact_changes(self):
         root = pathlib.Path(self.temp.name)
         source = root / 'identity-source'

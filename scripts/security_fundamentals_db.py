@@ -136,7 +136,8 @@ def ingest(db, cache, statement_path=None):
             db.execute('INSERT INTO source_file VALUES (?,?,?) ON CONFLICT(cik,kind) DO UPDATE SET sha256=excluded.sha256',
                        (cik, 'companyfacts', digest))
         if statement is not None and old.get('filed_statements') != statement_digest:
-            db.execute('DELETE FROM filed_statement WHERE cik=?', (cik,))
+            # The collector holds only the newest annual and quarterly filing.
+            # Keep earlier accessions in an incremental snapshot for as-of reads.
             for period_type, period in statement.get('periods', {}).items():
                 if period_type not in ('annual', 'quarterly'):
                     continue
@@ -144,7 +145,10 @@ def ingest(db, cache, statement_path=None):
                     url = table.get('source_url', '')
                     if not url.startswith('https://www.sec.gov/Archives/edgar/data/') or not table.get('rows'):
                         raise ValueError(f'Unverified filed statement: {cik}/{name}')
-                    db.execute('INSERT INTO filed_statement VALUES (?,?,?,?,?,?,?,?,?,?)',
+                    db.execute('INSERT INTO filed_statement VALUES (?,?,?,?,?,?,?,?,?,?) '
+                               'ON CONFLICT(cik,period_type,statement,accession) DO UPDATE SET '
+                               'form=excluded.form,period_end=excluded.period_end,filed=excluded.filed,'
+                               'title=excluded.title,source_url=excluded.source_url,rows_json=excluded.rows_json',
                                (cik, period_type, name, period['accession'], period['form'],
                                 period['period_end'], period['filed'], table.get('title', ''), url,
                                 json.dumps(table['rows'], separators=(',', ':'))))
@@ -467,15 +471,31 @@ def metrics(db, cik, frequency='annual', asof=None):
             'multiples_status': 'unavailable_without_dated_price_and_share_count_source'}
 
 
-def statements(db, cik, period_type='annual', asof=None):
+def statements(db, cik, period_type='annual', asof=None, period_end=None):
+    """Return one eligible original filing, never mix tables across accessions."""
     if period_type not in ('annual', 'quarterly'):
         raise ValueError('period_type must be annual or quarterly')
     asof = asof or dt.date.today().isoformat()
     dt.date.fromisoformat(asof)
+    sql = ('SELECT accession FROM filed_statement WHERE cik=? AND period_type=? '
+           'AND filed<=? AND period_end<=?')
+    args = [cik, period_type, asof, asof]
+    if period_end is not None:
+        dt.date.fromisoformat(period_end)
+        if period_end > asof:
+            raise ValueError('period_end cannot follow asof')
+        sql += ' AND period_end=?'
+        args.append(period_end)
+    # Filing dates (not acceptance times) are available in the existing cache.
+    # Accession is a deterministic tie break; no intraday ordering is claimed.
+    latest = db.execute(sql + ' ORDER BY period_end DESC,filed DESC,accession DESC LIMIT 1',
+                        args).fetchone()
+    if not latest:
+        return []
     return [dict(row, rows=json.loads(row['rows_json'])) for row in
-            db.execute('SELECT * FROM filed_statement WHERE cik=? AND period_type=? AND filed<=? '
-                       'AND period_end<=? ORDER BY period_end DESC,statement',
-                       (cik, period_type, asof, asof))]
+            db.execute('SELECT * FROM filed_statement WHERE cik=? AND period_type=? '
+                       'AND accession=? AND filed<=? AND period_end<=? ORDER BY statement',
+                       (cik, period_type, latest[0], asof, asof))]
 
 
 
@@ -753,7 +773,7 @@ def main():
             q.add_argument('--frequency', default='annual')
         if name in ('statements', 'normalized'):
             q.add_argument('--period', default='annual')
-        if name == 'normalized':
+        if name in ('statements', 'normalized'):
             q.add_argument('--period-end')
     args = p.parse_args()
     if args.command == 'snapshot':
@@ -773,7 +793,7 @@ def main():
         elif args.command == 'normalized':
             output = normalized_statements(db, args.cik, args.period, args.asof, args.period_end)
         else:
-            output = statements(db, args.cik, args.period, args.asof)
+            output = statements(db, args.cik, args.period, args.asof, args.period_end)
     print(json.dumps(output, separators=(',', ':')))
 
 
