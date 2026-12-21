@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile two reviewed D1 ownership releases for the same reporting period."""
+"""Reconcile D1 ownership releases or compare disclosed amounts across periods."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -8,7 +8,9 @@ from decimal import Decimal, Inexact, InvalidOperation, localcontext
 import json
 from pathlib import Path
 
-from verify_ownership_d1_readback import MAX_PAGE_SIZE, POSITION_COLUMNS, audit_pages, position_key, read_audit
+from verify_ownership_d1_readback import (
+    MAX_PAGE_SIZE, POSITION_COLUMNS, audit_pages, position_key, read_audit, verify_audit_coverage,
+)
 
 
 def inventory(audit):
@@ -69,7 +71,7 @@ def reported_amounts(totals):
     return dict(zip(("shares", "value_usd"), (format(value, "f") for value in totals), strict=True))
 
 
-def reporter_changes(baseline, candidate):
+def reporter_changes(baseline, candidate, *, across_periods=False):
     prior, new = reporter_groups(baseline), reporter_groups(candidate)
     results = []
     # Canonical rows have at most 38 digits. Leave room to sum many rows and
@@ -90,16 +92,20 @@ def reporter_changes(baseline, candidate):
             elif prior_totals != new_totals:
                 outcome = "reported_totals_changed"
             else:
-                outcome = "source_rows_changed"
+                outcome = "reported_totals_unchanged" if across_periods else "source_rows_changed"
             delta = None
             if before and after:
                 delta = reported_amounts(tuple(right - left for left, right in zip(prior_totals, new_totals)))
-            results.append({
+            change = {
                 "lane": lane, "security_id": security, "reporter_id": reporter, "outcome": outcome,
                 "before": reported_amounts(prior_totals) if before else None,
                 "after": reported_amounts(new_totals) if after else None,
                 "delta": delta,
-            })
+            }
+            if across_periods:
+                change["before_accessions"] = sorted({row[7] for row in before.values()})
+                change["after_accessions"] = sorted({row[7] for row in after.values()})
+            results.append(change)
     return results
 
 
@@ -127,15 +133,32 @@ def compare_audits(before, after):
     }
 
 
+def compare_periods(before, after):
+    if date.fromisoformat(before["period"]) >= date.fromisoformat(after["period"]):
+        raise ValueError("period comparison requires an earlier baseline reporting period")
+    before_coverage, after_coverage = verify_audit_coverage(before), verify_audit_coverage(after)
+    if before_coverage.keys() != after_coverage.keys():
+        raise ValueError("period comparison requires matching declared issuer and lane scopes")
+    baseline, candidate = inventory(before), inventory(after)
+    return {
+        "before_period": before["period"], "after_period": after["period"],
+        "before_coverage": before_coverage, "after_coverage": after_coverage,
+        "reporter_position_changes": reporter_changes(baseline, candidate, across_periods=True),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("before_sha256")
     parser.add_argument("after", type=Path)
     parser.add_argument("after_sha256")
+    parser.add_argument("--across-periods", action="store_true",
+                        help="compare disclosed reporter amounts for matching scopes in two reporting periods")
     args = parser.parse_args()
+    compare = compare_periods if args.across_periods else compare_audits
     try:
-        result = compare_audits(
+        result = compare(
             read_audit(args.before, args.before_sha256), read_audit(args.after, args.after_sha256)
         )
     except (OSError, KeyError, TypeError, ValueError, InvalidOperation, Inexact) as error:

@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from compare_ownership_d1_audits import compare_audits
+from compare_ownership_d1_audits import compare_audits, compare_periods
 
 
 PERIOD = "2026-09-30"
@@ -58,6 +58,30 @@ class OwnershipReleaseComparisonTests(unittest.TestCase):
         change = compare_audits(audit(prior, added), audit(replacement, added))["reporter_position_changes"][0]
         self.assertEqual(change["outcome"], "reported_totals_changed")
         self.assertEqual(change["delta"]["value_usd"], "0.000000000000000002")
+
+    def test_compares_disclosed_periods_without_treating_missing_funds_as_zero(self):
+        prior = position(1, lane="fund")
+        prior[4] = "2026-06-30"
+        prior[7] = "0000000001-26-000009"
+        later = position(1, lane="fund")
+        fund_only_in_prior = prior.copy()
+        fund_only_in_prior[2] = "series:S000000002"
+        fund_only_in_prior[8] = 2
+        before = dict(audit(prior, fund_only_in_prior, period="2026-06-30"), coverage={"fund:KDP": 2})
+        after = dict(audit(later), coverage={"fund:KDP": 1})
+        report = compare_periods(before, after)
+        matched, missing = report["reporter_position_changes"]
+        self.assertEqual(matched["outcome"], "reported_totals_unchanged")
+        self.assertEqual(matched["before_accessions"], [prior[7]])
+        self.assertEqual(matched["after_accessions"], [later[7]])
+        self.assertEqual(matched["delta"], {"shares": "0.00", "value_usd": "0.00"})
+        self.assertEqual(missing["outcome"], "coverage_removed")
+        self.assertIsNone(missing["after"])
+        self.assertIsNone(missing["delta"])
+        with self.assertRaisesRegex(ValueError, "earlier baseline"):
+            compare_periods(after, before)
+        with self.assertRaisesRegex(ValueError, "matching declared issuer and lane scopes"):
+            compare_periods(before, dict(after, coverage={"fund:KDP": 1, "firm:KDP": 0}))
 
     def test_rejects_cross_period_and_duplicate_source_keys(self):
         original = audit(position(1))
