@@ -29,8 +29,15 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       const url = new URL(route.request().url());
       const fields = Object.fromEntries(url.searchParams);
       const coverage = url.pathname.endsWith('/coverage');
-      calls.push([coverage ? 'coverage' : 'positions', fields]);
+      const search = url.pathname.endsWith('/reporters');
+      calls.push([coverage ? 'coverage' : search ? 'reporters' : 'positions', fields]);
       const reply = (status, json) => route.fulfill({status, json, headers: {'Access-Control-Allow-Origin': '*'}});
+      if (search) {
+        if (release === 'legacy') return reply(404, {});
+        const reporter = position(1,fields.lane);
+        return reply(200,{release_id:release,period,lane:fields.lane,
+          reporters:[{reporter_id:reporter.reporter_id,reporter_name:reporter.reporter_name}],truncated:false});
+      }
       if (coverage) {
         if (release === 'legacy') return reply(404, {});
         if (fields.include_counts && !countsEnabled) return reply(400, {});
@@ -61,12 +68,28 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     assert.equal(await page.locator('#db-rows button').count(), 0);
     assert.deepEqual(calls.find(([kind]) => kind === 'positions')[1], {ticker: 'NVDA', lane: 'firm'});
 
+    const submitReporter = async query => {
+      await page.locator('#db-reporter-query').fill(query);
+      await page.locator('#db-reporter-search button[type="submit"]').click();
+    };
+    await submitReporter('Firm');
+    await page.getByText('Reporter search is unavailable on the current reader.').waitFor();
+    assert.equal(await page.locator('#db-rows tr').count(),2);
+
     release = 'canonical-' + 'a'.repeat(64);
     await page.locator('#db-search button[type="submit"]').click();
     await waitForStatus('25 source lines');
     assert.deepEqual(calls.slice(-3,-1), [['coverage',{include_counts:'1'}],['coverage',{}]]);
     assert.doesNotMatch(await page.locator('#db-health').textContent(), /Audited release coverage/);
     countsEnabled = true;
+    await submitReporter('Firm A');
+    await page.getByRole('button', {name:'=Firm A · cik:0000000001'}).waitFor();
+    assert.deepEqual(calls.at(-1), ['reporters',{lane:'firm',q:'Firm A'}]);
+    await page.getByRole('button', {name:'=Firm A · cik:0000000001'}).click();
+    await waitForStatus('=Firm A · firm · Page 1');
+    assert.deepEqual(calls.at(-1)[1], {reporter_id:reporterFor('firm'),lane:'firm',release_id:release,limit:'25'});
+    await page.locator('#db-back').click();
+    await waitForStatus('NVDA · firm · Page 1');
     await page.setViewportSize({width:390,height:844});
     const mobile = await page.locator('#db-rows').evaluate(rows => {
       const tableViewport = rows.closest('.scroll');
