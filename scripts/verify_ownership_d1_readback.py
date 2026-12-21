@@ -78,6 +78,9 @@ def readback_queries(release, audit, page_size=MAX_PAGE_SIZE, *, retained=None, 
         queries.extend(position_queries(release, audit_pages(audit, page_size)))
     if retained is not None:
         queries.extend(position_queries(retained_id, audit_pages(retained_audit, page_size)))
+    # Wrangler retrieves the pages in separate calls. Recheck the release state
+    # after the final page before issuing a receipt for that phase.
+    queries.append(queries[0])
     return queries
 
 
@@ -171,13 +174,13 @@ def verify_readback(audit, pin, retained_id, observed, page_size=MAX_PAGE_SIZE, 
     active_id = release if phase == "activated" else retained_id
     pages = audit_pages(audit, page_size) if phase != "rolled-back" else []
     retained_pages = audit_pages(retained_audit, page_size) if retained_audit is not None else []
-    if not isinstance(observed, list) or len(observed) != len(pages) + len(retained_pages) + 1 or any(
+    if not isinstance(observed, list) or len(observed) != len(pages) + len(retained_pages) + 2 or any(
         not isinstance(item, dict) or item.get("success") is not True
         or not isinstance(item.get("results"), list)
         or any(not isinstance(row, dict) for row in item["results"])
         for item in observed
     ):
-        raise ValueError("expected one successful D1 metadata result and all ordered position pages")
+        raise ValueError("expected successful D1 metadata checks and all ordered position pages")
     releases = observed[0]["results"]
     active = [item for item in releases if item.get("status") == "active"]
     if len(active) != 1 or active[0].get("release_id") != active_id:
@@ -204,9 +207,11 @@ def verify_readback(audit, pin, retained_id, observed, page_size=MAX_PAGE_SIZE, 
         expected_candidate.update(report_period=audit["period"], published_at=audit["release_date"])
     if any(by_id[release].get(key) != value for key, value in expected_candidate.items()):
         raise ValueError(f"{candidate_status} release metadata does not match the audit")
+    if observed[-1]["results"] != releases:
+        raise ValueError("release metadata changed during D1 readback")
 
     verify_pages(candidate_status, release, pages, observed[1:len(pages) + 1])
-    verify_pages("retained", retained_id, retained_pages, observed[len(pages) + 1:])
+    verify_pages("retained", retained_id, retained_pages, observed[len(pages) + 1:-1])
     receipt = {"release_id": release, "retained_release_id": retained_id,
                "audit_sha256": pin, "source_database_sha256": audit["manifest_sha256"],
                "retained_audit_sha256": retained["audit_sha256"],

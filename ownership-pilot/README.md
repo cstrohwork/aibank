@@ -140,6 +140,8 @@ Use independently reviewed audit digests for the candidate and the active releas
 
 The verifier checks the active rollback release and the staged candidate’s stored snapshot and audit digests. It matches every position field for both releases to the respective reviewed audits, including decimal values, accession, source row and SEC URL. It emits both verified row counts and metadata pins. A legacy release’s stored digest can differ from the digest of its published audit, so the receipt identifies the separately reviewed retained audit digest. The pages cover the complete ordered key space, including before and after the audited positions. Each query returns up to one extra line to detect unexpected data. Reuse a receipt only for the candidate and retained release it identifies. Activation must be separately reviewed and use a D1 atomic batch.
 
+The query list reads release metadata before and after the position pages. If the returned release states or digests differ, discard the results and collect a new readback for the current phase. Activation still requires the atomic batch below, which rechecks the exact rows before changing the active release.
+
 See [D1 SQL statements](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [Wrangler D1 execute](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-execute).
 
 ### Prepare the reviewed activation and rollback batches

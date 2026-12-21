@@ -86,7 +86,7 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
             reordered = [{"success": True, "results": [dict(row) for row in db.execute(query)]}
                          for query in queries]
             # The two sets of position signatures match, so a replay must still fail on the release ID.
-            reordered[-8:] = reordered[1:9]
+            reordered[-9:-1] = reordered[1:9]
             with self.assertRaisesRegex(ValueError, "retained readback page 1 belongs to another release"):
                 verify_readback(audit, pin, baseline, reordered, 5, retained_audit=source)
             self.assertEqual(sum(receipt["coverage"].values()), 36)

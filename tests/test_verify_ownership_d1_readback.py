@@ -136,13 +136,24 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "active release is missing"):
             self.verify()
 
+    def test_rejects_release_metadata_drift_after_the_position_pages(self):
+        queries = readback_queries(self.release, self.audit, 1)
+        self.assertEqual(queries[0], queries[-1])
+        results = self.read_results(1)
+        with self.db:
+            self.db.execute("UPDATE ownership_releases SET status='retired' WHERE release_id=?", (self.active,))
+            self.db.execute("UPDATE ownership_releases SET status='active' WHERE release_id=?", (self.release,))
+        results[-1]["results"] = [dict(row) for row in self.db.execute(queries[-1])]
+        with self.assertRaisesRegex(ValueError, "release metadata changed during D1 readback"):
+            verify_readback(self.audit, self.pin, self.active, results, 1)
+
     def test_range_readback_rejects_truncated_reordered_and_unexpected_rows(self):
         results = self.read_results(1)
         self.assertEqual(verify_readback(self.audit, self.pin, self.active, results, 1)["verified_rows"], 2)
         with self.assertRaisesRegex(ValueError, "all ordered position pages"):
             verify_readback(self.audit, self.pin, self.active, results[:-1], 1)
         with self.assertRaisesRegex(ValueError, "differ on page 1"):
-            verify_readback(self.audit, self.pin, self.active, [results[0], results[2], results[1]], 1)
+            verify_readback(self.audit, self.pin, self.active, [results[0], results[2], results[1], results[3]], 1)
         for after in (False, True):
             row = list(self.audit["rows"][1 if after else 0])
             row[7] = "9999999999-26-999999" if after else "0000000000-26-000001"
