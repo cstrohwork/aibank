@@ -385,6 +385,47 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(sf.history(self.db, record['cik'], 'revenue', asof='2025-06-01')[0]['value'], 120)
 
 
+    def test_removed_and_corrected_fact_archive(self):
+        source = pathlib.Path(self.temp.name) / '0000000001.json.gz'
+        cik = '0000000001'
+        point = {'taxonomy': 'us-gaap', 'tag': 'Revenues', 'unit': 'USD',
+                 'start': '2024-01-01', 'end': '2024-12-31', 'val': 100,
+                 'filed': '2025-02-01', 'accn': 'a', 'form': '10-K'}
+        unchanged = dict(point, start='2023-01-01', end='2023-12-31', val=90)
+        withdrawn = dict(point, start='2022-01-01', end='2022-12-31', val=80)
+        record = {'cik': cik, 'entity_name': 'Example Corp',
+                  'retrieved_at': '2026-01-01T00:00:00+00:00',
+                  'source_url': 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000000001.json',
+                  'fields': {'revenue': [point, unchanged, withdrawn]}}
+        def write():
+            source.write_bytes(gzip.compress(json.dumps(record).encode(), mtime=0))
+            return sf.file_sha256(source)
+        first_digest = write()
+        self.assertEqual(sf.ingest(self.db, source)['archived_facts'], 0)
+        record['retrieved_at'] = '2026-01-02T00:00:00+00:00'
+        record['fields']['revenue'] = [dict(point, val=110), unchanged]
+        write()
+        self.assertEqual(sf.ingest(self.db, source)['archived_facts'], 2)
+        archived = self.db.execute(
+            'SELECT value,cache_sha256,cache_retrieved_at FROM fact_archive ORDER BY value').fetchall()
+        self.assertEqual([tuple(r) for r in archived],
+                         [(80, first_digest, '2026-01-01T00:00:00+00:00'),
+                          (100, first_digest, '2026-01-01T00:00:00+00:00')])
+        self.assertEqual([r['value'] for r in sf.history(self.db, cik, 'revenue')], [110, 90])
+        self.assertFalse(sf.ingest(self.db, source)['changed'])
+        record['fields']['revenue'] = {'invalid': 'shape'}
+        write()
+        with self.assertRaises(ValueError):
+            sf.ingest(self.db, source)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fact_archive').fetchone()[0], 2)
+        self.assertEqual([r['value'] for r in sf.history(self.db, cik, 'revenue')], [110, 90])
+        # Successful retry after transaction rollback must not leave a temp table.
+        record['fields']['revenue'] = [unchanged]
+        write()
+        self.assertEqual(sf.ingest(self.db, source)['archived_facts'], 1)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fact_archive').fetchone()[0], 3)
+        self.assertEqual([r['value'] for r in sf.history(self.db, cik, 'revenue')], [90])
+
     def test_period_aligned_summary_and_derived_cash_flow(self):
         cik = '0000000001'
         path = pathlib.Path(self.temp.name) / (cik + '.json.gz')

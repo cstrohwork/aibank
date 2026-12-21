@@ -48,6 +48,21 @@ CREATE TABLE IF NOT EXISTS fact (
 );
 CREATE INDEX IF NOT EXISTS fact_lookup ON fact(cik,metric,end_date DESC,filed DESC);
 CREATE INDEX IF NOT EXISTS fact_vintage ON fact(cik,filed,accession);
+-- Preserve observations removed or corrected by a subsequent cache version.
+-- They are audit evidence, not active facts or an inferred SEC amendment.
+CREATE TABLE IF NOT EXISTS fact_archive (
+ cik TEXT NOT NULL, metric TEXT NOT NULL, taxonomy TEXT NOT NULL, tag TEXT NOT NULL,
+ unit TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,
+ filed TEXT NOT NULL, accession TEXT NOT NULL, form TEXT NOT NULL,
+ fiscal_year INTEGER, fiscal_period TEXT, frame TEXT NOT NULL,
+ value REAL NOT NULL, source_url TEXT NOT NULL,
+ cache_sha256 TEXT NOT NULL, cache_retrieved_at TEXT NOT NULL,
+ FOREIGN KEY(cik) REFERENCES issuer(cik)
+);
+CREATE INDEX IF NOT EXISTS archived_fact_lookup ON fact_archive(cik,metric,end_date,filed);
+CREATE UNIQUE INDEX IF NOT EXISTS archived_fact_identity ON fact_archive(
+ cik,metric,taxonomy,tag,unit,start_date,end_date,filed,accession,form,frame,value,cache_sha256
+);
 CREATE TABLE IF NOT EXISTS filed_statement (
  cik TEXT NOT NULL, period_type TEXT NOT NULL, statement TEXT NOT NULL,
  accession TEXT NOT NULL, form TEXT NOT NULL, period_end TEXT NOT NULL,
@@ -102,8 +117,9 @@ def ingest(db, cache, statement_path=None):
         (cik, ticker, observed_at)).fetchone())
     if not ticker_missing and old.get('companyfacts') == digest and (statement is None or old.get('filed_statements') == statement_digest):
         return {'cik': cik, 'changed': False, 'facts': 0, 'statements': 0}
-    count = statements = 0
+    count = statements = archived = 0
     with db:
+        prior_cache_time = db.execute('SELECT retrieved_at FROM issuer WHERE cik=?', (cik,)).fetchone()
         db.execute('INSERT INTO issuer VALUES (?,?,?,?,?) ON CONFLICT(cik) DO UPDATE SET '
                    'name=excluded.name,companyfacts_url=excluded.companyfacts_url,'
                    'retrieved_at=excluded.retrieved_at,source_sha256=excluded.source_sha256',
@@ -117,6 +133,9 @@ def ingest(db, cache, statement_path=None):
                        (cik, ticker, observed_at, statement_digest,
                         'CapitalSignal/data/fundamentals/filed_statements/' + cik + '.json'))
         if old.get('companyfacts') != digest:
+            if old.get('companyfacts'):
+                # Stage only this changed issuer, inside the same transaction.
+                db.execute('CREATE TEMP TABLE prior_fact AS SELECT * FROM fact WHERE cik=?', (cik,))
             db.execute('DELETE FROM fact WHERE cik=?', (cik,))
             for metric, observations in record['fields'].items():
                 if not isinstance(observations, list):
@@ -133,6 +152,15 @@ def ingest(db, cache, statement_path=None):
                                 p['end'], p['filed'], p['accn'], p['form'], p.get('fy'), p.get('fp'),
                                 p.get('frame') or '', value, record['source_url']))
                     count += 1
+            if old.get('companyfacts'):
+                # Set difference is null-safe for optional fiscal metadata.
+                # Preserve replaced or withdrawn rows, not unchanged observations.
+                cursor = db.execute(
+                    'INSERT OR IGNORE INTO fact_archive SELECT missing.*,?,? FROM '
+                    '(SELECT * FROM prior_fact EXCEPT SELECT * FROM fact WHERE cik=?) AS missing',
+                    (old['companyfacts'], prior_cache_time[0], cik))
+                archived = cursor.rowcount
+                db.execute('DROP TABLE prior_fact')
             db.execute('INSERT INTO source_file VALUES (?,?,?) ON CONFLICT(cik,kind) DO UPDATE SET sha256=excluded.sha256',
                        (cik, 'companyfacts', digest))
         if statement is not None and old.get('filed_statements') != statement_digest:
@@ -155,7 +183,7 @@ def ingest(db, cache, statement_path=None):
                     statements += 1
             db.execute('INSERT INTO source_file VALUES (?,?,?) ON CONFLICT(cik,kind) DO UPDATE SET sha256=excluded.sha256',
                        (cik, 'filed_statements', statement_digest))
-    return {'cik': cik, 'changed': True, 'facts': count, 'statements': statements}
+    return {'cik': cik, 'changed': True, 'facts': count, 'statements': statements, 'archived_facts': archived}
 
 
 PROXY_TICKER_SOURCE = 'CapitalSignal/data/fundamentals/universe.json'
@@ -371,6 +399,8 @@ def build(db, folder, limit=None):
             'identity_changes': identity_changes,
             'facts_written': sum(x['facts'] for x in results),
             'statements_written': sum(x['statements'] for x in results),
+            'archived_facts_written': sum(x.get('archived_facts', 0) for x in results),
+            'stored_archived_facts': db.execute('SELECT count(*) FROM fact_archive').fetchone()[0],
             'issuers': db.execute('SELECT count(*) FROM issuer').fetchone()[0],
             'stored_facts': db.execute('SELECT count(*) FROM fact').fetchone()[0],
             'stored_statements': db.execute('SELECT count(*) FROM filed_statement').fetchone()[0]}
@@ -703,7 +733,7 @@ def publish_snapshot(source, destination, source_revision):
                     raise ValueError('snapshot integrity or issuer coverage mismatch')
                 if db.execute('PRAGMA foreign_key_check').fetchone():
                     raise ValueError('snapshot foreign key check failed')
-            if previous and not result['changed'] and not result['identity_changes'] and not result['market_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION:
+            if previous and not result['changed'] and not result['identity_changes'] and not result['market_changes'] and previous['normalization_version'] == NORMALIZATION_VERSION and previous['counts'].get('stored_archived_facts') == result['stored_archived_facts']:
                 return dict(previous, published=False, refresh=result)
             digest = file_sha256(stage)
             filename = 'fundamentals-' + digest + '.sqlite'
@@ -720,7 +750,7 @@ def publish_snapshot(source, destination, source_revision):
                 'source_revision': source_revision, 'published_at': dt.datetime.now(dt.timezone.utc).isoformat(),
                 'normalization_version': NORMALIZATION_VERSION,
                 'cache_issuer_denominator': len(expected),
-                'counts': {k: result[k] for k in ('issuers', 'stored_facts', 'stored_statements', 'stored_market_inputs')},
+                'counts': {k: result[k] for k in ('issuers', 'stored_facts', 'stored_statements', 'stored_market_inputs', 'stored_archived_facts')},
                 'previous_database': previous['database'] if previous else None,
                 'scope': 'available local SEC caches; not index universe or production coverage',
             }

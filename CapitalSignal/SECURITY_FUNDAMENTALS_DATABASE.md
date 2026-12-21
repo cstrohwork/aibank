@@ -12,7 +12,7 @@ python scripts/security_fundamentals_db.py --db /tmp/security-fundamentals.sqlit
 python -m unittest tests/test_security_fundamentals_db.py -v
 ```
 
-Omit `--limit` to ingest every locally available `companyfacts/*.json.gz` cache. Each issuer refresh is transactional. Unchanged source hashes skip replay, while changed hashes replace only that issuer's derived facts. Original filing tables are separate and preserve the SEC report URL, accession, period, filing date and cell layout. Lookup indexes cover issuer, metric, period and filing vintage.
+Omit `--limit` to ingest every locally available `companyfacts/*.json.gz` cache. Each issuer refresh is transactional. Unchanged source hashes skip replay, while changed hashes replace only that issuer's active derived facts; removed observations are retained separately for audit. Original filing tables are separate and preserve the SEC report URL, accession, period, filing date and cell layout. Lookup indexes cover issuer, metric, period and filing vintage.
 
 `history` requires both the financial period end and filing date to precede `--asof`. Annual and quarterly duration filters avoid presenting YTD cash flow as a discrete quarter. The latest eligible filing of each period is chosen; original vintages remain in `fact` for earlier as-of queries. Derived margins require matching revenue and earnings start/end dates and expose input accessions. The API currently marks market multiples unavailable, because the existing cache has no validated dated security prices and enterprise value inputs. Never infer prices or historical ticker identity from current universe holdings.
 
@@ -109,3 +109,17 @@ accession tie-break), not a mixture of different filings. Optional ISO
 A partial newer amendment stays partial. A cold build from latest-only caches
 cannot reconstruct filings that were never retained; acceptance timestamps and
 historical backfill remain separate gates. No new source data is claimed.
+
+## Incremental fact removal and correction audit
+
+A changed companyfacts cache retains the set difference from the preceding active
+cache in fact_archive, including its exact cached-file SHA-256 and retrieval
+timestamp. Unchanged rows are not duplicated. A corrected same-accession value
+or withdrawn observation is retained as audit evidence, not automatically
+relabeled as an SEC amendment or used as an active normalized input. The archive
+and replacement happen in one issuer transaction; replay and failed refresh do
+not change retained evidence. The snapshot manifest counts active and archived
+facts separately. A cold build cannot reconstruct prior cache captures; date-only
+filing as-of queries are not full capture-time vintage queries. Archived facts
+are currently available for local database audit, not a hosted API. No new SEC
+acquisition, storage provisioning or production change is claimed.
