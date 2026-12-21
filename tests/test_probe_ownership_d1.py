@@ -31,6 +31,14 @@ class OwnershipProbeTests(unittest.TestCase):
                 {"ticker": ticker, "security_id": security, "firm": ticker == "KDP", "fund": ticker == "KDP"}
                 for ticker, security in SECURITIES.items()
             ]}
+        if route == "reporters":
+            name, reporter, queries = {
+                "firm": ("Manager", "cik:0000000001", {"manage"}),
+                "fund": ("Fund", "series:S000000001", {"fun"}),
+            }[fields["lane"]]
+            self.assertIn(fields["q"], queries | {reporter})
+            return {**common, "lane": fields["lane"], "truncated": False,
+                    "reporters": [{"reporter_id": reporter, "reporter_name": name}]}
         selector = "ticker" if "ticker" in fields else "reporter_id"
         value, lane = fields[selector], fields["lane"]
         rows = [row for row in self.rows
@@ -52,6 +60,7 @@ class OwnershipProbeTests(unittest.TestCase):
         self.assertEqual(result["issuer_counts"], {"firm:KDP": 2, "fund:KDP": 1})
         self.assertEqual(result["reporter_counts"], {"firm:cik:0000000001": 2, "fund:series:S000000001": 1})
         self.assertTrue(result["coverage_verified"])
+        self.assertEqual(result["reporter_search_checks"], {"firm": 2, "fund": 2})
         self.assertEqual(self.calls[0], self.calls[-1])
         self.assertTrue(all(fields["release_id"] == "active" for _, fields in self.calls))
 
@@ -84,7 +93,19 @@ class OwnershipProbeTests(unittest.TestCase):
         result = probe(self.fetch, self.audit, "active", issuer_only=True)
         self.assertFalse(result["coverage_verified"])
         self.assertEqual(result["reporter_counts"], {})
+        self.assertEqual(result["reporter_search_checks"], {})
         self.assertEqual(self.calls, [("positions", {"ticker": "KDP", "lane": lane}) for lane in ("firm", "fund")])
+
+    def test_rejects_search_results_from_wrong_lane_or_generation(self):
+        def broken(route, fields):
+            result = self.fetch(route, fields)
+            if route == "reporters" and fields["lane"] == "fund":
+                result.update(overrides)
+            return result
+
+        for overrides in ({"lane": "firm"}, {"release_id": "old"}, {"reporters": []}, {"truncated": True}):
+            with self.subTest(overrides=overrides), self.assertRaisesRegex(ValueError, "fund reporter search differs"):
+                probe(broken, self.audit, "active")
 
     def test_rejects_wrong_release_same_count_changes_and_bad_continuation(self):
         def broken(route, fields):

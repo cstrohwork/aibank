@@ -19,6 +19,8 @@ SECURITIES = {
 }
 FIELDS = ("reporter_id", "reporter_name", "shares", "value_usd", "accession",
           "source_row", "filing_date", "source_url")
+ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+REPORTER_SEARCH_LIMIT = 25
 
 
 def get_json(route, fields):
@@ -76,6 +78,36 @@ def probe_selection(fetch, release, period, selector, value, lane, expected, *, 
     return len(ordered)
 
 
+def probe_reporter_search(fetch, release, period, lane, names):
+    """Check a name substring and a canonical ID against the audited lane."""
+    reporter = min(names)
+    # Use a filing-name prefix within the Worker request limit. ASCII casing
+    # follows SQLite rather than Python's Unicode case folding.
+    name = min(names[reporter]).strip()
+    if len(name) > 2:
+        name = name[:min(len(name) - 1, 24)].rstrip()
+    queries = [reporter]
+    if len(name) >= 2 and not re.search(r"[\x00-\x1f\x7f]", name):
+        queries.append(name.translate(ASCII_LOWER))
+
+    for query in queries:
+        needle = query.translate(ASCII_LOWER)
+        matches = []
+        for reporter_id, aliases in names.items():
+            matching_names = [alias for alias in aliases if needle in alias.translate(ASCII_LOWER)]
+            if needle == reporter_id.translate(ASCII_LOWER):
+                matching_names = aliases
+            if matching_names:
+                matches.append({"reporter_id": reporter_id, "reporter_name": min(matching_names)})
+        matches.sort(key=lambda row: (row["reporter_name"].translate(ASCII_LOWER), row["reporter_id"]))
+        expected = {"release_id": release, "period": period, "lane": lane,
+                    "reporters": matches[:REPORTER_SEARCH_LIMIT],
+                    "truncated": len(matches) > REPORTER_SEARCH_LIMIT}
+        if fetch("reporters", {"release_id": release, "lane": lane, "q": query}) != expected:
+            raise ValueError(f"{lane} reporter search differs from the audit for {query!r}")
+    return len(queries)
+
+
 def probe(fetch, audit, release, *, page_size=25, issuer_only=False, verify_counts=False):
     if not 1 <= page_size <= 250 or not audit["rows"]:
         raise ValueError("a nonempty audit and a page size between 1 and 250 are required")
@@ -117,17 +149,23 @@ def probe(fetch, audit, release, *, page_size=25, issuer_only=False, verify_coun
                                              page_size=page_size, issuer_only=issuer_only)
         for (ticker, lane), rows in sorted(by_ticker.items())
     }
-    reporter_counts = {}
+    reporter_counts, reporter_search_checks = {}, {}
     if not issuer_only:
         reporter_counts = {
             f"{lane}:{reporter}": probe_selection(fetch, release, period, "reporter_id", reporter,
                                                   lane, rows, page_size=page_size, issuer_only=False)
             for (reporter, lane), rows in sorted(by_reporter.items())
         }
+        for lane in ("firm", "fund"):
+            names = {reporter: {row[4] for row in rows}
+                     for (reporter, reporter_lane), rows in by_reporter.items() if reporter_lane == lane}
+            if names:
+                reporter_search_checks[lane] = probe_reporter_search(fetch, release, period, lane, names)
         if fetch("coverage", coverage_fields) != availability:
             raise ValueError("release coverage changed during the probe")
     return {"release_id": release, "period": period, "issuer_counts": issuer_counts,
-            "reporter_counts": reporter_counts, "coverage_verified": not issuer_only}
+            "reporter_counts": reporter_counts, "reporter_search_checks": reporter_search_checks,
+            "coverage_verified": not issuer_only}
 
 
 def main():
