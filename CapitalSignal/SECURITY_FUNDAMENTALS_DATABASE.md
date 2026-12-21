@@ -160,3 +160,21 @@ An existing retained manifest is reused only if its immutable metadata agrees;
 conflicting metadata fails closed before the current pointer changes. Rollback
 across normalization versions requires the corresponding compatible reader code.
 This is an isolated branch candidate, not a hosted storage or release change.
+
+
+## Original balance-sheet row fallback (four-issuer pilot)
+
+Normalization v2.3 uses exact original consolidated balance-sheet row labels
+for a bounded set of USD balance-sheet metrics when the corresponding
+Companyfacts observation is absent, never when multiple duration contexts
+are ambiguous. The original filing selection and report date are shared with
+the filed view. Current-column date, reporting scale, SEC accession/URL,
+unique row, cell layout and signed numeric format must agree. KDP's separate
+annual footnote column is explicitly supported; absent rows and dashes are
+not zero. Newer visible amendments, nonmatching layouts and ambiguous labels
+stay unavailable. No inference of current debt, total equity, or total debt
+from broader or differently scoped lines. Source inputs are original rendered
+rows, not fabricated XBRL tags; summary raw facts remain strictly XBRL and
+derived current ratio can use aligned filed observations. Regressions use the
+eight actual retained annual/quarterly pilot balance sheets. This does not
+acquire new SEC data or claim wider normalized coverage or deployment.

@@ -469,7 +469,7 @@ def metrics(db, cik, frequency='annual', asof=None):
     observations = {name: available[name] for name in names}
     # Keep the raw-fact compatibility field strictly source facts. A derived
     # quarterly cash flow is not a SEC fact; consumers use observations.
-    facts = {name: (o['inputs'][0] if o and len(o['inputs']) == 1 else None)
+    facts = {name: (o['inputs'][0] if o and o['method'] == 'reported' and len(o['inputs']) == 1 else None)
              for name, o in observations.items()}
 
     def calculation(numerator, denominator, operation):
@@ -540,7 +540,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.2'
+NORMALIZATION_VERSION = '2.3'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -758,6 +758,109 @@ def reviewed_spgi_cash_flow(db, cik, metric, period_end, asof):
             'review_scope': 'consolidated as originally filed; not a continuing-only comparison'}
 
 
+
+# Bounded pilot mapping of unambiguous consolidated balance-sheet line items.
+# Do not guess total debt, equity scope, or absent rows from adjacent labels.
+FILED_BALANCE_LABELS = {
+    'current_assets': ('total current assets',),
+    'current_liabilities': ('total current liabilities',),
+    'cash_and_equivalents': ('cash and cash equivalents', 'cash and cash equivalent'),
+    'inventory': ('inventories',),
+    'accounts_receivable': ('accounts receivable, net', 'trade accounts receivable, net'),
+    'property_plant_equipment': ('property and equipment, net', 'property, plant and equipment, net',
+                                 'property, plant, and equipment, net'),
+    'goodwill': ('goodwill',),
+    'accounts_payable': ('accounts payable',),
+    'retained_earnings': ('retained earnings', 'retained income',
+                          'retained earnings/(accumulated deficit)'),
+}
+FILED_BALANCE_PILOTS = {'0001045810', '0000320193', '0001418135', '0000064040'}
+
+
+def filed_balance_observations(db, cik, frequency, period_end, asof):
+    """Parse only reviewed pilot table layouts with an exact date and USD scale.
+
+    This is rendered-row provenance, not a reconstruction of XBRL tags.
+    Original filing selection is shared with the filed view.
+    """
+    if cik not in FILED_BALANCE_PILOTS:
+        return {}
+    report = next((r for r in statements(db, cik, frequency, asof, period_end)
+                   if r['statement'] == 'balance_sheet'), None)
+    if not report or report['form'] != ('10-K' if frequency == 'annual' else '10-Q'):
+        return {}
+    accession = report['accession']
+    prefix = ('https://www.sec.gov/Archives/edgar/data/' + str(int(cik)) + '/'
+              + accession.replace('-', '') + '/')
+    if (not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
+            or not report['source_url'].startswith(prefix)
+            or not re.fullmatch(r'R[0-9]+\.htm', report['source_url'][len(prefix):])):
+        return {}
+    # Do not fall back through a visible later amendment, even when it
+    # supplies no usable rendered balance sheet.
+    if db.execute("SELECT 1 FROM fact WHERE cik=? AND end_date=? AND filed<=? "
+                  "AND form IN ('10-K/A','10-Q/A') AND filed>=? AND accession<>? LIMIT 1",
+                  (cik, period_end, asof, report['filed'], accession)).fetchone():
+        return {}
+    rows = report['rows']
+    if not rows or len(rows[0]) != 3:
+        return {}
+    header = rows[0]
+    if not all(c.get('header') is True and c.get('rowspan') == 1 for c in header):
+        return {}
+    title = header[0]['text'].strip().lower()
+    match = re.fullmatch(r'(?:condensed )?consolidated balance sheets(?: \(unaudited\))? - usd \(\$\)(?: \$ in (millions|thousands))?', title)
+    if not match:
+        return {}
+    scale = {'millions': 1000000, 'thousands': 1000, None: 1}[match[1]]
+    try:
+        if dt.datetime.strptime(header[1]['text'], '%b. %d, %Y').date().isoformat() != period_end:
+            return {}
+        prior = dt.datetime.strptime(header[2]['text'], '%b. %d, %Y').date().isoformat()
+        if prior >= period_end:
+            return {}
+    except ValueError:
+        return {}
+    label_width = header[0].get('colspan')
+    if label_width not in (1, 2) or any(c.get('colspan') != 1 for c in header[1:]):
+        return {}
+    # Only KDP's reviewed annual layout has a separate footnote column.
+    if label_width == 2 and (cik, frequency) != ('0001418135', 'annual'):
+        return {}
+    output = {}
+    for metric, aliases in FILED_BALANCE_LABELS.items():
+        matches = [row for row in rows[1:] if row and row[0]['text'].strip().lower() in aliases]
+        if len(matches) != 1:
+            continue
+        row = matches[0]
+        if (len(row) != label_width + 2 or
+                any(c.get('colspan') != 1 or c.get('rowspan') != 1 or c.get('header') for c in row)):
+            continue
+        if label_width == 2 and not re.fullmatch(r'(?:\[[0-9]+\])?', row[1]['text'].strip()):
+            continue
+        raw = row[label_width]['text'].strip()
+        # Exact signed integers with optional currency mark/grouping. A dash,
+        # blank, malformed grouping, or text footnote is not zero.
+        number = raw.replace('$ ', '', 1) if raw.startswith('$ ') else raw
+        if not re.fullmatch(r'(?:\([0-9]+(?:,[0-9]{3})*\)|-?[0-9]+(?:,[0-9]{3})*)', number):
+            continue
+        digits = number.strip('()-')
+        if ',' in digits and not re.fullmatch(r'[0-9]{1,3}(?:,[0-9]{3})+', digits):
+            continue
+        reported = int(digits.replace(',', '')) * (-1 if number.startswith(('(', '-')) else 1)
+        value = reported * scale
+        item = {'cik': cik, 'metric': metric, 'taxonomy': 'filed_table',
+                'tag': row[0]['text'], 'source_kind': 'original_filing_row',
+                'value': value, 'reported_value': reported, 'reported_scale': scale,
+                'unit': 'USD', 'start_date': '', 'end_date': period_end,
+                'filed': report['filed'], 'accession': accession, 'form': report['form'],
+                'source_url': report['source_url'], 'reported_text': raw}
+        output[metric] = {'value': value, 'unit': 'USD', 'start_date': '',
+                          'end_date': period_end, 'method': 'filed_balance_sheet_row',
+                          'inputs': [item]}
+    return output
+
+
 def normalized_statements(db, cik, period_type='annual', asof=None, period_end=None):
     """Return a period-aligned, explicitly incomplete normalized statement view."""
     if period_type not in FORMATS:
@@ -786,6 +889,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
         dt.date.fromisoformat(period_end)
         if period_end > asof:
             raise ValueError('period_end cannot follow asof')
+    filed_balance = (filed_balance_observations(db, cik, period_type, period_end, asof)
+                     if period_end else {})
     tables = {}
     for statement, names in NORMALIZED_CATALOG.items():
         table = []
@@ -807,6 +912,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                     value = {'value': p['value'], 'unit': p['unit'],
                              'start_date': p['start_date'], 'end_date': p['end_date'],
                              'method': 'reported', 'inputs': [p]}
+                elif not points and statement == 'balance_sheet':
+                    value = filed_balance.get(metric)
             table.append({'metric': metric, 'status': 'available' if value else 'unavailable',
                           'observation': value})
         tables[statement] = table

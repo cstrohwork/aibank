@@ -70,6 +70,54 @@ class FundamentalsDatabaseTests(unittest.TestCase):
 
 
 
+    def test_filed_balance_sheet_pilot_layouts(self):
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        expected = {
+            ('0001045810', 'annual'): (125605, 32163),
+            ('0001045810', 'quarterly'): (221994, 54361),
+            ('0000320193', 'annual'): (173857, 169915),
+            ('0000320193', 'quarterly'): (149818, 149326),
+            ('0001418135', 'annual'): (5266, 8290),
+            ('0001418135', 'quarterly'): (9614, 18551),
+            ('0000064040', 'annual'): (6296, 7637),
+            ('0000064040', 'quarterly'): (6416, 8718),
+        }
+        for cik in sorted({key[0] for key in expected}):
+            sf.ingest(self.db, source / 'companyfacts' / (cik + '.json.gz'),
+                      source / 'filed_statements' / (cik + '.json'))
+        for (cik, frequency), amounts in expected.items():
+            report = next(r for r in sf.statements(self.db, cik, frequency)
+                          if r['statement'] == 'balance_sheet')
+            end, asof = report['period_end'], report['filed']
+            values = sf.filed_balance_observations(self.db, cik, frequency, end, asof)
+            for metric, amount in zip(('current_assets', 'current_liabilities'), amounts):
+                self.assertEqual(values[metric]['value'], amount * 1000000, (cik, frequency, metric))
+                self.assertEqual(values[metric]['inputs'][0]['source_url'], report['source_url'])
+                self.assertEqual(values[metric]['inputs'][0]['taxonomy'], 'filed_table')
+            # Simulate the old extraction catalog lacking these concepts.
+            with self.db:
+                self.db.execute("DELETE FROM fact WHERE cik=? AND end_date=? "
+                                "AND metric IN ('current_assets','current_liabilities')", (cik, end))
+            normalized = sf.normalized_statements(self.db, cik, frequency, asof, end)
+            balance = {row['metric']: row['observation'] for row in normalized['statements']['balance_sheet']}
+            self.assertEqual(balance['current_assets']['method'], 'filed_balance_sheet_row')
+            self.assertEqual(balance['current_assets']['value'], amounts[0] * 1000000)
+            self.assertEqual(balance['current_liabilities']['value'], amounts[1] * 1000000)
+            before = (sf.dt.date.fromisoformat(asof) - sf.dt.timedelta(days=1)).isoformat()
+            self.assertEqual(sf.filed_balance_observations(self.db, cik, frequency, end, before), {})
+        cik = '0001045810'
+        report = next(r for r in sf.statements(self.db, cik, 'quarterly') if r['statement'] == 'balance_sheet')
+        end, asof = report['period_end'], report['filed']
+        summary = sf.metrics(self.db, cik, 'quarterly', asof)
+        self.assertIsNone(summary['facts']['current_assets'])
+        self.assertAlmostEqual(summary['derived']['current_ratio']['value'], 221994 / 54361)
+        rows = report['rows']
+        rows[0][1]['text'], rows[0][2]['text'] = rows[0][2]['text'], rows[0][1]['text']
+        with self.db:
+            self.db.execute("UPDATE filed_statement SET rows_json=? WHERE cik=? AND accession=? AND statement='balance_sheet'",
+                            (json.dumps(rows), cik, report['accession']))
+        self.assertEqual(sf.filed_balance_observations(self.db, cik, 'quarterly', end, asof), {})
+
     def test_reviewed_spgi_original_filing_cash_flow_bridge(self):
         cik = '0000064040'
         source = ROOT / 'CapitalSignal/data/fundamentals'
