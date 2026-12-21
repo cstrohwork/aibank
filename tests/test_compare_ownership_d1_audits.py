@@ -39,6 +39,26 @@ class OwnershipReleaseComparisonTests(unittest.TestCase):
         self.assertEqual(report["by_security_and_lane"]["firm:cusip:49271V100"]["removed"], 1)
         self.assertEqual(report["by_security_and_lane"]["firm:cusip:78409V104"]["added"], 1)
 
+    def test_separates_amended_source_rows_from_changes_in_disclosed_totals(self):
+        prior = position(1, lane="fund", value="90000000000000.000000000000000001")
+        added = position(2, lane="fund", value="0.000000000000000001")
+        replacement = prior.copy()
+        replacement[7] = "0000000001-26-000023"
+        replacement[9] = "2026-11-14"
+        report = compare_audits(audit(prior, added), audit(replacement, added, position(1)))
+        fund = report["reporter_position_changes"][1]
+        self.assertEqual(fund["outcome"], "source_rows_changed")
+        self.assertEqual(fund["after"], {"shares": "20.50", "value_usd": "90000000000000.000000000000000002"})
+        self.assertEqual(fund["delta"], {"shares": "0.00", "value_usd": "0.000000000000000000"})
+        self.assertEqual(report["reporter_position_changes"][0]["outcome"], "coverage_added")
+        self.assertIsNone(report["reporter_position_changes"][0]["before"])
+        self.assertIsNone(report["reporter_position_changes"][0]["delta"])
+
+        replacement[6] = "90000000000000.000000000000000003"
+        change = compare_audits(audit(prior, added), audit(replacement, added))["reporter_position_changes"][0]
+        self.assertEqual(change["outcome"], "reported_totals_changed")
+        self.assertEqual(change["delta"]["value_usd"], "0.000000000000000002")
+
     def test_rejects_cross_period_and_duplicate_source_keys(self):
         original = audit(position(1))
         with self.assertRaisesRegex(ValueError, "same reporting period"):

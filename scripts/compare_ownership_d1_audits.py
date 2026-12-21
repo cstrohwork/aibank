@@ -4,7 +4,7 @@
 import argparse
 from collections import Counter, defaultdict
 from datetime import date
-from decimal import InvalidOperation
+from decimal import Decimal, Inexact, InvalidOperation, localcontext
 import json
 from pathlib import Path
 
@@ -53,6 +53,56 @@ def group(positions):
     return groups
 
 
+def reporter_groups(positions):
+    groups = defaultdict(dict)
+    for key, row in positions.items():
+        groups[(row[0], row[1], row[2])][key] = row
+    return groups
+
+
+def reporter_totals(positions):
+    return (sum((row[5] for row in positions.values()), Decimal(0)),
+            sum((row[6] for row in positions.values()), Decimal(0)))
+
+
+def reported_amounts(totals):
+    return dict(zip(("shares", "value_usd"), (format(value, "f") for value in totals), strict=True))
+
+
+def reporter_changes(baseline, candidate):
+    prior, new = reporter_groups(baseline), reporter_groups(candidate)
+    results = []
+    # Canonical rows have at most 38 digits. Leave room to sum many rows and
+    # reject an inexact result if an external audit exceeds that envelope.
+    with localcontext() as context:
+        context.prec = 60
+        context.traps[Inexact] = True
+        for lane, security, reporter in sorted(prior.keys() | new.keys()):
+            key = lane, security, reporter
+            before, after = prior.get(key, {}), new.get(key, {})
+            if before == after:
+                continue
+            prior_totals, new_totals = reporter_totals(before), reporter_totals(after)
+            if not before:
+                outcome = "coverage_added"
+            elif not after:
+                outcome = "coverage_removed"
+            elif prior_totals != new_totals:
+                outcome = "reported_totals_changed"
+            else:
+                outcome = "source_rows_changed"
+            delta = None
+            if before and after:
+                delta = reported_amounts(tuple(right - left for left, right in zip(prior_totals, new_totals)))
+            results.append({
+                "lane": lane, "security_id": security, "reporter_id": reporter, "outcome": outcome,
+                "before": reported_amounts(prior_totals) if before else None,
+                "after": reported_amounts(new_totals) if after else None,
+                "delta": delta,
+            })
+    return results
+
+
 def compare_audits(before, after):
     if before["period"] != after["period"]:
         raise ValueError("release reconciliation requires the same reporting period")
@@ -60,6 +110,7 @@ def compare_audits(before, after):
     prior_groups, new_groups = group(baseline), group(candidate)
     return {
         "period": before["period"],
+        "reporter_position_changes": reporter_changes(baseline, candidate),
         "by_lane": {
             lane: changes(
                 {key: row for key, row in baseline.items() if key[0] == lane},
@@ -87,7 +138,7 @@ def main():
         result = compare_audits(
             read_audit(args.before, args.before_sha256), read_audit(args.after, args.after_sha256)
         )
-    except (OSError, KeyError, TypeError, ValueError, InvalidOperation) as error:
+    except (OSError, KeyError, TypeError, ValueError, InvalidOperation, Inexact) as error:
         parser.error(str(error))
     result.update(before_audit_sha256=args.before_sha256, after_audit_sha256=args.after_sha256)
     print(json.dumps(result, sort_keys=True))

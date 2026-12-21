@@ -109,6 +109,8 @@ and headroom separately before staging in Cloudflare.
 python scripts/compare_ownership_d1_audits.py "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA" "$AUDIT_FILE" "$AUDIT_SHA"
 ```
 
+The report also compares exact disclosed shares and USD per reporter, security and lane for the same reporting period. An amendment that changes source rows while preserving amounts is reported separately from a change in totals. Figures apply only to the two scoped releases. A reporter or security missing from either release has an unavailable delta, since coverage changes alone do not establish a trade.
+
 The report compares source keys (lane, SEC accession and normalized source row) and checks exact decimal values and provenance. It lists added, removed, changed and unchanged source lines and before/after coverage by lane and security. A source line that moves to another security is one change in its lane and a removal and addition in the respective security groups. These are release changes within one reporting period. They do not show trades or establish portfolio changes between quarters.
 
 ### Verify the staged release before activation
