@@ -23,6 +23,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     const waitForStatus = text => page.waitForFunction(value =>
       document.querySelector('#db-health').textContent.includes(value), text);
     let release = 'legacy', calls = [];
+    let countsEnabled = false;
     let stale = false, wrongCursorRelease = false, fundId = reporterFor('fund');
     await page.route('**/ownership/v1/**', route => {
       const url = new URL(route.request().url());
@@ -30,10 +31,17 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
       const coverage = url.pathname.endsWith('/coverage');
       calls.push([coverage ? 'coverage' : 'positions', fields]);
       const reply = (status, json) => route.fulfill({status, json, headers: {'Access-Control-Allow-Origin': '*'}});
-      if (coverage) return release === 'legacy' ? reply(404, {}) : reply(200, {
-        release_id: release, period,
-        issuers: ['AAPL', 'KDP', 'NVDA', 'SPGI'].map(ticker => ({ticker, firm: true, fund: true})),
-      });
+      if (coverage) {
+        if (release === 'legacy') return reply(404, {});
+        if (fields.include_counts && !countsEnabled) return reply(400, {});
+        const counts = {
+          firm: {position_rows:26, distinct_reporters:1, distinct_filings:1},
+          fund: {position_rows:26, distinct_reporters:1, distinct_filings:1},
+        };
+        return reply(200, {release_id:release, period, issuers:
+          ['AAPL','KDP','NVDA','SPGI'].map(ticker => ({ticker, firm:true, fund:true, ...(fields.include_counts ? {counts} : {})})),
+        });
+      }
       if (stale && fields.cursor) return reply(409, {});
       const {ticker, reporter_id, lane, cursor} = fields;
       const selector = reporter_id ? {reporter_id} : {ticker};
@@ -56,6 +64,9 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     release = 'canonical-' + 'a'.repeat(64);
     await page.locator('#db-search button[type="submit"]').click();
     await waitForStatus('25 source lines');
+    assert.deepEqual(calls.slice(-3,-1), [['coverage',{include_counts:'1'}],['coverage',{}]]);
+    assert.doesNotMatch(await page.locator('#db-health').textContent(), /Audited release coverage/);
+    countsEnabled = true;
     await page.setViewportSize({width:390,height:844});
     const mobile = await page.locator('#db-rows').evaluate(rows => {
       const tableViewport = rows.closest('.scroll');
@@ -68,8 +79,10 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await page.setViewportSize({width:1280,height:720});
     await page.selectOption('#db-ticker', 'SPGI');
     await waitForStatus('SPGI · firm · Page 1');
+    await waitForStatus('Audited release coverage 26 source lines, 1 reporter, 1 filing');
     await page.locator('#db-rows .db-reporter').first().click();
     await waitForStatus('=Firm A · firm · Page 1');
+    assert.doesNotMatch(await page.locator('#db-health').textContent(), /Audited release coverage/);
     assert.deepEqual(calls.at(-1)[1], {reporter_id: reporterFor('firm'), lane: 'firm', release_id: release, limit: '25'});
     assert.equal(await page.locator('#db-rows tr').first().locator('td').nth(1).textContent(), 'SPGI');
     await page.locator('#db-back').click();
@@ -78,6 +91,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await page.waitForFunction(() => !document.querySelector('#db-next').disabled);
     await page.locator('#db-next').click();
     await waitForStatus('SPGI · fund · Page 2');
+    await waitForStatus('Audited release coverage 26 source lines, 1 reporter, 1 filing');
     assert.equal(await page.locator('#db-rows tr').count(), 1);
     assert.deepEqual(calls.at(-1)[1], {
       ticker: 'SPGI', lane: 'fund', release_id: release, limit: '25', cursor: release + '/fund/SPGI/0000000001-26-000001:25',
@@ -131,6 +145,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await waitForStatus('=Fund A · fund · Page 1');
     await page.locator('#db-next').click();
     await waitForStatus('release changed');
+    assert.doesNotMatch(await page.locator('#db-health').textContent(), /Audited release coverage/);
     assert.equal(await page.locator('#db-rows tr').count(), 0);
     assert.equal(await page.locator('#db-export').isDisabled(), true);
     assert.equal(await page.locator('#db-next').isDisabled(), true);

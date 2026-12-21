@@ -35,7 +35,16 @@
     if (spgi) e('db-ticker').add(new Option('SPGI', 'SPGI'));
   }
 
-  function render(data, page, pinned, reporterName) {
+  function verifiedCounts(issuer, lane) {
+    const counts = issuer?.counts?.[lane];
+    if (!counts) return null;
+    const {position_rows: rows, distinct_reporters: reporters, distinct_filings: filings} = counts;
+    return [rows, reporters, filings].every(n => Number.isSafeInteger(n) && n >= 0) &&
+      rows >= reporters && rows >= filings && (rows > 0) === issuer[lane] &&
+      (reporters > 0) === issuer[lane] && (filings > 0) === issuer[lane] ? counts : null;
+  }
+
+  function render(data, page, pinned, reporterName, issuerCounts) {
     const rows = data.positions.slice().sort((a, b) => Number(b.value_usd) - Number(a.value_usd));
     for (const row of rows) {
       const tr = e('db-rows').insertRow();
@@ -69,7 +78,14 @@
       ' reporting entities on this page' : 'No audited lines for this lane in the active release';
     e('db-health').textContent = 'Live D1 database · ' + (reporterName ?? data.ticker) + ' · ' + data.lane + ' · ' + scope +
       ' · ' + data.period + ' · ' + data.release_id;
-    current = {data, rows, page, reporterName};
+    if (issuerCounts) {
+      const label = (n, noun) => fmt.format(n) + ' ' + (n === 1 ? noun : noun + 's');
+      const {position_rows, distinct_reporters, distinct_filings} = issuerCounts;
+      e('db-health').textContent += ' · Audited release coverage ' + [
+        label(position_rows, 'source line'), label(distinct_reporters, 'reporter'), label(distinct_filings, 'filing'),
+      ].join(', ');
+    }
+    current = {data, rows, page, reporterName, issuerCounts};
     e('db-back').hidden = !data.reporter_id;
     e('db-export').disabled = !rows.length;
     e('db-next').disabled = !data.next_cursor;
@@ -89,10 +105,15 @@
     try {
       let release = previous?.data.release_id;
       let period = previous?.data.period;
+      let issuerCounts = reporterId ? null : previous?.issuerCounts;
       if (!previous) {
         const selected = e('db-ticker').value;
-        const response = await get('coverage');
+        let response = await get('coverage', {include_counts:1});
         if (token !== serial) return;
+        if (response.status === 400) {
+          response = await get('coverage');
+          if (token !== serial) return;
+        }
         if (response.status === 404) {
           updateTickers([]);
         } else {
@@ -108,6 +129,8 @@
           if (Array.from(e('db-ticker').options).some(option => option.value === selected)) {
             e('db-ticker').value = selected;
           }
+          const issuer = coverage.issuers.find(item => item.ticker === e('db-ticker').value);
+          issuerCounts = verifiedCounts(issuer, lane);
         }
       }
       const selector = reporterId ? 'reporter_id' : 'ticker';
@@ -138,7 +161,7 @@
           throw Error('invalid continuation');
         }
       }
-      render(data, previous && !reporter ? previous.page + 1 : 1, Boolean(release), reporterName);
+      render(data, previous && !reporter ? previous.page + 1 : 1, Boolean(release), reporterName, issuerCounts);
     } catch (error) {
       if (token !== serial) return;
       e('db-health').textContent = 'Live pilot unavailable. Existing ownership snapshot above remains available; retry this query.';
