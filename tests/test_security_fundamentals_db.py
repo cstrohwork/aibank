@@ -74,6 +74,54 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         print('FUNDAMENTALS_ANNUAL_CASH_ROW_EVIDENCE '+json.dumps({
             'reviewed_annual_tables':4,'scope':'retained originals, not new acquisition'}),flush=True)
 
+    def test_reviewed_annual_distribution_rows(self):
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        expected = {
+            '0001045810': (974, None),
+            '0000320193': (None, 86390),
+            '0001418135': (1250, None),
+            '0000064040': (1170, 5001),
+        }
+        for cik, amounts in expected.items():
+            sf.ingest(self.db, source/'companyfacts'/(cik+'.json.gz'),
+                      source/'filed_statements'/(cik+'.json'))
+            report = next(r for r in sf.statements(self.db,cik,'annual')
+                          if r['statement']=='cash_flow')
+            end, filed, acc = report['period_end'], report['filed'], report['accession']
+            rows = sf.filed_annual_cash_observations(self.db,cik,end,filed)
+            self.db.execute("DELETE FROM fact WHERE cik=? AND end_date=? AND metric IN "
+                            "('dividends_paid','share_repurchases')", (cik,end))
+            view = sf.normalized_statements(self.db,cik,'annual',filed,end)
+            normalized = {r['metric']:r['observation'] for r in view['statements']['cash_flow']}
+            for metric, amount in zip(('dividends_paid','share_repurchases'),amounts):
+                if amount is None:
+                    self.assertNotIn(metric,rows)
+                    self.assertIsNone(normalized[metric])
+                    continue
+                self.assertEqual(rows[metric]['value'],amount*1000000,(cik,metric))
+                self.assertEqual(normalized[metric],rows[metric])
+                item = rows[metric]['inputs'][0]
+                self.assertEqual(item['source_url'],report['source_url'])
+                self.assertEqual(item['accession'],acc)
+                self.assertEqual(item['unit'],'USD')
+                self.assertEqual(item['reported_value']*item['sign_multiplier']*1000000,
+                                 amount*1000000)
+                # Reversed sign must not be converted to an unconditional abs().
+                mutated = json.loads(json.dumps(report['rows']))
+                row = next(r for r in mutated if r and r[0]['text']==item['tag'])
+                raw = row[1]['text'].strip()
+                row[1]['text'] = raw[1:-1] if raw.startswith('(') else '('+raw+')'
+                self.db.execute("UPDATE filed_statement SET rows_json=? WHERE cik=? "
+                                "AND accession=? AND statement='cash_flow'",
+                                (json.dumps(mutated),cik,acc))
+                self.assertNotIn(metric,sf.filed_annual_cash_observations(self.db,cik,end,filed))
+                self.db.execute("UPDATE filed_statement SET rows_json=? WHERE cik=? "
+                                "AND accession=? AND statement='cash_flow'",
+                                (json.dumps(report['rows']),cik,acc))
+        print('FUNDAMENTALS_DISTRIBUTION_ROW_EVIDENCE '+json.dumps({
+            'reviewed_rows':5,'issuer_denominator':4,
+            'scope':'retained annual originals; not new acquisition'}),flush=True)
+
     def test_reviewed_income_rows_discrete_and_consolidated(self):
         import datetime as dt
         source = ROOT / 'CapitalSignal/data/fundamentals'

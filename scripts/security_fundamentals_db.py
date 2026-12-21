@@ -547,7 +547,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.8'
+NORMALIZATION_VERSION = '2.9'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -1112,6 +1112,17 @@ FILED_ANNUAL_CASH_LABELS = {
                             'capital expenditures'),
 }
 
+# Exact issuer-specific cash distribution rows. Do not equate payments that
+# include dividend equivalents or excise taxes with narrower GAAP concepts.
+# Values are payments (positive) after applying the reviewed presentation sign.
+FILED_ANNUAL_DISTRIBUTION_LABELS = {
+    '0001045810': {'dividends_paid': ('dividends paid', -1)},
+    '0000320193': {'share_repurchases': ('repurchases of common stock', -1)},
+    '0001418135': {'dividends_paid': ('cash dividends paid', 1)},
+    '0000064040': {'dividends_paid': ('dividends paid to shareholders', -1),
+                   'share_repurchases': ('repurchase of treasury shares', -1)},
+}
+
 
 def filed_annual_cash_observations(db, cik, period_end, asof):
     """Exact annual original rows; never use a cumulative quarterly table.
@@ -1173,7 +1184,10 @@ def filed_annual_cash_observations(db, cik, period_end, asof):
            for row in rows[2:]):
         return {}
     output = {}
-    for metric, aliases in FILED_ANNUAL_CASH_LABELS.items():
+    distribution_labels = FILED_ANNUAL_DISTRIBUTION_LABELS.get(cik, {})
+    labels = {**FILED_ANNUAL_CASH_LABELS,
+              **{metric: (label,) for metric, (label, _) in distribution_labels.items()}}
+    for metric, aliases in labels.items():
         matches = [row for row in rows[2:] if row and row[0]['text'].strip().lower() in aliases]
         if len(matches) != 1:
             continue
@@ -1194,7 +1208,10 @@ def filed_annual_cash_observations(db, cik, period_end, asof):
         # KDP renders the PPE payment as positive; AAPL and SPGI as negative.
         # Refuse a reversal rather than taking an unconditional absolute value.
         sign = -1 if metric == 'capital_expenditure' and not kdp else 1
-        if metric in ('capital_expenditure', 'depreciation_amortization') and reported * sign < 0:
+        if metric in distribution_labels:
+            sign = distribution_labels[metric][1]
+        if (metric in ('capital_expenditure', 'depreciation_amortization', 'dividends_paid',
+                       'share_repurchases') and reported * sign < 0):
             continue
         value = reported * sign * 1000000
         item = {'cik': cik, 'metric': metric, 'taxonomy': 'filed_table',
