@@ -23,6 +23,49 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.db = sf.connect(pathlib.Path(self.temp.name) / 'fundamentals.sqlite')
         self.addCleanup(self.db.close)
 
+
+    def test_reviewed_income_rows_discrete_and_consolidated(self):
+        import datetime as dt
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        expected = {
+            '0001045810': {'annual': ('gross_profit',153463000000), 'quarterly': ('gross_profit',86676000000)},
+            '0000320193': {'annual': ('cost_of_revenue',245232000000), 'quarterly': ('cost_of_revenue',54647000000)},
+            '0001418135': {'annual': ('gross_profit',8999000000), 'quarterly': ('gross_profit',3525000000)},
+            '0000064040': {'annual': ('selling_general_administrative',3417000000), 'quarterly': ('selling_general_administrative',660000000)},
+        }
+        actual_anchors = 0
+        for cik, periods in expected.items():
+            sf.ingest(self.db, source/'companyfacts'/(cik+'.json.gz'),
+                      source/'filed_statements'/(cik+'.json'))
+            for frequency,(metric,value) in periods.items():
+                report = next(r for r in sf.statements(self.db,cik,frequency)
+                              if r['statement']=='income_statement')
+                end, filed, acc = report['period_end'], report['filed'], report['accession']
+                observed = sf.filed_income_observations(self.db,cik,frequency,end,filed)
+                if observed:
+                    actual_anchors += 1
+                    self.assertEqual(observed[metric]['value'],value)
+                    self.assertEqual(observed[metric]['inputs'][0]['duration_basis']['accession'],acc)
+                    self.db.execute('DELETE FROM fact WHERE cik=? AND metric=? AND end_date=?',
+                                    (cik,metric,end))
+                    normalized = sf.normalized_statements(self.db,cik,frequency,filed,end)
+                    row = next(r for r in normalized['statements']['income_statement'] if r['metric']==metric)
+                    self.assertEqual(row['observation']['method'],'filed_income_statement_row')
+                    self.assertEqual(row['observation']['value'],value)
+                    if cik=='0000064040' and frequency=='quarterly':
+                        self.assertNotIn('income_tax_expense',observed)
+                self.assertEqual(sf.filed_income_observations(self.db,cik,frequency,end,
+                    (dt.date.fromisoformat(filed)-dt.timedelta(days=1)).isoformat()),{})
+                rows = report['rows']
+                rows[0][1]['text'] = '9 Months Ended'
+                self.db.execute('UPDATE filed_statement SET rows_json=? WHERE cik=? AND accession=? AND statement=?',
+                                (json.dumps(rows),cik,acc,'income_statement'))
+                self.assertEqual(sf.filed_income_observations(self.db,cik,frequency,end,filed),{})
+        print('FUNDAMENTALS_INCOME_ROW_EVIDENCE '+json.dumps({
+            'actual_duration_anchored_tables':actual_anchors,'original_table_denominator':8,
+            'scope':'retained filed tables, not new acquisition'}),flush=True)
+        self.assertGreater(actual_anchors,0)
+
     def test_real_pilot_filing_statements_and_replay(self):
         source = ROOT / 'CapitalSignal/data/fundamentals'
         # Pinned SEC caches and original filing tables, including the KDP test case.

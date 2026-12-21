@@ -540,7 +540,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.3'
+NORMALIZATION_VERSION = '2.4'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -861,6 +861,124 @@ def filed_balance_observations(db, cik, frequency, period_end, asof):
     return output
 
 
+
+# Only exact consolidated USD lines, not EPS, shares, interest or net-income scope.
+FILED_INCOME_LABELS = {
+    'cost_of_revenue': ('cost of revenue', 'cost of sales'),
+    'gross_profit': ('gross profit', 'gross margin'),
+    'research_and_development': ('research and development',),
+    'selling_general_administrative': ('sales, general and administrative',
+        'selling, general and administrative', 'selling, general, and administrative expenses',
+        'selling and general expenses'),
+    'pretax_income': ('income before income tax', 'income before provision for income taxes',
+        'income before taxes on income'),
+    'income_tax_expense': ('income tax expense', 'provision for income taxes',
+        'income tax expense (benefit)', 'provision for taxes on income'),
+}
+
+
+def filed_income_observations(db, cik, frequency, period_end, asof):
+    """Bounded reviewed pilot columns; never substitute YTD for a quarter."""
+    if cik not in FILED_BALANCE_PILOTS:
+        return {}
+    report = next((r for r in statements(db, cik, frequency, asof, period_end)
+                   if r['statement'] == 'income_statement'), None)
+    if not report or report['form'] != ('10-K' if frequency == 'annual' else '10-Q'):
+        return {}
+    acc = report['accession']
+    prefix = 'https://www.sec.gov/Archives/edgar/data/' + str(int(cik)) + '/' + acc.replace('-', '') + '/'
+    if (not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', acc)
+            or not report['source_url'].startswith(prefix)
+            or not re.fullmatch(r'R[0-9]+\.htm', report['source_url'][len(prefix):])):
+        return {}
+    if db.execute("SELECT 1 FROM fact WHERE cik=? AND end_date=? AND filed<=? "
+                  "AND form IN ('10-K/A','10-Q/A') AND filed>=? AND accession<>? LIMIT 1",
+                  (cik, period_end, asof, report['filed'], acc)).fetchone():
+        return {}
+    # Exact duration anchor, not inferred fiscal start from calendar arithmetic.
+    anchors = [dict(r) for r in db.execute(
+        "SELECT * FROM fact WHERE cik=? AND accession=? AND end_date=? AND filed=? "
+        "AND unit='USD' AND metric IN ('revenue','operating_income','net_income') AND start_date<>''",
+        (cik, acc, period_end, report['filed']))]
+    lo, hi = FORMATS[frequency]
+    anchors = [r for r in anchors if lo <= (dt.date.fromisoformat(period_end)
+               - dt.date.fromisoformat(r['start_date'])).days <= hi]
+    if len({r['start_date'] for r in anchors}) != 1:
+        return {}
+    anchor = min(anchors, key=lambda r: (r['metric'] != 'revenue', r['metric'], r['tag']))
+    start = anchor['start_date']
+    rows = report['rows']
+    if len(rows) < 3:
+        return {}
+    h, dates = rows[:2]
+    if len(h) != (2 if frequency == 'annual' else 3) or not all(c.get('header') is True for c in h+dates):
+        return {}
+    match = re.fullmatch(r'(?:condensed )?consolidated statements of (?:income|operations)(?: \(unaudited\))? - usd \(\$\)(?: shares in (?:millions|thousands), \$ in (millions|thousands))?', h[0]['text'].strip().lower())
+    if not match or h[0].get('rowspan') != 2:
+        return {}
+    scale = {'millions': 1000000, 'thousands': 1000, None: 1}[match[1]]
+    kdp_annual = (cik, frequency) == ('0001418135', 'annual')
+    width = 2 if kdp_annual else 1
+    groups = [('12 Months Ended', 4 if kdp_annual else 3)] if frequency == 'annual' else [
+        ('3 Months Ended', 2), ('9 Months Ended', 2)]
+    if h[0].get('colspan') != width or [(c['text'],c.get('colspan')) for c in h[1:]] != groups:
+        return {}
+    if any(c.get('rowspan') != 1 for c in h[1:]+dates):
+        return {}
+    if [c.get('colspan') for c in dates] != ([1,2,1] if kdp_annual else [1]*sum(n for _,n in groups)):
+        return {}
+    try:
+        parsed = [dt.datetime.strptime(c['text'], '%b. %d, %Y').date().isoformat() for c in dates]
+    except ValueError:
+        return {}
+    if parsed[0] != period_end or parsed[1] >= period_end:
+        return {}
+    if frequency == 'quarterly' and parsed[2:] != parsed[:2]:
+        return {}
+    if frequency == 'annual' and not parsed[2] < parsed[1]:
+        return {}
+    body = []
+    for row in rows[2:]:
+        if row and row[0]['text'].strip().lower() in ('products', 'u.s. refreshment beverages',
+                'amounts attributable to s&p global inc. common shareholders:'):
+            break
+        body.append(row)
+    output = {}
+    for metric, aliases in FILED_INCOME_LABELS.items():
+        if (cik, frequency, metric) == ('0000064040','quarterly','income_tax_expense'):
+            continue
+        matches = [r for r in body if r and r[0]['text'].strip().lower() in aliases]
+        if len(matches) != 1:
+            continue
+        row = matches[0]
+        if len(row) != width + sum(n for _,n in groups) or any(
+                c.get('header') or c.get('rowspan') != 1 or c.get('colspan') != 1 for c in row):
+            continue
+        if kdp_annual and row[1]['text'].strip():
+            continue
+        raw = row[width]['text'].strip()
+        number = raw[2:] if raw.startswith('$ ') else raw
+        if not re.fullmatch(r'(?:\([0-9]+(?:,[0-9]{3})*\)|-?[0-9]+(?:,[0-9]{3})*)', number):
+            continue
+        digits = number.strip('()-')
+        if ',' in digits and not re.fullmatch(r'[0-9]{1,3}(?:,[0-9]{3})+', digits):
+            continue
+        reported = int(digits.replace(',', '')) * (-1 if number.startswith(('(', '-')) else 1)
+        value = reported * scale
+        item = {'cik': cik, 'metric': metric, 'taxonomy': 'filed_table',
+                'tag': row[0]['text'], 'source_kind': 'original_filing_row',
+                'value': value, 'reported_value': reported, 'reported_scale': scale,
+                'unit': 'USD', 'start_date': start, 'end_date': period_end,
+                'filed': report['filed'], 'accession': acc, 'form': report['form'],
+                'source_url': report['source_url'], 'reported_text': raw,
+                'duration_basis': {'source_url': anchor['source_url'], 'accession': acc,
+                                   'tag': anchor['tag'], 'start_date': start, 'end_date': period_end}}
+        output[metric] = {'value': value, 'unit': 'USD', 'start_date': start,
+                          'end_date': period_end, 'method': 'filed_income_statement_row',
+                          'inputs': [item]}
+    return output
+
+
 def normalized_statements(db, cik, period_type='annual', asof=None, period_end=None):
     """Return a period-aligned, explicitly incomplete normalized statement view."""
     if period_type not in FORMATS:
@@ -891,6 +1009,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
             raise ValueError('period_end cannot follow asof')
     filed_balance = (filed_balance_observations(db, cik, period_type, period_end, asof)
                      if period_end else {})
+    filed_income = (filed_income_observations(db, cik, period_type, period_end, asof)
+                    if period_end else {})
     tables = {}
     for statement, names in NORMALIZED_CATALOG.items():
         table = []
@@ -914,6 +1034,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                              'method': 'reported', 'inputs': [p]}
                 elif not points and statement == 'balance_sheet':
                     value = filed_balance.get(metric)
+                elif not points and statement == 'income_statement':
+                    value = filed_income.get(metric)
             table.append({'metric': metric, 'status': 'available' if value else 'unavailable',
                           'observation': value})
         tables[statement] = table

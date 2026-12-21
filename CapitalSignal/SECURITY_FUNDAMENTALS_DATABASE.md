@@ -178,3 +178,7 @@ rows, not fabricated XBRL tags; summary raw facts remain strictly XBRL and
 derived current ratio can use aligned filed observations. Regressions use the
 eight actual retained annual/quarterly pilot balance sheets. This does not
 acquire new SEC data or claim wider normalized coverage or deployment.
+
+## Original income statement row fallback (four-issuer pilot)
+
+Normalization v2.4 adds six bounded exact consolidated USD income line mappings. The original annual twelve-month or quarterly three-month header, date, scale, accession, layout and same-accession SEC duration anchor must agree; no YTD substitution or synthetic fiscal start. Apple and KDP segment sections are excluded; SPGI quarterly continuing-only tax remains unavailable. No EPS, share, interest-sign or net-income-scope inference. Existing XBRL takes precedence, ambiguous observations and visible amendments stay unavailable. The rendered value is attributed to the original row with explicit duration-anchor provenance. Regression checks eight retained pilot tables, exact transcribed amounts where anchors exist, early cutoffs and invalid duration headings. No new acquisition or production deployment claimed.
