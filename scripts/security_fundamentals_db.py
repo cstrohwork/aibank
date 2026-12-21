@@ -540,7 +540,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.1'
+NORMALIZATION_VERSION = '2.2'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -649,6 +649,115 @@ def quarter_total_after_scope_change(db, cik, metric, period_end, asof):
             'inputs':[a,b,c],'mixed_filing_vintages':True}
 
 
+
+# Bounded, reviewed filed-table bridge for SPGI's July 2026 separation.
+# The June values are transcribed from the consolidated cash-flow statement in
+# the original June 10-Q, not represented as Companyfacts/XBRL observations.
+# The September split values must also match the actual retained SEC R6 table.
+REVIEWED_SPGI_CASH_FLOW = {
+    'operating_cash_flow': (
+        ('Cash provided by operating activities from continuing operations', 3661),
+        ('Cash provided by operating activities', 371),
+        ('Cash provided by operating activities', 2476)),
+    'investing_cash_flow': (
+        ('Cash provided by (used for) investing activities from continuing operations', 340),
+        ('Cash used for investing activities', -15),
+        ('Cash provided by (used for) investing activities', 252)),
+    'financing_cash_flow': (
+        ('Cash used for financing activities from continuing operations', -3617),
+        ('Cash used for financing activities', 0),
+        ('Cash used for financing activities', -292)),
+}
+
+
+def reviewed_spgi_cash_flow(db, cik, metric, period_end, asof):
+    """Source-linked discrete consolidated quarter; exact reviewed filings only."""
+    if (cik, period_end) != ('0000064040', '2026-09-30') or asof < '2026-10-28':
+        return None
+    spec = REVIEWED_SPGI_CASH_FLOW.get(metric)
+    if not spec:
+        return None
+    current_accession, prior_accession = '0000064040-26-000058', '0000064040-26-000045'
+    current_url = 'https://www.sec.gov/Archives/edgar/data/64040/000006404026000058/R6.htm'
+    prior_url = 'https://www.sec.gov/Archives/edgar/data/64040/000006404026000045/spgi-20260630.htm'
+    # Refuse to reuse this reviewed bridge after a later filing/amendment of
+    # either period is visible. It is not a general extraction rule.
+    if db.execute(
+            'SELECT 1 FROM filed_statement WHERE cik=? AND period_end IN (?,?) '
+            'AND filed<=? AND ((period_end=? AND (filed>? OR (filed=? AND accession<>?))) '
+            'OR (period_end=? AND (filed>? OR (filed=? AND accession<>?)))) LIMIT 1',
+            (cik, period_end, '2026-06-30', asof, period_end, '2026-10-28',
+             '2026-10-28', current_accession, '2026-06-30', '2026-07-28',
+             '2026-07-28', prior_accession)).fetchone():
+        return None
+    if db.execute(
+            'SELECT 1 FROM fact WHERE cik=? AND metric IN (?,?,?) AND end_date IN (?,?) '
+            'AND filed<=? AND ((end_date=? AND filed>?) OR (end_date=? AND filed>?)) LIMIT 1',
+            (cik, metric, metric+'_continuing', metric+'_discontinued', period_end,
+             '2026-06-30', asof, period_end, '2026-10-28', '2026-06-30', '2026-07-28')).fetchone():
+        return None
+    row = db.execute(
+        'SELECT rows_json FROM filed_statement WHERE cik=? AND period_type=? AND statement=? '
+        'AND accession=? AND period_end=? AND filed=? AND form=? AND source_url=?',
+        (cik, 'quarterly', 'cash_flow', current_accession, period_end, '2026-10-28',
+         '10-Q', current_url)).fetchone()
+    if not row:
+        return None
+    rows = [[cell['text'] for cell in r] for r in json.loads(row[0])]
+    if rows[:2] != [['Consolidated Statements of Cash Flows - USD ($) $ in Millions',
+                     '9 Months Ended'], ['Sep. 30, 2026', 'Sep. 30, 2025']]:
+        return None
+    sections = [i for i,r in enumerate(rows) if r and r[0] == 'Discontinued Operations:']
+    if len(sections) != 1:
+        return None
+    split = sections[0]
+
+    def checked_value(label, expected, section):
+        matches = [r for r in section if r and r[0] == label]
+        if len(matches) != 1 or len(matches[0]) != 3:
+            return None
+        s = matches[0][1].strip()
+        # Exact integer millions, parentheses for negatives. Blank is not zero.
+        if not re.fullmatch(r'\(?[0-9,]+\)?', s) or s.startswith('(') != s.endswith(')'):
+            return None
+        value = int(s.strip('()').replace(',', '')) * (-1 if s.startswith('(') else 1)
+        return value if value == expected else None
+
+    a = checked_value(*spec[0], rows[2:split])
+    b = checked_value(*spec[1], rows[split+1:])
+    if a is None or b is None:
+        return None
+    c = spec[2][1]
+    # If cached XBRL observations exist for these reviewed YTD contexts, they
+    # must agree. Never paper over a source disagreement or restatement.
+    for name, end, acc, expected in (
+            (metric+'_continuing', period_end, current_accession, a),
+            (metric+'_discontinued', period_end, current_accession, b),
+            (metric, period_end, current_accession, a+b),
+            (metric, '2026-06-30', prior_accession, c)):
+        if any(p[0] != expected*1000000 for p in db.execute(
+                'SELECT value FROM fact WHERE cik=? AND metric=? AND unit=? AND start_date=? '
+                'AND end_date=? AND accession=?',
+                (cik, name, 'USD', '2026-01-01', end, acc))):
+            return None
+
+    def source_input(label, value, end, filed, accession, url, scope):
+        return {'cik': cik, 'metric': metric, 'taxonomy': 'filed_table', 'tag': label,
+                'source_kind': 'reviewed_original_filing_row', 'scope': scope,
+                'value': value*1000000, 'reported_value': value, 'reported_scale': 1000000,
+                'unit': 'USD', 'start_date': '2026-01-01', 'end_date': end, 'filed': filed,
+                'accession': accession, 'form': '10-Q', 'source_url': url}
+    inputs = [
+        source_input(spec[0][0], a, period_end, '2026-10-28', current_accession, current_url, 'continuing'),
+        source_input(spec[1][0], b, period_end, '2026-10-28', current_accession, current_url, 'discontinued'),
+        source_input(spec[2][0], c, '2026-06-30', '2026-07-28', prior_accession, prior_url, 'consolidated')]
+    return {'value': (a+b-c)*1000000, 'unit': 'USD', 'start_date': '2026-07-01',
+            'end_date': period_end, 'method': 'reviewed_filed_scope_difference',
+            'formula': 'continuing_ytd_plus_discontinued_ytd_minus_prior_consolidated_ytd',
+            'inputs': inputs, 'mixed_filing_vintages': True,
+            'review_scope': 'consolidated as originally filed; not a continuing-only comparison'}
+
+
 def normalized_statements(db, cik, period_type='annual', asof=None, period_end=None):
     """Return a period-aligned, explicitly incomplete normalized statement view."""
     if period_type not in FORMATS:
@@ -686,6 +795,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                 value = quarter_cash_flow(db, cik, metric, period_end, asof)
                 if value is None:
                     value = quarter_total_after_scope_change(db, cik, metric, period_end, asof)
+                if value is None:
+                    value = reviewed_spgi_cash_flow(db, cik, metric, period_end, asof)
             elif period_end:
                 frequency = 'instant' if metric in INSTANT else period_type
                 # Query the indexed exact date, not a truncated list of recent

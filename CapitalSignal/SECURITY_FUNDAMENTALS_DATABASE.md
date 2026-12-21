@@ -127,3 +127,24 @@ acquisition, storage provisioning or production change is claimed.
 ## Cash-flow presentation changes (catalog v3 candidate)
 
 SPGI's [June 2026 10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000045/spgi-20260630.htm) presented consolidated YTD cash flows; its [September 2026 10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000058/spgi-20260930.htm) separated continuing and discontinued operations. Catalog v3 adds four distinct investing/financing scope concepts ([taxonomy definitions](https://xbrl.us/data-rule/dqc_0060/)). The quarterly fallback adds both explicit same-filing scope components and subtracts a compatible preceding consolidated YTD amount, preserving three input facts. Missing/ambiguous components are not zero; a reported total takes precedence. The regression fixture transcribes filed amounts using representative standard tags, not verified live Companyfacts tagging. Actual source cache refresh and deployment remain unverified. Compare versioned coverage denominators, not raw counts.
+
+## Reviewed original-filing cash flow bridge (SPGI only)
+
+The previous catalog change cannot populate concepts absent from old Companyfacts
+caches. This bounded bridge uses the actual cached September SEC R6 rendered
+cash-flow table, requiring its exact accession, date, USD millions header,
+continuing/discontinued section labels and reviewed row amounts. The June
+consolidated YTD amounts are directly reviewed from the original
+[June 10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000045/spgi-20260630.htm)
+cash-flow statement, page 7; the September
+[10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000058/spgi-20260930.htm)
+and cached R6 supply both signed components. The resulting July–September
+consolidated totals as originally filed are USD 1,556m operating, 73m investing
+and -3,325m financing. All three inputs carry the original accession, row label,
+source URL, scale, reporting period and filing date, explicitly classified as
+reviewed filed-table rows, not XBRL tags. Normalized XBRL data takes precedence.
+The bridge refuses changed cached values, conflicting known XBRL inputs,
+later visible filings/amendments for the reviewed periods and early cutoffs.
+It does not infer continuing-only quarterly amounts, other metrics or future
+periods. This is a narrow source-backed pilot bridge pending branch CI and
+independent release review; actual new catalog extraction remains open.

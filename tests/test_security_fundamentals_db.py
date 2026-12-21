@@ -69,6 +69,40 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.db.execute('select count(*) from filed_statement').fetchone()[0], 24)
 
 
+
+    def test_reviewed_spgi_original_filing_cash_flow_bridge(self):
+        cik = '0000064040'
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        sf.ingest(self.db, source / 'companyfacts' / (cik + '.json.gz'),
+                  source / 'filed_statements' / (cik + '.json'))
+        expected = {'operating_cash_flow': 1556000000, 'investing_cash_flow': 73000000,
+                    'financing_cash_flow': -3325000000}
+        for metric, value in expected.items():
+            result = sf.reviewed_spgi_cash_flow(self.db, cik, metric, '2026-09-30', '2026-10-28')
+            self.assertIsNotNone(result, metric)
+            self.assertEqual(result['value'], value)
+            self.assertEqual(result['method'], 'reviewed_filed_scope_difference')
+            self.assertEqual([p['scope'] for p in result['inputs']], ['continuing', 'discontinued', 'consolidated'])
+            self.assertTrue(all(p['taxonomy'] == 'filed_table' and p['source_url'].startswith(
+                'https://www.sec.gov/Archives/edgar/data/64040/') for p in result['inputs']))
+            self.assertIsNone(sf.reviewed_spgi_cash_flow(self.db, cik, metric, '2026-09-30', '2026-10-27'))
+        view = sf.normalized_statements(self.db, cik, 'quarterly', '2026-10-28', '2026-09-30')
+        actual = {row['metric']: row['observation'] for row in view['statements']['cash_flow']}
+        for metric, value in expected.items():
+            self.assertEqual(actual[metric]['value'], value)
+        # A later amendment invalidates this exact reviewed bridge.
+        with self.db:
+            self.db.execute("INSERT INTO filed_statement SELECT cik,period_type,statement,"
+                "'0000064040-26-999999','10-Q/A',period_end,'2026-11-01',title,source_url,rows_json "
+                "FROM filed_statement WHERE cik=? AND statement='cash_flow' AND period_end='2026-09-30'", (cik,))
+        self.assertIsNone(sf.reviewed_spgi_cash_flow(self.db, cik, 'operating_cash_flow', '2026-09-30', '2026-11-01'))
+        self.assertIsNotNone(sf.reviewed_spgi_cash_flow(self.db, cik, 'operating_cash_flow', '2026-09-30', '2026-10-28'))
+        # A mutated cached row cannot be silently treated as reviewed.
+        with self.db:
+            self.db.execute("UPDATE filed_statement SET rows_json=replace(rows_json,'3,661','3,662') "
+                            "WHERE cik=? AND accession='0000064040-26-000058' AND statement='cash_flow'", (cik,))
+        self.assertIsNone(sf.reviewed_spgi_cash_flow(self.db, cik, 'operating_cash_flow', '2026-09-30', '2026-10-28'))
+
     def test_normalized_cache_only_period_selection(self):
         cik = '0000320193'
         source = ROOT / 'CapitalSignal/data/fundamentals'
