@@ -3,10 +3,12 @@
 
 import argparse
 from datetime import date
+from errno import EEXIST, ENOTEMPTY
 import hashlib
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 
 from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
 from ownership_store import revision_query
@@ -155,6 +157,28 @@ def stage_checksum_text(digest, scripts):
     return "".join(checksums)
 
 
+def publish_stage(output, files):
+    if not (output.exists() or output.is_symlink()):
+        # Write privately on the same filesystem, then expose the complete directory.
+        with TemporaryDirectory(prefix=".ownership-stage-", dir=output.parent) as tmp:
+            pending = Path(tmp)
+            for name, content in files.items():
+                (pending / name).write_bytes(content)
+            try:
+                pending.rename(output)
+                return
+            except OSError as error:
+                if error.errno not in (EEXIST, ENOTEMPTY):
+                    raise
+                # Another run may have published while this one was writing.
+    if output.is_symlink() or not output.is_dir() or {path.name for path in output.iterdir()} != files.keys():
+        raise ValueError("existing staging directory does not match the generated file set")
+    for name, content in files.items():
+        path = output / name
+        if path.is_symlink() or not path.is_file() or path.read_bytes() != content:
+            raise ValueError(f"existing staging file differs from the generated export: {name}")
+
+
 def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows,
                 max_chunk_bytes=None, filed_through=None):
     if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
@@ -230,12 +254,10 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     digest = hashlib.sha256(payload).hexdigest()
     release = "canonical-" + digest
     scripts = stage_files(audit, digest, max_chunk_bytes)
-    output.mkdir(mode=0o700)
-    (output / "audit.json").write_bytes(payload)
-    for name, data in scripts.items():
-        (output / name).write_bytes(data)
+    files = {"audit.json": payload, **scripts}
     if max_chunk_bytes is not None:
-        (output / "stage.sha256").write_text(stage_checksum_text(digest, scripts), encoding="ascii")
+        files["stage.sha256"] = stage_checksum_text(digest, scripts).encode("ascii")
+    publish_stage(output, files)
     return {"release_id": release, "audit_sha256": digest, "rows": len(rows),
             "coverage": coverage, "coverage_detail": coverage_detail,
             "scope_reconciliation": reconciliation}

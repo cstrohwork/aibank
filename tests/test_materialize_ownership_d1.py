@@ -8,6 +8,7 @@ import json
 import sqlite3
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -454,6 +455,36 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT count(*) FROM ownership_positions").fetchone()[0], 3)
         self.assertEqual(db.execute("SELECT release_id FROM ownership_releases WHERE status='active'").fetchone(),
                          ("retained",))
+
+    def test_failed_local_write_leaves_no_export_and_retry_is_exact(self):
+        output = self.root / "retry"
+        write_bytes = Path.write_bytes
+
+        def fail_checksum(path, content):
+            self.assertFalse(output.exists())
+            if path.name == "stage.sha256":
+                raise OSError("simulated staging write failure")
+            return write_bytes(path, content)
+
+        with patch.object(Path, "write_bytes", fail_checksum):
+            with self.assertRaisesRegex(OSError, "simulated staging write failure"):
+                self.build("retry", max_chunk_bytes=1000)
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".ownership-stage-*")), [])
+
+        receipt = self.build("retry", max_chunk_bytes=1000)
+        with patch.object(Path, "write_bytes", side_effect=AssertionError("exact replay rewrote output")):
+            self.assertEqual(self.build("retry", max_chunk_bytes=1000), receipt)
+        verify_export(output, receipt["audit_sha256"], 1000)
+
+        first_chunk = next(output.glob("stage-*.sql"))
+        first_chunk.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "existing staging file differs"):
+            self.build("retry", max_chunk_bytes=1000)
+        self.assertEqual(first_chunk.read_bytes(), b"changed")
+        first_chunk.unlink()
+        with self.assertRaisesRegex(ValueError, "existing staging directory does not match"):
+            self.build("retry", max_chunk_bytes=1000)
 
     def test_chunk_budget_counts_utf8_bytes_without_splitting_a_statement(self):
         statement = "SELECT 'é';"
