@@ -233,6 +233,21 @@ def verify_pages(label, release, pages, results):
             )
 
 
+def verify_staging_identity(receipt, staged):
+    if not isinstance(staged, dict) or staged.get("phase", "staged") != "staged":
+        raise ValueError("expected a staging receipt for post-transition verification")
+    fields = (
+        "release_id", "retained_release_id", "audit_sha256", "source_database_sha256",
+        "retained_audit_sha256", "retained_source_database_sha256",
+        "reviewed_retained_audit_sha256", "verified_retained_rows",
+    )
+    if receipt["phase"] == "activated":
+        fields += ("verified_rows", "coverage")
+    for field in fields:
+        if field not in staged or staged[field] != receipt[field]:
+            raise ValueError(f"post-transition readback differs from staging receipt: {field}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit", type=Path)
@@ -243,6 +258,8 @@ def main():
     parser.add_argument("--retained-audit-sha256", required=True)
     parser.add_argument("--page-size", type=int, default=MAX_PAGE_SIZE)
     parser.add_argument("--readback", type=Path, help="Ordered results from Wrangler D1 execute --json")
+    parser.add_argument("--staging-receipt", nargs=2, metavar=("PATH", "SHA256"),
+                        help="required when verifying activated or rolled-back results")
     args = parser.parse_args()
     try:
         audit = read_audit(args.audit, args.audit_sha256)
@@ -256,6 +273,12 @@ def main():
                 args.page_size, retained_audit=retained, phase=args.phase
             )
             receipt["reviewed_retained_audit_sha256"] = args.retained_audit_sha256
+            if args.phase != "staged":
+                if args.staging_receipt is None:
+                    raise ValueError("post-transition verification requires --staging-receipt PATH SHA256")
+                staging_path, staging_pin = args.staging_receipt
+                verify_staging_identity(receipt, read_audit(Path(staging_path), staging_pin))
+                receipt["staging_receipt_sha256"] = staging_pin
             print(json.dumps(receipt, sort_keys=True))
     except (OSError, KeyError, TypeError, ValueError, InvalidOperation) as error:
         parser.error(str(error))

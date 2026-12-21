@@ -18,7 +18,7 @@ except ModuleNotFoundError as error:
     raise unittest.SkipTest("DuckDB is required by the materializer module") from error
 
 from plan_ownership_d1_transition import plan_transitions
-from verify_ownership_d1_readback import readback_queries, verify_readback
+from verify_ownership_d1_readback import readback_queries, verify_readback, verify_staging_identity
 
 
 class D1OwnershipReleaseRehearsal(unittest.TestCase):
@@ -138,8 +138,24 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
 
             apply(plan["activate"])
             self.assertEqual(active(), candidate)
-            self.assertEqual(readback("activated")["verified_rows"], 36)
-            self.assertEqual(readback("activated")["verified_retained_rows"], 36)
+            activated = readback("activated")
+            self.assertEqual(activated["verified_rows"], 36)
+            self.assertEqual(activated["verified_retained_rows"], 36)
+            retained_pin = hashlib.sha256(data).hexdigest()
+            receipt["reviewed_retained_audit_sha256"] = retained_pin
+            activated["reviewed_retained_audit_sha256"] = retained_pin
+            verify_staging_identity(activated, receipt)
+            for column in ("source_database_sha256", "audit_sha256"):
+                old_pin = db.execute(f"SELECT {column} FROM ownership_releases WHERE release_id=?", (baseline,)).fetchone()[0]
+                with db:
+                    db.execute(f"UPDATE ownership_releases SET {column}=? WHERE release_id=?",
+                               ("f" * 64, baseline))
+                observed = readback("activated")
+                observed["reviewed_retained_audit_sha256"] = retained_pin
+                with self.assertRaisesRegex(ValueError, f"differs from staging receipt: retained_{column}"):
+                    verify_staging_identity(observed, receipt)
+                with db:
+                    db.execute(f"UPDATE ownership_releases SET {column}=? WHERE release_id=?", (old_pin, baseline))
             with self.assertRaisesRegex(ValueError, "staging readback receipt"):
                 plan_transitions(readback("activated"))
             with self.assertRaisesRegex(ValueError, "active release does not match"):
@@ -171,6 +187,10 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
             apply(plan["rollback"])
             self.assertEqual(active(), baseline)
             restored = readback("rolled-back")
+            restored["reviewed_retained_audit_sha256"] = retained_pin
+            verify_staging_identity(restored, receipt)
+            with self.assertRaisesRegex(ValueError, "expected a staging receipt"):
+                verify_staging_identity(restored, activated)
             self.assertEqual(restored["active_release_id"], baseline)
             self.assertEqual(restored["verified_retained_rows"], 36)
             self.assertNotIn("verified_rows", restored)

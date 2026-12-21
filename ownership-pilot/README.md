@@ -164,7 +164,7 @@ See [D1 transactional batches](https://developers.cloudflare.com/d1/worker-api/d
 
 ### Verify the database after activation or rollback
 
-Repeat the exact readback query generation and receipt verification above with `--phase activated` after activation or `--phase rolled-back` after rollback. Keep both audit inputs and use the retained release ID as the positional release argument in all phases. An activation receipt checks both generations and identifies the candidate as active. A rollback receipt checks the retained release’s exact rows and identifies it as active. The retired candidate’s status and identity are checked, but a rollback receipt makes no claim about its damaged rows. Save the phase receipt with the separate live issuer and reporter query evidence.
+Repeat the exact readback query generation and receipt verification above with `--phase activated` after activation or `--phase rolled-back` after rollback. Keep both audit inputs and use the retained release ID as the positional release argument in all phases. An activation receipt checks both generations and identifies the candidate as active. A rollback receipt checks the retained release’s exact rows and identifies it as active. The retired candidate’s status and identity are checked, but a rollback receipt makes no claim about its damaged rows. When verifying the query results, pass `--staging-receipt PATH SHA256` with the exact pre-transition receipt. Both release identities, stored digests and retained row count must still match that receipt. An activation receipt also reconciles the candidate count and coverage. Save the phase receipt with the separate live issuer and reporter query evidence.
 
 ### Rehearse the complete release locally
 
