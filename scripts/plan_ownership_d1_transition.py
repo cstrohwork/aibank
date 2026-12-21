@@ -54,14 +54,16 @@ def transition(source, target, target_status, *, source_rows=(), target_rows=())
         WHERE release_id=? AND status=? AND audit_sha256=? AND source_database_sha256=?)"""
     states = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
     states += " AND " + release_check + " AND " + release_check
-    before = states + """
-        AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?
-        AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?
-    """
+    count_check = " AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?"
+    before = states + count_check
+    params = [*source.bind("active"), *target.bind(target_status), target.release_id, target.rows]
+    if target_status == "staged":
+        # Forward activation requires an intact rollback source. During rollback
+        # the active candidate may have lost rows while its release identity is intact.
+        before += count_check
+        params.extend((source.release_id, source.rows))
     return [
-        require(before, [*source.bind("active"), *target.bind(target_status),
-                         source.release_id, source.rows, target.release_id, target.rows],
-                "ownership transition precondition failed"),
+        require(before, params, "ownership transition precondition failed"),
         *row_checks(source.release_id, source_rows),
         *row_checks(target.release_id, target_rows),
         {"sql": "UPDATE ownership_releases SET status='retired' WHERE release_id=? AND status='active'",

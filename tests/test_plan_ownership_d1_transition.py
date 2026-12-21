@@ -82,6 +82,26 @@ class OwnershipD1TransitionTests(unittest.TestCase):
             self.batch("activate")
         self.assertEqual(self.current(), [(self.active,)])
 
+    def test_activation_requires_rollback_rows_but_rollback_tolerates_candidate_row_count_drift(self):
+        with self.db:
+            self.db.execute("DELETE FROM ownership_positions WHERE release_id=? AND source_row=22",
+                            (self.active,))
+        with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+            self.batch("activate")
+        self.assertEqual(self.current(), [(self.active,)])
+        with self.db:
+            self.db.execute("INSERT INTO ownership_positions VALUES (?, 22)", (self.active,))
+        self.batch("activate")
+        with self.db:
+            self.db.execute("DELETE FROM ownership_positions WHERE release_id=? AND source_row=36",
+                            (self.candidate,))
+        self.batch("rollback")
+        self.assertEqual(self.current(), [(self.active,)])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM ownership_positions WHERE release_id=?",
+                                         (self.active,)).fetchone(), (22,))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM ownership_positions WHERE release_id=?",
+                                         (self.candidate,)).fetchone(), (35,))
+
     def test_incomplete_retained_release_leaves_candidate_active(self):
         self.batch("activate")
         with self.db:

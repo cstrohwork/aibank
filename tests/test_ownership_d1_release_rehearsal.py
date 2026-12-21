@@ -131,10 +131,22 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
             self.assertEqual(active(), candidate)
             restore(old)
 
-            old = alter_one(candidate)
+            damaged = tuple(db.execute(
+                "SELECT * FROM ownership_positions WHERE release_id=? LIMIT 1", (candidate,)
+            ).fetchone())
+            with db:
+                db.execute(
+                    "DELETE FROM ownership_positions WHERE release_id=? AND lane=? AND accession=? AND source_row=?",
+                    (damaged[0], damaged[1], damaged[8], damaged[9]),
+                )
+            self.assertEqual(len(positions()), len(staged) - 1)
             apply(plan["rollback"])
             self.assertEqual(active(), baseline)
-            restore(old)
+            self.assertEqual([row for row in positions() if row[0] == baseline],
+                             [row for row in before if row[0] == baseline])
+            self.assertEqual(len(positions()), len(staged) - 1)
+            with db:
+                db.execute("INSERT INTO ownership_positions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", damaged)
             db.close()
             db = sqlite3.connect(Path(temp) / "rehearsal.sqlite")
             self.addCleanup(db.close)
