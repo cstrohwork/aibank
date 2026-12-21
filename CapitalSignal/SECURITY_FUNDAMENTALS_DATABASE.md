@@ -192,3 +192,17 @@ The separate bounded `cash-flow-history` API (annual/quarterly, additive cash-fl
 ## Original annual cash-flow fallback (four-issuer pilot)
 
 Normalization v2.5 adds reviewed annual consolidated cash-flow rows for exact operating, investing and financing totals, combined depreciation/amortization where explicitly reported, and PPE payments only. Current-column date, annual duration, source accession and URL, reporting scale, layout and same-accession fiscal anchor must match. KDP's separate prior-year footnote column and positive PPE-payment rendering are explicitly handled; Apple and SPGI PPE payments use the reviewed negative-to-positive sign conversion. NVDA's combined property/equipment and intangible purchases are not treated as PPE-only capex. No inference from separated continuing/discontinued sections or YTD rows. Reported XBRL observations take precedence; ambiguous or missing rows stay unavailable. Annual chart history uses the same fallback. This candidate requires exact-head CI and release review, and adds no new SEC acquisition or deployment.
+
+
+## Quarterly cash-flow filing vintage correction
+
+Normalization v2.6 selects the newest visible eligible target-period cash-flow
+filing before preferring direct quarter observations or compatible cumulative
+differences. An older direct value cannot silently override a newer corrected
+YTD amount. Competing same-day accessions or conflicting same-concept values
+remain unavailable; an incompatible newer cumulative observation cannot trigger
+fallback to a stale direct value. Prior YTD observations must have been available
+by the selected current filing date. Regression includes earlier as-of queries,
+a later correction and ambiguity. This is a branch candidate using date-only
+SEC filing metadata, not an acceptance-time vintage implementation or new
+source acquisition. Exact-head CI and release review are required.

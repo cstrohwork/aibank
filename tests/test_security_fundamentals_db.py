@@ -865,6 +865,28 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                                       '2025-06-30', '2025-10-01')
         self.assertEqual(direct['value'], 145)
         self.assertEqual(direct['method'], 'reported_discrete')
+        # A later target-period YTD correction supersedes an older direct fact.
+        points.append(point('2025-06-30', '2025-11-01', 280, 'q2-amended'))
+        refresh()
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, 'operating_cash_flow',
+            '2025-06-30', '2025-10-01')['value'], 145)
+        corrected = sf.quarter_cash_flow(self.db, cik, 'operating_cash_flow',
+            '2025-06-30', '2025-11-02')
+        self.assertEqual(corrected['value'], 170)
+        self.assertEqual(corrected['method'], 'cumulative_difference')
+        self.assertEqual([p['accession'] for p in corrected['inputs']], ['q2-amended', 'late'])
+        # Same-day competing accessions have no reliable order in date-only facts.
+        points.append(point('2025-06-30', '2025-11-01', 285, 'other'))
+        refresh()
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, 'operating_cash_flow',
+            '2025-06-30', '2025-11-02'))
+        points.pop()
+        # A newer cumulative tag without a compatible prior must stay unavailable.
+        points.append(point('2025-06-30', '2025-12-01', 300, 'new-tag',
+                            tag='IncompatibleTag'))
+        refresh()
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, 'operating_cash_flow',
+            '2025-06-30', '2025-12-02'))
         with self.assertRaises(ValueError):
             sf.quarter_cash_flow(self.db, cik, 'eps_diluted', '2025-06-30', '2025-10-01')
 

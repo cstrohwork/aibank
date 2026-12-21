@@ -540,7 +540,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.5'
+NORMALIZATION_VERSION = '2.6'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -564,8 +564,20 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         (cik, metric, 'USD', asof, earliest_end, period_end, '', '10-K', '10-K/A', '10-Q', '10-Q/A'))]
     def days(a, b):
         return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
-    direct = [p for p in rows if p['end_date'] == period_end
-              and 65 <= days(p['start_date'], p['end_date']) <= 110]
+    # Select the latest visible target-period filing vintage before choosing
+    # a direct or cumulative observation. An older direct quarter must not
+    # silently override a newer corrected YTD figure.
+    target = [p for p in rows if p['end_date'] == period_end
+              and (65 <= days(p['start_date'], period_end) <= 110
+                   or 130 <= days(p['start_date'], period_end) <= 400)]
+    if not target:
+        return None
+    latest = max(p['filed'] for p in target)
+    target = [p for p in target if p['filed'] == latest]
+    # Date-only SEC facts cannot order conflicting same-day accessions.
+    if len({p['accession'] for p in target}) != 1:
+        return None
+    direct = [p for p in target if 65 <= days(p['start_date'], period_end) <= 110]
     def rank(p):
         return (-int(p['filed'].replace('-', '')), preference.get(p['tag'], 999),
                 p['accession'])
@@ -574,11 +586,14 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         if len({p['start_date'] for p in direct}) != 1:
             return None
         p = min(direct, key=rank)
+        if len({q['value'] for q in direct if q['taxonomy'] == p['taxonomy']
+                and q['tag'] == p['tag']}) != 1:
+            return None
         return {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
                 'end_date': period_end, 'method': 'reported_discrete', 'inputs': [p]}
     candidates = []
-    for current in rows:
-        if current['end_date'] != period_end or not 130 <= days(current['start_date'], period_end) <= 400:
+    for current in target:
+        if not 130 <= days(current['start_date'], period_end) <= 400:
             continue
         previous = [p for p in rows if p['start_date'] == current['start_date']
                     and p['taxonomy'] == current['taxonomy'] and p['tag'] == current['tag']
@@ -589,11 +604,19 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         if not previous or len({p['end_date'] for p in previous}) != 1:
             continue
         prior = min(previous, key=lambda p: (p['accession'] != current['accession'], rank(p)))
+        same_vintage = [p for p in previous if p['filed'] == prior['filed']
+                        and (p['accession'] == current['accession']) ==
+                            (prior['accession'] == current['accession'])]
+        if len({(p['accession'], p['value']) for p in same_vintage}) != 1:
+            continue
         start = (dt.date.fromisoformat(prior['end_date']) + dt.timedelta(days=1)).isoformat()
         candidates.append((current, prior, start))
     if not candidates or len({c[2] for c in candidates}) != 1:
         return None
     current, prior, start = min(candidates, key=lambda c: rank(c[0]))
+    if len({(c['value'], p['value']) for c, p, _ in candidates
+            if c['taxonomy'] == current['taxonomy'] and c['tag'] == current['tag']}) != 1:
+        return None
     return {'value': current['value'] - prior['value'], 'unit': current['unit'],
             'start_date': start, 'end_date': period_end, 'method': 'cumulative_difference',
             'formula': 'current_ytd_minus_prior_ytd', 'inputs': [current, prior],
