@@ -38,7 +38,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Allow bounded cold-cache runner variance without changing production ingestion.
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +69,9 @@ jobs:
       - run: node --check CapitalSignal/fundamentals/workspace.js
       - name: Bounded standalone cache capacity rehearsal (no SEC requests)
         if: github.event.pull_request.number == 85
-        timeout-minutes: 3
+        # Full-cache build/replay alone reached 157s on a slow runner.
+        # Keep the full coverage gate and allow the remaining read/transport QA.
+        timeout-minutes: 5
         env:
           SAMPLE_LIMIT: '3000'
         run: |
