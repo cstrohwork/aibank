@@ -706,6 +706,44 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertIsNone(rows()['investing_cash_flow'])
         self.assertEqual(rows()['financing_cash_flow']['value'],-3325000000)
 
+    def test_source_identity_finite_values_and_inserted_counts(self):
+        cik = '0000000001'
+        source = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
+        point = {'taxonomy': 'us-gaap', 'tag': 'Revenues', 'unit': 'USD',
+                 'start': '2024-01-01', 'end': '2024-12-31', 'val': 100,
+                 'filed': '2025-02-01', 'accn': 'a', 'form': '10-K'}
+        record = {'cik': cik, 'entity_name': 'Example Corp',
+                  'retrieved_at': '2026-01-01T00:00:00+00:00',
+                  'source_url': url, 'fields': {'revenue': [point, dict(point)]}}
+        def write():
+            source.write_bytes(gzip.compress(json.dumps(record).encode(), mtime=0))
+        write()
+        first = sf.ingest(self.db, source)
+        self.assertEqual(first['facts'], 1)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fact').fetchone()[0], 1)
+        self.assertFalse(sf.ingest(self.db, source)['changed'])
+        digest = self.db.execute("SELECT sha256 FROM source_file WHERE kind='companyfacts'").fetchone()[0]
+        record['source_url'] = url.replace('0000000001', '0000000002')
+        write()
+        with self.assertRaisesRegex(ValueError, 'Unverified companyfacts source'):
+            sf.ingest(self.db, source)
+        record['source_url'] = url
+        for invalid in (float('nan'), float('inf'), -float('inf')):
+            record['fields']['revenue'] = [dict(point, val=120), dict(point, val=invalid)]
+            write()
+            with self.assertRaisesRegex(ValueError, 'Nonfinite source fact'):
+                sf.ingest(self.db, source)
+            self.assertEqual(self.db.execute('SELECT value FROM fact').fetchone()[0], 100)
+            self.assertEqual(self.db.execute('SELECT count(*) FROM fact_archive').fetchone()[0], 0)
+            self.assertEqual(self.db.execute("SELECT sha256 FROM source_file WHERE kind='companyfacts'").fetchone()[0], digest)
+        record['fields']['revenue'] = [dict(point, val=120)]
+        write()
+        recovered = sf.ingest(self.db, source)
+        self.assertEqual(recovered['facts'], 1)
+        self.assertEqual(recovered['archived_facts'], 1)
+        self.assertEqual(self.db.execute('SELECT value FROM fact').fetchone()[0], 120)
+
     def test_vintage_selection_and_transactional_refresh(self):
         source = pathlib.Path(self.temp.name) / '0000000001.json.gz'
         record = {'cik': '0000000001', 'entity_name': 'Example Corp',

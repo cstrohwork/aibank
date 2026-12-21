@@ -101,7 +101,7 @@ def ingest(db, cache, statement_path=None):
     cik = cache.name.split('.')[0]
     if not cik.isdigit() or len(cik) != 10 or record.get('cik') != cik:
         raise ValueError(f'CIK mismatch: {cache}')
-    if not record.get('source_url', '').startswith('https://data.sec.gov/api/xbrl/companyfacts/'):
+    if record.get('source_url') != f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json':
         raise ValueError(f'Unverified companyfacts source: {cache}')
     if not isinstance(record.get('fields'), dict) or not record.get('retrieved_at'):
         raise ValueError(f'Invalid companyfacts cache: {cache}')
@@ -145,14 +145,16 @@ def ingest(db, cache, statement_path=None):
                     value = p.get('val')
                     if isinstance(value, bool) or not isinstance(value, (int, float)):
                         continue
+                    if not math.isfinite(value):
+                        raise ValueError(f'Nonfinite source fact: {cik}/{metric}')
                     required = ('taxonomy', 'tag', 'unit', 'end', 'filed', 'accn', 'form')
                     if any(not p.get(k) for k in required):
                         continue
-                    db.execute('INSERT OR IGNORE INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    inserted = db.execute('INSERT OR IGNORE INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                (cik, metric, p['taxonomy'], p['tag'], p['unit'], p.get('start') or '',
                                 p['end'], p['filed'], p['accn'], p['form'], p.get('fy'), p.get('fp'),
                                 p.get('frame') or '', value, record['source_url']))
-                    count += 1
+                    count += inserted.rowcount
             if old.get('companyfacts'):
                 # Set difference is null-safe for optional fiscal metadata.
                 # Preserve replaced or withdrawn rows, not unchanged observations.
