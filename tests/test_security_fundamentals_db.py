@@ -787,6 +787,25 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(derived['method'], 'cumulative_difference')
         self.assertEqual([p['accession'] for p in derived['inputs']], ['q2', 'q1'])
         self.assertTrue(derived['mixed_filing_vintages'])
+        # A real cumulative observation is not itself a discrete quarter. Add
+        # a reported income anchor for June to enumerate the fiscal quarter.
+        record['fields']['revenue'] = [dict(point('2025-06-30', '2025-08-01', 500,
+            'q2', '2025-04-01', 'RevenueFromContractWithCustomerExcludingAssessedTax'))]
+        refresh()
+        series = sf.cash_flow_history(self.db, cik, 'operating_cash_flow',
+                                      'quarterly', '2025-10-01')
+        self.assertEqual(series[0]['observation'], derived)
+        self.assertEqual(series[0]['end_date'], '2025-06-30')
+        self.assertEqual(series[1]['observation']['value'], 110)
+        self.assertIsNone(sf.cash_flow_history(self.db, cik, 'capital_expenditure',
+            'quarterly', '2025-10-01')[0]['observation'])
+        self.assertEqual(sf.cash_flow_history(self.db, cik, 'operating_cash_flow',
+            'quarterly', '2025-07-31')[0]['end_date'], '2025-03-31')
+        with self.assertRaises(ValueError):
+            sf.cash_flow_history(self.db, cik, 'operating_cash_flow', limit=21)
+        # Restore the original fixture so the existing coverage assertion remains valid.
+        del record['fields']['revenue']
+        refresh()
         normalized = sf.normalized_statements(self.db, cik, 'quarterly',
                                                '2025-10-01', '2025-06-30')
         self.assertEqual(normalized['coverage']['available'], 1)
@@ -1061,6 +1080,9 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                 for route in ('filed', 'normalized', 'summary', 'multiples'):
                     self.assertEqual(view[route], request(route, params)[1]['data'])
                 self.assertIsNone(view['multiples']['multiples']['pe'])
+                for metric in ('operating_cash_flow', 'capital_expenditure'):
+                    self.assertEqual(view['cash_flow_history'][metric], request('cash-flow-history',
+                        dict(params, metric=metric, limit=8))[1]['data'])
                 self.assertEqual(view['history']['revenue'], request('history',
                     dict(params, metric='revenue', limit=8))[1]['data'])
             self.assertGreater(bundle['historical_fiscal_multiples']['multiples']['pe'], 0)
@@ -1125,6 +1147,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
       click(view,frequency);
       assert.ok(view.all('h3').length>0);
       assert.match(view.textContent,/Period-aligned summary/);
+      assert.match(view.textContent,/normalized (annual|quarterly) history \(USD\)/i);
       for(const tab of ['Income Statement','Balance Sheet','Cash Flow']){
         click(ids.financialTabs,tab);
         click(view,'Normalized');

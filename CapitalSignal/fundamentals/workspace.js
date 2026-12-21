@@ -143,7 +143,15 @@ function projectedView(){
       }
       root.append(grid);note("Summary observations may have different period ends; see each date and source.");
     }
+    for(const [metric,series] of Object.entries(view.cash_flow_history||{})){
+      const points=series.filter(p=>p.observation&&Number.isFinite(p.observation.value)&&p.observation.unit==="USD").slice().sort((a,b)=>a.end_date.localeCompare(b.end_date));
+      root.append(node("h3",label(metric)+" — normalized "+period+" history (USD)"));
+      note(points.length+" / "+series.length+" observed periods available; missing periods not plotted. Quarterly values may be derived from compatible filed YTD amounts.");
+      const max=Math.max(1,...points.map(p=>Math.abs(p.observation.value)));
+      for(const p of points){const o=p.observation,row=node("div");row.className="chartrow";const track=node("div"),bar=node("div");bar.style.cssText="height:12px;background:"+(o.value<0?"#b34b4b":"#2376a8")+";width:"+Math.abs(o.value)/max*100+"%";track.append(bar);const value=node("span",fmt({val:o.value,unit:o.unit}));value.append(node("small",o.method));for(const f of o.inputs||[])value.append(sourceFact(f));row.append(node("span",p.end_date),track,value);root.append(row)}
+    }
     for(const [metric,series] of Object.entries(view.history||{})){
+      if(Object.hasOwn(view.cash_flow_history||{},metric))continue;
       const points=series.filter(f=>Number.isFinite(f.value)&&f.unit===series[0]?.unit).slice().sort((a,b)=>a.end_date.localeCompare(b.end_date));
       if(!points.length)continue;
       root.append(node("h3",label(metric)+" — reported "+period+" history ("+points[0].unit+")"));

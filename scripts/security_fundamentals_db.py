@@ -1048,6 +1048,50 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                          'scope': 'limited cached concept catalog; not full statement coverage'}}
 
 
+def cash_flow_history(db, cik, metric, frequency='annual', asof=None, limit=8):
+    """Bounded normalized cash-flow series with explicit missing periods and lineage.
+
+    Use observed income duration anchors and original statement dates, not an
+    arbitrary calendar. Annual ends also identify possible fourth quarters;
+    quarter_cash_flow still requires compatible discrete/YTD source inputs.
+    """
+    if metric not in ADDITIVE_CASH_FLOW or frequency not in FORMATS:
+        raise ValueError('cash flow metric and annual or quarterly frequency required')
+    if not 1 <= limit <= 20:
+        raise ValueError('cash flow history limit must be 1..20')
+    asof = asof or dt.date.today().isoformat()
+    if dt.date.fromisoformat(asof).isoformat() != asof:
+        raise ValueError('ISO date required')
+    frequencies = ('annual', 'quarterly') if frequency == 'quarterly' else ('annual',)
+    ends = set()
+    for f in frequencies:
+        for anchor in ('revenue', 'net_income', 'operating_income', metric):
+            ends.update(p['end_date'] for p in history(db, cik, anchor, f, asof, 100))
+        ends.update(r[0] for r in db.execute(
+            'SELECT DISTINCT period_end FROM filed_statement WHERE cik=? '
+            'AND period_type=? AND filed<=? AND period_end<=? ORDER BY period_end DESC LIMIT 100',
+            (cik, f, asof, asof)))
+    result = []
+    for end in sorted(ends, reverse=True)[:limit]:
+        if frequency == 'quarterly':
+            value = quarter_cash_flow(db, cik, metric, end, asof)
+            if value is None:
+                value = quarter_total_after_scope_change(db, cik, metric, end, asof)
+            if value is None:
+                value = reviewed_spgi_cash_flow(db, cik, metric, end, asof)
+        else:
+            points = history(db, cik, metric, frequency, asof, 2, period_end=end)
+            value = None
+            if len(points) == 1:
+                p = points[0]
+                value = {'value': p['value'], 'unit': p['unit'],
+                         'start_date': p['start_date'], 'end_date': end,
+                         'method': 'reported', 'inputs': [p]}
+        result.append({'end_date': end, 'observation': value,
+                       'status': 'available' if value is not None else 'unavailable'})
+    return result
+
+
 def search(db, query, limit=20):
     """Bounded issuer CIK, name-prefix and observed-ticker-prefix lookup.
 

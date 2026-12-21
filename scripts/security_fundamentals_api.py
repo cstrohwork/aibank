@@ -24,6 +24,7 @@ ROUTES = {
     'filed': {'cik', 'frequency', 'asof', 'period_end'},
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
+    'cash-flow-history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'summary': {'cik', 'frequency', 'asof'},
     'multiples': {'cik', 'frequency', 'asof', 'price_date'},
 }
@@ -107,6 +108,9 @@ def create_app(directory, manifest_name='current.json'):
                                 raise ValueError('ISO date required')
                             reader = sf.statements if route == 'filed' else sf.normalized_statements
                             data = reader(db, cik, frequency, asof, end)
+                        elif route == 'cash-flow-history':
+                            data = sf.cash_flow_history(db, cik, p.get('metric', ''), frequency,
+                                                        asof, int(p.get('limit', 8)))
                         elif route == 'history':
                             metric = p.get('metric', '')
                             if metric not in TAGS:

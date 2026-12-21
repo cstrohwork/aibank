@@ -86,6 +86,8 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
                 views[frequency] = {
                     'normalized': normalized, 'filed': filed,
                     'summary': request('summary', **params), 'history': history,
+                    'cash_flow_history': {metric: request('cash-flow-history', metric=metric, limit=8, **params)
+                                          for metric in ('operating_cash_flow', 'capital_expenditure')},
                     'multiples': request('multiples', **params),
                 }
             historical = (request('multiples', cik=cik, asof=asof,
@@ -94,7 +96,7 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
             bundle = {'schema_version': 1, 'generation': generation, 'as_of': asof,
                       'issuer': issuer, 'views': views,
                       'historical_fiscal_multiples': historical,
-                      'scope': 'bounded static projection; history reported duration facts only'}
+                      'scope': 'bounded static projection; raw duration history and separate normalized cash-flow history'}
             body = encoded(bundle)
             if len(body) > MAX_BUNDLE:
                 raise ValueError(f'issuer bundle exceeds limit: {cik}')
