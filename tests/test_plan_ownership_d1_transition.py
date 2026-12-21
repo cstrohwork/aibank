@@ -1,11 +1,17 @@
+import hashlib
+import json
 from pathlib import Path
 import sqlite3
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 
-from plan_ownership_d1_transition import plan_transitions
+from plan_ownership_d1_transition import plan_transitions, plan_verified_transitions
+from verify_ownership_d1_readback import POSITION_COLUMNS, TICKER_BY_SECURITY, readback_queries, verify_readback
 
 
 class OwnershipD1TransitionTests(unittest.TestCase):
@@ -91,6 +97,53 @@ class OwnershipD1TransitionTests(unittest.TestCase):
         self.assertEqual(self.current(), [(self.active,)])
         self.assertEqual(self.db.execute("SELECT report_period FROM ownership_releases WHERE status='active'").fetchone(),
                          (june[0],))
+
+    def test_same_period_historical_cutoff_can_stage_but_cannot_activate(self):
+        retained_id = "expanded-20261219-89fa457013ac"
+        fixture = ROOT / "ownership-pilot" / "expanded-20261219"
+        retained_path = fixture / "audit.json"
+        retained_bytes = retained_path.read_bytes()
+        retained = json.loads(retained_bytes)
+        retained_pin = hashlib.sha256(retained_bytes).hexdigest()
+        cutoff = "2026-11-20"
+        rows = [row for row in retained["rows"] if row[9] <= cutoff]
+        coverage = {}
+        for lane, security, *_ in rows:
+            key = f"{lane}:{TICKER_BY_SECURITY[security]}"
+            coverage[key] = coverage.get(key, 0) + 1
+        audit = {"period": retained["period"], "release_date": "2026-12-19",
+                 "filed_through": cutoff, "manifest_sha256": retained_pin,
+                 "rows": rows, "coverage": coverage}
+        payload = json.dumps(audit, sort_keys=True).encode()
+        pin = hashlib.sha256(payload).hexdigest()
+        release_id = "canonical-" + pin
+
+        with TemporaryDirectory() as tmp:
+            audit_path = Path(tmp) / "historical-audit.json"
+            audit_path.write_bytes(payload)
+            db = sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            db.row_factory = sqlite3.Row
+            db.executescript((ROOT / "scripts" / "ownership_d1_pilot.sql").read_text())
+            db.executescript((fixture / "stage.sql").read_text())
+            db.execute("UPDATE ownership_releases SET status='active' WHERE release_id=?", (retained_id,))
+            db.execute("INSERT INTO ownership_releases VALUES (?,?,?,?,?,'staged')",
+                       (release_id, retained_pin, pin, audit["period"], audit["release_date"]))
+            columns = ", ".join(POSITION_COLUMNS)
+            db.execute(f"INSERT INTO ownership_positions SELECT ?, {columns} FROM ownership_positions "
+                       "WHERE release_id=? AND filing_date<=?", (release_id, retained_id, cutoff))
+            queries = readback_queries(release_id, audit, 5, retained=(retained_id, retained))
+            results = [{"success": True, "results": [dict(row) for row in db.execute(sql)]} for sql in queries]
+            receipt = verify_readback(audit, pin, retained_id, results, 5, retained_audit=retained)
+            self.assertEqual((receipt["verified_rows"], receipt["verified_retained_rows"]), (21, 36))
+            receipt["reviewed_retained_audit_sha256"] = retained_pin
+
+            with patch("plan_ownership_d1_transition.verify_pinned_originals", return_value={}) as originals:
+                with self.assertRaisesRegex(ValueError, "historical filing cutoff"):
+                    plan_verified_transitions(receipt, audit_path, pin, retained_path, retained_pin, [])
+                originals.assert_not_called()
+            self.assertEqual(db.execute("SELECT release_id FROM ownership_releases WHERE status='active'")
+                             .fetchone()[0], retained_id)
 
     def test_postcondition_rolls_back_failed_second_update(self):
         self.db.executescript("""
