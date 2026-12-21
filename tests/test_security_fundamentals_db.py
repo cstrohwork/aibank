@@ -1068,6 +1068,43 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                         self.assertGreater(body['data']['coverage']['available'], 0)
                     elif route == 'multiples':
                         self.assertIsNone(body['data']['multiples']['pe'])
+        # Exact source drilldown from the same pinned read generation. Verify
+        # pagination, cutoff, retained report links, and cross-issuer isolation.
+        for _, cik in pairs:
+            report = request('filed', {'cik': cik, 'frequency': 'annual'})[1]['data'][0]
+            params = {'cik': cik, 'accession': report['accession'], 'filed': report['filed'],
+                      'asof': report['filed'], 'limit': 1}
+            status, body = request('source', params)
+            self.assertEqual(status, '200 OK')
+            self.assertEqual(body['generation']['sha256'], manifest['sha256'])
+            source_data = body['data']
+            self.assertEqual(len(source_data['original_reports']), 3)
+            self.assertTrue(source_data['source_index_url'].endswith(report['accession'] + '-index.htm'))
+            self.assertTrue(all(r['accession'] == report['accession'] and
+                                r['cik'] == cik and r['source_url'].startswith('https://www.sec.gov/')
+                                for r in source_data['original_reports']))
+            self.assertTrue(all('rows_json' not in r for r in source_data['original_reports']))
+            if source_data['total_active_facts'] > 1:
+                self.assertEqual(source_data['next_offset'], 1)
+                page2 = request('source', dict(params, offset=1))[1]['data']
+                self.assertNotEqual(source_data['facts'], page2['facts'])
+                self.assertEqual(page2['total_active_facts'], source_data['total_active_facts'])
+                self.assertEqual(request('source', params)[1]['data'], source_data)
+            for fact in source_data['facts']:
+                self.assertEqual((fact['cik'], fact['accession'], fact['filed']),
+                                 (cik, report['accession'], report['filed']))
+                filtered = request('source', dict(params, metric=fact['metric']))[1]['data']
+                self.assertTrue(all(row['metric'] == fact['metric'] for row in filtered['facts']))
+            other = next(c for _, c in pairs if c != cik)
+            absent = request('source', dict(params, cik=other))[1]['data']
+            self.assertEqual(absent['total_active_facts'], 0)
+            self.assertEqual(absent['original_reports'], [])
+            self.assertIsNone(absent['source_index_url'])
+            for invalid in (dict(params, accession='not-an-accession'),
+                            dict(params, asof='2000-01-01'), dict(params, limit=101),
+                            dict(params, offset=-1), dict(params, offset=10001),
+                            dict(params, metric='not-a-metric')):
+                self.assertEqual(request('source', invalid)[0], '400 Bad Request')
         historical = {'cik': '0000320193', 'price_date': '2025-09-26', 'asof': '2026-01-08'}
         status, payload = request('multiples', historical)
         self.assertEqual(status, '200 OK')

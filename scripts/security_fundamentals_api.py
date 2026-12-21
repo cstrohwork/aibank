@@ -21,6 +21,7 @@ CIK = re.compile(r'[0-9]{10}\Z')
 GENERATION = re.compile(r'fundamentals-([a-f0-9]{64})\.sqlite\Z')
 ROUTES = {
     'coverage': set(), 'search': {'q', 'limit'},
+    'source': {'cik', 'accession', 'filed', 'asof', 'metric', 'limit', 'offset'},
     'filed': {'cik', 'frequency', 'asof', 'period_end'},
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
@@ -28,6 +29,47 @@ ROUTES = {
     'summary': {'cik', 'frequency', 'asof'},
     'multiples': {'cik', 'frequency', 'asof', 'price_date'},
 }
+
+
+def source_drilldown(db, cik, accession, filed, asof, metric=None, limit=50, offset=0):
+    """Exact filing-date/accession drilldown; active cache facts, not raw full XBRL.
+
+    Page order is stable inside the checksum-pinned generation. A source fact
+    may be from an older period disclosed in a later comparative filing.
+    Archived cache withdrawals are deliberately not represented as active facts.
+    """
+    if not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession):
+        raise ValueError('SEC accession required')
+    if dt.date.fromisoformat(filed).isoformat() != filed or filed > asof:
+        raise ValueError('eligible ISO filing date required')
+    if metric is not None and metric not in TAGS:
+        raise ValueError('unknown metric')
+    if not 1 <= limit <= 100 or not 0 <= offset <= 10000:
+        raise ValueError('source page outside bounds')
+    predicate = 'cik=? AND filed=? AND accession=? AND end_date<=?'
+    args = [cik, filed, accession, asof]
+    if metric is not None:
+        predicate += ' AND metric=?'
+        args.append(metric)
+    total = db.execute('SELECT count(*) FROM fact WHERE ' + predicate, args).fetchone()[0]
+    facts = [dict(row) for row in db.execute(
+        'SELECT * FROM fact WHERE ' + predicate +
+        ' ORDER BY metric,taxonomy,tag,unit,start_date,end_date,form,frame,value LIMIT ? OFFSET ?',
+        args + [limit, offset])]
+    # Preserve report-level links, but do not repeat potentially large cell tables.
+    reports = [dict(row) for row in db.execute(
+        'SELECT cik,period_type,statement,accession,form,period_end,filed,title,source_url '
+        'FROM filed_statement WHERE cik=? AND filed=? AND accession=? AND period_end<=? '
+        'ORDER BY period_type,statement', (cik, filed, accession, asof))]
+    return {'cik': cik, 'accession': accession, 'filed': filed, 'as_of': asof,
+            'metric': metric, 'total_active_facts': total, 'offset': offset,
+            'limit': limit, 'next_offset': (offset + limit if offset + limit < total
+                                           and offset + limit <= 10000 else None),
+            'facts': facts, 'original_reports': reports,
+            'source_index_url': ('https://www.sec.gov/Archives/edgar/data/' +
+                                 str(int(cik)) + '/' + accession.replace('-', '') +
+                                 '/' + accession + '-index.htm') if total or reports else None,
+            'scope': 'active cached SEC concepts and retained original report references; not full filing XBRL or archived withdrawals'}
 
 
 def create_app(directory, manifest_name='current.json'):
@@ -102,7 +144,11 @@ def create_app(directory, manifest_name='current.json'):
                             raise ValueError('invalid frequency')
                         if not db.execute('SELECT 1 FROM issuer WHERE cik=?', (cik,)).fetchone():
                             return respond(start_response, '404 Not Found', {'error': 'issuer not covered'})
-                        if route in ('filed', 'normalized'):
+                        if route == 'source':
+                            data = source_drilldown(db, cik, p.get('accession', ''),
+                                                    p.get('filed', ''), asof, p.get('metric'),
+                                                    int(p.get('limit', 50)), int(p.get('offset', 0)))
+                        elif route in ('filed', 'normalized'):
                             end = p.get('period_end')
                             if end and dt.date.fromisoformat(end).isoformat() != end:
                                 raise ValueError('ISO date required')
