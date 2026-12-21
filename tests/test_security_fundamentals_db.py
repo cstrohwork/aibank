@@ -24,6 +24,56 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.addCleanup(self.db.close)
 
 
+
+    def test_reviewed_annual_cash_flow_rows(self):
+        import datetime as dt
+        source = ROOT / 'CapitalSignal/data/fundamentals'
+        expected = {
+            '0001045810': (102718, -52228, -48474, None, 2843),
+            '0000320193': (145097, -17280, -127446, 9041, 13423),
+            '0001418135': (1991, -573, -999, 486, None),
+            '0000064040': (5651, -704, -4930, 195, None),
+        }
+        names = ('operating_cash_flow','investing_cash_flow','financing_cash_flow',
+                 'capital_expenditure','depreciation_amortization')
+        for cik, amounts in expected.items():
+            sf.ingest(self.db, source/'companyfacts'/(cik+'.json.gz'),
+                      source/'filed_statements'/(cik+'.json'))
+            report = next(r for r in sf.statements(self.db,cik,'annual')
+                          if r['statement']=='cash_flow')
+            end, filed, acc = report['period_end'], report['filed'], report['accession']
+            values = sf.filed_annual_cash_observations(self.db,cik,end,filed)
+            for metric, amount in zip(names, amounts):
+                if amount is None:
+                    self.assertNotIn(metric, values)
+                else:
+                    self.assertEqual(values[metric]['value'], amount*1000000, (cik,metric))
+                    self.assertEqual(values[metric]['inputs'][0]['accession'],acc)
+                    self.assertEqual(values[metric]['inputs'][0]['source_url'],report['source_url'])
+            # Simulate missing extraction concepts without removing duration anchors.
+            self.db.execute("DELETE FROM fact WHERE cik=? AND end_date=? AND metric IN "
+                            "('investing_cash_flow','financing_cash_flow','capital_expenditure')",
+                            (cik,end))
+            view = sf.normalized_statements(self.db,cik,'annual',filed,end)
+            normalized = {r['metric']:r['observation'] for r in view['statements']['cash_flow']}
+            for metric in ('investing_cash_flow','financing_cash_flow'):
+                self.assertEqual(normalized[metric]['method'],'filed_annual_cash_flow_row')
+                self.assertEqual(normalized[metric]['value'],values[metric]['value'])
+            if amounts[3] is not None:
+                self.assertEqual(normalized['capital_expenditure']['value'],amounts[3]*1000000)
+                history = sf.cash_flow_history(self.db,cik,'capital_expenditure','annual',filed,8)
+                point = next(p for p in history if p['end_date']==end)
+                self.assertEqual(point['observation'],normalized['capital_expenditure'])
+            self.assertEqual(sf.filed_annual_cash_observations(self.db,cik,end,
+                (dt.date.fromisoformat(filed)-dt.timedelta(days=1)).isoformat()),{})
+            rows = report['rows']
+            rows[0][1]['text'] = '9 Months Ended'
+            self.db.execute("UPDATE filed_statement SET rows_json=? WHERE cik=? AND accession=? AND statement='cash_flow'",
+                            (json.dumps(rows),cik,acc))
+            self.assertEqual(sf.filed_annual_cash_observations(self.db,cik,end,filed),{})
+        print('FUNDAMENTALS_ANNUAL_CASH_ROW_EVIDENCE '+json.dumps({
+            'reviewed_annual_tables':4,'scope':'retained originals, not new acquisition'}),flush=True)
+
     def test_reviewed_income_rows_discrete_and_consolidated(self):
         import datetime as dt
         source = ROOT / 'CapitalSignal/data/fundamentals'
