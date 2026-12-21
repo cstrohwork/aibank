@@ -22,6 +22,43 @@ from verify_ownership_d1_readback import readback_queries, verify_readback, veri
 
 
 class D1OwnershipReleaseRehearsal(unittest.TestCase):
+    def test_page_indexes_preserve_keyset_results_and_avoid_temporary_sort(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        fixtures = ROOT / "ownership-pilot"
+        for script in (ROOT / "scripts" / "ownership_d1_pilot.sql", fixtures / "stage-release.sql",
+                       fixtures / "stage-positions.sql", fixtures / "expanded-20261219" / "stage.sql"):
+            db.executescript(script.read_text())
+        release = "expanded-20261219-89fa457013ac"
+        fund = db.execute("SELECT reporter_id FROM ownership_positions WHERE release_id=? AND lane='fund' LIMIT 1",
+                          (release,)).fetchone()[0]
+        pages = []
+        for selector, key, index in (("security_id", "cusip:49271V100", "ownership_issuer_page"),
+                                     ("reporter_id", fund, "ownership_reporter_page")):
+            scope = (f"SELECT accession,source_row,shares,value_usd,source_url FROM ownership_positions "
+                     f"WHERE release_id=? AND lane=? AND {selector}=? AND report_period=?")
+            order = " ORDER BY accession,source_row LIMIT ?"
+            params = (release, "fund", key, "2026-09-30")
+            first = db.execute(scope + order, (*params, 2)).fetchall()
+            self.assertEqual(len(first), 2)
+            cursor = first[-1][:2]
+            continuation = scope + " AND (accession,source_row) > (?,?)" + order
+            remainder = db.execute(continuation, (*params, *cursor, 2)).fetchall()
+            self.assertTrue(remainder)
+            pages.extend(((scope + order, (*params, 2), first, index),
+                          (continuation, (*params, *cursor, 2), remainder, index)))
+
+        migration = (ROOT / "scripts" / "ownership_d1_page_indexes.sql").read_text()
+        for _ in range(2):
+            db.executescript(migration)
+        self.assertEqual(db.execute("SELECT count(*) FROM ownership_positions").fetchone(), (58,))
+        for query, bindings, expected, index in pages:
+            with self.subTest(index=index, continuation=len(bindings) > 5):
+                self.assertEqual(db.execute(query, bindings).fetchall(), expected)
+                plan = " ".join(row[3] for row in db.execute("EXPLAIN QUERY PLAN " + query, bindings))
+                self.assertIn(index, plan)
+                self.assertNotIn("TEMP B-TREE", plan)
+
     def test_interrupted_candidate_readback_activation_and_durable_rollback(self):
         baseline = "expanded-20261219-89fa457013ac"
         retained = "pilot-20261219-07dcc223a7ab"

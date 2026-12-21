@@ -8,6 +8,10 @@ Deploy `worker.mjs` as a separate Worker with `OWNERSHIP_DB` bound to that D1 da
 
 Run `node --test ownership-pilot/worker.test.mjs`.
 
+### Index issuer and reporter pages
+
+The paginated Worker orders by accession and source row within the release, lane, period and selected issuer or reporter. The additive `scripts/ownership_d1_page_indexes.sql` migration indexes that order for both selectors. Record the existing database's free capacity and review the migration before applying it. Run it twice in a disposable database to verify idempotence, then confirm position and release counts, exact first and continuation pages, and both query plans. Keep the legacy indexes during this release. The migration does not activate a generation or change the current reader contract.
+
 ## Canonical snapshot staging
 
 Generate a staged release from the reviewed, local Parquet snapshot produced by the canonical SEC ownership store.
