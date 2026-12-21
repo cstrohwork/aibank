@@ -5,9 +5,11 @@ import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
-from ingest_sp1500_fundamentals import work_queue, TAGS, CONCEPT_CATALOG_VERSION, PILOT_CIKS, has_current_catalog, cache_age, extract
+from ingest_sp1500_fundamentals import work_queue, TAGS, CONCEPT_CATALOG_VERSION, PILOT_CIKS, has_current_catalog, cache_age, extract, recover_pilot_caches
 
 class FundamentalQueueTests(unittest.TestCase):
     def test_missing_precedes_stale_and_fresh_is_skipped(self):
@@ -62,3 +64,48 @@ class FundamentalQueueTests(unittest.TestCase):
         record['fields']['assets'] = []
         record['concept_catalog_version'] = True
         self.assertFalse(has_current_catalog(record))
+
+    def test_pilot_recovery_is_bounded_readback_and_stops_on_throttle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            nvda, kdp, aapl, spgi = PILOT_CIKS
+            existing = {'cik': nvda, 'fields': {'revenue': []},
+                        'retrieved_at': dt.datetime.now(dt.timezone.utc).isoformat()}
+            (root / (nvda+'.json.gz')).write_bytes(gzip.compress(json.dumps(existing).encode()))
+            def source(url):
+                cik = url.split('CIK')[-1].split('.')[0]
+                if cik == aapl:
+                    raise urllib.error.HTTPError(url, 429, 'Too Many Requests', {}, None)
+                return json.dumps({'cik': int(cik), 'entityName': 'Fixture',
+                    'facts': {'us-gaap': {'Assets': {'units': {'USD': [
+                        {'end': '2025-12-31', 'filed': '2026-02-01', 'val': 10}
+                    ]}}}}}).encode()
+            with patch('ingest_sp1500_fundamentals.get', side_effect=source) as get:
+                result = recover_pilot_caches(root, 24)
+                self.assertEqual(get.call_count, 3)
+            self.assertEqual([x['cik'] for x in result['attempts']], [nvda,kdp,aapl])
+            self.assertEqual([x['status'] for x in result['attempts']], ['stored','stored','failed'])
+            self.assertEqual(result['current_catalog_ciks'], [nvda,kdp])
+            self.assertTrue(result['stopped_for_provider_limit'])
+            self.assertEqual(result['attempts'][0]['observations'], 1)
+            self.assertEqual(len(result['attempts'][0]['source_sha256']), 64)
+            self.assertFalse((root/(spgi+'.json.gz')).exists())
+            with patch('ingest_sp1500_fundamentals.get', side_effect=source) as get:
+                again = recover_pilot_caches(root,24,limit=1)
+                self.assertEqual(get.call_count,1)
+                self.assertEqual(again['attempts'][0]['cik'],aapl)
+
+    def test_pilot_recovery_preserves_prior_cache_on_empty_or_wrong_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            nvda = PILOT_CIKS[0]
+            path = root/(nvda+'.json.gz')
+            path.write_bytes(gzip.compress(json.dumps({'cik':nvda,'fields':{'assets':[{'val':10}]},
+                'retrieved_at':'2020-01-01T00:00:00+00:00'}).encode()))
+            before = path.read_bytes()
+            for cik in (int(nvda), 1):
+                blob=json.dumps({'cik':cik,'entityName':'Fixture','facts':{}}).encode()
+                with patch('ingest_sp1500_fundamentals.get',return_value=blob):
+                    result=recover_pilot_caches(root,24,limit=1)
+                self.assertEqual(result['attempts'][0]['status'],'failed')
+                self.assertEqual(path.read_bytes(),before)

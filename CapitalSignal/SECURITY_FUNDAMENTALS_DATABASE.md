@@ -73,3 +73,18 @@ The summary shares the normalized statement period selector. Missing or ambiguou
 ## Independent period freshness
 
 Normalized statements and summary select the latest eligible period from either original-table metadata or reported duration anchors, subject to the filing-date cutoff. If a newer companyfacts period is available, an older rendered table does not pin normalized results. The original filed view retains its actual period and accession; it is not relabeled or fabricated to match newer facts. Explicit historical period requests remain exact. This is a branch candidate pending CI and release review.
+
+## Bounded pilot recovery when universe discovery fails
+
+A failure of ETF universe discovery no longer necessarily blocks the four
+known SEC CIKs. Within the existing ingestion process (no new job or schedule),
+the failure path attempts at most four missing/stale/old-catalog pilot caches,
+honoring the caller's limit and time budget. Provider 403/429 stops further
+requests; an initial 403/429 conservatively skips the fallback. Valid pilot
+observations are atomically stored and read back; incorrect identity or empty
+pilot data cannot overwrite the previous cache. The existing last_attempt.json
+records the original universe failure and the pilot evidence, and the existing
+checkpoint publisher may preserve the caches. The overall universe refresh
+still fails; a cached universe is not presented as newly observed. This is
+an isolated candidate with mocked regression coverage, not a new SEC acquisition
+or production worker change.

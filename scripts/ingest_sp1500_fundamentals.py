@@ -342,6 +342,46 @@ def merge_proxy_universes(sp,russell):
  merged['weight_basis']='Security-level weight_pct is the first provider observation only; no combined benchmark weight exists. Use proxy_snapshots for separate provider denominators.'
  return merged
 
+def refresh_companyfacts(cik, directory):
+ """Atomic replacement after identity and pilot observation checks."""
+ url=f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
+ blob=get(url);data=json.loads(blob)
+ if str(data.get('cik','')).zfill(10)!=cik:raise ValueError('CIK mismatch')
+ record=extract(data,url);record['source_sha256']=hashlib.sha256(blob).hexdigest()
+ if cik in PILOT_CIKS and not any(record['fields'].values()):
+  raise ValueError('Pilot Companyfacts has no supported observations; prior cache retained')
+ path=directory/(cik+'.json.gz')
+ path.parent.mkdir(parents=True,exist_ok=True)
+ tmp=path.with_suffix('.tmp')
+ tmp.write_bytes(gzip.compress(json.dumps(record,separators=(',',':')).encode(),mtime=0))
+ tmp.replace(path)
+ return record
+
+def recover_pilot_caches(directory, refresh_hours, limit=0, max_seconds=0):
+ """Same worker, at most four stale pilots, independent of ETF provider availability."""
+ started=time.monotonic()
+ queue=work_queue(PILOT_CIKS,directory,refresh_hours)
+ evidence={'pilot_denominator':len(PILOT_CIKS),'queued':queue,'attempts':[],
+           'scope':'bounded Companyfacts repair only; universe refresh failed'}
+ for cik in queue:
+  if limit and len(evidence['attempts'])>=limit:break
+  if max_seconds and time.monotonic()-started>=max_seconds:break
+  try:
+   record=refresh_companyfacts(cik,directory)
+   # Read persisted bytes rather than counting only successful HTTP responses.
+   stored=json.loads(gzip.decompress((directory/(cik+'.json.gz')).read_bytes()))
+   if stored!=record or not has_current_catalog(stored):raise ValueError('pilot cache readback mismatch')
+   evidence['attempts'].append({'cik':cik,'status':'stored','source_url':stored['source_url'],
+    'source_sha256':stored['source_sha256'],'observations':sum(map(len,stored['fields'].values()))})
+  except Exception as exc:
+   evidence['attempts'].append({'cik':cik,'status':'failed','error':type(exc).__name__+': '+str(exc)})
+   if isinstance(exc,urllib.error.HTTPError) and exc.code in (403,429):
+    evidence['stopped_for_provider_limit']=True
+    break
+ evidence['current_catalog_ciks']=[cik for cik in PILOT_CIKS
+  if (cache_metadata(directory/(cik+'.json.gz'),cik) or (None,False))[1]]
+ return evidence
+
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--limit',type=int,default=0);ap.add_argument('--refresh-hours',type=float,default=24);ap.add_argument('--max-seconds',type=float,default=0);args=ap.parse_args()
  OUT.mkdir(parents=True,exist_ok=True)
@@ -353,7 +393,15 @@ def main():
   universe=merge_proxy_universes(sp,russell)
   dump(OUT/'universe.json',universe);dump(OUT/'universes'/(universe['as_of']+'.json'),universe)
  except Exception as e:
-  dump(OUT/'last_attempt.json',{'at':now(),'status':'universe_source_failed','error':str(e),'traceback':traceback.format_exc()});raise
+  failure={'at':now(),'status':'universe_source_failed','error':str(e),'traceback':traceback.format_exc()}
+  # Do not make additional requests following a provider throttle/denial.
+  # Otherwise keep the four known CIKs moving without claiming a new universe.
+  if isinstance(e,urllib.error.HTTPError) and e.code in (403,429):
+   failure['pilot_recovery']={'status':'skipped_provider_limit'}
+  else:
+   failure['pilot_recovery']=recover_pilot_caches(OUT/'companyfacts',args.refresh_hours,args.limit,args.max_seconds)
+  dump(OUT/'last_attempt.json',failure)
+  raise
  supplemental_error=None;supplemental={'status':'not_observed','securities':[]}
  try:
   large_blob,observed_at=fetch_large_megacap()
@@ -392,10 +440,7 @@ def main():
   if args.max_seconds and time.monotonic()-start>=args.max_seconds:break
   attempted+=1;url=f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
   try:
-   blob=get(url);data=json.loads(blob)
-   if str(data.get('cik','')).zfill(10)!=cik:raise ValueError('CIK mismatch')
-   record=extract(data,url);record['source_sha256']=hashlib.sha256(blob).hexdigest()
-   path.parent.mkdir(exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_bytes(gzip.compress(json.dumps(record,separators=(',',':')).encode(),mtime=0));tmp.replace(path)
+   refresh_companyfacts(cik,path.parent)
   except KeyboardInterrupt:
    errors.append({'cik':cik,'source_url':url,'error':'interrupted; saved caches retained','at':now()})
    break
