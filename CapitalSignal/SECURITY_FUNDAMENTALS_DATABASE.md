@@ -123,3 +123,7 @@ facts separately. A cold build cannot reconstruct prior cache captures; date-onl
 filing as-of queries are not full capture-time vintage queries. Archived facts
 are currently available for local database audit, not a hosted API. No new SEC
 acquisition, storage provisioning or production change is claimed.
+
+## Cash-flow presentation changes (catalog v3 candidate)
+
+SPGI's [June 2026 10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000045/spgi-20260630.htm) presented consolidated YTD cash flows; its [September 2026 10-Q](https://www.sec.gov/Archives/edgar/data/64040/000006404026000058/spgi-20260930.htm) separated continuing and discontinued operations. Catalog v3 adds four distinct investing/financing scope concepts ([taxonomy definitions](https://xbrl.us/data-rule/dqc_0060/)). The quarterly fallback adds both explicit same-filing scope components and subtracts a compatible preceding consolidated YTD amount, preserving three input facts. Missing/ambiguous components are not zero; a reported total takes precedence. The regression fixture transcribes filed amounts using representative standard tags, not verified live Companyfacts tagging. Actual source cache refresh and deployment remain unverified. Compare versioned coverage denominators, not raw counts.

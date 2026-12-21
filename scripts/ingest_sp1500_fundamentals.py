@@ -28,7 +28,7 @@ TAGS = {
  'shares_outstanding': ('EntityCommonStockSharesOutstanding','CommonStockSharesOutstanding'),
  'dividends_per_share': ('CommonStockDividendsPerShareDeclared','CommonStockDividendsPerShareCashPaid'),
 }
-CONCEPT_CATALOG_VERSION = 2
+CONCEPT_CATALOG_VERSION = 3
 PILOT_CIKS = ('0001045810','0001418135','0000320193','0000064040')
 # v2 adds separate US-GAAP concepts; it never substitutes continuing operations for total.
 TAGS.update({
@@ -56,6 +56,10 @@ TAGS.update({
  'financing_cash_flow': ('NetCashProvidedByUsedInFinancingActivities',),
  'operating_cash_flow_continuing': ('NetCashProvidedByUsedInOperatingActivitiesContinuingOperations',),
  'operating_cash_flow_discontinued': ('CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations',),
+ 'investing_cash_flow_continuing': ('NetCashProvidedByUsedInInvestingActivitiesContinuingOperations',),
+ 'investing_cash_flow_discontinued': ('CashProvidedByUsedInInvestingActivitiesDiscontinuedOperations',),
+ 'financing_cash_flow_continuing': ('NetCashProvidedByUsedInFinancingActivitiesContinuingOperations',),
+ 'financing_cash_flow_discontinued': ('CashProvidedByUsedInFinancingActivitiesDiscontinuedOperations',),
  'depreciation_amortization': ('DepreciationDepletionAndAmortization',),
  'dividends_paid': ('PaymentsOfDividends',),
  'share_repurchases': ('PaymentsForRepurchaseOfCommonStock',),

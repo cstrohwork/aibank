@@ -337,7 +337,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         }}
         url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
         record = extract({'cik': 1, 'entityName': 'Example Corp', 'facts': facts}, url)
-        self.assertEqual(record['concept_catalog_version'], 2)
+        self.assertEqual(record['concept_catalog_version'], 3)
         self.assertEqual(record['fields']['operating_cash_flow'], [])
         latest = snapshot(record, '2026-03-01')
         self.assertEqual(latest['current_assets']['val'], 500)
@@ -356,6 +356,52 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(rows['current_assets']['observation']['value'], 500)
         self.assertEqual(rows['eps_basic']['observation']['unit'], 'USD/shares')
         self.assertIsNone(rows['liabilities']['observation'])
+
+    def test_spgi_scope_transition_filing_amount_fixture(self):
+        # Source-transcribed USD millions, representative taxonomy mapping;
+        # this is not a live Companyfacts retrieval.
+        # SEC: 0000064040-26-000045 and 0000064040-26-000058.
+        from ingest_sp1500_fundamentals import extract, TAGS
+        cik='0000064040'
+        raw={}
+        def add(metric, amount, later):
+            end,filed,accn=('2026-09-30','2026-10-28','0000064040-26-000058') if later else (
+                '2026-06-30','2026-07-28','0000064040-26-000045')
+            raw[TAGS[metric][0]]={'units':{'USD':[{'start':'2026-01-01','end':end,
+                'filed':filed,'accn':accn,'form':'10-Q','val':amount*1000000}]}}
+        triples={'operating_cash_flow':(2476,3661,371),
+                 'investing_cash_flow':(252,340,-15),
+                 'financing_cash_flow':(-292,-3617,0)}
+        for metric,(prior,continuing,discontinued) in triples.items():
+            add(metric,prior,False)
+            add(metric+'_continuing',continuing,True)
+            add(metric+'_discontinued',discontinued,True)
+        url='https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json'
+        path=pathlib.Path(self.temp.name)/(cik+'.json.gz')
+        def refresh():
+            with gzip.open(path,'wt') as handle:
+                json.dump(extract({'cik':64040,'entityName':'S&P Global Inc.',
+                                   'facts':{'us-gaap':raw}},url),handle)
+            sf.ingest(self.db,path)
+        refresh()
+        def rows(asof='2026-10-28'):
+            return {r['metric']:r['observation'] for r in sf.normalized_statements(
+                self.db,cik,'quarterly',asof,'2026-09-30')['statements']['cash_flow']}
+        for metric,(prior,continuing,discontinued) in triples.items():
+            result=rows()[metric]
+            self.assertEqual(result['value'],(continuing+discontinued-prior)*1000000)
+            self.assertEqual(result['method'],'scope_aligned_cumulative_difference')
+            self.assertEqual(result['start_date'],'2026-07-01')
+            self.assertEqual([p['accession'] for p in result['inputs']],
+                             ['0000064040-26-000058','0000064040-26-000058','0000064040-26-000045'])
+            self.assertIsNone(rows()[metric+'_continuing'])
+            self.assertIsNone(rows('2026-10-27')[metric])
+        del raw[TAGS['operating_cash_flow_discontinued'][0]]
+        raw[TAGS['investing_cash_flow_discontinued'][0]]['units']['USD'][0]['accn']='different'
+        refresh()
+        self.assertIsNone(rows()['operating_cash_flow'])
+        self.assertIsNone(rows()['investing_cash_flow'])
+        self.assertEqual(rows()['financing_cash_flow']['value'],-3325000000)
 
     def test_vintage_selection_and_transactional_refresh(self):
         source = pathlib.Path(self.temp.name) / '0000000001.json.gz'

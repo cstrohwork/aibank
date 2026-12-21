@@ -537,10 +537,10 @@ NORMALIZED_CATALOG = {
                          'pretax_income', 'income_tax_expense', 'net_income', 'eps_basic',
                          'eps_diluted', 'weighted_average_diluted_shares'),
     'balance_sheet': ('assets', 'liabilities', 'equity', 'current_assets', 'current_liabilities', 'cash_and_equivalents', 'inventory', 'accounts_receivable', 'property_plant_equipment', 'goodwill', 'accounts_payable', 'long_term_debt', 'current_long_term_debt', 'retained_earnings'),
-    'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
+    'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
-ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.0'
+ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
+NORMALIZATION_VERSION = '2.1'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -600,6 +600,55 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
             'mixed_filing_vintages': current['accession'] != prior['accession']}
 
 
+def quarter_total_after_scope_change(db, cik, metric, period_end, asof):
+    """Combine explicit same-filing split YTD amounts, then subtract prior total."""
+    if metric not in ('operating_cash_flow', 'investing_cash_flow', 'financing_cash_flow'):
+        return None
+    earliest = (dt.date.fromisoformat(period_end) - dt.timedelta(days=110)).isoformat()
+    rows = [dict(r) for r in db.execute(
+        'SELECT * FROM fact WHERE cik=? AND metric IN (?,?,?) AND unit=? '
+        'AND filed<=? AND end_date BETWEEN ? AND ? AND start_date<>? '
+        'AND form IN (?,?,?,?)',
+        (cik, metric, metric+'_continuing', metric+'_discontinued', 'USD',
+         asof, earliest, period_end, '', '10-K', '10-K/A', '10-Q', '10-Q/A'))]
+    def days(a,b):
+        return (dt.date.fromisoformat(b)-dt.date.fromisoformat(a)).days
+    if any(p['metric']==metric and p['end_date']==period_end for p in rows):
+        return None
+    current = [p for p in rows if p['end_date']==period_end
+               and 130<=days(p['start_date'],period_end)<=400]
+    if not current:
+        return None
+    latest = max(p['filed'] for p in current)
+    current = [p for p in current if p['filed']==latest]
+    if len({(p['start_date'],p['accession'],p['taxonomy'],p['frame']) for p in current})!=1:
+        return None
+    continuing = [p for p in current if p['metric']==metric+'_continuing']
+    discontinued = [p for p in current if p['metric']==metric+'_discontinued']
+    if len(continuing)!=1 or len(discontinued)!=1:
+        return None
+    a,b=continuing[0],discontinued[0]
+    prior = [p for p in rows if p['metric']==metric and p['start_date']==a['start_date']
+             and p['taxonomy']==a['taxonomy'] and p['filed']<latest
+             and 65<=days(p['end_date'],period_end)<=110
+             and 65<=days(p['start_date'],p['end_date'])<=310]
+    if not prior or len({p['end_date'] for p in prior})!=1:
+        return None
+    prior_date=max(p['filed'] for p in prior)
+    prior=[p for p in prior if p['filed']==prior_date]
+    if len(prior)!=1:
+        return None
+    c=prior[0]
+    value=a['value']+b['value']-c['value']
+    if not math.isfinite(value):
+        return None
+    return {'value':value,'unit':'USD',
+            'start_date':(dt.date.fromisoformat(c['end_date'])+dt.timedelta(days=1)).isoformat(),
+            'end_date':period_end,'method':'scope_aligned_cumulative_difference',
+            'formula':'continuing_ytd_plus_discontinued_ytd_minus_prior_consolidated_ytd',
+            'inputs':[a,b,c],'mixed_filing_vintages':True}
+
+
 def normalized_statements(db, cik, period_type='annual', asof=None, period_end=None):
     """Return a period-aligned, explicitly incomplete normalized statement view."""
     if period_type not in FORMATS:
@@ -635,6 +684,8 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
             value = None
             if period_end and period_type == 'quarterly' and metric in ADDITIVE_CASH_FLOW:
                 value = quarter_cash_flow(db, cik, metric, period_end, asof)
+                if value is None:
+                    value = quarter_total_after_scope_change(db, cik, metric, period_end, asof)
             elif period_end:
                 frequency = 'instant' if metric in INSTANT else period_type
                 # Query the indexed exact date, not a truncated list of recent
