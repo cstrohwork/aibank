@@ -88,6 +88,7 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
                 return str(path), hashlib.sha256(payload).hexdigest()
 
             self.audit["manifest_sha256"] = "a" * 64
+            self.audit["release_date"] = "2026-12-20"
             audit_path, audit_pin = write("audit.json", self.audit)
             firm_pin = write("firm.json", self.firm)
             fund_pin = write("fund.json", self.fund)

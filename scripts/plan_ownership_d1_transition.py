@@ -18,9 +18,20 @@ class ReleasePin:
     audit_sha256: str
     source_database_sha256: str
     rows: int
+    report_period: str | None = None
+    published_at: str | None = None
 
-    def bind(self, status):
-        return [self.release_id, status, self.audit_sha256, self.source_database_sha256]
+    def check(self, status, *, check_dates):
+        sql = """EXISTS (SELECT 1 FROM ownership_releases
+            WHERE release_id=? AND status=? AND audit_sha256=? AND source_database_sha256=?"""
+        params = [self.release_id, status, self.audit_sha256, self.source_database_sha256]
+        if check_dates and self.report_period is not None:
+            sql += " AND report_period=?"
+            params.append(self.report_period)
+        if check_dates and self.published_at is not None:
+            sql += " AND published_at=?"
+            params.append(self.published_at)
+        return sql + ")", params
 
 
 def require(condition, params, failure):
@@ -50,18 +61,21 @@ def row_checks(release, rows):
 
 
 def transition(source, target, target_status, *, source_rows=(), target_rows=()):
-    release_check = """EXISTS (SELECT 1 FROM ownership_releases
-        WHERE release_id=? AND status=? AND audit_sha256=? AND source_database_sha256=?)"""
-    states = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
-    states += " AND " + release_check + " AND " + release_check
+    forward = target_status == "staged"
+    source_check, source_params = source.check("active", check_dates=forward)
+    target_check, target_params = target.check(target_status, check_dates=True)
+    sole_active = "(SELECT count(*) FROM ownership_releases WHERE status='active') = 1"
     count_check = " AND (SELECT count(*) FROM ownership_positions WHERE release_id=?) = ?"
-    before = states + count_check
-    params = [*source.bind("active"), *target.bind(target_status), target.release_id, target.rows]
-    if target_status == "staged":
+    before = " AND ".join((sole_active, source_check, target_check)) + count_check
+    params = [*source_params, *target_params, target.release_id, target.rows]
+    if forward:
         # Forward activation requires an intact rollback source. During rollback
-        # the active candidate may have lost rows while its release identity is intact.
+        # the candidate may have damaged data while its release identity is intact.
         before += count_check
         params.extend((source.release_id, source.rows))
+    active_check, active_params = target.check("active", check_dates=True)
+    retired_check, retired_params = source.check("retired", check_dates=forward)
+    after = " AND ".join((sole_active, active_check, retired_check))
     return [
         require(before, params, "ownership transition precondition failed"),
         *row_checks(source.release_id, source_rows),
@@ -70,12 +84,12 @@ def transition(source, target, target_status, *, source_rows=(), target_rows=())
          "params": [source.release_id]},
         {"sql": "UPDATE ownership_releases SET status='active' WHERE release_id=? AND status=?",
          "params": [target.release_id, target_status]},
-        require(states, [*target.bind("active"), *source.bind("retired")],
-                "ownership transition postcondition failed"),
+        require(after, [*active_params, *retired_params], "ownership transition postcondition failed"),
     ]
 
 
-def plan_transitions(receipt, *, candidate_rows=(), retained_rows=()):
+def plan_transitions(receipt, *, candidate_rows=(), retained_rows=(),
+                     candidate_dates=(None, None), retained_dates=(None, None)):
     pin = receipt["audit_sha256"]
     candidate = receipt["release_id"]
     retained = receipt["retained_release_id"]
@@ -87,9 +101,9 @@ def plan_transitions(receipt, *, candidate_rows=(), retained_rows=()):
         raise ValueError("expected a distinct retained release")
     if any(type(count) is not int or count < 1 for count in (retained_count, new_rows)):
         raise ValueError("exact readback must verify both release row counts")
-    candidate_pin = ReleasePin(candidate, pin, receipt["source_database_sha256"], new_rows)
+    candidate_pin = ReleasePin(candidate, pin, receipt["source_database_sha256"], new_rows, *candidate_dates)
     retained_pin = ReleasePin(retained, receipt["retained_audit_sha256"],
-                              receipt["retained_source_database_sha256"], retained_count)
+                              receipt["retained_source_database_sha256"], retained_count, *retained_dates)
     if any(not re.fullmatch(r"[0-9a-f]{64}", digest) for digest in (
         candidate_pin.source_database_sha256, retained_pin.audit_sha256, retained_pin.source_database_sha256
     )):
@@ -132,7 +146,11 @@ def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pa
     if readback["verified_retained_rows"] != len(retained["rows"]):
         raise ValueError("readback row count does not match the reviewed retained audit")
     original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
-    plan = plan_transitions(readback, candidate_rows=audit["rows"], retained_rows=retained["rows"])
+    plan = plan_transitions(
+        readback, candidate_rows=audit["rows"], retained_rows=retained["rows"],
+        candidate_dates=(audit["period"], audit["release_date"]),
+        retained_dates=(retained["period"], retained.get("release_date")),
+    )
     return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence)
 
 

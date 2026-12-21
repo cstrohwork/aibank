@@ -102,7 +102,19 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
                 db.execute("ROLLBACK TO altered")
                 db.execute("RELEASE altered")
 
-            plan = plan_transitions(receipt, candidate_rows=audit["rows"], retained_rows=source["rows"])
+            plan = plan_transitions(
+                receipt, candidate_rows=audit["rows"], retained_rows=source["rows"],
+                candidate_dates=(audit["period"], audit["release_date"]), retained_dates=(source["period"], None),
+            )
+            for column, audited_value in (("report_period", audit["period"]), ("published_at", audit["release_date"])):
+                with db:
+                    db.execute(f"UPDATE ownership_releases SET {column}='2026-06-30' WHERE release_id=?", (candidate,))
+                with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+                    apply(plan["activate"])
+                self.assertEqual(active(), baseline)
+                with db:
+                    db.execute(f"UPDATE ownership_releases SET {column}=? WHERE release_id=?",
+                               (audited_value, candidate))
 
             def alter_one(release):
                 row = db.execute(
@@ -140,6 +152,15 @@ class D1OwnershipReleaseRehearsal(unittest.TestCase):
                     (damaged[0], damaged[1], damaged[8], damaged[9]),
                 )
             self.assertEqual(len(positions()), len(staged) - 1)
+            with db:
+                db.execute("UPDATE ownership_releases SET report_period='2026-06-30' WHERE release_id=?", (baseline,))
+            with self.assertRaisesRegex(sqlite3.OperationalError, "malformed JSON"):
+                apply(plan["rollback"])
+            self.assertEqual(active(), candidate)
+            with db:
+                db.execute("UPDATE ownership_releases SET report_period=? WHERE release_id=?",
+                           (source["period"], baseline))
+                db.execute("UPDATE ownership_releases SET report_period='2026-06-30' WHERE release_id=?", (candidate,))
             apply(plan["rollback"])
             self.assertEqual(active(), baseline)
             self.assertEqual([row for row in positions() if row[0] == baseline],
