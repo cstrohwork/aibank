@@ -109,3 +109,41 @@ class FundamentalQueueTests(unittest.TestCase):
                     result=recover_pilot_caches(root,24,limit=1)
                 self.assertEqual(result['attempts'][0]['status'],'failed')
                 self.assertEqual(path.read_bytes(),before)
+
+    def test_checkpoint_catalog_coverage_recomputed_after_fresh_head_union(self):
+        from publish_fundamental_checkpoint import merge_inputs, summarize
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            target, incoming = root/'target', root/'incoming'
+            for folder in (target, incoming):
+                (folder/'companyfacts').mkdir(parents=True)
+            nvda, kdp, aapl, spgi = PILOT_CIKS
+            now = dt.datetime.now(dt.timezone.utc)
+            (target/'universe.json').write_text(json.dumps({
+                'as_of': now.date().isoformat(), 'retrieved_at': now.isoformat(),
+                'securities': [{'cik': cik} for cik in (nvda, kdp, aapl, '0000000001')]
+            }))
+            def cache(folder, cik, hours, current):
+                record = {'cik': cik, 'retrieved_at': (now-dt.timedelta(hours=hours)).isoformat(),
+                          'fields': {key: [] for key in TAGS} if current else {'revenue': []}}
+                if current:
+                    record['concept_catalog_version'] = CONCEPT_CATALOG_VERSION
+                (folder/'companyfacts'/(cik+'.json.gz')).write_bytes(gzip.compress(json.dumps(record).encode()))
+            cache(target, nvda, 1, True)
+            cache(incoming, nvda, 3, False)  # older checkpoint must not overwrite
+            cache(target, kdp, 3, False)
+            cache(incoming, kdp, 1, True)   # fresher checkpoint adds upgrade
+            cache(target, aapl, 1, False)   # valid legacy extraction
+            cache(incoming, spgi, 1, True)  # required pilot outside mapped universe
+            self.assertEqual(merge_inputs(incoming, target), 2)
+            result = summarize(target, {'concept_catalog_current_issuers': 999,
+                'concept_catalog_upgrade_pending_issuers': [], 'pilot_catalog_current_ciks': []})
+            self.assertEqual(result['fundamental_ingestion_unique_issuers'], 4)
+            self.assertEqual(result['fundamental_ingestion_ingested_issuers'], 3)
+            self.assertEqual(result['concept_catalog_current_issuers'], 2)
+            self.assertEqual(result['concept_catalog_upgrade_pending_issuers'], [aapl])
+            self.assertEqual(result['pilot_catalog_current_ciks'], [nvda, kdp, spgi])
+            self.assertEqual(result['pilot_catalog_denominator'], 4)
+            self.assertEqual(result['fundamental_ingestion_pending_issuers'], ['0000000001'])
+            self.assertEqual(result['field_issuer_coverage'], {})
+            self.assertEqual(json.loads((target/'status.json').read_text()), result)

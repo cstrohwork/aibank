@@ -88,3 +88,12 @@ checkpoint publisher may preserve the caches. The overall universe refresh
 still fails; a cached universe is not presented as newly observed. This is
 an isolated candidate with mocked regression coverage, not a new SEC acquisition
 or production worker change.
+
+## Checkpoint catalog coverage reconciliation
+
+The existing fresh-head checkpoint publisher recomputes extraction-catalog version
+counts from the merged valid caches rather than trusting the worker's potentially
+stale status counters. The mapped issuer denominator excludes out-of-universe
+pilots, while all four fixed pilot CIKs are checked separately. A cache with all
+catalog keys but no observations is extraction-complete, not financial-statement
+coverage. This does not add a schedule or request any SEC data.
