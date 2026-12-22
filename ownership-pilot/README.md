@@ -39,7 +39,7 @@ A chunked export includes ordered SQL files and `stage.sha256` with checksums fo
 )
 ```
 
-For a small export, omit the chunk option in both commands to produce and verify a single `stage.sql` file. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+For a small export, omit the chunk option in both commands to produce and verify a single `stage.sql` file. Both export formats enforce D1's 100,000-byte UTF-8 limit per SQL statement before writing the export. The chunk byte budget applies to the file and can span multiple statements. Chunk size does not affect the release ID or audit. After an interrupted upload, replay the same reviewed file set in order. A retry fills missing rows only for a staged release with the same stored manifest and audit digests. Before separate activation, verify all stored signatures against `audit.json`, confirm the currently active release, and retain it for rollback. A retry cannot correct a mismatched stored row. Keep the Parquet files, audit and generated SQL on approved private storage. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
 ### Verify a 13F or N-PORT filing window
 

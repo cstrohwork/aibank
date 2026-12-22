@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from build_reported_ownership_view import ISSUERS
     from compare_ownership_d1_audits import compare_audits
-    from materialize_ownership_d1 import materialize, stage_chunks
+    from materialize_ownership_d1 import D1_MAX_SQL_STATEMENT_BYTES, materialize, stage_chunks, stage_files
     from ownership_store import export_snapshot, load_filing, open_store
     from verify_ownership_d1_export import verify_export
     from verify_ownership_d1_readback import verify_audit_coverage
@@ -528,6 +528,22 @@ class MaterializeOwnershipTests(unittest.TestCase):
             list(stage_chunks([statement], len(statement) + 1))
         encoded = (statement + "\n").encode("utf-8")
         self.assertEqual(list(stage_chunks([statement, statement], len(encoded))), [encoded, encoded])
+
+    def test_stage_files_enforce_the_d1_limit_per_utf8_statement(self):
+        prefix, suffix = "SELECT '", "';"
+        value_bytes = D1_MAX_SQL_STATEMENT_BYTES - len(prefix) - len(suffix)
+        statement = prefix + "é" * (value_bytes // 2) + "x" * (value_bytes % 2) + suffix
+        encoded = (statement + "\n").encode("utf-8")
+        self.assertEqual(len(encoded), D1_MAX_SQL_STATEMENT_BYTES + 1)
+        for budget in (None, 2 * len(encoded)):
+            with self.subTest(chunk_budget=budget):
+                with patch("materialize_ownership_d1.stage_statements", return_value=[statement, statement]):
+                    self.assertEqual(list(stage_files({}, "a" * 64, budget).values()), [encoded + encoded])
+
+                oversized = prefix + "é" + statement[len(prefix):]
+                with patch("materialize_ownership_d1.stage_statements", return_value=[oversized]):
+                    with self.assertRaisesRegex(ValueError, "D1 SQL limit of 100000 bytes"):
+                        stage_files({}, "a" * 64, budget)
 
     def test_export_verifier_rejects_modified_sql_even_with_updated_checksums(self):
         receipt = self.build("verify", max_chunk_bytes=1000)

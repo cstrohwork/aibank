@@ -15,6 +15,10 @@ from ownership_store import revision_query
 from verify_ownership_snapshot import open_snapshot_reader
 
 
+# Cloudflare D1 applies this byte limit to each SQL statement in an import.
+D1_MAX_SQL_STATEMENT_BYTES = 100_000
+
+
 # Each scoped archive row receives one outcome. Revision decisions take precedence
 # over the read model's financial filters so withheld amendments remain visible.
 OUTCOMES = (
@@ -127,10 +131,17 @@ def stage_statements(audit, release, digest):
                + f" WHERE {staged} AND NOT EXISTS (SELECT 1 FROM ownership_positions WHERE {key});")
 
 
+def encode_stage_statement(statement):
+    encoded = statement.encode("utf-8")
+    if len(encoded) > D1_MAX_SQL_STATEMENT_BYTES:
+        raise ValueError(f"staging statement exceeds the D1 SQL limit of {D1_MAX_SQL_STATEMENT_BYTES} bytes")
+    return encoded + b"\n"
+
+
 def stage_chunks(statements, max_bytes):
     chunk = bytearray()
     for statement in statements:
-        encoded = (statement + "\n").encode("utf-8")
+        encoded = encode_stage_statement(statement)
         if len(encoded) > max_bytes:
             raise ValueError("one staging statement exceeds the chunk byte budget")
         if len(chunk) + len(encoded) > max_bytes:
@@ -144,7 +155,7 @@ def stage_chunks(statements, max_bytes):
 def stage_files(audit, digest, max_chunk_bytes):
     statements = stage_statements(audit, "canonical-" + digest, digest)
     if max_chunk_bytes is None:
-        return {"stage.sql": ("\n".join(statements) + "\n").encode("utf-8")}
+        return {"stage.sql": b"".join(map(encode_stage_statement, statements))}
     return {
         f"stage-{index:08d}.sql": content
         for index, content in enumerate(stage_chunks(statements, max_chunk_bytes), start=1)
