@@ -820,4 +820,106 @@ jobs:
           }),flush=True)
           PY
 
+      - name: Export website projection from the transported retained generation
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib
+          from security_fundamentals_projection import export_projection
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          snapshot = base / 'standalone-fundamentals-pilot-readback'
+          stage = base / 'fundamentals-refresh-staging'
+          pinned = json.loads((snapshot/'current.json').read_bytes())
+          prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                    '0001418135':'2025-12-31','0000064040':'2025-12-31'}
+          cutoff = dt.datetime.now(dt.timezone.utc).date().isoformat()
+          result = export_projection(snapshot, stage, sorted(prices), cutoff, price_dates=prices)
+          assert result['generation']['sha256'] == pinned['sha256']
+          assert result['generation']['source_revision'] == pinned['source_revision']
+          assert result['as_of'] == cutoff and result['selected_issuer_count'] == 4
+          assert {row['cik'] for row in result['issuers']} == set(prices)
+          total = sum(p.stat().st_size for p in stage.iterdir())
+          assert total <= 2 * 1024**2, 'refreshed projection exceeds review artifact bound'
+          print('FUNDAMENTALS_REFRESH_PROJECTION '+json.dumps({
+              'generation':pinned['sha256'],'source_revision':pinned['source_revision'],
+              'source_published_at':pinned['published_at'],'cutoff':cutoff,'issuer_count':4,
+              'bytes':total,'manifest_sha256':hashlib.sha256((stage/'manifest.json').read_bytes()).hexdigest(),
+              'scope':'cache-only retained-generation website review artifact; not live release or fresh SEC acquisition'
+          }),flush=True)
+          PY
+      - name: Retain refreshed projection for release engineering
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-refreshed-projection
+          path: ${{ runner.temp }}/fundamentals-refresh-staging/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retrieve refreshed projection into clean directory
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-refreshed-projection
+          path: ${{ runner.temp }}/fundamentals-refresh-readback/
+      - name: Reconcile transported projection to the pinned read model
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib, json, os, pathlib
+          from urllib.parse import urlencode
+          from security_fundamentals_api import create_app
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          original = base/'fundamentals-refresh-staging'
+          downloaded = base/'fundamentals-refresh-readback'
+          snapshot = base/'standalone-fundamentals-pilot-readback'
+          app = create_app(snapshot)
+          manifest_bytes = (downloaded/'manifest.json').read_bytes()
+          assert manifest_bytes == (original/'manifest.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          expected = {'manifest.json'}
+          pilots = {'0001045810','0000320193','0001418135','0000064040'}
+          assert manifest['selected_issuer_count'] == 4
+          assert {r['cik'] for r in manifest['issuers']} == pilots
+          def read(route, **params):
+              status = []
+              payload = json.loads(b''.join(app({'REQUEST_METHOD':'GET',
+                  'PATH_INFO':'/v1/fundamentals/'+route,'QUERY_STRING':urlencode(params)},
+                  lambda s,h:status.append(s))))
+              assert status == ['200 OK']
+              assert payload['generation'] == manifest['generation']
+              return payload['data']
+          coverage = {}
+          for row in manifest['issuers']:
+              cik = row['cik']
+              name = cik+'-'+row['sha256']+'.json'
+              assert row['file'] == name and name not in expected
+              expected.add(name)
+              path = downloaded/name
+              assert path.is_file() and not path.is_symlink()
+              body = path.read_bytes()
+              assert len(body) == row['bytes'] and body == (original/name).read_bytes()
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+              bundle = json.loads(body)
+              assert bundle['issuer']['cik'] == cik
+              assert bundle['generation'] == manifest['generation']
+              assert bundle['as_of'] == manifest['as_of']
+              coverage[cik] = {}
+              for frequency in ('annual','quarterly'):
+                  view = bundle['views'][frequency]
+                  params = dict(cik=cik,frequency=frequency,asof=manifest['as_of'])
+                  for route in ('normalized','filed','summary','multiples'):
+                      assert view[route] == read(route, **params), (cik,frequency,route)
+                  assert view['normalized']['coverage'] == row['coverage'][frequency]
+                  assert len(view['filed']) == 3
+                  assert all(r['cik']==cik and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in view['filed'])
+                  coverage[cik][frequency] = {'normalized':row['coverage'][frequency],
+                                              'original_reports':len(view['filed'])}
+          assert {p.name for p in downloaded.iterdir()} == expected
+          total = sum(p.stat().st_size for p in downloaded.iterdir())
+          assert total <= 2 * 1024**2
+          print('FUNDAMENTALS_REFRESH_PROJECTION_READBACK '+json.dumps({
+              'generation':manifest['generation']['sha256'],'cutoff':manifest['as_of'],
+              'bytes':total,'issuer_coverage':coverage,
+              'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),
+              'scope':'transported website bundles reconciled to retained read model; no deployment'
+          }),flush=True)
+          PY
+
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
