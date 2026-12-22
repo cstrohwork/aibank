@@ -57,7 +57,9 @@ class OwnershipProbeTests(unittest.TestCase):
 
     def test_reads_pinned_issuer_reporter_and_coverage_pages(self):
         result = probe(self.fetch, self.audit, "active", page_size=1)
-        self.assertEqual(result["issuer_counts"], {"firm:KDP": 2, "fund:KDP": 1})
+        expected = {f"{lane}:{ticker}": 0 for ticker in SECURITIES for lane in ("firm", "fund")}
+        expected.update({"firm:KDP": 2, "fund:KDP": 1})
+        self.assertEqual(result["issuer_counts"], expected)
         self.assertEqual(result["reporter_counts"], {"firm:cik:0000000001": 2, "fund:series:S000000001": 1})
         self.assertTrue(result["coverage_verified"])
         self.assertEqual(result["reporter_search_checks"], {"firm": 2, "fund": 2})
@@ -107,10 +109,21 @@ class OwnershipProbeTests(unittest.TestCase):
             with self.subTest(overrides=overrides), self.assertRaisesRegex(ValueError, "fund reporter search differs"):
                 probe(broken, self.audit, "active")
 
+    def test_rejects_positions_in_an_issuer_lane_with_no_audited_rows(self):
+        def fetch(route, fields):
+            result = self.fetch(route, fields)
+            if route == "positions" and fields.get("ticker") == "SPGI" and fields["lane"] == "fund":
+                unexpected = self.fetch("positions", {**fields, "ticker": "KDP"})
+                result["positions"] = unexpected["positions"]
+            return result
+
+        with self.assertRaisesRegex(ValueError, "fund SPGI: unexpected result size"):
+            probe(fetch, self.audit, "active")
+
     def test_rejects_wrong_release_same_count_changes_and_bad_continuation(self):
         def broken(route, fields):
             result = self.fetch(route, fields)
-            if route == "positions":
+            if route == "positions" and result["positions"]:
                 if failure == "release":
                     result["release_id"] = "other"
                 elif failure == "value":

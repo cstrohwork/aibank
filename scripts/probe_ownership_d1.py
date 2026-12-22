@@ -144,10 +144,14 @@ def probe(fetch, audit, release, *, page_size=25, issuer_only=False, verify_coun
             issuer["counts"] = counts
     if not issuer_only and fetch("coverage", coverage_fields) != availability:
         raise ValueError("issuer and lane coverage differs from the audit")
+    scopes = sorted(by_ticker) if issuer_only else (
+        (ticker, lane) for ticker in SECURITIES for lane in ("firm", "fund")
+    )
     issuer_counts = {
-        f"{lane}:{ticker}": probe_selection(fetch, release, period, "ticker", ticker, lane, rows,
-                                             page_size=page_size, issuer_only=issuer_only)
-        for (ticker, lane), rows in sorted(by_ticker.items())
+        f"{lane}:{ticker}": probe_selection(fetch, release, period, "ticker", ticker, lane,
+                                             by_ticker.get((ticker, lane), ()), page_size=page_size,
+                                             issuer_only=issuer_only)
+        for ticker, lane in scopes
     }
     reporter_counts, reporter_search_checks = {}, {}
     if not issuer_only:
