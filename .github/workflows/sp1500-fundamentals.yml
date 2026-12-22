@@ -967,7 +967,8 @@ jobs:
     if: ${{ (github.event_name == 'pull_request' && github.head_ref == 'codex/fundamentals-production-readback-20261222' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *') }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    # Playwright 1.51 does not support the ubuntu-26.04 runner image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
