@@ -64,6 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           assets="$RUNNER_TEMP/ownership-market-assets"
+          python scripts/verify_ownership_release_assets.py "$assets/manifest.json" --directory "$assets"
           tag=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["tag"])' "$assets/manifest.json")
           revision=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_revision"])' "$assets/manifest.json")
           if ! gh release view "$tag" >/dev/null 2>&1; then
@@ -78,14 +79,10 @@ jobs:
               sleep $((attempt * 10))
             done
           fi
-          gh release view "$tag" --json assets,isDraft > "$RUNNER_TEMP/ownership-release-assets.json"
-          python - "$assets" "$RUNNER_TEMP/ownership-release-assets.json" <<'PY'
-          import json,pathlib,sys
-          folder=pathlib.Path(sys.argv[1]);release=json.load(open(sys.argv[2]))
-          expected={p.name:p.stat().st_size for p in folder.iterdir()}
-          received={a["name"]:a["size"] for a in release["assets"]}
-          if expected!=received:raise RuntimeError("published asset inventory differs from validated source")
-          PY
+          release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" > "$RUNNER_TEMP/ownership-release-assets.json"
+          python scripts/verify_ownership_release_assets.py "$assets/manifest.json" --inventory "$RUNNER_TEMP/ownership-release-assets.json"
           if [ "$draft" = true ]; then gh release edit "$tag" --draft=false --latest=false; fi
           # Publish the pointer last, after durable public assets and exact readback.
           gh release download "$tag" --pattern manifest.json --output "$RUNNER_TEMP/remote-ownership-manifest.json"
