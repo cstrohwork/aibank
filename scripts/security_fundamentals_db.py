@@ -582,9 +582,15 @@ def trailing_four_quarters(db, cik, metric, period_end, asof):
             'as_of': asof, 'basis': 'four_contiguous_reported_quarters_same_tag'}
 
 
-def metrics(db, cik, frequency='annual', asof=None, period_end=None):
-    """Period-aligned summary, optionally for an exact historical period."""
-    view = normalized_statements(db, cik, frequency, asof, period_end)
+def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normalized_view=None):
+    """Period-aligned summary, optionally reusing a matching prepared period view."""
+    if normalized_view is None:
+        view = normalized_statements(db, cik, frequency, asof, period_end)
+    else:
+        view = normalized_view
+        if (view['cik'], view['period_type'], view['as_of'], view['period_end']) != (
+                cik, frequency, asof, period_end):
+            raise ValueError('prepared normalized period does not match metrics request')
     names = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow',
              'capital_expenditure', 'assets', 'liabilities', 'equity', 'eps_diluted',
              'gross_profit', 'current_assets', 'current_liabilities',
