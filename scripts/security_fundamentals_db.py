@@ -191,6 +191,7 @@ def ingest(db, cache, statement_path=None):
 
 PROXY_TICKER_SOURCE = 'CapitalSignal/data/fundamentals/universe.json'
 SUPPLEMENTAL_TICKER_SOURCE = 'CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json'
+SEC_LISTED_TICKER_SOURCE = 'CapitalSignal/data/fundamentals/sec_listed_universe.json'
 
 
 def refresh_proxy_tickers(db, path):
@@ -286,6 +287,52 @@ def refresh_supplemental_tickers(db, path, proxy_path):
         db.executemany('INSERT INTO ticker_observation VALUES (?,?,?,?,?)', sorted(rows))
     return len(old.symmetric_difference(rows))
 
+
+
+def refresh_sec_listed_tickers(db, path, proxy_path, supplemental_path):
+    """Current SEC exchange directory fallback; preserve prior proxy and supplemental aliases."""
+    path = pathlib.Path(path)
+    old = set(tuple(r) for r in db.execute(
+        'SELECT * FROM ticker_observation WHERE source_url=?', (SEC_LISTED_TICKER_SOURCE,)))
+    if not path.is_file():
+        if old:
+            raise ValueError('source checkout lost prior SEC exchange directory')
+        return 0
+    from ingest_sp1500_fundamentals import key
+    from ingest_sec_listed_fundamentals import validate_directory
+    record, digest = read(path)
+    validate_directory(record)
+    observed = record['retrieved_at']
+    dt.datetime.fromisoformat(observed)
+    reserved_ciks, reserved_aliases = set(), set()
+    for old_path in (proxy_path, supplemental_path):
+        if not pathlib.Path(old_path).is_file():
+            continue
+        old_record, _ = read(pathlib.Path(old_path))
+        for member in old_record['securities']:
+            if member.get('mapping_status') == 'unique_sec_ticker_match_current':
+                reserved_ciks.add(member['cik'])
+                reserved_aliases.add(key(member['ticker']))
+    mapped = {}
+    for member in record['securities']:
+        if member.get('mapping_status') != 'unique_sec_exchange_ticker_match_current':
+            continue
+        cik, ticker = member['cik'], key(member['ticker'])
+        if not ticker or len(ticker) > 32:
+            raise ValueError('invalid SEC exchange alias')
+        mapped.setdefault(ticker, set()).add(cik)
+    if not mapped or any(len(ciks) != 1 for ciks in mapped.values()):
+        raise ValueError('empty or conflicting SEC exchange ticker mapping')
+    covered = {r[0] for r in db.execute('SELECT cik FROM issuer')}
+    rows = {(cik, ticker, observed, digest, SEC_LISTED_TICKER_SOURCE)
+            for ticker, ciks in mapped.items() for cik in ciks
+            if cik in covered and cik not in reserved_ciks and ticker not in reserved_aliases}
+    if rows == old:
+        return 0
+    with db:
+        db.execute('DELETE FROM ticker_observation WHERE source_url=?', (SEC_LISTED_TICKER_SOURCE,))
+        db.executemany('INSERT OR REPLACE INTO ticker_observation VALUES (?,?,?,?,?)', sorted(rows))
+    return len(old.symmetric_difference(rows))
 
 
 def refresh_market_inputs(db, path):
@@ -395,6 +442,9 @@ def build(db, folder, limit=None):
     identity_changes = refresh_proxy_tickers(db, folder / 'universe.json')
     identity_changes += refresh_supplemental_tickers(
         db, folder / 'large_megacap_outside_proxies.json', folder / 'universe.json')
+    identity_changes += refresh_sec_listed_tickers(
+        db, folder / 'sec_listed_universe.json', folder / 'universe.json',
+        folder / 'large_megacap_outside_proxies.json')
     market_changes = refresh_market_inputs(db, folder / 'market_inputs.json')
     return {'scanned': len(results), 'changed': sum(x['changed'] for x in results),
             'market_changes': market_changes,
@@ -1492,8 +1542,8 @@ def search(db, query, limit=20):
     cik = query.zfill(10) if query.isascii() and query.isdigit() and len(query) <= 10 else ''
     rows = db.execute(
         "WITH eligible AS (SELECT t.* FROM ticker_observation t WHERE "
-        "t.source_url IN (?,?) OR (NOT EXISTS (SELECT 1 FROM ticker_observation p "
-        "WHERE p.cik=t.cik AND p.source_url IN (?,?)) AND t.observed_at="
+        "t.source_url IN (?,?,?) OR (NOT EXISTS (SELECT 1 FROM ticker_observation p "
+        "WHERE p.cik=t.cik AND p.source_url IN (?,?,?)) AND t.observed_at="
         "(SELECT max(observed_at) FROM ticker_observation WHERE cik=t.cik))), "
         "ranked AS (SELECT e.*,row_number() OVER (PARTITION BY cik ORDER BY "
         "CASE WHEN ticker=? COLLATE NOCASE THEN 0 WHEN ticker LIKE ? ESCAPE '!' THEN 1 ELSE 2 END,"
@@ -1505,10 +1555,10 @@ def search(db, query, limit=20):
         "OR t.ticker LIKE ? ESCAPE '!' COLLATE NOCASE "
         "ORDER BY CASE WHEN i.cik=? THEN 0 WHEN t.ticker=? COLLATE NOCASE THEN 1 ELSE 2 END,"
         "i.name COLLATE NOCASE,i.cik LIMIT ?",
-        (PROXY_TICKER_SOURCE, SUPPLEMENTAL_TICKER_SOURCE,
-         PROXY_TICKER_SOURCE, SUPPLEMENTAL_TICKER_SOURCE, query, prefix, cik, prefix, prefix, cik, query, limit))
+        (PROXY_TICKER_SOURCE, SUPPLEMENTAL_TICKER_SOURCE, SEC_LISTED_TICKER_SOURCE,
+         PROXY_TICKER_SOURCE, SUPPLEMENTAL_TICKER_SOURCE, SEC_LISTED_TICKER_SOURCE, query, prefix, cik, prefix, prefix, cik, query, limit))
     return {'query': query, 'results': [dict(row) for row in rows],
-            'limit': limit, 'ticker_basis': 'current unique SEC-mapped cached proxy or older supplemental screen observation; filed collector fallback; not effective-dated listing history'}
+            'limit': limit, 'ticker_basis': 'current unique SEC-mapped proxy, older supplemental screen, or SEC exchange directory observation; filed collector fallback; not effective-dated listing history'}
 
 
 
