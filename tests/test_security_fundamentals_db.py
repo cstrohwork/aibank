@@ -1514,9 +1514,17 @@ const context={document:{getElementById:k=>ids[k],createElement:t=>new E(t)},fet
 vm.runInNewContext(script,context);
 const view=ids.financialView, find=(root,text)=>root.all('button').find(b=>b.textContent===text);
 const click=(root,text)=>{const b=find(root,text);assert.ok(b,'missing '+text);return b.onclick()};
-const tick=()=>new Promise(r=>setImmediate(r));
+// WebCrypto digest completes on a worker thread, not on a guaranteed
+// number of event-loop turns. Wait for actual readiness with a wall-clock bound.
+const waitFor=async(predicate,description)=>{
+  const deadline=Date.now()+5000;
+  while(!predicate()){
+    if(Date.now()>=deadline)throw Error("Timed out waiting for "+description+": "+ids.issuerMeta.textContent);
+    await new Promise(r=>setTimeout(r,10));
+  }
+};
 (async()=>{
-  for(let i=0;i<40&&!view.textContent.includes('Database projection');i++)await tick();
+  await waitFor(()=>view.textContent.includes('Database projection'),'initial verified projection');
   for(const e of manifest.issuers){
     const button=ids.issuerResults.all('button').find(b=>b.textContent.startsWith(e.ticker+' ·'));
     assert.ok(button,'issuer search '+e.ticker);
@@ -1576,7 +1584,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
   indexFailure='absent';legacyFailure='absent';failure='';
   for(const k of Object.keys(ids))ids[k]=new E('div');
   vm.runInNewContext(script,context);
-  for(let i=0;i<80&&!ids.issuerMeta.textContent.includes('Search limited');i++)await tick();
+  await waitFor(()=>ids.issuerMeta.textContent.includes('Search limited to 4 staged issuers')&&ids.financialView.textContent.includes('Database projection'),'standalone index and verified initial projection');
   assert.match(ids.issuerMeta.textContent,/Search limited to 4 staged issuers/);
   assert.equal(ids.issuerResults.all('button').length,4);
   for(const e of manifest.issuers){
@@ -1591,7 +1599,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
   failure='invalid-index';
   for(const k of Object.keys(ids))ids[k]=new E('div');
   vm.runInNewContext(script,context);
-  for(let i=0;i<40&&!ids.issuerMeta.textContent.includes('Issuer index unavailable');i++)await tick();
+  await waitFor(()=>ids.issuerMeta.textContent.includes('Issuer index unavailable'),'invalid index rejection');
   assert.match(ids.issuerMeta.textContent,/Invalid projection issuer index/);
   assert.equal(ids.issuerResults.all('button').length,0);
   console.log('FUNDAMENTALS_WORKSPACE_EVIDENCE four issuers; two periods; three statements; normalized and filed; summary, source links, export controls, corrupt and absent fallback; standalone projection with missing or mismatched legacy model and missing legacy index; duplicate manifest rejected; DOM harness only');
