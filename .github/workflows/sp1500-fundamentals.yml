@@ -888,7 +888,8 @@ jobs:
           snapshot = base/'standalone-fundamentals-pilot-readback'
           pinned = json.loads((snapshot/'current.json').read_bytes())
           app = create_app(snapshot, pinned['database']+'.json')
-          from security_fundamentals_projection import HISTORY_METRICS
+          from security_fundamentals_projection import HISTORY_LIMIT, EXTRA_HISTORY, DERIVED_HISTORY
+          import security_fundamentals_db as sf
           prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
                     '0001418135':'2025-12-31','0000064040':'2025-12-31'}
           manifest_bytes = (downloaded/'manifest.json').read_bytes()
@@ -907,6 +908,7 @@ jobs:
               assert payload['generation'] == manifest['generation']
               return payload['data']
           coverage = {}
+          verified_history_cells = 0
           for row in manifest['issuers']:
               cik = row['cik']
               name = cik+'-'+row['sha256']+'.json'
@@ -931,15 +933,59 @@ jobs:
                   params = dict(cik=cik,frequency=frequency,asof=manifest['as_of'])
                   for route in ('normalized','filed','summary','multiples'):
                       assert view[route] == read(route, **params), (cik,frequency,route)
-                  assert set(view['history']) == set(HISTORY_METRICS)
-                  for metric in HISTORY_METRICS:
-                      assert view['history'][metric] == read(
-                          'history', metric=metric, limit=8, **params), (cik,frequency,metric)
-                  cash_metrics = ('operating_cash_flow','capital_expenditure')
-                  assert set(view['cash_flow_history']) == set(cash_metrics)
-                  for metric in cash_metrics:
-                      assert view['cash_flow_history'][metric] == read(
-                          'cash-flow-history', metric=metric, limit=8, **params), (cik,frequency,metric)
+                  history = view['statement_history']
+                  verified_history_cells += sum(len(series) for metrics in history['statements'].values() for series in metrics.values()) + sum(map(len, history['derived'].values()))
+                  assert history['schema_version'] == 1
+                  dates = history['periods']
+                  assert len(dates) <= HISTORY_LIMIT and dates == sorted(set(dates), reverse=True)
+                  assert set(history['statements']) == set(sf.NORMALIZED_CATALOG)
+                  assert set(history['derived']) == {m for m in DERIVED_HISTORY
+                                                     if frequency == 'quarterly' or not m.startswith('ttm_')}
+                  sources = history['sources']
+                  default_url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
+                  assert all(len(src) == 10 and src[0] and src[1] and src[8] for src in sources)
+                  assert len({tuple(src) for src in sources}) == len(sources)
+                  def check_cell(cell, observation, calculated=False):
+                      if observation is None:
+                          assert cell is None
+                          return
+                      method = 'derived: ' + observation['formula'] if calculated else observation['method']
+                      assert cell[:4] == [observation['value'], observation['unit'],
+                                          observation['start_date'], method]
+                      assert all(type(i) is int and 0 <= i < len(sources) for i in cell[4])
+                      expected_refs = []
+                      for source in observation['inputs']:
+                          url = source.get('source_url')
+                          expected_refs.append([source.get(k) for k in (
+                              'accession', 'filed', 'form', 'taxonomy', 'tag', 'start_date',
+                              'end_date', 'value', 'unit')] + [None if url == default_url else url])
+                      assert [sources[i] for i in cell[4]] == expected_refs
+                  for group, catalog in sf.NORMALIZED_CATALOG.items():
+                      actual = history['statements'][group]
+                      assert set(actual) == set(catalog + EXTRA_HISTORY[group])
+                      assert all(len(series) == len(dates) for series in actual.values())
+                  assert all(len(series) == len(dates) for series in history['derived'].values())
+                  extra = {}
+                  for group, names in EXTRA_HISTORY.items():
+                      for metric in names:
+                          extra[metric] = read('history', **dict(params, metric=metric, limit=100,
+                                              frequency='instant' if metric in sf.INSTANT else frequency))
+                  for idx, end in enumerate(dates):
+                      normalized = read('normalized', **dict(params, period_end=end))
+                      summary = read('summary', **dict(params, period_end=end))
+                      for group, rows in normalized['statements'].items():
+                          for row in rows:
+                              check_cell(history['statements'][group][row['metric']][idx], row['observation'])
+                          for metric in EXTRA_HISTORY[group]:
+                              points = [p for p in extra[metric] if p['end_date'] == end]
+                              obs = None
+                              if len(points) == 1:
+                                  p = points[0]
+                                  obs = {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
+                                         'method': 'reported', 'inputs': [p]}
+                              check_cell(history['statements'][group][metric][idx], obs)
+                      for metric, series in history['derived'].items():
+                          check_cell(series[idx], summary['derived'].get(metric), True)
                   assert view['normalized']['coverage'] == row['coverage'][frequency]
                   assert len(view['filed']) == 3
                   assert all(r['cik']==cik and r['source_url'].startswith(
@@ -952,8 +998,7 @@ jobs:
           print('FUNDAMENTALS_REFRESH_PROJECTION_READBACK '+json.dumps({
               'generation':manifest['generation']['sha256'],'cutoff':manifest['as_of'],
               'bytes':total,'issuer_coverage':coverage,
-              'verified_history_series':4*2*len(HISTORY_METRICS),
-              'verified_cash_flow_series':4*2*2,
+              'verified_period_aligned_history_cells':verified_history_cells,
               'verified_historical_multiple_views':4,
               'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),
               'scope':'transported website bundles reconciled to retained read model; no deployment'
