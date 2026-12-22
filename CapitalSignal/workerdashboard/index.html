@@ -31,7 +31,7 @@
 <main class="wrap"><section class="card" id="database-release-status" style="margin:20px 0;padding:18px" aria-labelledby="databaseReleaseTitle">
 <div class="section-head"><div><h2 id="databaseReleaseTitle">Production database releases</h2><p>Live ownership API and published normalized fundamentals coverage. Archive intake is tracked separately below.</p></div></div>
 <div class="ops-grid">
-<article class="card ops-card"><h3>Centralized ownership</h3><div id="canonicalOwnershipTotal" class="stat-value">Loading…</div><p id="canonicalOwnershipScope" class="foot">Reading live production release…</p><div class="scroll"><table><thead><tr><th>Issuer</th><th>Firm rows</th><th>Fund rows</th></tr></thead><tbody id="canonicalOwnershipRows"></tbody></table></div><p><a class="link" href="../ownership/">Open ownership</a> · <a href="https://github.com/cstrohwork/aibank/issues/75#issuecomment-7960992054">Release evidence</a></p></article>
+<article class="card ops-card"><h3>Centralized ownership</h3><div id="canonicalOwnershipTotal" class="stat-value">Loading…</div><p id="canonicalOwnershipScope" class="foot">Reading live production release…</p><div class="scroll"><table><thead><tr><th>Issuer</th><th>Firm rows</th><th>Fund rows</th></tr></thead><tbody id="canonicalOwnershipRows"></tbody></table></div><p id="canonicalMarketScope" class="foot">Reading full-market release…</p><p><a href="../ownership/market.html">Open full-market ownership</a> · <a class="link" href="../ownership/">Open existing ownership</a> · <a href="https://github.com/cstrohwork/aibank/issues/75#issuecomment-7960992054">Release evidence</a></p></article>
 <article class="card ops-card"><h3>Normalized security fundamentals</h3><div id="canonicalFundamentalTotal" class="stat-value">Loading…</div><p id="canonicalFundamentalScope" class="foot">Reading deployed database projection…</p><p><a class="link" href="../fundamentals/">Open fundamentals</a> · <a href="https://github.com/cstrohwork/aibank/actions/runs/51124356810">Full-cache release workflow</a></p></article>
 </div>
 <script>
@@ -49,6 +49,10 @@
   byId("canonicalOwnershipScope").textContent=format(firm)+" firm · "+format(fund)+" fund · "+d.issuers.length+" securities · "+d.period+" · bounded release "+d.release_id.slice(0,22)+"… · not full-market coverage.";
   byId("canonicalOwnershipRows").replaceChildren(body);
  }).catch(()=>{byId("canonicalOwnershipTotal").textContent="Unavailable";byId("canonicalOwnershipScope").textContent="Live API unavailable; no inferred counts."});
+ get("https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v2/manifest").then(d=>{
+   if(!integer(d.distinct_securities)||!integer(d.published?.firm?.position_rows)||!integer(d.published?.fund?.position_rows))throw new Error("Invalid market release");
+   byId("canonicalMarketScope").textContent="Market release: "+format(d.distinct_securities)+" securities · "+format(d.published.firm.position_rows)+" firm rows · "+format(d.published.fund.position_rows)+" fund rows · "+d.report_period+" · "+d.quarantined_files+" quarantined files.";
+ }).catch(()=>{byId("canonicalMarketScope").textContent="Full-market generation not yet active; prior D1 release remains available.";});
  get("../data/fundamentals/read_projection/manifest.json").then(d=>{
   const n=d.selected_issuer_count, denominator=d.generation?.cache_issuer_denominator;
   if(!integer(n)||!integer(denominator)||n>denominator||!Array.isArray(d.issuers)||d.issuers.length!==n)throw new Error("Invalid manifest");
