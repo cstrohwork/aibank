@@ -813,6 +813,33 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT count(*) FROM fact_archive').fetchone()[0], 3)
         self.assertEqual([r['value'] for r in sf.history(self.db, cik, 'revenue')], [90])
 
+    def test_trailing_four_quarters_requires_contiguous_unambiguous_reported_facts(self):
+        cik = '0000000001'
+        self.db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                        (cik, 'TTM Example', 'https://data.sec.gov/', '2026-01-01', 'x'))
+        periods = [('2024-10-01','2024-12-31','2025-02-01'),
+                   ('2025-01-01','2025-03-31','2025-05-01'),
+                   ('2025-04-01','2025-06-30','2025-08-01'),
+                   ('2025-07-01','2025-09-30','2025-11-01')]
+        def add(start, end, filed, accession, value, tag='Revenues'):
+            self.db.execute('INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            (cik,'revenue','us-gaap',tag,'USD',start,end,filed,
+                             accession,'10-Q',2025,'Q3','',value,'https://data.sec.gov/'))
+        for i, (start,end,filed) in enumerate(periods, 1):
+            add(start,end,filed,str(i),i*100)
+        result = sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-11-01')
+        self.assertEqual(result['value'],1000)
+        self.assertEqual(result['start_date'],'2024-10-01')
+        self.assertEqual(result['input_accessions'],['4','3','2','1'])
+        self.assertEqual(sf.metrics(self.db,cik,'quarterly','2025-11-01')['derived']['ttm_revenue'],result)
+        self.assertIsNone(sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-10-31'))
+        add('2025-07-01','2025-09-30','2025-11-02','4a',410)
+        self.assertEqual(sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-11-02')['value'],1010)
+        add('2025-07-01','2025-09-30','2025-11-02','4a',420)
+        self.assertIsNone(sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-11-02'))
+        self.db.execute("DELETE FROM fact WHERE accession='3'")
+        self.assertIsNone(sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-11-01'))
+
     def test_period_aligned_summary_and_derived_cash_flow(self):
         cik = '0000000001'
         path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
