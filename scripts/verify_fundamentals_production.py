@@ -9,7 +9,9 @@ import re
 import time
 from urllib.request import Request, urlopen
 
-BASE = 'https://www.ainvestmentbank.ai/CapitalSignal/'
+# The existing public site redirects www to the apex host. Start at the
+# canonical HTTPS origin and retain the exact-URL/no-redirect gate.
+BASE = 'https://ainvestmentbank.ai/CapitalSignal/'
 PILOTS = {'NVDA': '0001045810', 'AAPL': '0000320193',
           'KDP': '0001418135', 'SPGI': '0000064040'}
 STATEMENTS = {'income_statement', 'balance_sheet', 'cash_flow'}
