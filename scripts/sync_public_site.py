@@ -162,6 +162,11 @@ def _is_public_json(relative: PurePosixPath) -> bool:
             "status.json", "model_status.json", "model_data.json",
         }:
             return True
+        if len(parts) == 5 and parts[3] == "read_projection":
+            # Reviewed browser projection only; never expose databases or raw caches.
+            return relative.name == "manifest.json" or bool(re.fullmatch(
+                r"(?:0000064040|0000320193|0001045810|0001418135)-[a-f0-9]{64}\.json", relative.name
+            ))
         if len(parts) == 5 and parts[3] == "filed_statements":
             return relative.name in {"0000320193.json", "0000064040.json", "0001418135.json", "0001045810.json"}
         return (
