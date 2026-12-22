@@ -26,7 +26,7 @@ ROUTES = {
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'cash-flow-history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
-    'summary': {'cik', 'frequency', 'asof'},
+    'summary': {'cik', 'frequency', 'asof', 'period_end'},
     'multiples': {'cik', 'frequency', 'asof', 'price_date'},
 }
 
@@ -167,7 +167,10 @@ def create_app(directory, manifest_name='current.json'):
                                 raise ValueError('historical fiscal multiples require annual frequency')
                             data = sf.historical_fiscal_multiples(db, cik, p['price_date'], asof)
                         else:
-                            data = sf.metrics(db, cik, frequency, asof)
+                            end = p.get('period_end')
+                            if end and dt.date.fromisoformat(end).isoformat() != end:
+                                raise ValueError('ISO date required')
+                            data = sf.metrics(db, cik, frequency, asof, end)
                             if route == 'multiples':
                                 data = {k: data[k] for k in ('cik', 'frequency', 'as_of', 'multiples', 'multiples_status')}
             return respond(start_response, '200 OK', {'generation': generation, 'data': data})
