@@ -160,6 +160,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     await waitForStatus('SPGI · fund · Page 1');
     const displayedRelease = release;
     release = 'canonical-' + 'b'.repeat(64);
+    fundId = reporterFor('fund');
     await submitReporter('Fund A');
     await waitForStatus('release changed');
     assert.deepEqual(calls.at(-1), ['reporters',{lane:'fund',q:'Fund A',release_id:displayedRelease}]);
