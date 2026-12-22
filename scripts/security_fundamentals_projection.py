@@ -11,17 +11,117 @@ import hashlib
 import json
 import pathlib
 import re
+import sqlite3
 import shutil
 import tempfile
 from urllib.parse import urlencode
 
 from security_fundamentals_api import create_app
+import security_fundamentals_db as sf
 
 MAX_ISSUERS = 12000
 MAX_BUNDLE = 4 * 1024 * 1024
-HISTORY_METRICS = ('revenue', 'net_income', 'operating_income', 'eps_diluted',
-                   'operating_cash_flow', 'capital_expenditure')
+HISTORY_LIMIT = 8
+EXTRA_HISTORY = {'income_statement': ('dividends_per_share',),
+                 'balance_sheet': ('shares_outstanding',), 'cash_flow': ()}
+DERIVED_HISTORY = ('net_margin', 'operating_margin', 'gross_margin', 'current_ratio',
+                   'cash_ratio', 'liabilities_to_assets', 'reported_long_term_debt_total',
+                   'reported_long_term_debt_less_cash', 'free_cash_flow',
+                   'ttm_revenue', 'ttm_net_income', 'ttm_operating_income')
 CIK = re.compile(r'[0-9]{10}\Z')
+
+
+
+def observed_periods(db, cik, asof):
+    """Observed normalized duration contexts, including ambiguous periods.
+
+    Annual statement ends are potential fourth quarters, not inferred income
+    or cash flow. Exact-date normalization determines each available cell.
+    """
+    catalog = {m for names in sf.NORMALIZED_CATALOG.values() for m in names}
+    catalog.update(m for names in EXTRA_HISTORY.values() for m in names)
+    result = {'annual': set(), 'quarterly': set()}
+    fallback = {'annual': set(), 'quarterly': set()}
+    anchors = {'revenue','net_income','operating_income','operating_cash_flow'}
+    for metric, unit, start, end in db.execute(
+            "SELECT DISTINCT metric,unit,start_date,end_date FROM fact "
+            "WHERE cik=? AND filed<=? AND end_date<=? AND start_date<>''",
+            (cik, asof, asof)):
+        if metric not in catalog or unit != sf.UNITS.get(metric, 'USD'):
+            continue
+        days = (dt.date.fromisoformat(end)-dt.date.fromisoformat(start)).days
+        for freq, (low, high) in sf.FORMATS.items():
+            if low <= days <= high:
+                (result if metric in anchors else fallback)[freq].add(end)
+    for frequency, end in db.execute(
+            "SELECT DISTINCT period_type,period_end FROM filed_statement "
+            "WHERE cik=? AND filed<=? AND period_end<=?", (cik, asof, asof)):
+        if frequency in result:
+            result[frequency].add(end)
+    for frequency in result:
+        if not result[frequency]:
+            result[frequency] = fallback[frequency]
+    result['quarterly'].update(result['annual'])
+    return result
+
+
+def compact_history(db, cik, frequency, asof, periods, latest, latest_summary):
+    """Bounded period-aligned statements with deduplicated source references.
+
+    Cell shape: [value, unit, start_date, method, source_indexes] or null.
+    Source: [accession, filed, form, taxonomy, tag, start_date, end_date,
+             source_value, unit, nonstandard_source_url].
+    The issuer-level companyfacts URL remains the default source URL.
+    """
+    dates = set(periods)
+    if latest['period_end']:
+        dates.add(latest['period_end'])
+    dates = sorted(dates, reverse=True)[:HISTORY_LIMIT]
+    statements = {group: {m: [] for m in names + EXTRA_HISTORY[group]}
+                  for group, names in sf.NORMALIZED_CATALOG.items()}
+    derived = {m: [] for m in DERIVED_HISTORY if frequency == 'quarterly' or not m.startswith('ttm_')}
+    sources, lookup = [], {}
+    default_url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
+
+    def cell(obs, calculated=False):
+        if obs is None:
+            return None
+        refs = []
+        for source in obs['inputs']:
+            url = source.get('source_url')
+            record = (source.get('accession'), source.get('filed'), source.get('form'),
+                      source.get('taxonomy'), source.get('tag'), source.get('start_date'),
+                      source.get('end_date'), source.get('value'), source.get('unit'),
+                      url if url != default_url else None)
+            if record not in lookup:
+                lookup[record] = len(sources)
+                sources.append(record)
+            refs.append(lookup[record])
+        method = ('derived: ' + obs['formula']) if calculated else obs['method']
+        return [obs['value'], obs['unit'], obs['start_date'], method, refs]
+
+    for end in dates:
+        same = end == latest['period_end']
+        period = latest if same else sf.normalized_statements(db, cik, frequency, asof, end)
+        summary = latest_summary if same else sf.metrics(
+            db, cik, frequency, asof, end, normalized_view=period)
+        for group, rows in period['statements'].items():
+            for row in rows:
+                statements[group][row['metric']].append(cell(row['observation']))
+            for metric in EXTRA_HISTORY[group]:
+                points = sf.history(db, cik, metric, 'instant' if metric in sf.INSTANT
+                                    else frequency, asof, 2, period_end=end)
+                obs = None
+                if len(points) == 1:
+                    p = points[0]
+                    obs = {'value': p['value'], 'unit': p['unit'],
+                           'start_date': p['start_date'], 'method': 'reported', 'inputs': [p]}
+                statements[group][metric].append(cell(obs))
+        for metric, history in derived.items():
+            history.append(cell(summary['derived'].get(metric), calculated=True))
+    return {'schema_version': 1, 'periods': dates, 'statements': statements,
+            'derived': derived, 'sources': sources,
+            'scope': 'up to eight observed report ends; explicit missing cells; parent-attributable net income; dated price multiples not inferred'}
 
 
 def export_projection(snapshot, output, ciks, asof, price_dates=None,
@@ -66,6 +166,17 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
                            allow_nan=False) + '\n').encode('utf-8')
 
     request('coverage')
+    # create_app has independently checked the immutable snapshot checksum.
+    # Reuse one read-only connection for exact period histories rather than
+    # opening/serializing one WSGI request for each historic statement.
+    snapshot = pathlib.Path(snapshot).resolve()
+    pinned = json.loads((snapshot / manifest_name).read_text())
+    if pinned['sha256'] != generation['sha256'] or pinned['database'] != 'fundamentals-' + generation['sha256'] + '.sqlite':
+        raise ValueError('history snapshot pointer changed')
+    history_db = sqlite3.connect((snapshot / pinned['database']).resolve().as_uri()
+                                 + '?mode=ro&immutable=1', uri=True)
+    history_db.row_factory = sqlite3.Row
+    history_db.execute('PRAGMA query_only=ON')
     entries = []
     temp = pathlib.Path(tempfile.mkdtemp(prefix='.fundamentals-stage-', dir=output.parent))
     try:
@@ -75,20 +186,18 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
             if not issuer:
                 raise ValueError(f'issuer not covered: {cik}')
             views = {}
+            periods = observed_periods(history_db, cik, asof)
             for frequency in ('annual', 'quarterly'):
                 params = dict(cik=cik, frequency=frequency, asof=asof)
                 normalized = request('normalized', **params)
                 filed = request('filed', **params)
-                # History is reported duration facts only; do not imply YTD
-                # differences are included in historical chart series.
-                history = {metric: request('history', metric=metric, limit=8, **params)
-                           for metric in HISTORY_METRICS}
+                summary = sf.metrics(history_db, cik, frequency, asof,
+                                     normalized['period_end'], normalized_view=normalized)
                 views[frequency] = {
-                    'normalized': normalized, 'filed': filed,
-                    'summary': request('summary', **params), 'history': history,
-                    'cash_flow_history': {metric: request('cash-flow-history', metric=metric, limit=8, **params)
-                                          for metric in ('operating_cash_flow', 'capital_expenditure')},
-                    'multiples': request('multiples', **params),
+                    'normalized': normalized, 'filed': filed, 'summary': summary,
+                    'statement_history': compact_history(history_db, cik, frequency, asof,
+                                                          periods[frequency], normalized, summary),
+                    'multiples': {k: summary[k] for k in ('cik', 'frequency', 'as_of', 'multiples', 'multiples_status')},
                 }
             historical = (request('multiples', cik=cik, asof=asof,
                                   price_date=price_dates[cik])
@@ -96,7 +205,7 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
             bundle = {'schema_version': 1, 'generation': generation, 'as_of': asof,
                       'issuer': issuer, 'views': views,
                       'historical_fiscal_multiples': historical,
-                      'scope': 'bounded static projection; raw duration history and separate normalized cash-flow history'}
+                      'scope': 'bounded static projection; normalized aligned history across the cached concept catalog'}
             body = encoded(bundle)
             if len(body) > MAX_BUNDLE:
                 raise ValueError(f'issuer bundle exceeds limit: {cik}')
@@ -119,6 +228,7 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
         temp.rename(output)
         return result
     finally:
+        history_db.close()
         if temp.exists():
             shutil.rmtree(temp)
 
