@@ -23,7 +23,7 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     const waitForStatus = text => page.waitForFunction(value =>
       document.querySelector('#db-health').textContent.includes(value), text);
     let release = 'legacy', calls = [];
-    let countsEnabled = false;
+    let countsEnabled = false, spgiAvailable = true;
     let stale = false, wrongCursorRelease = false, fundId = reporterFor('fund');
     await page.route('**/ownership/v1/**', route => {
       const url = new URL(route.request().url());
@@ -46,9 +46,13 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
           firm: {position_rows:26, distinct_reporters:1, distinct_filings:1},
           fund: {position_rows:26, distinct_reporters:1, distinct_filings:1},
         };
-        return reply(200, {release_id:release, period, issuers:
-          ['AAPL','KDP','NVDA','SPGI'].map(ticker => ({ticker, firm:true, fund:true, ...(fields.include_counts ? {counts} : {})})),
+        const issuers = ['AAPL', 'KDP', 'NVDA', 'SPGI'].map(ticker => {
+          const available = ticker !== 'SPGI' || spgiAvailable;
+          const empty = {position_rows:0, distinct_reporters:0, distinct_filings:0};
+          const issuerCounts = available ? counts : {firm:empty, fund:empty};
+          return {ticker, firm:available, fund:available, ...(fields.include_counts ? {counts:issuerCounts} : {})};
         });
+        return reply(200, {release_id:release, period, issuers});
       }
       if (stale && fields.cursor) return reply(409, {});
       const {ticker, reporter_id, lane, cursor} = fields;
@@ -193,7 +197,23 @@ const position = (source_row, lane, reporter = reporterFor(lane)) => ({
     assert.equal(await page.locator('#db-rows tr').count(), 0);
     assert.equal(await page.locator('#db-export').isDisabled(), true);
     assert.equal(await page.locator('#db-next').isDisabled(), true);
-    console.log('Ownership browser checks passed for legacy, pinned issuer and firm/fund pages, CSV and a stale release.');
+
+    release = displayedRelease;
+    stale = false;
+    spgiAvailable = false;
+    const firstRollbackCall = calls.length;
+    await page.locator('#db-search button[type="submit"]').click();
+    await waitForStatus('NVDA · fund · Page 1');
+    await waitForStatus(displayedRelease);
+    assert.equal(await page.locator('#db-ticker').inputValue(), 'NVDA');
+    assert.equal(await page.locator('#db-ticker option[value="SPGI"]').count(), 0);
+    assert.deepEqual(calls.slice(firstRollbackCall), [
+      ['coverage', {include_counts:'1'}],
+      ['positions', {ticker:'NVDA', lane:'fund', release_id:displayedRelease, limit:'25'}],
+    ]);
+    assert.equal(await page.locator('#db-rows tr').count(), 25);
+    assert.equal(await page.locator('#db-export').isEnabled(), true);
+    console.log('Ownership browser checks passed for legacy, pinned issuer and firm/fund pages, CSV, a stale release and rollback.');
   } finally {
     await browser.close();
   }
