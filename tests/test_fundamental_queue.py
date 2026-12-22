@@ -95,6 +95,39 @@ class FundamentalQueueTests(unittest.TestCase):
                 self.assertEqual(get.call_count,1)
                 self.assertEqual(again['attempts'][0]['cik'],aapl)
 
+    def test_etf_provider_denial_does_not_block_known_sec_pilot_repair(self):
+        from ingest_sp1500_fundamentals import main, TICKERS, HOLDINGS, HOLDINGS_RUSSELL
+        for blocked, expected_stage, recover in (
+                (TICKERS, 'sec_tickers', False),
+                (HOLDINGS, 'sp_proxy', True),
+                (HOLDINGS_RUSSELL, 'russell_proxy', True)):
+            for code in (403, 429):
+                with self.subTest(blocked=blocked, code=code), tempfile.TemporaryDirectory() as directory:
+                    root = pathlib.Path(directory)
+                    # Only a successful independent provider can reach the next step.
+                    def source(url):
+                        if url == blocked:
+                            raise urllib.error.HTTPError(url, code, 'Denied', {}, None)
+                        return b'{}'
+                    with patch('ingest_sp1500_fundamentals.OUT', root), \
+                         patch('sys.argv', ['ingest', '--limit', '2', '--max-seconds', '30']), \
+                         patch('ingest_sp1500_fundamentals.get', side_effect=source) as request, \
+                         patch('ingest_sp1500_fundamentals.parse_universe', return_value={}), \
+                         patch('ingest_sp1500_fundamentals.recover_pilot_caches', return_value={'attempts': []}) as repair:
+                        with self.assertRaises(urllib.error.HTTPError):
+                            main()
+                        if recover:
+                            repair.assert_called_once_with(root/'companyfacts', 24, 2, 30)
+                        else:
+                            repair.assert_not_called()
+                        self.assertEqual(sum(c.args[0] == blocked for c in request.call_args_list), 1)
+                    checkpoint = json.loads((root/'last_attempt.json').read_text())
+                    self.assertEqual(checkpoint['stage'], expected_stage)
+                    self.assertEqual(checkpoint['status'], 'universe_source_failed')
+                    self.assertFalse((root/'universe.json').exists())
+                    if not recover:
+                        self.assertEqual(checkpoint['pilot_recovery']['status'], 'skipped_sec_provider_limit')
+
     def test_pilot_recovery_preserves_prior_cache_on_empty_or_wrong_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

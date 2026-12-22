@@ -390,18 +390,23 @@ def main():
  ap=argparse.ArgumentParser();ap.add_argument('--limit',type=int,default=0);ap.add_argument('--refresh-hours',type=float,default=24);ap.add_argument('--max-seconds',type=float,default=0);args=ap.parse_args()
  OUT.mkdir(parents=True,exist_ok=True)
  errors=[]
+ universe_stage='sec_tickers'
  try:
   tickers=json.loads(get(TICKERS))
+  universe_stage='sp_proxy'
   sp_blob=get(HOLDINGS);sp=parse_universe(sp_blob,tickers)
+  universe_stage='russell_proxy'
   russell_blob=get(HOLDINGS_RUSSELL);russell=parse_russell(russell_blob,tickers)
+  universe_stage='proxy_merge'
   universe=merge_proxy_universes(sp,russell)
   dump(OUT/'universe.json',universe);dump(OUT/'universes'/(universe['as_of']+'.json'),universe)
  except Exception as e:
-  failure={'at':now(),'status':'universe_source_failed','error':str(e),'traceback':traceback.format_exc()}
-  # Do not make additional requests following a provider throttle/denial.
-  # Otherwise keep the four known CIKs moving without claiming a new universe.
-  if isinstance(e,urllib.error.HTTPError) and e.code in (403,429):
-   failure['pilot_recovery']={'status':'skipped_provider_limit'}
+  failure={'at':now(),'status':'universe_source_failed','stage':universe_stage,'error':str(e),'traceback':traceback.format_exc()}
+  # A denied/throttled SEC request stops this SEC lane. An independent ETF
+  # provider denial stops that provider, not a bounded known-CIK SEC repair.
+  # No retry or circumvention of the denied ETF source is attempted.
+  if universe_stage=='sec_tickers' and isinstance(e,urllib.error.HTTPError) and e.code in (403,429):
+   failure['pilot_recovery']={'status':'skipped_sec_provider_limit'}
   else:
    failure['pilot_recovery']=recover_pilot_caches(OUT/'companyfacts',args.refresh_hours,args.limit,args.max_seconds)
   dump(OUT/'last_attempt.json',failure)
@@ -438,7 +443,9 @@ def main():
    if cik in supplemental_ciks:supplemental_coverage.update(snapshot(record,supplemental['as_of']).keys())
   proxy_ok=len(proxy_ciks&records.keys());supplemental_ok=len(supplemental_ciks&records.keys())
   dump(OUT/'status.json',{'updated_at':now(),'status':'complete_with_gaps' if len(records)==len(ciks) else 'partial','universe_as_of':universe['as_of'],'universe_basis':universe['membership_basis'],'security_count':len(universe['securities']),'mapped_security_count':sum(bool(s['cik']) for s in universe['securities']),'unique_mapped_issuers':len(proxy_ciks),'ingested_issuers':proxy_ok,'fresh_issuers':len(proxy_ciks&fresh_ciks),'pending_issuers':sorted(proxy_ciks-records.keys()),'failed_attempts':errors,'unmapped_securities':[s for s in universe['securities'] if not s['cik']],'field_issuer_coverage':dict(proxy_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= proxy universe date; annual is not TTM','supplemental_large_megacap':{'status':supplemental.get('status'),'as_of':supplemental.get('as_of'),'retrieved_at':supplemental.get('retrieved_at'),'source_url':supplemental.get('source_url'),'source_sha256':supplemental.get('source_sha256'),'security_count':len(supplemental.get('securities',[])),'unique_mapped_issuers':len(supplemental_ciks),'ingested_issuers':supplemental_ok,'fresh_issuers':len(supplemental_ciks&fresh_ciks),'pending_issuers':sorted(supplemental_ciks-records.keys()),'field_issuer_coverage':dict(supplemental_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= supplemental screen date; annual is not TTM','source_error':supplemental_error,'scope':supplemental.get('scope')},'fundamental_ingestion_unique_issuers':len(ciks),'fundamental_ingestion_ingested_issuers':len(records),'fundamental_ingestion_fresh_issuers':len(fresh_ciks),'fundamental_ingestion_pending_issuers':missing,'concept_catalog_version':CONCEPT_CATALOG_VERSION,'concept_catalog_current_issuers':len(catalog_current_ciks),'concept_catalog_upgrade_pending_issuers':sorted(records.keys()-catalog_current_ciks),'pilot_catalog_current_ciks':[cik for cik in PILOT_CIKS if cik in catalog_current_ciks],'next_stage':'benchmark matching and portfolio diagnostics','gaps':['Official historical constituents/weights','Point-in-time prices and share-class market caps for portfolio calculations','Sector data absent when provider reports dash','Forward consensus estimates unavailable','Custom/IFRS taxonomy normalization pending'],'elapsed_seconds':round(time.monotonic()-start)})
- for cik in work_queue(ciks,OUT/'companyfacts',args.refresh_hours):
+ # Required pilots are independent of changing ETF/screen membership. The
+ # published proxy and supplemental denominators above remain unchanged.
+ for cik in work_queue(set(ciks)|set(PILOT_CIKS),OUT/'companyfacts',args.refresh_hours):
   path=OUT/'companyfacts'/(cik+'.json.gz')
   if args.limit and attempted>=args.limit:break
   if args.max_seconds and time.monotonic()-start>=args.max_seconds:break
