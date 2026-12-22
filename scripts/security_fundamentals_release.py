@@ -21,7 +21,8 @@ INPUTS = [
                                     "large_megacap_outside_proxies.json", "market_inputs.json", "sec_listed_universe.json")
 ] + ["scripts/security_fundamentals_db.py", "scripts/security_fundamentals_api.py",
      "scripts/security_fundamentals_projection.py", "scripts/security_fundamentals_release.py",
-     "scripts/ingest_sp1500_fundamentals.py", "scripts/ingest_sec_listed_fundamentals.py"]
+     "scripts/ingest_sp1500_fundamentals.py", "scripts/ingest_sec_listed_fundamentals.py",
+     "scripts/publish_fundamentals_database.py"]
 PILOT_PRICES = {"0001045810": "2026-01-23", "0000320193": "2025-09-26",
                 "0001418135": "2025-12-31", "0000064040": "2025-12-31"}
 MAX_PROJECTION_BYTES = 600_000_000
@@ -78,6 +79,26 @@ def main():
         raise RuntimeError("projection and SQL snapshot differ")
     projection["source_input_fingerprint"] = pin
     projection["production_scope"] = "all cached issuer read views; unavailable financial metrics are explicitly null"
+    directory_path = SOURCE / "sec_listed_universe.json"
+    if directory_path.is_file():
+        directory = json.loads(directory_path.read_text())
+        listed = {r["cik"] for r in directory["securities"]}
+        if len(listed) != directory["unique_listed_issuers"]:
+            raise RuntimeError("SEC listed denominator mismatch")
+        selected = listed.intersection(expected)
+        coverage_rows = [r for r in projection["issuers"] if r["cik"] in selected]
+        supported = sum(any(r["coverage"][freq]["available"] > 0 for freq in ("annual","quarterly")) for r in coverage_rows)
+        status_path = SOURCE / "sec_listed_status.json"
+        source_status = json.loads(status_path.read_text()) if status_path.is_file() else {}
+        missing = listed - selected
+        deferred = set(source_status.get("companyfacts_not_found_deferred", [])) & missing if source_status.get("directory_source_sha256") == directory.get("source_sha256") else set()
+        projection["listed_coverage"] = {
+            "unique_listed_issuers":len(listed),"cached_listed_issuers":len(selected),
+            "normalized_listed_issuers":supported,"pending_issuers":len(missing-deferred),
+            "unavailable_listed_issuers":len(deferred),"missing_cache_issuers":len(missing),
+            "listed_association_count":directory["listed_association_count"],
+            "directory_retrieved_at":directory["retrieved_at"],
+            "directory_source_url":directory["source_url"],"scope":directory["scope"]}
     index = args.output / "manifest.json"
     index.write_text(json.dumps(projection, sort_keys=True, separators=(",", ":"), allow_nan=False)+"\n")
     total = sum(p.stat().st_size for p in args.output.iterdir())
