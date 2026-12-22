@@ -256,9 +256,13 @@ jobs:
               return data['coverage']['available'] > 0
           def cash_history_check(data, cik):
               assert isinstance(data, list)
-              assert all(row['cik'] == cik and row['metric'] == 'operating_cash_flow'
+              assert all(row['end_date'] and row['status'] in ('available', 'unavailable')
+                         and (row['observation'] is not None) == (row['status'] == 'available')
                          for row in data)
-              return bool(data)
+              assert len(data) <= 8
+              assert [row['end_date'] for row in data] == sorted(
+                  {row['end_date'] for row in data}, reverse=True)
+              return any(row['observation'] is not None for row in data)
           def filed_check(data, cik):
               assert len(data) == 3 and all(row['cik'] == cik and row['rows']
                      and row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/')
