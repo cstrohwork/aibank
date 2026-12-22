@@ -519,9 +519,9 @@ def trailing_four_quarters(db, cik, metric, period_end, asof):
             'as_of': asof, 'basis': 'four_contiguous_reported_quarters_same_tag'}
 
 
-def metrics(db, cik, frequency='annual', asof=None):
-    """Period-aligned summary; never silently substitute a different quarter."""
-    view = normalized_statements(db, cik, frequency, asof)
+def metrics(db, cik, frequency='annual', asof=None, period_end=None):
+    """Period-aligned summary, optionally for an exact historical period."""
+    view = normalized_statements(db, cik, frequency, asof, period_end)
     names = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow',
              'capital_expenditure', 'assets', 'liabilities', 'equity', 'eps_diluted',
              'gross_profit', 'current_assets', 'current_liabilities',
@@ -591,6 +591,7 @@ def metrics(db, cik, frequency='annual', asof=None):
 
     return {'cik': cik, 'frequency': frequency, 'as_of': view['as_of'],
             'period_end': view['period_end'], 'period_selection_basis': view['period_selection_basis'],
+            'statement_coverage': view['coverage'],
             'facts': facts, 'observations': observations,
             'net_income_scope': 'parent_attributable_only',
             'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
