@@ -180,3 +180,73 @@ class FundamentalQueueTests(unittest.TestCase):
             self.assertEqual(result['fundamental_ingestion_pending_issuers'], ['0000000001'])
             self.assertEqual(result['field_issuer_coverage'], {})
             self.assertEqual(json.loads((target/'status.json').read_text()), result)
+
+
+class ListedCatalogUpgradeTests(unittest.TestCase):
+    def test_interleaves_missing_with_legacy_catalog_and_defers_recent_404(self):
+        from ingest_sec_listed_fundamentals import acquisition_queue
+        now = dt.datetime.now(dt.timezone.utc)
+        current = {'current': True, 'state': 'supported_observations', 'retrieved': now}
+        legacy = dict(current, current=False, retrieved=now-dt.timedelta(days=3))
+        states = {'a': None, 'b': None, 'c': None, 'd': None, 'e': None,
+                  'f': legacy, 'g': dict(legacy, retrieved=now-dt.timedelta(days=5)),
+                  'h': current, 'i': legacy}
+        prior = {'e': {'status': 'companyfacts_not_found', 'at': now.isoformat()},
+                 'i': {'status': 'companyfacts_not_found', 'at': now.isoformat()}}
+        self.assertEqual(acquisition_queue(states, prior), ['a','b','c','g','d','f'])
+        self.assertEqual(acquisition_queue({'f': legacy, 'h': current}, {}), ['f'])
+
+    def test_fresh_head_replacement_never_downgrades_or_erases_supported_data(self):
+        from ingest_sec_listed_fundamentals import eligible_replacement
+        now = dt.datetime.now(dt.timezone.utc)
+        legacy = {'current': False, 'state': 'supported_observations',
+                  'retrieved': now-dt.timedelta(days=1)}
+        candidate = dict(legacy, current=True, retrieved=now)
+        self.assertTrue(eligible_replacement(None, candidate))
+        self.assertTrue(eligible_replacement(legacy, candidate))
+        self.assertFalse(eligible_replacement(candidate, candidate))
+        self.assertFalse(eligible_replacement(dict(legacy, retrieved=now), candidate))
+        self.assertFalse(eligible_replacement(legacy, dict(candidate, current=False)))
+        self.assertFalse(eligible_replacement(legacy, dict(candidate, state='no_supported_observations')))
+        self.assertTrue(eligible_replacement(dict(legacy, state='no_supported_observations'),
+                                             dict(candidate, state='no_supported_observations')))
+
+    def test_summary_separates_catalog_coverage_and_availability(self):
+        from ingest_sec_listed_fundamentals import summarize, SOURCE
+        import time
+        with tempfile.TemporaryDirectory() as location:
+            folder = pathlib.Path(location)
+            (folder/'companyfacts').mkdir()
+            now = dt.datetime.now(dt.timezone.utc)
+            ids = ['0000000001','0000000002','0000000003','0000000004']
+            directory = {'schema_version':1, 'source_url':SOURCE, 'source_sha256':'a'*64,
+                         'retrieved_at':now.isoformat(), 'unique_listed_issuers':4,
+                         'listed_association_count':4, 'securities':[{'cik':c} for c in ids]}
+            def write(cik, current, supported):
+                fields = {k: [] for k in TAGS} if current else {'revenue': []}
+                if supported: fields['revenue'] = [{'val':1}]
+                record = {'cik':cik,'fields':fields,'retrieved_at':now.isoformat(),
+                          'concept_catalog_version':CONCEPT_CATALOG_VERSION if current else 1}
+                (folder/'companyfacts'/(cik+'.json.gz')).write_bytes(gzip.compress(json.dumps(record).encode()))
+            write(ids[0], True, True)
+            write(ids[1], False, True)
+            write(ids[2], True, False)
+            failures = {ids[1]:{'status':'companyfacts_not_found','at':now.isoformat()}}
+            report = summarize(folder,directory,failures,3,1,'available',time.monotonic(),upgraded=1)
+            self.assertEqual(report['cached_listed_issuers'],3)
+            self.assertEqual(report['issuers_with_supported_observations'],2)
+            self.assertEqual(report['concept_catalog_current_issuers'],2)
+            self.assertEqual(report['concept_catalog_upgrade_pending_issuers'],[ids[1]])
+            self.assertEqual(report['concept_catalog_upgrade_not_found_deferred'],[ids[1]])
+            self.assertEqual(report['pending_issuers'],[ids[3]])
+            self.assertEqual(report['catalog_upgraded_files_this_checkpoint'],1)
+            self.assertEqual(report['status'],'partial')
+            self.assertEqual(report['cache_reused'],1)
+            write(ids[3],True,True)
+            report=summarize(folder,directory,failures,4,1,'available',time.monotonic())
+            self.assertEqual(report['status'],'source_unavailable_with_gaps')
+            write(ids[1],True,True)
+            report=summarize(folder,directory,failures,4,0,'available',time.monotonic(),upgraded=1)
+            self.assertEqual(report['status'],'complete_available_caches')
+            self.assertEqual(report['concept_catalog_current_issuers'],4)
+            self.assertFalse(report['failures'])
