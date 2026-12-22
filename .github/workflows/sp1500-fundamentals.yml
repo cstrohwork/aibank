@@ -847,16 +847,32 @@ jobs:
           }),flush=True)
           PY
       - name: Retain refreshed projection for release engineering
+        id: upload_refreshed_projection
         uses: actions/upload-artifact@v4
         with:
           name: standalone-fundamentals-refreshed-projection
           path: ${{ runner.temp }}/fundamentals-refresh-staging/
           if-no-files-found: error
           retention-days: 1
+      # Pin the immutable upload ID. A transient artifact listing failure must
+      # not bypass the subsequent byte and data reconciliation gate.
       - name: Retrieve refreshed projection into clean directory
+        id: projection_download
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: standalone-fundamentals-refreshed-projection
+          artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
+          path: ${{ runner.temp }}/fundamentals-refresh-readback/
+      - name: Prepare one bounded projection download retry
+        if: steps.projection_download.outcome == 'failure'
+        run: |
+          rm -rf -- "$RUNNER_TEMP/fundamentals-refresh-readback"
+          sleep 10
+      - name: Retry exact refreshed projection download
+        if: steps.projection_download.outcome == 'failure'
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
           path: ${{ runner.temp }}/fundamentals-refresh-readback/
       - name: Reconcile transported projection to the pinned read model
         run: |
