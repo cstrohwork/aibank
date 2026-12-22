@@ -165,7 +165,7 @@ def _is_public_json(relative: PurePosixPath) -> bool:
         if len(parts) == 5 and parts[3] == "read_projection":
             # Reviewed browser projection only; never expose databases or raw caches.
             return relative.name == "manifest.json" or bool(re.fullmatch(
-                r"(?:0000064040|0000320193|0001045810|0001418135)-[a-f0-9]{64}\.json", relative.name
+                r"[0-9]{10}-[a-f0-9]{64}\.json", relative.name
             ))
         if len(parts) == 5 and parts[3] == "filed_statements":
             return relative.name in {"0000320193.json", "0000064040.json", "0001418135.json", "0001045810.json"}
@@ -175,6 +175,80 @@ def _is_public_json(relative: PurePosixPath) -> bool:
         )
     return False
 
+
+
+PROJECTION_DIR = "CapitalSignal/data/fundamentals/read_projection"
+PROJECTION_BUNDLE = re.compile(r"[0-9]{10}-[a-f0-9]{64}\.json")
+PROJECTION_LIMIT = 5000
+PROJECTION_BYTES = 600_000_000
+
+
+def _reviewed_projection_paths(root: Path):
+    """Only manifest-referenced immutable, schema-checked public read bundles.
+
+    The snapshot database, raw caches, receipts and orphan files are never
+    candidates. Fail closed before rsync if any referenced bundle is damaged.
+    """
+    folder = root / PROJECTION_DIR
+    if not folder.exists():
+        return
+    index = folder / "manifest.json"
+    if folder.is_symlink() or not index.is_file() or index.is_symlink():
+        raise RuntimeError("Fundamentals projection manifest missing or unsafe")
+    if index.stat().st_size > 8_000_000:
+        raise RuntimeError("Fundamentals projection manifest exceeds limit")
+    manifest = json.loads(index.read_text(encoding="utf-8"))
+    rows = manifest.get("issuers", [])
+    generation = manifest.get("generation", {})
+    if (manifest.get("schema_version") != 1 or not isinstance(rows, list)
+            or not 1 <= len(rows) <= PROJECTION_LIMIT
+            or manifest.get("selected_issuer_count") != len(rows)
+            or not isinstance(generation, dict)
+            or not re.fullmatch(r"[a-f0-9]{64}", generation.get("sha256", ""))
+            or not 1 <= len(rows) <= generation.get("cache_issuer_denominator", 0)):
+        raise RuntimeError("Invalid fundamentals projection manifest")
+    seen = set()
+    paths = [index]
+    total = index.stat().st_size
+    for row in rows:
+        cik, name = row.get("cik"), row.get("file")
+        digest = row.get("sha256")
+        if (not isinstance(cik, str) or not re.fullmatch(r"[0-9]{10}", cik)
+                or cik in seen or not isinstance(digest, str)
+                or name != f"{cik}-{digest}.json"
+                or not PROJECTION_BUNDLE.fullmatch(name)):
+            raise RuntimeError("Invalid fundamentals projection identity")
+        path = folder / name
+        if path.is_symlink() or not path.is_file() or not 1 <= path.stat().st_size <= 4 * 1024**2:
+            raise RuntimeError(f"Unsafe or oversized fundamentals projection bundle: {cik}")
+        body = path.read_bytes()
+        if len(body) != row.get("bytes") or hashlib.sha256(body).hexdigest() != digest:
+            raise RuntimeError(f"Fundamentals projection checksum mismatch: {cik}")
+        bundle = json.loads(body)
+        if (set(bundle) != {"schema_version", "generation", "as_of", "issuer",
+                            "views", "historical_fiscal_multiples", "scope"}
+                or bundle.get("schema_version") != 1
+                or bundle.get("generation") != generation
+                or bundle.get("as_of") != manifest.get("as_of")
+                or bundle.get("issuer", {}).get("cik") != cik
+                or set(bundle.get("views", {})) != {"annual", "quarterly"}):
+            raise RuntimeError(f"Fundamentals projection bundle contract mismatch: {cik}")
+        for frequency, view in bundle["views"].items():
+            if (set(view) != {"normalized", "filed", "summary", "history",
+                              "cash_flow_history", "multiples"}
+                    or view.get("normalized", {}).get("cik") != cik
+                    or view.get("normalized", {}).get("period_type") != frequency
+                    or view.get("summary", {}).get("cik") != cik
+                    or not isinstance(view.get("filed"), list)
+                    or any(f.get("cik") != cik or f.get("period_type") != frequency
+                           for f in view["filed"])):
+                raise RuntimeError(f"Fundamentals projection view contract mismatch: {cik}")
+        seen.add(cik)
+        total += len(body)
+        if total > PROJECTION_BYTES:
+            raise RuntimeError("Fundamentals projection exceeds bounded public storage budget")
+        paths.append(path)
+    yield from paths
 
 def _candidate_paths(root: Path):
     for name in (
@@ -202,8 +276,11 @@ def _candidate_paths(root: Path):
         for path in folder.rglob("*.json"):
             if path.is_file() and not path.is_symlink():
                 relative = PurePosixPath(path.relative_to(root).as_posix())
+                if relative.parts[:4] == ("CapitalSignal", "data", "fundamentals", "read_projection"):
+                    continue  # only manifest-pinned immutable browser bundles, below
                 if _is_public_json(relative):
                     yield path
+    yield from _reviewed_projection_paths(root)
 
 
 def collect(root: Path = ROOT) -> dict[str, Path]:

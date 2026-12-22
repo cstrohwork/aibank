@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 
 from security_fundamentals_api import create_app
 
-MAX_ISSUERS = 32
+MAX_ISSUERS = 5000
 MAX_BUNDLE = 4 * 1024 * 1024
 HISTORY_METRICS = ('revenue', 'net_income', 'operating_income', 'eps_diluted',
                    'operating_cash_flow', 'capital_expenditure')
@@ -29,7 +29,7 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
     """Export current-at-explicit-cutoff views; never publish or overwrite a generation."""
     ciks = sorted(set(ciks))
     if not 1 <= len(ciks) <= MAX_ISSUERS or any(not CIK.fullmatch(c) for c in ciks):
-        raise ValueError('1..32 distinct ten-digit CIKs required')
+        raise ValueError('1..5000 distinct ten-digit CIKs required')
     if dt.date.fromisoformat(asof).isoformat() != asof:
         raise ValueError('ISO cutoff required')
     price_dates = price_dates or {}
@@ -109,7 +109,9 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
                             'coverage': {f: v['normalized']['coverage'] for f, v in views.items()}})
         result = {'schema_version': 1, 'generation': generation, 'as_of': asof,
                   'selected_issuer_count': len(entries), 'issuers': entries,
-                  'scope': 'bounded staging projection; not full universe or live API'}
+                  'scope': ('all committed SEC cache issuers; static normalized read projection, not a live API' 
+                            if len(entries) == generation['cache_issuer_denominator'] else
+                            'bounded staging projection; not full universe or live API')}
         (temp / 'manifest.json').write_bytes(encoded(result))
         # No pointer to a half-written bundle: caller receives complete new directory.
         if output.exists():
