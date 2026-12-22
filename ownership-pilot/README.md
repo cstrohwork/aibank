@@ -102,10 +102,10 @@ The gate compares report period, lane, reporter, normalized archive digest, secu
 For local storage measurements, run the same export verifier with
 `--measure-sqlite --retained-audit "$ACTIVE_AUDIT" "$ACTIVE_AUDIT_SHA"`.
 Repeat the retained-audit argument for any other generation included in the rehearsal.
-The verifier loads the pinned positions and the verified candidate into a fresh SQLite database
-with the pilot schema and indexes, then measures page bytes before staging, after staging and
-after a replay. SQLite page bytes help compare releases locally. Confirm actual account usage
-and headroom separately before staging in Cloudflare.
+The verifier loads the pinned retained positions into a fresh SQLite database with the pilot
+schema. It measures the additional bytes for the issuer and reporter pagination indexes, then
+measures candidate staging and replay with those indexes in place. SQLite page bytes help compare
+releases locally. Confirm actual account usage and headroom separately before staging in Cloudflare.
 
 ### Reconcile successive audits for the same period
 

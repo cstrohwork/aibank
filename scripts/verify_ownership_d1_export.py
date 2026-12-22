@@ -43,9 +43,10 @@ def verify_export(directory, pin, max_chunk_bytes=None, *, measure_sqlite=False,
 
 
 def sqlite_footprint(candidate, candidate_pin, retained_audits):
+    scripts = Path(__file__).parent
     with closing(sqlite3.connect(":memory:")) as db:
         db.execute("PRAGMA foreign_keys=ON")
-        db.executescript(Path(__file__).with_name("ownership_d1_pilot.sql").read_text())
+        db.executescript((scripts / "ownership_d1_pilot.sql").read_text())
         seen = {candidate_pin}
         for path, pin in retained_audits:
             if pin in seen:
@@ -60,6 +61,8 @@ def sqlite_footprint(candidate, candidate_pin, retained_audits):
         page_size = db.execute("PRAGMA page_size").fetchone()[0]
         before_pages = db.execute("PRAGMA page_count").fetchone()[0]
         before_rows = db.execute("SELECT count(*) FROM ownership_positions").fetchone()[0]
+        db.executescript((scripts / "ownership_d1_page_indexes.sql").read_text())
+        indexed_pages = db.execute("PRAGMA page_count").fetchone()[0]
         for data in candidate.values():
             db.executescript(data.decode("utf-8"))
         after_pages = db.execute("PRAGMA page_count").fetchone()[0]
@@ -71,7 +74,8 @@ def sqlite_footprint(candidate, candidate_pin, retained_audits):
         return {
             "page_size": page_size, "retained_rows": before_rows, "total_rows": after_rows,
             "retained_bytes": before_pages * page_size, "total_bytes": after_pages * page_size,
-            "candidate_growth_bytes": (after_pages - before_pages) * page_size,
+            "page_index_growth_bytes": (indexed_pages - before_pages) * page_size,
+            "candidate_growth_bytes": (after_pages - indexed_pages) * page_size,
             "replay_added_rows": replay_rows - after_rows,
             "replay_growth_bytes": (replay_pages - after_pages) * page_size,
         }

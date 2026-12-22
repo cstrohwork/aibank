@@ -583,7 +583,9 @@ class MaterializeOwnershipTests(unittest.TestCase):
                                retained_audits=[(legacy, legacy_pin)])
         metrics = result["local_sqlite"]
         self.assertEqual((metrics["retained_rows"], metrics["total_rows"]), (3, 6))
-        self.assertEqual(metrics["total_bytes"], metrics["retained_bytes"] + metrics["candidate_growth_bytes"])
+        self.assertGreater(metrics["page_index_growth_bytes"], 0)
+        self.assertEqual(metrics["total_bytes"], metrics["retained_bytes"] + metrics["page_index_growth_bytes"]
+                         + metrics["candidate_growth_bytes"])
         self.assertEqual((metrics["replay_added_rows"], metrics["replay_growth_bytes"]), (0, 0))
         self.assertGreater(metrics["retained_bytes"], 0)
         with self.assertRaisesRegex(ValueError, "distinct audited releases"):
