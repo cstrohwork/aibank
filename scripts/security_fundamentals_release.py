@@ -18,10 +18,10 @@ from security_fundamentals_projection import export_projection, MAX_ISSUERS
 SOURCE = pathlib.Path("CapitalSignal/data/fundamentals")
 INPUTS = [
     str(SOURCE / name) for name in ("companyfacts", "filed_statements", "universe.json",
-                                    "large_megacap_outside_proxies.json", "market_inputs.json")
+                                    "large_megacap_outside_proxies.json", "market_inputs.json", "sec_listed_universe.json")
 ] + ["scripts/security_fundamentals_db.py", "scripts/security_fundamentals_api.py",
      "scripts/security_fundamentals_projection.py", "scripts/security_fundamentals_release.py",
-     "scripts/ingest_sp1500_fundamentals.py"]
+     "scripts/ingest_sp1500_fundamentals.py", "scripts/ingest_sec_listed_fundamentals.py"]
 PILOT_PRICES = {"0001045810": "2026-01-23", "0000320193": "2025-09-26",
                 "0001418135": "2025-12-31", "0000064040": "2025-12-31"}
 MAX_PROJECTION_BYTES = 600_000_000

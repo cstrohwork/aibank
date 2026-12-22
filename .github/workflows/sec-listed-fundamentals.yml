@@ -1,0 +1,40 @@
+name: Populate SEC listed fundamentals gaps
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 10,16,22 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sec-listed-fundamentals.yml'
+      - 'scripts/ingest_sec_listed_fundamentals.py'
+permissions:
+  contents: write
+concurrency:
+  group: sp1500-fundamentals
+  cancel-in-progress: false
+jobs:
+  missing-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/fundamentals/companyfacts/
+            /CapitalSignal/data/fundamentals/sec_listed_universe.json
+            /CapitalSignal/data/fundamentals/sec_listed_status.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Acquire missing source-backed caches and publish durable checkpoints
+        env:
+          SEC_USER_AGENT: CapitalSignal Research hello@ainvestmentbank.ai
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/ingest_sec_listed_fundamentals.py --limit 1500 --max-seconds 2350

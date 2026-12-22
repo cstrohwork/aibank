@@ -1,16 +1,8 @@
 name: Publish full cached fundamentals read model
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/publish-fundamentals-read-model.yml'
-      - 'scripts/security_fundamentals_release.py'
-      - 'scripts/security_fundamentals_projection.py'
-      - 'scripts/security_fundamentals_db.py'
-      - 'scripts/security_fundamentals_api.py'
   workflow_run:
-    workflows: [S&P 1500 fundamentals ingestion]
+    workflows: [S&P 1500 fundamentals ingestion, Populate SEC listed fundamentals gaps]
     types: [completed]
     branches: [main]
 permissions:
@@ -23,7 +15,7 @@ jobs:
   normalize-and-publish:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +29,7 @@ jobs:
             /CapitalSignal/data/fundamentals/universe.json
             /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
             /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/sec_listed_universe.json
             /CapitalSignal/data/fundamentals/read_projection/
       - uses: actions/setup-python@v5
         with:

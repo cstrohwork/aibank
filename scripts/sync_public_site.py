@@ -179,7 +179,7 @@ def _is_public_json(relative: PurePosixPath) -> bool:
 
 PROJECTION_DIR = "CapitalSignal/data/fundamentals/read_projection"
 PROJECTION_BUNDLE = re.compile(r"[0-9]{10}-[a-f0-9]{64}\.json")
-PROJECTION_LIMIT = 5000
+PROJECTION_LIMIT = 12000
 PROJECTION_BYTES = 600_000_000
 
 
