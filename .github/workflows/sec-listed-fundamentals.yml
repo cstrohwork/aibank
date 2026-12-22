@@ -37,4 +37,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python scripts/ingest_sec_listed_fundamentals.py --limit 1500 --max-seconds 2350
+          python scripts/ingest_sec_listed_fundamentals.py --limit 2600 --max-seconds 2500
