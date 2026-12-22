@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from verify_ownership_d1_originals import verify_originals
+from plan_ownership_d1_transition import plan_verified_transitions
 
 
 class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
@@ -55,6 +56,43 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "SEC source URL does not match accession"):
                 self.audit["rows"][1][10] = base + path
                 self.verify()
+
+    def test_transition_preserves_declared_scope_of_the_active_pilot(self):
+        retained = Path(__file__).resolve().parents[1] / "ownership-pilot/expanded-20261219/audit.json"
+        retained_pin = hashlib.sha256(retained.read_bytes()).hexdigest()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def write(name, data):
+                path = root / name
+                payload = json.dumps(data).encode()
+                path.write_bytes(payload)
+                return path, hashlib.sha256(payload).hexdigest()
+
+            pins = [write("firm.json", self.firm), write("fund.json", self.fund)]
+            self.audit.update(manifest_sha256="a" * 64, release_date="2026-12-22")
+            readback = {
+                "source_database_sha256": self.audit["manifest_sha256"], "verified_rows": 2,
+                "retained_release_id": "expanded-20261219-89fa457013ac", "verified_retained_rows": 36,
+                "retained_audit_sha256": "c" * 64, "retained_source_database_sha256": "d" * 64,
+                "reviewed_retained_audit_sha256": retained_pin,
+            }
+
+            def plan():
+                path, pin = write("audit.json", self.audit)
+                readback.update(audit_sha256=pin, release_id="canonical-" + pin, coverage=self.audit["coverage"])
+                return plan_verified_transitions(readback, path, pin, retained, retained_pin, pins)
+
+            with self.assertRaisesRegex(ValueError, "candidate omits active ownership scopes: firm:AAPL"):
+                plan()
+
+            self.audit["coverage"].update({f"{lane}:{ticker}": 0 for ticker in ("AAPL", "NVDA")
+                                           for lane in ("firm", "fund")})
+            coverage = plan()["issuer_lane_coverage"]
+            self.assertEqual(coverage["retained"], {"firm:AAPL": 6, "fund:AAPL": 8,
+                                                   "firm:KDP": 1, "fund:KDP": 8,
+                                                   "firm:NVDA": 5, "fund:NVDA": 8})
+            self.assertEqual(coverage["candidate"], self.audit["coverage"])
 
     def test_rejects_changed_value_or_identity_at_same_ordinal(self):
         self.fund["verified_positions"][0][3] = "69.376"

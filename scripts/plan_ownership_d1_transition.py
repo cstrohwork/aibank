@@ -2,6 +2,7 @@
 """Build guarded D1 batches after exact staged readback and SEC original verification."""
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from decimal import InvalidOperation
@@ -10,7 +11,7 @@ from pathlib import Path
 import re
 
 from verify_ownership_d1_originals import verify_pinned_originals
-from verify_ownership_d1_readback import MAX_PAGE_SIZE, POSITION_COLUMNS, audit_pages, read_audit
+from verify_ownership_d1_readback import MAX_PAGE_SIZE, POSITION_COLUMNS, TICKER_BY_SECURITY, audit_pages, read_audit
 
 
 @dataclass(frozen=True)
@@ -154,12 +155,17 @@ def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pa
     if readback["verified_retained_rows"] != len(retained["rows"]):
         raise ValueError("readback row count does not match the reviewed retained audit")
     original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
+    retained_coverage = Counter(f"{lane}:{TICKER_BY_SECURITY[security]}" for lane, security, *_ in retained["rows"])
+    omitted = retained_coverage.keys() - audit["coverage"].keys()
+    if omitted:
+        raise ValueError("candidate omits active ownership scopes: " + ", ".join(sorted(omitted)))
     plan = plan_transitions(
         readback, candidate_rows=audit["rows"], retained_rows=retained["rows"],
         candidate_dates=(audit["period"], audit["release_date"]),
         retained_dates=(retained["period"], retained.get("release_date")),
     )
-    return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence)
+    return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence,
+                issuer_lane_coverage={"retained": dict(retained_coverage), "candidate": audit["coverage"]})
 
 
 def main():
