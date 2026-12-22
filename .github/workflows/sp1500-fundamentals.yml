@@ -600,4 +600,91 @@ jobs:
           }),flush=True)
           PY
 
+
+      - name: Verify incremental replay and benchmark actual loopback HTTP on transported snapshot
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib, json, math, os, pathlib, threading, time
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from wsgiref.simple_server import make_server, WSGIRequestHandler
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'standalone-fundamentals-pilot-readback'
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          before = (root/'current.json').read_bytes()
+          manifest = json.loads(before)
+          started = time.perf_counter()
+          replay = sf.publish_snapshot(source, root, manifest['source_revision'])
+          replay_seconds = time.perf_counter() - started
+          assert not replay['published'] and replay['sha256'] == manifest['sha256']
+          assert replay['counts'] == manifest['counts']
+          assert (root/'current.json').read_bytes() == before
+          assert sf.file_sha256(root/manifest['database']) == manifest['sha256']
+
+          class Quiet(WSGIRequestHandler):
+              def log_message(self, *args):
+                  pass
+
+          # The real HTTP server is loopback-only and uses the transported bytes,
+          # not an in-process dispatch timer or a production endpoint.
+          app = create_app(root)
+          samples = {}
+          with make_server('127.0.0.1', 0, app, handler_class=Quiet) as server:
+              thread = threading.Thread(target=server.serve_forever, daemon=True)
+              thread.start()
+              try:
+                  base = 'http://127.0.0.1:' + str(server.server_port) + '/v1/fundamentals/'
+                  def request(route, **params):
+                      started = time.perf_counter_ns()
+                      with urlopen(base+route+'?'+urlencode(params), timeout=5) as response:
+                          assert response.status == 200
+                          assert response.headers.get_content_type() == 'application/json'
+                          assert response.headers['Cache-Control'] == 'no-store'
+                          raw = response.read()
+                      payload = json.loads(raw)
+                      assert payload['generation']['sha256'] == manifest['sha256']
+                      samples.setdefault(route, []).append((time.perf_counter_ns()-started)/1e6)
+                      return payload['data']
+                  prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                            '0001418135':'2025-12-31','0000064040':'2025-12-31'}
+                  for _ in range(5):
+                      for cik, price_date in prices.items():
+                          assert any(row['cik']==cik for row in request('search',q=cik)['results'])
+                          assert request('coverage')['counts'] == manifest['counts']
+                          for frequency in ('annual','quarterly'):
+                              params = dict(cik=cik,frequency=frequency,asof='2026-12-19')
+                              normalized = request('normalized',**params)
+                              assert normalized['coverage']['available'] > 0
+                              filed = request('filed',**params)
+                              assert len(filed)==3 and all(row['cik']==cik for row in filed)
+                              assert all(row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/') for row in filed)
+                              assert request('summary',**params)['cik']==cik
+                              points = request('history',metric='revenue',limit=3,**params)
+                              assert isinstance(points,list)
+                              request('cash-flow-history',metric='operating_cash_flow',limit=3,**params)
+                              # An exact filed report source may have no cached XBRL
+                              # facts, but must expose the retained original reports.
+                              first = filed[0]
+                              source_rows = request('source',cik=cik,accession=first['accession'],
+                                                    filed=first['filed'],asof='2026-12-19',limit=3)
+                              assert source_rows['original_reports'] and source_rows['source_index_url']
+                          request('multiples',cik=cik,frequency='annual',asof='2026-12-19',price_date=price_date)
+                          request('multiples',cik=cik,frequency='annual',asof='2026-12-19')
+              finally:
+                  server.shutdown()
+                  thread.join(timeout=5)
+          def stats(values):
+              values = sorted(values)
+              return {'samples':len(values),'p50_ms':round(values[math.ceil(.5*len(values))-1],3),
+                      'p95_ms':round(values[math.ceil(.95*len(values))-1],3)}
+          print('FUNDAMENTALS_RETAINED_HTTP_EVIDENCE '+json.dumps({
+              'generation':manifest['sha256'],'issuer_denominator':4,
+              'database_bytes':manifest['bytes'],'replay_seconds':replay_seconds,
+              'replay_unchanged':True,'http':{route:stats(values) for route,values in samples.items()},
+              'scope':'actual loopback HTTP and replay after artifact transport; not hosted latency, independent scheduled refresh or production'
+          }),flush=True)
+          PY
+
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
