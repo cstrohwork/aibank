@@ -80,7 +80,7 @@ async function projectionManifest(){
   if(response.status===404)return null;
   if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
   const m=await response.json();
-  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>5000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>12000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
   const seen=new Set();
   for(const e of m.issuers){
     if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!e.name.trim()||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
