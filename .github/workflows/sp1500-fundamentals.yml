@@ -576,8 +576,8 @@ jobs:
               prior_bytes = (seed/'current.json').read_bytes()
               prior = json.loads(prior_bytes)
               name = prior['database']
-              assert re.fullmatch(r'fundamentals-[a-f0-9]{64}\\.sqlite', name)
-              assert name == 'fundamentals-'+prior['sha256']+'.sqlite'
+              assert re.fullmatch('[a-f0-9]{64}', prior['sha256']), 'invalid retained digest'
+              assert name == 'fundamentals-'+prior['sha256']+'.sqlite', 'retained filename/digest mismatch'
               assert {p.name for p in seed.iterdir()} == {name,name+'.json','current.json'}
               assert all(p.is_file() and not p.is_symlink() for p in seed.iterdir())
               assert sum(p.stat().st_size for p in seed.iterdir()) <= 32*1024**2
