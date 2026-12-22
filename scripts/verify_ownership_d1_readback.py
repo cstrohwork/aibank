@@ -117,10 +117,14 @@ def verify_audit_coverage(audit):
             or any(type(count) is not int or count < 0 for count in coverage.values())):
         raise ValueError("invalid audit coverage scopes or counts")
 
+    report_period = date.fromisoformat(audit["period"])
+    release_date = date.fromisoformat(audit["release_date"]) if "release_date" in audit else None
+    if release_date is not None and release_date < report_period:
+        raise ValueError("audit release date precedes the reporting period")
     cutoff = None
     if "filed_through" in audit:
         cutoff = date.fromisoformat(audit["filed_through"])
-        if not date.fromisoformat(audit["period"]) <= cutoff <= date.fromisoformat(audit["release_date"]):
+        if release_date is None or not report_period <= cutoff <= release_date:
             raise ValueError("audit filing cutoff is outside the reporting and release dates")
 
     counts = dict.fromkeys(coverage, 0)
@@ -130,6 +134,8 @@ def verify_audit_coverage(audit):
         lane, security, reporter, _, period, _, _, accession, _, filed, _ = row
         if cutoff is not None and date.fromisoformat(filed) > cutoff:
             raise ValueError("audit position was filed after the cutoff")
+        if cutoff is None and release_date is not None and date.fromisoformat(filed) > release_date:
+            raise ValueError("audit position was filed after the release date")
         scope = f"{lane}:{TICKER_BY_SECURITY.get(security)}"
         if scope not in counts or period != audit["period"]:
             raise ValueError("audit position is outside the declared coverage scope or period")

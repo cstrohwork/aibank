@@ -188,6 +188,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         raise ValueError("verified tickers and a positive row budget are required")
     if max_chunk_bytes is not None and max_chunk_bytes < 1:
         raise ValueError("staging chunk byte budget must be positive")
+    if release_date < period:
+        raise ValueError("release date cannot precede the reporting period")
     if filed_through is not None and not period <= filed_through <= release_date:
         raise ValueError("filing cutoff must fall between the reporting period and release date")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
@@ -199,6 +201,10 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     rows, filings = [], {}
     with open_snapshot_reader(snapshot, manifest_sha256) as db:
         db.execute("SET threads=2")
+        if filed_through is None and db.execute("""
+            SELECT EXISTS (SELECT 1 FROM filings WHERE report_date = ? AND filing_date > ?)
+        """, [period, release_date]).fetchone()[0]:
+            raise ValueError("snapshot has filings after the release date; use a filing cutoff for historical staging")
         for ticker, security in securities.items():
             cik = ISSUERS[ticker][2]
             mapping = db.execute("""

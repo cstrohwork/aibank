@@ -103,6 +103,23 @@ class MaterializeOwnershipTests(unittest.TestCase):
             max_chunk_bytes=max_chunk_bytes,
         )
 
+    def test_backdated_export_requires_recomputing_amendments_at_a_cutoff(self):
+        self.release_date = date(2026, 11, 2)
+        with self.assertRaisesRegex(ValueError, "snapshot has filings after the release date"):
+            self.build("backdated")
+        self.assertFalse((self.root / "backdated").exists())
+
+        historical = materialize(self.snapshot, self.pin, self.root / "historical", period=self.period,
+                                 release_date=self.release_date, tickers=("KDP",), max_rows=10,
+                                 filed_through=self.release_date)
+        self.assertEqual(historical["coverage"], {"firm:KDP": 1, "fund:KDP": 1})
+        audit = json.loads((self.root / "historical" / "audit.json").read_bytes())
+        self.assertEqual(audit["filed_through"], "2026-11-02")
+        self.assertEqual({row[7] for row in audit["rows"]}, {"0000000001-26-000002", "0000000002-26-000001"})
+
+        self.release_date = date(2026, 11, 3)
+        self.assertEqual(self.build("current")["rows"], 3)
+
     def test_effective_rows_exact_provenance_and_retry_safety(self):
         first = self.build("first")
         second = self.build("second", max_rows=3)

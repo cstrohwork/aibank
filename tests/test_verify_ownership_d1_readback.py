@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from verify_ownership_d1_readback import POSITION_COLUMNS, read_audit, readback_queries, verify_readback
+from verify_ownership_d1_readback import POSITION_COLUMNS, read_audit, readback_queries, verify_audit_coverage, verify_readback
 
 
 class OwnershipD1ReadbackTests(unittest.TestCase):
@@ -59,6 +59,13 @@ class OwnershipD1ReadbackTests(unittest.TestCase):
     def read_results(self, page_size=250):
         return [{"success": True, "results": [dict(row) for row in self.db.execute(query)]}
                 for query in readback_queries(self.release, self.audit, page_size)]
+
+    def test_rejects_implicit_publication_dates_before_audited_filings(self):
+        for release_date, error in (("2026-09-29", "release date precedes the reporting period"),
+                                    ("2026-11-02", "position was filed after the release date")):
+            with self.subTest(release_date=release_date), self.assertRaisesRegex(ValueError, error):
+                verify_audit_coverage(dict(self.audit, release_date=release_date))
+        self.assertEqual(verify_audit_coverage(dict(self.audit, release_date="2026-11-03")), self.audit["coverage"])
 
     def test_returns_release_pins_and_counts_after_exact_sql_readback(self):
         self.assertEqual(set(self.positions[0]), {*POSITION_COLUMNS, "release_id"})
