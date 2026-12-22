@@ -115,6 +115,28 @@ class FiledTests(unittest.TestCase):
                              {key: [value] for key, value in expected.items()})
             self.assertTrue(all(points[0]["accn"] == "0000320193-25-000001" for points in history.values()))
 
+    def test_incomplete_new_filing_preserves_complete_prior_then_recovers(self):
+        prior = collect(FakeClient(), "AAPL", "0000320193")
+        prior["periods"]["annual"]["accession"] = "0000320193-23-000003"
+        prior["periods"]["annual"]["period_end"] = "2023-12-31"
+        prior["periods"]["annual"]["filed"] = "2024-02-01"
+        class MissingCash(FakeClient):
+            def get(self, url):
+                if url.endswith("R4.htm"):
+                    raise OSError("temporary cash-flow source failure")
+                return super().get(url)
+        partial = collect(MissingCash(), "AAPL", "0000320193", prior)
+        self.assertEqual(partial["periods"]["annual"], prior["periods"]["annual"])
+        self.assertEqual(partial["requested_periods"]["annual"]["accession"],
+                         "0000320193-24-000002")
+        self.assertTrue(any(e.get("retained_accession") == "0000320193-23-000003"
+                            for e in partial["errors"]))
+        repaired = collect(FakeClient(), "AAPL", "0000320193", partial)
+        self.assertEqual(repaired["periods"]["annual"]["accession"],
+                         "0000320193-24-000002")
+        self.assertEqual(len(repaired["periods"]["annual"]["statements"]), 3)
+        self.assertFalse(repaired["errors"])
+
     def test_partial_source_retention(self):
         prior = collect(FakeClient(), "AAPL", "0000320193")
         class Missing(FakeClient):

@@ -229,6 +229,17 @@ def collect(client, ticker, cik, prior=None):
             except (OSError, ValueError) as exc:
                 result["errors"].append({"period": period, "kind": kind, "error": str(exc)})
         if statements:
+            # A partial newer filing must not displace a complete retained
+            # three-statement view. Keep the requested accession and errors
+            # visible; the next bounded collection retries the missing filing.
+            if (old.get("accession") != filing["accession"]
+                    and all(k in old.get("statements", {}) for k in KINDS)
+                    and not all(k in statements for k in KINDS)):
+                result["errors"].append({"period": period,
+                    "accession": filing["accession"],
+                    "retained_accession": old["accession"],
+                    "error": "Incomplete replacement; retained complete prior filing"})
+                continue
             result["periods"][period] = dict(filing, statements=statements)
     return result
 
