@@ -203,7 +203,19 @@ async function select(s){
     }
   }catch(e){if(token===serial)$("issuerMeta").textContent=e.message}
 }
-function search(){const q=$("issuerSearch").value.trim().toUpperCase(),box=$("issuerResults");box.replaceChildren();const rows=data.securities.filter(s=>q?(s.ticker+" "+s.name+" "+s.cik).toUpperCase().includes(q):["AAPL","SPGI","KDP","NVDA"].includes(s.ticker)).slice(0,12);for(const s of rows){const b=node("button",s.ticker+" · "+s.name);b.onclick=()=>select(s);box.append(b)}if(!rows.length)box.append(node("span","No matching securities"))}
+// Exact security identifiers must survive the bounded result limit, even in broad universes.
+function searchIssuers(securities,query){
+  const q=query.trim().toUpperCase();
+  if(!q)return securities.filter(s=>["AAPL","SPGI","KDP","NVDA"].includes(s.ticker)).slice(0,12);
+  const exact=[],prefix=[],other=[];
+  for(const s of securities){const ticker=String(s.ticker??"").toUpperCase(),cik=String(s.cik??""),name=String(s.name??"").toUpperCase();
+    if(ticker===q||cik===q)exact.push(s);
+    else if(ticker.startsWith(q))prefix.push(s);
+    else if((ticker+" "+name+" "+cik).includes(q))other.push(s);
+  }
+  return [...exact,...prefix,...other].slice(0,12);
+}
+function search(){const box=$("issuerResults");box.replaceChildren();const rows=searchIssuers(data.securities,$("issuerSearch").value);for(const s of rows){const b=node("button",s.ticker+" · "+s.name);b.onclick=()=>select(s);box.append(b)}if(!rows.length)box.append(node("span","No matching securities"))}
 // A valid CIK and immutable bundle can exist without a reported issuer name.
 // Display the absence explicitly; never reject unrelated issuers for it.
 function projectedIssuer(e){return {cik:e.cik,ticker:e.ticker||e.cik,name:e.name.trim()||"Issuer name unavailable (CIK "+e.cik+")"}}
