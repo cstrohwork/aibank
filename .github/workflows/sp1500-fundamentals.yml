@@ -863,6 +863,7 @@ jobs:
         with:
           artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
           path: ${{ runner.temp }}/fundamentals-refresh-readback/
+          merge-multiple: true
       - name: Prepare one bounded projection download retry
         if: steps.projection_download.outcome == 'failure'
         run: |
@@ -874,6 +875,7 @@ jobs:
         with:
           artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
           path: ${{ runner.temp }}/fundamentals-refresh-readback/
+          merge-multiple: true
       - name: Reconcile transported projection to the pinned read model
         run: |
           PYTHONPATH=scripts python - <<'PY'
