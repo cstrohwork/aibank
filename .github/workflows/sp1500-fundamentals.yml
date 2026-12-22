@@ -12,6 +12,7 @@ on:
       - 'scripts/security_fundamentals_api.py'
       - 'scripts/security_fundamentals_projection.py'
       - 'scripts/verify_fundamentals_production.py'
+      - 'scripts/verify_fundamentals_browser.py'
       - 'CapitalSignal/data/fundamentals/market_inputs.json'
       - 'tests/test_fundamental_filed_statements.py'
       - 'tests/test_security_fundamentals_db.py'
@@ -967,7 +968,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -976,11 +977,22 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/verify_fundamentals_production.py
+            /scripts/verify_fundamentals_browser.py
             /CapitalSignal/data/fundamentals/read_projection/manifest.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Verify live manifest, four issuer bundles, and workspace wiring
         run: python scripts/verify_fundamentals_production.py CapitalSignal/data/fundamentals/read_projection/manifest.json
+      # Browser acceptance is bounded to the release review, not every daily refresh.
+      - name: Install isolated Chromium test dependency
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install chromium
+      - name: Verify live browser statement controls and exact values
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 4
+        run: python scripts/verify_fundamentals_browser.py CapitalSignal/data/fundamentals/read_projection/manifest.json
 
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
