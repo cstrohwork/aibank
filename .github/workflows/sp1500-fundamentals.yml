@@ -11,6 +11,7 @@ on:
       - 'scripts/security_fundamentals_db.py'
       - 'scripts/security_fundamentals_api.py'
       - 'scripts/security_fundamentals_projection.py'
+      - 'scripts/verify_fundamentals_production.py'
       - 'CapitalSignal/data/fundamentals/market_inputs.json'
       - 'tests/test_fundamental_filed_statements.py'
       - 'tests/test_security_fundamentals_db.py'
@@ -959,5 +960,27 @@ jobs:
               'scope':'transported website bundles reconciled to retained read model; no deployment'
           }),flush=True)
           PY
+
+  production_readback:
+    # Separate read-only lane; never write caches, publish a release or hit SEC.
+    if: ${{ (github.event_name == 'pull_request' && github.head_ref == 'codex/fundamentals-production-readback-20261222' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/verify_fundamentals_production.py
+            /CapitalSignal/data/fundamentals/read_projection/manifest.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify live manifest, four issuer bundles, and workspace wiring
+        run: python scripts/verify_fundamentals_production.py CapitalSignal/data/fundamentals/read_projection/manifest.json
 
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
