@@ -1,0 +1,92 @@
+name: Retain existing published fundamentals SQL generation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/retain-existing-fundamentals-db.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fundamentals-production-read-model
+  cancel-in-progress: false
+jobs:
+  retain-existing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/publish_fundamentals_database.py
+            /CapitalSignal/data/fundamentals/read_projection/manifest.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pin already published issuer generation
+        id: pin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/current-fund-projection"
+          cp CapitalSignal/data/fundamentals/read_projection/manifest.json "$RUNNER_TEMP/current-fund-projection/"
+          python - <<'PY'
+          import json,os,re
+          index=json.load(open(os.environ["RUNNER_TEMP"]+"/current-fund-projection/manifest.json"))
+          pin=index["source_input_fingerprint"]
+          assert re.fullmatch("[0-9a-f]{64}",pin)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("pin="+pin,file=out)
+              print("needed="+str(not bool(index.get("database_release"))).lower(),file=out)
+          PY
+      - name: Restore the exact existing production SQL cache without rebuilding
+        if: steps.pin.outputs.needed == 'true'
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/fundamentals-production-db
+          key: fundamentals-production-db-v1-${{ steps.pin.outputs.pin }}
+      - name: Publish exact cached SQL release
+        if: steps.restore.outputs.cache-hit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIN: ${{ steps.pin.outputs.pin }}
+        run: |
+          python scripts/publish_fundamentals_database.py \
+            --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
+            --projection "$RUNNER_TEMP/current-fund-projection" \
+            --pin "$PIN"
+      - name: Attach durable link only to identical published generation
+        if: steps.restore.outputs.cache-hit == 'true'
+        run: |
+          set -euo pipefail
+          path=CapitalSignal/data/fundamentals/read_projection/manifest.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            python - "$path" <<'PY'
+          import json,os,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          current=json.loads(p.read_text())
+          staged=json.load(open(os.environ["RUNNER_TEMP"]+"/current-fund-projection/manifest.json"))
+          if current["generation"]["sha256"]==staged["generation"]["sha256"] and current["source_input_fingerprint"]==staged["source_input_fingerprint"]:
+              current["database_release"]=staged["database_release"]
+              p.write_text(json.dumps(current,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n")
+          else:
+              print("Newer projection active; retaining old database release without switching current pointer.")
+          PY
+            git add "$path"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Attach immutable SQL release to existing fundamentals generation"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Record cache miss without replacing existing data
+        if: steps.pin.outputs.needed == 'true' && steps.restore.outputs.cache-hit != 'true'
+        run: echo "::warning::Exact cached database unavailable; new production generation will publish durable SQL automatically."
