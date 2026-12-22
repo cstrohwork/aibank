@@ -154,7 +154,7 @@ Use the exact readback receipt with verified counts from both releases, both rev
 
 Activation can retain or advance the reporting period. An older period can pass historical staging and readback without replacing the current release. Audits produced with `--filed-through` also remain eligible for historical staging and readback, including when their reporting period matches the active release. To prepare a current activation, materialize from the reviewed snapshot with the default amendment selection. The separately generated rollback batch can still restore the previously active period after a quarter rollover.
 
-The planner requires the candidate to declare every issuer and lane that has positions in the active release. Review the two position counts per scope in `issuer_lane_coverage` before activation. A declared zero remains visible so reviewers can distinguish an audited scope with no eligible rows from a scope omitted by the export.
+The planner requires the candidate to declare every issuer and lane that has positions in the active release. Review the two position counts per scope in `issuer_lane_coverage` before activation. If a previously populated scope has zero positions, reconcile the intake, amendments and exclusions for that scope before the supervisor approves it. Pass `--reviewed-empty-scope LANE:TICKER` once per confirmed scope. The planner records the exact scopes in `issuer_lane_coverage.reviewed_empty_scopes` and rejects acknowledgments for any other scope. This flag records the review decision. The zero count alone provides no evidence of complete intake.
 
 ```bash
 python scripts/plan_ownership_d1_transition.py "$READBACK_RECEIPT" "$AUDIT_FILE" "$AUDIT_SHA" \

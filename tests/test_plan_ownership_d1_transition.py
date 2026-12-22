@@ -1,3 +1,4 @@
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -144,6 +145,52 @@ class OwnershipD1TransitionTests(unittest.TestCase):
                 originals.assert_not_called()
             self.assertEqual(db.execute("SELECT release_id FROM ownership_releases WHERE status='active'")
                              .fetchone()[0], retained_id)
+
+    def test_declared_zero_in_an_active_lane_requires_an_exact_review(self):
+        retained_path = ROOT / "ownership-pilot" / "expanded-20261219" / "audit.json"
+        retained_bytes = retained_path.read_bytes()
+        retained = json.loads(retained_bytes)
+        retained_pin = hashlib.sha256(retained_bytes).hexdigest()
+        emptied = "firm:KDP"
+
+        def scope(row):
+            lane, security, *_ = row
+            return f"{lane}:{TICKER_BY_SECURITY[security]}"
+
+        rows = [row for row in retained["rows"] if scope(row) != emptied]
+        coverage = dict(Counter(map(scope, rows)))
+        coverage.update({emptied: 0, "fund:SPGI": 0})
+        audit = {"period": retained["period"], "release_date": "2026-12-22",
+                 "manifest_sha256": "b" * 64, "rows": rows, "coverage": coverage}
+        payload = json.dumps(audit).encode()
+        pin = hashlib.sha256(payload).hexdigest()
+        readback = {
+            **self.receipt, "audit_sha256": pin, "release_id": "canonical-" + pin,
+            "retained_release_id": "expanded-20261219-89fa457013ac",
+            "verified_rows": len(rows), "verified_retained_rows": len(retained["rows"]),
+            "reviewed_retained_audit_sha256": retained_pin, "coverage": coverage,
+        }
+        with TemporaryDirectory() as tmp:
+            candidate = Path(tmp) / "audit.json"
+            candidate.write_bytes(payload)
+
+            def plan(*reviewed):
+                return plan_verified_transitions(readback, candidate, pin, retained_path, retained_pin, [],
+                                                 reviewed_empty_scopes=reviewed)
+
+            with patch("plan_ownership_d1_transition.verify_pinned_originals", return_value={}) as originals:
+                with self.assertRaisesRegex(ValueError, "empties active ownership scopes without review: firm:KDP"):
+                    plan()
+                for unrelated in ("fund:KDP", "fund:SPGI"):
+                    with self.subTest(scope=unrelated), self.assertRaisesRegex(ValueError, "not newly empty"):
+                        plan(emptied, unrelated)
+                originals.assert_not_called()
+                verified = plan(emptied)
+                originals.assert_called_once()
+        self.assertEqual(verified["issuer_lane_coverage"]["retained"][emptied], 1)
+        self.assertEqual(verified["issuer_lane_coverage"]["candidate"][emptied], 0)
+        self.assertEqual(verified["issuer_lane_coverage"]["reviewed_empty_scopes"], [emptied])
+        self.assertTrue(verified["rollback"])
 
     def test_postcondition_rolls_back_failed_second_update(self):
         self.db.executescript("""

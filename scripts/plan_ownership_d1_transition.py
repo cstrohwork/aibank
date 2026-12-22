@@ -11,7 +11,9 @@ from pathlib import Path
 import re
 
 from verify_ownership_d1_originals import verify_pinned_originals
-from verify_ownership_d1_readback import MAX_PAGE_SIZE, POSITION_COLUMNS, TICKER_BY_SECURITY, audit_pages, read_audit
+from verify_ownership_d1_readback import (
+    MAX_PAGE_SIZE, POSITION_COLUMNS, TICKER_BY_SECURITY, audit_pages, read_audit, verify_audit_coverage,
+)
 
 
 @dataclass(frozen=True)
@@ -132,14 +134,15 @@ def plan_transitions(receipt, *, candidate_rows=(), retained_rows=(),
     }
 
 
-def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_path, retained_audit_pin, receipt_pins):
+def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_path, retained_audit_pin, receipt_pins,
+                              *, reviewed_empty_scopes=()):
     audit = read_audit(audit_path, audit_pin)
     if (
         readback["audit_sha256"] != audit_pin
         or readback["release_id"] != "canonical-" + audit_pin
         or readback["source_database_sha256"] != audit["manifest_sha256"]
         or readback["verified_rows"] != len(audit["rows"])
-        or readback["coverage"] != audit["coverage"]
+        or readback["coverage"] != verify_audit_coverage(audit)
     ):
         raise ValueError("readback does not match the reviewed candidate audit")
     if "filed_through" in audit:
@@ -154,18 +157,27 @@ def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pa
     audit_pages(retained, MAX_PAGE_SIZE)
     if readback["verified_retained_rows"] != len(retained["rows"]):
         raise ValueError("readback row count does not match the reviewed retained audit")
-    original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
     retained_coverage = Counter(f"{lane}:{TICKER_BY_SECURITY[security]}" for lane, security, *_ in retained["rows"])
     omitted = retained_coverage.keys() - audit["coverage"].keys()
     if omitted:
         raise ValueError("candidate omits active ownership scopes: " + ", ".join(sorted(omitted)))
+    emptied = {scope for scope in retained_coverage if audit["coverage"][scope] == 0}
+    reviewed = set(reviewed_empty_scopes)
+    unexpected = reviewed - emptied
+    if unexpected:
+        raise ValueError("reviewed scopes are not newly empty: " + ", ".join(sorted(unexpected)))
+    unreviewed = emptied - reviewed
+    if unreviewed:
+        raise ValueError("candidate empties active ownership scopes without review: " + ", ".join(sorted(unreviewed)))
+    original_evidence = verify_pinned_originals(audit, audit_pin, receipt_pins)
     plan = plan_transitions(
         readback, candidate_rows=audit["rows"], retained_rows=retained["rows"],
         candidate_dates=(audit["period"], audit["release_date"]),
         retained_dates=(retained["period"], retained.get("release_date")),
     )
     return dict(plan, reviewed_retained_audit_sha256=retained_audit_pin, original_evidence=original_evidence,
-                issuer_lane_coverage={"retained": dict(retained_coverage), "candidate": audit["coverage"]})
+                issuer_lane_coverage={"retained": dict(retained_coverage), "candidate": audit["coverage"],
+                                      "reviewed_empty_scopes": sorted(reviewed)})
 
 
 def main():
@@ -176,11 +188,14 @@ def main():
     parser.add_argument("retained_audit", type=Path)
     parser.add_argument("retained_audit_sha256")
     parser.add_argument("--receipt", required=True, action="append", nargs=2, metavar=("PATH", "SHA256"))
+    parser.add_argument("--reviewed-empty-scope", action="append", default=[], metavar="LANE:TICKER",
+                        help="acknowledge a previously populated scope with a reviewed zero in the candidate")
     args = parser.parse_args()
     try:
         plan = plan_verified_transitions(
             json.loads(args.readback_receipt.read_bytes()), args.audit, args.audit_sha256,
             args.retained_audit, args.retained_audit_sha256, args.receipt,
+            reviewed_empty_scopes=args.reviewed_empty_scope,
         )
     except (OSError, KeyError, TypeError, ValueError, InvalidOperation) as error:
         parser.error(str(error))
