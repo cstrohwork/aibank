@@ -840,6 +840,44 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.db.execute("DELETE FROM fact WHERE accession='3'")
         self.assertIsNone(sf.trailing_four_quarters(self.db,cik,'revenue','2025-09-30','2025-11-01'))
 
+    def test_balance_liquidity_and_scoped_debt_measures(self):
+        cik = '0000000001'
+        self.db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                        (cik, 'Debt Example', 'https://data.sec.gov/', '2026-01-01', 'x'))
+        def add(metric, tag, value, end='2025-12-31', filed='2026-02-01', accession='fy'):
+            self.db.execute('INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            (cik,metric,'us-gaap',tag,'USD','',end,filed,
+                             accession,'10-K',2025,'FY','',value,'https://data.sec.gov/'))
+        self.db.execute('INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (cik,'revenue','us-gaap','Revenues','USD','2025-01-01',
+                         '2025-12-31','2026-02-01','fy','10-K',2025,'FY','',500,'https://data.sec.gov/'))
+        for metric, tag, value in [
+            ('assets','Assets',1000), ('liabilities','Liabilities',600),
+            ('current_assets','AssetsCurrent',200), ('current_liabilities','LiabilitiesCurrent',100),
+            ('cash_and_equivalents','CashAndCashEquivalentsAtCarryingValue',70),
+            ('long_term_debt','LongTermDebtNoncurrent',300)]:
+            add(metric,tag,value)
+        add('current_long_term_debt','LongTermDebtCurrent',40,
+            end='2024-12-31', filed='2025-02-01', accession='old')
+        first = sf.metrics(self.db,cik,'annual','2026-02-01')['derived']
+        self.assertAlmostEqual(first['cash_ratio']['value'],.7)
+        self.assertAlmostEqual(first['liabilities_to_assets']['value'],.6)
+        self.assertAlmostEqual(first['current_ratio']['value'],2)
+        self.assertIsNone(first['reported_long_term_debt_total'])
+        self.assertIsNone(first['reported_long_term_debt_less_cash'])
+        add('current_long_term_debt','LongTermDebtCurrent',40)
+        result = sf.metrics(self.db,cik,'annual','2026-02-01')['derived']
+        self.assertEqual(result['reported_long_term_debt_total']['value'],340)
+        net = result['reported_long_term_debt_less_cash']
+        self.assertEqual(net['value'],270)
+        self.assertEqual(net['period_end'],'2025-12-31')
+        self.assertEqual(net['input_accessions'],['fy','fy','fy'])
+        self.assertEqual(net['basis'],'reported_current_and_noncurrent_long_term_debt_only')
+        add('current_liabilities','LiabilitiesCurrent',0,filed='2026-02-02',accession='later')
+        after = sf.metrics(self.db,cik,'annual','2026-02-02')['derived']
+        self.assertIsNone(after['cash_ratio'])
+        self.assertIsNone(after['current_ratio'])
+
     def test_period_aligned_summary_and_derived_cash_flow(self):
         cik = '0000000001'
         path = pathlib.Path(self.temp.name) / (cik + '.json.gz')
