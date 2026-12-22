@@ -27,10 +27,12 @@ on:
       - 'CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json'
   schedule:
     - cron: '43 5 * * *'
+    # Cache-only read snapshot, staggered after acquisition; no SEC requests.
+    - cron: '13 7 * * *'
 permissions:
   contents: write
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('sp1500-fundamentals-pr-{0}', github.event.pull_request.number) || 'sp1500-fundamentals' }}
+  group: ${{ github.event_name == 'pull_request' && format('sp1500-fundamentals-pr-{0}', github.event.pull_request.number) || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *' && 'standalone-fundamentals-read-refresh' || 'sp1500-fundamentals') }}
   cancel-in-progress: false
 jobs:
   validate_pr:
@@ -470,7 +472,7 @@ jobs:
           }), flush=True)
           PY
   ingest:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !(github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -508,10 +510,11 @@ jobs:
 
 
   # Independently bounded read-model artifact; no SEC/network acquisition,
-  # deployment or repo writes. Scheduled activation requires release review.
+  # deployment or repo writes. The dedicated cache-only schedule does not
+  # depend on acquisition succeeding; release review is required to activate.
   retain_pilot_snapshot:
-    needs: [validate_pr, ingest]
-    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && github.event.pull_request.number == 85 && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && needs.ingest.result == 'success')) }}
+    needs: [validate_pr]
+    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && github.event.pull_request.number == 85 && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')) }}
     permissions:
       contents: read
       actions: read
@@ -520,7 +523,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+          # Pin committed inputs at the trigger revision, even if acquisition
+          # publishes newer caches while this read-only refresh is running.
+          ref: ${{ github.sha }}
           persist-credentials: false
           filter: blob:none
           sparse-checkout-cone-mode: false
