@@ -120,6 +120,25 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.release_date = date(2026, 11, 3)
         self.assertEqual(self.build("current")["rows"], 3)
 
+    def test_snapshot_finalize_failure_allows_retry_at_the_same_path(self):
+        target = self.root / "retryable-snapshot"
+        with open_store(":memory:") as db:
+            with patch.object(Path, "write_text", side_effect=OSError("manifest write failed")):
+                with self.assertRaisesRegex(OSError, "manifest write failed"):
+                    export_snapshot(db, target)
+            self.assertFalse(target.exists())
+            self.assertEqual(list(self.root.iterdir()), [self.snapshot])
+            export_snapshot(db, target)
+            snapshot = (target / "manifest.json").read_bytes()
+            with self.assertRaises(FileExistsError):
+                export_snapshot(db, target)
+            self.assertEqual((target / "manifest.json").read_bytes(), snapshot)
+        tables = json.loads(snapshot)["tables"]
+        self.assertTrue(tables)
+        for table, meta in tables.items():
+            parquet = target / (table + ".parquet")
+            self.assertEqual(hashlib.sha256(parquet.read_bytes()).hexdigest(), meta["sha256"])
+
     def test_effective_rows_exact_provenance_and_retry_safety(self):
         first = self.build("first")
         second = self.build("second", max_rows=3)

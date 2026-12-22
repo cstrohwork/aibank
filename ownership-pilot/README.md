@@ -14,7 +14,7 @@ The paginated Worker orders by accession and source row within the release, lane
 
 ## Canonical snapshot staging
 
-Generate a staged release from the reviewed, local Parquet snapshot produced by the canonical SEC ownership store.
+Generate a staged release from the reviewed, local Parquet snapshot produced by the canonical SEC ownership store. The store publishes the directory after it writes and verifies all tables and the manifest. If an export fails before publication, rerun into the same unused destination. Keep existing snapshots as immutable inputs.
 
 ```bash
 python scripts/materialize_ownership_d1.py /private/ownership-snapshot <manifest-sha256> /private/new-stage \
