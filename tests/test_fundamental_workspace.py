@@ -22,9 +22,19 @@ const valid = [entry('0000320193','Apple Inc.','AAPL'), entry('0000002230','','A
 let fixture;
 const context = vm.createContext({document:{getElementById:()=>({})},
     fetch:async()=>({status:200,ok:true,json:async()=>fixture})});
-vm.runInContext(src.slice(0,cut)+'\nglobalThis.testManifest=projectionManifest;globalThis.testIssuer=projectedIssuer;\n})();',context);
+vm.runInContext(src.slice(0,cut)+'\nglobalThis.testManifest=projectionManifest;globalThis.testIssuer=projectedIssuer;globalThis.testSearch=searchIssuers;\n})();',context);
 function manifest(issuers){return {schema_version:1,generation:{sha256:sha},issuers,selected_issuer_count:issuers.length}}
 async function verify(){
+    // The live merged index had 260 exact ticker rows lost behind substring matches.
+    const distractors=Array.from({length:25},(_,i)=>({ticker:'AB'+i,cik:String(i).padStart(10,'0'),name:'Other issuer B'}));
+    const target={ticker:'B',cik:'0000756894',name:'Exact issuer'};
+    const nameOnly={ticker:'Z',cik:'0000123456',name:'B issuer'};
+    const ranked=context.testSearch([...distractors,nameOnly,target],' b ');
+    assert.equal(ranked.length,12);
+    assert.equal(ranked[0].cik,target.cik);
+    assert.equal(context.testSearch([...distractors,target],target.cik)[0].cik,target.cik);
+    assert.equal(context.testSearch([...distractors,target],'nonexistent').length,0);
+    assert.equal(context.testSearch([{ticker:'AAPL',cik:'0000320193',name:'Apple'},target],'')[0].ticker,'AAPL');
     fixture=manifest(valid);
     const accepted=await context.testManifest();
     assert.equal(accepted.issuers.length,2);
