@@ -78,21 +78,25 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
                 "reviewed_retained_audit_sha256": retained_pin,
             }
 
-            def plan():
+            def plan(*reviewed):
                 path, pin = write("audit.json", self.audit)
                 readback.update(audit_sha256=pin, release_id="canonical-" + pin, coverage=self.audit["coverage"])
-                return plan_verified_transitions(readback, path, pin, retained, retained_pin, pins)
+                return plan_verified_transitions(readback, path, pin, retained, retained_pin, pins,
+                                                 reviewed_empty_scopes=reviewed)
 
             with self.assertRaisesRegex(ValueError, "candidate omits active ownership scopes: firm:AAPL"):
                 plan()
 
-            self.audit["coverage"].update({f"{lane}:{ticker}": 0 for ticker in ("AAPL", "NVDA")
-                                           for lane in ("firm", "fund")})
-            coverage = plan()["issuer_lane_coverage"]
+            emptied = ("firm:AAPL", "firm:NVDA", "fund:AAPL", "fund:NVDA")
+            self.audit["coverage"].update(dict.fromkeys(emptied, 0))
+            with self.assertRaisesRegex(ValueError, "without review: firm:NVDA, fund:AAPL, fund:NVDA"):
+                plan("firm:AAPL")
+            coverage = plan(*emptied)["issuer_lane_coverage"]
             self.assertEqual(coverage["retained"], {"firm:AAPL": 6, "fund:AAPL": 8,
                                                    "firm:KDP": 1, "fund:KDP": 8,
                                                    "firm:NVDA": 5, "fund:NVDA": 8})
             self.assertEqual(coverage["candidate"], self.audit["coverage"])
+            self.assertEqual(coverage["reviewed_empty_scopes"], list(emptied))
 
     def test_rejects_changed_value_or_identity_at_same_ordinal(self):
         self.fund["verified_positions"][0][3] = "69.376"
