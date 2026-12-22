@@ -14,7 +14,8 @@ import pathlib
 import shutil
 import subprocess
 import tempfile
-from ingest_sp1500_fundamentals import snapshot
+from ingest_sp1500_fundamentals import (snapshot, CONCEPT_CATALOG_VERSION,
+                                        PILOT_CIKS, has_current_catalog)
 
 DATA = pathlib.Path('CapitalSignal/data/fundamentals')
 
@@ -93,6 +94,7 @@ def summarize(folder, evidence):
     pending, invalid = [], []
     coverage, supplemental_coverage = collections.Counter(), collections.Counter()
     records, fresh_ciks = {}, set()
+    catalog_current_ciks = set()
     count = fresh = 0
     for cik in required:
         path = folder/'companyfacts'/(cik+'.json.gz')
@@ -110,8 +112,22 @@ def summarize(folder, evidence):
                 coverage.update(snapshot(record, universe['as_of']).keys())
             if cik in supplemental_required:
                 supplemental_coverage.update(snapshot(record, supplemental['as_of']).keys())
+            if has_current_catalog(record):
+                catalog_current_ciks.add(cik)
         except (OSError, ValueError, KeyError, TypeError, EOFError) as exc:
             pending.append(cik); invalid.append({'cik':cik,'error':str(exc)})
+    # The extraction catalog describes validated cache contents, not the
+    # availability of nonempty financial observations. Recompute after union;
+    # stale incoming telemetry cannot override a newer remote cache.
+    pilot_current = set(PILOT_CIKS) & catalog_current_ciks
+    for cik in set(PILOT_CIKS) - set(required):
+        path = folder/'companyfacts'/(cik+'.json.gz')
+        try:
+            rank(path, pathlib.Path('companyfacts')/path.name)
+            if has_current_catalog(read(path)):
+                pilot_current.add(cik)
+        except (OSError, ValueError, KeyError, TypeError, EOFError):
+            pass
     errors = {e['cik']: e for e in evidence.get('failed_attempts', []) if e.get('cik') in pending}
     status = dict(evidence)
     supplemental_evidence = evidence.get('supplemental_large_megacap', {})
@@ -136,6 +152,12 @@ def summarize(folder, evidence):
             'source_error': supplemental_evidence.get('source_error'), 'scope': supplemental.get('scope')},
         fundamental_ingestion_unique_issuers=len(required), fundamental_ingestion_ingested_issuers=count,
         fundamental_ingestion_fresh_issuers=fresh, fundamental_ingestion_pending_issuers=pending,
+        concept_catalog_version=CONCEPT_CATALOG_VERSION,
+        concept_catalog_current_issuers=len(catalog_current_ciks),
+        concept_catalog_upgrade_pending_issuers=sorted(records.keys()-catalog_current_ciks),
+        pilot_catalog_current_ciks=[cik for cik in PILOT_CIKS if cik in pilot_current],
+        pilot_catalog_denominator=len(PILOT_CIKS),
+        concept_catalog_basis='Validated merged cache; mapped issuer denominator; pilot CIKs checked separately; extraction keys do not imply nonempty observations',
         publication_basis='Validated union of checkpoint and current branch caches; generated analytics owned by intelligence workflow')
     (folder/'status.json').write_text(json.dumps(status,separators=(',',':')))
     return status

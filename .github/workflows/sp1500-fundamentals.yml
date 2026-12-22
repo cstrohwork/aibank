@@ -3,10 +3,17 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'scripts/ingest_sp1500_fundamentals.py'
+      - 'tests/test_fundamental_queue.py'
       - 'scripts/collect_filed_statements.py'
       - 'scripts/sec_statement_index.py'
       - 'scripts/publish_fundamental_checkpoint.py'
+      - 'scripts/security_fundamentals_db.py'
+      - 'scripts/security_fundamentals_api.py'
+      - 'scripts/security_fundamentals_projection.py'
+      - 'CapitalSignal/data/fundamentals/market_inputs.json'
       - 'tests/test_fundamental_filed_statements.py'
+      - 'tests/test_security_fundamentals_db.py'
       - 'CapitalSignal/fundamentals/**'
       - '.github/workflows/sp1500-fundamentals.yml'
   push:
@@ -20,10 +27,12 @@ on:
       - 'CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json'
   schedule:
     - cron: '43 5 * * *'
+    # Cache-only read snapshot, staggered after acquisition; no SEC requests.
+    - cron: '13 7 * * *'
 permissions:
   contents: write
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('sp1500-fundamentals-pr-{0}', github.event.pull_request.number) || 'sp1500-fundamentals' }}
+  group: ${{ github.event_name == 'pull_request' && format('sp1500-fundamentals-pr-{0}', github.event.pull_request.number) || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *' && 'standalone-fundamentals-read-refresh' || 'sp1500-fundamentals') }}
   cancel-in-progress: false
 jobs:
   validate_pr:
@@ -31,22 +40,439 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Allow bounded cold-cache runner variance without changing production ingestion.
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            scripts
-            tests
-            CapitalSignal/fundamentals
+            /scripts/
+            /tests/
+            /CapitalSignal/fundamentals/
+            /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
+            /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000064040.json.gz
+            /CapitalSignal/data/fundamentals/filed_statements/0001045810.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000320193.json
+            /CapitalSignal/data/fundamentals/filed_statements/0001418135.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000064040.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install openpyxl==3.1.5
       - run: python -m unittest discover -s tests -p 'test_fundamental*.py' -v
+      - run: python -m unittest tests/test_security_fundamentals_db.py -v
       - run: node --check CapitalSignal/fundamentals/workspace.js
+      - name: Bounded standalone cache capacity rehearsal (no SEC requests)
+        if: github.event.pull_request.number == 85
+        # Full-cache build/replay alone reached 157s on a slow runner.
+        # Keep the full coverage gate and allow the remaining read/transport QA.
+        timeout-minutes: 5
+        env:
+          SAMPLE_LIMIT: '3000'
+        run: |
+          set -eu
+          export REHEARSAL_DIR="$(mktemp -d)"
+          trap 'rm -rf "$REHEARSAL_DIR"' EXIT
+          git ls-tree -r --name-only HEAD -- CapitalSignal/data/fundamentals/companyfacts CapitalSignal/data/fundamentals/filed_statements > "$REHEARSAL_DIR/tree.txt"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re, shutil
+          root = pathlib.Path(os.environ['REHEARSAL_DIR'])
+          paths = (root / 'tree.txt').read_text().splitlines()
+          caches = {pathlib.PurePosixPath(p).name.split('.')[0]: p for p in paths
+                    if re.fullmatch(r'CapitalSignal/data/fundamentals/companyfacts/\d{10}\.json\.gz', p)}
+          filed = {pathlib.PurePosixPath(p).stem: p for p in paths
+                   if re.fullmatch(r'CapitalSignal/data/fundamentals/filed_statements/\d{10}\.json', p)}
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert pilots <= caches.keys(), 'required pilot caches missing'
+          limit = int(os.environ['SAMPLE_LIMIT'])
+          assert 4 <= limit <= 3000, 'rehearsal capacity cap exceeded'
+          assert shutil.disk_usage(root).free >= 16 * 1024**3, 'insufficient runner disk for full-cache materialization'
+          remaining = sorted(caches.keys() - pilots,
+                             key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())
+          selected = sorted(pilots | set(remaining[:limit-len(pilots)]))
+          assert len(selected) == min(limit, len(caches)) and pilots <= set(selected)
+          selected_paths = [caches[cik] for cik in selected]
+          selected_paths += [filed[cik] for cik in selected if cik in filed]
+          (root / 'selected.txt').write_text('\n'.join('/' + p for p in selected_paths) + '\n')
+          (root / 'inventory.json').write_text(json.dumps({
+              'tree_cache_issuer_denominator': len(caches),
+              'tree_filed_issuer_denominator': len(filed),
+              'sample_ciks': selected,
+              'sample_filed_issuers': len(set(selected) & filed.keys()),
+              'sample_selection': 'all available cache CIKs' if len(selected) == len(caches) else 'four fixed pilot CIKs plus deterministic SHA256-ranked remainder',
+          }))
+          PY
+          git sparse-checkout add --stdin < "$REHEARSAL_DIR/selected.txt"
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib, json, os, pathlib, resource, shutil, sqlite3, subprocess, time
+          from contextlib import closing
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+          root = pathlib.Path(os.environ['REHEARSAL_DIR'])
+          inventory = json.loads((root / 'inventory.json').read_text())
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          ciks = set(inventory['sample_ciks'])
+          assert {p.name.split('.')[0] for p in (source / 'companyfacts').glob('*.json.gz')} == ciks
+          source_bytes = sum(p.stat().st_size for kind in ('companyfacts', 'filed_statements')
+                             for p in (source / kind).glob('*') if p.is_file())
+          revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          free_before = shutil.disk_usage(root).free
+          # Bound staging + retained generation + replay copies; do not compete
+          # with other lanes if the hosted runner has insufficient free space.
+          assert free_before >= 16 * 1024**3, 'insufficient runner free disk for isolated full-cache rehearsal'
+          start = time.perf_counter()
+          manifest = sf.publish_snapshot(source, root / 'snapshots', revision)
+          build_seconds = time.perf_counter() - start
+          start = time.perf_counter()
+          replay = sf.publish_snapshot(source, root / 'snapshots', revision)
+          replay_seconds = time.perf_counter() - start
+          assert manifest['counts']['issuers'] == len(ciks)
+          assert not replay['published'] and replay['refresh']['changed'] == 0
+          assert replay['refresh']['identity_changes'] == 0
+          assert manifest['sha256'] == replay['sha256']
+          db_path = root / 'snapshots' / manifest['database']
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          # Build and reconcile the entire cache. Bound expensive API probes separately.
+          probe_ciks = pilots | set(sorted(ciks - pilots,
+              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())[:252])
+          assert len(probe_ciks) == min(256, len(ciks))
+          print('FUNDAMENTALS_BUILD_EVIDENCE ' + json.dumps({
+              'source_revision': revision, 'all_tree_cache_issuers_selected': len(ciks) == inventory['tree_cache_issuer_denominator'],
+              'issuer_denominator': len(ciks), 'counts': manifest['counts'], 'database_bytes': manifest['bytes'],
+              'sha256': manifest['sha256'], 'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
+              'source_bytes': source_bytes, 'free_bytes': shutil.disk_usage(root).free,
+              'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              'scope': 'isolated full-cache build and unchanged replay, not hosted or production'
+          }), flush=True)
+          with closing(sqlite3.connect(db_path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+              coverage = dict(db.execute('SELECT metric,count(DISTINCT cik) FROM fact GROUP BY metric'))
+              ticker_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation').fetchone()[0]
+              filed_issuers = db.execute('SELECT count(DISTINCT cik) FROM filed_statement').fetchone()[0]
+              proxy_issuers = db.execute('SELECT count(DISTINCT cik) FROM ticker_observation WHERE source_url=?', (sf.PROXY_TICKER_SOURCE,)).fetchone()[0]
+              from ingest_sp1500_fundamentals import key
+              universe = json.loads((source / 'universe.json').read_text())
+              expected = {(m['cik'], key(m['ticker'])) for m in universe['securities']
+                          if m.get('mapping_status') == 'unique_sec_ticker_match_current' and m['cik'] in ciks}
+              actual = set(db.execute('SELECT cik,ticker FROM ticker_observation WHERE source_url=?',
+                                      (sf.PROXY_TICKER_SOURCE,)))
+              assert expected == actual and proxy_issuers > 4
+              supplemental = json.loads((source / 'large_megacap_outside_proxies.json').read_text())
+              proxy_members = [m for m in universe['securities'] if m.get('mapping_status') == 'unique_sec_ticker_match_current']
+              proxy_ciks = {m['cik'] for m in proxy_members}
+              proxy_aliases = {key(m['ticker']) for m in proxy_members}
+              supplemental_pairs = {(m['cik'], key(m['ticker'])) for m in supplemental['securities']
+                  if m.get('mapping_status') == 'unique_sec_ticker_match_current'
+                  and m['cik'] in ciks and m['cik'] not in proxy_ciks and key(m['ticker']) not in proxy_aliases}
+              actual_supplemental = set(db.execute('SELECT cik,ticker FROM ticker_observation WHERE source_url=?',
+                                      (sf.SUPPLEMENTAL_TICKER_SOURCE,)))
+              assert actual_supplemental == supplemental_pairs
+              assert supplemental_pairs and not ({c for c,t in supplemental_pairs} & {c for c,t in expected})
+              db.row_factory = sqlite3.Row
+              for cik, ticker in sorted((c,t) for c,t in expected if c in probe_ciks):
+                  result = sf.search(db, ticker)['results']
+                  assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
+                  assert result[0]['ticker_source_ref'] == sf.PROXY_TICKER_SOURCE
+              for cik, ticker in sorted((c,t) for c,t in supplemental_pairs if c in probe_ciks):
+                  result = sf.search(db, ticker)['results']
+                  assert result and result[0]['cik'] == cik and result[0]['ticker'] == ticker, (cik, ticker)
+                  assert result[0]['ticker_source_ref'] == sf.SUPPLEMENTAL_TICKER_SOURCE
+          app = create_app(root / 'snapshots')
+          samples = {'annual': [], 'quarterly': []}
+          normalized_coverage = {'annual': {}, 'quarterly': {}}
+          for cik in sorted(probe_ciks):
+              for frequency in ('annual', 'quarterly'):
+                  status = []
+                  start = time.perf_counter_ns()
+                  body = b''.join(app({'REQUEST_METHOD': 'GET',
+                      'PATH_INFO': '/v1/fundamentals/normalized',
+                      'QUERY_STRING': 'cik=' + cik + '&frequency=' + frequency},
+                      lambda s, h: status.append(s)))
+                  elapsed = (time.perf_counter_ns() - start) / 1e6
+                  assert status == ['200 OK'], (cik, status, body[:200])
+                  payload = json.loads(body)
+                  assert payload['generation']['sha256'] == manifest['sha256']
+                  data = payload['data']
+                  assert data['cik'] == cik
+                  normalized_coverage[frequency][cik] = {
+                      'available': data['coverage']['available'],
+                      'catalog_metrics': data['coverage']['catalog_metrics'],
+                      'period_selection_basis': data['period_selection_basis'],
+                      'period_end': data['period_end'],
+                      'statement_available': {name: sum(row['observation'] is not None for row in rows)
+                                              for name, rows in data['statements'].items()},
+                  }
+                  samples[frequency].append(elapsed)
+          import math
+          from urllib.parse import urlencode
+          # Bounded real loopback HTTP benchmark on the full cache generation.
+          import threading
+          from urllib.request import urlopen
+          from wsgiref.simple_server import make_server, WSGIRequestHandler
+          class Quiet(WSGIRequestHandler):
+              def log_message(self, *args):
+                  pass
+          server = make_server('127.0.0.1', 0, app, handler_class=Quiet)
+          worker = threading.Thread(target=server.serve_forever, daemon=True)
+          worker.start()
+          base_url = 'http://127.0.0.1:' + str(server.server_port) + '/v1/fundamentals/'
+          route_ciks = pilots | set(sorted(ciks - pilots,
+              key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())[:28])
+          route_samples, route_available = {}, {}
+          def probe(route, params, check):
+              start = time.perf_counter_ns()
+              with urlopen(base_url + route + '?' + urlencode(params), timeout=5) as response:
+                  assert response.status == 200
+                  assert response.headers.get_content_type() == 'application/json'
+                  assert response.headers['Cache-Control'] == 'no-store'
+                  body = response.read()
+              elapsed = (time.perf_counter_ns() - start) / 1e6
+              payload = json.loads(body)
+              assert payload['generation']['sha256'] == manifest['sha256']
+              available = check(payload['data'])
+              route_samples.setdefault(route, []).append(elapsed)
+              route_available[route] = route_available.get(route, 0) + int(available)
+              return payload['data']
+          def search_check(data, cik):
+              assert data['results'] and data['results'][0]['cik'] == cik
+              return True
+          def history_check(data, cik):
+              assert all(row['cik'] == cik and row['metric'] == 'revenue'
+                         and row['accession'] and row['unit'] for row in data)
+              return bool(data)
+          def summary_check(data, cik):
+              assert data['cik'] == cik
+              return any(row is not None for row in data['facts'].values())
+          def normalized_check(data, cik, frequency):
+              assert data['cik'] == cik
+              expected_coverage = normalized_coverage[frequency][cik]
+              assert data['coverage']['available'] == expected_coverage['available']
+              assert data['coverage']['catalog_metrics'] == expected_coverage['catalog_metrics']
+              assert data['period_end'] == expected_coverage['period_end']
+              return data['coverage']['available'] > 0
+          def cash_history_check(data, cik):
+              assert isinstance(data, list)
+              assert all(row['end_date'] and row['status'] in ('available', 'unavailable')
+                         and (row['observation'] is not None) == (row['status'] == 'available')
+                         for row in data)
+              assert len(data) <= 8
+              assert [row['end_date'] for row in data] == sorted(
+                  {row['end_date'] for row in data}, reverse=True)
+              return any(row['observation'] is not None for row in data)
+          def filed_check(data, cik):
+              assert len(data) == 3 and all(row['cik'] == cik and row['rows']
+                     and row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/')
+                     for row in data)
+              return True
+          def source_check(data, cik, report):
+              assert (data['cik'], data['accession'], data['filed']) == (
+                  cik, report['accession'], report['filed'])
+              assert len(data['original_reports']) == 3
+              assert report['source_url'] in {r['source_url'] for r in data['original_reports']}
+              assert data['source_index_url'].endswith(report['accession'] + '-index.htm')
+              assert all((r['cik'], r['accession'], r['filed']) ==
+                         (cik, report['accession'], report['filed']) for r in data['facts'])
+              assert len(data['facts']) <= data['limit']
+              assert data['total_active_facts'] >= len(data['facts'])
+              return bool(data['facts'])
+          def multiple_check(data, cik, expected):
+              assert data['cik'] == cik
+              value = data['multiples']['pe']
+              if expected is None:
+                  assert value is None
+              else:
+                  assert value is not None and math.isclose(value, expected, rel_tol=1e-10)
+              assert data['multiples']['ev_revenue'] is None and data['multiples']['ev_ebitda'] is None
+              return value is not None
+          for cik in sorted(route_ciks):
+              probe('search', {'q': cik, 'limit': 10}, lambda data: search_check(data, cik))
+              for frequency in ('annual', 'quarterly'):
+                  probe('history', {'cik': cik, 'metric': 'revenue', 'frequency': frequency,
+                        'limit': 20}, lambda data: history_check(data, cik))
+                  probe('summary', {'cik': cik, 'frequency': frequency},
+                        lambda data: summary_check(data, cik))
+                  probe('normalized', {'cik': cik, 'frequency': frequency},
+                        lambda data: normalized_check(data, cik, frequency))
+                  probe('cash-flow-history', {'cik': cik, 'metric': 'operating_cash_flow',
+                        'frequency': frequency, 'limit': 8}, lambda data: cash_history_check(data, cik))
+          reviewed = {'0000320193': ('2025-09-26', '2026-01-08', 255.46 / 7.46),
+                      '0001045810': ('2026-01-23', '2026-05-12', 187.67 / 4.90),
+                      '0001418135': ('2025-12-31', '2026-04-24', 28.01 / 1.53),
+                      '0000064040': ('2025-12-31', '2026-03-31', 522.59 / 14.66)}
+          for cik in sorted(pilots):
+              for frequency in ('annual', 'quarterly'):
+                  reports = probe('filed', {'cik': cik, 'frequency': frequency},
+                                  lambda data: filed_check(data, cik))
+                  report = reports[0]
+                  source_params = {'cik': cik, 'accession': report['accession'],
+                                   'filed': report['filed'], 'asof': report['filed'], 'limit': 20}
+                  first = probe('source', source_params,
+                                lambda data: source_check(data, cik, report))
+                  if first['next_offset'] is not None:
+                      second = probe('source', dict(source_params, offset=first['next_offset']),
+                                     lambda data: source_check(data, cik, report))
+                      assert second['total_active_facts'] == first['total_active_facts']
+                      assert second['offset'] == first['next_offset']
+                      assert not any(row in first['facts'] for row in second['facts'])
+              price_date, asof, expected_pe = reviewed[cik]
+              probe('multiples', {'cik': cik, 'price_date': price_date, 'asof': asof},
+                    lambda data: multiple_check(data, cik, expected_pe))
+              probe('multiples', {'cik': cik},
+                    lambda data: multiple_check(data, cik, None))
+          server.shutdown()
+          worker.join(timeout=5)
+          server.server_close()
+          assert not worker.is_alive()
+          print('FUNDAMENTALS_READ_CONTRACT_EVIDENCE ' + json.dumps({
+              'database_bytes': manifest['bytes'], 'database_issuer_denominator': len(ciks),
+              'generation': manifest['sha256'], 'source_revision': revision,
+              'issuer_denominator': len(route_ciks),
+              'issuer_selection': 'fixed four pilots plus up to 28 deterministic cached CIKs',
+              'issuer_sample_sha256': hashlib.sha256('\n'.join(sorted(route_ciks)).encode()).hexdigest(),
+              'routes': {route: {'samples': len(values), 'available_responses': route_available[route],
+                  'p50_ms': sorted(values)[math.ceil(.5*len(values))-1],
+                  'p95_ms': sorted(values)[math.ceil(.95*len(values))-1]}
+                  for route, values in route_samples.items()},
+              'scope': 'actual loopback HTTP on full selected cache generation; filed, source and multiples four pilots only; not hosted or production latency'
+          }, separators=(',', ':')), flush=True)
+          frequency_evidence = {}
+          for frequency, rows_by_cik in normalized_coverage.items():
+              timings = sorted(samples[frequency])
+              assert len(timings) == len(probe_ciks)
+              rows = list(rows_by_cik.values())
+              frequency_evidence[frequency] = {
+                  'issuer_denominator': len(probe_ciks),
+                  'nonempty_issuers': sum(r['available'] > 0 for r in rows),
+                  'period_issuers': sum(r['period_end'] is not None for r in rows),
+                  'available_metrics': sum(r['available'] for r in rows),
+                  'catalog_metric_denominator': sum(r['catalog_metrics'] for r in rows),
+                  'statement_nonempty_issuers': {name: sum(r['statement_available'].get(name, 0) > 0 for r in rows) for name in sf.NORMALIZED_CATALOG},
+                  'three_statement_nonempty_issuers': sum(all(r['statement_available'].get(name, 0) > 0 for name in sf.NORMALIZED_CATALOG) for r in rows),
+                  'period_basis_counts': {basis: sum(r['period_selection_basis'] == basis for r in rows) for basis in ('filed_statement_period', 'reported_duration_fact_period', 'unavailable')},
+                  'local_dispatch_ms': {'samples': len(timings), 'p50': timings[math.ceil(.5*len(timings))-1], 'p95': timings[math.ceil(.95*len(timings))-1]},
+                  'pilot_coverage': {cik: rows_by_cik[cik] for cik in ('0001045810', '0000320193', '0001418135', '0000064040')},
+              }
+          print('FUNDAMENTALS_CAPACITY_EVIDENCE ' + json.dumps({
+              **{k: v for k, v in inventory.items() if k != 'sample_ciks'},
+              'sample_cik_sha256': __import__('hashlib').sha256('\n'.join(sorted(ciks)).encode()).hexdigest(),
+              'all_tree_cache_issuers_selected': len(ciks) == inventory['tree_cache_issuer_denominator'],
+              'source_revision': revision, 'sample_source_bytes': source_bytes,
+              'sample_database_bytes': manifest['bytes'], 'sample_counts': manifest['counts'],
+              'sample_metric_issuer_counts': coverage, 'sample_ticker_issuers': ticker_issuers,
+              'sample_proxy_ticker_issuers': proxy_issuers,
+              'sample_proxy_ticker_pairs': len(expected),
+              'sample_supplemental_ticker_issuers': len({c for c,t in supplemental_pairs}),
+              'sample_supplemental_ticker_pairs': len(supplemental_pairs),
+              'supplemental_identity_retrieved_at': supplemental['retrieved_at'],
+              'proxy_identity_as_of': universe['as_of'],
+              'proxy_identity_retrieved_at': universe['retrieved_at'],
+              'sample_filed_table_issuers': filed_issuers,
+              'api_probe_issuer_denominator': len(probe_ciks),
+              'api_probe_selection': 'four fixed pilots plus deterministic SHA256-ranked remainder, at most 256',
+              'api_probe_cik_sha256': hashlib.sha256('\n'.join(sorted(probe_ciks)).encode()).hexdigest(),
+              'api_probe_proxy_ticker_pairs': sum(c in probe_ciks for c,t in expected),
+              'api_probe_supplemental_ticker_pairs': sum(c in probe_ciks for c,t in supplemental_pairs),
+              'normalized_coverage_by_frequency': frequency_evidence,
+              'runner_free_bytes_before': free_before,
+              'runner_free_bytes_after': shutil.disk_usage(root).free,
+              'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
+              'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              'scope': 'bounded cache rehearsal on isolated PR runner; normalized coverage timings use dispatch, separate read-contract evidence uses loopback HTTP; not official index universe or hosted production'
+          }, separators=(',', ':')), flush=True)
+          # Retain only the four public SEC-derived website bundles, not the 2 GB DB.
+          # This artifact is release-review input; it does not publish or activate anything.
+          from security_fundamentals_projection import export_projection
+          stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'fundamentals-release-staging'
+          stage_manifest = export_projection(root / 'snapshots', stage, sorted(pilots),
+              '2026-12-19', price_dates={cik: values[0] for cik, values in reviewed.items()})
+          assert stage_manifest['generation']['sha256'] == manifest['sha256']
+          assert stage_manifest['generation']['source_revision'] == revision
+          assert stage_manifest['selected_issuer_count'] == 4
+          assert {row['cik'] for row in stage_manifest['issuers']} == pilots
+          expected_names = {'manifest.json'}
+          for row in stage_manifest['issuers']:
+              expected_names.add(row['file'])
+              body = (stage / row['file']).read_bytes()
+              assert len(body) == row['bytes']
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+          assert {p.name for p in stage.iterdir()} == expected_names
+          stage_bytes = sum(p.stat().st_size for p in stage.iterdir())
+          assert stage_bytes <= 2 * 1024**2, 'review artifact exceeds free-capacity bound'
+          print('FUNDAMENTALS_RELEASE_STAGING_EVIDENCE ' + json.dumps({
+              'generation': manifest['sha256'], 'source_revision': revision,
+              'issuer_count': 4, 'bytes': stage_bytes, 'cutoff': stage_manifest['as_of'],
+              'manifest_sha256': hashlib.sha256((stage / 'manifest.json').read_bytes()).hexdigest(),
+              'scope': 'four public SEC-derived staged website bundles; not production, not durable database'
+          }), flush=True)
+          PY
+      - name: Retain bounded fundamentals release-review staging
+        if: github.event.pull_request.number == 85
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-release-staging
+          path: ${{ runner.temp }}/fundamentals-release-staging/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Download uploaded fundamentals staging for roundtrip verification
+        if: github.event.pull_request.number == 85
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-release-staging
+          path: ${{ runner.temp }}/fundamentals-release-readback/
+      - name: Verify transported artifact in clean directory
+        if: github.event.pull_request.number == 85
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          original = root / 'fundamentals-release-staging'
+          downloaded = root / 'fundamentals-release-readback'
+          manifest_bytes = (downloaded / 'manifest.json').read_bytes()
+          assert manifest_bytes == (original / 'manifest.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert manifest['selected_issuer_count'] == 4
+          assert {r['cik'] for r in manifest['issuers']} == pilots
+          expected = {'manifest.json'}
+          for row in manifest['issuers']:
+              name = row['cik'] + '-' + row['sha256'] + '.json'
+              assert row['file'] == name and name not in expected
+              expected.add(name)
+              path = downloaded / name
+              assert path.is_file() and not path.is_symlink()
+              body = path.read_bytes()
+              assert len(body) == row['bytes']
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+              assert body == (original / name).read_bytes()
+              payload = json.loads(body)
+              assert payload['issuer']['cik'] == row['cik']
+              assert payload['generation'] == manifest['generation']
+              assert payload['as_of'] == manifest['as_of']
+              for frequency in ('annual', 'quarterly'):
+                  view = payload['views'][frequency]
+                  assert view['normalized']['coverage'] == row['coverage'][frequency]
+                  assert len(view['filed']) == 3
+                  assert all(r['cik'] == row['cik'] and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in view['filed'])
+          assert {p.name for p in downloaded.iterdir()} == expected
+          total = sum(p.stat().st_size for p in downloaded.iterdir())
+          assert total <= 2 * 1024**2
+          print('FUNDAMENTALS_ARTIFACT_READBACK_EVIDENCE ' + json.dumps({
+              'generation': manifest['generation']['sha256'],
+              'source_revision': manifest['generation']['source_revision'],
+              'issuer_count': len(pilots), 'bytes': total,
+              'manifest_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
+              'scope': 'uploaded artifact downloaded and byte-verified in clean directory on PR runner; not independent production review'
+          }), flush=True)
+          PY
   ingest:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !(github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -81,5 +507,457 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python scripts/publish_fundamental_checkpoint.py --checkpoint CapitalSignal/data/fundamentals/
+
+
+  # Independently bounded read-model artifact; no SEC/network acquisition,
+  # deployment or repo writes. The dedicated cache-only schedule does not
+  # depend on acquisition succeeding; release review is required to activate.
+  retain_pilot_snapshot:
+    needs: [validate_pr]
+    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && github.event.pull_request.number == 85 && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')) }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Pin committed inputs at the trigger revision, even if acquisition
+          # publishes newer caches while this read-only refresh is running.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
+            /CapitalSignal/data/fundamentals/companyfacts/0001045810.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000320193.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0001418135.json.gz
+            /CapitalSignal/data/fundamentals/companyfacts/0000064040.json.gz
+            /CapitalSignal/data/fundamentals/filed_statements/0001045810.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000320193.json
+            /CapitalSignal/data/fundamentals/filed_statements/0001418135.json
+            /CapitalSignal/data/fundamentals/filed_statements/0000064040.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Select a compatible preceding successful run for cross-run refresh
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event_name == 'schedule' && 'main' || github.head_ref }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, urllib.parse, urllib.request
+          event = os.environ['GITHUB_EVENT_NAME']
+          repo = os.environ['GITHUB_REPOSITORY']
+          branch = os.environ['HEAD_BRANCH']
+          api = os.environ['GITHUB_API_URL'] + '/repos/' + repo
+          def get(path):
+              req = urllib.request.Request(api+path, headers={
+                  'Authorization': 'Bearer '+os.environ['GH_TOKEN'],
+                  'Accept':'application/vnd.github+json',
+                  'X-GitHub-Api-Version':'2022-11-28'})
+              with urllib.request.urlopen(req, timeout=10) as response:
+                  return json.load(response)
+          query = urllib.parse.urlencode({'branch':branch,'event':event,
+                                         'status':'success','per_page':10})
+          runs = get('/actions/workflows/sp1500-fundamentals.yml/runs?'+query)['workflow_runs']
+          selected = None
+          for run in runs:
+              if (str(run['id']) == os.environ['GITHUB_RUN_ID']
+                  or run.get('event') != event or run.get('head_branch') != branch
+                  or (run.get('head_repository') or {}).get('full_name') != repo
+                  or run.get('conclusion') != 'success'):
+                  continue
+              if event == 'pull_request' and not any(
+                  pr.get('number') == 85 for pr in run.get('pull_requests', [])):
+                  continue
+              artifacts = get('/actions/runs/'+str(run['id'])+'/artifacts?per_page=30')['artifacts']
+              candidates = [a for a in artifacts if a['name']=='standalone-fundamentals-pilot-db'
+                            and not a['expired'] and 0 < a['size_in_bytes'] <= 32*1024**2]
+              if len(candidates) == 1:
+                  selected = run['id']
+                  break
+          if selected is not None:
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+                  print('run_id='+str(selected), file=out)
+          print('FUNDAMENTALS_PREVIOUS_RUN '+json.dumps({
+              'run_id':selected,'event':event,'scope':'same repository, branch, workflow and event; cold build if no eligible retained artifact'
+          }),flush=True)
+          PY
+      - name: Download prior run snapshot into isolated seed directory
+        if: steps.previous.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-pilot-db
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run_id }}
+          path: ${{ runner.temp }}/standalone-fundamentals-pilot-seed/
+      - name: Build retained four-issuer SQLite generation from committed cache
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, pathlib, re, subprocess, shutil
+          import security_fundamentals_db as sf
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'standalone-fundamentals-pilot-db'
+          pilots = {'0001045810', '0000320193', '0001418135', '0000064040'}
+          assert {p.name.split('.')[0] for p in (source/'companyfacts').glob('*.json.gz')} == pilots
+          assert {p.stem for p in (source/'filed_statements').glob('*.json')} == pilots
+          assert shutil.disk_usage(root.parent).free >= 256 * 1024**2
+          revision = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          seed = root.parent / 'standalone-fundamentals-pilot-seed'
+          prior = None
+          if seed.exists():
+              prior_bytes = (seed/'current.json').read_bytes()
+              prior = json.loads(prior_bytes)
+              name = prior['database']
+              assert re.fullmatch('[a-f0-9]{64}', prior['sha256']), 'invalid retained digest'
+              assert name == 'fundamentals-'+prior['sha256']+'.sqlite', 'retained filename/digest mismatch'
+              assert {p.name for p in seed.iterdir()} == {name,name+'.json','current.json'}
+              assert all(p.is_file() and not p.is_symlink() for p in seed.iterdir())
+              assert sum(p.stat().st_size for p in seed.iterdir()) <= 32*1024**2
+              assert (seed/(name+'.json')).read_bytes() == prior_bytes
+              assert (seed/name).stat().st_size == prior['bytes']
+              assert sf.file_sha256(seed/name) == prior['sha256']
+              assert prior['cache_issuer_denominator'] == prior['counts']['issuers'] == 4
+              manifest = sf.publish_snapshot(source, seed, revision)
+              # Old immutable generation remains available for rollback in the seed.
+              assert sf.file_sha256(seed/name) == prior['sha256']
+              assert (seed/(name+'.json')).read_bytes() == prior_bytes
+              assert manifest['counts']['stored_archived_facts'] >= prior['counts']['stored_archived_facts']
+              assert manifest['counts']['stored_statements'] >= prior['counts']['stored_statements']
+              if manifest['published']:
+                  assert manifest['previous_database'] == name
+              else:
+                  assert manifest['sha256'] == prior['sha256']
+              root.mkdir()
+              for filename in (manifest['database'],manifest['database']+'.json','current.json'):
+                  shutil.copy2(seed/filename,root/filename)
+              print('FUNDAMENTALS_CROSS_RUN_REFRESH '+json.dumps({
+                  'prior_generation':prior['sha256'],'generation':manifest['sha256'],
+                  'published':manifest['published'],'prior_counts':prior['counts'],
+                  'counts':manifest['counts'],'old_generation_verified':True,
+                  'scope':'prior workflow artifact replay; old generation retained in seed during rehearsal; preceding artifact required for later rollback'
+              }),flush=True)
+          else:
+              manifest = sf.publish_snapshot(source, root, revision)
+              print('FUNDAMENTALS_CROSS_RUN_REFRESH '+json.dumps({
+                  'prior_generation':None,'generation':manifest['sha256'],
+                  'scope':'cold build; no cross-run replay verified'
+              }),flush=True)
+          assert manifest['cache_issuer_denominator'] == manifest['counts']['issuers'] == 4
+          assert manifest['counts']['stored_facts'] > 0
+          assert manifest['counts']['stored_statements'] >= 24
+          replay = sf.publish_snapshot(source, root, revision)
+          assert not replay['published'] and replay['sha256'] == manifest['sha256']
+          assert sf.file_sha256(root / manifest['database']) == manifest['sha256']
+          files = [p for p in root.iterdir() if p.suffix in ('.sqlite','.json')]
+          assert {p.name for p in files} == {manifest['database'], manifest['database']+'.json', 'current.json'}
+          total = sum(p.stat().st_size for p in files)
+          assert total <= 32 * 1024**2, 'pilot artifact exceeds free-capacity bound'
+          print('FUNDAMENTALS_RETAINED_PILOT_BUILD '+json.dumps({
+              'revision': revision, 'generation': manifest['sha256'],
+              'counts': manifest['counts'], 'artifact_uncompressed_bytes': total,
+              'unchanged_replay': True, 'scope': 'four-issuer cache-only pilot, not hosted or full coverage'
+          }),flush=True)
+          PY
+      - name: Retain bounded pilot database for release engineering
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-pilot-db
+          path: |
+            ${{ runner.temp }}/standalone-fundamentals-pilot-db/*.sqlite
+            ${{ runner.temp }}/standalone-fundamentals-pilot-db/*.json
+          if-no-files-found: error
+          retention-days: 2
+      - name: Retrieve retained database into clean directory
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone-fundamentals-pilot-db
+          path: ${{ runner.temp }}/standalone-fundamentals-pilot-readback/
+      - name: Verify retained database via actual read contracts
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, pathlib, time
+          from urllib.parse import urlencode
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          root = base / 'standalone-fundamentals-pilot-readback'
+          original = base / 'standalone-fundamentals-pilot-db'
+          manifest_bytes = (root/'current.json').read_bytes()
+          assert manifest_bytes == (original/'current.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          expected = {manifest['database'], manifest['database']+'.json', 'current.json'}
+          assert {p.name for p in root.iterdir()} == expected
+          assert all(p.is_file() and not p.is_symlink() for p in root.iterdir())
+          assert (root/(manifest['database']+'.json')).read_bytes() == manifest_bytes
+          assert sf.file_sha256(root/manifest['database']) == manifest['sha256']
+          assert sf.file_sha256(original/manifest['database']) == manifest['sha256']
+          app = create_app(root)
+          retained = create_app(root, manifest['database']+'.json')
+          def request(reader, route, **params):
+              status = []
+              started = time.perf_counter()
+              body = b''.join(reader({'REQUEST_METHOD':'GET',
+                  'PATH_INFO':'/v1/fundamentals/'+route,'QUERY_STRING':urlencode(params)},
+                  lambda s,h:status.append(s)))
+              assert status == ['200 OK'], (route,status)
+              payload = json.loads(body)
+              assert payload['generation']['sha256'] == manifest['sha256']
+              return payload['data'], (time.perf_counter()-started)*1000
+          evidence = {}
+          for cik in ('0001045810','0000320193','0001418135','0000064040'):
+              search, _ = request(app,'search',q=cik)
+              assert any(r['cik']==cik for r in search['results'])
+              evidence[cik] = {}
+              for frequency in ('annual','quarterly'):
+                  params = dict(cik=cik,frequency=frequency)
+                  normalized, elapsed = request(app,'normalized',**params)
+                  filed, _ = request(app,'filed',**params)
+                  assert len(filed)==3 and all(r['cik']==cik and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in filed)
+                  assert normalized['coverage']['available'] > 0
+                  assert normalized == request(retained,'normalized',**params)[0]
+                  evidence[cik][frequency] = {'coverage':normalized['coverage'],
+                      'filed_statement_count':len(filed),'local_dispatch_ms':elapsed}
+          print('FUNDAMENTALS_RETAINED_PILOT_READBACK '+json.dumps({
+              'generation':manifest['sha256'],'revision':manifest['source_revision'],
+              'issuer_denominator':4,'issuer_reads':evidence,
+              'scope':'transported SQLite artifact, explicit retained-manifest reads; no hosted storage or production'
+          }),flush=True)
+          PY
+
+
+      - name: Verify incremental replay and benchmark actual loopback HTTP on transported snapshot
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib, json, math, os, pathlib, threading, time
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from wsgiref.simple_server import make_server, WSGIRequestHandler
+          import security_fundamentals_db as sf
+          from security_fundamentals_api import create_app
+
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'standalone-fundamentals-pilot-readback'
+          source = pathlib.Path('CapitalSignal/data/fundamentals')
+          before = (root/'current.json').read_bytes()
+          manifest = json.loads(before)
+          started = time.perf_counter()
+          replay = sf.publish_snapshot(source, root, manifest['source_revision'])
+          replay_seconds = time.perf_counter() - started
+          assert not replay['published'] and replay['sha256'] == manifest['sha256']
+          assert replay['counts'] == manifest['counts']
+          assert (root/'current.json').read_bytes() == before
+          assert sf.file_sha256(root/manifest['database']) == manifest['sha256']
+
+          class Quiet(WSGIRequestHandler):
+              def log_message(self, *args):
+                  pass
+
+          # The real HTTP server is loopback-only and uses the transported bytes,
+          # not an in-process dispatch timer or a production endpoint.
+          app = create_app(root)
+          samples = {}
+          with make_server('127.0.0.1', 0, app, handler_class=Quiet) as server:
+              thread = threading.Thread(target=server.serve_forever, daemon=True)
+              thread.start()
+              try:
+                  base = 'http://127.0.0.1:' + str(server.server_port) + '/v1/fundamentals/'
+                  def request(route, **params):
+                      started = time.perf_counter_ns()
+                      with urlopen(base+route+'?'+urlencode(params), timeout=5) as response:
+                          assert response.status == 200
+                          assert response.headers.get_content_type() == 'application/json'
+                          assert response.headers['Cache-Control'] == 'no-store'
+                          raw = response.read()
+                      payload = json.loads(raw)
+                      assert payload['generation']['sha256'] == manifest['sha256']
+                      samples.setdefault(route, []).append((time.perf_counter_ns()-started)/1e6)
+                      return payload['data']
+                  prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                            '0001418135':'2025-12-31','0000064040':'2025-12-31'}
+                  for _ in range(5):
+                      for cik, price_date in prices.items():
+                          assert any(row['cik']==cik for row in request('search',q=cik)['results'])
+                          assert request('coverage')['counts'] == manifest['counts']
+                          for frequency in ('annual','quarterly'):
+                              params = dict(cik=cik,frequency=frequency,asof='2026-12-19')
+                              normalized = request('normalized',**params)
+                              assert normalized['coverage']['available'] > 0
+                              filed = request('filed',**params)
+                              assert len(filed)==3 and all(row['cik']==cik for row in filed)
+                              assert all(row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/') for row in filed)
+                              assert request('summary',**params)['cik']==cik
+                              points = request('history',metric='revenue',limit=3,**params)
+                              assert isinstance(points,list)
+                              request('cash-flow-history',metric='operating_cash_flow',limit=3,**params)
+                              # An exact filed report source may have no cached XBRL
+                              # facts, but must expose the retained original reports.
+                              first = filed[0]
+                              source_rows = request('source',cik=cik,accession=first['accession'],
+                                                    filed=first['filed'],asof='2026-12-19',limit=3)
+                              assert source_rows['original_reports'] and source_rows['source_index_url']
+                          request('multiples',cik=cik,frequency='annual',asof='2026-12-19',price_date=price_date)
+                          request('multiples',cik=cik,frequency='annual',asof='2026-12-19')
+              finally:
+                  server.shutdown()
+                  thread.join(timeout=5)
+          def stats(values):
+              values = sorted(values)
+              return {'samples':len(values),'p50_ms':round(values[math.ceil(.5*len(values))-1],3),
+                      'p95_ms':round(values[math.ceil(.95*len(values))-1],3)}
+          print('FUNDAMENTALS_RETAINED_HTTP_EVIDENCE '+json.dumps({
+              'generation':manifest['sha256'],'issuer_denominator':4,
+              'database_bytes':manifest['bytes'],'replay_seconds':replay_seconds,
+              'replay_unchanged':True,'http':{route:stats(values) for route,values in samples.items()},
+              'scope':'actual loopback HTTP and replay after artifact transport; not hosted latency, independent scheduled refresh or production'
+          }),flush=True)
+          PY
+
+      - name: Export website projection from the transported retained generation
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib
+          from security_fundamentals_projection import export_projection
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          snapshot = base / 'standalone-fundamentals-pilot-readback'
+          stage = base / 'fundamentals-refresh-staging'
+          pinned = json.loads((snapshot/'current.json').read_bytes())
+          prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                    '0001418135':'2025-12-31','0000064040':'2025-12-31'}
+          cutoff = dt.datetime.now(dt.timezone.utc).date().isoformat()
+          result = export_projection(snapshot, stage, sorted(prices), cutoff, price_dates=prices)
+          assert result['generation']['sha256'] == pinned['sha256']
+          assert result['generation']['source_revision'] == pinned['source_revision']
+          assert result['as_of'] == cutoff and result['selected_issuer_count'] == 4
+          assert {row['cik'] for row in result['issuers']} == set(prices)
+          total = sum(p.stat().st_size for p in stage.iterdir())
+          assert total <= 2 * 1024**2, 'refreshed projection exceeds review artifact bound'
+          print('FUNDAMENTALS_REFRESH_PROJECTION '+json.dumps({
+              'generation':pinned['sha256'],'source_revision':pinned['source_revision'],
+              'source_published_at':pinned['published_at'],'cutoff':cutoff,'issuer_count':4,
+              'bytes':total,'manifest_sha256':hashlib.sha256((stage/'manifest.json').read_bytes()).hexdigest(),
+              'scope':'cache-only retained-generation website review artifact; not live release or fresh SEC acquisition'
+          }),flush=True)
+          PY
+      - name: Retain refreshed projection for release engineering
+        id: upload_refreshed_projection
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-fundamentals-refreshed-projection
+          path: ${{ runner.temp }}/fundamentals-refresh-staging/
+          if-no-files-found: error
+          retention-days: 1
+      # Pin the immutable upload ID. A transient artifact listing failure must
+      # not bypass the subsequent byte and data reconciliation gate.
+      - name: Retrieve refreshed projection into clean directory
+        id: projection_download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
+          path: ${{ runner.temp }}/fundamentals-refresh-readback/
+          merge-multiple: true
+      - name: Prepare one bounded projection download retry
+        if: steps.projection_download.outcome == 'failure'
+        run: |
+          rm -rf -- "$RUNNER_TEMP/fundamentals-refresh-readback"
+          sleep 10
+      - name: Retry exact refreshed projection download
+        if: steps.projection_download.outcome == 'failure'
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.upload_refreshed_projection.outputs.artifact-id }}
+          path: ${{ runner.temp }}/fundamentals-refresh-readback/
+          merge-multiple: true
+      - name: Reconcile transported projection to the pinned read model
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib, json, os, pathlib
+          from urllib.parse import urlencode
+          from security_fundamentals_api import create_app
+          base = pathlib.Path(os.environ['RUNNER_TEMP'])
+          original = base/'fundamentals-refresh-staging'
+          downloaded = base/'fundamentals-refresh-readback'
+          snapshot = base/'standalone-fundamentals-pilot-readback'
+          pinned = json.loads((snapshot/'current.json').read_bytes())
+          app = create_app(snapshot, pinned['database']+'.json')
+          from security_fundamentals_projection import HISTORY_METRICS
+          prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                    '0001418135':'2025-12-31','0000064040':'2025-12-31'}
+          manifest_bytes = (downloaded/'manifest.json').read_bytes()
+          assert manifest_bytes == (original/'manifest.json').read_bytes()
+          manifest = json.loads(manifest_bytes)
+          expected = {'manifest.json'}
+          pilots = {'0001045810','0000320193','0001418135','0000064040'}
+          assert manifest['selected_issuer_count'] == 4
+          assert {r['cik'] for r in manifest['issuers']} == pilots
+          def read(route, **params):
+              status = []
+              payload = json.loads(b''.join(app({'REQUEST_METHOD':'GET',
+                  'PATH_INFO':'/v1/fundamentals/'+route,'QUERY_STRING':urlencode(params)},
+                  lambda s,h:status.append(s))))
+              assert status == ['200 OK']
+              assert payload['generation'] == manifest['generation']
+              return payload['data']
+          coverage = {}
+          for row in manifest['issuers']:
+              cik = row['cik']
+              name = cik+'-'+row['sha256']+'.json'
+              assert row['file'] == name and name not in expected
+              expected.add(name)
+              path = downloaded/name
+              assert path.is_file() and not path.is_symlink()
+              body = path.read_bytes()
+              assert len(body) == row['bytes'] and body == (original/name).read_bytes()
+              assert hashlib.sha256(body).hexdigest() == row['sha256']
+              bundle = json.loads(body)
+              assert bundle['issuer']['cik'] == cik
+              assert bundle['generation'] == manifest['generation']
+              assert bundle['as_of'] == manifest['as_of']
+              assert bundle['issuer'] == next(r for r in read('search', q=cik, limit=10)['results']
+                                               if r['cik'] == cik)
+              assert bundle['historical_fiscal_multiples'] == read(
+                  'multiples', cik=cik, asof=manifest['as_of'], price_date=prices[cik])
+              coverage[cik] = {}
+              for frequency in ('annual','quarterly'):
+                  view = bundle['views'][frequency]
+                  params = dict(cik=cik,frequency=frequency,asof=manifest['as_of'])
+                  for route in ('normalized','filed','summary','multiples'):
+                      assert view[route] == read(route, **params), (cik,frequency,route)
+                  assert set(view['history']) == set(HISTORY_METRICS)
+                  for metric in HISTORY_METRICS:
+                      assert view['history'][metric] == read(
+                          'history', metric=metric, limit=8, **params), (cik,frequency,metric)
+                  cash_metrics = ('operating_cash_flow','capital_expenditure')
+                  assert set(view['cash_flow_history']) == set(cash_metrics)
+                  for metric in cash_metrics:
+                      assert view['cash_flow_history'][metric] == read(
+                          'cash-flow-history', metric=metric, limit=8, **params), (cik,frequency,metric)
+                  assert view['normalized']['coverage'] == row['coverage'][frequency]
+                  assert len(view['filed']) == 3
+                  assert all(r['cik']==cik and r['source_url'].startswith(
+                      'https://www.sec.gov/Archives/edgar/data/') for r in view['filed'])
+                  coverage[cik][frequency] = {'normalized':row['coverage'][frequency],
+                                              'original_reports':len(view['filed'])}
+          assert {p.name for p in downloaded.iterdir()} == expected
+          total = sum(p.stat().st_size for p in downloaded.iterdir())
+          assert total <= 2 * 1024**2
+          print('FUNDAMENTALS_REFRESH_PROJECTION_READBACK '+json.dumps({
+              'generation':manifest['generation']['sha256'],'cutoff':manifest['as_of'],
+              'bytes':total,'issuer_coverage':coverage,
+              'verified_history_series':4*2*len(HISTORY_METRICS),
+              'verified_cash_flow_series':4*2*2,
+              'verified_historical_multiple_views':4,
+              'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),
+              'scope':'transported website bundles reconciled to retained read model; no deployment'
+          }),flush=True)
+          PY
 
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.

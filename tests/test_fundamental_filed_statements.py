@@ -1,11 +1,13 @@
 import json
+import gzip
+import tempfile
 import pathlib
 import sys
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
-from collect_filed_statements import PILOTS, parse_report, latest_filings, collect
+from collect_filed_statements import PILOTS, parse_report, latest_filings, collect, cached_quarters
 from sec_statement_index import discover
 
 XML = """<FilingSummary><MyReports>
@@ -73,6 +75,68 @@ class FiledTests(unittest.TestCase):
     def test_identity_mismatch(self):
         with self.assertRaises(ValueError):
             collect(FakeClient(), "KDP", "0001418135")
+    def test_expanded_quarterly_history_uses_catalog_units_and_periods(self):
+        from ingest_sp1500_fundamentals import TAGS
+        cik = "0000320193"
+        def fact(metric, unit, value, start=None, **extra):
+            item = {"tag": TAGS[metric][0], "taxonomy": "us-gaap",
+                    "unit": unit, "val": value, "end": "2025-03-31",
+                    "filed": "2025-05-01", "form": "10-Q",
+                    "accn": "0000320193-25-000001"}
+            if start:
+                item["start"] = start
+            item.update(extra)
+            return item
+        fields = {
+            "current_assets": [fact("current_assets", "USD", 100),
+                               fact("current_assets", "USD", 999, "2025-01-01")],
+            "current_liabilities": [fact("current_liabilities", "USD", 50)],
+            "eps_basic": [fact("eps_basic", "USD/shares", 2, "2025-01-01"),
+                          fact("eps_basic", "USD", 999, "2025-01-01")],
+            "weighted_average_diluted_shares": [
+                fact("weighted_average_diluted_shares", "shares", 10, "2025-01-01"),
+                fact("weighted_average_diluted_shares", "shares", 999)],
+            "revenue": [fact("revenue", "USD", 25, "2025-01-01"),
+                        fact("revenue", "USD", 999, "2024-10-01"),
+                        fact("revenue", "USD", 999, "2025-01-01", filed="2999-01-01")],
+            "cash_and_equivalents": [fact("cash_and_equivalents", "USD", 0)],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            base = pathlib.Path(tmp)
+            (base / "companyfacts").mkdir()
+            record = {"cik": cik, "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK" + cik + ".json",
+                      "retrieved_at": "2025-05-02T00:00:00+00:00", "fields": fields}
+            (base / "companyfacts" / (cik + ".json.gz")).write_bytes(gzip.compress(json.dumps(record).encode()))
+            with patch("collect_filed_statements.BASE", base / "filed_statements"):
+                history = cached_quarters(cik)["history"]
+            expected = {"current_assets": 100, "current_liabilities": 50, "eps_basic": 2,
+                        "weighted_average_diluted_shares": 10, "revenue": 25, "cash_and_equivalents": 0}
+            self.assertEqual({key: [point["val"] for point in points] for key, points in history.items()},
+                             {key: [value] for key, value in expected.items()})
+            self.assertTrue(all(points[0]["accn"] == "0000320193-25-000001" for points in history.values()))
+
+    def test_incomplete_new_filing_preserves_complete_prior_then_recovers(self):
+        prior = collect(FakeClient(), "AAPL", "0000320193")
+        prior["periods"]["annual"]["accession"] = "0000320193-23-000003"
+        prior["periods"]["annual"]["period_end"] = "2023-12-31"
+        prior["periods"]["annual"]["filed"] = "2024-02-01"
+        class MissingCash(FakeClient):
+            def get(self, url):
+                if url.endswith("R4.htm"):
+                    raise OSError("temporary cash-flow source failure")
+                return super().get(url)
+        partial = collect(MissingCash(), "AAPL", "0000320193", prior)
+        self.assertEqual(partial["periods"]["annual"], prior["periods"]["annual"])
+        self.assertEqual(partial["requested_periods"]["annual"]["accession"],
+                         "0000320193-24-000002")
+        self.assertTrue(any(e.get("retained_accession") == "0000320193-23-000003"
+                            for e in partial["errors"]))
+        repaired = collect(FakeClient(), "AAPL", "0000320193", partial)
+        self.assertEqual(repaired["periods"]["annual"]["accession"],
+                         "0000320193-24-000002")
+        self.assertEqual(len(repaired["periods"]["annual"]["statements"]), 3)
+        self.assertFalse(repaired["errors"])
+
     def test_partial_source_retention(self):
         prior = collect(FakeClient(), "AAPL", "0000320193")
         class Missing(FakeClient):

@@ -28,7 +28,45 @@ TAGS = {
  'shares_outstanding': ('EntityCommonStockSharesOutstanding','CommonStockSharesOutstanding'),
  'dividends_per_share': ('CommonStockDividendsPerShareDeclared','CommonStockDividendsPerShareCashPaid'),
 }
-INSTANT = {'equity','assets','liabilities','shares_outstanding'}
+CONCEPT_CATALOG_VERSION = 3
+PILOT_CIKS = ('0001045810','0001418135','0000320193','0000064040')
+# v2 adds separate US-GAAP concepts; it never substitutes continuing operations for total.
+TAGS.update({
+ 'gross_profit': ('GrossProfit',),
+ 'cost_of_revenue': ('CostOfRevenue',),
+ 'research_and_development': ('ResearchAndDevelopmentExpense',),
+ 'selling_general_administrative': ('SellingGeneralAndAdministrativeExpense',),
+ 'interest_expense': ('InterestExpense',),
+ 'income_tax_expense': ('IncomeTaxExpenseBenefit',),
+ 'pretax_income': ('IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',),
+ 'eps_basic': ('EarningsPerShareBasic',),
+ 'weighted_average_diluted_shares': ('WeightedAverageNumberOfDilutedSharesOutstanding',),
+ 'current_assets': ('AssetsCurrent',),
+ 'current_liabilities': ('LiabilitiesCurrent',),
+ 'cash_and_equivalents': ('CashAndCashEquivalentsAtCarryingValue',),
+ 'inventory': ('InventoryNet',),
+ 'accounts_receivable': ('AccountsReceivableNetCurrent',),
+ 'property_plant_equipment': ('PropertyPlantAndEquipmentNet',),
+ 'goodwill': ('Goodwill',),
+ 'accounts_payable': ('AccountsPayableCurrent',),
+ 'long_term_debt': ('LongTermDebtNoncurrent',),
+ 'current_long_term_debt': ('LongTermDebtCurrent',),
+ 'retained_earnings': ('RetainedEarningsAccumulatedDeficit',),
+ 'investing_cash_flow': ('NetCashProvidedByUsedInInvestingActivities',),
+ 'financing_cash_flow': ('NetCashProvidedByUsedInFinancingActivities',),
+ 'operating_cash_flow_continuing': ('NetCashProvidedByUsedInOperatingActivitiesContinuingOperations',),
+ 'operating_cash_flow_discontinued': ('CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations',),
+ 'investing_cash_flow_continuing': ('NetCashProvidedByUsedInInvestingActivitiesContinuingOperations',),
+ 'investing_cash_flow_discontinued': ('CashProvidedByUsedInInvestingActivitiesDiscontinuedOperations',),
+ 'financing_cash_flow_continuing': ('NetCashProvidedByUsedInFinancingActivitiesContinuingOperations',),
+ 'financing_cash_flow_discontinued': ('CashProvidedByUsedInFinancingActivitiesDiscontinuedOperations',),
+ 'depreciation_amortization': ('DepreciationDepletionAndAmortization',),
+ 'dividends_paid': ('PaymentsOfDividends',),
+ 'share_repurchases': ('PaymentsForRepurchaseOfCommonStock',),
+})
+INSTANT = {'equity','assets','liabilities','shares_outstanding', 'current_assets', 'current_liabilities', 'cash_and_equivalents', 'inventory', 'accounts_receivable', 'property_plant_equipment', 'goodwill', 'accounts_payable', 'long_term_debt', 'current_long_term_debt', 'retained_earnings'}
+SHARE_UNITS = {'shares_outstanding','weighted_average_diluted_shares'}
+PER_SHARE_UNITS = {'eps_diluted','eps_basic','dividends_per_share'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
 def dump(path, data):
  path.parent.mkdir(parents=True,exist_ok=True)
@@ -232,12 +270,12 @@ def extract(data,url):
       if p.get('filed') and p.get('end') and isinstance(p.get('val'),(int,float)):
        observations.append(dict(p,taxonomy=taxonomy,tag=tag,unit=unit))
   fields[field]=observations
- return {'cik':str(data['cik']).zfill(10),'entity_name':data['entityName'],'source_url':url,'retrieved_at':now(),'fields':fields}
+ return {'cik':str(data['cik']).zfill(10),'entity_name':data['entityName'],'source_url':url,'retrieved_at':now(),'concept_catalog_version':CONCEPT_CATALOG_VERSION,'fields':fields}
 
 def snapshot(record,asof):
  result={}
  for field,points in record['fields'].items():
-  unit='shares' if field=='shares_outstanding' else 'USD/shares' if field in ('eps_diluted','dividends_per_share') else 'USD'
+  unit='shares' if field in SHARE_UNITS else 'USD/shares' if field in PER_SHARE_UNITS else 'USD'
   eligible=[]
   for p in points:
    if p['unit']!=unit or p['filed']>asof or p['end']>asof: continue
@@ -251,24 +289,38 @@ def snapshot(record,asof):
    p=max(eligible,key=lambda p:(p['end'],p['filed'],-TAGS[field].index(p['tag'])))
    result[field]=p
  return result
-def cache_age(path, cik):
- """Invalid caches are missing work, not successful checkpoints."""
+def has_current_catalog(record):
+ """Distinguish extraction completeness from observation availability."""
+ version=record.get('concept_catalog_version')
+ fields=record.get('fields')
+ return (type(version) is int and version>=CONCEPT_CATALOG_VERSION
+         and isinstance(fields,dict) and all(isinstance(fields.get(k),list) for k in TAGS))
+def cache_metadata(path, cik):
+ """Return (age seconds, catalog coverage flag); corrupt caches are missing work."""
  try:
   record=json.loads(gzip.decompress(path.read_bytes()))
   if record.get('cik')!=cik or not isinstance(record.get('fields'),dict):return None
   retrieved=dt.datetime.fromisoformat(record['retrieved_at'])
   if retrieved.tzinfo is None:return None
   age=(dt.datetime.now(dt.timezone.utc)-retrieved).total_seconds()
-  return age if age>=0 else None
+  return (age,has_current_catalog(record)) if age>=0 else None
  except (OSError,ValueError,KeyError,TypeError,EOFError):return None
+def cache_age(path,cik):
+ metadata=cache_metadata(path,cik)
+ return metadata[0] if metadata is not None else None
 def work_queue(ciks, directory, refresh_hours):
- """Missing issuers precede refreshes so bounded daily runs cannot starve coverage."""
- pending=[];stale=[]
- for cik in ciks:
-  age=cache_age(directory/(cik+'.json.gz'),cik)
-  if age is None:pending.append(cik)
-  elif age>=refresh_hours*3600:stale.append((age,cik))
- return sorted(pending)+[cik for age,cik in sorted(stale,reverse=True)]
+ """Bounded pilot repair first; remaining missing issuers precede age-ordered refresh."""
+ pilot=[];pending=[];stale=[]
+ for cik in sorted(set(ciks)):
+  metadata=cache_metadata(directory/(cik+'.json.gz'),cik)
+  if metadata is None:
+   (pilot if cik in PILOT_CIKS else pending).append(cik)
+   continue
+  age,current=metadata
+  if not current or age>=refresh_hours*3600:
+   if cik in PILOT_CIKS:pilot.append(cik)
+   else:stale.append((age,cik))
+ return sorted(pilot,key=PILOT_CIKS.index)+pending+[cik for age,cik in sorted(stale,reverse=True)]
 def merge_proxy_universes(sp,russell):
  """Deduplicate ingestion identities while retaining separate dated benchmarks."""
  by_cusip={};by_ticker={}
@@ -294,18 +346,71 @@ def merge_proxy_universes(sp,russell):
  merged['weight_basis']='Security-level weight_pct is the first provider observation only; no combined benchmark weight exists. Use proxy_snapshots for separate provider denominators.'
  return merged
 
+def refresh_companyfacts(cik, directory):
+ """Atomic replacement after identity and pilot observation checks."""
+ url=f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
+ blob=get(url);data=json.loads(blob)
+ if str(data.get('cik','')).zfill(10)!=cik:raise ValueError('CIK mismatch')
+ record=extract(data,url);record['source_sha256']=hashlib.sha256(blob).hexdigest()
+ if cik in PILOT_CIKS and not any(record['fields'].values()):
+  raise ValueError('Pilot Companyfacts has no supported observations; prior cache retained')
+ path=directory/(cik+'.json.gz')
+ path.parent.mkdir(parents=True,exist_ok=True)
+ tmp=path.with_suffix('.tmp')
+ tmp.write_bytes(gzip.compress(json.dumps(record,separators=(',',':')).encode(),mtime=0))
+ tmp.replace(path)
+ return record
+
+def recover_pilot_caches(directory, refresh_hours, limit=0, max_seconds=0):
+ """Same worker, at most four stale pilots, independent of ETF provider availability."""
+ started=time.monotonic()
+ queue=work_queue(PILOT_CIKS,directory,refresh_hours)
+ evidence={'pilot_denominator':len(PILOT_CIKS),'queued':queue,'attempts':[],
+           'scope':'bounded Companyfacts repair only; universe refresh failed'}
+ for cik in queue:
+  if limit and len(evidence['attempts'])>=limit:break
+  if max_seconds and time.monotonic()-started>=max_seconds:break
+  try:
+   record=refresh_companyfacts(cik,directory)
+   # Read persisted bytes rather than counting only successful HTTP responses.
+   stored=json.loads(gzip.decompress((directory/(cik+'.json.gz')).read_bytes()))
+   if stored!=record or not has_current_catalog(stored):raise ValueError('pilot cache readback mismatch')
+   evidence['attempts'].append({'cik':cik,'status':'stored','source_url':stored['source_url'],
+    'source_sha256':stored['source_sha256'],'observations':sum(map(len,stored['fields'].values()))})
+  except Exception as exc:
+   evidence['attempts'].append({'cik':cik,'status':'failed','error':type(exc).__name__+': '+str(exc)})
+   if isinstance(exc,urllib.error.HTTPError) and exc.code in (403,429):
+    evidence['stopped_for_provider_limit']=True
+    break
+ evidence['current_catalog_ciks']=[cik for cik in PILOT_CIKS
+  if (cache_metadata(directory/(cik+'.json.gz'),cik) or (None,False))[1]]
+ return evidence
+
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--limit',type=int,default=0);ap.add_argument('--refresh-hours',type=float,default=24);ap.add_argument('--max-seconds',type=float,default=0);args=ap.parse_args()
  OUT.mkdir(parents=True,exist_ok=True)
  errors=[]
+ universe_stage='sec_tickers'
  try:
   tickers=json.loads(get(TICKERS))
+  universe_stage='sp_proxy'
   sp_blob=get(HOLDINGS);sp=parse_universe(sp_blob,tickers)
+  universe_stage='russell_proxy'
   russell_blob=get(HOLDINGS_RUSSELL);russell=parse_russell(russell_blob,tickers)
+  universe_stage='proxy_merge'
   universe=merge_proxy_universes(sp,russell)
   dump(OUT/'universe.json',universe);dump(OUT/'universes'/(universe['as_of']+'.json'),universe)
  except Exception as e:
-  dump(OUT/'last_attempt.json',{'at':now(),'status':'universe_source_failed','error':str(e),'traceback':traceback.format_exc()});raise
+  failure={'at':now(),'status':'universe_source_failed','stage':universe_stage,'error':str(e),'traceback':traceback.format_exc()}
+  # A denied/throttled SEC request stops this SEC lane. An independent ETF
+  # provider denial stops that provider, not a bounded known-CIK SEC repair.
+  # No retry or circumvention of the denied ETF source is attempted.
+  if universe_stage=='sec_tickers' and isinstance(e,urllib.error.HTTPError) and e.code in (403,429):
+   failure['pilot_recovery']={'status':'skipped_sec_provider_limit'}
+  else:
+   failure['pilot_recovery']=recover_pilot_caches(OUT/'companyfacts',args.refresh_hours,args.limit,args.max_seconds)
+  dump(OUT/'last_attempt.json',failure)
+  raise
  supplemental_error=None;supplemental={'status':'not_observed','securities':[]}
  try:
   large_blob,observed_at=fetch_large_megacap()
@@ -325,28 +430,28 @@ def main():
  ciks=sorted(proxy_ciks|supplemental_ciks)
  start=time.monotonic();attempted=0
  def summarize():
-  proxy_coverage=collections.Counter();supplemental_coverage=collections.Counter();missing=[];records={};fresh_ciks=set()
+  proxy_coverage=collections.Counter();supplemental_coverage=collections.Counter();missing=[];records={};fresh_ciks=set();catalog_current_ciks=set()
   for cik in ciks:
    path=OUT/'companyfacts'/(cik+'.json.gz')
    age=cache_age(path,cik)
    if age is None:missing.append(cik);continue
    record=json.loads(gzip.decompress(path.read_bytes()));records[cik]=record
    if age<args.refresh_hours*3600:fresh_ciks.add(cik)
+   if has_current_catalog(record):catalog_current_ciks.add(cik)
   for cik,record in records.items():
    if cik in proxy_ciks:proxy_coverage.update(snapshot(record,universe['as_of']).keys())
    if cik in supplemental_ciks:supplemental_coverage.update(snapshot(record,supplemental['as_of']).keys())
   proxy_ok=len(proxy_ciks&records.keys());supplemental_ok=len(supplemental_ciks&records.keys())
-  dump(OUT/'status.json',{'updated_at':now(),'status':'complete_with_gaps' if len(records)==len(ciks) else 'partial','universe_as_of':universe['as_of'],'universe_basis':universe['membership_basis'],'security_count':len(universe['securities']),'mapped_security_count':sum(bool(s['cik']) for s in universe['securities']),'unique_mapped_issuers':len(proxy_ciks),'ingested_issuers':proxy_ok,'fresh_issuers':len(proxy_ciks&fresh_ciks),'pending_issuers':sorted(proxy_ciks-records.keys()),'failed_attempts':errors,'unmapped_securities':[s for s in universe['securities'] if not s['cik']],'field_issuer_coverage':dict(proxy_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= proxy universe date; annual is not TTM','supplemental_large_megacap':{'status':supplemental.get('status'),'as_of':supplemental.get('as_of'),'retrieved_at':supplemental.get('retrieved_at'),'source_url':supplemental.get('source_url'),'source_sha256':supplemental.get('source_sha256'),'security_count':len(supplemental.get('securities',[])),'unique_mapped_issuers':len(supplemental_ciks),'ingested_issuers':supplemental_ok,'fresh_issuers':len(supplemental_ciks&fresh_ciks),'pending_issuers':sorted(supplemental_ciks-records.keys()),'field_issuer_coverage':dict(supplemental_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= supplemental screen date; annual is not TTM','source_error':supplemental_error,'scope':supplemental.get('scope')},'fundamental_ingestion_unique_issuers':len(ciks),'fundamental_ingestion_ingested_issuers':len(records),'fundamental_ingestion_fresh_issuers':len(fresh_ciks),'fundamental_ingestion_pending_issuers':missing,'next_stage':'benchmark matching and portfolio diagnostics','gaps':['Official historical constituents/weights','Point-in-time prices and share-class market caps for portfolio calculations','Sector data absent when provider reports dash','Forward consensus estimates unavailable','Custom/IFRS taxonomy normalization pending'],'elapsed_seconds':round(time.monotonic()-start)})
- for cik in work_queue(ciks,OUT/'companyfacts',args.refresh_hours):
+  dump(OUT/'status.json',{'updated_at':now(),'status':'complete_with_gaps' if len(records)==len(ciks) else 'partial','universe_as_of':universe['as_of'],'universe_basis':universe['membership_basis'],'security_count':len(universe['securities']),'mapped_security_count':sum(bool(s['cik']) for s in universe['securities']),'unique_mapped_issuers':len(proxy_ciks),'ingested_issuers':proxy_ok,'fresh_issuers':len(proxy_ciks&fresh_ciks),'pending_issuers':sorted(proxy_ciks-records.keys()),'failed_attempts':errors,'unmapped_securities':[s for s in universe['securities'] if not s['cik']],'field_issuer_coverage':dict(proxy_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= proxy universe date; annual is not TTM','supplemental_large_megacap':{'status':supplemental.get('status'),'as_of':supplemental.get('as_of'),'retrieved_at':supplemental.get('retrieved_at'),'source_url':supplemental.get('source_url'),'source_sha256':supplemental.get('source_sha256'),'security_count':len(supplemental.get('securities',[])),'unique_mapped_issuers':len(supplemental_ciks),'ingested_issuers':supplemental_ok,'fresh_issuers':len(supplemental_ciks&fresh_ciks),'pending_issuers':sorted(supplemental_ciks-records.keys()),'field_issuer_coverage':dict(supplemental_coverage),'field_basis':'USD annual-duration facts; instant balance-sheet/shares facts; filed and end <= supplemental screen date; annual is not TTM','source_error':supplemental_error,'scope':supplemental.get('scope')},'fundamental_ingestion_unique_issuers':len(ciks),'fundamental_ingestion_ingested_issuers':len(records),'fundamental_ingestion_fresh_issuers':len(fresh_ciks),'fundamental_ingestion_pending_issuers':missing,'concept_catalog_version':CONCEPT_CATALOG_VERSION,'concept_catalog_current_issuers':len(catalog_current_ciks),'concept_catalog_upgrade_pending_issuers':sorted(records.keys()-catalog_current_ciks),'pilot_catalog_current_ciks':[cik for cik in PILOT_CIKS if cik in catalog_current_ciks],'next_stage':'benchmark matching and portfolio diagnostics','gaps':['Official historical constituents/weights','Point-in-time prices and share-class market caps for portfolio calculations','Sector data absent when provider reports dash','Forward consensus estimates unavailable','Custom/IFRS taxonomy normalization pending'],'elapsed_seconds':round(time.monotonic()-start)})
+ # Required pilots are independent of changing ETF/screen membership. The
+ # published proxy and supplemental denominators above remain unchanged.
+ for cik in work_queue(set(ciks)|set(PILOT_CIKS),OUT/'companyfacts',args.refresh_hours):
   path=OUT/'companyfacts'/(cik+'.json.gz')
   if args.limit and attempted>=args.limit:break
   if args.max_seconds and time.monotonic()-start>=args.max_seconds:break
   attempted+=1;url=f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
   try:
-   blob=get(url);data=json.loads(blob)
-   if str(data.get('cik','')).zfill(10)!=cik:raise ValueError('CIK mismatch')
-   record=extract(data,url);record['source_sha256']=hashlib.sha256(blob).hexdigest()
-   path.parent.mkdir(exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_bytes(gzip.compress(json.dumps(record,separators=(',',':')).encode(),mtime=0));tmp.replace(path)
+   refresh_companyfacts(cik,path.parent)
   except KeyboardInterrupt:
    errors.append({'cik':cik,'source_url':url,'error':'interrupted; saved caches retained','at':now()})
    break
