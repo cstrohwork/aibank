@@ -209,18 +209,28 @@ jobs:
                   samples[frequency].append(elapsed)
           import math
           from urllib.parse import urlencode
-          # Bounded read-contract benchmark, not an HTTP or production SLA.
+          # Bounded real loopback HTTP benchmark on the full cache generation.
+          import threading
+          from urllib.request import urlopen
+          from wsgiref.simple_server import make_server, WSGIRequestHandler
+          class Quiet(WSGIRequestHandler):
+              def log_message(self, *args):
+                  pass
+          server = make_server('127.0.0.1', 0, app, handler_class=Quiet)
+          worker = threading.Thread(target=server.serve_forever, daemon=True)
+          worker.start()
+          base_url = 'http://127.0.0.1:' + str(server.server_port) + '/v1/fundamentals/'
           route_ciks = pilots | set(sorted(ciks - pilots,
               key=lambda cik: hashlib.sha256(cik.encode()).hexdigest())[:28])
           route_samples, route_available = {}, {}
           def probe(route, params, check):
-              status = []
               start = time.perf_counter_ns()
-              body = b''.join(app({'REQUEST_METHOD': 'GET',
-                  'PATH_INFO': '/v1/fundamentals/' + route,
-                  'QUERY_STRING': urlencode(params)}, lambda s, h: status.append(s)))
+              with urlopen(base_url + route + '?' + urlencode(params), timeout=5) as response:
+                  assert response.status == 200
+                  assert response.headers.get_content_type() == 'application/json'
+                  assert response.headers['Cache-Control'] == 'no-store'
+                  body = response.read()
               elapsed = (time.perf_counter_ns() - start) / 1e6
-              assert status == ['200 OK'], (route, params, status, body[:200])
               payload = json.loads(body)
               assert payload['generation']['sha256'] == manifest['sha256']
               available = check(payload['data'])
@@ -237,6 +247,18 @@ jobs:
           def summary_check(data, cik):
               assert data['cik'] == cik
               return any(row is not None for row in data['facts'].values())
+          def normalized_check(data, cik, frequency):
+              assert data['cik'] == cik
+              expected_coverage = normalized_coverage[frequency][cik]
+              assert data['coverage']['available'] == expected_coverage['available']
+              assert data['coverage']['catalog_metrics'] == expected_coverage['catalog_metrics']
+              assert data['period_end'] == expected_coverage['period_end']
+              return data['coverage']['available'] > 0
+          def cash_history_check(data, cik):
+              assert isinstance(data, list)
+              assert all(row['cik'] == cik and row['metric'] == 'operating_cash_flow'
+                         for row in data)
+              return bool(data)
           def filed_check(data, cik):
               assert len(data) == 3 and all(row['cik'] == cik and row['rows']
                      and row['source_url'].startswith('https://www.sec.gov/Archives/edgar/data/')
@@ -269,6 +291,10 @@ jobs:
                         'limit': 20}, lambda data: history_check(data, cik))
                   probe('summary', {'cik': cik, 'frequency': frequency},
                         lambda data: summary_check(data, cik))
+                  probe('normalized', {'cik': cik, 'frequency': frequency},
+                        lambda data: normalized_check(data, cik, frequency))
+                  probe('cash-flow-history', {'cik': cik, 'metric': 'operating_cash_flow',
+                        'frequency': frequency, 'limit': 8}, lambda data: cash_history_check(data, cik))
           reviewed = {'0000320193': ('2025-09-26', '2026-01-08', 255.46 / 7.46),
                       '0001045810': ('2026-01-23', '2026-05-12', 187.67 / 4.90),
                       '0001418135': ('2025-12-31', '2026-04-24', 28.01 / 1.53),
@@ -293,7 +319,12 @@ jobs:
                     lambda data: multiple_check(data, cik, expected_pe))
               probe('multiples', {'cik': cik},
                     lambda data: multiple_check(data, cik, None))
+          server.shutdown()
+          worker.join(timeout=5)
+          server.server_close()
+          assert not worker.is_alive()
           print('FUNDAMENTALS_READ_CONTRACT_EVIDENCE ' + json.dumps({
+              'database_bytes': manifest['bytes'], 'database_issuer_denominator': len(ciks),
               'generation': manifest['sha256'], 'source_revision': revision,
               'issuer_denominator': len(route_ciks),
               'issuer_selection': 'fixed four pilots plus up to 28 deterministic cached CIKs',
@@ -302,7 +333,7 @@ jobs:
                   'p50_ms': sorted(values)[math.ceil(.5*len(values))-1],
                   'p95_ms': sorted(values)[math.ceil(.95*len(values))-1]}
                   for route, values in route_samples.items()},
-              'scope': 'local WSGI dispatch including serialization; filed, source and multiples four pilots only; not production HTTP'
+              'scope': 'actual loopback HTTP on full selected cache generation; filed, source and multiples four pilots only; not hosted or production latency'
           }, separators=(',', ':')), flush=True)
           frequency_evidence = {}
           for frequency, rows_by_cik in normalized_coverage.items():
@@ -346,7 +377,7 @@ jobs:
               'runner_free_bytes_after': shutil.disk_usage(root).free,
               'build_seconds': build_seconds, 'unchanged_replay_seconds': replay_seconds,
               'peak_process_rss_kib_linux': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-              'scope': 'bounded cache rehearsal on isolated PR runner; not official index universe, HTTP, hosted storage or production'
+              'scope': 'bounded cache rehearsal on isolated PR runner; normalized coverage timings use dispatch, separate read-contract evidence uses loopback HTTP; not official index universe or hosted production'
           }, separators=(',', ':')), flush=True)
           # Retain only the four public SEC-derived website bundles, not the 2 GB DB.
           # This artifact is release-review input; it does not publish or activate anything.
