@@ -1,0 +1,126 @@
+name: Publish full cached fundamentals read model
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-fundamentals-read-model.yml'
+      - 'scripts/security_fundamentals_release.py'
+      - 'scripts/security_fundamentals_projection.py'
+      - 'scripts/security_fundamentals_db.py'
+      - 'scripts/security_fundamentals_api.py'
+  workflow_run:
+    workflows: [S&P 1500 fundamentals ingestion]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fundamentals-production-read-model
+  cancel-in-progress: false
+jobs:
+  normalize-and-publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/fundamentals/companyfacts/
+            /CapitalSignal/data/fundamentals/filed_statements/
+            /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
+            /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/read_projection/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pin all existing caches and skip unchanged generation
+        id: source
+        run: |
+          set -euo pipefail
+          pin=$(python scripts/security_fundamentals_release.py --fingerprint)
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+          python - "$pin" <<'PY'
+          import json, os, pathlib, sys
+          index = pathlib.Path("CapitalSignal/data/fundamentals/read_projection/manifest.json")
+          manifest = json.loads(index.read_text()) if index.exists() else {}
+          unchanged = manifest.get("source_input_fingerprint") == sys.argv[1]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"changed={str(not unchanged).lower()}", file=out)
+          PY
+      - name: Build full normalized SQL database and immutable site generation
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/security_fundamentals_release.py \
+            --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
+            --output "$RUNNER_TEMP/fundamentals-production-projection"
+      - name: Check bounded existing cache capacity (no new storage account)
+        if: steps.source.outputs.changed == 'true'
+        id: cache_capacity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, urllib.request
+          try:
+              url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/cache/usage"
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer "+os.environ["GH_TOKEN"],
+                   "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  used = int(json.load(r)["active_caches_size_in_bytes"])
+              db_dir = pathlib.Path(os.environ["RUNNER_TEMP"]) / "fundamentals-production-db"
+              measure = sum(p.stat().st_size for p in db_dir.iterdir() if p.is_file())
+              # Remain below an 8 GiB conservative threshold, with 2 GiB
+              # reserved inside the ordinary 10 GiB repository cache budget.
+              retain = used + measure <= 8 * 1024**3
+          except (OSError, ValueError, KeyError):
+              retain = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"retain={str(retain).lower()}", file=out)
+          print("Optional existing cache retention:", retain)
+          PY
+      - name: Retain normalized SQLite generation where free cache capacity exists
+        if: steps.cache_capacity.outputs.retain == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/fundamentals-production-db
+          key: fundamentals-production-db-v1-${{ steps.source.outputs.pin }}
+      - name: Publish only generated browser data to source main
+        if: steps.source.outputs.changed == 'true'
+        env:
+          PIN: ${{ steps.source.outputs.pin }}
+        run: |
+          set -euo pipefail
+          projection=CapitalSignal/data/fundamentals/read_projection
+          stage="$RUNNER_TEMP/fundamentals-production-projection"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          # Competing SEC intake writes are preserved: retry only fast-forward,
+          # and refuse to publish if any pinned input changed in the meantime.
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            test "$(python scripts/security_fundamentals_release.py --fingerprint)" = "$PIN" || {
+              echo "::error::SEC cache inputs moved; next cache-only run will release the updated generation."
+              exit 1
+            }
+            rm -rf "$projection"
+            mkdir -p "$projection"
+            cp -a "$stage/." "$projection/"
+            git add -A -- "$projection"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish full SEC-cache fundamentals read model $PIN"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1

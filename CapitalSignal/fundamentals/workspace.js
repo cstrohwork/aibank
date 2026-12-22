@@ -80,7 +80,7 @@ async function projectionManifest(){
   if(response.status===404)return null;
   if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
   const m=await response.json();
-  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>32||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>5000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
   const seen=new Set();
   for(const e of m.issuers){
     if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!e.name.trim()||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
@@ -121,7 +121,7 @@ function secReportLink(report,cik){
 }
 function projectedView(){
   const view=projection.views[period], norm=view.normalized;
-  note("Database projection · as of "+projection.as_of+" · generation "+projection.generation.sha256.slice(0,12)+" · source revision "+projection.generation.source_revision.slice(0,12)+". Bounded cached coverage; not a live API.");
+  note("Database projection · as of "+projection.as_of+" · generation "+projection.generation.sha256.slice(0,12)+" · source revision "+projection.generation.source_revision.slice(0,12)+". Cached SEC coverage; not a live API.");
   const controls=node("div");controls.className="statement-controls";
   for(const p of ["annual","quarterly"]){const b=node("button",label(p));b.setAttribute("aria-pressed",String(period===p));b.onclick=()=>{period=p;render()};controls.append(b)}
   if(tab!=="Financial Summary")for(const m of ["Normalized","As filed"]){const b=node("button",m);b.setAttribute("aria-pressed",String(mode===m));b.onclick=()=>{mode=m;render()};controls.append(b)}
@@ -212,7 +212,7 @@ async function initialize(){
   if(l.status!=="fulfilled"&&!projected.length)throw Error("Issuer index unavailable"+(p.status==="rejected"?": "+p.reason.message:""));
   const known=new Set(rows.map(e=>e.cik));
   data={securities:[...projected.filter(e=>!known.has(e.cik)).map(e=>({cik:e.cik,ticker:e.ticker||e.cik,name:e.name})),...rows]};
-  if(l.status!=="fulfilled")searchScope=" · Search limited to "+projected.length+" staged issuers; legacy universe unavailable.";
+  if(l.status!=="fulfilled")searchScope=p.value?.production_scope?" · Search among "+projected.length+" published cached issuers; legacy universe unavailable.":" · Search limited to "+projected.length+" staged issuers; legacy universe unavailable.";
   $("issuerSearch").addEventListener("input",search);search();
   const a=data.securities.find(s=>s.ticker==="AAPL")||data.securities[0];if(a)await select(a);
 }
