@@ -28,7 +28,36 @@
   </nav>
   <a class="skunk-nav" href="#initiative-calendar">View initiative calendar ↓</a> <a class="skunk-nav" href="#skunkworks">Explore Skunkworks initiatives ↓</a>
 </header>
-<main class="wrap"><section id="fundamentals-pilot-recovery" class="card" style="margin:20px 0;padding:18px">
+<main class="wrap"><section class="card" id="database-release-status" style="margin:20px 0;padding:18px" aria-labelledby="databaseReleaseTitle">
+<div class="section-head"><div><h2 id="databaseReleaseTitle">Production database releases</h2><p>Live ownership API and published normalized fundamentals coverage. Archive intake is tracked separately below.</p></div></div>
+<div class="ops-grid">
+<article class="card ops-card"><h3>Centralized ownership</h3><div id="canonicalOwnershipTotal" class="stat-value">Loading…</div><p id="canonicalOwnershipScope" class="foot">Reading live production release…</p><div class="scroll"><table><thead><tr><th>Issuer</th><th>Firm rows</th><th>Fund rows</th></tr></thead><tbody id="canonicalOwnershipRows"></tbody></table></div><p><a class="link" href="../ownership/">Open ownership</a> · <a href="https://github.com/cstrohwork/aibank/issues/75#issuecomment-7960992054">Release evidence</a></p></article>
+<article class="card ops-card"><h3>Normalized security fundamentals</h3><div id="canonicalFundamentalTotal" class="stat-value">Loading…</div><p id="canonicalFundamentalScope" class="foot">Reading deployed database projection…</p><p><a class="link" href="../fundamentals/">Open fundamentals</a> · <a href="https://github.com/cstrohwork/aibank/actions/runs/51124356810">Full-cache release workflow</a></p></article>
+</div>
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ const get=url=>fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+ const integer=n=>Number.isSafeInteger(n)&&n>=0;
+ const format=n=>n.toLocaleString("en-US");
+ get("https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v1/coverage?include_counts=1").then(d=>{
+  if(typeof d.release_id!=="string"||!Array.isArray(d.issuers)||!d.issuers.length)throw new Error("Invalid release");
+  let firm=0,fund=0;const body=document.createDocumentFragment();
+  for(const e of d.issuers){const f=e.counts?.firm?.position_rows,u=e.counts?.fund?.position_rows;if(!integer(f)||!integer(u)||typeof e.ticker!=="string")throw new Error("Invalid coverage");
+   firm+=f;fund+=u;const row=document.createElement("tr");for(const value of [e.ticker,format(f),format(u)]){const td=document.createElement("td");td.textContent=value;row.append(td)}body.append(row)}
+  byId("canonicalOwnershipTotal").textContent=format(firm+fund)+" active position rows";
+  byId("canonicalOwnershipScope").textContent=format(firm)+" firm · "+format(fund)+" fund · "+d.issuers.length+" securities · "+d.period+" · bounded release "+d.release_id.slice(0,22)+"… · not full-market coverage.";
+  byId("canonicalOwnershipRows").replaceChildren(body);
+ }).catch(()=>{byId("canonicalOwnershipTotal").textContent="Unavailable";byId("canonicalOwnershipScope").textContent="Live API unavailable; no inferred counts."});
+ get("../data/fundamentals/read_projection/manifest.json").then(d=>{
+  const n=d.selected_issuer_count, denominator=d.generation?.cache_issuer_denominator;
+  if(!integer(n)||!integer(denominator)||n>denominator||!Array.isArray(d.issuers)||d.issuers.length!==n)throw new Error("Invalid manifest");
+  byId("canonicalFundamentalTotal").textContent=format(n)+" published issuers";
+  byId("canonicalFundamentalScope").textContent=format(n)+" / "+format(denominator)+" cached issuers · "+(n===denominator?"Full current cache projection":"Bounded projection; remaining cached issuers not yet published")+" · as of "+d.as_of+" · separate from holdings; missing metrics remain unavailable.";
+ }).catch(()=>{byId("canonicalFundamentalTotal").textContent="Unavailable";byId("canonicalFundamentalScope").textContent="No valid published projection manifest retrieved."});
+})();
+</script></section>
+<section id="fundamentals-pilot-recovery" class="card" style="margin:20px 0;padding:18px">
 <h2>Financial statement coverage</h2><p>Annual and quarterly SEC income statements, balance sheets and cash-flow statements. Counts below reflect files this dashboard can retrieve.</p>
 <table><thead><tr><th>Issuer</th><th>Annual statements</th><th>Quarterly statements</th></tr></thead><tbody id="fundPilotRows">
 <tr data-cik="0001045810"><th>NVDA</th><td>Loading…</td><td>Loading…</td></tr>
