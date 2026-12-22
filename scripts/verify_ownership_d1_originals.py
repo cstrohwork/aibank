@@ -12,6 +12,20 @@ from verify_ownership_d1_readback import MAX_PAGE_SIZE, audit_pages, read_audit,
 
 
 DIGEST = re.compile(r"[0-9a-f]{64}")
+ACCESSION = re.compile(r"[0-9]{10}-[0-9]{2}-[0-9]{6}")
+SEC_ARCHIVE = re.compile(r"https://www\.sec\.gov/Archives/edgar/data/[0-9]+/([A-Za-z0-9._/-]+)")
+
+
+def source_matches_accession(source, accession):
+    match = SEC_ARCHIVE.fullmatch(source)
+    if not match or not ACCESSION.fullmatch(accession):
+        return False
+    document = match[1].split("/")
+    if len(document) == 1:
+        return document[0] in (f"{accession}.txt", f"{accession}-index.html", f"{accession}-index.htm")
+    return document[0] == accession.replace("-", "") and all(
+        segment not in {"", ".", ".."} for segment in document[1:]
+    )
 
 
 def verify_originals(audit, receipts):
@@ -52,7 +66,7 @@ def verify_originals(audit, receipts):
         proofs[accession] = (lane, reporter, positions)
 
     counts = Counter()
-    for lane, security, reporter, _, _, shares, usd, accession, ordinal, _, _ in audit["rows"]:
+    for lane, security, reporter, _, _, shares, usd, accession, ordinal, _, source in audit["rows"]:
         proof = proofs.get(accession)
         if proof is None:
             raise ValueError(f"missing SEC XML receipt for {accession}")
@@ -61,6 +75,8 @@ def verify_originals(audit, receipts):
             security, Decimal(shares), Decimal(usd)
         ):
             raise ValueError(f"D1 candidate position differs from SEC XML evidence at {accession}:{ordinal}")
+        if not source_matches_accession(source, accession):
+            raise ValueError(f"SEC source URL does not match accession at {accession}:{ordinal}")
         counts[lane] += 1
     return {"verified_positions": sum(counts.values()), "by_lane": dict(counts), "coverage": coverage}
 

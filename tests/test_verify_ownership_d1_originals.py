@@ -28,9 +28,11 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
             "filings": {doc["accession"]: doc["normalized_sha256"] for doc in (self.firm, self.fund)},
             "rows": [
                 ["firm", "cusip:49271V100", "cik:0000000001", "Manager", "2026-09-30", "5", "100.00",
-                 self.firm["accession"], 1, "2026-11-01", "https://www.sec.gov/Archives/edgar/data/1/firm.txt"],
+                 self.firm["accession"], 1, "2026-11-01",
+                 "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt"],
                 ["fund", "cusip:49271V100", "series:S000000001", "Fund", "2026-09-30", "3.5", "69.375000",
-                 self.fund["accession"], 2, "2026-11-02", "https://www.sec.gov/Archives/edgar/data/2/fund.txt"],
+                 self.fund["accession"], 2, "2026-11-02",
+                 "https://www.sec.gov/Archives/edgar/data/2/000000000226000001/primary_doc.xml"],
             ],
         }
 
@@ -46,6 +48,13 @@ class VerifyOwnershipD1OriginalsTests(unittest.TestCase):
             verify_originals(self.audit, [self.firm])
         with self.assertRaisesRegex(ValueError, "duplicate or unexpected"):
             verify_originals(self.audit, [self.firm, self.firm])
+
+    def test_rejects_sec_links_that_do_not_identify_the_position_accession(self):
+        base = "https://www.sec.gov/Archives/edgar/data/2/"
+        for path in ("0000000002-26-000002.txt", "000000000226000002/primary_doc.xml", "primary_doc.xml"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "SEC source URL does not match accession"):
+                self.audit["rows"][1][10] = base + path
+                self.verify()
 
     def test_rejects_changed_value_or_identity_at_same_ordinal(self):
         self.fund["verified_positions"][0][3] = "69.376"

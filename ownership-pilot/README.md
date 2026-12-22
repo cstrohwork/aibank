@@ -95,7 +95,7 @@ python scripts/verify_ownership_d1_originals.py "$AUDIT_FILE" "$AUDIT_SHA" \
   --receipt "$FIRM_RECEIPT" "$FIRM_RECEIPT_SHA" --receipt "$FUND_RECEIPT" "$FUND_RECEIPT_SHA"
 ```
 
-The gate compares report period, lane, reporter, normalized archive digest, security, source ordinal, shares and USD. A receipt can verify additional lines that were excluded from the candidate. Any candidate line without an exact receipt fails the check. Run this check before staging. The transition planner repeats the SEC check against the same candidate audit used for exact D1 readback.
+The gate compares report period, lane, reporter, normalized archive digest, security, source ordinal, shares and USD. Each public SEC source link must identify the verified accession in its submission filename or accession directory. A receipt can verify additional lines that were excluded from the candidate. Any candidate line without an exact receipt fails the check. Run this check before staging. The transition planner repeats the SEC check against the same candidate audit used for exact D1 readback.
 
 ### Measure the local staging footprint
 
