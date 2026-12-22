@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 
 from security_fundamentals_api import create_app
 
-MAX_ISSUERS = 5000
+MAX_ISSUERS = 12000
 MAX_BUNDLE = 4 * 1024 * 1024
 HISTORY_METRICS = ('revenue', 'net_income', 'operating_income', 'eps_diluted',
                    'operating_cash_flow', 'capital_expenditure')
@@ -29,7 +29,7 @@ def export_projection(snapshot, output, ciks, asof, price_dates=None,
     """Export current-at-explicit-cutoff views; never publish or overwrite a generation."""
     ciks = sorted(set(ciks))
     if not 1 <= len(ciks) <= MAX_ISSUERS or any(not CIK.fullmatch(c) for c in ciks):
-        raise ValueError('1..5000 distinct ten-digit CIKs required')
+        raise ValueError('1..12000 distinct ten-digit CIKs required')
     if dt.date.fromisoformat(asof).isoformat() != asof:
         raise ValueError('ISO cutoff required')
     price_dates = price_dates or {}
