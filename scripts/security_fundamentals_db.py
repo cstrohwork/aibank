@@ -524,7 +524,8 @@ def metrics(db, cik, frequency='annual', asof=None):
     view = normalized_statements(db, cik, frequency, asof)
     names = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow',
              'capital_expenditure', 'assets', 'liabilities', 'equity', 'eps_diluted',
-             'gross_profit', 'current_assets', 'current_liabilities')
+             'gross_profit', 'current_assets', 'current_liabilities',
+             'cash_and_equivalents', 'long_term_debt', 'current_long_term_debt')
     available = {row['metric']: row['observation']
                  for table in view['statements'].values() for row in table}
     observations = {name: available[name] for name in names}
@@ -551,6 +552,43 @@ def metrics(db, cik, frequency='annual', asof=None):
                 'input_accessions': [p['accession'] for p in inputs],
                 'inputs': inputs, 'start_date': a['start_date'], 'period_end': a['end_date']}
 
+    def balance_ratio(numerator, denominator):
+        a, b = observations[numerator], observations[denominator]
+        if not a or not b or a['value'] < 0 or b['value'] <= 0:
+            return None
+        return calculation(numerator, denominator, 'divide')
+
+    def long_term_debt_measure(net=False):
+        # These two non-overlapping GAAP concepts cover current and noncurrent
+        # portions of long-term debt only; no short-term borrowing/lease or
+        # missing-component zero assumption is made.
+        names = ['long_term_debt', 'current_long_term_debt']
+        if net:
+            names.append('cash_and_equivalents')
+        values = [observations[name] for name in names]
+        expected = ['LongTermDebtNoncurrent', 'LongTermDebtCurrent']
+        if net:
+            expected.append('CashAndCashEquivalentsAtCarryingValue')
+        if any(not o or o['unit'] != 'USD' or o['start_date'] or
+               o['end_date'] != view['period_end'] or o['value'] < 0 or
+               o['method'] != 'reported' or len(o['inputs']) != 1 or
+               o['inputs'][0]['taxonomy'] != 'us-gaap' or
+               o['inputs'][0]['tag'] != tag
+               for o, tag in zip(values, expected)):
+            return None
+        inputs = [o['inputs'][0] for o in values]
+        value = values[0]['value'] + values[1]['value']
+        if net:
+            value -= values[2]['value']
+        if not math.isfinite(value):
+            return None
+        return {'value': value, 'unit': 'USD',
+                'formula': 'long_term_debt+current_long_term_debt' +
+                           ('-cash_and_equivalents' if net else ''),
+                'formula_version': '1.0', 'input_accessions': [p['accession'] for p in inputs],
+                'inputs': inputs, 'start_date': '', 'period_end': view['period_end'],
+                'basis': 'reported_current_and_noncurrent_long_term_debt_only'}
+
     return {'cik': cik, 'frequency': frequency, 'as_of': view['as_of'],
             'period_end': view['period_end'], 'period_selection_basis': view['period_selection_basis'],
             'facts': facts, 'observations': observations,
@@ -558,7 +596,11 @@ def metrics(db, cik, frequency='annual', asof=None):
             'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
                         'operating_margin': calculation('operating_income', 'revenue', 'divide'),
                         'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
-                        'current_ratio': calculation('current_assets', 'current_liabilities', 'divide'),
+                        'current_ratio': balance_ratio('current_assets', 'current_liabilities'),
+                        'cash_ratio': balance_ratio('cash_and_equivalents', 'current_liabilities'),
+                        'liabilities_to_assets': balance_ratio('liabilities', 'assets'),
+                        'reported_long_term_debt_total': long_term_debt_measure(),
+                        'reported_long_term_debt_less_cash': long_term_debt_measure(net=True),
                         'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract'),
                         **({'ttm_'+metric: trailing_four_quarters(
                             db, cik, metric, view['period_end'], view['as_of'])
