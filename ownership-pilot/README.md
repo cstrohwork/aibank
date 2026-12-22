@@ -14,6 +14,16 @@ The paginated Worker orders by accession and source row within the release, lane
 
 ## Canonical snapshot staging
 
+Before importing successive intake checkpoints, select the normalized files from explicit Git commits.
+Use a checkout that contains both commits and keep the resulting manifest with the private release inputs.
+
+```bash
+python scripts/select_ownership_archive_batch.py "$PREVIOUS_INTAKE_COMMIT" "$SOURCE_COMMIT" \
+  --period 2026-09-30 --filed-through 2026-12-22 --max-filings "$FILING_BUDGET" > "$PRIVATE_BATCH_MANIFEST"
+```
+
+The selector reads committed files and records the exact decompressed archive digest per accession. It excludes other reporting periods, defers filings after the stated cutoff, and rejects rewritten or removed same-period archives. A bound failure leaves the inputs untouched. A non-null `next_baseline_commit` is eligible to checkpoint only after the selected archives have been durably loaded and reconciled. Keep the prior baseline when there are deferred files, so a later run can pick them up. The manifest prepares the archive inputs for the existing snapshot and staging gates.
+
 Generate a staged release from the reviewed, local Parquet snapshot produced by the canonical SEC ownership store. The store publishes the directory after it writes and verifies all tables and the manifest. If an export fails before publication, rerun into the same unused destination. Keep existing snapshots as immutable inputs.
 
 ```bash

@@ -44,6 +44,8 @@ jobs:
           [[ "$period" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
           echo "period=$period" >> "$GITHUB_OUTPUT"
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          prior=$(git ls-tree --format='%(objectname)' HEAD -- CapitalSignal/data/ownership_market/manifest.json)
+          echo "prior_pointer_blob=${prior:-absent}" >> "$GITHUB_OUTPUT"
           python - "$tree" "$period" <<'PY'
           import hashlib,json,os,pathlib,sys
           fingerprint=hashlib.sha256((sys.argv[1]+":"+hashlib.sha256(pathlib.Path("scripts/build_ownership_market.py").read_bytes()).hexdigest()).encode()).hexdigest()
@@ -54,6 +56,8 @@ jobs:
           PY
       - name: Populate and reconcile the full current reporting period
         if: steps.pin.outputs.changed == 'true'
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -euo pipefail
           python scripts/build_ownership_market.py --period "${{ steps.pin.outputs.period }}" --workspace "$RUNNER_TEMP/ownership-market-db" --output "$RUNNER_TEMP/ownership-market-assets"
@@ -64,6 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           assets="$RUNNER_TEMP/ownership-market-assets"
+          python scripts/verify_ownership_release_assets.py "$assets/manifest.json" --directory "$assets"
           tag=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["tag"])' "$assets/manifest.json")
           revision=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_revision"])' "$assets/manifest.json")
           if ! gh release view "$tag" >/dev/null 2>&1; then
@@ -78,35 +83,20 @@ jobs:
               sleep $((attempt * 10))
             done
           fi
-          gh release view "$tag" --json assets,isDraft > "$RUNNER_TEMP/ownership-release-assets.json"
-          python - "$assets" "$RUNNER_TEMP/ownership-release-assets.json" <<'PY'
-          import json,pathlib,sys
-          folder=pathlib.Path(sys.argv[1]);release=json.load(open(sys.argv[2]))
-          expected={p.name:p.stat().st_size for p in folder.iterdir()}
-          received={a["name"]:a["size"] for a in release["assets"]}
-          if expected!=received:raise RuntimeError("published asset inventory differs from validated source")
-          PY
+          release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" > "$RUNNER_TEMP/ownership-release-assets.json"
+          python scripts/verify_ownership_release_assets.py "$assets/manifest.json" --inventory "$RUNNER_TEMP/ownership-release-assets.json"
           if [ "$draft" = true ]; then gh release edit "$tag" --draft=false --latest=false; fi
           # Publish the pointer last, after durable public assets and exact readback.
           gh release download "$tag" --pattern manifest.json --output "$RUNNER_TEMP/remote-ownership-manifest.json"
           cmp "$assets/manifest.json" "$RUNNER_TEMP/remote-ownership-manifest.json"
       - name: Commit only the active market release pointer
         if: steps.pin.outputs.changed == 'true'
+        env:
+          PRIOR_POINTER_BLOB: ${{ steps.pin.outputs.prior_pointer_blob }}
         run: |
           set -euo pipefail
-          manifest="$RUNNER_TEMP/ownership-market-assets/manifest.json"
-          destination=CapitalSignal/data/ownership_market/manifest.json
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          for attempt in 1 2 3; do
-            git fetch --depth=1 origin main
-            git reset --hard FETCH_HEAD
-            mkdir -p "$(dirname "$destination")"
-            cp "$manifest" "$destination"
-            git add "$destination"
-            if git diff --cached --quiet; then exit 0; fi
-            git commit -m "Activate full-market normalized ownership release"
-            if git push origin HEAD:main; then exit 0; fi
-            sleep $((attempt * 5))
-          done
-          exit 1
+          bash scripts/advance_ownership_market_pointer.sh "$RUNNER_TEMP/ownership-market-assets/manifest.json" "$PRIOR_POINTER_BLOB"

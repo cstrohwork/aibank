@@ -16,3 +16,22 @@ Use `GET /ownership/v1/reporters?lane=firm&q=JPMorgan` to find a reporting entit
 Run `node --test ownership-pilot/worker.test.mjs`. With Node.js 24, also run `node --test ownership-pilot/worker.integration.test.mjs` to exercise the Worker against the checked-in release SQL in a temporary SQLite database. It verifies issuer and reporter pagination, counts, search, stale pins and the retained release after a local rollback. The pull-request health workflow runs the same rehearsal when the integration test is present. After a reviewed deployment check issuer, firm and fund queries, supported origins, one complete paginated read, a rejected wrong-scope cursor, and stale-release handling. Use the existing authorized Worker and D1 binding.
 
 Run `python scripts/probe_ownership_d1.py "$AUDIT_FILE" "$AUDIT_SHA" "$ACTIVE_RELEASE" --page-size 2` for an exact read-only check of the deployed Worker against the reviewed audit. The probe reconciles each SEC source-linked position through issuer and reporter views and checks release coverage before and after pagination. It queries all supported issuers in both lanes, including those with no audited lines, and requires empty pages to have no continuation cursor. It reports how many pinned reporter searches matched the audited IDs and filing names in each populated lane. Add `--coverage-counts` to reconcile all three counts per issuer and lane. Repeat with the prior release and its own audit after a reviewed rollback. Use `--issuer-only` to check an older Worker that serves unpaginated issuer positions. That mode only queries issuer lanes with audited positions.
+
+## Verify the market reader independently
+
+Obtain the exact release manifest from a reviewed source commit before checking
+the public Worker. Pass its SHA-256 and a bounded set of canonical IDs.
+
+```bash
+python scripts/probe_ownership_market.py "$REVIEWED_MANIFEST" "$MANIFEST_SHA256" \
+  --security cusip:594918104 --security cusip:49271V100 \
+  --reporter cik:0000315066 --reporter series:S000000043
+```
+
+The probe compares the active pointer at both ends of the read, checks the
+catalog and manifest denominators, and hashes the downloaded sample shards.
+It reconciles each requested issuer and reporter against the catalog and
+compares their overlapping source rows across both shard orientations.
+The receipt lists the verified assets and emits aggregate counts. Parquet
+descriptors are checked for count agreement. Download and verify every asset
+separately when a release requires a whole-dataset audit.

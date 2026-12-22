@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Populate all archived report-period ownership data, without SEC downloads or ticker sampling."""
 import argparse, collections, csv, datetime as dt, gzip, hashlib, json, os, pathlib, re, subprocess
+from contextlib import ExitStack
 from decimal import Decimal
 import duckdb
 from ownership_store import position_rows, fund_identity, revision_kind, revision_query
@@ -23,50 +24,77 @@ def cv(value):
     if isinstance(value,Decimal):return format(value,"f")
     return value
 
-def load_archive(work,period,cutoff):
+def pinned_archive_objects(source):
+    output = subprocess.check_output(["git", "ls-tree", "-r", "-z", source, "--", str(ROOT)])
+    objects = {}
+    for record in output.split(b"\0")[:-1]:
+        metadata, name = record.split(b"\t", 1)
+        mode, kind, object_id = metadata.split(b" ")
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            raise RuntimeError(f"expected a regular pinned archive: {os.fsdecode(name)}")
+        objects[pathlib.Path(os.fsdecode(name))] = object_id.decode("ascii")
+    return objects
+
+
+def load_archive(work,period,cutoff,source_commit):
     files=sorted(ROOT.glob("13f/*.json.gz"))+sorted(ROOT.glob("funds/*.json.gz"))
-    tracked=subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD","--",str(ROOT)]).decode().splitlines()
-    if set(map(str,files)) != set(tracked):raise RuntimeError("archive checkout is not the pinned tree")
+    tracked = pinned_archive_objects(source_commit)
+    if set(files) != tracked.keys():
+        raise RuntimeError("archive checkout is not the pinned tree")
     if not files:raise RuntimeError("no normalized archives")
+    algorithm = subprocess.check_output(["git", "rev-parse", "--show-object-format"]).decode().strip()
+    if algorithm not in {"sha1", "sha256"}:
+        raise RuntimeError(f"unsupported Git object format: {algorithm}")
     tables=["filings","entity_observations","firm_holdings","fund_holdings"]
-    handles={n:(work/(n+".csv")).open("w",newline="",encoding="utf-8") for n in tables}
-    writers={n:csv.writer(f) for n,f in handles.items()}
-    def write(n,row):writers[n].writerow(map(cv,row))
     entities=set();funds=set(); securities=set(); selected=collections.Counter();outside=collections.Counter(); rejected=[];total=collections.Counter();seen=set()
-    for path in files:
-        expected="firm" if path.parent.name=="13f" else "fund"
-        try:
-            raw=gzip.decompress(path.read_bytes());doc=json.loads(raw,parse_float=Decimal)
-            accession=doc["accession"];form=doc["form"]
-            if path.name!=accession+".json.gz" or not ACC.fullmatch(accession) or accession in seen:raise ValueError("invalid or duplicate accession")
-            family="firm" if form in ("13F-HR","13F-HR/A") else "fund" if form in ("NPORT-P","NPORT-P/A") else None
-            if family != expected:raise ValueError("form/archive mismatch")
-            report=dt.date.fromisoformat(doc["report_date"]); filed=dt.date.fromisoformat(doc["filing_date"])
-            if report!=period or filed>cutoff:
-                outside[(expected,report.isoformat())]+=1
-                continue
-            selected[family]+=1
-            reg=cik_id(doc.get("manager_cik" if family=="firm" else "registrant_cik"))
-            if not reg:raise ValueError("invalid registrant")
-            reporter=reg if family=="firm" else fund_identity(doc,reg)
-            name=doc.get("manager_name" if family=="firm" else "fund_name")
-            source=doc["source"]
-            if not re.fullmatch(SEC,source) or not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
-            rows=list(position_rows(doc,family))
-            if len(rows)!=len(doc["holdings"]) or any(row[-1] is None for row in rows):raise ValueError("source-row or USD value missing")
-            # File-level validation occurs before any rows enter the bulk tables.
-            seen.add(accession)
-            entities.update((reporter,reg));securities.update(row[2] for row in rows if row[2])
-            if family=="fund":funds.add(reporter)
-            write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision_kind(doc),source,hashlib.sha256(raw).hexdigest(),len(rows)])
-            write("entity_observations",[reporter,accession,"13f_manager" if family=="firm" else "fund",name])
-            if family=="fund":write("entity_observations",[reg,accession,"fund_registrant",doc.get("registrant_name")])
-            for row in rows:write(family+"_holdings",row)
-            total[family]+=len(rows)
-        except (ValueError,KeyError,TypeError,ArithmeticError,UnicodeError,OSError,EOFError) as error:
-            rejected.append({"archive":path.name,"lane":expected,"reason":type(error).__name__+": "+str(error)[:180]})
-        if (len(seen)+len(rejected))%2000==0 and len(seen):print("archive selections processed",len(seen),"quarantined",len(rejected),flush=True)
-    for f in handles.values():f.close()
+    with ExitStack() as stack:
+        handles = {n: stack.enter_context((work / (n + ".csv")).open("w", newline="", encoding="utf-8"))
+                   for n in tables}
+        writers = {n: csv.writer(f) for n, f in handles.items()}
+
+        def write(name, row):
+            writers[name].writerow(map(cv, row))
+
+        for path in files:
+            expected="firm" if path.parent.name=="13f" else "fund"
+            if path.is_symlink():
+                raise RuntimeError(f"expected a regular pinned archive: {path}")
+            compressed = path.read_bytes()
+            blob = hashlib.new(algorithm, f"blob {len(compressed)}\0".encode("ascii"))
+            blob.update(compressed)
+            if blob.hexdigest() != tracked[path]:
+                raise RuntimeError(f"archive bytes differ from pinned source: {path}")
+            try:
+                raw=gzip.decompress(compressed);doc=json.loads(raw,parse_float=Decimal)
+                accession=doc["accession"];form=doc["form"]
+                if path.name!=accession+".json.gz" or not ACC.fullmatch(accession) or accession in seen:raise ValueError("invalid or duplicate accession")
+                family="firm" if form in ("13F-HR","13F-HR/A") else "fund" if form in ("NPORT-P","NPORT-P/A") else None
+                if family != expected:raise ValueError("form/archive mismatch")
+                report=dt.date.fromisoformat(doc["report_date"]); filed=dt.date.fromisoformat(doc["filing_date"])
+                if report!=period or filed>cutoff:
+                    outside[(expected,report.isoformat())]+=1
+                    continue
+                selected[family]+=1
+                reg=cik_id(doc.get("manager_cik" if family=="firm" else "registrant_cik"))
+                if not reg:raise ValueError("invalid registrant")
+                reporter=reg if family=="firm" else fund_identity(doc,reg)
+                name=doc.get("manager_name" if family=="firm" else "fund_name")
+                source=doc["source"]
+                if not re.fullmatch(SEC,source) or not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
+                rows=list(position_rows(doc,family))
+                if len(rows)!=len(doc["holdings"]) or any(row[-1] is None for row in rows):raise ValueError("source-row or USD value missing")
+                # File-level validation occurs before any rows enter the bulk tables.
+                seen.add(accession)
+                entities.update((reporter,reg));securities.update(row[2] for row in rows if row[2])
+                if family=="fund":funds.add(reporter)
+                write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision_kind(doc),source,hashlib.sha256(raw).hexdigest(),len(rows)])
+                write("entity_observations",[reporter,accession,"13f_manager" if family=="firm" else "fund",name])
+                if family=="fund":write("entity_observations",[reg,accession,"fund_registrant",doc.get("registrant_name")])
+                for row in rows:write(family+"_holdings",row)
+                total[family]+=len(rows)
+            except (ValueError,KeyError,TypeError,ArithmeticError,UnicodeError,OSError,EOFError) as error:
+                rejected.append({"archive":path.name,"lane":expected,"reason":type(error).__name__+": "+str(error)[:180]})
+            if (len(seen)+len(rejected))%2000==0 and len(seen):print("archive selections processed",len(seen),"quarantined",len(rejected),flush=True)
     for table,items in (("entities",entities),("funds",funds),("securities",securities)):
         with (work/(table+".csv")).open("w",newline="",encoding="utf-8") as f:csv.writer(f).writerows((x,) for x in sorted(items))
     if not selected["firm"] or not selected["fund"] or not total["firm"] or not total["fund"]:raise RuntimeError("archive scope missing a reporting lane")
@@ -177,8 +205,8 @@ def main():
     period=dt.date.fromisoformat(a.period);cutoff=dt.datetime.now(dt.timezone.utc).date()
     a.workspace.mkdir(parents=True,exist_ok=False);a.output.mkdir(parents=True,exist_ok=False)
     source=subprocess.check_output(["git","rev-parse","HEAD"]).decode().strip()
-    tree=subprocess.check_output(["git","rev-parse","HEAD:"+str(ROOT)]).decode().strip()
-    receipt=load_archive(a.workspace,period,cutoff);receipt.update(report_period=a.period,source_revision=source,source_tree=tree,as_of=cutoff.isoformat())
+    tree=subprocess.check_output(["git","rev-parse",source+":"+str(ROOT)]).decode().strip()
+    receipt=load_archive(a.workspace,period,cutoff,source);receipt.update(report_period=a.period,source_revision=source,source_tree=tree,as_of=cutoff.isoformat())
     print("OWNERSHIP_ARCHIVE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k!="quarantine"}),flush=True)
     db=duckdb.connect(str(a.workspace/"warehouse.duckdb"));db.execute("SET memory_limit='10GB'");db.execute("SET threads=4")
     materialize(db,a.workspace,receipt)
