@@ -465,6 +465,60 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
     return [chosen[k][1] for k in sorted(chosen, key=lambda k: k[1], reverse=True)[:limit]]
 
 
+def trailing_four_quarters(db, cik, metric, period_end, asof):
+    """Sum four contiguous directly reported USD quarters; never invent Q4.
+
+    A consistent taxonomy/tag and latest unambiguous date-only filing vintage
+    are required across all four periods. Missing or overlapping contexts,
+    changed reporting concepts and conflicting observations fail closed.
+    """
+    if metric not in ('revenue', 'net_income', 'operating_income'):
+        raise ValueError('unsupported trailing metric')
+    if not period_end:
+        return None
+    from ingest_sp1500_fundamentals import TAGS
+    tags = TAGS[metric]
+    if metric == 'net_income':
+        tags = ('NetIncomeLoss',)
+    earliest = (dt.date.fromisoformat(period_end) - dt.timedelta(days=400)).isoformat()
+    rows = [dict(r) for r in db.execute(
+        "SELECT * FROM fact WHERE cik=? AND metric=? AND unit='USD' "
+        "AND filed<=? AND end_date BETWEEN ? AND ? AND start_date<>'' "
+        "AND taxonomy='us-gaap' AND form IN ('10-K','10-K/A','10-Q','10-Q/A')",
+        (cik, metric, asof, earliest, period_end))]
+    rows = [p for p in rows if p['tag'] in tags and 65 <=
+            (dt.date.fromisoformat(p['end_date']) - dt.date.fromisoformat(p['start_date'])).days <= 110]
+    selected = []
+    end = period_end
+    for _ in range(4):
+        candidates = [p for p in rows if p['end_date'] == end]
+        if not candidates:
+            return None
+        latest = max(p['filed'] for p in candidates)
+        candidates = [p for p in candidates if p['filed'] == latest]
+        if len({(p['accession'], p['start_date']) for p in candidates}) != 1:
+            return None
+        tag = min((p['tag'] for p in candidates), key=tags.index)
+        candidates = [p for p in candidates if p['tag'] == tag]
+        if len({p['value'] for p in candidates}) != 1:
+            return None
+        point = min(candidates, key=lambda p: p['frame'])
+        selected.append(point)
+        end = (dt.date.fromisoformat(point['start_date']) - dt.timedelta(days=1)).isoformat()
+    if len({p['tag'] for p in selected}) != 1:
+        return None
+    start = selected[-1]['start_date']
+    if not 330 <= (dt.date.fromisoformat(period_end) - dt.date.fromisoformat(start)).days <= 400:
+        return None
+    value = sum(p['value'] for p in selected)
+    if not math.isfinite(value):
+        return None
+    return {'value': value, 'unit': 'USD', 'formula': 'sum_four_reported_discrete_quarters',
+            'formula_version': '1.0', 'input_accessions': [p['accession'] for p in selected],
+            'inputs': selected, 'start_date': start, 'period_end': period_end,
+            'as_of': asof, 'basis': 'four_contiguous_reported_quarters_same_tag'}
+
+
 def metrics(db, cik, frequency='annual', asof=None):
     """Period-aligned summary; never silently substitute a different quarter."""
     view = normalized_statements(db, cik, frequency, asof)
@@ -505,7 +559,11 @@ def metrics(db, cik, frequency='annual', asof=None):
                         'operating_margin': calculation('operating_income', 'revenue', 'divide'),
                         'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
                         'current_ratio': calculation('current_assets', 'current_liabilities', 'divide'),
-                        'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract')},
+                        'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract'),
+                        **({'ttm_'+metric: trailing_four_quarters(
+                            db, cik, metric, view['period_end'], view['as_of'])
+                            for metric in ('revenue', 'net_income', 'operating_income')}
+                           if frequency == 'quarterly' else {})},
             'multiples': {'pe': None, 'ev_revenue': None, 'ev_ebitda': None},
             'multiples_status': 'unavailable_without_dated_price_and_share_count_source'}
 
