@@ -35,7 +35,8 @@ def package(db_dir, output, pin):
     if not parts or any(p.stat().st_size<1 or p.stat().st_size>PART_BYTES for p in parts):
         raise RuntimeError("invalid database release part inventory")
     tag="fundamentals-sql-"+digest[:24]
-    manifest={"schema_version":1,"tag":tag,"database":snapshot,"source_input_fingerprint":pin,
+    identity={k:v for k,v in snapshot.items() if k not in ("published_at","previous_database")}
+    manifest={"schema_version":1,"tag":tag,"database":identity,"source_input_fingerprint":pin,
               "parts":[metadata(p) for p in parts],"compression":"single gzip stream; concatenate parts in manifest order",
               "scope":"Normalized public SEC financial facts, issuer identities and available financial statement data. No holdings."}
     (output/"database-manifest.json").write_text(json.dumps(manifest,sort_keys=True,separators=(",",":"))+"\n")
