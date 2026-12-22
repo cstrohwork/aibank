@@ -28,9 +28,9 @@ concurrency:
 jobs:
   health:
     runs-on: ubuntu-latest
-    # Checkout has recently consumed most of the former five-minute limit.
-    # Leave bounded headroom for both regression suites and report publication.
-    timeout-minutes: 10
+    # PR checkouts recently took 6–8 minutes before ~4 minutes of regressions.
+    # Keep the existing budget for scheduled, push, and ingestion-triggered health.
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 18 || 10 }}
     steps:
       - uses: actions/checkout@v4
         with:
