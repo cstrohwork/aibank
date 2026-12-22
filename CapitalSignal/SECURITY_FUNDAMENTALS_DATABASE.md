@@ -234,3 +234,16 @@ The same guarded original-filing annual cash-flow parser now recognizes exact is
 ## Source identity and durable write accounting
 
 The read-model loader requires the exact SEC Companyfacts URL for the cache's ten-digit CIK. Nonfinite numeric source observations fail the entire issuer refresh transaction instead of silently removing or corrupting existing observations. The written-fact counter reflects successful SQLite insertions, not duplicate candidate rows. Regression coverage exercises an incorrect source CIK, duplicate input, NaN/infinity rollback, unchanged replay and successful correction. This is an isolated integrity change; existing-cache compatibility and test results must be confirmed by exact-head CI before release.
+
+
+## Reported history ambiguity guard (normalization v3.0 candidate)
+
+Date-only companyfacts history now rejects competing same-day accessions and
+conflicting preferred-concept values within the latest filing vintage rather than
+arbitrarily selecting one. Identical same-accession frame observations remain
+eligible. Earlier as-of reads are preserved. The latest observed summary period
+is retained even when its anchor is ambiguous; normalized views and annual
+cash-flow history do not substitute original-row fallback for ambiguous facts.
+Raw fact/source drilldown still retains the competing observations. This is an
+isolated correctness change, not new source acquisition or production deployment.
+Exact-head CI and independent release review remain required.

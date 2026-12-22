@@ -414,7 +414,7 @@ UNITS = {**dict.fromkeys(SHARE_UNITS, 'shares'), **dict.fromkeys(PER_SHARE_UNITS
 FORMATS = {'annual': (330, 400), 'quarterly': (65, 110)}
 
 
-def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None):
+def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None, ambiguous=None):
     """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
         raise ValueError('frequency must be annual, quarterly or instant')
@@ -455,14 +455,27 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
     # older observations of the same period, but remain available for as-of reads.
     from ingest_sp1500_fundamentals import TAGS
     preference = {tag: i for i, tag in enumerate(TAGS.get(metric, ()))}
-    chosen = {}
+    if ambiguous is None:
+        ambiguous = set()
+    contexts = {}
     for p in points:
-        key = (p['start_date'], p['end_date'])
-        priority = (-int(p['filed'].replace('-', '')), preference.get(p['tag'], 999),
-                    p['accession'])
-        if key not in chosen or priority < chosen[key][0]:
-            chosen[key] = (priority, p)
-    return [chosen[k][1] for k in sorted(chosen, key=lambda k: k[1], reverse=True)[:limit]]
+        contexts.setdefault((p['start_date'], p['end_date']), []).append(p)
+    chosen = {}
+    for key, candidates in contexts.items():
+        latest = max(p['filed'] for p in candidates)
+        candidates = [p for p in candidates if p['filed'] == latest]
+        rank = min(preference.get(p['tag'], 999) for p in candidates)
+        preferred = [p for p in candidates if preference.get(p['tag'], 999) == rank]
+        # Date-only metadata cannot identify the newer of competing same-day
+        # filings. Duplicate frames with the same value are safe; conflicting
+        # values or taxonomies within the preferred concept are not.
+        if (len({p['accession'] for p in candidates}) != 1 or
+                len({(p['taxonomy'], p['tag'], p['value']) for p in preferred}) != 1):
+            ambiguous.add(key[1])
+            continue
+        chosen[key] = min(preferred, key=lambda p: (p['frame'], p['form']))
+    return [chosen[k] for k in sorted(chosen, key=lambda k: (k[1], k[0]), reverse=True)
+            if k[1] not in ambiguous][:limit]
 
 
 def trailing_four_quarters(db, cik, metric, period_end, asof):
@@ -650,7 +663,7 @@ NORMALIZED_CATALOG = {
     'cash_flow': ('operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'),
 }
 ADDITIVE_CASH_FLOW = {'operating_cash_flow', 'capital_expenditure', 'investing_cash_flow', 'financing_cash_flow', 'operating_cash_flow_continuing', 'operating_cash_flow_discontinued', 'investing_cash_flow_continuing', 'investing_cash_flow_discontinued', 'financing_cash_flow_continuing', 'financing_cash_flow_discontinued', 'depreciation_amortization', 'dividends_paid', 'share_repurchases'}
-NORMALIZATION_VERSION = '2.9'
+NORMALIZATION_VERSION = '3.0'
 
 
 def quarter_cash_flow(db, cik, metric, period_end, asof):
@@ -1350,8 +1363,14 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
         # Select only from reported duration anchors, never from an instant
         # balance-sheet fact or cumulative quarter cash flow.
         anchors = ('revenue', 'net_income', 'operating_income', 'operating_cash_flow')
-        ends = [p['end_date'] for metric in anchors
-                for p in history(db, cik, metric, period_type, asof, 1)]
+        ends = []
+        for metric in anchors:
+            ambiguous = set()
+            ends.extend(p['end_date'] for p in history(
+                db, cik, metric, period_type, asof, 1, ambiguous=ambiguous))
+            # An ambiguous latest period remains the latest observed period;
+            # don't silently fall back to an older summary.
+            ends.extend(ambiguous)
         if ends and (period_end is None or max(ends) > period_end):
             period_end = max(ends)
             period_basis = 'reported_duration_fact_period'
@@ -1380,17 +1399,19 @@ def normalized_statements(db, cik, period_type='annual', asof=None, period_end=N
                 frequency = 'instant' if metric in INSTANT else period_type
                 # Query the indexed exact date, not a truncated list of recent
                 # periods. Two different duration contexts remain ambiguous.
-                points = history(db, cik, metric, frequency, asof, 2, period_end=period_end)
+                ambiguous = set()
+                points = history(db, cik, metric, frequency, asof, 2,
+                                 period_end=period_end, ambiguous=ambiguous)
                 if len(points) == 1:
                     p = points[0]
                     value = {'value': p['value'], 'unit': p['unit'],
                              'start_date': p['start_date'], 'end_date': p['end_date'],
                              'method': 'reported', 'inputs': [p]}
-                elif not points and statement == 'balance_sheet':
+                elif not points and not ambiguous and statement == 'balance_sheet':
                     value = filed_balance.get(metric)
-                elif not points and statement == 'income_statement':
+                elif not points and not ambiguous and statement == 'income_statement':
                     value = filed_income.get(metric)
-                elif not points and statement == 'cash_flow':
+                elif not points and not ambiguous and statement == 'cash_flow':
                     value = filed_cash.get(metric)
             table.append({'metric': metric, 'status': 'available' if value else 'unavailable',
                           'observation': value})
@@ -1423,7 +1444,10 @@ def cash_flow_history(db, cik, metric, frequency='annual', asof=None, limit=8):
     ends = set()
     for f in frequencies:
         for anchor in ('revenue', 'net_income', 'operating_income', metric):
-            ends.update(p['end_date'] for p in history(db, cik, anchor, f, asof, 100))
+            ambiguous = set()
+            ends.update(p['end_date'] for p in history(
+                db, cik, anchor, f, asof, 100, ambiguous=ambiguous))
+            ends.update(ambiguous)
         ends.update(r[0] for r in db.execute(
             'SELECT DISTINCT period_end FROM filed_statement WHERE cik=? '
             'AND period_type=? AND filed<=? AND period_end<=? ORDER BY period_end DESC LIMIT 100',
@@ -1437,14 +1461,16 @@ def cash_flow_history(db, cik, metric, frequency='annual', asof=None, limit=8):
             if value is None:
                 value = reviewed_spgi_cash_flow(db, cik, metric, end, asof)
         else:
-            points = history(db, cik, metric, frequency, asof, 2, period_end=end)
+            ambiguous = set()
+            points = history(db, cik, metric, frequency, asof, 2,
+                             period_end=end, ambiguous=ambiguous)
             value = None
             if len(points) == 1:
                 p = points[0]
                 value = {'value': p['value'], 'unit': p['unit'],
                          'start_date': p['start_date'], 'end_date': end,
                          'method': 'reported', 'inputs': [p]}
-            elif not points:
+            elif not points and not ambiguous:
                 value = filed_annual_cash_observations(db, cik, end, asof).get(metric)
         result.append({'end_date': end, 'observation': value,
                        'status': 'available' if value is not None else 'unavailable'})

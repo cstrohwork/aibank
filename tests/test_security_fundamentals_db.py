@@ -744,6 +744,46 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(recovered['archived_facts'], 1)
         self.assertEqual(self.db.execute('SELECT value FROM fact').fetchone()[0], 120)
 
+    def test_history_rejects_conflicting_latest_filing_vintage(self):
+        cik = '0000000001'
+        source = pathlib.Path(self.temp.name) / (cik + '.json.gz')
+        point = {'taxonomy': 'us-gaap', 'tag': 'Revenues', 'unit': 'USD',
+                 'start': '2025-01-01', 'end': '2025-12-31', 'val': 100,
+                 'filed': '2026-02-01', 'accn': 'original', 'form': '10-K'}
+        previous = dict(point, start='2024-01-01', end='2024-12-31',
+                        filed='2025-02-01', accn='previous', val=80)
+        amended = dict(point, filed='2026-03-01', accn='correction', val=120,
+                       form='10-K/A')
+        record = {'cik': cik, 'entity_name': 'Example Corp',
+                  'retrieved_at': '2026-03-02T00:00:00+00:00',
+                  'source_url': 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json',
+                  'fields': {'revenue': []}}
+        def load(points):
+            record['fields']['revenue'] = points
+            with gzip.open(source, 'wt') as handle:
+                json.dump(record, handle)
+            sf.ingest(self.db, source)
+        for conflict in (dict(amended, val=121),
+                         dict(amended, accn='competing-filing', val=121)):
+            load([previous, point, amended, conflict])
+            self.assertEqual(sf.history(self.db, cik, 'revenue',
+                                        asof='2026-02-02')[0]['value'], 100)
+            self.assertEqual([p['value'] for p in sf.history(
+                self.db, cik, 'revenue', asof='2026-03-02')], [80])
+            view = sf.normalized_statements(self.db, cik, 'annual', '2026-03-02')
+            self.assertEqual(view['period_end'], point['end'])
+            revenue = next(row for row in view['statements']['income_statement']
+                           if row['metric'] == 'revenue')
+            self.assertIsNone(revenue['observation'])
+            self.assertIsNone(sf.metrics(self.db, cik, 'annual', '2026-03-02')
+                              ['observations']['revenue'])
+        # Same accession, same value, extra frame is a duplicate representation.
+        load([previous, point, amended, dict(amended, frame='CY2025')])
+        self.assertEqual(sf.history(self.db, cik, 'revenue',
+                                    asof='2026-03-02')[0]['value'], 120)
+        self.assertEqual(sf.metrics(self.db, cik, 'annual', '2026-03-02')
+                         ['observations']['revenue']['value'], 120)
+
     def test_vintage_selection_and_transactional_refresh(self):
         source = pathlib.Path(self.temp.name) / '0000000001.json.gz'
         record = {'cik': '0000000001', 'entity_name': 'Example Corp',
