@@ -14,6 +14,7 @@ import urllib.request
 import urllib.error
 from html.parser import HTMLParser
 from sec_statement_index import discover
+from ingest_sp1500_fundamentals import TAGS, INSTANT, SHARE_UNITS, PER_SHARE_UNITS
 
 PILOTS = {"NVDA": "0001045810", "AAPL": "0000320193", "SPGI": "0000064040", "KDP": "0001418135"}
 BASE = pathlib.Path("CapitalSignal/data/fundamentals/filed_statements")
@@ -150,10 +151,14 @@ def cached_quarters(cik):
     if obj.get("cik") != cik:
         raise ValueError("Quarterly cache identity mismatch")
     history = {}
-    instant = {"equity", "assets", "liabilities", "shares_outstanding"}
+    # Share the acquisition catalog's instant/duration and unit contract.
+    # Expanded balance-sheet concepts lack a start date; EPS and weighted
+    # shares use non-USD units.
     for key, values in obj["fields"].items():
-        unit = ("shares" if key == "shares_outstanding" else
-                "USD/shares" if key in ("eps_diluted", "dividends_per_share") else "USD")
+        if key not in TAGS:
+            continue
+        unit = ("shares" if key in SHARE_UNITS else
+                "USD/shares" if key in PER_SHARE_UNITS else "USD")
         by_end = {}
         for fact in values:
             val = fact.get("val")
@@ -166,14 +171,19 @@ def cached_quarters(cik):
                 ed, fd = dt.date.fromisoformat(end), dt.date.fromisoformat(filed)
                 if ed > fd or fd > dt.date.today():
                     continue
-                if key in instant:
+                if key in INSTANT:
                     if start:
                         continue
                 elif not start or not 75 <= (ed - dt.date.fromisoformat(start)).days <= 105:
                     continue
             except (ValueError, TypeError):
                 continue
-            if end not in by_end or filed > by_end[end]["filed"]:
+            tags = TAGS[key]
+            if fact.get("tag") not in tags:
+                continue
+            rank = (filed, -tags.index(fact["tag"]))
+            previous = by_end.get(end)
+            if previous is None or rank > (previous["filed"], -tags.index(previous["tag"])):
                 by_end[end] = fact
         history[key] = [by_end[end] for end in sorted(by_end)[-16:]]
     return {"source_url": obj["source_url"], "retrieved_at": obj["retrieved_at"],
