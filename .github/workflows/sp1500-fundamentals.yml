@@ -868,7 +868,11 @@ jobs:
           original = base/'fundamentals-refresh-staging'
           downloaded = base/'fundamentals-refresh-readback'
           snapshot = base/'standalone-fundamentals-pilot-readback'
-          app = create_app(snapshot)
+          pinned = json.loads((snapshot/'current.json').read_bytes())
+          app = create_app(snapshot, pinned['database']+'.json')
+          from security_fundamentals_projection import HISTORY_METRICS
+          prices = {'0001045810':'2026-01-23','0000320193':'2025-09-26',
+                    '0001418135':'2025-12-31','0000064040':'2025-12-31'}
           manifest_bytes = (downloaded/'manifest.json').read_bytes()
           assert manifest_bytes == (original/'manifest.json').read_bytes()
           manifest = json.loads(manifest_bytes)
@@ -899,12 +903,25 @@ jobs:
               assert bundle['issuer']['cik'] == cik
               assert bundle['generation'] == manifest['generation']
               assert bundle['as_of'] == manifest['as_of']
+              assert bundle['issuer'] == next(r for r in read('search', q=cik, limit=10)['results']
+                                               if r['cik'] == cik)
+              assert bundle['historical_fiscal_multiples'] == read(
+                  'multiples', cik=cik, asof=manifest['as_of'], price_date=prices[cik])
               coverage[cik] = {}
               for frequency in ('annual','quarterly'):
                   view = bundle['views'][frequency]
                   params = dict(cik=cik,frequency=frequency,asof=manifest['as_of'])
                   for route in ('normalized','filed','summary','multiples'):
                       assert view[route] == read(route, **params), (cik,frequency,route)
+                  assert set(view['history']) == set(HISTORY_METRICS)
+                  for metric in HISTORY_METRICS:
+                      assert view['history'][metric] == read(
+                          'history', metric=metric, limit=8, **params), (cik,frequency,metric)
+                  cash_metrics = ('operating_cash_flow','capital_expenditure')
+                  assert set(view['cash_flow_history']) == set(cash_metrics)
+                  for metric in cash_metrics:
+                      assert view['cash_flow_history'][metric] == read(
+                          'cash-flow-history', metric=metric, limit=8, **params), (cik,frequency,metric)
                   assert view['normalized']['coverage'] == row['coverage'][frequency]
                   assert len(view['filed']) == 3
                   assert all(r['cik']==cik and r['source_url'].startswith(
@@ -917,6 +934,9 @@ jobs:
           print('FUNDAMENTALS_REFRESH_PROJECTION_READBACK '+json.dumps({
               'generation':manifest['generation']['sha256'],'cutoff':manifest['as_of'],
               'bytes':total,'issuer_coverage':coverage,
+              'verified_history_series':4*2*len(HISTORY_METRICS),
+              'verified_cash_flow_series':4*2*2,
+              'verified_historical_multiple_views':4,
               'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),
               'scope':'transported website bundles reconciled to retained read model; no deployment'
           }),flush=True)
