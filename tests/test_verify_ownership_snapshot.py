@@ -25,6 +25,29 @@ except ModuleNotFoundError as error:
 
 
 class SnapshotVerificationTests(unittest.TestCase):
+    def test_snapshot_is_independent_of_filing_load_order(self):
+        filings = [
+            {"accession": "0000000002-26-000001", "form": "NPORT-P",
+             "registrant_cik": "2", "registrant_name": "Fund Trust", "series_id": "S000000001",
+             "fund_name": "Fund", "filing_date": "2026-11-01", "report_date": "2026-09-30",
+             "source": "https://www.sec.gov/Archives/edgar/data/2/fund.txt",
+             "holdings": [{"cusip": "67066G104", "balance": 4, "reported_value_usd": 600}]},
+            {"accession": "0000000001-26-000001", "form": "13F-HR",
+             "manager_cik": "1", "manager_name": "Firm", "filing_date": "2026-11-02",
+             "report_date": "2026-09-30", "source": "https://www.sec.gov/Archives/edgar/data/1/firm.txt",
+             "holdings": [{"cusip": "49271V100", "shares": 20, "value_usd": 500}]},
+        ]
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name, documents in (("first", filings), ("reversed", reversed(filings))):
+                with open_store(":memory:") as db:
+                    for doc in documents:
+                        digest = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+                        self.assertTrue(load_filing(db, doc, digest))
+                    export_snapshot(db, root / name)
+            self.assertEqual((root / "first" / "manifest.json").read_bytes(),
+                             (root / "reversed" / "manifest.json").read_bytes())
+
     def test_acceptance_evidence_survives_bundle_and_zip_restore(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

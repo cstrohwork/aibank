@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 
 import duckdb
 
@@ -37,11 +38,13 @@ def candidate_digest(db):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def revision_query(*, filed_through=False):
+def revision_query(*, filed_through=False, family="firm"):
     query = Path(__file__).with_name("ownership_revision.sql").read_text()
     clause = ""
     if filed_through:
-        clause = """WHERE family = 'firm' AND filing_date <= ?
+        if family not in {"firm", "fund"}:
+            raise ValueError("expected a firm or fund filing family")
+        clause = f"""WHERE family = '{family}' AND filing_date <= ?
                     AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
     return query.replace("/* filing cutoff */", clause)
 
@@ -302,32 +305,49 @@ LEGACY_SNAPSHOT_TABLES = (
     "filings", "firm_holdings", "fund_holdings", "ownership_revision_status",
 )
 SNAPSHOT_TABLES = (*LEGACY_SNAPSHOT_TABLES, "filing_date_evidence")
+# Export by logical key. DuckDB may insert or scan the same rows in a different physical order.
+SNAPSHOT_SORT_KEYS = {
+    "entities": "entity_id",
+    "entity_observations": "entity_id, accession, role",
+    "funds": "fund_id",
+    "securities": "security_id",
+    "issuer_observations": "security_id, issuer_id, observed_on, source",
+    "filings": "accession",
+    "firm_holdings": "accession, source_row",
+    "fund_holdings": "accession, source_row",
+    "ownership_revision_status": "accession",
+    "filing_date_evidence": "accession",
+}
 
 
 def export_snapshot(db, directory):
-    """Write an immutable local snapshot. Only a directory with a manifest is complete."""
-    directory.mkdir()
-    manifest = {"schema_version": 2, "tables": {}}
-    db.execute("BEGIN TRANSACTION")
-    try:
-        for table in SNAPSHOT_TABLES:
-            path = directory / (table + ".parquet")
-            order = " ORDER BY accession" if table == "ownership_revision_status" else ""
-            db.execute(f"COPY (SELECT * FROM {table}{order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)", [str(path)])
-            expected = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-            actual = db.execute("SELECT count(*) FROM read_parquet(?)", [str(path)]).fetchone()[0]
-            if actual != expected:
-                raise ValueError(f"snapshot count mismatch for {table}")
-            with path.open("rb") as source:
-                digest = hashlib.file_digest(source, "sha256").hexdigest()
-            manifest["tables"][table] = {"rows": actual, "bytes": path.stat().st_size, "sha256": digest}
-        db.execute("COMMIT")
-    except Exception:
-        db.execute("ROLLBACK")
-        raise
-    pending = directory / "manifest.json.tmp"
-    pending.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    pending.rename(directory / "manifest.json")
+    """Publish the complete immutable snapshot in a single directory rename."""
+    if directory.exists() or directory.is_symlink():
+        raise FileExistsError(f"snapshot already exists: {directory}")
+    with TemporaryDirectory(prefix=".ownership-snapshot-", dir=directory.parent) as temporary:
+        pending = Path(temporary)
+        manifest = {"schema_version": 2, "tables": {}}
+        db.execute("BEGIN TRANSACTION")
+        try:
+            for table in SNAPSHOT_TABLES:
+                path = pending / (table + ".parquet")
+                order = SNAPSHOT_SORT_KEYS[table]
+                db.execute(f"COPY (SELECT * FROM {table} ORDER BY {order}) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)",
+                           [str(path)])
+                expected = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                actual = db.execute("SELECT count(*) FROM read_parquet(?)", [str(path)]).fetchone()[0]
+                if actual != expected:
+                    raise ValueError(f"snapshot count mismatch for {table}")
+                with path.open("rb") as source:
+                    digest = hashlib.file_digest(source, "sha256").hexdigest()
+                manifest["tables"][table] = {"rows": actual, "bytes": path.stat().st_size, "sha256": digest}
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        (pending / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        # A concurrent publisher can win, but rename cannot replace its completed directory.
+        pending.rename(directory)
 
 
 def main():
