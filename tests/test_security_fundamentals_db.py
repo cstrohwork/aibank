@@ -1481,7 +1481,7 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(request('unknown')[0], '404 Not Found')
         # A static website staging projection is derived from the same pinned
         # read model, not a second issuer database or a production publication.
-        from security_fundamentals_projection import export_projection
+        from security_fundamentals_projection import export_projection, HISTORY_LIMIT, EXTRA_HISTORY, DERIVED_HISTORY
         import hashlib
         staging = root / 'website-stage'
         dates = {pairs[0][1]: '2026-01-23', pairs[1][1]: '2025-09-26',
@@ -1503,11 +1503,62 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                 for route in ('filed', 'normalized', 'summary', 'multiples'):
                     self.assertEqual(view[route], request(route, params)[1]['data'])
                 self.assertIsNone(view['multiples']['multiples']['pe'])
-                for metric in ('operating_cash_flow', 'capital_expenditure'):
-                    self.assertEqual(view['cash_flow_history'][metric], request('cash-flow-history',
-                        dict(params, metric=metric, limit=8))[1]['data'])
-                self.assertEqual(view['history']['revenue'], request('history',
-                    dict(params, metric='revenue', limit=8))[1]['data'])
+                def read(route, **params):
+                    status, payload = request(route, params)
+                    self.assertEqual(status, '200 OK')
+                    return payload['data']
+                history = view['statement_history']
+                assert history['schema_version'] == 1
+                dates = history['periods']
+                assert len(dates) <= HISTORY_LIMIT and dates == sorted(set(dates), reverse=True)
+                assert set(history['statements']) == set(sf.NORMALIZED_CATALOG)
+                assert set(history['derived']) == {m for m in DERIVED_HISTORY
+                                                   if frequency == 'quarterly' or not m.startswith('ttm_')}
+                sources = history['sources']
+                default_url = 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json'
+                assert all(len(src) == 10 and src[0] and src[1] and src[8] for src in sources)
+                assert len({tuple(src) for src in sources}) == len(sources)
+                def check_cell(cell, observation, calculated=False):
+                    if observation is None:
+                        assert cell is None
+                        return
+                    method = 'derived: ' + observation['formula'] if calculated else observation['method']
+                    assert cell[:4] == [observation['value'], observation['unit'],
+                                        observation['start_date'], method]
+                    assert all(type(i) is int and 0 <= i < len(sources) for i in cell[4])
+                    expected_refs = []
+                    for source in observation['inputs']:
+                        url = source.get('source_url')
+                        expected_refs.append([source.get(k) for k in (
+                            'accession', 'filed', 'form', 'taxonomy', 'tag', 'start_date',
+                            'end_date', 'value', 'unit')] + [None if url == default_url else url])
+                    assert [sources[i] for i in cell[4]] == expected_refs
+                for group, catalog in sf.NORMALIZED_CATALOG.items():
+                    actual = history['statements'][group]
+                    assert set(actual) == set(catalog + EXTRA_HISTORY[group])
+                    assert all(len(series) == len(dates) for series in actual.values())
+                assert all(len(series) == len(dates) for series in history['derived'].values())
+                extra = {}
+                for group, names in EXTRA_HISTORY.items():
+                    for metric in names:
+                        extra[metric] = read('history', **dict(params, metric=metric, limit=100,
+                                            frequency='instant' if metric in sf.INSTANT else frequency))
+                for idx, end in enumerate(dates):
+                    normalized = read('normalized', **dict(params, period_end=end))
+                    summary = read('summary', **dict(params, period_end=end))
+                    for group, rows in normalized['statements'].items():
+                        for row in rows:
+                            check_cell(history['statements'][group][row['metric']][idx], row['observation'])
+                        for metric in EXTRA_HISTORY[group]:
+                            points = [p for p in extra[metric] if p['end_date'] == end]
+                            obs = None
+                            if len(points) == 1:
+                                p = points[0]
+                                obs = {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
+                                       'method': 'reported', 'inputs': [p]}
+                            check_cell(history['statements'][group][metric][idx], obs)
+                    for metric, series in history['derived'].items():
+                        check_cell(series[idx], summary['derived'].get(metric), True)
             self.assertGreater(bundle['historical_fiscal_multiples']['multiples']['pe'], 0)
         # Execute the actual workspace script against the four real staged
         # bundles using a dependency-free DOM/fetch harness (not a browser).
@@ -1531,7 +1582,7 @@ class E {
   querySelector(tag){return this.all(tag)[0]||null}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)}
 }
-const ids=Object.fromEntries(['financialView','financialTabs','issuerTitle','issuerMeta','issuerSearch','issuerResults'].map(k=>[k,new E('div')]));
+const ids=Object.fromEntries(['financialView','financialTabs','issuerTitle','issuerMeta','issuerSearch','issuerResults','generationBadge','projectionStatus','marketCoverage','publishedFacts','publishedIssuers','annualCoverage','quarterlyCoverage','searchStatus'].map(k=>[k,new E('div')]));
 const securities=manifest.issuers.map(e=>({cik:e.cik,ticker:e.ticker,name:e.name}));
 let failure='',legacyFailure='',indexFailure='';
 const reply=(body,status=200)=>({status,ok:status===200,json:async()=>JSON.parse(body),arrayBuffer:async()=>{const b=Buffer.from(body);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}});
@@ -1541,7 +1592,7 @@ async function fetch(url){
   if(url.includes('/filed_statements/'))return reply('{}',404);
   if(url.includes('/read_projection/')){
     const name=url.split('/').at(-1);
-    if(name==='manifest.json'&&failure==='absent')return reply('{}',404);
+    if(failure==='absent')return reply('{}',404);
     if(name==='manifest.json'&&failure==='invalid-index')return reply(JSON.stringify({...manifest,issuers:[manifest.issuers[0],...manifest.issuers.slice(0,-1)]}));
     let body=fs.readFileSync(path.join(stage,name));
     if(name!=='manifest.json'&&failure==='corrupt'){body=Buffer.from(body);body[0]^=1}
@@ -1566,26 +1617,26 @@ const waitFor=async(predicate,description)=>{
 (async()=>{
   await waitFor(()=>view.textContent.includes('Database projection'),'initial verified projection');
   for(const e of manifest.issuers){
-    const button=ids.issuerResults.all('button').find(b=>b.textContent.startsWith(e.ticker+' ·'));
+    const button=ids.issuerResults.all('button').find(b=>b.textContent.startsWith(e.ticker));
     assert.ok(button,'issuer search '+e.ticker);
     await button.onclick();
     click(ids.financialTabs,'Financial Summary');
     assert.match(view.textContent,/Database projection · as of/);
-    assert.match(view.textContent,/Historical retrospective fiscal P\/E/);
-    assert.match(view.textContent,/Current multiples: unavailable/);
+    assert.match(view.textContent,/Retrospective fiscal P\/E/);
+    assert.match(view.textContent,/Validated dated price \/ share inputs required/);
     assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/')));
     for(const frequency of ['Annual','Quarterly']){
       click(view,frequency);
       assert.ok(view.all('h3').length>0);
       assert.match(view.textContent,/Period-aligned summary/);
-      assert.match(view.textContent,/normalized (annual|quarterly) history \(USD\)/i);
+      assert.match(view.textContent,/Historical performance/);
       for(const tab of ['Income Statement','Balance Sheet','Cash Flow']){
         click(ids.financialTabs,tab);
         click(view,'Normalized');
         assert.match(view.textContent,/catalog metrics across all statements/);
-        assert.match(view.textContent,/Method \/ provenance/);
+        assert.match(view.textContent,/Source \/ method/);
         assert.ok(view.all('table').length===1);
-        assert.ok(find(view,'Export CSV'));
+        assert.ok(find(view,'Export history CSV'));
         click(view,'As filed');
         assert.ok(view.all('table').length===1, e.ticker+' '+frequency+' '+tab+' '+view.textContent);
         assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/Archives/edgar/data/')));
@@ -1605,7 +1656,7 @@ const waitFor=async(predicate,description)=>{
       click(view,'As filed');
       assert.ok(view.all('a').some(a=>a.href?.startsWith('https://www.sec.gov/Archives/edgar/data/')));
       click(ids.financialTabs,'Estimates');
-      assert.match(view.textContent,/Legacy estimate inputs unavailable/);
+      assert.match(view.textContent,/requires unavailable issuer data/);
     }
   }
   failure='absent';
@@ -1631,7 +1682,7 @@ const waitFor=async(predicate,description)=>{
     ids.issuerSearch.value=e.cik;ids.issuerSearch.oninput();
     const matches=ids.issuerResults.all('button');
     assert.equal(matches.length,1);
-    assert.ok(matches[0].textContent.startsWith(e.ticker+' ·'));
+    assert.ok(matches[0].textContent.startsWith(e.ticker));
     await matches[0].onclick();
     assert.match(ids.financialView.textContent,/Database projection · as of/);
     assert.match(ids.issuerMeta.textContent,/Search limited to 4 staged issuers/);
