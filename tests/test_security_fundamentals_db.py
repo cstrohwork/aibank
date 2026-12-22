@@ -916,6 +916,19 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(before['derived']['free_cash_flow']['value'], 80)
         self.assertEqual(before['derived']['free_cash_flow']['input_accessions'], ['q1', 'q1'])
         self.assertIsNone(before['observations']['revenue'])
+        # Historical summary stays aligned even after a newer quarter is filed.
+        historical = sf.metrics(self.db, cik, 'quarterly', '2025-08-02', '2025-03-31')
+        self.assertEqual(historical['period_end'], '2025-03-31')
+        self.assertEqual(historical['period_selection_basis'], 'explicit_period_end')
+        self.assertEqual(historical['derived']['free_cash_flow']['value'], 80)
+        self.assertIsNone(historical['observations']['revenue'])
+        self.assertEqual(historical['statement_coverage'], sf.normalized_statements(
+            self.db, cik, 'quarterly', '2025-08-02', '2025-03-31')['coverage'])
+        unavailable = sf.metrics(self.db, cik, 'quarterly', '2025-07-31', '2025-06-30')
+        self.assertEqual(unavailable['statement_coverage']['available'], 0)
+        self.assertTrue(all(x is None for x in unavailable['derived'].values()))
+        with self.assertRaises(ValueError):
+            sf.metrics(self.db, cik, 'quarterly', '2025-05-01', '2025-06-30')
         # An explicit request for the unfiled Q2 must not leak Q2 or fall
         # back to Q1 observations. Check the complete statement coverage.
         unfiled = sf.normalized_statements(self.db, cik, 'quarterly', '2025-07-31',
@@ -1310,6 +1323,25 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                         self.assertGreater(body['data']['coverage']['available'], 0)
                     elif route == 'multiples':
                         self.assertIsNone(body['data']['multiples']['pe'])
+        # Historical summary API uses the same explicit period and coverage
+        # as the normalized view. Never return the latest available period
+        # when the requested period has no eligible source observations.
+        for _, cik in pairs:
+            current = request('normalized', {'cik': cik, 'frequency': 'annual'})[1]['data']
+            params = {'cik': cik, 'frequency': 'annual', 'period_end': current['period_end']}
+            status, payload = request('summary', params)
+            self.assertEqual(status, '200 OK')
+            self.assertEqual(payload['data']['period_end'], current['period_end'])
+            self.assertEqual(payload['data']['statement_coverage'], current['coverage'])
+            self.assertEqual(payload['data']['period_selection_basis'], 'explicit_period_end')
+            status, payload = request('summary', dict(params, period_end='1900-01-01'))
+            self.assertEqual(status, '200 OK')
+            self.assertEqual(payload['data']['period_end'], '1900-01-01')
+            self.assertEqual(payload['data']['statement_coverage']['available'], 0)
+            self.assertTrue(all(v is None for v in payload['data']['derived'].values()))
+            for invalid in (dict(params, period_end='20260101'),
+                            dict(params, asof='2000-01-01')):
+                self.assertEqual(request('summary', invalid)[0], '400 Bad Request')
         # Exact source drilldown from the same pinned read generation. Verify
         # pagination, cutoff, retained report links, and cross-issuer isolation.
         for _, cik in pairs:
