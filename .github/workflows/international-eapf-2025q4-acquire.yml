@@ -1,0 +1,43 @@
+name: Acquire authorized EAPF 2025 Q4 workbook
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/international-eapf-2025q4-acquire.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: startsWith(github.head_ref, 'international-eapf-2025q4-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Retrieve one workbook explicitly linked in public OGL holdings archive
+        run: |
+          set -euo pipefail
+          mkdir eapf-acquisition
+          url='https://www.eapf.org.uk/~/media/document-libraries/eapf2/investment-pages/holdings-data/eapf_holdings_-_31_dec_25_-_final.xlsx'
+          code=$(curl --silent --show-error --max-time 60 --max-filesize 10485760 --dump-header "$RUNNER_TEMP/headers.txt" --output "$RUNNER_TEMP/body" --write-out '%{http_code}' "$url")
+          echo "$code" > eapf-acquisition/http-status.txt
+          printf '%s\n' "$url" > eapf-acquisition/source-url.txt
+          grep -iE '^HTTP/|^content-type:|^location:|^content-length:' "$RUNNER_TEMP/headers.txt" > eapf-acquisition/http-evidence.txt || true
+          if [ "$code" != 200 ]; then echo "Public workbook unavailable, no alternate path or retry"; exit 1; fi
+          python - <<'PY'
+          import os,pathlib,zipfile,hashlib,json,datetime
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'body'
+          raw=p.read_bytes()
+          if not 0<len(raw)<=10485760 or not raw.startswith(b'PK'):raise SystemExit('Not a real XLSX, no bypass')
+          with zipfile.ZipFile(p) as z:
+              assert len(z.infolist())<=1000 and sum(x.file_size for x in z.infolist())<=120*1024*1024
+              assert {'xl/workbook.xml','[Content_Types].xml'}<=set(z.namelist()) and z.testzip() is None
+          dest=pathlib.Path('eapf-acquisition')
+          (dest/'source.xlsx').write_bytes(raw)
+          (dest/'receipt.json').write_text(json.dumps({'portfolio_as_of_date':'2025-12-31','retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'original_public_filing_date':None,'latest_position_specific_amendment_date':None},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eapf-2025q4-acquisition
+          path: eapf-acquisition/
+          retention-days: 90
+          if-no-files-found: error
