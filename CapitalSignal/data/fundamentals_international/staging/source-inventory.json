@@ -7,10 +7,11 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 12,
+    "staged_distinct_issuers": 13,
     "staged_jurisdictions": [
       "AU",
       "CA",
+      "CH",
       "DE",
       "DK",
       "FR",
@@ -19,8 +20,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 589,
-    "issuer_periods": 32,
+    "staged_rows": 636,
+    "issuer_periods": 35,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -383,6 +384,36 @@
       "cache_blob": "d51f05885a0425dae6110b2dfcfdf6441d3887c0",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed native JPY candidate; continuing-only revenue and operating metrics excluded to prevent mixed-scope margins; independent digest, cache overlap and bridge replay pending"
+    },
+    {
+      "cik": "0001114448",
+      "issuer": "NOVARTIS AG",
+      "jurisdiction": "CH",
+      "form": "20-F",
+      "accession": "0001114448-26-000004",
+      "filed": "2026-02-04",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS Accounting Standards as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/nvs-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/0001114448-26-000004-index.htm",
+      "stage_commit": "c45b0fa1046d39cb46d3e31840f0ec77db03224a",
+      "stage_blob": "d36afd08a6b06e480c7f59d61fcfe8fbda391787",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001114448/0001114448-26-000004.json",
+      "staged_rows": 47,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed native USD IFRS candidate; Sandoz FY2023 discontinued scope guarded; independent source/digest/raw overlap pending"
     }
   ],
   "sources": [
@@ -399,7 +430,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "12 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "13 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
