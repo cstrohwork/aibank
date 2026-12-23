@@ -1,0 +1,71 @@
+name: Verify MBH Bank dated issuer ownership structure
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-mnb-mbh-monthly.yml'
+      - 'scripts/stage_mnb_mbh_monthly.py'
+      - 'tests/test_mnb_mbh_monthly.py'
+permissions:
+  contents: read
+jobs:
+  source-stage:
+    if: startsWith(github.head_ref, 'international-hungary-mbh-monthly-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_mbh_monthly.py
+            tests/test_mnb_mbh_monthly.py
+      - name: Verify source-specific guards
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_mnb_mbh_monthly.py -v
+      - name: Bounded four unique date disclosures, Hungarian originals only
+        run: python scripts/stage_mnb_mbh_monthly.py mbh-handoff
+      - name: Verify offline stage replay and no raw distribution
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f mbh-handoff/receipt.json
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib,json,tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_mbh_monthly as a
+          p=Path('mbh-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['selected_documents']==4 and r['source_requests']<=8 and r['maximum_network_attempts']==16
+          assert not r['canonical_merge_performed'] and not r['raw_payload_redistributed'] and r['canonical_eligible']==0
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          with tempfile.TemporaryDirectory() as td,patch.object(a,'get',side_effect=AssertionError('offline replay prohibited source calls')):
+              assert a.batch(p)==r
+              for item in r['staged']:
+                  b=p/'staged'/item['bundle']; m=b/'manifest.json'
+                  assert hashlib.sha256(m.read_bytes()).hexdigest()==item['manifest_sha256']
+                  for name,entry in json.loads(m.read_text())['files'].items():
+                      f=b/name; raw=f.read_bytes()
+                      assert hashlib.sha256(raw).hexdigest()==entry['sha256'] and len(raw)==entry['bytes']
+                      if entry['rows'] is not None: assert len(raw.splitlines())==entry['rows']
+                  f=json.loads((b/'source.json').read_text())
+                  assert a.stage(f,Path(td))==item
+                  assert all(x.read_bytes()==(Path(td)/item['bundle']/x.name).read_bytes() for x in b.iterdir())
+                  assert len(f['reported_rows'])==7 and item['counts']['quarantined']==8
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-mbh-monthly-issue75-stage-${{ github.run_id }}
+          path: mbh-handoff/
+          retention-days: 90
+          if-no-files-found: error
