@@ -222,7 +222,7 @@
       "priority": "P0",
       "component": "Commercial product access and release security",
       "agent": "ChatGPT / Executive Supervisor",
-      "status": "isolated candidate implemented; local tests passed; production release blocked pending provider and infrastructure verification",
+      "status": "hardened isolated candidate; local checks passed; production blocked pending provider and private-infrastructure acceptance",
       "initiated_at": "2026-12-22",
       "started_at": "2026-12-22",
       "verified_completion_pct": null,
@@ -231,20 +231,24 @@
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/108",
         "https://github.com/cstrohwork/aibank/pull/109",
-        "https://github.com/cstrohwork/aibank/commit/4443192e897a5580abd11e19278fcc67cf52526b"
+        "https://github.com/cstrohwork/aibank/commit/4443192e897a5580abd11e19278fcc67cf52526b",
+        "https://github.com/cstrohwork/aibank/commit/59df73bd65623f7a0f1a10dc359b099db278748e",
+        "https://github.com/cstrohwork/aibank/issues/108#issuecomment-7977061543",
+        "https://github.com/cstrohwork/aibank/actions/runs/51232259426"
       ],
       "dependencies": [
         "Authorized identity/billing provider configuration",
         "Reviewed private serving infrastructure"
       ],
       "blockers": [
-        "Authorized customer identity and billing provider tenants not verified",
-        "Independent security review, immutable private serving backend and production access tests pending",
-        "Production DNS, repository visibility and live billing require explicit authorization under current constraints"
+        "No approved customer API origin, real test identities, or authorized identity/billing configuration available in the verification environment",
+        "Independent release review, provider-backed customer flows, private backend/storage and complete direct-origin inventory, production backup/restore and deployment unverified",
+        "Inherited general health-test failure independently diagnosed in #84/#105; latest exact-head CI pending",
+        "DNS, repository visibility and live billing changes remain owner-reserved"
       ],
-      "next_action": "Review candidate, verify tenant/secret-manager access without exposing secrets, inventory permitted data origins, build provider-verified staging and test release gates; maintain existing admin and data workflows.",
+      "next_action": "Verify exact-head CI and independent review; obtain approved existing provider and private serving configuration via authorized access; use real organization fixtures and read-only live probe, verify signed Stripe test lifecycle, complete origin inventory and backup/restore; preserve production and independent ingestion/publication lanes.",
       "last_verified_at": "2026-12-22",
-      "last_measurable_progress": "12 branch files read back exactly; 9/9 isolated tests passed, portal syntax checked. No live customer auth or data cutover."
+      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI running."
     },
     {
       "id": "CS-P3B",
