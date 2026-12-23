@@ -1,0 +1,266 @@
+{
+  "archive_index": "https://www.cnmv.es/Portal/Publicaciones/Descarga-Informacion-Individual?lang=en",
+  "batch_budget": "1 public ZIP, max 50 MiB compressed, 150 MiB expanded, 40 members, 200k rows; one bounded CI re-fetch; no account, fees, scraping or new writer",
+  "coverage_source": "https://www.cnmv.es/DocPortal/Estadisticas/Descarga-Informacion-Individual/Periodicidad-Descripcion_en.pdf",
+  "funds_issue": 21,
+  "handoff_issue": 75,
+  "inventory_as_observed": "2012–2026 year selectors; observed current-year months Jan–Aug (8 links; March and June quarterly). Latest quarterly link observed June 2026; no claim September available. FONDREGISTRO excludes free-investment and real-estate CIS. Source docs CHART files cover quarter-end cash portfolios, DER files separate commitments; late communications generally not included. Registry not entire market.",
+  "license_basis": "faithful reproduction without alteration and calculations permitted; MUST disclose source available free from CNMV before payment/subscription and each time providing data, links in separate window; no production commercial release until notice verified",
+  "license_evidence_url": "https://www.cnmv.es/portal/utilidades/notalegal?lang=en",
+  "priority_source_exclusions_addendum": [
+    {
+      "index": "https://www.gpif.go.jp/en/performance/last-years-results.html",
+      "market": "JP",
+      "source": "GPIF fiscal 2025 holdings",
+      "status": "excluded from bulk reuse; non-personal reproduction not allowed absent legal exception; no download or stage; EDINET bounded manual still existing",
+      "terms": "https://www.gpif.go.jp/en/disclaimer/"
+    },
+    {
+      "index": "https://www.nbim.no/en/investments/all-investments/",
+      "market": "NO",
+      "source": "NBIM all investments",
+      "status": "excluded; personal noncommercial reproduction only, repeated/systematic/automatic copies forbidden; marketplace terms distinct and no account creation",
+      "terms": "https://www.nbim.no/en/disclaimer/"
+    },
+    {
+      "index": "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1",
+      "market": "CA",
+      "source": "Statistics Canada pension assets by foreign/domestic holdings",
+      "status": "OGL but aggregated/non-position data, not stageable as ownership; SEDAR+ production exclusion persists"
+    },
+    {
+      "index": "https://www.australiansuper.com/investments/what-we-invest-in",
+      "market": "AU",
+      "source": "AustralianSuper statutory PHD",
+      "status": "semiannual public CSV; publisher-specific reuse rights unresolved; no retrieval or production use"
+    },
+    {
+      "index": "https://data.gov.sg/open-data-licence",
+      "market": "SG",
+      "source": "Singapore Open Data Licence",
+      "status": "commercial reuse only for specific covered datasets; position-level source not identified; GIC government-owned does not mean its website is covered"
+    }
+  ],
+  "reconciliation_holds": [
+    "137592 source observations = 130475 cash-market-value rows + 7117 derivative nominal, never add nominal to market value. No source shares. 48293 listed-equity reported, 48149 source-category and identifier candidates, zero canonical eligibility.",
+    "793 multi-class portfolios/3532 class-series observations; stage once at fund/compartment scope (2086 registry keys, 2067 reports, 19 absent not zero). 1369 repeated-ISIN rows within portfolio held; 420 missing/invalid cash ISIN; 13 negative market-value rows.",
+    "92 reported manager metadata observations, 3 portfolios missing manager; source financial-group relationship not ultimate parent; depositary not beneficial. #53/#75 reconciliation and cross-source fund/firm overlap outstanding.",
+    "1778 same-EUR NAV components comparable; 1278 residuals >1 EUR and 289 noncomparable currency or fields. Preserve source residual/market values and NAV separately; no balancing, no derived share ownership or portfolio % without reconciliation.",
+    "Source archive timestamp not publication; portfolio date from June month-end schema docs; retrieval bound only. Initial public filing and position amendments unknown. No trade dates inferred. License notice gating applies."
+  ],
+  "registry_dashboard_owner": "centralized supervisor consumes this source-specific receipt, avoids concurrent shared-file writes",
+  "source": "Comisión Nacional del Mercado de Valores (CNMV), Spain",
+  "source_snapshot": {
+    "expected_source_counts": {
+      "FOND": {
+        "cash_rows": 107127,
+        "derivative_commitment_rows": 6030,
+        "portfolio_report_keys": 1667,
+        "registry_portfolios": 1682
+      },
+      "SOC": {
+        "cash_rows": 23348,
+        "derivative_commitment_rows": 1087,
+        "portfolio_report_keys": 400,
+        "registry_portfolios": 404
+      }
+    },
+    "license_sha256": "9cfa73513b427a1fe0bdef58a84f2bcca5108fa5aa9001f56214d152f3988fc6",
+    "portfolio_as_of_date": "2026-06-30",
+    "report_month": "202606",
+    "retrieved_at": "2026-12-23T12:57:18+00:00",
+    "source_bytes": 8580653,
+    "source_documentation_sha256": "d3991a08b72305be784d743ca2f0e4db574c58267b68884d5e1beb90f9239025",
+    "source_index_sha256": "f5c177095d8a3068b0d9b85fc707580a7fc83bc14fe229e44a1a8dcb07740e7d",
+    "source_index_url": "https://www.cnmv.es/Portal/Publicaciones/Descarga-Informacion-Individual?lang=en",
+    "source_sha256": "18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070",
+    "source_url": "https://www.cnmv.es/webservices/verdocumento/ver?e=aI8loTPqUm5M4Rb%2ft29ZJqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S"
+  },
+  "status": "verified_local_public_raw_source_and_candidate_stage; canonical production unverified",
+  "verified_local_receipt": {
+    "canonical_merge_performed": false,
+    "cash_categories": {
+      "Adquisicion Temporal Activos": 1016,
+      "Depositos": 255,
+      "Deuda Publica Cotizada Mas 1 Anio": 6915,
+      "Deuda Publica Cotizada Memos 1 Anio": 2833,
+      "Entidades de Capital Riesgo": 162,
+      "IIC": 17658,
+      "InversionesDudosas": 153,
+      "Renta Fija Cotizada Mas 1 Anio": 41206,
+      "Renta Fija Cotizada Menos 1 Anio": 9373,
+      "Renta Fija No Cotizada": 2582,
+      "Renta Variable Cotizada": 48293,
+      "Renta Variable No Cotizada": 29
+    },
+    "cash_market_values_eur_by_type": {
+      "FI": "462802407372.00",
+      "SICAV": "17791665151.00"
+    },
+    "counts": {
+      "canonical_equity_eligible_rows": 0,
+      "cash_nav_compare_unavailable_currency_or_fields": 289,
+      "cash_residual_abs_gt_1_eur": 1278,
+      "cash_residual_abs_le_1_eur": 500,
+      "cash_rows": 130475,
+      "cash_same_currency_comparable_portfolios": 1778,
+      "conflicting_manager_identifiers": 0,
+      "derivative_commitment_rows": 7117,
+      "empty_cash_report_keys": 26,
+      "listed_equity_candidate_rows": 48149,
+      "listed_equity_reported_rows": 48293,
+      "manager_observations": 92,
+      "missing_invalid_cash_isin_rows": 420,
+      "negative_cash_market_values": 13,
+      "portfolio_report_keys": 2067,
+      "portfolios_missing_manager_observation": 3,
+      "quarantined_rows": 89443,
+      "registered_fund_or_sicav_entities": 1846,
+      "registry_portfolios": 2086,
+      "registry_without_portfolio_report": 19,
+      "reported_classes_or_series": 3532,
+      "reported_multi_class_portfolios": 793,
+      "same_portfolio_repeated_isin_rows": 1369,
+      "source_position_observations": 137592,
+      "valid_cash_isin_rows": 130055
+    },
+    "derivative_nominal_commitments_eur_by_type_not_market_values": {
+      "FI": "92190216316.00",
+      "SICAV": "3419612348.00"
+    },
+    "instrument_currencies": {
+      "AED": 5,
+      "AUD": 327,
+      "BRL": 79,
+      "CAD": 477,
+      "CHF": 1569,
+      "CLP": 9,
+      "CNY": 83,
+      "COP": 4,
+      "CZK": 3,
+      "DKK": 457,
+      "EUR": 92046,
+      "GBP": 3100,
+      "HKD": 793,
+      "HUF": 9,
+      "IDR": 37,
+      "ILS": 1,
+      "INR": 36,
+      "JPY": 1593,
+      "KRW": 146,
+      "MXN": 63,
+      "MYR": 25,
+      "NOK": 309,
+      "NZD": 16,
+      "PHP": 28,
+      "PLN": 45,
+      "SAR": 2,
+      "SEK": 691,
+      "SGD": 56,
+      "THB": 38,
+      "TRY": 19,
+      "TWD": 152,
+      "USD": 28224,
+      "ZAR": 33
+    },
+    "manifest_path": "es_cnmv_cis_quarterly/18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070/manifest.json",
+    "manifest_sha256": "7b513f19b536fb7bfca2762b26591608366ffe04b47d1ab675563f9fe2e6c335",
+    "portfolio_as_of_date": "2026-06-30",
+    "smoke_tests": [
+      {
+        "fund_name": "INVERBANSER, FI",
+        "instrument_currency": "USD",
+        "instrument_name": "ACCIONES|APPLE INC",
+        "market_value_eur": "1089401.00",
+        "reported_isin": "US0378331005",
+        "source_member": "FONDCART_202606.xml",
+        "source_portfolio_key": [
+          "FI",
+          "13",
+          "0"
+        ],
+        "source_row": 30
+      },
+      {
+        "fund_name": "WELZIA COYUNTURA, FI",
+        "instrument_currency": "USD",
+        "instrument_name": "Acciones|NVIDIA",
+        "market_value_eur": "753278.00",
+        "reported_isin": "US67066G1040",
+        "source_member": "FONDCART_202606.xml",
+        "source_portfolio_key": [
+          "FI",
+          "174",
+          "0"
+        ],
+        "source_row": 70
+      },
+      {
+        "fund_name": "ING DIRECT FONDO NARANJA STANDARD & POOR´S 500, FI",
+        "instrument_currency": "USD",
+        "instrument_name": "ACCIONES|KEURIG DR PEPPER INC.(KDP US)",
+        "market_value_eur": "788360.00",
+        "reported_isin": "US49271V1008",
+        "source_member": "FONDCART_202606.xml",
+        "source_portfolio_key": [
+          "FI",
+          "2240",
+          "0"
+        ],
+        "source_row": 427
+      },
+      {
+        "fund_name": "NUEVOS VALORES, S.A., SICAV",
+        "instrument_currency": "USD",
+        "instrument_name": "ACCIONES|APPLE INC",
+        "market_value_eur": "202679.00",
+        "reported_isin": "US0378331005",
+        "source_member": "SOCCART_202606.xml",
+        "source_portfolio_key": [
+          "SICAV",
+          "6",
+          "0"
+        ],
+        "source_row": 49
+      },
+      {
+        "fund_name": "NUEVOS VALORES, S.A., SICAV",
+        "instrument_currency": "USD",
+        "instrument_name": "ACCIONES|NVIDIA CORP",
+        "market_value_eur": "192708.00",
+        "reported_isin": "US67066G1040",
+        "source_member": "SOCCART_202606.xml",
+        "source_portfolio_key": [
+          "SICAV",
+          "6",
+          "0"
+        ],
+        "source_row": 58
+      }
+    ],
+    "source": "es_cnmv_cis_quarterly",
+    "source_counts": {
+      "FOND": {
+        "cash_rows": 107127,
+        "derivative_commitment_rows": 6030,
+        "portfolio_report_keys": 1667,
+        "registry_portfolios": 1682
+      },
+      "SOC": {
+        "cash_rows": 23348,
+        "derivative_commitment_rows": 1087,
+        "portfolio_report_keys": 400,
+        "registry_portfolios": 404
+      }
+    },
+    "source_sha256": "18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070",
+    "stage_counts": {
+      "entities": 2178,
+      "positions": 137592,
+      "quarantined": 89443,
+      "securities": 137592,
+      "source_documents": 1
+    }
+  },
+  "worker_issue": 20
+}
