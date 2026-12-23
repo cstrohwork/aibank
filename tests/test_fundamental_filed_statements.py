@@ -226,6 +226,43 @@ class ReviewedNativeLineTests(unittest.TestCase):
         self.assertEqual(self.view("2026-05-01")["status"],"newer_unreviewed_vintage")
         self.assertEqual(self.view()["status"],"reviewed_native_candidate_not_production")
 
+    def test_pinned_submissions_blocks_unmapped_amendment(self):
+        from security_fundamentals_reviewed_lines import git_blob_sha,load_submission_catalog
+        self.load()
+        self.assertEqual(self.view()["submissions_coverage"],"unverified")
+        payload=dict(cik=int(self.cik),filings=dict(recent=dict(
+            accessionNumber=[self.acc,"0001628280-26-999998"],
+            form=["20-F","20-F/A"],filingDate=["2026-04-16","2026-05-20"],
+            reportDate=["2025-12-31","2025-12-31"])))
+        raw=json.dumps(payload).encode()
+        with self.assertRaises(ValueError):
+            load_submission_catalog(self.db,raw,"0"*40,"2026-05-21")
+        with self.assertRaises(ValueError):
+            load_submission_catalog(self.db,raw,git_blob_sha(raw),"2026-05-19")
+        self.assertEqual(load_submission_catalog(self.db,raw,git_blob_sha(raw),"2026-05-21")["annual_notices"],2)
+        load_submission_catalog(self.db,raw,git_blob_sha(raw),"2026-05-21")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM reviewed_filing_notice").fetchone()[0],2)
+        self.assertEqual(self.view()["submissions_coverage"],"pinned_recent_window")
+        self.assertEqual(self.view("2026-05-19")["status"],"reviewed_native_candidate_not_production")
+        self.assertEqual(self.view("2026-05-20")["status"],"newer_unreviewed_vintage")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fact").fetchone()[0],0)
+
+    def test_cross_currency_new_vintage_does_not_leave_stale_view(self):
+        self.load()
+        new=self.batch()
+        new["checkpoint"]["accession"]="0001628280-26-999998"
+        for row in new["rows"]:
+            row["accession"]=new["checkpoint"]["accession"]
+            row["filed"]="2026-05-20"
+            row["currency"]="EUR"
+            row["unit"]=row["unit"].replace("TWD","EUR")
+            for key in ("source_url","filing_index_url"):
+                row[key]=row[key].replace("000162828026025362","000162828026999998")
+        self.load(new)
+        self.assertEqual(self.view()["status"],"reviewed_native_candidate_not_production")
+        self.assertEqual(self.view("2026-05-20")["status"],"competing_reviewed_vintage")
+        self.assertEqual(self.view("2026-05-20","EUR")["status"],"reviewed_native_candidate_not_production")
+
     def test_invalid_contract_and_immutable_vintage(self):
         from security_fundamentals_reviewed_lines import load_reviewed_batch
         raw=json.dumps(self.batch()).encode()
