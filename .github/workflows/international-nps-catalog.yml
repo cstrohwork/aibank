@@ -1,0 +1,31 @@
+name: Inspect South Korea NPS open data catalog
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/international-nps-catalog.yml'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: startsWith(github.head_ref, 'international-nps-holdings-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Inspect public catalog pages only
+        run: |
+          set -euo pipefail
+          mkdir nps-catalog
+          for id in 3070507 3070517; do
+            curl --fail --silent --show-error --max-time 45 --max-filesize 4000000 "https://www.data.go.kr/data/$id/fileData.do" -o "nps-catalog/$id.html"
+            curl --fail --silent --show-error --max-time 30 --max-filesize 1000000 "https://www.data.go.kr/catalog/$id/fileData.json" -o "nps-catalog/$id.json"
+          done
+          curl --fail --silent --show-error --max-time 30 --max-filesize 2000000 "https://www.data.go.kr/ugs/selectPortalPolicyView.do" -o nps-catalog/policy.html || true
+          curl --fail --silent --show-error --max-time 30 --max-filesize 2000000 "https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0006M0.do?tmpltdataSn=5932" -o nps-catalog/disclosure.html || true
+      - name: Retain bounded source catalog evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nps-catalog-inspection
+          path: nps-catalog/
+          retention-days: 7
+          if-no-files-found: error
