@@ -1484,10 +1484,10 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         from security_fundamentals_projection import export_projection, HISTORY_LIMIT, EXTRA_HISTORY, DERIVED_HISTORY
         import hashlib
         staging = root / 'website-stage'
-        dates = {pairs[0][1]: '2026-01-23', pairs[1][1]: '2025-09-26',
+        fiscal_price_dates = {pairs[0][1]: '2026-01-23', pairs[1][1]: '2025-09-26',
                  pairs[2][1]: '2025-12-31', pairs[3][1]: '2025-12-31'}
         exported = export_projection(dest, staging, [c for _, c in pairs],
-                                     '2026-12-19', dates)
+                                     '2026-12-19', fiscal_price_dates)
         self.assertEqual(exported['selected_issuer_count'], 4)
         self.assertEqual(exported['generation']['sha256'], manifest['sha256'])
         self.assertEqual(json.loads((staging / 'manifest.json').read_text()), exported)
@@ -1721,7 +1721,7 @@ const waitFor=async(predicate,description)=>{
                    str(dest), str(cli_stage), '--asof', '2026-12-19',
                    '--manifest', manifest['database'] + '.json']
         for _, cik in pairs:
-            command += ['--cik', cik, '--price-date', cik + '=' + dates[cik]]
+            command += ['--cik', cik, '--price-date', cik + '=' + fiscal_price_dates[cik]]
         run = subprocess.run(command, capture_output=True, text=True, timeout=25)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertEqual(json.loads(run.stdout), exported)
