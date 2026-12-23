@@ -214,11 +214,14 @@
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/152",
-        "https://github.com/cstrohwork/aibank/actions/runs/51362387257"
+        "https://github.com/cstrohwork/aibank/actions/runs/51362387257",
+        "https://ministers.finance.gov.au/financeminister/media-release/2023/10/04/new-disclosure-rules-future-fund",
+        "https://yearinreviewfy24.futurefund.gov.au/annual-highlights.html",
+        "https://content.futurefund.gov.au/FFMA%202024-25%20Annual%20Report.pdf"
       ],
       "frequency": "unknown",
       "jurisdiction": "AU",
-      "license_conditions": "Official index HTTP403; rights unresolved; no bypass.",
+      "license_conditions": "Official index HTTP403; rights unresolved; no bypass. Annual report CC BY 4.0 is explicitly publication-specific, not evidence of the separate semiannual holding file licence. Minister confirms statutory shares/value disclosures but does not grant reproduction rights; no bypass of index denial.",
       "license_state": "unverified",
       "license_url": null,
       "marketwide_ownership_denominator": null,
@@ -334,10 +337,10 @@
         {
           "as_of": "2026-12-23",
           "denominator": 107,
-          "processed": 57,
+          "processed": 69,
           "scope": "frozen 2026-12-22 index links verified across separate 2026-12-22 and 2026-12-23 issuer overviews",
           "unit": "issuer_pdf_links",
-          "detail": "57 distinct PDFs, nine Dec22 overviews and 48 Dec23; not a single snapshot or market denominator. 136 notification groups, 523 quantified lines, 469 source stage observations, 54 quantified ambiguity holds and 109 unquantified groups; 163 quarantine entries; none canonical."
+          "detail": "69 distinct PDFs, nine Dec22 overviews and 60 Dec23; not a single snapshot or market denominator. 163 notification groups, 571 quantified lines, 512 source stage observations, 59 quantified ambiguity holds and 126 unquantified groups; 185 quarantine entries; none canonical."
         },
         {
           "as_of": "2026-12-22",
@@ -349,11 +352,11 @@
         },
         {
           "as_of": "2026-12-23",
-          "denominator": 372,
-          "processed": 336,
-          "scope": "quantified source lines in 48 disjoint issuer documents with 2026-12-23 overview date",
+          "denominator": 420,
+          "processed": 379,
+          "scope": "quantified source lines in 60 disjoint issuer documents with 2026-12-23 overview date",
           "unit": "quantified_components",
-          "detail": "299 attached voting-right components and 37 equivalent instrument components; 36 quantified and 95 additional unquantified groups held, 119 notification checks; all aggregation withheld."
+          "detail": "332 attached voting-right components and 47 equivalent instrument components; 41 quantified and 112 additional unquantified groups held, 146 notification checks; all aggregation withheld."
         }
       ],
       "evidence_urls": [
@@ -370,7 +373,9 @@
         "https://github.com/cstrohwork/aibank/pull/179",
         "https://github.com/cstrohwork/aibank/actions/runs/51436963050/artifacts/17705994750",
         "https://github.com/cstrohwork/aibank/pull/183",
-        "https://github.com/cstrohwork/aibank/actions/runs/51447049984/artifacts/17711285672"
+        "https://github.com/cstrohwork/aibank/actions/runs/51447049984/artifacts/17711285672",
+        "https://github.com/cstrohwork/aibank/pull/189",
+        "https://github.com/cstrohwork/aibank/actions/runs/51458022598/artifacts/17716365117"
       ],
       "frequency": "event-driven current snapshot",
       "jurisdiction": "BE",
@@ -548,6 +553,42 @@
           "source_requests": 12,
           "source_bytes": 469602,
           "acquisition_elapsed_seconds": 20.201,
+          "interpretation_revision": "fsma-notification-temporal-v2"
+        },
+        {
+          "artifact_id": 17716365117,
+          "artifact_sha256": "90cfdb729bda8c952fe4c2ad2b2f67d51f10f1234321fa8eb55a41fa72d1ac28",
+          "artifact_bytes": 416413,
+          "artifact_expires_at": "2027-03-23T22:55:01Z",
+          "workflow_run_id": 51458022598,
+          "head_sha": "5b02d014badd51616e0e5d7e634c964534218e46",
+          "verified_issuer_documents": 12,
+          "notification_groups": 27,
+          "quantified_components": 48,
+          "staged_components": 43,
+          "held_quantified": 5,
+          "unquantified_groups": 17,
+          "canonical_eligible": 0,
+          "issuer_registry_ids": [
+            "0448746744",
+            "0452080178",
+            "0454201411",
+            "0456378070",
+            "0456810810",
+            "0458430512",
+            "0460798795",
+            "0461377728",
+            "0463541422",
+            "0464965639",
+            "0466460429",
+            "0467731030"
+          ],
+          "snapshot_overview_date": "2026-12-23",
+          "source_requests": 12,
+          "network_open_attempts": 12,
+          "maximum_network_open_attempts": 24,
+          "source_bytes": 152056,
+          "acquisition_elapsed_seconds": 21.229,
           "interpretation_revision": "fsma-notification-temporal-v2"
         }
       ],
@@ -1252,10 +1293,10 @@
         {
           "as_of": "2026-12-23",
           "denominator": 1117,
-          "processed": 49,
+          "processed": 60,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "49 disjoint source documents acquired and staged including held; corrected 31 nonadditive reported aggregate rows from 29 contributing docs, 20 held docs, 0 remaining failures, 0 canonical. Fourth and fifth batches corrected offline with unchanged source vintages, no incremental count for corrections; mutable category count not market coverage."
+          "detail": "60 disjoint source documents acquired and staged including held; corrected 40 nonadditive reported aggregate rows from 38 contributing docs, 23 docs with holds incl one partial (22 entirely held; contributors and hold docs overlap), 0 failures/canonical. Sixth batch narrow legal-form correction, unchanged source vintages; no incremental count for corrections."
         },
         {
           "as_of": "2026-12-23",
@@ -1288,6 +1329,14 @@
           "processed": 11,
           "as_of": "2026-12-23",
           "detail": "11 acquired PDFs and verified manifests, 9 aggregate rows/9 contributing docs, 2 held docs; zero canonical or failed, 4 extra rows vs prior interpretation only."
+        },
+        {
+          "unit": "catalogue_documents",
+          "scope": "Sixth anchored query selected disjoint records, 49 prior excluded; offline legal-form grammar correction",
+          "denominator": 11,
+          "processed": 11,
+          "as_of": "2026-12-23",
+          "detail": "11 acquired PDFs and manifests; 9 aggregate rows from 9 contributing docs, 3 docs with holds incl one partial, 2 entirely held; zero canonical or failed, 2 extra rows vs prior interpretation only."
         }
       ],
       "evidence_urls": [
@@ -1306,7 +1355,11 @@
         "https://github.com/cstrohwork/aibank/pull/182",
         "https://github.com/cstrohwork/aibank/actions/runs/51447047592/artifacts/17709659401",
         "https://github.com/cstrohwork/aibank/pull/186",
-        "https://github.com/cstrohwork/aibank/actions/runs/51447940716/artifacts/17711037163"
+        "https://github.com/cstrohwork/aibank/actions/runs/51447940716/artifacts/17711037163",
+        "https://github.com/cstrohwork/aibank/pull/188",
+        "https://github.com/cstrohwork/aibank/actions/runs/51457943968/artifacts/17715975465",
+        "https://github.com/cstrohwork/aibank/pull/193",
+        "https://github.com/cstrohwork/aibank/actions/runs/51458675425/artifacts/17716351360"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -1314,7 +1367,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Use latest corrected interpretation for second, fourth and fifth batches; preserve prior raw audit artifacts. Continue stable anchored selections after prior chain 49; source-level crossing and technical transmission kept separately; no derived filing/trade/as-of.",
+      "next_action": "Use latest corrected interpretation for second, fourth, fifth and sixth batches; preserve prior raw audit artifacts. Continue stable anchored selections after prior chain 60; source-level crossing and technical transmission kept separately; no derived filing/trade/as-of.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -1493,6 +1546,58 @@
           "recovery_source_requests": 0,
           "raw_vintage_unchanged": true,
           "prior_manifests_byte_identical": 6
+        },
+        {
+          "artifact_id": 17716351360,
+          "artifact_sha256": "74e573f0da0ab131dd47bcd81d95706b1fecf59311099f5612cff611b5efa531",
+          "artifact_bytes": 3201416,
+          "artifact_expires_at": "2027-03-23T22:58:58Z",
+          "workflow_run_id": 51458675425,
+          "head_sha": "77e8159ea414b5749661515c96c28d25207b037c",
+          "selected_documents": 11,
+          "staged_documents": 11,
+          "nonadditive_threshold_rows": 9,
+          "quarantined_documents": 3,
+          "wholly_quarantined_documents": 2,
+          "partial_quarantine_documents": 1,
+          "failed_documents": 0,
+          "canonical_eligible": 0,
+          "record_ids": [
+            "667700_20261204",
+            "667697_20261204",
+            "667696_20261204",
+            "667695_20261204",
+            "667694_20261204",
+            "667693_20261204",
+            "667691_20261204",
+            "667689_20261204",
+            "667687_20261204",
+            "667685_20261204",
+            "667679_20261204"
+          ],
+          "excluded_anchor_id": "667702_20261204",
+          "prior_chain_count": 49,
+          "source_requests": 12,
+          "raw_source_bytes": 1611575,
+          "metadata_bytes": 24786,
+          "acquisition_elapsed_seconds": 18.584,
+          "index_sha256": "565f3cf3b7f73d9bf1d2a638eef86163f6a42eaf981c6cf77c3d5000ac77a681",
+          "supersedes_interpretation_artifact_id": 17715975465,
+          "prior_partial_receipt": {
+            "artifact_sha256": "9e05f29fac86c92cfaaf8b0245d2902d2159493ea54fd4ba35f4c26dd6b82b59",
+            "artifact_bytes": 3195606,
+            "artifact_expires_at": "2027-03-23T22:54:32Z",
+            "workflow_run_id": 51457943968,
+            "head_sha": "52db94497aa9d8a98512766b5958906fedc140f8",
+            "staged_documents": 11,
+            "nonadditive_threshold_rows": 7,
+            "quarantined_documents": 5,
+            "failed_documents": 0,
+            "reason": "Explicit société anonyme/LLLP legal forms and matched exact PDF issuer SA suffix recovered offline; same original PDFs and capture vintages."
+          },
+          "recovery_source_requests": 0,
+          "raw_vintage_unchanged": true,
+          "prior_manifests_byte_identical": 9
         }
       ]
     },
@@ -1581,6 +1686,14 @@
           "processed": 3,
           "scope": "owner-priority quarter ends 2025Q4–2026Q3 listed",
           "unit": "quarterly_archive_links"
+        },
+        {
+          "unit": "disclosed_lookthrough_rows",
+          "scope": "June30 LPPI workbook all mixed-security source rows, existing raw archive offline interpretation correction",
+          "denominator": 4871,
+          "processed": 4871,
+          "as_of": "2026-06-30",
+          "detail": "4871 distinct source rows all held, old 4381 observations plus 490 originally missing/invalid ID held rows, same raw/vintage. 30 nonadditive summary lines and 5 totals separate; no new source request or portfolio date."
         }
       ],
       "evidence_urls": [
@@ -1593,15 +1706,18 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51389364877/artifacts/17687100672",
         "https://environment.data.gov.uk/dataset/2edf8251-2355-4d48-8b5f-aa7e9d3cd43f",
         "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
-        "https://github.com/cstrohwork/aibank/pull/184"
+        "https://github.com/cstrohwork/aibank/pull/184",
+        "https://github.com/cstrohwork/aibank/pull/190",
+        "https://github.com/cstrohwork/aibank/pull/194",
+        "https://github.com/cstrohwork/aibank/actions/runs/51459029496/artifacts/17716485677"
       ],
       "frequency": "quarterly (>=3 month lag)",
       "jurisdiction": "GB",
-      "license_conditions": "OGL factual positions attribution; third-party GICS/ICB and original raw Brunel workbook excluded from redistribution.",
+      "license_conditions": "OGL factual positions attribution; third-party classifications and original raw Brunel/LPPI workbooks excluded from redistribution. Redacted stage only.",
       "license_state": "permitted_attributed",
       "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       "marketwide_ownership_denominator": null,
-      "next_action": "Dec23 directory rechecked; June 30 remains latest, September not listed, Dec18 metadata update is not portfolio date. Continue recheck; reconcile instruments/parents and source reuse conditions before canonical; retain redacted stage only for Brunel. Repeat Dec23 recheck: 13 links, latest June 30, September absent; no new acquisition.",
+      "next_action": "Dec23 directory independently rechecked 13 links, latest June30, September absent; prior Dec18 catalog metadata update not portfolio date. June30 LPPI original restricted archive replayed offline with corrected redacted source stage #194. Verify class/instrument/parent/overlap and rights before canonical; preserve prior restricted raw and redacted holdings only.",
       "source_budget": "One workbook per source run, no retry storm",
       "source_id": "gb_eapf_quarterly",
       "source_kind": "pension_fund_disclosed_positions",
@@ -1635,32 +1751,62 @@
           "throughput_note": "Prior 17:03:53 UTC HTTP200 raw pin but parser failed sparse summary; one subsequent run exact hash confirmed, 3 tests and replay, no raw redistribution."
         },
         {
-          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51459029496/artifacts/17716485677",
+          "artifact_sha256": "a7d25f860fc33a3877a8ed9d56cbc0275c26db20382c0b066eb670f72443d7ea",
+          "artifact_bytes": 1471110,
+          "artifact_expires_at": "2027-03-23T23:00:58Z",
+          "workflow_run_id": 51459029496,
+          "head_sha": "1a72e3a8f3fdbb27df564bea51ca75119051cdcb",
           "canonical_eligible_rows": 0,
-          "coverage_scope": "mixed positions, 46 repeat rows held",
-          "evidence_url": "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7984359508",
+          "coverage_scope": "4,871 mixed LPPI disclosed look-through rows all held; 46 repeated ID observations, 304 missing and 186 invalid security IDs, 148 negative; 30 summary lines and 5 totals nonadditive and excluded. GBP 0.1748800 reconciliation discrepancy retained; no share or currency inference.",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/194#issuecomment-8012239380",
           "portfolio_as_of_date": "2026-06-30",
-          "quarantine_entries": 490,
-          "source_position_observations": 4381,
-          "artifact_sha256": "e142e3f00eadeb5e02a77b0e7fbb5ed22bb706e2c03db7d97a8ced99900709af",
-          "artifact_bytes": 1061592,
-          "artifact_expires_at": "2027-03-23T06:06:55Z",
-          "retention_note": "Original internal archive and pre-correction stage, not verified corrected artifact; #132 replayed immutable raw, must regenerate corrected redacted/canonical-safe stage; no raw third-party redistribution."
+          "quarantine_entries": 4871,
+          "source_position_observations": 4871,
+          "raw_source_bytes": 507630,
+          "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
+          "source_retrieved_at": "2026-12-23T06:07:13+00:00",
+          "manifest_sha256": "2d17d2788da217fe78e112725a4b0fcb8669657662cd16f0731ab7c5c383578e",
+          "derived_source_sha256": "a77b7cc262589258439d31520a45264e0ffc8bd68dc4d80302145a9c76a5308c",
+          "original_public_filing_date": null,
+          "position_specific_amendment_date": null,
+          "native_currency": null,
+          "valuation_currency": "GBP",
+          "source_requests": 0,
+          "supersedes_interpretation_artifact_id": 17633621031,
+          "raw_vintage_unchanged": true,
+          "prior_restricted_raw_artifact": {
+            "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
+            "artifact_sha256": "e142e3f00eadeb5e02a77b0e7fbb5ed22bb706e2c03db7d97a8ced99900709af",
+            "artifact_bytes": 1061592,
+            "artifact_expires_at": "2027-03-23T06:06:55Z",
+            "position_observations": 4381,
+            "quarantine_entries": 490
+          },
+          "retention_note": "Corrected redacted interpretation only; original raw and pre-correction stage retained restricted. 4,381 prior quantity/value pairs identical, 490 already present source rows included as held; not a new source vintage.",
+          "composition": {
+            "equity": 1281,
+            "fixed_income": 2735,
+            "other": 846,
+            "private": 9
+          },
+          "lookthrough_total_gbp": "5276220845.5148802",
+          "summary_lookthrough_discrepancy_gbp": "0.1748800"
         }
       ]
     },
     {
       "acquisition_route": "Free NSM search/CSV and bounded document retrieval; no bulk API assumed",
       "canonical_release_verified": false,
-      "constraints": "Threshold crossing, issuer notification and dated RNS publication distinct; original public filing lineage, portfolio date, latest position-specific amendment, trade, verified shares and native currency unknown. Eighteen #159/#178/#184 event totals nonadditive, no parent rollup; prior sample #122 separate contract, #75 canonical held.",
+      "constraints": "Threshold crossing, issuer notification and dated RNS publication distinct; original public filing lineage, portfolio date, latest position-specific amendment, trade, verified shares and native currency unknown. Twenty-four #159/#178/#184/#190 event totals nonadditive, no parent rollup; prior sample #122 separate contract, #75 canonical held.",
       "coverage_metrics": [
         {
           "unit": "documents",
-          "scope": "19 distinct source notices across #122 #159 #178 #184, discovery population unknown",
+          "scope": "25 distinct source notices across #122 #159 #178 #184 #190, discovery population unknown",
           "denominator": null,
-          "processed": 19,
+          "processed": 25,
           "as_of": "2026-12-23",
-          "detail": "One #122 plus three disjoint six-document selections #159, #178, #184; source events not market census; no raw FCA redistribution."
+          "detail": "One #122 plus four disjoint six-document selections #159, #178, #184, #190; source events not market census; no raw FCA redistribution."
         },
         {
           "unit": "documents",
@@ -1685,6 +1831,14 @@
           "processed": 6,
           "as_of": "2026-12-23",
           "detail": "6 reported threshold rights rows, 6 held, 5 unique issuer ISINs, 549433 raw source bytes, 9.571266 seconds, zero failures/canonical."
+        },
+        {
+          "unit": "documents",
+          "scope": "six new predetermined December corporate public search-discovery records #190",
+          "denominator": 6,
+          "processed": 6,
+          "as_of": "2026-12-23",
+          "detail": "6 reported threshold rights rows, 6 held, 5 unique issuer ISINs, 496829 raw source bytes, 11.370464 seconds, zero failures/canonical. Same-header two different events not amendments inferred; lineage held."
         }
       ],
       "evidence_urls": [
@@ -1695,7 +1849,9 @@
         "https://github.com/cstrohwork/aibank/pull/178",
         "https://github.com/cstrohwork/aibank/actions/runs/51436826064/artifacts/17705428258",
         "https://github.com/cstrohwork/aibank/pull/184",
-        "https://github.com/cstrohwork/aibank/actions/runs/51447404631/artifacts/17711770318"
+        "https://github.com/cstrohwork/aibank/actions/runs/51447404631/artifacts/17711770318",
+        "https://github.com/cstrohwork/aibank/pull/190",
+        "https://github.com/cstrohwork/aibank/actions/runs/51458112401/artifacts/17714153557"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
@@ -1743,6 +1899,24 @@
           "acquisition_elapsed_seconds": 9.571266,
           "raw_payload_redistributed": false,
           "failed_documents": 0
+        },
+        {
+          "artifact_id": 17714153557,
+          "artifact_sha256": "79f802bfdb17aeff19154a91af0ac073e2e17474238826dc8bac7be2e3762428",
+          "artifact_bytes": 35046,
+          "artifact_expires_at": "2027-03-23T22:55:33Z",
+          "workflow_run_id": 51458112401,
+          "head_sha": "83c1ef378af333a02f32496a910b22fbc4dda53a",
+          "selected_documents": 6,
+          "source_position_rows": 6,
+          "quarantined_rows": 6,
+          "unique_issuer_isins": 5,
+          "canonical_eligible": 0,
+          "raw_source_bytes": 496829,
+          "acquisition_elapsed_seconds": 11.370464,
+          "raw_payload_redistributed": false,
+          "failed_documents": 0,
+          "source_requests": 6
         }
       ]
     },
@@ -1925,7 +2099,8 @@
         "https://equiniti.com/uk/services/eq-boardroom/eq-insight/",
         "https://www.legislation.gov.uk/ukpga/2006/46/section/116",
         "https://www.legislation.gov.uk/ukpga/2006/46/section/117",
-        "https://github.com/cstrohwork/aibank/pull/184"
+        "https://github.com/cstrohwork/aibank/pull/184",
+        "https://github.com/cstrohwork/aibank/pull/190"
       ],
       "frequency": "monthly target",
       "jurisdiction": "GB",
@@ -3344,7 +3519,7 @@
       "marketwide_ownership_denominator": null,
       "constraints": "Issuer-reported named shareholders and free float, not registrar/nominee or beneficial holdings and not fund portfolio; unknown class, security ISIN, shares, currency, parent, initial public filing lineage, latest position amendment and trade date. Hungarian October original controls over conflicting English body; duplicate September publication excluded without inferred amendment.",
       "source_budget": "4 preselected packages/run, 8 logical requests, max 16 network attempts, serial bounded retry",
-      "next_action": "Only #75 validates unresolved identity/class/lineage/overlap before any admission; preserve immutable capture and actual as-of dates. Locate March/June official monthly original source packages and reuse conditions; no assumed monthly universe.",
+      "next_action": "Only #75 validates unresolved identity/class/lineage/overlap before any admission; preserve immutable capture and actual as-of dates. Locate March/June official monthly original source packages and reuse conditions; no assumed monthly universe. Discovered Aug31 supplemental original, Nov30 same-date issuer-level class/ISIN voting-right denominator and June30 issuer share capital; no new acquisition, no inferred shares or class assignment. June/Mar monthly named holder originals still unverified.",
       "coverage_metrics": [
         {
           "unit": "selected_issuer_monthly_packages",
@@ -3401,7 +3576,10 @@
         "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K16194%2F2026&id=894716",
         "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K490542%2F2026&id=941123",
         "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K549980%2F2026&id=945115",
-        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K598012%2F2026&id=949299"
+        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K598012%2F2026&id=949299",
+        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K444618%2F2026&id=936855",
+        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K591251%2F2026&id=948563",
+        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K330407%2F2026&id=926109"
       ],
       "vintages": [
         {
@@ -3575,6 +3753,188 @@
               "source_document_publication_date": "2026-12-04"
             }
           ]
+        }
+      ]
+    },
+    {
+      "source_id": "hu_mnb_amundi_index_fund_securities",
+      "jurisdiction": "HU",
+      "source_kind": "fund_reported_security_valuation_table",
+      "source_url": "https://kozzetetelek.mnb.hu/en/kozzetetelek?viewid=K433089%2F2026",
+      "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+      "license_state": "conditional",
+      "license_conditions": "MNB OAM directly obtained information factual reuse notice subject to accuracy, attribution, transformation disclosure, no framing; third-party report rights caveat. Only redacted transformed facts and raw digests in private artifact, no PDF/HTML redistribution or direct manager-site scrape.",
+      "acquisition_route": "Bounded Hungarian-original official MNB OAM published fund report and portal metadata; 1/7 catalogue report links.",
+      "frequency": "semiannual",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "stage_state": "bounded_source_stage",
+      "constraints": "19 security rows fully reconcile to reported securities asset category; source values in HUF not shares or verified market_value basis; fund-level not manager/firm or unit share class ownership; no indirect lookthrough, cash instrument detail or market coverage. A/I active, C inactive unit classes metadata not separate portfolios. Native instrument currency, shares, trade, first disclosure, amendment, ultimate parent unknown. All positive values held for identity/source reconciliation; explicit zero cells held not positive positions.",
+      "source_budget": "1 preselected report plus metadata per run, 2 logical requests, max 4 network attempts; bounded 1 recovery attempt used (same raw hashes).",
+      "next_action": "Extend document-specific H1 OAM fund catalogue only within rights gates, diversify priority-market report sources, preserve actual vintage; #75 reconcile fund, security, manager, class and overlapping sources before release.",
+      "evidence_urls": [
+        "https://kozzetetelek.mnb.hu/en/kozzetetelek?viewid=K433089%2F2026",
+        "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K433089%2F2026&id=934807",
+        "https://github.com/cstrohwork/aibank/pull/192",
+        "https://github.com/cstrohwork/aibank/actions/runs/51458550868/artifacts/17715927495",
+        "https://github.com/cstrohwork/aibank/actions/runs/51458747568/artifacts/17716355652"
+      ],
+      "coverage_metrics": [
+        {
+          "unit": "selected_report_documents",
+          "scope": "one deliberately selected H1 official fund report",
+          "denominator": 1,
+          "processed": 1,
+          "as_of": "2026-12-23",
+          "detail": "One original document recovered, two dates reported; no new unique doc from retry."
+        },
+        {
+          "unit": "catalogue_report_links",
+          "scope": "MNB K433089/2026 seven H1 fund-report links (announcement excluded)",
+          "denominator": 7,
+          "processed": 1,
+          "as_of": "2026-12-23",
+          "detail": "One selected and validated; six not acquired, not all manager funds/market."
+        },
+        {
+          "unit": "owner_priority_quarter_ends",
+          "scope": "four requested quarter ends Dec25/Mar26/Jun26/Sep26 for this specific fund",
+          "denominator": 4,
+          "processed": 2,
+          "as_of": "2026-12-23",
+          "detail": "Two actual portfolio dates reported in a semiannual report; March/September not established."
+        },
+        {
+          "unit": "reported_security_value_cells",
+          "scope": "all 19 explicit security table cells at this fund date, including zeros",
+          "denominator": 19,
+          "processed": 19,
+          "as_of": "2025-12-31",
+          "detail": "16 positive value observations withheld, 3 explicitly zero held; all table values reconcile to reported HUF security totals."
+        },
+        {
+          "unit": "reported_security_value_cells",
+          "scope": "all 19 explicit security table cells at this fund date, including zeros",
+          "denominator": 19,
+          "processed": 19,
+          "as_of": "2026-06-30",
+          "detail": "18 positive value observations withheld, 1 explicitly zero held; all table values reconcile to reported HUF security totals."
+        }
+      ],
+      "vintages": [
+        {
+          "portfolio_as_of_date": "2025-12-31",
+          "source_document_publication_date": "2026-08-27",
+          "report_prepared_date": "2026-08-27",
+          "source_position_observations": 16,
+          "quarantine_entries": 19,
+          "canonical_eligible_rows": 0,
+          "source_value_cells": 19,
+          "explicit_zero_cells": 3,
+          "valuation_currency": "HUF",
+          "native_currency": null,
+          "original_public_filing_date": null,
+          "position_specific_amendment_date": null,
+          "reported_security_value_huf": 6812058028,
+          "reported_fund_nav_huf": 6880051616,
+          "coverage_scope": "complete securities value table, not quantities or total portfolio lookthrough",
+          "evidence_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K433089%2F2026&id=934807",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51458747568/artifacts/17716355652",
+          "raw_pdf_sha256": "de29e4e89feaa921683dc898c6329176af0abfce702ec308c9bec8e57a584930",
+          "retention_note": "Redacted transformed factual extract only, raw digests preserved; two dates from same report, nonadditive."
+        },
+        {
+          "portfolio_as_of_date": "2026-06-30",
+          "source_document_publication_date": "2026-08-27",
+          "report_prepared_date": "2026-08-27",
+          "source_position_observations": 18,
+          "quarantine_entries": 19,
+          "canonical_eligible_rows": 0,
+          "source_value_cells": 19,
+          "explicit_zero_cells": 1,
+          "valuation_currency": "HUF",
+          "native_currency": null,
+          "original_public_filing_date": null,
+          "position_specific_amendment_date": null,
+          "reported_security_value_huf": 9117833013,
+          "reported_fund_nav_huf": 9165171972,
+          "coverage_scope": "complete securities value table, not quantities or total portfolio lookthrough",
+          "evidence_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K433089%2F2026&id=934807",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51458747568/artifacts/17716355652",
+          "raw_pdf_sha256": "de29e4e89feaa921683dc898c6329176af0abfce702ec308c9bec8e57a584930",
+          "retention_note": "Redacted transformed factual extract only, raw digests preserved; two dates from same report, nonadditive."
+        }
+      ],
+      "batch_receipts": [
+        {
+          "artifact_id": 17716355652,
+          "artifact_sha256": "b566b62c9d52a33bd5dcac221ea379521f145ff91c900f3a1189e2fc1db94a3b",
+          "artifact_bytes": 13795,
+          "artifact_expires_at": "2027-03-23T22:59:25Z",
+          "workflow_run_id": 51458747568,
+          "head_sha": "fc1ea8baec9088dd3cc8a41af135822e55f8a64c",
+          "selected_documents": 1,
+          "staged_documents": 1,
+          "position_observations": 34,
+          "quarantine_entries": 38,
+          "source_documents": 1,
+          "reported_security_ids": 19,
+          "canonical_eligible": 0,
+          "source_requests": 2,
+          "maximum_network_attempts": 4,
+          "raw_pdf_bytes": 446252,
+          "raw_metadata_bytes": 23941,
+          "raw_pdf_sha256": "de29e4e89feaa921683dc898c6329176af0abfce702ec308c9bec8e57a584930",
+          "raw_metadata_sha256": "7e072801ab7d3c8bb1dc5a8b253805455b98ad7aa8c45369bbfa4db7ddd631d8",
+          "acquisition_elapsed_seconds": 5.239,
+          "raw_payload_redistributed": false,
+          "records": [
+            {
+              "bundle": "mnb_amundi_hu_index_fund_halfyear/6d009160e1ee552d1a38253c5977f80f92e3a2a580b8dfbebea6721ce5d3a440",
+              "counts": {
+                "entities": 2,
+                "positions": 34,
+                "quarantined": 38,
+                "securities": 19,
+                "source_documents": 1
+              },
+              "date_counts": {
+                "2025-12-31": {
+                  "positions": 16,
+                  "quarantined": 19,
+                  "source_cells": 19,
+                  "zero_cells": 3
+                },
+                "2026-06-30": {
+                  "positions": 18,
+                  "quarantined": 19,
+                  "source_cells": 19,
+                  "zero_cells": 1
+                }
+              },
+              "manifest_sha256": "58099bab17f115824f82373d2182621eaa7e7d7062f0a9a2e1a6e204b1dda7e3",
+              "raw_metadata_bytes": 23941,
+              "raw_metadata_sha256": "7e072801ab7d3c8bb1dc5a8b253805455b98ad7aa8c45369bbfa4db7ddd631d8",
+              "raw_pdf_bytes": 446252,
+              "raw_pdf_sha256": "de29e4e89feaa921683dc898c6329176af0abfce702ec308c9bec8e57a584930",
+              "record_id": "K433089/2026",
+              "source_document_publication_date": "2026-08-27",
+              "valid_isins": 19
+            }
+          ],
+          "prior_failed_receipt": {
+            "workflow_run_id": 51458550868,
+            "head_sha": "dbc5962714b252dfc126a8536b8bed9583ce2475",
+            "artifact_id": 17715927495,
+            "artifact_sha256": "018501c281c26fc2ae00916192bc7e086563e83407a7874c5628d877343718af",
+            "artifact_bytes": 554,
+            "source_requests": 2,
+            "elapsed_seconds": 4.436,
+            "failed_documents": 1,
+            "root_cause": "PDF security table start heading layout whitespace; bounded retry after regex fix; identical raw metadata and PDF digests."
+          },
+          "total_logical_requests_including_recovery": 4,
+          "raw_source_payload_unchanged": true
         }
       ]
     }
