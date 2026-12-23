@@ -3,12 +3,13 @@
 
 import argparse
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
 import re
+from zoneinfo import ZoneInfo
 
 
 POSITION_COLUMNS = (
@@ -16,6 +17,7 @@ POSITION_COLUMNS = (
     "shares", "value_usd", "accession", "source_row", "filing_date", "source_url",
 )
 MAX_PAGE_SIZE = 250
+UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 PHASE_STATUSES = {"staged": ("staged", "active"),
                   "activated": ("active", "retired"),
                   "rolled-back": ("retired", "active")}
@@ -122,10 +124,33 @@ def verify_audit_coverage(audit):
     if release_date is not None and release_date < report_period:
         raise ValueError("audit release date precedes the reporting period")
     cutoff = None
-    if "filed_through" in audit:
-        cutoff = date.fromisoformat(audit["filed_through"])
+    modes = audit.keys() & {"filed_through", "known_through"}
+    if len(modes) > 1:
+        raise ValueError("audit mixes filing-date and knowledge-date cutoffs")
+    if modes:
+        cutoff = date.fromisoformat(audit[next(iter(modes))])
         if release_date is None or not report_period <= cutoff <= release_date:
             raise ValueError("audit filing cutoff is outside the reporting and release dates")
+
+    evidence_fields = {"accepted_at_epoch_us", "missing_acceptance_source_rows"}
+    if "known_through" in modes:
+        accepted = audit.get("accepted_at_epoch_us")
+        missing = audit.get("missing_acceptance_source_rows")
+        if (not isinstance(accepted, dict) or accepted.keys() != {row[7] for row in audit["rows"]}
+                or any(type(instant) is not int for instant in accepted.values())):
+            raise ValueError("audit acceptance evidence differs from published accessions")
+        if (not isinstance(missing, dict) or missing.keys() != coverage.keys()
+                or any(type(count) is not int or count < 0 for count in missing.values())):
+            raise ValueError("invalid missing acceptance coverage")
+        try:
+            zone = ZoneInfo("America/New_York")
+            if any((UTC_EPOCH + timedelta(microseconds=instant)).astimezone(zone).date() > cutoff
+                   for instant in accepted.values()):
+                raise ValueError("audit position was accepted after the knowledge cutoff")
+        except OverflowError as error:
+            raise ValueError("audit acceptance instant is outside the supported range") from error
+    elif audit.keys() & evidence_fields:
+        raise ValueError("audit acceptance evidence requires a knowledge cutoff")
 
     counts = dict.fromkeys(coverage, 0)
     reporters = {scope: set() for scope in coverage}

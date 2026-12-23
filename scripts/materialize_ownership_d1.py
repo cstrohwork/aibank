@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
 from ownership_store import knowledge_date_sql, revision_query
+from verify_ownership_d1_readback import verify_audit_coverage
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -262,7 +263,7 @@ def publish_stage(output, files):
 
 
 def materialize(snapshot, manifest_sha256, output, *, period, release_date, tickers, max_rows,
-                max_chunk_bytes=None, filed_through=None):
+                max_chunk_bytes=None, filed_through=None, known_through=None):
     if not re.fullmatch(r"[0-9a-f]{64}", manifest_sha256):
         raise ValueError("the exact reviewed snapshot manifest digest is required")
     tickers = sorted(set(tickers))
@@ -272,7 +273,10 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         raise ValueError("staging chunk byte budget must be positive")
     if release_date < period:
         raise ValueError("release date cannot precede the reporting period")
-    if filed_through is not None and not period <= filed_through <= release_date:
+    if filed_through is not None and known_through is not None:
+        raise ValueError("choose either filing date or knowledge date")
+    cutoff = known_through if known_through is not None else filed_through
+    if cutoff is not None and not period <= cutoff <= release_date:
         raise ValueError("filing cutoff must fall between the reporting period and release date")
     securities = {ticker: "cusip:" + ISSUERS[ticker][1] for ticker in tickers}
     coverage = {lane + ":" + ticker: 0 for lane in ("firm", "fund") for ticker in tickers}
@@ -281,9 +285,10 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     filings_by_scope = {scope: set() for scope in coverage}
     ticker_by_security = {security: ticker for ticker, security in securities.items()}
     rows, filings = [], {}
+    missing_acceptance = dict.fromkeys(coverage, 0)
     with open_snapshot_reader(snapshot, manifest_sha256) as db:
         db.execute("SET threads=2")
-        if filed_through is None and db.execute("""
+        if cutoff is None and db.execute("""
             SELECT EXISTS (SELECT 1 FROM filings WHERE report_date = ? AND filing_date > ?)
         """, [period, release_date]).fetchone()[0]:
             raise ValueError("snapshot has filings after the release date; use a filing cutoff for historical staging")
@@ -297,8 +302,17 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         for lane in ("firm", "fund"):
             positions, counts = select_positions(
                 db, lane, period, list(securities.values()), max_rows - len(rows),
-                filed_through=filed_through, hold_additive_identity_changes=True,
+                filed_through=filed_through, known_through=known_through, hold_additive_identity_changes=True,
             )
+            if known_through is not None:
+                for security, count in db.execute(f"""
+                    SELECT h.security_id, count(*)
+                    FROM {lane}_holdings h JOIN filings f USING (accession)
+                    WHERE f.report_date = ? AND f.filing_date <= ? AND f.accepted_at IS NULL
+                      AND h.security_id IN (SELECT unnest(?))
+                    GROUP BY h.security_id
+                """, [period, known_through, list(securities.values())]).fetchall():
+                    missing_acceptance[lane + ":" + ticker_by_security[security]] = count
             for security, outcome, count in counts:
                 reconciliation[lane + ":" + ticker_by_security[security]][outcome] = count
             for (security, reporter, name, reported, shares, value, accession,
@@ -311,6 +325,11 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
                 rows.append([lane, security, reporter, name, reported.isoformat(),
                              format_value(shares), format_value(value), accession,
                              source_row, filed.isoformat(), url])
+        if known_through is not None:
+            accepted = dict(db.execute("""
+                SELECT accession, epoch_us(accepted_at)
+                FROM filings WHERE accession IN (SELECT unnest(?))
+            """, [list(filings)]).fetchall())
     if not rows:
         raise ValueError("no eligible source positions")
     coverage_detail = {
@@ -340,6 +359,10 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     }
     if filed_through is not None:
         audit["filed_through"] = filed_through.isoformat()
+    if known_through is not None:
+        audit.update(known_through=known_through.isoformat(), accepted_at_epoch_us=accepted,
+                     missing_acceptance_source_rows=missing_acceptance)
+        verify_audit_coverage(audit)
     payload = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(payload).hexdigest()
     release = "canonical-" + digest
@@ -348,9 +371,12 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     if max_chunk_bytes is not None:
         files["stage.sha256"] = stage_checksum_text(digest, scripts).encode("ascii")
     publish_stage(output, files)
-    return {"release_id": release, "audit_sha256": digest, "rows": len(rows),
-            "coverage": coverage, "coverage_detail": coverage_detail,
-            "scope_reconciliation": reconciliation}
+    receipt = {"release_id": release, "audit_sha256": digest, "rows": len(rows),
+               "coverage": coverage, "coverage_detail": coverage_detail,
+               "scope_reconciliation": reconciliation}
+    if known_through is not None:
+        receipt.update(known_through=known_through.isoformat(), missing_acceptance_source_rows=missing_acceptance)
+    return receipt
 
 
 def main():
@@ -360,8 +386,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--period", type=date.fromisoformat, required=True)
     parser.add_argument("--release-date", type=date.fromisoformat, required=True)
-    parser.add_argument("--filed-through", type=date.fromisoformat,
+    cutoff = parser.add_mutually_exclusive_group()
+    cutoff.add_argument("--filed-through", type=date.fromisoformat,
                         help="reconstruct effective holdings using archived filings dated through this day")
+    cutoff.add_argument("--known-through", type=date.fromisoformat,
+                        help="require official filing and SEC acceptance by this New York calendar day")
     parser.add_argument("--ticker", choices=ISSUERS, action="append", required=True)
     parser.add_argument("--max-rows", type=int, required=True)
     parser.add_argument("--max-chunk-bytes", type=int,
@@ -372,6 +401,7 @@ def main():
             args.snapshot, args.manifest_sha256, args.output, period=args.period,
             release_date=args.release_date, tickers=args.ticker, max_rows=args.max_rows,
             max_chunk_bytes=args.max_chunk_bytes, filed_through=args.filed_through,
+            known_through=args.known_through,
         )
     except (ValueError, OSError) as error:
         parser.error(str(error))

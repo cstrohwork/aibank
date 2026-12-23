@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -65,6 +65,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 load_filing(db, {
                     **base, "accession": f"0000000001-26-{n:06}", "form": form,
                     "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
+                    "accepted_at": {1: "2026-11-02T02:00:00Z", 2: "2026-11-03T14:00:00Z"}.get(n),
                     "holdings": holdings,
                 }, str(n) * 64)
             load_filing(db, {
@@ -72,6 +73,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 "registrant_cik": "2", "registrant_name": "Registrant",
                 "series_id": "S000000123", "fund_name": "Fund",
                 "report_date": str(self.period), "filing_date": "2026-11-02",
+                "accepted_at": "2026-11-02T02:00:00Z",
                 "source": "https://www.sec.gov/Archives/edgar/data/2/sample.txt",
                 "holdings": [{"cusip": "49271V100", "balance": "1.25", "balance_units": "NS",
                               "asset_category": "EC", "reported_value_usd": "8.123456789012345678"}],
@@ -119,6 +121,43 @@ class MaterializeOwnershipTests(unittest.TestCase):
 
         self.release_date = date(2026, 11, 3)
         self.assertEqual(self.build("current")["rows"], 3)
+
+    def test_knowledge_export_gates_revisions_and_proves_acceptance(self):
+        def build(name, day):
+            target = self.root / name
+            result = materialize(self.snapshot, self.pin, target, period=self.period,
+                                 release_date=self.release_date, tickers=("KDP",),
+                                 max_rows=10, known_through=date(2026, 11, day))
+            self.assertEqual(result, materialize(
+                self.snapshot, self.pin, target, period=self.period,
+                release_date=self.release_date, tickers=("KDP",), max_rows=10,
+                known_through=date(2026, 11, day),
+            ))
+            self.assertEqual(verify_export(target, result["audit_sha256"])["rows"], result["rows"])
+            return json.loads((target / "audit.json").read_bytes())
+
+        first, restatement, fund = "0000000001-26-000001", "0000000001-26-000002", "0000000002-26-000001"
+        nov1 = build("knowledge-first", 1)
+        nov2 = build("knowledge-prior", 2)
+        nov3 = build("knowledge-latest", 3)
+        self.assertEqual(nov1["coverage"], {"firm:KDP": 1, "fund:KDP": 0})
+        self.assertEqual({row[7] for row in nov2["rows"]}, {first, fund})
+        self.assertEqual({row[7] for row in nov3["rows"]}, {restatement, fund})
+        self.assertEqual(nov2["missing_acceptance_source_rows"], {"firm:KDP": 4, "fund:KDP": 0})
+        self.assertEqual(nov3["missing_acceptance_source_rows"], {"firm:KDP": 7, "fund:KDP": 0})
+        self.assertNotIn("filed_through", nov2)
+        self.assertEqual(nov2["known_through"], "2026-11-02")
+        instant = int(datetime(2026, 11, 2, 2, tzinfo=timezone.utc).timestamp() * 1_000_000)
+        self.assertEqual(nov2["accepted_at_epoch_us"], {first: instant, fund: instant})
+        self.assertEqual(next(row[9] for row in nov3["rows"] if row[7] == restatement), "2026-11-02")
+        with self.assertRaisesRegex(ValueError, "accepted after"):
+            verify_audit_coverage({**nov3, "known_through": "2026-11-02"})
+        with self.assertRaisesRegex(ValueError, "evidence differs"):
+            verify_audit_coverage({**nov2, "accepted_at_epoch_us": {first: instant}})
+        with self.assertRaisesRegex(ValueError, "requires a knowledge cutoff"):
+            verify_audit_coverage({k: v for k, v in nov2.items() if k != "known_through"})
+        with self.assertRaisesRegex(ValueError, "mixes"):
+            verify_audit_coverage({**nov2, "filed_through": "2026-11-02"})
 
     def test_snapshot_finalize_failure_allows_retry_at_the_same_path(self):
         target = self.root / "retryable-snapshot"
