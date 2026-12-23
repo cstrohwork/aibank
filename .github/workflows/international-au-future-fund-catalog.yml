@@ -1,0 +1,27 @@
+name: Inspect Australian Future Fund disclosure and reuse rights
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/international-au-future-fund-catalog.yml'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: startsWith(github.head_ref, 'international-au-future-fund-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect official public holdings catalog without downloading workbooks
+        run: |
+          set -euo pipefail
+          mkdir future-fund-catalog
+          target='https://www.futurefund.gov.au/investment/how-we-invest/what-we-invest-in'
+          curl --fail --silent --show-error --max-time 45 --max-filesize 4000000 "$target" -o future-fund-catalog/catalog.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: au-future-fund-catalog-inspection
+          path: future-fund-catalog/
+          if-no-files-found: error
+          retention-days: 7
