@@ -59,3 +59,25 @@ test('pinned administrator digest accepts only matching signed identity',async()
  assert.equal(await authenticate(await token({email:'other@example.invalid'}),pinned,keys,now),false);
  assert.equal(await authenticate(await token(),{...pinned,ADMIN_EMAIL_SHA256:'0'.repeat(64)},keys,now),false);
 });
+
+test('production fetch is called with its required global receiver', async()=>{
+  const old=globalThis.fetch;
+  let certCalls=0;
+  globalThis.fetch=async function(url,opts){
+    assert.equal(this,globalThis,'runtime fetch must retain globalThis receiver');
+    certCalls++;
+    return keys(url,opts);
+  };
+  try {
+    assert.equal(await authenticate(await token(),env,undefined,now),true);
+    const signed=await token({exp:Math.floor(Date.now()/1000)+60});
+    const response=await worker.fetch(new Request('https://dashboard.ainvestmentbank.ai/',{headers:{'Cf-Access-Jwt-Assertion':signed}}),env,{});
+    assert.equal(response.status,200);
+    assert.equal(certCalls,2);
+  } finally { globalThis.fetch=old; }
+});
+test('certificate transport exceptions remain fail closed and diagnose stage',async()=>{
+  const reasons=[];
+  assert.equal(await authenticate(await token(),env,async()=>{throw new TypeError('test-only');},now,r=>reasons.push(r)),false);
+  assert.deepEqual(reasons,['validation_exception_certificate_fetch']);
+});
