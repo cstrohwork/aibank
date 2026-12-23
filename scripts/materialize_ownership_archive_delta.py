@@ -3,7 +3,7 @@
 
 import argparse
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, localcontext
 import gzip
 from hashlib import file_digest, sha256
@@ -106,6 +106,27 @@ def verify_public_cutoff(db, accession, family):
         raise ValueError(f"public cutoff verification failed for {accession}")
 
 
+def snapshot_acceptance_coverage(db):
+    """Count source vintages in the pinned snapshot by SEC acceptance-day evidence."""
+    rows = db.execute("""
+        WITH dates AS (
+            SELECT report_date, family, revision, filing_date, source_position_count,
+                   CAST(timezone('America/New_York', accepted_at) AS DATE) AS acceptance_date
+            FROM filings
+        )
+        SELECT report_date, family, revision,
+               CASE WHEN acceptance_date IS NULL THEN 'missing'
+                    WHEN acceptance_date < filing_date THEN 'before_official_date'
+                    WHEN acceptance_date > filing_date THEN 'after_official_date'
+                    ELSE 'same_official_date' END AS acceptance,
+               count(*), sum(source_position_count)
+        FROM dates GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    return [{"portfolio_date": period, "family": family, "revision": revision, "acceptance": acceptance,
+             "filings": filings, "source_position_rows": positions}
+            for period, family, revision, acceptance, filings, positions in rows]
+
+
 def stage(before, after, shards, start, periods, output, base=None, base_pin=None):
     started = perf_counter()
     audit = reconcile(before, after, shards, start, periods)
@@ -146,11 +167,21 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             export_snapshot(db, snapshot)
         manifest_pin = sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
         with open_snapshot_reader(snapshot, manifest_pin) as db:
+            dates = {accession: (period, filed, accepted) for accession, period, filed, accepted in db.execute("""
+                SELECT accession, report_date, filing_date, accepted_at
+                FROM filings WHERE accession IN (SELECT unnest(?))
+            """, [list(evidence)]).fetchall()}
             for accession, proof in evidence.items():
                 expected = proof["canonical_sha256"], proof["position_rows"], Decimal(proof["reported_usd"])
                 if filing_totals(db, accession, proof["family"]) != expected:
                     raise ValueError(f"pinned snapshot reconciliation failed for {accession}")
+                accepted = datetime.fromisoformat(proof["accepted_at"]) if proof["accepted_at"] else None
+                expected_dates = (date.fromisoformat(proof["portfolio_date"]),
+                                  date.fromisoformat(proof["public_filing_date"]), accepted)
+                if dates.get(accession) != expected_dates:
+                    raise ValueError(f"pinned snapshot date reconciliation failed for {accession}")
             counts = db.execute("SELECT report_date, family, count(*), sum(source_position_count) FROM filings GROUP BY ALL ORDER BY ALL").fetchall()
+            acceptance = snapshot_acceptance_coverage(db)
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)
         snapshot.rename(output)
@@ -159,6 +190,7 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             "archive_date_summary": audit["summary"], "snapshot_manifest_sha256": manifest_pin,
             "inserted_by_family": dict(inserted), "unchanged_on_replay": dict(replayed),
             "unresolved_portfolio_dates": holds, "snapshot_counts": counts,
+            "snapshot_acceptance_coverage": acceptance,
             "elapsed_seconds": round(perf_counter() - started, 3), "filing_evidence": evidence}
 
 

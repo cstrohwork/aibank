@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 import gzip
 from hashlib import sha256
@@ -11,7 +12,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
-    from materialize_ownership_archive_delta import exact_positions, stage
+    import duckdb
+    from materialize_ownership_archive_delta import exact_positions, snapshot_acceptance_coverage, stage
     from verify_ownership_snapshot import open_snapshot_reader
 except ModuleNotFoundError as exc:
     if exc.name != "duckdb":
@@ -88,6 +90,10 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             self.assertEqual(proof["public_filing_date"], "2026-05-28")
             self.assertEqual(proof["ledger_filing_date"], "2026-05-27")
             self.assertEqual(proof["accepted_at"], "2026-05-27T18:25:19-04:00")
+            self.assertEqual(receipt["snapshot_acceptance_coverage"], [
+                {"portfolio_date": date.fromisoformat(PORTFOLIO), "family": "firm", "revision": "original",
+                 "acceptance": "before_official_date", "filings": 1, "source_position_rows": 1},
+            ])
             with open_snapshot_reader(first, pin) as db:
                 actual = db.execute("SELECT filing_date,report_date,source_position_count FROM filings").fetchone()
                 self.assertEqual(tuple(map(str, actual)), ("2026-05-28", PORTFOLIO, "1"))
@@ -95,6 +101,30 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             self.assertEqual(replay["snapshot_manifest_sha256"], pin)
             self.assertEqual(replay["inserted_by_family"], {"firm": 0})
             self.assertEqual(replay["unchanged_on_replay"], {"firm": 1})
+            self.assertEqual(replay["snapshot_acceptance_coverage"], receipt["snapshot_acceptance_coverage"])
+
+    def test_acceptance_coverage_separates_lanes_and_counts_in_new_york(self):
+        with duckdb.connect() as db:
+            db.execute("SET TimeZone = 'UTC'")
+            db.execute("""
+                CREATE TABLE filings AS
+                SELECT DATE '2026-09-30' AS report_date, DATE '2026-11-12' AS filing_date, *
+                FROM (VALUES
+                    ('firm', 'original', TIMESTAMPTZ '2026-11-12 01:00:00+00', 2),
+                    ('fund', 'replace', TIMESTAMPTZ '2026-11-12 16:00:00+00', 3),
+                    ('fund', 'replace', TIMESTAMPTZ '2026-11-13 16:00:00+00', 5),
+                    ('firm', 'original', NULL, 7)
+                ) AS v(family, revision, accepted_at, source_position_count)
+            """)
+            coverage = snapshot_acceptance_coverage(db)
+        self.assertEqual(
+            {(row["family"], row["revision"], row["acceptance"]): (row["filings"], row["source_position_rows"])
+             for row in coverage},
+            {("firm", "original", "before_official_date"): (1, 2),
+             ("fund", "replace", "same_official_date"): (1, 3),
+             ("fund", "replace", "after_official_date"): (1, 5),
+             ("firm", "original", "missing"): (1, 7)},
+        )
 
     def test_empty_selection_does_not_create_snapshot(self):
         with TemporaryDirectory() as path:
