@@ -37,7 +37,7 @@ permissions:
 
 concurrency:
   group: international-eapf-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   acquire-and-stage:
@@ -50,6 +50,14 @@ jobs:
       SOURCE_URL: https://www.eapf.org.uk/investment/~/media/6636A16B41214C5790595CBECA586E1F.ashx
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_international_ownership_source.py
+            scripts/international_ownership_stage.py
+            tests/test_fetch_international_ownership_source.py
+            tests/test_international_ownership_stage.py
 
       - name: Validate acquisition and staging contracts
         run: |
