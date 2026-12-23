@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-22T23:10:00-05:00",
+  "as_of": "2026-12-23T01:07:19-05:00",
   "canonical_merge": {
     "owner": "issue-75-centralized-ownership",
     "performed": false,
@@ -9,33 +9,46 @@
     "fca_tr1_market_denominator": null,
     "fca_tr1_records_staged": 1,
     "fund_provider_sources_selected": 1,
-    "fund_provider_staged_records": 0,
+    "fund_provider_staged_records": 4381,
     "jurisdictions_with_production_records": 0,
-    "priority_jurisdictions_planned": 7
+    "priority_jurisdictions_planned": 7,
+    "jurisdictions_with_staging_records": 1
   },
   "latest_batch": {
+    "source": "environment_agency_pension_fund",
+    "source_record_id": "eapf-2026-06-30",
+    "source_url": "https://www.eapf.org.uk/investment/~/media/6636A16B41214C5790595CBECA586E1F.ashx",
+    "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
+    "portfolio_as_of_date": "2026-06-30",
+    "original_public_filing_date": "2026-09-18",
+    "latest_position_specific_amendment_date": null,
+    "trade_date": null,
+    "native_currency": "GBP",
+    "native_currency_basis": "reported_market_value_header",
+    "positions": 4381,
     "entities": 1,
-    "portfolio_as_of_date": "2026-12-04",
-    "positions": 1,
-    "public_document_date": "2026-12-08",
-    "quarantined": 0,
-    "securities": 1,
-    "source": "fca_nsm_tr1",
-    "source_record_id": "e33a21d2-c685-47c2-b0ed-b21350a9d730",
-    "source_sha256": "720ca833b8386e2dd3510d2edf8e375911fb7c4545505e4ef3ac522c8eec6a49",
-    "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html",
-    "threshold_crossing_date": "2026-12-04",
-    "trade_date": null
+    "securities": 4358,
+    "quarantined": 490,
+    "canonical_merge_performed": false,
+    "workflow_run": "https://github.com/cstrohwork/aibank/actions/runs/51262531865",
+    "handoff_artifact": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031"
   },
   "schema_version": "international-ownership-stage-status-v1",
   "sources": {
     "environment_agency_pension_fund": {
-      "adapter": "implemented",
+      "adapter": "implemented_and_validated",
       "coverage_type": "full_disclosed_fund_holdings",
       "latest_listed_portfolio_date": "2026-06-30",
       "license": "Open Government Licence v3.0",
       "production_rows": 0,
-      "retrieval_status": "blocked_html_response_instead_of_xlsx"
+      "retrieval_status": "retrieved_valid_xlsx",
+      "staged_verified_rows": 4381,
+      "staged_security_observations": 4358,
+      "quarantined_rows": 490,
+      "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
+      "native_currency": "GBP",
+      "native_currency_basis": "reported_market_value_header",
+      "canonical_handoff_status": "artifact_ready_for_issue_75_import"
     },
     "fca_nsm_tr1": {
       "adapter": "implemented",
