@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-29",
+  "as_of": "2026-12-22",
   "policy": "Proposed assignments; no agent acceptance or execution verified. Public metadata only. Unknown progress is null.",
   "assignments": [
     {
@@ -8,18 +8,29 @@
       "component": "Dashboard and migration isolation",
       "agent": "ChatGPT / Cloudflare",
       "acceptance": "Verify public dashboard, private authentication and independent workflows",
-      "status": "stalled",
+      "status": "private authentication independently reverified; public telemetry correction merged; private parity candidate pending review/deployment",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/actions/runs/46653530308",
         "https://github.com/cstrohwork/aibank/commit/f624318215a7b137b467bb93df2dba07ab01a3f7",
-        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7344033158"
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7344033158",
+        "https://github.com/cstrohwork/aibank/pull/106",
+        "https://github.com/cstrohwork/aibank/actions/runs/51222969798",
+        "https://dashboard.ainvestmentbank.ai/",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7977616374",
+        "https://github.com/cstrohwork/aibank/pull/115",
+        "https://github.com/cstrohwork/aibank/pull/116",
+        "https://github.com/cstrohwork/aibank/pull/118",
+        "https://github.com/cstrohwork/aibank/actions/runs/51235536612"
       ],
       "blockers": [
-        "Owner reports Forbidden after successful deployment; denial layer and authenticated access unverified"
+        "Private template and selected status reads need production parity; draft #118 independent review and live authenticated/anonymous checks pending.",
+        "Public reviewed mirror publisher 51235536612 running; merged telemetry not yet live verified."
       ],
       "dependencies": [],
-      "next_action": "Inspect read-only diagnostic branch run and classify edge vs Worker rejection; repair within authorized scope and verify authorized dashboard telemetry plus denied unauthorized access."
+      "next_action": "Independently review #118, validate current source and auth denial, deploy via reviewed main-only flow, smoke-test both dashboards and rollback. Verify #115 public mirror publication.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Dec 22 ET authenticated private dashboard rendered; public dashboard rendered with real counts. #115 telemetry regression tests passed and merged, #116 main-only auto deploy merged, #118 private parity 16/16 tests passed; production parity not verified."
     },
     {
       "id": "CS-2",
@@ -27,12 +38,18 @@
       "component": "Current SEC ingestion and parsing",
       "agent": "ChatGPT / GitHub Actions",
       "acceptance": "Reconcile accession counts at each durable processing stage",
-      "status": "queued",
+      "status": "current-quarter archive checkpoint verified; normalization incomplete; historical recovery running",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7977569975",
+        "https://github.com/cstrohwork/aibank/actions/runs/51232138594",
+        "https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Reconcile accession counts at each durable processing stage"
+      "next_action": "Reconcile actual position-form denominator, correct remaining normalization error, verify durable new records from historical recovery without blocking live intake.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Public checkpoint Dec 22 10:10 ET: 29,866/29,866 discovered investor filings archived, 20,543 position forms parsed, one normalization error. Historical worker retry reached acquisition step (no new durable records yet verified)."
     },
     {
       "id": "CS-3",
@@ -75,29 +92,38 @@
     },
     {
       "id": "CS-6",
-      "priority": "P5",
+      "priority": "P5 accelerated",
       "component": "Historical ownership",
       "agent": "GitHub Actions",
-      "acceptance": "Backfill in requested quarter order without blocking current data",
-      "status": "queued",
+      "acceptance": "Complete canonical historical firm/fund holdings for portfolio dates 2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30; verified vintages and current updates; defer older dates",
+      "status": "active engineering schedule updated; dataset completion unverified",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/75",
+        "https://github.com/cstrohwork/aibank/issues/21",
+        "https://github.com/cstrohwork/aibank/issues/53"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Backfill in requested quarter order without blocking current data"
+      "next_action": "Replay archived and authorized Drive data, reconcile each quarter, validate first/latest filing versus portfolio date and point-in-time queries",
+      "target_completion": "2027-01-15"
     },
     {
       "id": "CS-7",
-      "priority": "P6",
-      "component": "International and public datasets",
-      "agent": "Perplexity",
-      "acceptance": "Source-linked reproducible acquisition",
-      "status": "queued",
+      "priority": "P6 accelerated",
+      "component": "International ownership",
+      "agent": "ChatGPT / public-source research",
+      "acceptance": "UK monthly registrar source where authorized, TR-1, full fund holdings, parent rollups and canonical integration with actual source dates/coverage",
+      "status": "international ownership worker enabled; production ingestion unverified",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/20",
+        "https://github.com/cstrohwork/aibank/issues/21"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Source-linked reproducible acquisition"
+      "next_action": "Verify permitted sources, build real first-market adapter and hand off staged data to #75",
+      "target_completion": "2027-01-29"
     },
     {
       "id": "CS-8",
@@ -127,11 +153,11 @@
     },
     {
       "id": "CS-10",
-      "priority": "P6",
+      "priority": "Last 3 — issuer sustainability",
       "component": "ESG and sustainability disclosures",
       "agent": "ChatGPT / GitHub Actions",
       "acceptance": "Publish source-linked issuer metrics and independently refresh report checks with public and private dashboard coverage.",
-      "status": "pilot",
+      "status": "pilot retained; discretionary expansion deferred",
       "verified_completion_pct": null,
       "evidence": [
         "https://www.apple.com/environment/pdf/Apple_Environmental_Progress_Report_2026.pdf#page=76",
@@ -142,14 +168,14 @@
       "dependencies": [
         "Public site publisher for delivery only"
       ],
-      "next_action": "Verify scheduled checkpoint publication and expand source-linked issuer coverage."
+      "next_action": "Preserve existing evidence; resume after accelerated data work"
     },
     {
       "id": "CS-11",
-      "priority": "P6",
+      "priority": "Last 3 — investor sustainability",
       "component": "Investor sustainability research",
       "agent": "ChatGPT / GitHub Pages",
-      "status": "pilot",
+      "status": "pilot retained; discretionary expansion deferred",
       "verified_completion_pct": null,
       "acceptance": "Source-linked fund holdings and separate documented investment, portfolio and stewardship evidence.",
       "evidence": [
@@ -159,7 +185,7 @@
       "dependencies": [
         "Fund-level holdings and manager identity coverage for expansion"
       ],
-      "next_action": "Add dated N-PORT holdings and N-PX voting evidence. Normalize issuer disclosures separately for decarbonization, water use and M&A."
+      "next_action": "Preserve existing evidence; resume after accelerated data work"
     },
     {
       "id": "CS-12",
@@ -211,6 +237,103 @@
         "Standalone market microstructure product",
         "Broad regulatory/enforcement intelligence"
       ]
+    },
+    {
+      "id": "CS-13",
+      "priority": "P0",
+      "component": "Commercial product access and release security",
+      "agent": "ChatGPT / Executive Supervisor",
+      "status": "isolated candidate exact-head CI passed; provider/private-infrastructure acceptance incomplete",
+      "initiated_at": "2026-12-22",
+      "started_at": "2026-12-22",
+      "verified_completion_pct": null,
+      "queue_rank": "Independent P0 lane; no interruption of ingestion, ownership, fundamentals or publications",
+      "acceptance": "Reviewed customer login, authorization and subscription lifecycle; tenant isolation, private storage and direct-origin checks, authenticated and denied production smoke tests, rollback and launch evidence.",
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/108",
+        "https://github.com/cstrohwork/aibank/pull/109",
+        "https://github.com/cstrohwork/aibank/commit/4443192e897a5580abd11e19278fcc67cf52526b",
+        "https://github.com/cstrohwork/aibank/commit/59df73bd65623f7a0f1a10dc359b099db278748e",
+        "https://github.com/cstrohwork/aibank/issues/108#issuecomment-7977061543",
+        "https://github.com/cstrohwork/aibank/actions/runs/51232259426",
+        "https://github.com/cstrohwork/aibank/commit/38ae12462fb5a1b810e8a1e935a91aebd2dd3fcb",
+        "https://github.com/cstrohwork/aibank/actions/runs/51235604377",
+        "https://github.com/cstrohwork/aibank/issues/108#issuecomment-7977585788"
+      ],
+      "dependencies": [
+        "Authorized identity/billing provider configuration",
+        "Reviewed private serving infrastructure"
+      ],
+      "blockers": [
+        "No approved customer API origin, real test identities, or authorized identity/billing configuration available in the verification environment",
+        "Independent release review, provider-backed customer flows, private backend/storage and complete direct-origin inventory, production backup/restore and deployment unverified",
+        "DNS, repository visibility and live billing changes remain owner-reserved"
+      ],
+      "next_action": "Obtain authorized existing identity/billing-test and approved private-serving configuration; independent security review and actual tenant/provider/direct-origin/recovery checks; preserve private admin and ingestion.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI passed after sparse checkout, verified all job steps; no provider/live commercial acceptance."
+    },
+    {
+      "id": "CS-P3B",
+      "priority": "P3B",
+      "component": "Standalone annual N-PX voting database",
+      "agent": "ChatGPT / GitHub Actions",
+      "acceptance": "Complete accession-reconciled annual investor/security/topic voting data; amendment and fund/manager identity validation; indexed durable read database, NVDA/KDP and production query checks",
+      "status": "real-data candidate published; full population and production not complete",
+      "verified_completion_pct": null,
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/52#issuecomment-7976220044",
+        "https://github.com/cstrohwork/aibank/pull/110",
+        "https://github.com/cstrohwork/aibank/actions/runs/51226653464",
+        "https://github.com/cstrohwork/aibank/releases/tag/npx-voting-candidate-51226653464-1"
+      ],
+      "blockers": [
+        "56 Q2 N-PX accessions not archived; one pilot ingestion error; bulk parsing and amendment/other manager identity reconciliation; 216 conservative annual rows only"
+      ],
+      "dependencies": [
+        "Shared SEC raw archive (read-only); shared security/investor identity conventions"
+      ],
+      "next_action": "Resume immutable candidate; scale bounded compressed batches, reconcile Q2 source gaps and amendment lineage, validate read queries, publish actual counts and production access",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "12,305 identified; 12,249 archived; first 29 filings/notices loaded, 111,370 as-filed proposal records and 124,937 vote splits. Candidate database uploaded (140,861,440 bytes); published SHA256 matches loader manifest. NVDA 100 and KDP 50 proposal records; not complete issuer coverage."
+    },
+    {
+      "id": "CS-INTL-FUNDAMENTALS",
+      "priority": "P4 accelerated",
+      "component": "International fundamentals",
+      "agent": "Global Fundamentals Worker",
+      "status": "worker enabled; production ingestion unverified",
+      "verified_completion_pct": null,
+      "acceptance": "Source-linked international financial statements and normalized metrics in separate #84 DB; country/source coverage and live read checks",
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/57",
+        "https://github.com/cstrohwork/aibank/issues/84"
+      ],
+      "blockers": [
+        "Measured source coverage and throughput not established"
+      ],
+      "dependencies": [
+        "Shared issuer/security identifiers only"
+      ],
+      "next_action": "Reuse foreign SEC issuer caches; implement first local market adapter; preserve currencies and fiscal periods",
+      "target_completion": "2027-01-26"
+    },
+    {
+      "id": "CS-SUSTAINABLE-FUNDS",
+      "priority": "Last 3 — sustainable fund intelligence",
+      "component": "Sustainable fund intelligence",
+      "agent": "ChatGPT",
+      "status": "deprioritized",
+      "verified_completion_pct": null,
+      "acceptance": "Source-backed fund sustainability classification with permitted data",
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/60"
+      ],
+      "blockers": [],
+      "dependencies": [
+        "Prior accelerated data lanes"
+      ],
+      "next_action": "Preserve data; no new discretionary expansion"
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
@@ -246,8 +369,8 @@
         "error_evidence": "11 tests passed and version deployed 100% Dec 1; user still denied; both web probes unavailable",
         "root_cause_or_unknown": "Authentication denial layer unknown; migration task expired before acceptance",
         "corrective_action": "Re-enabled hourly migration without fixed expiry; isolated diagnostics commit f624318215a7b137b467bb93df2dba07ab01a3f7",
-        "recovery_verification": "Deployment verified; authorized browser access and telemetry not verified",
-        "recovery_status": "open"
+        "recovery_verification": "Authenticated browser access verified Dec 22 after #106; independently reverified 10:15 PM ET. Dashboard parity tracked separately.",
+        "recovery_status": "resolved — authentication incident only"
       },
       {
         "workstream": "Investor Sustainability public publication",
@@ -258,6 +381,36 @@
         "corrective_action": "Generate an attempt-specific artifact name for upload, readiness polling, and deploy.",
         "recovery_verification": "The reviewed mirror verified the ESG-only KDP data. Custom-domain deployment is the acceptance check.",
         "recovery_status": "open"
+      },
+      {
+        "workstream": "CS-1",
+        "run_or_job": "51222969798 / PR 106",
+        "failure_time_and_attempts": "2026-12-22 ET — reproduced 403 after Cloudflare sign-in; initial runtime receiver patch narrowed the exception but did not restore access.",
+        "error_evidence": "Cloudflare Access policy tester approved the only administrator; Worker live diagnostic reported validation_exception_certificate_fetch. Auth config matched intended audience and administrator digest.",
+        "root_cause_or_unknown": "Worker compatibility date 2026-11-24 did not support fetch redirect:error without the fetch_redirect_error flag. The authenticated dashboard loaded once manual redirect mode retained non-OK rejection without following redirects.",
+        "corrective_action": "Use receiver-safe runtime fetch, redirect:manual with non-OK rejection, stage-only exception diagnostics, and three additional security regressions; merge PR 106, retain Access policy and previous Worker version.",
+        "recovery_verification": "14/14 tests pass; deployed branch https://github.com/cstrohwork/aibank/actions/runs/51222969798; authorized browser rendered actual dashboard at its canonical URL after deployment. Main merged; live anonymous post-release smoke not independently run.",
+        "recovery_status": "private login restored and verified; wider P0 audit pending"
+      },
+      {
+        "workstream": "CS-13 commercial candidate CI",
+        "run_or_job": "51232259426 / 158248270095",
+        "failure_time_and_attempts": "2026-12-22 ET; earlier candidate also canceled before tests",
+        "error_evidence": "Full checkout canceled at 75,177/305,881 paths; no tests ran",
+        "root_cause_or_unknown": "Full archive checkout consumed isolated CI timeout",
+        "corrective_action": "Sparse checkout commercial-access; readonly credentials unchanged, no persistent git credentials; 38ae12462",
+        "recovery_verification": "Exact-head 51235604377 job 158259302179 successful, all test and build steps passed",
+        "recovery_status": "verified candidate CI; commercial production acceptance remains open"
+      },
+      {
+        "workstream": "CS-1 dashboard parity and telemetry",
+        "run_or_job": "PRs #115 #116 #118",
+        "failure_time_and_attempts": "2026-12-22 ET live dashboard audit",
+        "error_evidence": "Public Q2 count inverted, pending mislabeled; private authenticated HTML stale and selected cross-origin fetches failed",
+        "root_cause_or_unknown": "Incorrect render semantics; private separately embedded old public view, relative links and CORS",
+        "corrective_action": "Merged #115 and #116; tested draft #118 shared generator and two fixed authenticated public metadata routes",
+        "recovery_verification": "Public source readback, 16/16 isolated private/security tests, five exact branch blobs read back; authenticated private root rendered. Reviewed deployment/parity not verified.",
+        "recovery_status": "implemented/tested; live parity pending"
       }
     ],
     "data_retrieval_failure_is_completion": false
@@ -322,6 +475,469 @@
       "activism",
       "historical/international/fund ownership",
       "publications"
+    ]
+  },
+  "priority_override": {
+    "effective": "2026-12-22",
+    "registry_issue": "https://github.com/cstrohwork/aibank/issues/21",
+    "protected": [
+      "production/security/current SEC ingestion",
+      "core ownership and fundamentals release"
+    ],
+    "accelerated": [
+      "historical ownership since 2025-12-31",
+      "international ownership",
+      "international fundamentals"
+    ],
+    "last_three": [
+      "investor sustainability intelligence",
+      "sustainable fund intelligence",
+      "issuer sustainability"
+    ],
+    "temporal_contract": "Portfolio/as-of, original public position filing date and latest position-specific disclosure/update date are distinct; preserve acceptance timestamp, revision lineage and source effective date if provided; do not infer trade date.",
+    "status_basis": "Worker schedule enabled; no ingestion or production completion inferred",
+    "planning_targets": "Source inventory/coverage denominators Jan 5; historical Jan 15; international fundamentals Jan 26; international ownership Jan 29; joint production QA Jan 30–31, 2027. Provisional targets, measured ETA pending.",
+    "joint_target": "2027-01-31",
+    "worker_allocations": [
+      {
+        "worker": "Centralized Database Engineering",
+        "scope": "Historical holdings and canonical international integration",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "International Ownership Worker",
+        "scope": "Independent authorized acquisition and staging",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Global Fundamentals Worker",
+        "scope": "International standalone acquisition and staging",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Security Fundamentals Database",
+        "scope": "Standalone integration and release",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Global Data Completion Watch",
+        "scope": "Independent release QA, recovery and completion notifications",
+        "status": "Active hourly"
+      }
+    ]
+  },
+  "consolidated_initiatives": {
+    "as_of": "2026-12-22",
+    "rank_policy": "Executive delivery order; concurrent lanes, existing P0–P6 charter priority labels retained; final three sustainability initiatives. Conditional targets not measured ETAs; unknown dates null/TBD.",
+    "rows": [
+      {
+        "rank": 1,
+        "priority": "P0",
+        "phase": "Production",
+        "initiative": "Operational continuity & worker recovery",
+        "description": "Protect current ingestion, retry and isolate failures.",
+        "initiated": "2026-11-14",
+        "expected_end": "Ongoing",
+        "status": "Active; exceptions tracked",
+        "owner": "GitHub Actions / Supervisor",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 2,
+        "priority": "P0",
+        "phase": "Production",
+        "initiative": "Dashboard access, telemetry & parity",
+        "description": "Public/private views, authentication, monitored counts and full feature parity.",
+        "initiated": null,
+        "expected_end": "Ongoing; parity ETA TBD",
+        "status": "Deadline display verified; full parity pending",
+        "owner": "ChatGPT / Cloudflare",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 3,
+        "priority": "P0",
+        "phase": "Production",
+        "initiative": "Commercial access & release security",
+        "description": "Customer entitlement, private data and billing lifecycle; retain admin gate.",
+        "initiated": "2026-12-22",
+        "expected_end": "TBD — provider acceptance",
+        "status": "Candidate CI passed; release blocked",
+        "owner": "ChatGPT / Cloudflare",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/108"
+      },
+      {
+        "rank": 4,
+        "priority": "P0",
+        "phase": "Production",
+        "initiative": "Independent architecture & QA",
+        "description": "Review safety, isolation, failures and production acceptance.",
+        "initiated": null,
+        "expected_end": "Ongoing; first review TBD",
+        "status": "Queued / independent review pending",
+        "owner": "Supervisor / Claude",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 5,
+        "priority": "P1",
+        "phase": "Core data",
+        "initiative": "Current SEC ownership ingestion",
+        "description": "Capture and reconcile 13F, N-PORT and amendments; continuously refresh.",
+        "initiated": "2026-11-07",
+        "expected_end": "Ongoing",
+        "status": "Archive checkpoint verified; normalization incomplete",
+        "owner": "GitHub Actions / ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 6,
+        "priority": "P0",
+        "phase": "Core data",
+        "initiative": "Centralized ownership database",
+        "description": "Canonical firm/fund positions, identity, revisions, scalable live queries.",
+        "initiated": "2026-12-10",
+        "expected_end": "Dec 24, 2026 core target (conditional)",
+        "status": "Bounded and full-market releases published; canonical full integration unverified",
+        "owner": "Centralized Database Engineering",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75"
+      },
+      {
+        "rank": 7,
+        "priority": "P0 / P4",
+        "phase": "Core data",
+        "initiative": "Standalone US fundamentals database",
+        "description": "Separate financial statements, metrics, multiples, US coverage and read API.",
+        "initiated": "2026-12-19",
+        "expected_end": "Dec 24, 2026 core objective (conditional); full ETA TBD",
+        "status": "4,145 cached issuer projections published; full acceptance pending",
+        "owner": "Security Fundamentals Database",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/84"
+      },
+      {
+        "rank": 8,
+        "priority": "P5 / P6 / P4 accelerated",
+        "phase": "Accelerated data",
+        "initiative": "Source & coverage inventory",
+        "description": "Freeze accessible priority-market sources, denominator, licensing gaps and exclusions.",
+        "initiated": "2026-12-22",
+        "expected_end": "Jan 5, 2027",
+        "status": "Scheduled; inventory freeze pending",
+        "owner": "Historical + international engineering",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 9,
+        "priority": "P5 accelerated",
+        "phase": "Accelerated data",
+        "initiative": "Historical firm/fund ownership",
+        "description": "Four quarter-end firm/fund portfolios from Dec 31, 2025; retain as-of, first filing and latest update separately.",
+        "initiated": "2026-11-07",
+        "expected_end": "Jan 15, 2027",
+        "status": "Worker active; coverage/acceptance unverified",
+        "owner": "Centralized Database Engineering",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75"
+      },
+      {
+        "rank": 10,
+        "priority": "P4 accelerated",
+        "phase": "Accelerated data",
+        "initiative": "International fundamentals",
+        "description": "Foreign SEC filers and permitted local filings; normalized statements and metrics.",
+        "initiated": "2026-11-14",
+        "expected_end": "Jan 26, 2027",
+        "status": "Worker enabled; production ingestion unverified",
+        "owner": "Global Fundamentals / Security Fundamentals Database",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/57"
+      },
+      {
+        "rank": 11,
+        "priority": "P6 accelerated",
+        "phase": "Accelerated data",
+        "initiative": "International ownership & parent rollups",
+        "description": "UK monthly registrar where authorized, TR-1, public fund holdings, identities.",
+        "initiated": "2026-11-14",
+        "expected_end": "Jan 29, 2027",
+        "status": "Worker enabled; production ingestion unverified",
+        "owner": "International Ownership / Centralized Database Engineering",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/20"
+      },
+      {
+        "rank": 12,
+        "priority": "P0 / accelerated",
+        "phase": "Accelerated data",
+        "initiative": "Integrated global data QA & release",
+        "description": "Verify the three initiatives across the ownership and standalone fundamentals databases: agreed coverage, provenance, live queries and rollback.",
+        "initiated": "2026-12-22",
+        "expected_end": "Jan 31, 2027",
+        "status": "Scheduled QA watch; acceptance pending",
+        "owner": "Global Data Completion Watch",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 13,
+        "priority": "P2",
+        "phase": "Core products",
+        "initiative": "Institutional investor profiles",
+        "description": "EAUM, turnover, style, orientation, incremental profiles.",
+        "initiated": "2026-11-11",
+        "expected_end": "Ongoing; financial QA ETA TBD",
+        "status": "9,487 cached profiles generated; financial QA incomplete",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 14,
+        "priority": "P3",
+        "phase": "Core products",
+        "initiative": "Security ownership intelligence",
+        "description": "Issuer lookup, changes, concentrations; NVDA/KDP and market expansion.",
+        "initiated": "2026-11-16",
+        "expected_end": "TBD — complete product acceptance",
+        "status": "Market projection published; product acceptance pending",
+        "owner": "ChatGPT / Centralized Database Engineering",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75"
+      },
+      {
+        "rank": 15,
+        "priority": "P3",
+        "phase": "Core products",
+        "initiative": "N-PORT fund ownership",
+        "description": "Fund holdings and identifiers; reconcile separate fund-level ownership.",
+        "initiated": "2026-11-14",
+        "expected_end": "TBD — normalized fund coverage",
+        "status": "Partial market release; full reconciliation pending",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75"
+      },
+      {
+        "rank": 16,
+        "priority": "P3B",
+        "phase": "Core products",
+        "initiative": "N-PX voting & corporate governance",
+        "description": "2026 votes by issuer, investor and topic; indexed annual voting database.",
+        "initiated": "2026-11-30",
+        "expected_end": "TBD — missed Dec 9 pilot gate",
+        "status": "Real-data candidate; bulk population incomplete",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/52"
+      },
+      {
+        "rank": 17,
+        "priority": "P4",
+        "phase": "Core products",
+        "initiative": "US fundamentals & benchmarks",
+        "description": "S&P 1500/Russell 3000 proxies, broad issuers, benchmark and ratios.",
+        "initiated": "2026-11-14",
+        "expected_end": "TBD — benchmark QA",
+        "status": "US cached acquisition/projection partial; benchmark QA pending",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/57"
+      },
+      {
+        "rank": 18,
+        "priority": "P4",
+        "phase": "Core products",
+        "initiative": "Financial & M&A modeling",
+        "description": "Three statements, valuation, transaction scenarios and shareholder impact.",
+        "initiated": "2026-11-14",
+        "expected_end": "TBD — missed Dec 9 pilot gate",
+        "status": "Planned/QA pending; no accepted model",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/57"
+      },
+      {
+        "rank": 19,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "Activism risk & 13D monitor",
+        "description": "Activists and followers, performance, valuation, cash and risk screens.",
+        "initiated": "2026-12-02",
+        "expected_end": "TBD — missed Dec 10 pilot gate",
+        "status": "Pilot/acceptance unverified",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 20,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "Google Drive dataset reuse",
+        "description": "Inventory, reuse archived source material, avoid redundant acquisition.",
+        "initiated": "2026-11-30",
+        "expected_end": "TBD — inventory baseline",
+        "status": "Queued; inventory acceptance unverified",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 21,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "SEC inventory & coverage audit",
+        "description": "Audit the filing universe, source coverage and normalized record gaps.",
+        "initiated": "2026-12-03",
+        "expected_end": "TBD — baseline audit",
+        "status": "Queued; coverage not audited",
+        "owner": "Supervisor / ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 22,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "Company intelligence",
+        "description": "Companyfacts, 10-K/Q and material-event product views.",
+        "initiated": "2026-12-03",
+        "expected_end": "TBD — pilot after core data",
+        "status": "Queued",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 23,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "Investor intelligence",
+        "description": "Holdings, voting and fund/adviser intelligence.",
+        "initiated": "2026-12-03",
+        "expected_end": "TBD — pilot after core data",
+        "status": "Queued",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 24,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "Capital markets intelligence",
+        "description": "Offerings, prospectuses, financing events and issuer-linked pipeline.",
+        "initiated": "2026-12-03",
+        "expected_end": "TBD — pilot after core data",
+        "status": "Queued",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 25,
+        "priority": "P6",
+        "phase": "Product expansion",
+        "initiative": "M&A intelligence",
+        "description": "Deals, filings, agreement terms, buyer/target mapping.",
+        "initiated": "2026-12-03",
+        "expected_end": "TBD — pilot after core data",
+        "status": "Queued",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 26,
+        "priority": "P6",
+        "phase": "Research",
+        "initiative": "Ownership Atlas & Skunkworks",
+        "description": "Ownership landscape, portfolio diagnostics and exploratory visualizations.",
+        "initiated": "2026-11-14",
+        "expected_end": "TBD — coverage QA",
+        "status": "Prototype published; coverage incomplete",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 27,
+        "priority": "P6",
+        "phase": "Research",
+        "initiative": "Macro exchange data",
+        "description": "Exchange trading volume/value and listing comparisons.",
+        "initiated": "2026-11-15",
+        "expected_end": "TBD — first comparison",
+        "status": "Planned; coverage unverified",
+        "owner": "ChatGPT / research",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 28,
+        "priority": "P6",
+        "phase": "Publications",
+        "initiative": "Daily Market Brief",
+        "description": "Trading-day premarket and after-market editions.",
+        "initiated": "2026-11-11",
+        "expected_end": "Recurring — 7 AM / 5 PM ET",
+        "status": "Independent schedule; freshness verify each edition",
+        "owner": "Gemini / publications",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 29,
+        "priority": "P6",
+        "phase": "Publications",
+        "initiative": "Weekly reviews, outlooks & spotlights",
+        "description": "Weekend review/outlook and investor research.",
+        "initiated": "2026-11-11",
+        "expected_end": "Recurring — weekly",
+        "status": "Independent schedule; freshness verify each edition",
+        "owner": "Gemini / publications",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 30,
+        "priority": "P6",
+        "phase": "Publications",
+        "initiative": "Newsletter distribution & Gemini handoff",
+        "description": "Publication automation, email distribution, LinkedIn drafts.",
+        "initiated": "2026-11-11",
+        "expected_end": "TBD — end-to-end handoff",
+        "status": "Queued / acceptance pending",
+        "owner": "Gemini / ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 31,
+        "priority": "Deferred",
+        "phase": "Later expansion",
+        "initiative": "Earlier historical filings / broad EDGAR backfill",
+        "description": "Pre-Dec 31 2025 ownership and broader filing history beyond committed scope.",
+        "initiated": "2026-11-07",
+        "expected_end": "TBD — after core release",
+        "status": "Deferred discretionary expansion; existing jobs may continue",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 32,
+        "priority": "Last 3",
+        "phase": "Sustainability",
+        "initiative": "Investor sustainability intelligence",
+        "description": "Stewardship, PRI and source-linked sustainable investor evidence.",
+        "initiated": "2026-12-02",
+        "expected_end": "TBD — after accelerated data",
+        "status": "Existing pilot retained; expansion deferred",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 33,
+        "priority": "Last 3",
+        "phase": "Sustainability",
+        "initiative": "Sustainable fund intelligence",
+        "description": "Permitted classification, mandates and portfolio evidence.",
+        "initiated": "2026-12-02",
+        "expected_end": "TBD — after accelerated data",
+        "status": "Deprioritized",
+        "owner": "ChatGPT",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      },
+      {
+        "rank": 34,
+        "priority": "Last 3",
+        "phase": "Sustainability",
+        "initiative": "Issuer sustainability, emissions & water",
+        "description": "Comparable issuer disclosures, sustainability metrics and M&A impacts.",
+        "initiated": null,
+        "expected_end": "TBD — after accelerated data",
+        "status": "Existing pilot retained; expansion deferred",
+        "owner": "ChatGPT / GitHub Actions",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21"
+      }
     ]
   }
 }
