@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
-import {makeWorker} from './worker.mjs';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {makeWorker,authenticate,entitled} from './worker.mjs';
 import {verifyStripe,receiveWebhook,reconcileOne} from './billing.mjs';
 const now=1800000000;
 const issuer='https://identity.example/';
@@ -15,9 +17,9 @@ async function token(changes={},header={}){
   const data=b64({alg:'RS256',kid:'test-key',...header})+'.'+b64(claims);
   return data+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keys.privateKey,Buffer.from(data))).toString('base64url');
 }
-function setup(){
-  const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-  sqlite.exec(`INSERT INTO organizations(org_id,enabled) VALUES('org_One',1),('org_Two',1);
+function setup(restored){
+  const sqlite=restored??new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+  if(!restored)sqlite.exec(`INSERT INTO organizations(org_id,enabled) VALUES('org_One',1),('org_Two',1);
   INSERT INTO memberships VALUES('org_One','${issuer}','auth0|one',1),('org_Two','${issuer}','auth0|two',1);
   INSERT INTO product_grants VALUES('org_One','ownership','manual',1,0,NULL),('org_Two','fundamentals','manual',1,0,NULL);`);
   const db={
@@ -76,8 +78,8 @@ async function signature(raw,time=now){
   return 't='+time+',v1='+Buffer.from(await crypto.subtle.sign('HMAC',key,Buffer.concat([Buffer.from(time+'.'),raw]))).toString('hex');
 }
 test('signed Stripe event invalidates stale paid access, rejects tamper/expiry/wrong mode',async()=>{
-  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A',billing_state='current',billing_valid_until=1800000900 WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'; INSERT INTO product_grants VALUES('org_One','ownership','stripe',1,0,NULL)");
-  const raw=Buffer.from(JSON.stringify({object:'event',livemode:false,type:'entitlements.active_entitlement_summary.updated',data:{object:{customer:'cus_A'}}}));
+  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'; UPDATE organizations SET billing_state='current',billing_valid_until=1800000900 WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'; INSERT INTO product_grants VALUES('org_One','ownership','stripe',1,0,NULL)");
+  const raw=Buffer.from(JSON.stringify({id:'evt_test_1',object:'event',livemode:false,type:'entitlements.active_entitlement_summary.updated',data:{object:{customer:'cus_A'}}}));
   const req=async(body=raw,sig)=>new Request('https://billing.example/stripe/events',{method:'POST',body,headers:{'Stripe-Signature':sig??await signature(raw)}});
   assert.equal((await s.request()).status,200);
   assert.equal(await verifyStripe(raw,await signature(raw,now-301),'whsec_fixture',now),false);
@@ -87,6 +89,13 @@ test('signed Stripe event invalidates stale paid access, rejects tamper/expiry/w
   assert.equal((await s.request()).status,403);
   assert.equal((await receiveWebhook(await req(),s.env,now)).status,204);
   assert.equal(s.sqlite.prepare("SELECT billing_revision FROM organizations WHERE org_id='org_One'").get().billing_revision,2);
+  assert.equal(s.sqlite.prepare('SELECT count(*) AS n FROM stripe_webhook_events').get().n,1);
+  // A valid redelivery after reconciliation cannot deny freshly verified grants.
+  const org=s.sqlite.prepare("SELECT * FROM organizations WHERE org_id='org_One'").get();
+  assert.equal(await reconcileOne(s.env,org,{fetcher:async()=>Response.json({object:'list',has_more:false,data:[{id:'ent_test_1',object:'entitlements.active_entitlement',lookup_key:'capital-signal-ownership',livemode:false}]}),clock:()=>now}),true);
+  assert.equal((await s.request()).status,200);
+  assert.equal((await receiveWebhook(await req(),s.env,now)).status,204);
+  assert.equal((await s.request()).status,200);
 });
 test('fresh provider reconciliation grants only mapped products and cancellation revokes',async()=>{
   const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A',billing_state='pending' WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'");
@@ -106,4 +115,89 @@ test('concurrent webhook revision and provider failure never grant stale access'
   assert.equal(await reconcileOne(s.env,org(),{fetcher,clock:()=>now}),false);assert.equal((await s.request()).status,403);
   await assert.rejects(reconcileOne(s.env,org(),{fetcher:async()=>new Response(null,{status:503}),clock:()=>now}));
   assert.equal((await s.request()).status,403);
+});
+test('known contract queries work; duplicate, cross-tenant, control and unexpected query fields are never forwarded',async()=>{
+  const s=setup();
+  for(const suffix of ['&org_id=org_Two','&tenant=org_Two','&ticker=AAPL','&%74icker=AAPL','&limit=','&cursor=%00','&cursor=%ZZ','&cursor=%FF','&redirect=https://evil.example']){
+    assert.equal((await s.request({path:'/v1/ownership/positions?ticker=NVDA&lane=firm'+suffix})).status,400,suffix);
+  }
+  assert.equal((await s.request({path:'/v1/ownership/coverage?include_counts=1'})).status,200);
+  assert.equal((await s.request({path:'/v1/ownership/reporters?lane=firm&q=JPMorgan'})).status,200);
+  assert.equal((await s.request({path:'/v1/ownership/positions?reporter_id=cik%3A0000009631&lane=firm&release_id=release-a&cursor=abc'})).status,200);
+  assert.equal(s.forwarded.length,3);
+  assert.equal(s.forwarded.at(-1).redirect,'manual');
+  const jwt=await token({org_id:'org_Two',sub:'auth0|two'});
+  assert.equal((await s.request({jwt,path:'/v1/fundamentals/summary?cik=0001418135&frequency=annual'})).status,200);
+  assert.equal((await s.request({jwt,path:'/v1/fundamentals/coverage?org_id=org_One'})).status,400);
+  assert.equal((await s.request({jwt,path:'/v1/fundamentals/summary?cik=0001418135&%63ik=0000320193'})).status,400);
+  assert.equal(s.forwarded.length,4);
+});
+test('safe error status, redirect rejection, strict JSON and response size boundaries',async()=>{
+  const s=setup();
+  for(const status of [400,404,409,413,302,206,500]){
+    s.env.OWNERSHIP={fetch:async()=>new Response('private upstream details',{status,headers:{Location:'https://elsewhere.example', 'Set-Cookie':'private=1'}})};
+    const result=await s.request();assert.equal(result.status,[400,404,409,413].includes(status)?status:503);
+    assert.equal(result.headers.get('Location'),null);assert.equal(result.headers.get('Set-Cookie'),null);
+    assert.ok(!(await result.text()).includes('private upstream details'));
+  }
+  for(const response of [new Response('{}',{headers:{'Content-Type':'application/jsonp'}}),new Response('not JSON',{headers:{'Content-Type':'application/json'}}),new Response('null',{headers:{'Content-Type':'application/json'}}),new Response('{}'.repeat(1048577),{headers:{'Content-Type':'application/json'}}),new Response('{}',{headers:{'Content-Type':'application/json','Content-Length':'2097153'}})]){
+    s.env.OWNERSHIP={fetch:async()=>response};assert.equal((await s.request()).status,503);
+  }
+});
+test('JWT grant type, org name, maximum lifetime and ID-token audience fail closed',async()=>{
+  const s=setup();
+  for(const jwt of [await token({gty:'client-credentials'}),await token({org_name:'wrong'}),await token({exp:now+891}),await token({aud:envBase.OIDC_CLIENT_ID}),await token({}, {typ:'unrecognized'})])assert.equal((await s.request({jwt})).status,401);
+  assert.equal(s.forwarded.length,0);
+  assert.equal((await s.request({jwt:await token({aud:[envBase.OIDC_AUDIENCE,issuer+'userinfo']})})).status,200);
+});
+test('JWKS cold concurrent validation shares one bounded fetch and invalid keys fail closed',async()=>{
+  const freshIssuer='https://fresh-identity.example/';const jwt=await token({iss:freshIssuer});
+  const env={...envBase,OIDC_ISSUER:freshIssuer};const settings={issuer:freshIssuer};let calls=0;
+  const req=()=>new Request('https://api.example/',{headers:{Authorization:'Bearer '+jwt}});
+  const fetcher=async(url,opts)=>{calls++;assert.equal(url.href,freshIssuer+'.well-known/jwks.json');assert.equal(opts.redirect,'manual');await new Promise(r=>setTimeout(r,15));return Response.json({keys:[jwk]});};
+  const results=await Promise.all(Array.from({length:12},()=>authenticate(req(),env,settings,{now,fetcher})));
+  assert.equal(calls,1);assert.ok(results.every(r=>r?.organization==='org_One'));
+  assert.equal(await authenticate(req(),env,settings,{now:now+61,fetcher:async()=>new Response(null,{status:302})}),null);
+  let retries=0;assert.equal(await authenticate(req(),env,settings,{now:now+62,fetcher:async()=>{retries++;return Response.json({keys:[jwk]});}}),null);assert.equal(retries,0);
+  assert.equal(await authenticate(req(),env,settings,{now:now+67,fetcher:async()=>Response.json({keys:[jwk,jwk]})}),null);
+});
+test('billing mapping changes invalidate paid grants even if a reconciliation is in flight; unrelated manual grant stays active',async()=>{
+  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'; INSERT INTO product_grants VALUES('org_One','fundamentals','manual',1,0,NULL)");
+  const org=()=>s.sqlite.prepare("SELECT * FROM organizations WHERE org_id='org_One'").get();
+  const grant=()=>Response.json({object:'list',has_more:false,data:[{id:'ent_test_1',object:'entitlements.active_entitlement',lookup_key:'capital-signal-ownership',livemode:false}]});
+  assert.equal(await reconcileOne(s.env,org(),{fetcher:async()=>grant(),clock:()=>now}),true);
+  assert.equal((await s.request()).status,200);
+  s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_B' WHERE org_id='org_One'");
+  assert.equal((await s.request()).status,403);
+  assert.equal((await s.request({path:'/v1/fundamentals/coverage'})).status,200);
+  assert.equal(await reconcileOne(s.env,org(),{fetcher:async()=>{s.sqlite.exec("UPDATE organizations SET stripe_customer_id=NULL WHERE org_id='org_One'");return grant();},clock:()=>now}),false);
+  assert.equal((await s.request()).status,403);
+  assert.equal((await s.request({path:'/v1/fundamentals/coverage'})).status,200);
+  assert.equal(org().billing_state,'manual');
+});
+test('billing accepts restricted test credentials only; expired grants and malformed pagination deny access',async()=>{
+  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'");
+  const org=()=>s.sqlite.prepare("SELECT * FROM organizations WHERE org_id='org_One'").get();
+  const item={id:'ent_test_1',object:'entitlements.active_entitlement',lookup_key:'capital-signal-ownership',livemode:false};
+  let fetchCount=0;const fetcher=async url=>{fetchCount++;assert.equal(url.searchParams.get('customer'),'cus_A');return Response.json({object:'list',has_more:fetchCount===1,data:[item]});};
+  await assert.rejects(reconcileOne({...s.env,STRIPE_MODE:'live',STRIPE_API_KEY:'rk_live_fixture'},org(),{fetcher,clock:()=>now}));
+  await assert.rejects(reconcileOne({...s.env,STRIPE_API_KEY:'sk_test_fixture'},org(),{fetcher,clock:()=>now}));
+  assert.equal(fetchCount,0);
+  await assert.rejects(reconcileOne(s.env,org(),{fetcher,clock:()=>now}));assert.equal(fetchCount,2);
+  assert.equal((await s.request()).status,403);
+  assert.equal(await reconcileOne(s.env,org(),{fetcher:async()=>Response.json({object:'list',has_more:false,data:[item]}),clock:()=>now}),true);
+  assert.equal(await entitled(s.env.ENTITLEMENTS_DB,{issuer,subject:'auth0|one',organization:'org_One'},'ownership',now+900),false);
+});
+test('local SQLite backup and restore preserve membership, revocation and product separation',async()=>{
+  const s=setup(),dir=mkdtempSync(join(tmpdir(),'cs13-fixture-'));let restored;
+  try{
+    s.sqlite.exec("UPDATE memberships SET enabled=0 WHERE org_id='org_One'");
+    const file=join(dir,'backup.sqlite');await backup(s.sqlite,file);
+    const db=new DatabaseSync(file);restored=setup(db);
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+    assert.equal((await restored.request()).status,403);
+    const jwt=await token({org_id:'org_Two',sub:'auth0|two'});
+    assert.equal((await restored.request({jwt,path:'/v1/fundamentals/coverage'})).status,200);
+    assert.equal((await restored.request({jwt})).status,403);
+  }finally{restored?.sqlite.close();s.sqlite.close();rmSync(dir,{recursive:true,force:true});}
 });

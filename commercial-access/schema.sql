@@ -20,3 +20,22 @@ CREATE TABLE IF NOT EXISTS product_grants (
  CHECK(ends_at IS NULL OR ends_at>starts_at), PRIMARY KEY(org_id,product,source)
 );
 CREATE INDEX IF NOT EXISTS grants_lookup ON product_grants(org_id,product,enabled);
+-- Store only event ID and receipt metadata, never webhook payloads or secrets.
+CREATE TABLE IF NOT EXISTS stripe_webhook_events (
+ event_id TEXT PRIMARY KEY, customer_id TEXT NOT NULL, received_at INTEGER NOT NULL,
+ processed INTEGER NOT NULL DEFAULT 0 CHECK(processed IN (0,1))
+);
+CREATE INDEX IF NOT EXISTS stripe_event_retention ON stripe_webhook_events(received_at);
+-- An operator mapping change is a security boundary, not ordinary metadata.
+-- Invalidate the old customer's paid grants and every in-flight reconciliation
+-- in the same transaction. Manual licenses remain independent.
+CREATE TRIGGER IF NOT EXISTS invalidate_stripe_customer_mapping
+AFTER UPDATE OF stripe_customer_id ON organizations
+WHEN OLD.stripe_customer_id IS NOT NEW.stripe_customer_id
+BEGIN
+ UPDATE organizations SET billing_state=CASE WHEN NEW.stripe_customer_id IS NULL THEN 'manual' ELSE 'pending' END,
+ billing_valid_until=0,billing_retry_at=0,billing_failures=0,
+ billing_revision=MAX(OLD.billing_revision,NEW.billing_revision)+1
+ WHERE org_id=NEW.org_id;
+ UPDATE product_grants SET enabled=0 WHERE org_id=NEW.org_id AND source='stripe';
+END;

@@ -33,23 +33,31 @@ export async function receiveWebhook(request,env,now=nowSeconds()){
     const url=new URL(request.url);
     if(url.origin!==env.BILLING_ORIGIN||url.protocol!=='https:'||url.pathname!=='/stripe/events'||url.search)return response(404);
     if(request.method!=='POST')return response(405);
-    if(!env.ENTITLEMENTS_DB||!['test','live'].includes(env.STRIPE_MODE)||!env.STRIPE_WEBHOOK_SECRET)return response(503);
+    // This release candidate is test-only. Live provider configuration requires
+    // a distinct reviewed release; no mode switch through environment alone.
+    if(!env.ENTITLEMENTS_DB||env.STRIPE_MODE!=='test'||!env.STRIPE_WEBHOOK_SECRET)return response(503);
     let raw;try{raw=await readLimited(request);}catch{return response(400);}
     if(!await verifyStripe(raw,request.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET,now))return response(400);
     let event;try{event=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{return response(400);}
-    if(event.object!=='event'||event.livemode!==(env.STRIPE_MODE==='live'))return response(400);
+    if(event.object!=='event'||event.livemode!==false)return response(400);
     if(event.type!=='entitlements.active_entitlement_summary.updated')return response(204);
     const id=event.data?.object?.customer;
-    if(!customerId(id))return response(400);
-    // Duplicate and out-of-order events are safe: invalidate rather than grant.
-    // Atomic revision bump invalidates any reconciliation already in flight.
-    await env.ENTITLEMENTS_DB.prepare("UPDATE organizations SET billing_state='pending',billing_valid_until=0,billing_retry_at=0,billing_revision=billing_revision+1 WHERE stripe_customer_id=?").bind(id).run();
+    if(!customerId(id)||typeof event.id!=='string'||!/^evt_[A-Za-z0-9_]{1,160}$/.test(event.id))return response(400);
+    // D1 batch is transactional: an event is consumed exactly once, and the
+    // revision bump invalidates any in-flight reconciliation. Unmapped customers
+    // are ignored without creating records. Out-of-order events can only invalidate.
+    const db=env.ENTITLEMENTS_DB;
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO stripe_webhook_events(event_id,customer_id,received_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM organizations WHERE stripe_customer_id=?)").bind(event.id,id,now,id),
+      db.prepare("UPDATE organizations SET billing_state='pending',billing_valid_until=0,billing_retry_at=0,billing_revision=billing_revision+1 WHERE stripe_customer_id=? AND EXISTS(SELECT 1 FROM stripe_webhook_events WHERE event_id=? AND customer_id=? AND processed=0)").bind(id,event.id,id),
+      db.prepare("UPDATE stripe_webhook_events SET processed=1 WHERE event_id=? AND customer_id=? AND processed=0").bind(event.id,id),
+    ]);
     return response(204);
   }catch{return response(503);}
 }
 async function fetchActive(env,id,fetcher){
-  if(!customerId(id)||!['test','live'].includes(env.STRIPE_MODE)||typeof env.STRIPE_API_KEY!=='string'||
-    !new RegExp('^(?:sk|rk)_'+env.STRIPE_MODE+'_').test(env.STRIPE_API_KEY))throw Error('configuration');
+  if(!customerId(id)||env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||
+    !/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('configuration');
   const result=new Set();const seen=new Set();let cursor;
   for(let page=0;page<10;page++){
     const url=new URL('https://api.stripe.com/v1/entitlements/active_entitlements');
@@ -60,7 +68,7 @@ async function fetchActive(env,id,fetcher){
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readLimited(res,1048576)));
     if(data.object!=='list'||!Array.isArray(data.data)||typeof data.has_more!=='boolean'||data.data.length>100)throw Error('stripe result');
     for(const item of data.data){
-      if(item.object!=='entitlements.active_entitlement'||typeof item.id!=='string'||!/^ent_[A-Za-z0-9_]{1,160}$/.test(item.id)||seen.has(item.id)||item.livemode!==(env.STRIPE_MODE==='live'))throw Error('stripe result');
+      if(item.object!=='entitlements.active_entitlement'||typeof item.id!=='string'||!/^ent_[A-Za-z0-9_]{1,160}$/.test(item.id)||seen.has(item.id)||item.livemode!==false||typeof item.lookup_key!=='string')throw Error('stripe result');
       seen.add(item.id); if(products.has(item.lookup_key))result.add(products.get(item.lookup_key));
     }
     if(!data.has_more)return result;
@@ -70,6 +78,7 @@ async function fetchActive(env,id,fetcher){
   throw Error('pagination limit');
 }
 export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(globalThis),clock=nowSeconds}={}){
+  if(env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||!/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('test billing configuration required');
   const db=env.ENTITLEMENTS_DB;
   // Claim a new revision, so concurrent refreshes cannot overwrite newer state.
   // A failure denies paid access until a successful bounded reconciliation.
@@ -96,6 +105,9 @@ export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(global
 // Bounded refresh loop. Operator must provision and verify a cron trigger separately.
 export async function reconcileDue(env,clock=nowSeconds){
   const now=clock();
+  if(env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||!/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('test billing configuration required');
+  // Bounded retention sweep; longer than Stripe's normal webhook resend window.
+  await env.ENTITLEMENTS_DB.prepare("DELETE FROM stripe_webhook_events WHERE event_id IN (SELECT event_id FROM stripe_webhook_events WHERE received_at<? ORDER BY received_at LIMIT 1000)").bind(now-35*86400).run();
   const due=await env.ENTITLEMENTS_DB.withSession('first-primary').prepare(
    "SELECT org_id,stripe_customer_id,billing_revision,billing_failures FROM organizations WHERE enabled=1 AND stripe_customer_id IS NOT NULL AND billing_retry_at<=? AND (billing_state!='current' OR billing_valid_until<=?) ORDER BY billing_valid_until,org_id LIMIT 10").bind(now,now+300).all();
   let refreshed=0,failed=0;
