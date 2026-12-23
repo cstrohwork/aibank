@@ -33,8 +33,11 @@ from xml.etree import ElementTree as ET
 SCHEMA_VERSION = "international-ownership-stage-v1"
 FCA_SOURCE = "fca_nsm_tr1"
 EAPF_SOURCE = "environment_agency_pension_fund"
+AFM_SOURCE = "afm_substantial_holdings_register"
 OGL_V3 = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 EAPF_ATTRIBUTION = "© Environment Agency copyright and/or database right 2022"
+AFM_TERMS = "https://www.afm.nl/en/over-de-afm/over-deze-website"
+AFM_ATTRIBUTION = "Source: Netherlands Authority for the Financial Markets (AFM)"
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -100,6 +103,26 @@ def clean_decimal(value: object) -> str | None:
     except InvalidOperation:
         return None
     return format(number, "f")
+
+
+def clean_afm_decimal(value: object) -> str | None:
+    """Parse AFM's dot-decimal quantities and comma-decimal percentages."""
+    if value is None:
+        return None
+    text = str(value).strip().replace(" ", "").replace("%", "")
+    if not text or text in {"-", "—", "N/A", "n/a"}:
+        return None
+    if "," in text and "." in text:
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    elif "," in text:
+        text = text.replace(",", ".")
+    try:
+        return format(Decimal(text), "f")
+    except InvalidOperation:
+        return None
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
@@ -745,6 +768,226 @@ def stage_eapf(args: argparse.Namespace) -> Path:
     )
 
 
+AFM_HEADERS = {
+    "Datum meldingsplicht", "Uitgevende instelling", "Meldingsplichtige",
+    "Kvk-nr", "Plaats", "Soort aandeel", "Kapitaalbelang", "Stemrecht",
+    "Wijze van beschikken", "Aantal aandelen", "Aantal stemmen",
+    "Aantal equivalente aandelen", "Soort aandeel ENG", "Toelichting",
+    "Soort aandeel procentuele verdeling", "Totale deelneming",
+    "Rechtstreeks reëel", "Rechtstreeks potentieel", "Middellijk reëel",
+    "Middellijk potentieel", "Totaal kapitaalbelang", "Rechtstreeks", "Middellijk",
+}
+
+
+def parse_afm_date(value: str) -> str:
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S").date().isoformat()
+    except ValueError as exc:
+        raise StageError(f"invalid AFM notification-obligation date: {value!r}") from exc
+
+
+def parse_afm_register(
+    path: Path,
+    source_id: str,
+    *,
+    since: str | None = None,
+) -> tuple[list[dict], list[dict], list[dict], list[dict], dict]:
+    since_date = iso_date(since, field="since")
+    positions: list[dict] = []
+    entities: dict[str, dict] = {}
+    securities: dict[str, dict] = {}
+    quarantines: list[dict] = []
+    seen: set[str] = set()
+    notification_groups: set[str] = set()
+    all_issuers: set[str] = set()
+    all_holders: set[str] = set()
+    total_source_rows = 0
+    source_last_update_date = None
+    with path.open(encoding="cp1252", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=";")
+        if not reader.fieldnames or not AFM_HEADERS.issubset(reader.fieldnames):
+            raise StageError("AFM CSV header does not match the approved register schema")
+        for row_number, row in enumerate(reader, 2):
+            raw_date = (row.get("Datum meldingsplicht") or "").strip()
+            if raw_date.startswith("Datum laatste update "):
+                source_last_update_date = datetime.strptime(
+                    raw_date.removeprefix("Datum laatste update ").strip(), "%d %b %Y"
+                ).date().isoformat()
+                continue
+            if raw_date == "Disclaimer CSV" or not raw_date:
+                continue
+            total_source_rows += 1
+            issuer = (row.get("Uitgevende instelling") or "").strip()
+            holder = (row.get("Meldingsplichtige") or "").strip()
+            all_issuers.add(issuer)
+            all_holders.add(holder)
+            as_of = parse_afm_date(raw_date)
+            if since_date and as_of < since_date:
+                continue
+            if not issuer or not holder:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "source_row": row_number,
+                    "reason": "missing_issuer_or_notifying_person",
+                    "raw_date_notification_obligation": raw_date,
+                })
+                continue
+            canonical_raw = json.dumps(
+                {key: row.get(key) for key in reader.fieldnames},
+                sort_keys=True,
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            row_hash = sha256_bytes(canonical_raw.encode("utf-8"))
+            if row_hash in seen:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "source_row": row_number,
+                    "reason": "exact_source_duplicate_held_out",
+                    "source_record_hash": row_hash,
+                    "reported_issuer_name": issuer,
+                    "reported_holder_name": holder,
+                })
+                continue
+            seen.add(row_hash)
+            holder_id = stable_id("entity-observation", AFM_SOURCE, holder)
+            entities.setdefault(holder_id, {
+                "entity_observation_id": holder_id,
+                "reported_name": holder,
+                "entity_type": "person_or_legal_entity_unknown",
+                "canonical_entity_id": None,
+                "resolution_status": "unresolved_no_parent_inference",
+                "source_document_id": source_id,
+            })
+            share_class = (
+                (row.get("Soort aandeel ENG") or "").strip()
+                or (row.get("Soort aandeel") or "").strip()
+                or None
+            )
+            security_id = stable_id("reported-security", AFM_SOURCE, issuer, share_class)
+            securities.setdefault(security_id, {
+                "security_id": security_id,
+                "reported_isin": None,
+                "reported_issuer_name": issuer,
+                "reported_share_class": share_class,
+                "reported_issuer_registry_number": (row.get("Kvk-nr") or "").strip() or None,
+                "reported_issuer_location": (row.get("Plaats") or "").strip() or None,
+                "canonical_security_id": None,
+                "resolution_status": "no_security_identifier_unreconciled",
+                "source_document_id": source_id,
+            })
+            notification_group_id = stable_id("notification-group", AFM_SOURCE, as_of, issuer, holder)
+            notification_groups.add(notification_group_id)
+            positions.append({
+                "position_id": stable_id("position", source_id, row_hash),
+                "source_document_id": source_id,
+                "source_record_id": f"row-sha256:{row_hash}",
+                "source_record_id_basis": "deterministic_row_hash_no_regulator_record_id_in_export",
+                "source_row": row_number,
+                "notification_group_id": notification_group_id,
+                "holder_observation_id": holder_id,
+                "reported_holder_name": holder,
+                "ultimate_parent_id": None,
+                "parent_rollup_status": "unknown_not_inferred",
+                "security_id": security_id,
+                "reported_issuer_name": issuer,
+                "reported_isin": None,
+                "reported_share_class": share_class,
+                "portfolio_as_of_date": as_of,
+                "portfolio_as_of_date_basis": "afm_date_notification_obligation",
+                "original_public_filing_date": None,
+                "latest_position_specific_amendment_date": None,
+                "effective_or_transaction_date": as_of,
+                "effective_date_basis": "afm_date_notification_obligation_not_trade_date",
+                "trade_date": None,
+                "shares": clean_afm_decimal(row.get("Aantal aandelen")),
+                "voting_rights": clean_afm_decimal(row.get("Aantal stemmen")),
+                "equivalent_shares": clean_afm_decimal(row.get("Aantal equivalente aandelen")),
+                "market_value": None,
+                "native_currency": None,
+                "native_currency_basis": "not_reported",
+                "reported_capital_interest_type": (row.get("Kapitaalbelang") or "").strip() or None,
+                "reported_voting_rights_type": (row.get("Stemrecht") or "").strip() or None,
+                "reported_disposition_method": (row.get("Wijze van beschikken") or "").strip() or None,
+                "reported_percentage_distribution_type": (
+                    row.get("Soort aandeel procentuele verdeling") or ""
+                ).strip() or None,
+                "total_participation_pct": clean_afm_decimal(row.get("Totale deelneming")),
+                "direct_actual_pct": clean_afm_decimal(row.get("Rechtstreeks reëel")),
+                "direct_potential_pct": clean_afm_decimal(row.get("Rechtstreeks potentieel")),
+                "indirect_actual_pct": clean_afm_decimal(row.get("Middellijk reëel")),
+                "indirect_potential_pct": clean_afm_decimal(row.get("Middellijk potentieel")),
+                "total_capital_interest_pct": clean_afm_decimal(row.get("Totaal kapitaalbelang")),
+                "direct_pct": clean_afm_decimal(row.get("Rechtstreeks")),
+                "indirect_pct": clean_afm_decimal(row.get("Middellijk")),
+                "reported_note": (row.get("Toelichting") or "").strip() or None,
+                "coverage_type": "threshold_disclosure_not_full_portfolio",
+                "aggregation_eligibility": "withheld_pending_notification_and_share_class_reconciliation",
+                "confidence": "reported_unreconciled_component",
+            })
+    if not positions:
+        raise StageError("AFM register produced no selected disclosure components")
+    metadata = {
+        "total_source_rows": total_source_rows,
+        "selected_unique_rows": len(positions),
+        "selected_notification_groups": len(notification_groups),
+        "total_source_issuers": len(all_issuers - {""}),
+        "total_source_notifying_persons": len(all_holders - {""}),
+        "source_last_update_date": source_last_update_date,
+        "selection_since": since_date,
+    }
+    return positions, list(entities.values()), list(securities.values()), quarantines, metadata
+
+
+def stage_afm(args: argparse.Namespace) -> Path:
+    input_path = Path(args.input_csv)
+    source_bytes = input_path.read_bytes()
+    if source_bytes.lstrip().lower().startswith((b"<html", b"<!doctype html")):
+        raise StageError("AFM download returned HTML instead of CSV; access is blocked, not ingested")
+    retrieved_at = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    source_sha = sha256_bytes(source_bytes)
+    source_id = stable_id("source", AFM_SOURCE, args.source_url, source_sha)
+    positions, entities, securities, quarantines, metadata = parse_afm_register(
+        input_path, source_id, since=args.since,
+    )
+    source_document = {
+        "source_document_id": source_id,
+        "source": AFM_SOURCE,
+        "jurisdiction": "NL",
+        "source_url": args.source_url,
+        "source_sha256": source_sha,
+        "license_status": "copy_and_distribution_permitted_with_explicit_afm_attribution",
+        "license_url": AFM_TERMS,
+        "attribution": AFM_ATTRIBUTION,
+        "portfolio_as_of_date": None,
+        "original_public_filing_date": None,
+        "latest_position_specific_amendment_date": None,
+        "source_last_update_date": metadata["source_last_update_date"],
+        "retrieved_at": retrieved_at,
+        "frequency": "event_driven_threshold_disclosure_register_snapshot",
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "source_record_id": args.source_record_id,
+        "selection_since": metadata["selection_since"],
+        "coverage_denominator": {
+            "raw_disclosure_components_in_full_export": metadata["total_source_rows"],
+            "issuers_in_full_export": metadata["total_source_issuers"],
+            "notifying_persons_in_full_export": metadata["total_source_notifying_persons"],
+            "selected_unique_disclosure_components": metadata["selected_unique_rows"],
+            "selected_notification_groups": metadata["selected_notification_groups"],
+        },
+        "limitations": [
+            "AFM export has no row-level notification identifier; deterministic row hashes are staging identifiers.",
+            "Rows are disclosure components and are withheld from aggregation until notification and share-class reconciliation.",
+            "Notification-obligation date is preserved separately and is not treated as a trade date.",
+            "This threshold register is not a full portfolio and does not establish beneficial ownership below thresholds.",
+        ],
+    }
+    return finalized_bundle(
+        Path(args.output_root), AFM_SOURCE, source_bytes, ".csv", source_document,
+        positions, entities, securities, quarantines, retrieved_at,
+    )
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
@@ -775,6 +1018,14 @@ def parser() -> argparse.ArgumentParser:
     eapf.add_argument("--publication-date")
     eapf.add_argument("--retrieved-at")
     eapf.set_defaults(handler=stage_eapf)
+    afm = commands.add_parser("afm-csv", help="stage the public AFM substantial-holdings register CSV")
+    afm.add_argument("input_csv")
+    afm.add_argument("output_root")
+    afm.add_argument("--source-url", required=True)
+    afm.add_argument("--source-record-id", required=True)
+    afm.add_argument("--since")
+    afm.add_argument("--retrieved-at")
+    afm.set_defaults(handler=stage_afm)
     return root
 
 
@@ -791,3 +1042,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
