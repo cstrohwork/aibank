@@ -411,6 +411,16 @@
         "corrective_action": "Merged #115 and #116; tested draft #118 shared generator and two fixed authenticated public metadata routes",
         "recovery_verification": "Public source readback, 16/16 isolated private/security tests, five exact branch blobs read back; authenticated private root rendered. Reviewed deployment/parity not verified.",
         "recovery_status": "implemented/tested; live parity pending"
+      },
+      {
+        "workstream": "CS-6 historical priority regression gate",
+        "run_or_job": "51234498462 / 158272391842; 51247586969 / 158298836656; #121 51242215911",
+        "failure_time_and_attempts": "2026-12-22 ET; recurring test gate failures before acquisition",
+        "error_evidence": "test_requested_quarter_sequence expected 2025-09-30 before 2026-03-31; #121 also had two independent DuckDB TIMESTAMPTZ tests fail due to missing pytz",
+        "root_cause_or_unknown": "Stale test fixture after owner priority override #113; separate uninstalled timezone dependency in #121. #122 candidate wrongly reverted selector",
+        "corrective_action": "Test-only #123 merged ba1aea838f17dc30bfd00518505e90bf084b868a; retained approved selector, deterministic clock and row/order checks. #122 held draft and asked to remove unrelated selector/workflow changes; #121 timezone repair handed to owning lane",
+        "recovery_verification": "3/3 targeted tests passed on exact main sources; merged fixture blob readback identical. Main health run 51250779942 pending; new historical successful execution, persisted growth and production acceptance not verified",
+        "recovery_status": "test fixture repair merged; end-to-end recovery pending"
       }
     ],
     "data_retrieval_failure_is_completion": false
@@ -939,5 +949,49 @@
         "evidence": "https://github.com/cstrohwork/aibank/issues/21"
       }
     ]
+  },
+  "global_data_completion_watch": {
+    "as_of": "2026-12-22T23:54:00-05:00",
+    "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7979946702",
+    "dashboard": {
+      "consolidated_pr": 120,
+      "public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51239891167",
+      "public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51240846229",
+      "private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51239891179",
+      "verified": "Both live canonical dashboard pages; exact rendered table cells, 34 sequential ranks and eight columns, all five dates and sustainability ranks 32–34; authenticated private root loaded",
+      "limitations": "Three unknown initiation cells display Unconfirmed, expected-end unknown dates TBD; rank 7 static count 4,145 vs live 5,889 projection; full private telemetry/navigation parity still #118. Handoff to current #118/#122 shared-path writers, no competing edits.",
+      "owner_notification": "New consolidated display confirmation only; earlier five-date milestone already reported; do not repeat."
+    },
+    "gates": {
+      "source_freeze": "2027-01-05",
+      "historical": "2027-01-15",
+      "international_fundamentals": "2027-01-26",
+      "international_ownership": "2027-01-29",
+      "joint": "2027-01-31"
+    },
+    "historical": {
+      "status": "pending production acceptance",
+      "last_archive_check": "2026-12-22T22:33:55-05:00",
+      "filing_window_q2_investor_archived": 4768,
+      "filing_window_q2_investor_discovered": 35459,
+      "filing_window_q2_investor_pending": 30691,
+      "current_quarter_investor_archived": 30094,
+      "current_quarter_investor_discovered": 30094,
+      "current_quarter_positions_parsed": 20733,
+      "current_quarter_normalization_errors": 1,
+      "limitation": "Filing-window stages only; not portfolio-date holdings denominator. #121 reader staged/CI failed; #123 fixture repair merged; post-fix health and durable growth pending."
+    },
+    "international_ownership": {
+      "status": "staged UK threshold pilot only; no verified canonical production",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7978873992",
+      "limitations": "One reported FCA threshold position; no full fund-provider ingestion, permitted registrar denominator, parent rollups or production queries. #122 held until unrelated selector/workflow changes removed. WAF response rejected, no bypass."
+    },
+    "international_fundamentals": {
+      "status": "staging held for provenance and native currency QA; no production acceptance",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7979743766",
+      "limitations": "One issuer / 52 filed-line candidates reported; page provenance correction and non-USD/ADS/ordinary-share checks pending. No global denominator."
+    },
+    "all_three_production_verified": false,
+    "owner_intervention_required": false
   }
 }
