@@ -149,5 +149,102 @@ class FiledTests(unittest.TestCase):
         self.assertEqual(result["periods"]["annual"], prior["periods"]["annual"])
         self.assertTrue(result["errors"])
 
+
+class ReviewedNativeLineTests(unittest.TestCase):
+    """Quarantined bridge uses existing issuer identity and never changes facts."""
+    def setUp(self):
+        from security_fundamentals_db import connect
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db = connect(pathlib.Path(self.tmp.name)/"fundamentals.sqlite")
+        self.addCleanup(self.db.close)
+        self.cik = "0001046179"
+        self.acc = "0001628280-26-025362"
+        self.db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                        (self.cik,"Fixture","https://data.sec.gov/example","2026-04-16","fixture"))
+        self.db.commit()
+
+    def batch(self):
+        def row(metric, value, statement="income", **kwargs):
+            root = "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/"
+            data = dict(cik=self.cik,accession=self.acc,form="20-F",filed="2026-04-16",
+                        filing_period_end="2025-12-31",end_date="2025-12-31",
+                        start_date="" if statement=="balance" else "2025-01-01",
+                        source_type="reviewed_filed_table_row",scope="consolidated",
+                        xbrl_taxonomy=None,xbrl_tag=None,requires_reviewed_line_bridge=True,
+                        source_url=root+"source.htm",filing_index_url=root+"index.htm",
+                        source_label=metric,source_page="F-1",accounting_standard="IFRS",
+                        metric=metric,statement=statement,currency="TWD",unit="TWD",
+                        fiscal_period="FY",observation_role="current",value=value,
+                        source_display_value=str(value),source_scale=1,sign_transform="as_filed")
+            data.update(kwargs)
+            return data
+        rows = [row("revenue",100),row("gross_profit",45),
+                row("net_income_attributable_to_parent",18),row("net_income_consolidated",20),
+                row("eps_basic",2,unit="TWD/shares"),
+                row("operating_cash_flow",30,"cashflow"),
+                row("capital_expenditure",10,"cashflow",source_display_value="-10",sign_transform="payment_positive"),
+                row("assets",120,"balance")]
+        return dict(schema_version=1,stage="reviewed_filed_line_candidate_not_production",
+                    checkpoint=dict(cik=self.cik,accession=self.acc),qa=dict(row_count=len(rows)),rows=rows)
+
+    def load(self, batch=None):
+        from security_fundamentals_reviewed_lines import git_blob_sha,load_reviewed_batch
+        raw=json.dumps(self.batch() if batch is None else batch).encode()
+        return load_reviewed_batch(self.db,raw,git_blob_sha(raw))
+
+    def view(self, asof="2026-04-16",currency="TWD"):
+        from security_fundamentals_reviewed_lines import annual_reviewed_view
+        return annual_reviewed_view(self.db,self.cik,"2025-12-31",asof,currency)
+
+    def fact(self, metric, unit, filed, form="20-F"):
+        self.db.execute("INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (self.cik,metric,"ifrs-full","Fixture",unit,"2025-01-01","2025-12-31",
+             filed,"0001628280-26-999999",form,2025,"FY","",999,"https://data.sec.gov/example"))
+        self.db.commit()
+
+    def test_native_scope_asof_and_replay(self):
+        self.assertEqual(self.load()["added"],8)
+        self.assertEqual(self.load()["added"],0)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fact").fetchone()[0],0)
+        self.assertEqual(self.view("2026-04-15")["status"],"unavailable")
+        self.assertEqual(self.view(currency="USD")["status"],"unavailable")
+        view=self.view()
+        obs={r["metric"]:r for r in view["observations"]}
+        self.assertEqual(obs["net_income"]["scope"],"parent_attributable")
+        self.assertEqual(obs["net_income_consolidated"]["scope"],"including_noncontrolling")
+        self.assertEqual(obs["eps_basic"]["scope"],"ordinary_share")
+        self.assertEqual(obs["eps_basic"]["unit"],"TWD/shares")
+        self.assertEqual(view["derived"]["gross_margin"]["value"],"0.45")
+        self.assertEqual(view["derived"]["free_cash_flow"]["value"],"20")
+        self.assertEqual(view["derived"]["free_cash_flow"]["unit"],"TWD")
+        self.fact("revenue","USD","2026-04-16")
+        self.assertEqual(self.view()["derived"]["gross_margin"]["value"],"0.45")
+        self.fact("revenue","TWD","2026-04-16")
+        self.assertNotIn("gross_margin",self.view()["derived"])
+        self.fact("revenue","TWD","2026-05-01","20-F/A")
+        self.assertEqual(self.view("2026-05-01")["status"],"newer_unreviewed_vintage")
+        self.assertEqual(self.view()["status"],"reviewed_native_candidate_not_production")
+
+    def test_invalid_contract_and_immutable_vintage(self):
+        from security_fundamentals_reviewed_lines import load_reviewed_batch
+        raw=json.dumps(self.batch()).encode()
+        with self.assertRaises(ValueError):
+            load_reviewed_batch(self.db,raw,"0"*40)
+        for field, value in (("unit","USD"),("xbrl_tag","Invented"),("value",999),
+                             ("source_url","https://example.org"),("filed","2024-01-01")):
+            batch=self.batch()
+            batch["rows"][0][field]=value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.load(batch)
+        self.load()
+        batch=self.batch()
+        batch["rows"][0].update(value=101,source_display_value="101")
+        with self.assertRaises(ValueError):
+            self.load(batch)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0],8)
+        self.assertEqual(next(x for x in self.view()["observations"] if x["metric"]=="revenue")["value"],"100")
+
+
 if __name__ == "__main__":
     unittest.main()
