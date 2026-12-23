@@ -2,16 +2,25 @@
   "approval_state": "candidate_pending_supervisor_and_75_review_not_frozen",
   "canonical_release_verified": false,
   "eu_reviewed_members": [
+    "AT",
     "BE",
     "CZ",
     "DE",
     "DK",
+    "EE",
     "ES",
+    "FI",
     "FR",
+    "HR",
+    "HU",
     "IE",
     "IT",
+    "LV",
     "NL",
-    "SE"
+    "PL",
+    "PT",
+    "SE",
+    "SK"
   ],
   "freeze_deadline": "2027-01-05",
   "global_market_ownership_denominator": null,
@@ -24,7 +33,8 @@
     "Licensing exclusions are source-specific, not country-wide claims. No scraping, paywalls, new accounts, outreach or bypass.",
     "Only exact validated source-window receipts count; trace source date, license and artifact; time-limited artifacts require timely authorized #75 retention.",
     "EU reviewed includes route discovery/reuse exclusion, not acquired records; remaining members explicitly unreviewed; ESAP future public availability July 2027 is beyond Jan29.",
-    "Artifact links with earlier pre-correction stage or restricted raw do not grant onward redistribution; review retention and regenerate corrected redacted stage before canonical."
+    "Artifact links with earlier pre-correction stage or restricted raw do not grant onward redistribution; review retention and regenerate corrected redacted stage before canonical.",
+    "MNB OAM detail and attachment issuer mismatch held as a source record without attributable positions. Factual redacted extract retained with raw hashes, not raw issuer bytes; source-specific rights and #75 release review apply."
   ],
   "owner_deadline": "2027-01-31",
   "priority_markets": [
@@ -253,10 +263,10 @@
         {
           "as_of": "2026-12-23",
           "denominator": 107,
-          "processed": 21,
+          "processed": 33,
           "scope": "frozen 2026-12-22 index links verified across separate 2026-12-22 and 2026-12-23 issuer overviews",
           "unit": "issuer_pdf_links",
-          "detail": "21 distinct PDFs, 9 with Dec22 overview and 12 with Dec23 overview; not a single snapshot or market denominator. 49 notification groups, 286 quantified lines, 250 source stage observations, 36 quantified ambiguity holds and 39 unquantified groups; 75 quarantine entries; none canonical."
+          "detail": "33 distinct PDFs, nine Dec22 overviews and 24 Dec23; not a single snapshot or market denominator. 75 notification groups, 356 quantified lines, 315 source stage observations, 41 quantified ambiguity holds and 55 unquantified groups; 96 quarantine entries; none canonical."
         },
         {
           "as_of": "2026-12-22",
@@ -268,11 +278,11 @@
         },
         {
           "as_of": "2026-12-23",
-          "denominator": 135,
-          "processed": 117,
-          "scope": "quantified source lines in twelve disjoint issuer documents with 2026-12-23 overview date",
+          "denominator": 205,
+          "processed": 182,
+          "scope": "quantified source lines in 24 disjoint issuer documents with 2026-12-23 overview date",
           "unit": "quantified_components",
-          "detail": "92 attached voting-right components and 25 equivalent instrument components; 18 quantified ambiguity held and 25 additional unquantified groups; all aggregation withheld."
+          "detail": "156 attached voting-right components and 26 equivalent instrument components; 23 quantified and 41 additional unquantified groups held, 58 notification checks; all aggregation withheld."
         }
       ],
       "evidence_urls": [
@@ -283,7 +293,9 @@
         "https://github.com/cstrohwork/aibank/pull/167",
         "https://github.com/cstrohwork/aibank/actions/runs/51411949876/artifacts/17696851800",
         "https://github.com/cstrohwork/aibank/pull/171",
-        "https://github.com/cstrohwork/aibank/actions/runs/51413708398/artifacts/17696173626"
+        "https://github.com/cstrohwork/aibank/actions/runs/51413708398/artifacts/17696173626",
+        "https://github.com/cstrohwork/aibank/pull/172",
+        "https://github.com/cstrohwork/aibank/actions/runs/51424320174/artifacts/17701647605"
       ],
       "frequency": "event-driven current snapshot",
       "jurisdiction": "BE",
@@ -363,6 +375,39 @@
           "snapshot_overview_date": "2026-12-23",
           "source_requests": 12,
           "source_bytes": 730244
+        },
+        {
+          "artifact_id": 17701647605,
+          "artifact_sha256": "9a85edf9497c104f0d70cb6afc7771baf1406cef5d9985e80ae4311f39db4d9b",
+          "artifact_bytes": 915478,
+          "artifact_expires_at": "2027-03-23T19:54:55Z",
+          "workflow_run_id": 51424320174,
+          "head_sha": "5d457f888f5bffc9e198199205124a4df9b2378c",
+          "verified_issuer_documents": 12,
+          "notification_groups": 26,
+          "quantified_components": 70,
+          "staged_components": 65,
+          "held_quantified": 5,
+          "unquantified_groups": 16,
+          "canonical_eligible": 0,
+          "issuer_registry_ids": [
+            "0403448140",
+            "0403567015",
+            "0403807337",
+            "0404021727",
+            "0404175739",
+            "0404491285",
+            "0404616494",
+            "0404854739",
+            "0405388536",
+            "0405548486",
+            "0405666668",
+            "0405844436"
+          ],
+          "snapshot_overview_date": "2026-12-23",
+          "source_requests": 12,
+          "source_bytes": 403072,
+          "interpretation_revision": "fsma-notification-temporal-v2"
         }
       ],
       "frozen_index_sha256": "5e8e3918ed460deafaf524ff59861148fed680b408fc0dbd651f0f64b3b9ac32",
@@ -395,10 +440,10 @@
         {
           "as_of": "2026-12-23",
           "denominator": 1117,
-          "processed": 16,
-          "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed at both queries",
+          "processed": 27,
+          "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed at three queries",
           "unit": "catalogue_documents",
-          "detail": "5 initial selected +11 disjoint anchored documents; 12 nonadditive aggregate threshold rows from 11 documents; 5 documents held, 0 canonical. Category count is observed, not frozen and not market coverage."
+          "detail": "5 initial selected +11 second anchored +11 third anchored documents; 18 nonadditive aggregate threshold rows from 16 documents; 11 documents held, 0 canonical. Category count is observed, not frozen and not market coverage."
         },
         {
           "as_of": "2026-12-23",
@@ -407,6 +452,14 @@
           "scope": "Second anchored query selected documents (prior boundary excluded), same raw documents recovered offline",
           "unit": "catalogue_documents",
           "detail": "One prior parse failure recovered; 8 source aggregate rows, 3 whole documents quarantined, 0 canonical; supersedes earlier 10 staged/1 failed interpretation."
+        },
+        {
+          "as_of": "2026-12-23",
+          "denominator": 11,
+          "processed": 11,
+          "scope": "Third anchored query selected documents, prior chain of 16 excluded",
+          "unit": "catalogue_documents",
+          "detail": "Six aggregate rows from five source docs; six held documents; same source window; no canonical eligible."
         }
       ],
       "evidence_urls": [
@@ -415,7 +468,9 @@
         "https://github.com/cstrohwork/aibank/pull/168",
         "https://github.com/cstrohwork/aibank/actions/runs/51412223019/artifacts/17696521419",
         "https://github.com/cstrohwork/aibank/pull/170",
-        "https://github.com/cstrohwork/aibank/actions/runs/51413246107/artifacts/17696128308"
+        "https://github.com/cstrohwork/aibank/actions/runs/51413246107/artifacts/17696128308",
+        "https://github.com/cstrohwork/aibank/pull/173",
+        "https://github.com/cstrohwork/aibank/actions/runs/51424653860/artifacts/17702140431"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -475,6 +530,36 @@
           "source_requests": 12,
           "recovery_source_requests": 0,
           "raw_source_bytes": 1335550
+        },
+        {
+          "artifact_id": 17702140431,
+          "artifact_sha256": "615c26d1f357c3bc52ca6f622b6007cef6abfb2827ea656b969354c833f49e75",
+          "artifact_bytes": 2936524,
+          "artifact_expires_at": "2027-03-23T19:56:38Z",
+          "workflow_run_id": 51424653860,
+          "head_sha": "4d5fb861a68253f783ef8008112ac9d4b806807b",
+          "selected_documents": 11,
+          "nonadditive_threshold_rows": 6,
+          "quarantined_documents": 6,
+          "canonical_eligible": 0,
+          "record_ids": [
+            "669441_20261217",
+            "669440_20261217",
+            "669439_20261217",
+            "669438_20261217",
+            "669436_20261217",
+            "669433_20261217",
+            "669432_20261217",
+            "669431_20261217",
+            "669430_20261217",
+            "669429_20261217",
+            "669428_20261217"
+          ],
+          "excluded_anchor_id": "669442_20261217",
+          "prior_chain_count": 16,
+          "source_requests": 12,
+          "raw_source_bytes": 1489765,
+          "index_sha256": "a2862abf907010825e7c07c8f147574a0a0b1922e30e1b61a9457d64083826ab"
         }
       ]
     },
@@ -1052,7 +1137,7 @@
     {
       "acquisition_route": "No acquisition",
       "canonical_release_verified": false,
-      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "constraints": "No qualifying records acquired; market denominator unknown. Tables 11-10-0084/0085 report sector/geographic aggregates, not security-level positions.",
       "coverage_metrics": [
         {
           "as_of": "2026-12-23",
@@ -1065,6 +1150,8 @@
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/146",
+        "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1",
+        "https://open.canada.ca/data/en/dataset/e4bfc78c-018d-4520-957f-46223f4d767c",
         "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1"
       ],
       "frequency": "quarterly",
@@ -1883,6 +1970,706 @@
       "evidence_urls": [
         "https://www.cheshirepensionfund.org/about-the-fund/how-we-manage-our-investments"
       ]
+    },
+    {
+      "source_id": "at_oekb_oam_major_holdings",
+      "jurisdiction": "AT",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.oekb.at/en/capital-market-services/our-range-of-data-knowledge-creates-an-advantage/information-about-listed-issuers.html",
+      "license_url": "https://www.oekb.at/en/dam/jcr%3A203fdae2-de17-43a4-a9f5-1b1128f2c434/OeKB%20OAM%20Nutzungsgrundlagen_V5.3.pdf",
+      "license_state": "unverified",
+      "license_conditions": "Free public original source retrieval described, issuer terms do not establish onward commercial data reuse.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Public OAM search by ISIN/LEI/date, major holdings included; endpoint landing redirected and records not independently verified.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.oekb.at/en/capital-market-services/our-range-of-data-knowledge-creates-an-advantage/information-about-listed-issuers.html",
+        "https://www.oekb.at/en/dam/jcr%3A203fdae2-de17-43a4-a9f5-1b1128f2c434/OeKB%20OAM%20Nutzungsgrundlagen_V5.3.pdf",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers",
+        "https://issuerinfo.oekb.at/"
+      ]
+    },
+    {
+      "source_id": "fi_nasdaq_oam_flagging",
+      "jurisdiction": "FI",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://csf.omxgroup.com/cns-web/oam/Search.action?request_locale=fi",
+      "license_url": "https://www.nasdaq.com/legal?reqid=36191d8e-4172-4a46-b98a-ed73fd9af918",
+      "license_state": "unverified",
+      "license_conditions": "General Nasdaq terms restrict extraction/data analysis and redistribution; no OAM exception verified.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Designated Finnish OAM and public storage at least 10 years; route-specific permission/access not proven.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://csf.omxgroup.com/cns-web/oam/Search.action?request_locale=fi",
+        "https://www.nasdaq.com/legal?reqid=36191d8e-4172-4a46-b98a-ed73fd9af918",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers",
+        "https://view.news.eu.nasdaq.com/view?id=b66ee16af6c0a08fe91d8959dff377d3d&lang=en"
+      ]
+    },
+    {
+      "source_id": "pt_cmvm_sdi_qualified_holdings",
+      "jurisdiction": "PT",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.cmvm.pt/PInstitucional/",
+      "license_url": "https://diariodarepublica.pt/dr/detalhe/regulamento-cmvm/1-2022-177853814",
+      "license_state": "unverified",
+      "license_conditions": "Regulation establishes public qualified holding reporting, not affirmative commercially reusable dataset permission.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "JS landing only; no records acquired or bypassed.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.cmvm.pt/PInstitucional/",
+        "https://diariodarepublica.pt/dr/detalhe/regulamento-cmvm/1-2022-177853814",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers",
+        "https://diariodarepublica.pt/dr/detalhe/regulamento-cmvm/4-2023-220340961"
+      ]
+    },
+    {
+      "source_id": "pl_knf_oam_major_holdings",
+      "jurisdiction": "PL",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://moam.knf.gov.pl/moam.nsf",
+      "license_url": "https://bip.knf.gov.pl/bip_portal/uknf/ponowne_wykorzystanie_informacji_sektora_publicznego",
+      "license_state": "unverified",
+      "license_conditions": "Attributed KNF/BIP reuse policy scope excludes unverified separate OAM subdomain and third-party issuer reports.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "78 all-category Dec22 reports visible, not threshold denominator; one DELKO ownership change and separate meeting-votes item, no filed documents downloaded.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://moam.knf.gov.pl/moam.nsf",
+        "https://bip.knf.gov.pl/bip_portal/uknf/ponowne_wykorzystanie_informacji_sektora_publicznego",
+        "https://www.knf.gov.pl/en/MARKET/OAM",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers"
+      ]
+    },
+    {
+      "source_id": "hu_mnb_oam_major_holdings",
+      "jurisdiction": "HU",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+      "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+      "license_state": "conditional",
+      "license_conditions": "Direct portal information free use subject to accuracy, explicit transformation and no framing; third-party copyright general disclaimer; factual extraction only; no raw onward distribution.",
+      "stage_state": "bounded_source_stage",
+      "frequency": "event-driven",
+      "acquisition_route": "Two exact preselected public detail pages and one public PDF each; source-only redacted factual extraction, raw hashes retained not redistributed.",
+      "constraints": "Three preselected notices discovered, two pilot IDs K624939/2026 and K625357/2026; bilingual variants nonadditive; first-public/portfolio unknown; first attachment has metadata issuer mismatch.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 2,
+          "processed": 2,
+          "scope": "two predetermined pilot notices, not total market",
+          "unit": "selected_notice_documents",
+          "detail": "2/2 selected documents: one corporate direct-share threshold observation, one whole-document issuer mismatch hold, both held (2 quarantine entries), 0 canonical. Raw byte hashes runner-attested; independent facts verified from official web PDFs."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": "Two public metadata plus two PDF source GETs serial, <=8 MiB each, no alternate access or broad enumeration.",
+      "vintages": [],
+      "next_action": "Retain permitted redacted facts for #75; review document-specific third-party rights, resolve portal/PDF mismatch and source chronology; next bounded corporate notices only, no raw redistribution or bilingual double count.",
+      "evidence_urls": [
+        "https://kozzetetelek.mnb.hu/en/kezdooldal",
+        "https://www.mnb.hu/en/the-central-bank/practical-issues/disclaimer",
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K624939/2026",
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K625357/2026",
+        "https://github.com/cstrohwork/aibank/pull/175",
+        "https://github.com/cstrohwork/aibank/actions/runs/51425942660/artifacts/17702535912"
+      ],
+      "batch_receipts": [
+        {
+          "artifact_id": 17702535912,
+          "artifact_sha256": "5a5837ed3ca789889a40105cc51d000785064d23c340cad6e36e596b824f8ba9",
+          "artifact_bytes": 10696,
+          "artifact_expires_at": "2027-03-23T20:03:09Z",
+          "workflow_run_id": 51425942660,
+          "head_sha": "293c97e1db079253a5d3650dec2f94a876b2ab6e",
+          "source_requests": 4,
+          "selected_documents": 2,
+          "position_observations": 1,
+          "quarantine_entries": 2,
+          "canonical_eligible": 0,
+          "raw_metadata_bytes": 44247,
+          "raw_pdf_bytes": 557677,
+          "raw_payload_redistributed": false,
+          "records": [
+            {
+              "source_record_id": "K624939/2026",
+              "raw_pdf_sha256": "5710b7602986fb2f0acbef0344d42d40a54b79296c83b19a51fbf0571af02c4e",
+              "hold_reason": "portal issuer vs PDF issuer mismatch"
+            },
+            {
+              "source_record_id": "K625357/2026",
+              "raw_pdf_sha256": "70c1e5562da357c861b7fd347eb6ddede9b1c30a67d72d9f8895b756489a2e14",
+              "source_observations": 1,
+              "reported_transaction_and_crossing_date": "2026-12-17",
+              "reported_holder_threshold_awareness_date": "2026-12-21",
+              "publication_display_timezone": null,
+              "portfolio_as_of_date": null,
+              "original_public_filing_date": null,
+              "position_specific_amendment_date": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "sk_nbs_ceri_voting_rights",
+      "jurisdiction": "SK",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://ceri.nbs.sk/",
+      "license_url": "https://nbs.sk/en/disclaimer_en/",
+      "license_state": "unverified",
+      "license_conditions": "NBS terms allow attributed reuse if source file unaltered; transformed dataset and third-party notice scope unverified.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "New CERI2 submissions/corrections after July10 2026; new route returned no searchable records; no bypass.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://ceri.nbs.sk/",
+        "https://nbs.sk/en/disclaimer_en/",
+        "https://ceri.nbs.sk/categories",
+        "https://ceri2.nbs.sk/",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers"
+      ]
+    },
+    {
+      "source_id": "hr_hanfa_oam_notices",
+      "jurisdiction": "HR",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.hanfa.hr/areas-of-supervision/capital-market/officially-appointed-mechanism-for-the-central-storage-of-regulated-information/",
+      "license_url": "https://www.hanfa.hr/en-info/impressum/",
+      "license_state": "unverified",
+      "license_conditions": "Copyright all rights reserved; Croatian general open licence not proved applicable.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Anonymous category/date search; contact data must be redacted, receipt timestamp not first public filing.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.hanfa.hr/areas-of-supervision/capital-market/officially-appointed-mechanism-for-the-central-storage-of-regulated-information/",
+        "https://www.hanfa.hr/en-info/impressum/",
+        "https://pristupinfo.hr/objavljena-hrvatska-dozvola-licenca-za-otvorene-podatke/",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers"
+      ]
+    },
+    {
+      "source_id": "ee_fi_oam_exchange_notices",
+      "jurisdiction": "EE",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://oam.fi.ee/et/home",
+      "license_url": "https://oam.fi.ee/et/home",
+      "license_state": "unverified",
+      "license_conditions": "No report-specific reuse grant identified.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Public description distinguishes market notices from managers transactions; record list/access unconfirmed.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://oam.fi.ee/et/home",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers"
+      ]
+    },
+    {
+      "source_id": "lv_bank_csri_major_holdings",
+      "jurisdiction": "LV",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://csri.investinfo.lv/en/?view=csridocuments",
+      "license_url": "https://www.bank.lv/en/statistics/information-for-data-users/use-of-data",
+      "license_state": "unverified",
+      "license_conditions": "Statistics permission not a CSRI disclosure licence.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "event-driven",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Public category 2.3 and legacy category, versions and languages; 25,521 all-category docs not threshold denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://csri.investinfo.lv/en/?view=csridocuments",
+        "https://www.bank.lv/en/statistics/information-for-data-users/use-of-data",
+        "https://csri.investinfo.lv/lv/biezak-uzdotie-jautajumi.html",
+        "https://www.esma.europa.eu/publications-and-data/databases-and-registers"
+      ]
+    },
+    {
+      "source_id": "gb_merseyside_pf_holdings",
+      "jurisdiction": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://mpfmembers.org.uk/node/1324",
+      "license_url": "https://mpfmembers.org.uk/content/legal-notices",
+      "license_state": "unverified",
+      "license_conditions": "Personal noncommercial download only; express permission for other use.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "quarterly",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "UK/global equity archives each list 3 priority dates; separate link categories, no additive market coverage.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 6,
+          "processed": 0,
+          "scope": "UK and global equity Dec25, Mar26, Jun26; two categories × three dates",
+          "unit": "listed_quarter_category_links",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://mpfmembers.org.uk/node/1324",
+        "https://mpfmembers.org.uk/content/legal-notices",
+        "https://mpfmembers.org.uk/content/global-equity"
+      ]
+    },
+    {
+      "source_id": "gb_lambeth_pf_holdings",
+      "jurisdiction": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://www.lgpslambeth.org/resources/lambeth-pension-fund-holdings-30-june-2026/",
+      "license_url": "https://lgpslambeth.org/terms-of-use/",
+      "license_state": "unverified",
+      "license_conditions": "Commercial use prohibited absent licence; legacy domain applicability needs confirmation.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "periodic",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Portfolio June30 listed Nov30, equity/fixed-income; no acquisition.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 1,
+          "processed": 0,
+          "scope": "listed June 30 2026 holdings date",
+          "unit": "listed_portfolio_dates",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.lgpslambeth.org/resources/lambeth-pension-fund-holdings-30-june-2026/",
+        "https://lgpslambeth.org/terms-of-use/"
+      ]
+    },
+    {
+      "source_id": "gb_camden_alt_investments",
+      "jurisdiction": "GB",
+      "source_kind": "alternative_investment_aggregate",
+      "source_url": "https://opendata.camden.gov.uk/d/ukra-5u2p",
+      "license_url": "https://opendata.camden.gov.uk/",
+      "license_state": "permitted_attributed",
+      "license_conditions": "OGL portal-wide, third-party material excluded; does not solve wrong grain.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Annual one-year lag and mixed currencies; alternative investment measures not listed-security complete holdings. FOI complete holdings refused on cost; pooled exposures not zero.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://opendata.camden.gov.uk/d/ukra-5u2p",
+        "https://opendata.camden.gov.uk/",
+        "https://www.data.gov.uk/dataset/b00c0f8a-b373-430c-95ab-32e9a4c78b0f/london-borough-of-camden-pension-fund-alternative-investments",
+        "https://opendatastore.camden.gov.uk/FOI/CAM10820.pdf"
+      ]
+    },
+    {
+      "source_id": "jp_kkr_pension_holdings",
+      "jurisdiction": "JP",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://www.kkr.or.jp/shikin/operation/",
+      "license_url": "https://www.kkr.or.jp/siteriyo.html",
+      "license_state": "unverified",
+      "license_conditions": "Commercial copying requires prior PR contact; no outreach.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Annual securities list FY2021–FY2025 (March26); quarterly PDFs performance only.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 5,
+          "processed": 0,
+          "scope": "five annual links, only one owner-priority quarter end",
+          "unit": "listed_annual_holdings_files",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.kkr.or.jp/shikin/operation/",
+        "https://www.kkr.or.jp/siteriyo.html"
+      ]
+    },
+    {
+      "source_id": "jp_chikyoren_pension_holdings",
+      "jurisdiction": "JP",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://www.chikyoren.or.jp/sikin/joukyo/",
+      "license_url": "https://www.chikyoren.or.jp/sosiki/aboutsite.html",
+      "license_state": "unverified",
+      "license_conditions": "Unauthorized reuse/reproduction prohibited; no acquisition.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Six FY2025 March26 links, potentially nested reserve scopes, nonadditive; correction notice not position-specific.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 6,
+          "processed": 0,
+          "scope": "FY2025 current directory links, not six additive funds",
+          "unit": "listed_holdings_files",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.chikyoren.or.jp/sikin/joukyo/",
+        "https://www.chikyoren.or.jp/sosiki/aboutsite.html"
+      ]
+    },
+    {
+      "source_id": "au_gesb",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_option_holdings",
+      "source_url": "https://www.gesb.wa.gov.au/members/investment-and-performance/investing-with-us/what-we-invest-in",
+      "license_url": "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions",
+      "license_state": "unverified",
+      "license_conditions": "Prohibits automated and manual equivalent collection, separate storage/reuse absent consent.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Statutory WA super fund semiannual stock holdings; dynamic plan selector; example currency/ticker/weight not share count.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.gesb.wa.gov.au/members/investment-and-performance/investing-with-us/what-we-invest-in",
+        "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions",
+        "https://www.gesb.wa.gov.au/members/learn-and-support/help-and-support/faqs/responsible-investing-esg/do-you-disclose-your-portfolio-holdings"
+      ]
+    },
+    {
+      "source_id": "ca_ualberta_uep",
+      "jurisdiction": "CA",
+      "source_kind": "endowment_disclosed_positions",
+      "source_url": "https://www.ualberta.ca/en/finance-procurement-planning/financial-management/investments-treasury/university-endowment-pool-disclosure.html",
+      "license_url": "https://cloudfront.ualberta.ca/en/copyright/intro-to-copyright-law/licensed-royalty-free-content/other-online-content.html",
+      "license_state": "unverified",
+      "license_conditions": "No source-specific permission, all-rights-reserved default guidance.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Five annual March dates 2022–26, ~half pool public shares direct/indirect; other holdings restricted under third-party agreements.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 5,
+          "processed": 0,
+          "scope": "five annual March dates, one priority quarter",
+          "unit": "listed_annual_dates",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.ualberta.ca/en/finance-procurement-planning/financial-management/investments-treasury/university-endowment-pool-disclosure.html",
+        "https://cloudfront.ualberta.ca/en/copyright/intro-to-copyright-law/licensed-royalty-free-content/other-online-content.html"
+      ]
+    },
+    {
+      "source_id": "ca_waterloo_uep_pension",
+      "jurisdiction": "CA",
+      "source_kind": "pension_endowment_disclosed_positions",
+      "source_url": "https://uwaterloo.ca/finance/pension-investment-list",
+      "license_url": "https://uwaterloo.ca/copyright-at-waterloo/catalogs/frequently-asked-questions/35-it-acceptable-use-images-or-other-material-internet",
+      "license_state": "unverified",
+      "license_conditions": "No affirmative reuse grant; rights holder and terms apply.",
+      "stage_state": "excluded_pending_rights",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Pension/endowment distinct Dec25 pools, indirect holdings only where managers permit; portfolio percentages not share quantities.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 2,
+          "processed": 0,
+          "scope": "two distinct institutional pools as of December 31 2025",
+          "unit": "listed_fund_date_scopes",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://uwaterloo.ca/finance/pension-investment-list",
+        "https://uwaterloo.ca/copyright-at-waterloo/catalogs/frequently-asked-questions/35-it-acceptable-use-images-or-other-material-internet",
+        "https://uwaterloo.ca/finance/endowment-investment-list"
+      ]
+    },
+    {
+      "source_id": "sg_temasek_major_investments",
+      "jurisdiction": "SG",
+      "source_kind": "major_investment_selected_table",
+      "source_url": "https://www.temasekreview.com.sg/performance-and-portfolio.html",
+      "license_url": "https://www.temasek.com.sg/en/site-services/terms",
+      "license_state": "unverified",
+      "license_conditions": "Terms include Review and prohibit copying/reproduction/distribution without permission.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "30 selected entries at March26, rounded percentages, listed/unlisted and holding company notes; not full holdings.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 30,
+          "processed": 0,
+          "scope": "major investments section 4.5 table only",
+          "unit": "selected_table_entries",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://www.temasekreview.com.sg/performance-and-portfolio.html",
+        "https://www.temasek.com.sg/en/site-services/terms"
+      ]
+    },
+    {
+      "source_id": "hk_sfc_wings_fund_reports",
+      "jurisdiction": "HK",
+      "source_kind": "fund_regulatory_report_submission",
+      "source_url": "https://apps.sfc.hk/edistributionWeb/api/circular/list-content/circular/doc?lang=EN&refNo=21EC55",
+      "license_url": "https://apps.sfc.hk/edistributionWeb/api/circular/list-content/circular/doc?lang=EN&refNo=21EC55",
+      "license_state": "unverified",
+      "license_conditions": "Reporting obligations and submission channel not acquisition or redistribution authorization.",
+      "stage_state": "excluded_nonpublic",
+      "frequency": "periodic",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "WINGS filing channel not public holdings; mandatory financial report templates not evidence of centralized public holdings release.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://apps.sfc.hk/edistributionWeb/api/circular/list-content/circular/doc?lang=EN&refNo=21EC55",
+        "https://en-rules.sfc.hk/-/media/EN/assets/components/codes/files-current/web/codes/sfc-handbook-for-unit-trusts-and-mutual-funds/20241001-sfc-handbook-for-unit-trusts-and-mutual-funds-Eng-Final.pdf#page=116"
+      ]
+    },
+    {
+      "source_id": "hk_hkma_exchange_fund_aggregate",
+      "jurisdiction": "HK",
+      "source_kind": "aggregate_balance_sheet_or_security_list",
+      "source_url": "https://data.gov.hk/en-data/dataset/hk-hkma-t08-t080101ef-bal-sheet-half-yearly-efbs",
+      "license_url": "https://data.gov.hk/en-data/dataset/hk-hkma-t08-t080101ef-bal-sheet-half-yearly-efbs",
+      "license_state": "unverified",
+      "license_conditions": "Published datasets aggregate or list securities, not ownership position licence proof.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "semiannual",
+      "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
+      "constraints": "Exchange Fund balance sheet aggregates and bills/notes security list are not ownership positions.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "processed": 0,
+          "scope": "qualifying public/authorized source records",
+          "unit": "source_documents",
+          "detail": "No authorized source documents acquired; not a market estimate."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
+      "evidence_urls": [
+        "https://data.gov.hk/en-data/dataset/hk-hkma-t08-t080101ef-bal-sheet-half-yearly-efbs",
+        "https://data.gov.hk/en-data/dataset/hk-hkma-debtsec-list-of-exchange-fund-bills-and-notes"
+      ]
     }
   ],
   "supplemental_markets": [
@@ -1892,22 +2679,13 @@
   ],
   "unknown_other_eu_member_coverage": true,
   "eu_members_not_individually_reviewed": [
-    "AT",
     "BG",
-    "HR",
     "CY",
-    "EE",
-    "FI",
     "GR",
-    "HU",
-    "LV",
     "LT",
     "LU",
     "MT",
-    "PL",
-    "PT",
     "RO",
-    "SK",
     "SI"
   ]
 }
