@@ -531,7 +531,7 @@ HEADER_ALIASES = {
     "currency": {"currency", "market value currency", "valuation currency"},
     "manager": {"manager", "investment manager", "fund manager", "portfolio manager"},
     "portfolio": {"portfolio", "fund", "mandate", "asset class", "pool"},
-    "weight": {"weight", "portfolio weight", "percent of fund", "% of fund", "% of market value"},
+    "weight": {"weight", "portfolio weight", "percent of fund", "% of fund", "% of market value", "of pension fund"},
 }
 
 
@@ -559,6 +559,20 @@ def value_at(row: list[str], mapping: dict[str, int], key: str) -> str | None:
     return row[index].strip() or None
 
 
+def disclosed_currency_from_headers(row: list[str], mapping: dict[str, int]) -> str | None:
+    """Return only a currency explicitly disclosed in the value-column header."""
+    header = value_at(row, mapping, "market_value") or ""
+    if "£" in header or re.search(r"\\bGBP\\b", header, flags=re.IGNORECASE):
+        return "GBP"
+    return None
+
+
+def portfolio_weight_multiplier(row: list[str], mapping: dict[str, int]) -> Decimal:
+    """Convert an Excel fractional value only when the source header says percent."""
+    header = value_at(row, mapping, "weight") or ""
+    return Decimal("100") if "%" in header else Decimal("1")
+
+
 def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     by_sheet: dict[str, list[tuple[str, int, list[str]]]] = {}
     for record in read_xlsx_rows(path):
@@ -582,6 +596,9 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
             header_offset, mapping = detect_header(rows)
         except StageError:
             continue
+        header_values = rows[header_offset][2]
+        disclosed_value_currency = disclosed_currency_from_headers(header_values, mapping)
+        weight_multiplier = portfolio_weight_multiplier(header_values, mapping)
         for _, row_number, values in rows[header_offset + 1:]:
             name = value_at(values, mapping, "name")
             if not name or normalized_header(name) in {"total", "subtotal"}:
@@ -592,8 +609,11 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
             portfolio = value_at(values, mapping, "portfolio")
             shares = clean_decimal(value_at(values, mapping, "shares"))
             market_value = clean_decimal(value_at(values, mapping, "market_value"))
-            currency = (value_at(values, mapping, "currency") or "").upper() or None
+            reported_currency = (value_at(values, mapping, "currency") or "").upper() or None
+            currency = reported_currency or disclosed_value_currency
             weight = clean_decimal(value_at(values, mapping, "weight"))
+            if weight is not None and weight_multiplier != Decimal("1"):
+                weight = format(Decimal(weight) * weight_multiplier, "f")
             if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", isin):
                 quarantines.append({
                     "source_document_id": source_id,
@@ -666,7 +686,17 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
                 "shares": shares,
                 "market_value": market_value,
                 "native_currency": currency,
+                "native_currency_basis": (
+                    "reported_row_currency" if reported_currency
+                    else "reported_market_value_header" if disclosed_value_currency
+                    else "unavailable"
+                ),
                 "pct_portfolio": weight,
+                "pct_portfolio_basis": (
+                    "reported_percent_header_scaled_from_excel_fraction"
+                    if weight_multiplier != Decimal("1")
+                    else "reported_raw_value"
+                ),
                 "coverage_type": "full_disclosed_fund_holdings",
                 "aggregation_eligibility": "direct_asset_owner_only_no_manager_or_parent_rollup",
                 "confidence": "reported",
