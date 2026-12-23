@@ -28,9 +28,9 @@ concurrency:
 jobs:
   health:
     runs-on: ubuntu-latest
-    # Checkout has recently consumed most of the former five-minute limit.
-    # Leave bounded headroom for both regression suites and report publication.
-    timeout-minutes: 10
+    # Large repository checkout has exceeded eight minutes, while the full
+    # regression suite needs more than three. Keep a bounded recovery margin.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
