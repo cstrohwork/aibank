@@ -1,6 +1,13 @@
 name: Stage authorized EAPF ownership source
 
 on:
+  pull_request:
+    paths:
+      - scripts/fetch_international_ownership_source.py
+      - scripts/international_ownership_stage.py
+      - tests/test_fetch_international_ownership_source.py
+      - tests/test_international_ownership_stage.py
+      - .github/workflows/stage-international-eapf.yml
   workflow_dispatch:
     inputs:
       portfolio_as_of:
