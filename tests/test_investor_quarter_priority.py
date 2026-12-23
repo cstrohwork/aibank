@@ -61,12 +61,12 @@ class InvestorQuarterPriorityTests(unittest.TestCase):
                             ('2026-07-01', '2026-06-30'), ('2026-06-30', '2026-03-31')]:
             self.assertEqual(investor_intake_window({'filing_date': day}), period)
 
-    def test_older_2025_window_yields_to_requested_2026_and_december_baseline(self):
+    def test_owner_backfill_order_after_completed_june(self):
         rows = self.rows() + [
             dict(accession='sep25', form='13F-HR', filing_date='2025-11-14'),
             dict(accession='dec25', form='13F-HR', filing_date='2026-02-13')]
         state = {key: {'status': 'archived'} for key in ('current', 'notice', 'june')}
-        for accession, period in [('old', '2026-03-31'), ('dec25', '2025-12-31'), ('sep25', '2025-09-30')]:
+        for accession, period in [('sep25', '2025-09-30'), ('dec25', '2025-12-31'), ('old', '2026-03-31')]:
             available = [row for row in rows if row['accession'] not in state]
             queue, plan = select_download_queue(rows, state, available, 10)
             self.assertEqual(plan['active_target_report_date'], period)

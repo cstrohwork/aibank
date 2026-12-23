@@ -1,0 +1,763 @@
+#!/usr/bin/env python3
+"""Stage public international ownership disclosures for the #75 handoff.
+
+This module deliberately stops before the canonical database merge.  It writes
+immutable, checksum-addressed source vintages plus normalized JSONL records that
+the centralized ownership worker can validate and import.  It does not infer
+trade dates, parents, beneficial owners, currencies, identifiers, or portfolio
+completeness.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Iterable, Iterator
+from xml.etree import ElementTree as ET
+
+
+SCHEMA_VERSION = "international-ownership-stage-v1"
+FCA_SOURCE = "fca_nsm_tr1"
+EAPF_SOURCE = "environment_agency_pension_fund"
+OGL_V3 = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+EAPF_ATTRIBUTION = "© Environment Agency copyright and/or database right 2022"
+NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+class StageError(RuntimeError):
+    pass
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def stable_id(prefix: str, *parts: object) -> str:
+    payload = "\x1f".join("" if part is None else str(part).strip() for part in parts)
+    return f"{prefix}:{hashlib.sha256(payload.encode('utf-8')).hexdigest()}"
+
+
+def iso_date(value: str | None, *, field: str, required: bool = False) -> str | None:
+    if value is None or not value.strip():
+        if required:
+            raise StageError(f"{field} is required")
+        return None
+    try:
+        return date.fromisoformat(value.strip()).isoformat()
+    except ValueError as exc:
+        raise StageError(f"{field} must be YYYY-MM-DD") from exc
+
+
+def iso_timestamp(value: str | None, *, field: str) -> str:
+    if not value:
+        return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise StageError(f"{field} must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None:
+        raise StageError(f"{field} must include an offset")
+    return parsed.astimezone(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def parse_human_date(value: str) -> str:
+    cleaned = " ".join(value.strip().split())
+    for pattern in ("%d %B %Y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%Y"):
+        try:
+            return datetime.strptime(cleaned, pattern).date().isoformat()
+        except ValueError:
+            pass
+    raise StageError(f"unsupported disclosed date: {value!r}")
+
+
+def clean_decimal(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip().replace(",", "").replace("£", "").replace("€", "")
+    text = text.replace("$", "").replace("%", "")
+    if not text or text in {"-", "—", "N/A", "n/a"}:
+        return None
+    if text.startswith("(") and text.endswith(")"):
+        text = "-" + text[1:-1]
+    try:
+        number = Decimal(text)
+    except InvalidOperation:
+        return None
+    return format(number, "f")
+
+
+def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    digest = hashlib.sha256()
+    with path.open("wb") as handle:
+        for row in rows:
+            line = (json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+            handle.write(line)
+            digest.update(line)
+            count += 1
+    return count, digest.hexdigest()
+
+
+def finalized_bundle(
+    output_root: Path,
+    source_name: str,
+    source_bytes: bytes,
+    source_extension: str,
+    source_document: dict,
+    positions: list[dict],
+    entities: list[dict],
+    securities: list[dict],
+    quarantines: list[dict],
+    retrieved_at: str,
+) -> Path:
+    source_sha = sha256_bytes(source_bytes)
+    destination = output_root / source_name / source_sha
+    if destination.exists():
+        manifest_path = destination / "manifest.json"
+        if not manifest_path.is_file():
+            raise StageError(f"existing vintage is incomplete: {destination}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("source_sha256") != source_sha:
+            raise StageError(f"existing vintage checksum mismatch: {destination}")
+        return destination
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    temporary = Path(tempfile.mkdtemp(prefix=f".{source_name}-", dir=output_root))
+    try:
+        raw_path = temporary / f"source{source_extension}"
+        raw_path.write_bytes(source_bytes)
+        files: dict[str, dict] = {
+            raw_path.name: {"rows": None, "sha256": source_sha, "bytes": len(source_bytes)}
+        }
+        for name, rows in (
+            ("source_documents.jsonl", [source_document]),
+            ("entities.jsonl", entities),
+            ("securities.jsonl", securities),
+            ("positions.jsonl", positions),
+            ("quarantine.jsonl", quarantines),
+        ):
+            row_count, digest = write_jsonl(temporary / name, rows)
+            files[name] = {
+                "rows": row_count,
+                "sha256": digest,
+                "bytes": (temporary / name).stat().st_size,
+            }
+        manifest = {
+            "schema_version": SCHEMA_VERSION,
+            "source": source_name,
+            "source_sha256": source_sha,
+            "retrieved_at": retrieved_at,
+            "handoff_owner": "issue-75-centralized-ownership",
+            "canonical_merge_performed": False,
+            "counts": {
+                "source_documents": 1,
+                "positions": len(positions),
+                "entities": len(entities),
+                "securities": len(securities),
+                "quarantined": len(quarantines),
+            },
+            "files": files,
+        }
+        (temporary / "manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary.rename(destination)
+    except Exception:
+        shutil.rmtree(temporary, ignore_errors=True)
+        raise
+    return destination
+
+
+def extract_pdf_text(pdf_path: Path) -> str:
+    executable = shutil.which("pdftotext")
+    if not executable:
+        raise StageError("pdftotext is required for FCA PDF staging")
+    result = subprocess.run(
+        [executable, "-layout", str(pdf_path), "-"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise StageError(f"pdftotext failed: {result.stderr.strip()}")
+    if "NOTIFICATION OF MAJOR HOLDINGS" not in result.stdout.upper():
+        raise StageError("document is not a recognizable TR-1 notification")
+    return result.stdout
+
+
+def _match(text: str, pattern: str, label: str) -> str:
+    found = re.search(pattern, text, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if not found:
+        raise StageError(f"TR-1 missing {label}")
+    return " ".join(found.group(1).strip().split())
+
+
+def parse_fca_tr1_text(text: str) -> dict:
+    issuer = _match(
+        text,
+        r"1a\.\s*Identity of the issuer.*?of existing shares[^\n]*?\s{2,}([A-Z][A-Z0-9 .,&'()/\-]+)\s*\n",
+        "issuer",
+    )
+    notifier = _match(
+        text,
+        r"3\.\s*Details of person subject.*?\n\s*Name\s+([^\n]+)",
+        "notifying person",
+    )
+    threshold_raw = _match(
+        text,
+        r"5\.\s*Date on which the threshold was crossed or.*?\n\s*([^\n]*\d{4})",
+        "threshold-crossing date",
+    )
+    issuer_notified_raw = _match(
+        text,
+        r"6\.\s*Date on which issuer notified[^:]*:\s*([^\n]+)",
+        "issuer notification date",
+    )
+    isin_match = re.search(
+        r"\n\s*([A-Z]{2}[A-Z0-9]{9}\d)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)",
+        text,
+    )
+    if not isin_match:
+        raise StageError("TR-1 missing a parseable voting-rights share-class row")
+    isin, direct, indirect, direct_pct, indirect_pct = isin_match.groups()
+    total_match = re.search(
+        r"threshold was\s+\n?\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d,]+)\s*\n\s*crossed or reached",
+        text,
+        flags=re.IGNORECASE,
+    )
+    total_votes = clean_decimal(total_match.group(4)) if total_match else None
+    total_pct = clean_decimal(total_match.group(3)) if total_match else None
+    return {
+        "issuer_name": issuer,
+        "notifier_name": notifier,
+        "portfolio_as_of_date": parse_human_date(threshold_raw),
+        "issuer_notified_date": parse_human_date(issuer_notified_raw),
+        "isin": isin,
+        "direct_voting_rights": clean_decimal(direct),
+        "indirect_voting_rights": clean_decimal(indirect),
+        "direct_voting_pct": clean_decimal(direct_pct),
+        "indirect_voting_pct": clean_decimal(indirect_pct),
+        "total_voting_rights": total_votes,
+        "total_voting_pct": total_pct,
+    }
+
+
+class VisibleTextParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.values: list[str] = []
+        self.hidden_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() in {"script", "style"}:
+            self.hidden_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in {"script", "style"} and self.hidden_depth:
+            self.hidden_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.hidden_depth:
+            return
+        value = " ".join(html.unescape(data).split())
+        if value:
+            self.values.append(value)
+
+
+def _next_value(values: list[str], label: str, *, start: int = 0) -> tuple[str, int]:
+    for index in range(start, len(values) - 1):
+        if values[index].casefold() == label.casefold():
+            return values[index + 1], index + 1
+    raise StageError(f"TR-1 HTML missing {label}")
+
+
+def parse_fca_tr1_html(source_bytes: bytes) -> dict:
+    parser = VisibleTextParser()
+    parser.feed(source_bytes.decode("utf-8", "replace"))
+    values = parser.values
+    try:
+        form_index = next(i for i, item in enumerate(values) if "TR-1:" in item and "major holdings" in item.lower())
+    except StopIteration as exc:
+        raise StageError("document is not a recognizable TR-1 HTML filing") from exc
+    isin, isin_index = _next_value(values, "ISIN", start=form_index)
+    issuer, issuer_index = _next_value(values, "Issuer Name", start=isin_index)
+    details_index = next(
+        i for i in range(issuer_index, len(values))
+        if values[i].startswith("3. Details of person subject")
+    )
+    notifier, _ = _next_value(values, "Name", start=details_index)
+    threshold_label = next(
+        i for i in range(details_index, len(values))
+        if values[i].startswith("5. Date on which the threshold")
+    )
+    threshold_raw = values[threshold_label + 1]
+    notified_label = next(
+        i for i in range(threshold_label, len(values))
+        if values[i].startswith("6. Date on which Issuer notified")
+    )
+    issuer_notified_raw = values[notified_label + 1]
+    total_label = next(
+        i for i in range(notified_label, len(values))
+        if values[i].startswith("Resulting situation on the date")
+    )
+    total_values = [clean_decimal(value) for value in values[total_label + 1:total_label + 5]]
+    if len(total_values) != 4 or any(value is None for value in total_values):
+        raise StageError("TR-1 HTML missing total-position values")
+    class_row = next(
+        i for i in range(total_label, len(values))
+        if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", values[i].replace(" ", "").upper())
+    )
+    reported_isin = values[class_row].replace(" ", "").upper()
+    subtotal = next(
+        (i for i in range(class_row + 1, len(values)) if values[i].startswith("Sub Total 8.A")),
+        min(class_row + 8, len(values)),
+    )
+    class_values = [clean_decimal(value) for value in values[class_row + 1:subtotal]]
+    class_values = [value for value in class_values if value is not None]
+    if len(class_values) < 2:
+        raise StageError("TR-1 HTML missing share-class voting values")
+    # The new FCA/RNS form omits blank direct cells from the text stream.  The
+    # subtotal is authoritative for attached voting rights; do not manufacture
+    # a direct/indirect split when the blank-cell placement is unavailable.
+    return {
+        "issuer_name": issuer,
+        "notifier_name": notifier,
+        "portfolio_as_of_date": parse_human_date(threshold_raw),
+        "issuer_notified_date": parse_human_date(issuer_notified_raw),
+        "isin": reported_isin,
+        "direct_voting_rights": None,
+        "indirect_voting_rights": None,
+        "direct_voting_pct": None,
+        "indirect_voting_pct": None,
+        "attached_voting_rights": class_values[-2],
+        "attached_voting_pct": class_values[-1],
+        "total_voting_pct": total_values[2],
+        "total_voting_rights": total_values[3],
+        "document_publication_date": parse_human_date(values[form_index - 1]),
+    }
+
+
+def build_fca_bundle(
+    args: argparse.Namespace,
+    source_bytes: bytes,
+    parsed: dict,
+    extension: str,
+) -> Path:
+    retrieved_at = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    publication_date = iso_date(args.publication_date, field="publication_date")
+    if not publication_date:
+        publication_date = parsed.get("document_publication_date")
+    latest_amendment_date = iso_date(args.latest_amendment_date, field="latest_amendment_date")
+    source_sha = sha256_bytes(source_bytes)
+    source_id = stable_id("source", FCA_SOURCE, args.source_url, source_sha)
+    notifier_id = stable_id("entity-observation", FCA_SOURCE, parsed["notifier_name"])
+    security_id = f"isin:{parsed['isin']}"
+    source_document = {
+        "source_document_id": source_id,
+        "source": FCA_SOURCE,
+        "jurisdiction": "GB",
+        "source_url": args.source_url,
+        "source_sha256": source_sha,
+        "license_status": "public_regulatory_disclosure_terms_apply",
+        "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+        "portfolio_as_of_date": parsed["portfolio_as_of_date"],
+        "original_public_filing_date": publication_date,
+        "latest_position_specific_amendment_date": latest_amendment_date,
+        "issuer_notified_date": parsed["issuer_notified_date"],
+        "retrieved_at": retrieved_at,
+        "frequency": "event_driven_threshold_disclosure",
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "source_record_id": args.source_record_id,
+    }
+    position = {
+        "position_id": stable_id("position", source_id, parsed["isin"], 1),
+        "source_document_id": source_id,
+        "holder_observation_id": notifier_id,
+        "reported_holder_name": parsed["notifier_name"],
+        "ultimate_parent_id": None,
+        "parent_rollup_status": "unknown_not_inferred",
+        "security_id": security_id,
+        "reported_issuer_name": parsed["issuer_name"],
+        "reported_isin": parsed["isin"],
+        "portfolio_as_of_date": parsed["portfolio_as_of_date"],
+        "original_public_filing_date": publication_date,
+        "latest_position_specific_amendment_date": latest_amendment_date,
+        "effective_or_transaction_date": parsed["portfolio_as_of_date"],
+        "effective_date_basis": "threshold_crossing_date_disclosed_by_filer",
+        "trade_date": None,
+        "direct_voting_rights": parsed["direct_voting_rights"],
+        "indirect_voting_rights": parsed["indirect_voting_rights"],
+        "attached_voting_rights": parsed.get("attached_voting_rights"),
+        "total_voting_rights": parsed["total_voting_rights"],
+        "direct_voting_pct": parsed["direct_voting_pct"],
+        "indirect_voting_pct": parsed["indirect_voting_pct"],
+        "attached_voting_pct": parsed.get("attached_voting_pct"),
+        "total_voting_pct": parsed["total_voting_pct"],
+        "shares": None,
+        "market_value": None,
+        "native_currency": None,
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "aggregation_eligibility": "direct_disclosure_only_no_parent_rollup",
+        "confidence": "reported",
+    }
+    entities = [{
+        "entity_observation_id": notifier_id,
+        "reported_name": parsed["notifier_name"],
+        "entity_type": "person_or_legal_entity_unknown",
+        "canonical_entity_id": None,
+        "resolution_status": "unresolved",
+        "source_document_id": source_id,
+    }]
+    securities = [{
+        "security_id": security_id,
+        "reported_isin": parsed["isin"],
+        "reported_issuer_name": parsed["issuer_name"],
+        "canonical_security_id": None,
+        "resolution_status": "reported_isin_unreconciled",
+        "source_document_id": source_id,
+    }]
+    return finalized_bundle(
+        Path(args.output_root), FCA_SOURCE, source_bytes, extension, source_document,
+        [position], entities, securities, [], retrieved_at,
+    )
+
+
+def stage_fca(args: argparse.Namespace) -> Path:
+    pdf_path = Path(args.input_pdf)
+    source_bytes = pdf_path.read_bytes()
+    if not source_bytes.startswith(b"%PDF-"):
+        raise StageError("FCA input is not a PDF")
+    return build_fca_bundle(
+        args, source_bytes, parse_fca_tr1_text(extract_pdf_text(pdf_path)), ".pdf"
+    )
+
+
+def stage_fca_html(args: argparse.Namespace) -> Path:
+    html_path = Path(args.input_html)
+    source_bytes = html_path.read_bytes()
+    if b"<html" not in source_bytes[:4096].lower():
+        raise StageError("FCA input is not HTML")
+    return build_fca_bundle(args, source_bytes, parse_fca_tr1_html(source_bytes), ".html")
+
+
+def column_index(cell_ref: str) -> int:
+    letters = re.match(r"[A-Z]+", cell_ref.upper())
+    if not letters:
+        raise StageError(f"invalid XLSX cell reference: {cell_ref}")
+    value = 0
+    for char in letters.group(0):
+        value = value * 26 + ord(char) - 64
+    return value - 1
+
+
+def read_xlsx_rows(path: Path) -> Iterator[tuple[str, int, list[str]]]:
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as exc:
+        raise StageError("EAPF input is not an XLSX workbook") from exc
+    with archive:
+        names = set(archive.namelist())
+        required = {"xl/workbook.xml", "xl/_rels/workbook.xml.rels"}
+        if not required.issubset(names):
+            raise StageError("XLSX workbook metadata is incomplete")
+        shared: list[str] = []
+        if "xl/sharedStrings.xml" in names:
+            root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            for item in root.findall("m:si", NS):
+                shared.append("".join(node.text or "" for node in item.iterfind(".//m:t", NS)))
+        relationships = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        targets = {
+            rel.attrib["Id"]: rel.attrib["Target"].lstrip("/")
+            for rel in relationships.findall(f"{{{REL_NS}}}Relationship")
+        }
+        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+        for sheet in workbook.findall("m:sheets/m:sheet", NS):
+            title = sheet.attrib.get("name", "Sheet")
+            relation_id = sheet.attrib.get(f"{{{OFFICE_REL_NS}}}id")
+            target = targets.get(relation_id or "", "")
+            if not target.startswith("xl/"):
+                target = "xl/" + target.lstrip("/")
+            if target not in names:
+                continue
+            root = ET.fromstring(archive.read(target))
+            for row in root.findall(".//m:sheetData/m:row", NS):
+                values: list[str] = []
+                for cell in row.findall("m:c", NS):
+                    idx = column_index(cell.attrib.get("r", "A1"))
+                    while len(values) <= idx:
+                        values.append("")
+                    cell_type = cell.attrib.get("t")
+                    if cell_type == "inlineStr":
+                        value = "".join(n.text or "" for n in cell.iterfind(".//m:t", NS))
+                    else:
+                        node = cell.find("m:v", NS)
+                        value = node.text if node is not None and node.text is not None else ""
+                        if cell_type == "s" and value:
+                            value = shared[int(value)]
+                    values[idx] = value.strip()
+                yield title, int(row.attrib.get("r", "0")), values
+
+
+def normalized_header(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+
+HEADER_ALIASES = {
+    "name": {"holding", "holding name", "security", "security name", "company", "company name", "asset name"},
+    "isin": {"isin", "isin code"},
+    "ticker": {"ticker", "ticker symbol", "sedol ticker"},
+    "shares": {"shares", "number of shares", "quantity", "units"},
+    "market_value": {"market value", "value", "market value gbp", "valuation"},
+    "currency": {"currency", "market value currency", "valuation currency"},
+    "manager": {"manager", "investment manager", "fund manager", "portfolio manager"},
+    "portfolio": {"portfolio", "fund", "mandate", "asset class", "pool"},
+    "weight": {"weight", "portfolio weight", "percent of fund", "% of fund", "% of market value"},
+}
+
+
+def detect_header(rows: list[tuple[str, int, list[str]]]) -> tuple[int, dict[str, int]]:
+    best: tuple[int, dict[str, int]] | None = None
+    for offset, (_, _, values) in enumerate(rows[:80]):
+        mapping: dict[str, int] = {}
+        for index, raw in enumerate(values):
+            header = normalized_header(raw)
+            for key, aliases in HEADER_ALIASES.items():
+                if header in aliases and key not in mapping:
+                    mapping[key] = index
+        if "name" in mapping and len(mapping) >= 3:
+            if best is None or len(mapping) > len(best[1]):
+                best = (offset, mapping)
+    if best is None:
+        raise StageError("EAPF workbook has no recognizable holdings header")
+    return best
+
+
+def value_at(row: list[str], mapping: dict[str, int], key: str) -> str | None:
+    index = mapping.get(key)
+    if index is None or index >= len(row):
+        return None
+    return row[index].strip() or None
+
+
+def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+    by_sheet: dict[str, list[tuple[str, int, list[str]]]] = {}
+    for record in read_xlsx_rows(path):
+        by_sheet.setdefault(record[0], []).append(record)
+    positions: list[dict] = []
+    entities: dict[str, dict] = {}
+    securities: dict[str, dict] = {}
+    quarantines: list[dict] = []
+    seen: set[tuple[str, str, str, str, str]] = set()
+    fund_id = "institution:environment-agency-pension-fund"
+    entities[fund_id] = {
+        "entity_observation_id": fund_id,
+        "reported_name": "Environment Agency Pension Fund",
+        "entity_type": "institutional_asset_owner",
+        "canonical_entity_id": None,
+        "resolution_status": "source_named_unreconciled",
+        "source_document_id": source_id,
+    }
+    for sheet, rows in by_sheet.items():
+        try:
+            header_offset, mapping = detect_header(rows)
+        except StageError:
+            continue
+        for _, row_number, values in rows[header_offset + 1:]:
+            name = value_at(values, mapping, "name")
+            if not name or normalized_header(name) in {"total", "subtotal"}:
+                continue
+            isin = (value_at(values, mapping, "isin") or "").replace(" ", "").upper() or None
+            ticker = value_at(values, mapping, "ticker")
+            manager = value_at(values, mapping, "manager")
+            portfolio = value_at(values, mapping, "portfolio")
+            shares = clean_decimal(value_at(values, mapping, "shares"))
+            market_value = clean_decimal(value_at(values, mapping, "market_value"))
+            currency = (value_at(values, mapping, "currency") or "").upper() or None
+            weight = clean_decimal(value_at(values, mapping, "weight"))
+            if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", isin):
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "sheet": sheet,
+                    "source_row": row_number,
+                    "reason": "invalid_reported_isin",
+                    "reported_isin": isin,
+                    "reported_name": name,
+                })
+                continue
+            if not isin and not ticker:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "sheet": sheet,
+                    "source_row": row_number,
+                    "reason": "missing_security_identifier",
+                    "reported_name": name,
+                })
+                continue
+            security_id = f"isin:{isin}" if isin else stable_id("reported-security", EAPF_SOURCE, ticker, name)
+            key = (sheet, manager or "", portfolio or "", isin or ticker or "", shares or market_value or weight or "")
+            if key in seen:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "sheet": sheet,
+                    "source_row": row_number,
+                    "reason": "exact_source_duplicate_held_out",
+                    "reported_name": name,
+                    "reported_isin": isin,
+                })
+                continue
+            seen.add(key)
+            securities.setdefault(security_id, {
+                "security_id": security_id,
+                "reported_isin": isin,
+                "reported_ticker": ticker,
+                "reported_issuer_name": name,
+                "canonical_security_id": None,
+                "resolution_status": "reported_identifier_unreconciled",
+                "source_document_id": source_id,
+            })
+            manager_id = None
+            if manager:
+                manager_id = stable_id("entity-observation", EAPF_SOURCE, manager)
+                entities.setdefault(manager_id, {
+                    "entity_observation_id": manager_id,
+                    "reported_name": manager,
+                    "entity_type": "reported_investment_manager",
+                    "canonical_entity_id": None,
+                    "resolution_status": "unresolved_no_parent_inference",
+                    "source_document_id": source_id,
+                })
+            positions.append({
+                "position_id": stable_id("position", source_id, sheet, row_number),
+                "source_document_id": source_id,
+                "holder_observation_id": fund_id,
+                "reported_holder_name": "Environment Agency Pension Fund",
+                "reported_manager_observation_id": manager_id,
+                "reported_manager_name": manager,
+                "ultimate_parent_id": None,
+                "parent_rollup_status": "unknown_not_inferred",
+                "security_id": security_id,
+                "reported_issuer_name": name,
+                "reported_isin": isin,
+                "reported_ticker": ticker,
+                "reported_portfolio": portfolio,
+                "portfolio_as_of_date": as_of,
+                "effective_or_transaction_date": None,
+                "trade_date": None,
+                "shares": shares,
+                "market_value": market_value,
+                "native_currency": currency,
+                "pct_portfolio": weight,
+                "coverage_type": "full_disclosed_fund_holdings",
+                "aggregation_eligibility": "direct_asset_owner_only_no_manager_or_parent_rollup",
+                "confidence": "reported",
+                "source_sheet": sheet,
+                "source_row": row_number,
+            })
+    if not positions:
+        raise StageError("EAPF workbook produced no identified holdings")
+    return positions, list(entities.values()), list(securities.values()), quarantines
+
+
+def stage_eapf(args: argparse.Namespace) -> Path:
+    input_path = Path(args.input_xlsx)
+    source_bytes = input_path.read_bytes()
+    if source_bytes.lstrip().lower().startswith((b"<html", b"<!doctype html")):
+        raise StageError("EAPF download returned HTML instead of XLSX; access is blocked, not ingested")
+    as_of = iso_date(args.as_of, field="as_of", required=True)
+    publication_date = iso_date(args.publication_date, field="publication_date")
+    retrieved_at = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    source_sha = sha256_bytes(source_bytes)
+    source_id = stable_id("source", EAPF_SOURCE, args.source_url, source_sha)
+    positions, entities, securities, quarantines = parse_eapf_workbook(input_path, source_id, as_of or "")
+    for position in positions:
+        position["original_public_filing_date"] = publication_date
+        position["latest_position_specific_amendment_date"] = None
+    source_document = {
+        "source_document_id": source_id,
+        "source": EAPF_SOURCE,
+        "jurisdiction": "GB",
+        "source_url": args.source_url,
+        "source_sha256": source_sha,
+        "license_status": "permitted_open_government_licence_v3",
+        "license_url": OGL_V3,
+        "attribution": EAPF_ATTRIBUTION,
+        "portfolio_as_of_date": as_of,
+        "original_public_filing_date": publication_date,
+        "latest_position_specific_amendment_date": None,
+        "retrieved_at": retrieved_at,
+        "frequency": "quarterly_with_publication_lag",
+        "coverage_type": "full_disclosed_fund_holdings",
+        "source_record_id": args.source_record_id,
+    }
+    return finalized_bundle(
+        Path(args.output_root), EAPF_SOURCE, source_bytes, ".xlsx", source_document,
+        positions, entities, securities, quarantines, retrieved_at,
+    )
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description=__doc__)
+    commands = root.add_subparsers(dest="command", required=True)
+    fca = commands.add_parser("fca-tr1", help="stage an official FCA NSM TR-1 PDF")
+    fca.add_argument("input_pdf")
+    fca.add_argument("output_root")
+    fca.add_argument("--source-url", required=True)
+    fca.add_argument("--source-record-id", required=True)
+    fca.add_argument("--publication-date")
+    fca.add_argument("--latest-amendment-date")
+    fca.add_argument("--retrieved-at")
+    fca.set_defaults(handler=stage_fca)
+    fca_html = commands.add_parser("fca-tr1-html", help="stage an official FCA NSM/RNS TR-1 HTML filing")
+    fca_html.add_argument("input_html")
+    fca_html.add_argument("output_root")
+    fca_html.add_argument("--source-url", required=True)
+    fca_html.add_argument("--source-record-id", required=True)
+    fca_html.add_argument("--publication-date")
+    fca_html.add_argument("--latest-amendment-date")
+    fca_html.add_argument("--retrieved-at")
+    fca_html.set_defaults(handler=stage_fca_html)
+    eapf = commands.add_parser("eapf-xlsx", help="stage the OGL EAPF full-holdings workbook")
+    eapf.add_argument("input_xlsx")
+    eapf.add_argument("output_root")
+    eapf.add_argument("--source-url", required=True)
+    eapf.add_argument("--source-record-id", required=True)
+    eapf.add_argument("--as-of", required=True)
+    eapf.add_argument("--publication-date")
+    eapf.add_argument("--retrieved-at")
+    eapf.set_defaults(handler=stage_eapf)
+    return root
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        destination = args.handler(args)
+    except (OSError, StageError, subprocess.TimeoutExpired) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(destination)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

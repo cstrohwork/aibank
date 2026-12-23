@@ -24,13 +24,15 @@ permissions:
   contents: read
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('capitalsignal-health-pr-{0}', github.event.pull_request.number) || 'capitalsignal-health' }}
-  cancel-in-progress: false
+  # Superseded PR heads must not consume another full checkout/test budget.
+  # Main/scheduled health runs remain serialized and are never pre-empted.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   health:
     runs-on: ubuntu-latest
-    # Checkout has recently consumed most of the former five-minute limit.
-    # Leave bounded headroom for both regression suites and report publication.
-    timeout-minutes: 10
+    # Large repository checkout has exceeded eight minutes, while the full
+    # regression suite needs more than three. Keep a bounded recovery margin.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

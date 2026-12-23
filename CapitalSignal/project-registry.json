@@ -114,16 +114,23 @@
       "component": "International ownership",
       "agent": "ChatGPT / public-source research",
       "acceptance": "UK monthly registrar source where authorized, TR-1, full fund holdings, parent rollups and canonical integration with actual source dates/coverage",
-      "status": "international ownership worker enabled; production ingestion unverified",
+      "status": "bounded UK source adapters and one official TR-1 stage implemented; canonical integration and production coverage unverified",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/20",
-        "https://github.com/cstrohwork/aibank/issues/21"
+        "https://github.com/cstrohwork/aibank/issues/21",
+        "https://github.com/cstrohwork/aibank/pull/122",
+        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html"
       ],
-      "blockers": [],
+      "blockers": [
+        "Environment Agency Pension Fund workbook returned an HTML WAF response to the worker; zero fund-provider production rows are claimed.",
+        "FCA NSM market denominator and monthly registrar source remain unresolved; January 5 inventory freeze is pending."
+      ],
       "dependencies": [],
-      "next_action": "Verify permitted sources, build real first-market adapter and hand off staged data to #75",
-      "target_completion": "2027-01-29"
+      "next_action": "Review #122, route its checksum-addressed FCA staging contract to #75, retrieve the OGL EAPF workbook without bypassing access controls, then establish FCA/export and registrar coverage denominators",
+      "target_completion": "2027-01-29",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Official Dec 8 FCA BlackRock/LSEG TR-1 staged as 1 threshold position, 1 entity and 1 ISIN observation with zero quarantines; no canonical merge or production release."
     },
     {
       "id": "CS-8",
@@ -656,7 +663,7 @@
         "description": "Foreign SEC filers and permitted local filings; normalized statements and metrics.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 26, 2027",
-        "status": "Worker enabled; production ingestion unverified",
+        "status": "UK FCA/EAPF adapters in review; 1 official TR-1 staged; production integration unverified",
         "owner": "Global Fundamentals / Security Fundamentals Database",
         "evidence": "https://github.com/cstrohwork/aibank/issues/57"
       },

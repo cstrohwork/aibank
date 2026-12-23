@@ -1,0 +1,54 @@
+{
+  "as_of": "2026-12-22",
+  "coverage_denominator_status": "first-release inventory open; freeze required by 2027-01-05",
+  "jurisdictions": {
+    "GB": {
+      "priority": 1,
+      "sources": [
+        {
+          "adapter": "fca-tr1",
+          "coverage": "threshold disclosures only; never a complete portfolio",
+          "frequency": "event driven; NSM is not represented as real time",
+          "license_status": "public regulatory disclosures; FCA NSM terms and acceptable-use policy apply",
+          "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+          "machine_access": "bounded document downloads and free CSV search export; FCA bulk API announced for a future service and is not assumed available",
+          "status": "bounded adapter implemented; production discovery denominator not yet established",
+          "source": "https://www.fca.org.uk/markets/primary-markets/regulatory-disclosures/national-storage-mechanism",
+          "source_budget": "12 documents per run; serial requests; bounded backoff"
+        },
+        {
+          "adapter": "eapf-xlsx",
+          "attribution": "© Environment Agency copyright and/or database right 2022",
+          "coverage": "full disclosed fund holdings; no manager or parent rollup without separate evidence",
+          "frequency": "quarterly with publication lag",
+          "latest_listed_portfolio_date": "2026-06-30",
+          "license_status": "permitted under Open Government Licence v3.0",
+          "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+          "machine_access": "source workbook link is public but returned an HTML web-application-firewall response to the worker on 2026-12-22; adapter rejects that response",
+          "status": "adapter implemented; zero production holdings staged until an authorized workbook response is retrieved",
+          "source": "https://www.eapf.org.uk/investment/companies-we-invest-in",
+          "source_budget": "1 workbook per quarter; no retry storm"
+        },
+        {
+          "adapter": null,
+          "license_status": "excluded from production reuse",
+          "provider": "Vanguard UK Professional",
+          "reason": "website licence is limited to personal, informational and non-commercial use absent written authorization"
+        },
+        {
+          "adapter": null,
+          "license_status": "excluded from production reuse",
+          "provider": "iShares UK individual website",
+          "reason": "website terms prohibit commercial use except their stated adviser exception"
+        }
+      ]
+    },
+    "EU": {"priority": 2, "status": "source and licensing inventory pending"},
+    "CA": {"priority": 3, "status": "source and licensing inventory pending"},
+    "JP": {"priority": 4, "status": "source and licensing inventory pending"},
+    "AU": {"priority": 5, "status": "source and licensing inventory pending"},
+    "HK": {"priority": 6, "status": "source and licensing inventory pending"},
+    "SG": {"priority": 7, "status": "source and licensing inventory pending"}
+  },
+  "schema_version": "international-source-inventory-v1"
+}
