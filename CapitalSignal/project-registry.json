@@ -93,7 +93,8 @@
       ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Replay archived and authorized Drive data, reconcile each quarter, validate first/latest filing versus portfolio date and point-in-time queries"
+      "next_action": "Replay archived and authorized Drive data, reconcile each quarter, validate first/latest filing versus portfolio date and point-in-time queries",
+      "target_completion": "2027-01-15"
     },
     {
       "id": "CS-7",
@@ -109,7 +110,8 @@
       ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Verify permitted sources, build real first-market adapter and hand off staged data to #75"
+      "next_action": "Verify permitted sources, build real first-market adapter and hand off staged data to #75",
+      "target_completion": "2027-01-29"
     },
     {
       "id": "CS-8",
@@ -299,7 +301,8 @@
       "dependencies": [
         "Shared issuer/security identifiers only"
       ],
-      "next_action": "Reuse foreign SEC issuer caches; implement first local market adapter; preserve currencies and fiscal periods"
+      "next_action": "Reuse foreign SEC issuer caches; implement first local market adapter; preserve currencies and fiscal periods",
+      "target_completion": "2027-01-26"
     },
     {
       "id": "CS-SUSTAINABLE-FUNDS",
@@ -459,6 +462,34 @@
     ],
     "temporal_contract": "Portfolio/as-of, original public position filing date and latest position-specific disclosure/update date are distinct; preserve acceptance timestamp, revision lineage and source effective date if provided; do not infer trade date.",
     "status_basis": "Worker schedule enabled; no ingestion or production completion inferred",
-    "planning_targets": "Historical Jan 4–10; international ownership/fundamentals first-market Jan 8–15; pending measured throughput."
+    "planning_targets": "Source inventory/coverage denominators Jan 5; historical Jan 15; international fundamentals Jan 26; international ownership Jan 29; joint production QA Jan 30–31, 2027. Provisional targets, measured ETA pending.",
+    "joint_target": "2027-01-31",
+    "worker_allocations": [
+      {
+        "worker": "Centralized Database Engineering",
+        "scope": "Historical holdings and canonical international integration",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "International Ownership Worker",
+        "scope": "Independent authorized acquisition and staging",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Global Fundamentals Worker",
+        "scope": "International standalone acquisition and staging",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Security Fundamentals Database",
+        "scope": "Standalone integration and release",
+        "status": "Active hourly"
+      },
+      {
+        "worker": "Global Data Completion Watch",
+        "scope": "Independent release QA, recovery and completion notifications",
+        "status": "Active hourly"
+      }
+    ]
   }
 }
