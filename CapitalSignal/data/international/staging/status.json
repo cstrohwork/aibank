@@ -31,7 +31,8 @@
     "quarantined": 490,
     "canonical_merge_performed": false,
     "workflow_run": "https://github.com/cstrohwork/aibank/actions/runs/51262531865",
-    "handoff_artifact": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031"
+    "handoff_artifact": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
+    "normalized_bundle_replay_status": "corrected adapter replay verified locally; post-fix normalized artifact not yet uploaded"
   },
   "schema_version": "international-ownership-stage-status-v1",
   "sources": {
@@ -48,7 +49,7 @@
       "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
       "native_currency": "GBP",
       "native_currency_basis": "reported_market_value_header",
-      "canonical_handoff_status": "artifact_ready_for_issue_75_import"
+      "canonical_handoff_status": "raw source artifact ready; regenerate normalized JSONL with merged adapter before #75 import"
     },
     "fca_nsm_tr1": {
       "adapter": "implemented",
