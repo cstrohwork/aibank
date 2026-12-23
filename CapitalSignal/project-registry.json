@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-29",
+  "as_of": "2026-12-22",
   "policy": "Proposed assignments; no agent acceptance or execution verified. Public metadata only. Unknown progress is null.",
   "assignments": [
     {
@@ -80,29 +80,36 @@
     },
     {
       "id": "CS-6",
-      "priority": "P5",
+      "priority": "P5 accelerated",
       "component": "Historical ownership",
       "agent": "GitHub Actions",
-      "acceptance": "Backfill in requested quarter order without blocking current data",
-      "status": "queued",
+      "acceptance": "Complete canonical historical firm/fund holdings for portfolio dates 2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30; verified vintages and current updates; defer older dates",
+      "status": "active engineering schedule updated; dataset completion unverified",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/75",
+        "https://github.com/cstrohwork/aibank/issues/21",
+        "https://github.com/cstrohwork/aibank/issues/53"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Backfill in requested quarter order without blocking current data"
+      "next_action": "Replay archived and authorized Drive data, reconcile each quarter, validate first/latest filing versus portfolio date and point-in-time queries"
     },
     {
       "id": "CS-7",
-      "priority": "P6",
-      "component": "International and public datasets",
-      "agent": "Perplexity",
-      "acceptance": "Source-linked reproducible acquisition",
-      "status": "queued",
+      "priority": "P6 accelerated",
+      "component": "International ownership",
+      "agent": "ChatGPT / public-source research",
+      "acceptance": "UK monthly registrar source where authorized, TR-1, full fund holdings, parent rollups and canonical integration with actual source dates/coverage",
+      "status": "international ownership worker enabled; production ingestion unverified",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/20",
+        "https://github.com/cstrohwork/aibank/issues/21"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Source-linked reproducible acquisition"
+      "next_action": "Verify permitted sources, build real first-market adapter and hand off staged data to #75"
     },
     {
       "id": "CS-8",
@@ -132,11 +139,11 @@
     },
     {
       "id": "CS-10",
-      "priority": "P6",
+      "priority": "Last 3 — issuer sustainability",
       "component": "ESG and sustainability disclosures",
       "agent": "ChatGPT / GitHub Actions",
       "acceptance": "Publish source-linked issuer metrics and independently refresh report checks with public and private dashboard coverage.",
-      "status": "pilot",
+      "status": "pilot retained; discretionary expansion deferred",
       "verified_completion_pct": null,
       "evidence": [
         "https://www.apple.com/environment/pdf/Apple_Environmental_Progress_Report_2026.pdf#page=76",
@@ -147,14 +154,14 @@
       "dependencies": [
         "Public site publisher for delivery only"
       ],
-      "next_action": "Verify scheduled checkpoint publication and expand source-linked issuer coverage."
+      "next_action": "Preserve existing evidence; resume after accelerated data work"
     },
     {
       "id": "CS-11",
-      "priority": "P6",
+      "priority": "Last 3 — investor sustainability",
       "component": "Investor sustainability research",
       "agent": "ChatGPT / GitHub Pages",
-      "status": "pilot",
+      "status": "pilot retained; discretionary expansion deferred",
       "verified_completion_pct": null,
       "acceptance": "Source-linked fund holdings and separate documented investment, portfolio and stewardship evidence.",
       "evidence": [
@@ -164,7 +171,7 @@
       "dependencies": [
         "Fund-level holdings and manager identity coverage for expansion"
       ],
-      "next_action": "Add dated N-PORT holdings and N-PX voting evidence. Normalize issuer disclosures separately for decarbonization, water use and M&A."
+      "next_action": "Preserve existing evidence; resume after accelerated data work"
     },
     {
       "id": "CS-12",
@@ -273,6 +280,43 @@
       "next_action": "Resume immutable candidate; scale bounded compressed batches, reconcile Q2 source gaps and amendment lineage, validate read queries, publish actual counts and production access",
       "last_verified_at": "2026-12-22",
       "last_measurable_progress": "12,305 identified; 12,249 archived; first 29 filings/notices loaded, 111,370 as-filed proposal records and 124,937 vote splits. Candidate database uploaded (140,861,440 bytes); published SHA256 matches loader manifest. NVDA 100 and KDP 50 proposal records; not complete issuer coverage."
+    },
+    {
+      "id": "CS-INTL-FUNDAMENTALS",
+      "priority": "P4 accelerated",
+      "component": "International fundamentals",
+      "agent": "Global Fundamentals Worker",
+      "status": "worker enabled; production ingestion unverified",
+      "verified_completion_pct": null,
+      "acceptance": "Source-linked international financial statements and normalized metrics in separate #84 DB; country/source coverage and live read checks",
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/57",
+        "https://github.com/cstrohwork/aibank/issues/84"
+      ],
+      "blockers": [
+        "Measured source coverage and throughput not established"
+      ],
+      "dependencies": [
+        "Shared issuer/security identifiers only"
+      ],
+      "next_action": "Reuse foreign SEC issuer caches; implement first local market adapter; preserve currencies and fiscal periods"
+    },
+    {
+      "id": "CS-SUSTAINABLE-FUNDS",
+      "priority": "Last 3 — sustainable fund intelligence",
+      "component": "Sustainable fund intelligence",
+      "agent": "ChatGPT",
+      "status": "deprioritized",
+      "verified_completion_pct": null,
+      "acceptance": "Source-backed fund sustainability classification with permitted data",
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/60"
+      ],
+      "blockers": [],
+      "dependencies": [
+        "Prior accelerated data lanes"
+      ],
+      "next_action": "Preserve data; no new discretionary expansion"
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
@@ -395,5 +439,26 @@
       "historical/international/fund ownership",
       "publications"
     ]
+  },
+  "priority_override": {
+    "effective": "2026-12-22",
+    "registry_issue": "https://github.com/cstrohwork/aibank/issues/21",
+    "protected": [
+      "production/security/current SEC ingestion",
+      "core ownership and fundamentals release"
+    ],
+    "accelerated": [
+      "historical ownership since 2025-12-31",
+      "international ownership",
+      "international fundamentals"
+    ],
+    "last_three": [
+      "investor sustainability intelligence",
+      "sustainable fund intelligence",
+      "issuer sustainability"
+    ],
+    "temporal_contract": "Portfolio/as-of, original public position filing date and latest position-specific disclosure/update date are distinct; preserve acceptance timestamp, revision lineage and source effective date if provided; do not infer trade date.",
+    "status_basis": "Worker schedule enabled; no ingestion or production completion inferred",
+    "planning_targets": "Historical Jan 4–10; international ownership/fundamentals first-market Jan 8–15; pending measured throughput."
   }
 }

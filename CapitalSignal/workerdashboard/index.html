@@ -99,7 +99,7 @@ for (const row of document.querySelectorAll('#fundPilotRows tr')) {
   <div class="section-head"><div><h2 id="initiativeCalendarTitle">Initiative calendar</h2><p>Initiation, work starts, reviews and estimated time to the next deliverable.</p></div>
     <label>Workstream <select id="initiativeStream"><option value="">All workstreams</option></select></label>
   </div>
-  <p class="foot">Planning ranges are provisional estimates for the stated milestone after dependencies are met. Calendar completion dates require a confirmed start and delivery baseline. A review date marks a checkpoint.</p>
+  <p class="foot"><strong>December 22 owner priority:</strong> Historical ownership from December 31, 2025, international ownership (including permitted UK monthly registrar positions) and international fundamentals are accelerated concurrent lanes. Sustainability is the final three discretionary initiatives. Portfolio/as-of dates, original filing dates and position-level updates remain distinct. Worker schedules enabled do not establish production ingestion or coverage. <a href="https://github.com/cstrohwork/aibank/issues/21">Registry and acceptance criteria</a>.</p><p class="foot">Planning ranges are provisional estimates for the stated milestone after dependencies are met. Calendar completion dates require a confirmed start and delivery baseline. A review date marks a checkpoint.</p>
   <div class="card tablewrap" tabindex="0" role="region" aria-label="Initiative calendar table">
     <table class="table" style="min-width:1220px"><thead id="initiativeWeeks"></thead><tbody id="initiativeRows"></tbody></table>
     <noscript>Enable JavaScript to view the initiative calendar.</noscript>
@@ -107,32 +107,226 @@ for (const row of document.querySelectorAll('#fundPilotRows tr')) {
 </section>
 <script>
 (() => {
-  const initiatives = [["Production","Private dashboard and migration isolation","","","1–3 business days for authenticated acceptance after the access blocker is resolved","Access diagnosis and authorized smoke test"],
-    ["Production","Independent architecture and QA","","","2–4 business days for the first review","Workflow inventory and evidence"],
-    ["Ownership","Current 13F ingestion and parsing","2026-11-07","","2–5 business days for a first reconciled coverage report","Current-quarter accession baseline and live parser checkpoints"],
-    ["Ownership","N-PORT fund ownership","2026-11-14","","1–2 weeks for an initial normalized fund sample","Fund identifiers and source coverage"],
-    ["Ownership","Investor profiles","2026-11-11","","1–2 weeks for first financial QA sample","Validated holdings and benchmark inputs"],
-    ["Ownership","NVIDIA ownership and expansion","2026-11-16","","1–2 weeks for NVDA acceptance; expansion TBD","Reconciled positions, amendments and shares outstanding"],
-    ["Ownership","2026 N-PX voting and governance","2026-11-30","","2–3 weeks for first issuer and investor voting views","2026 filings inventory and entity mapping"],
-    ["Ownership","Historical 13F backfill and comparisons","2026-11-07","","ETA pending measured archive and parse rates for each quarter","June 2026 → September 2025 → December 2025 → March 2026"],
-    ["Ownership","International ownership and parent rollups","2026-11-14","","2–4 weeks for first jurisdiction pilot","Source access and parent-manager mapping"],
-    ["Ownership","Google Drive dataset reuse","2026-11-30","","2–5 business days for inventory and reuse assessment","Drive access and usable manifests"],
-    ["Modeling","US fundamentals and benchmarks","2026-11-14","","1–2 weeks for a validated US coverage and benchmark milestone","Issuer mapping and Companyfacts reconciliation"],
-    ["Modeling","International fundamentals","2026-11-14","","2–4 weeks for first market pilot","Source selection and financial taxonomy mapping"],
-    ["Modeling","Financial and M&A modeling","2026-11-14","","3–6 weeks for first reproducible transaction model","Validated financials, benchmark inputs and shareholder data"],
-    ["Research","Ownership Atlas and Skunkworks","2026-11-14","","1–2 weeks for next coverage validation milestone","Dated manager and fund datasets"],
-    ["Research","Macro exchange data","2026-11-15","","2–4 weeks for first exchange comparison","Comparable public volume, value and listing metadata"],
-    ["Research","Issuer sustainability, emissions and water","","","2–4 weeks for next comparable metrics pilot","Source-linked disclosures and reporting boundaries"],
-    ["Research","Investor sustainability and fund portfolios","2026-12-02","","2–4 weeks for first expanded evidence-backed cohort","UN PRI and other source checks, fund holdings and manager mapping"],
-    ["Research","Activism risk and activist ownership","2026-12-02","","2–4 weeks for a first validated issuer screen","Sustainability milestone, ownership, returns, valuation and cash"],
-    ["Publications","Daily Market Brief","2026-11-11","2026-11-12","Recurring · trading days, 7 AM and 5 PM ET","Market calendar"],
-    ["Publications","Weekly reviews, outlooks and spotlights","2026-11-11","","Recurring · weekly","Publication calendar"],
-    ["Publications","Newsletter distribution and Gemini handoff","2026-11-11","","1–2 weeks for a tested publishing handoff","Configured publishing credentials and end-to-end verification"],
-    ["SEC roadmap","SEC inventory and coverage audit","2026-12-03","","2–5 business days for baseline inventory","Existing pipeline and data access","2026-12-04","6 PM ET status review"],
-    ["SEC roadmap","Company intelligence pilot","2026-12-03","","2–4 weeks for pilot","Shared entity mapping and validated fundamentals"],
-    ["SEC roadmap","Investor intelligence pilot","2026-12-03","","2–4 weeks for pilot","Shared mapping and reconciled ownership filings"],
-    ["SEC roadmap","Capital markets intelligence pilot","2026-12-03","","3–5 weeks for pilot","Shared mapping and offering event taxonomy"],
-    ["SEC roadmap","M&A intelligence pilot","2026-12-03","","3–5 weeks for pilot","Shared mapping and deal filing taxonomy"]];
+  const initiatives = [
+  [
+    "Production",
+    "Private dashboard and migration isolation",
+    "",
+    "",
+    "1–3 business days for authenticated acceptance after the access blocker is resolved",
+    "Access diagnosis and authorized smoke test"
+  ],
+  [
+    "Production",
+    "Independent architecture and QA",
+    "",
+    "",
+    "2–4 business days for the first review",
+    "Workflow inventory and evidence"
+  ],
+  [
+    "Ownership",
+    "Current 13F ingestion and parsing",
+    "2026-11-07",
+    "",
+    "2–5 business days for a first reconciled coverage report",
+    "Current-quarter accession baseline and live parser checkpoints"
+  ],
+  [
+    "Ownership",
+    "Accelerated historical ownership (firm and fund)",
+    "2026-11-07",
+    "",
+    "Jan 4–10 target; measured ETA pending",
+    "Portfolio dates Dec 2025, Mar/Jun/Sep 2026; reuse archived/Drive records"
+  ],
+  [
+    "Ownership",
+    "International ownership and parent rollups",
+    "2026-11-14",
+    "",
+    "Jan 8–15 first-market target; measured ETA pending",
+    "UK registrar monthly positions (authorized access), TR-1, full fund holdings, canonical IDs"
+  ],
+  [
+    "Modeling",
+    "International fundamentals",
+    "2026-11-14",
+    "",
+    "Jan 8–15 first-market target; measured ETA pending",
+    "Foreign SEC issuers then permitted local filings; separate fundamentals DB"
+  ],
+  [
+    "Ownership",
+    "N-PORT fund ownership",
+    "2026-11-14",
+    "",
+    "1–2 weeks for an initial normalized fund sample",
+    "Fund identifiers and source coverage"
+  ],
+  [
+    "Ownership",
+    "Investor profiles",
+    "2026-11-11",
+    "",
+    "1–2 weeks for first financial QA sample",
+    "Validated holdings and benchmark inputs"
+  ],
+  [
+    "Ownership",
+    "NVIDIA ownership and expansion",
+    "2026-11-16",
+    "",
+    "1–2 weeks for NVDA acceptance; expansion TBD",
+    "Reconciled positions, amendments and shares outstanding"
+  ],
+  [
+    "Ownership",
+    "2026 N-PX voting and governance",
+    "2026-11-30",
+    "",
+    "2–3 weeks for first issuer and investor voting views",
+    "2026 filings inventory and entity mapping"
+  ],
+  [
+    "Ownership",
+    "Google Drive dataset reuse",
+    "2026-11-30",
+    "",
+    "2–5 business days for inventory and reuse assessment",
+    "Drive access and usable manifests"
+  ],
+  [
+    "Modeling",
+    "US fundamentals and benchmarks",
+    "2026-11-14",
+    "",
+    "1–2 weeks for a validated US coverage and benchmark milestone",
+    "Issuer mapping and Companyfacts reconciliation"
+  ],
+  [
+    "Modeling",
+    "Financial and M&A modeling",
+    "2026-11-14",
+    "",
+    "3–6 weeks for first reproducible transaction model",
+    "Validated financials, benchmark inputs and shareholder data"
+  ],
+  [
+    "Research",
+    "Ownership Atlas and Skunkworks",
+    "2026-11-14",
+    "",
+    "1–2 weeks for next coverage validation milestone",
+    "Dated manager and fund datasets"
+  ],
+  [
+    "Research",
+    "Macro exchange data",
+    "2026-11-15",
+    "",
+    "2–4 weeks for first exchange comparison",
+    "Comparable public volume, value and listing metadata"
+  ],
+  [
+    "Research",
+    "Activism risk and activist ownership",
+    "2026-12-02",
+    "",
+    "2–4 weeks for a first validated issuer screen",
+    "Ownership, returns, valuation and cash; ESG no longer a dependency"
+  ],
+  [
+    "Publications",
+    "Daily Market Brief",
+    "2026-11-11",
+    "2026-11-12",
+    "Recurring · trading days, 7 AM and 5 PM ET",
+    "Market calendar"
+  ],
+  [
+    "Publications",
+    "Weekly reviews, outlooks and spotlights",
+    "2026-11-11",
+    "",
+    "Recurring · weekly",
+    "Publication calendar"
+  ],
+  [
+    "Publications",
+    "Newsletter distribution and Gemini handoff",
+    "2026-11-11",
+    "",
+    "1–2 weeks for a tested publishing handoff",
+    "Configured publishing credentials and end-to-end verification"
+  ],
+  [
+    "SEC roadmap",
+    "SEC inventory and coverage audit",
+    "2026-12-03",
+    "",
+    "2–5 business days for baseline inventory",
+    "Existing pipeline and data access",
+    "2026-12-04",
+    "6 PM ET status review"
+  ],
+  [
+    "SEC roadmap",
+    "Company intelligence pilot",
+    "2026-12-03",
+    "",
+    "2–4 weeks for pilot",
+    "Shared entity mapping and validated fundamentals"
+  ],
+  [
+    "SEC roadmap",
+    "Investor intelligence pilot",
+    "2026-12-03",
+    "",
+    "2–4 weeks for pilot",
+    "Shared mapping and reconciled ownership filings"
+  ],
+  [
+    "SEC roadmap",
+    "Capital markets intelligence pilot",
+    "2026-12-03",
+    "",
+    "3–5 weeks for pilot",
+    "Shared mapping and offering event taxonomy"
+  ],
+  [
+    "SEC roadmap",
+    "M&A intelligence pilot",
+    "2026-12-03",
+    "",
+    "3–5 weeks for pilot",
+    "Shared mapping and deal filing taxonomy"
+  ],
+  [
+    "Research",
+    "Investor sustainability intelligence",
+    "2026-12-02",
+    "",
+    "Deprioritized; ETA pending",
+    "Preserve existing evidence; final three"
+  ],
+  [
+    "Research",
+    "Sustainable fund intelligence",
+    "2026-12-02",
+    "",
+    "Deprioritized; ETA pending",
+    "Preserve existing evidence; final three"
+  ],
+  [
+    "Research",
+    "Issuer sustainability, emissions and water",
+    "",
+    "",
+    "Deprioritized; ETA pending",
+    "Preserve existing evidence; final three"
+  ]
+];
   const filter = document.getElementById("initiativeStream");
   const header = document.getElementById("initiativeWeeks");
   const body = document.getElementById("initiativeRows");
@@ -361,20 +555,159 @@ $("verifyRefresh").addEventListener("click",run);run();setInterval(run,300000);
 <script>
 (function(){
 const projects=[
-[1,"SEC current filings","Capture and parse current 13F / N-PORT filings","2026-11-07","—","sec","sec-filing-history.yml"],
-[2,"SEC historical backfill","Archive 2025-09-30 onward; quarterly comparisons","2026-11-07","—","sec","sec-filing-history.yml"],
-[3,"N-PORT ownership","Fund-level ownership, retry and normalization","2026-11-14","—","unknown","nport-ingestion.yml"],
-[4,"NVDA security ownership","Shareholder lookup, filing links and concentration","2026-11-16","—","unknown","ownership-atlas.yml"],
-[5,"Investor profiles","Generate investor profiles and validate analytics","2026-11-11","—","profiles","investor-profile-queue.yml"],
-[6,"US fundamentals","Companyfacts universe and model inputs","2026-11-14","—","fund","fundamentals-ingestion.yml"],
-[7,"Ownership Atlas / Skunkworks","Ownership aggregates and experimental analyses","2026-11-14","—","unknown","ownership-atlas.yml"],
-[8,"International ownership","Public non-US ownership sources and parent rollups","2026-11-14","—","unknown","international-ownership.yml"],
-[9,"International fundamentals","Non-US issuers and financial normalization","2026-11-14","—","unknown","fundamentals-ingestion.yml"],
-[10,"Model / M&A tools","Financial models and transaction scenarios","2026-11-14","—","unknown","fundamentals-ingestion.yml"],
-[11,"Daily Market Brief","7 AM premarket and 5 PM market recap","2026-11-11","2026-11-12","recurring","daily-market-brief.yml"],
-[12,"Weekly publications","Saturday review, Sunday outlook and spotlights","2026-11-11","—","recurring","weekly-market-review.yml"],
-[13,"Macro exchange displays","Exchange trading values, volumes and listings","2026-11-15","—","unknown","macro-exchange-data.yml"],
-[14,"Newsletter distribution","Email list and LinkedIn distribution integration","2026-11-11","—","unknown","newsletter-distribution.yml"]
+  [
+    1,
+    "SEC current filings",
+    "Capture and parse current 13F / N-PORT filings",
+    "2026-11-07",
+    "—",
+    "sec-current",
+    "sec-filing-history.yml"
+  ],
+  [
+    2,
+    "US fundamentals",
+    "Companyfacts universe and model inputs",
+    "2026-11-14",
+    "—",
+    "fund",
+    "fundamentals-ingestion.yml"
+  ],
+  [
+    3,
+    "Historical ownership — accelerated",
+    "Canonical firm/fund portfolios 2025-12-31 onward; quarter comparisons and dated vintages",
+    "2026-11-07",
+    "—",
+    "unknown",
+    "sec-filing-history.yml"
+  ],
+  [
+    4,
+    "International ownership",
+    "UK monthly registrar reports where permitted, TR-1 and fund holdings integrated into canonical ownership",
+    "2026-11-14",
+    "—",
+    "unknown",
+    "international-ownership.yml"
+  ],
+  [
+    5,
+    "International fundamentals",
+    "Foreign SEC issuers and local filings; independent standalone fundamentals database",
+    "2026-11-14",
+    "—",
+    "unknown",
+    "fundamentals-ingestion.yml"
+  ],
+  [
+    6,
+    "N-PORT ownership",
+    "Fund-level ownership, retry and normalization",
+    "2026-11-14",
+    "—",
+    "unknown",
+    "nport-ingestion.yml"
+  ],
+  [
+    7,
+    "NVDA security ownership",
+    "Shareholder lookup, filing links and concentration",
+    "2026-11-16",
+    "—",
+    "unknown",
+    "ownership-atlas.yml"
+  ],
+  [
+    8,
+    "Investor profiles",
+    "Generate investor profiles and validate analytics",
+    "2026-11-11",
+    "—",
+    "profiles",
+    "investor-profile-queue.yml"
+  ],
+  [
+    9,
+    "Ownership Atlas / Skunkworks",
+    "Ownership aggregates and experimental analyses",
+    "2026-11-14",
+    "—",
+    "unknown",
+    "ownership-atlas.yml"
+  ],
+  [
+    10,
+    "Model / M&A tools",
+    "Financial models and transaction scenarios",
+    "2026-11-14",
+    "—",
+    "unknown",
+    "fundamentals-ingestion.yml"
+  ],
+  [
+    11,
+    "Daily Market Brief",
+    "7 AM premarket and 5 PM market recap",
+    "2026-11-11",
+    "2026-11-12",
+    "recurring",
+    "daily-market-brief.yml"
+  ],
+  [
+    12,
+    "Weekly publications",
+    "Saturday review, Sunday outlook and spotlights",
+    "2026-11-11",
+    "—",
+    "recurring",
+    "weekly-market-review.yml"
+  ],
+  [
+    13,
+    "Macro exchange displays",
+    "Exchange trading values, volumes and listings",
+    "2026-11-15",
+    "—",
+    "unknown",
+    "macro-exchange-data.yml"
+  ],
+  [
+    14,
+    "Newsletter distribution",
+    "Email list and LinkedIn distribution integration",
+    "2026-11-11",
+    "—",
+    "unknown",
+    "newsletter-distribution.yml"
+  ],
+  [
+    15,
+    "Investor sustainability",
+    "Deprioritized; preserve existing evidence",
+    "2026-12-02",
+    "—",
+    "deferred",
+    ""
+  ],
+  [
+    16,
+    "Sustainable fund intelligence",
+    "Deprioritized; preserve existing records",
+    "2026-12-02",
+    "—",
+    "deferred",
+    ""
+  ],
+  [
+    17,
+    "Issuer sustainability",
+    "Deprioritized; emissions/water coverage preserved",
+    "—",
+    "—",
+    "deferred",
+    ""
+  ]
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -389,11 +722,11 @@ const workflows=wf.status==="fulfilled"?wf.value.workflows||[]:[];
 const percent=(n,d)=>Number.isFinite(+n)&&Number.isFinite(+d)&&+d>0?Math.min(100,Math.max(0,100*(+n)/(+d))).toFixed(1)+"%":"Not measurable";
 $("projectQueueRows").innerHTML=projects.map(([priority,name,description,initiated,started,type,workflow])=>{
 let pct="Not measurable",status="Not verified",date="ETA unavailable";
-if(type==="sec"&&sec.status==="fulfilled"){const d=sec.value;pct=percent(d.archived_filings,d.catalogued_filings);status=d.status||"Checkpoint available";date=d.status==="complete"?d.updated_at||"Completed; date unavailable":"ETA unavailable";}
+if(type==="sec-current"&&sec.status==="fulfilled"){const d=sec.value.investor_filings?.current_quarter;if(d){pct=percent(d.archived,d.discovered);status="Current-quarter archive checkpoint";date="Continuous";}} if(type==="deferred"){status="Deprioritized";date="ETA pending";}
 if(type==="fund"&&fund.status==="fulfilled"){const d=fund.value;pct=percent(d.fresh_issuers??d.ingested_issuers,d.unique_mapped_issuers);status=d.status||"Checkpoint available";date=d.status==="complete"?d.updated_at||"Completed; date unavailable":"ETA unavailable";}
 if(type==="profiles"&&profiles.status==="fulfilled"){const d=profiles.value;pct=percent(d.generated_count,d.cached_investor_count);status=(d.errors||[]).length?"Generation errors":"Processing cached universe";date="ETA unavailable";}
 if(type==="recurring"){pct="Recurring · N/A";status="Scheduled; verify latest run";date="Ongoing";}
-const found=workflows.find(w=>w.path?.endsWith("/"+workflow));
+const found=workflow?workflows.find(w=>w.path?.endsWith("/"+workflow)):null;
 const url=found?.html_url||"https://github.com/cstrohwork/aibank/actions";
 return "<tr><td>"+priority+"</td><td>#"+priority+"</td><td class='job'>"+esc(name)+"</td><td>"+esc(description)+"</td><td>"+initiated+"</td><td>"+esc(started)+"</td><td>"+esc(status)+"</td><td>"+esc(pct)+"</td><td>"+esc(date)+"</td><td><a class='link' target='_blank' rel='noopener' href='"+esc(url)+"'>"+(found?"Open / restart":"Find workflow")+"</a></td></tr>"
 }).join("");
