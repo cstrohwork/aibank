@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from stage_amf_dila_threshold import parser,source_url,StageError
-from fetch_amf_dila_threshold import index_url,validate_index
+from fetch_amf_dila_threshold import index_url,validate_index,anchored_selection
 import json
 
 ROW={"uin_idt_uin":"123456_20261217","fichierdecontenu_inf_fic_nom":"307/8888/01/FC307123456_20261217.pdf",
@@ -56,4 +56,24 @@ class TestAMFDILA(unittest.TestCase):
         with self.assertRaises(StageError):source_url(dict(ROW,url_de_recuperation="https://example.com/a.pdf"))
         with self.assertRaises(ValueError):index_url(13)
         with self.assertRaises(ValueError):validate_index(json.dumps({"total_count":2,"results":[ROW,ROW]}).encode(),2)
+    def test_anchor_excludes_prior_records_and_checks_order(self):
+        def row(n,t):
+            id=f"{n}_20261217"
+            path=f"307/8888/01/FC307{id}.pdf"
+            return dict(ROW,uin_idt_uin=id,uin_dat_amf=t,fichierdecontenu_inf_fic_nom=path,
+                        url_de_recuperation="https://fr.ftp.opendatasoft.com/datadila/INFOFI/"+path)
+        a=row(123456,"2026-12-17T08:58:09+00:00")
+        b=row(123457,"2026-12-17T08:58:08+00:00")
+        c=row(123458,"2026-12-17T08:58:08+00:00")
+        d=row(123459,"2026-12-17T08:58:07+00:00")
+        prior=json.dumps({"total_count":8,"results":[a,b]}).encode()
+        chosen,receipt=anchored_selection({"results":[b,c,d]},prior,1)
+        self.assertEqual(chosen,[c,d])
+        self.assertEqual(receipt["excluded_anchor_id"],b["uin_idt_uin"])
+        for current in ([c,d],[b,a],[b,d,c],[b]):
+            with self.subTest(current=current),self.assertRaises(ValueError):
+                anchored_selection({"results":current},prior,1)
+        with self.assertRaises(ValueError):
+            anchored_selection({"results":[b,c]},prior,0)
+
 if __name__=="__main__":unittest.main()
