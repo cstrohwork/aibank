@@ -1,7 +1,7 @@
 name: Verify FI Sweden 2025 Q4 historical UCITS vintage
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - 'scripts/fetch_fi_ucits_vintage.py'
       - 'tests/test_fetch_fi_ucits_vintage.py'
@@ -54,7 +54,7 @@ jobs:
           assert r['counts']['canonical_equity_eligible_rows']==0 and r['canonical_merge_performed'] is False
           status={'source':'Finansinspektionen (FI), Sweden','jurisdiction':'SE','source_snapshot':d,
                   'issue_ids':[20,75,21],'canonical_merge_performed':False,'canonical_release_verified':False,
-                  'status':'durable source stage candidate, awaiting independent readback and #75','verified_receipt':r,
+                  'initial_acquisition_failure':'Run 51363332180: HTTP 302 then 404 while retrieving the official linked Q4 archive. Anonymous exact-URL GET recovery with first-response status and no redirect follows.', 'status':'durable source stage candidate, awaiting independent readback and #75','verified_receipt':r,
                   'workflow_run_id':os.environ['GITHUB_RUN_ID'],'head_sha':os.environ['HEAD_SHA'],
                   'scope':'All current published 2025Q4 UCITS XML files, not special funds or marketwide owners; preserve revised archived vintage as observed now.',
                   'source_budget':'One published ZIP <= 10MiB; index and licence pages <=512KiB each. Bounded transient retry at most once; no 403 retry. Local replay makes no external requests.',
