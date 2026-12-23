@@ -25,7 +25,7 @@ HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(
 DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
 START = re.compile(r"Par courrier reçu le ("+DATE+r")", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
-CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
+CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,\s*)?le ("+DATE+r"),", re.I)
 
 
 def french_date(s: str) -> str:
@@ -142,6 +142,10 @@ def parser(text: str, row: dict, source_id: str):
             legal_form = "société anonyme"
         elif re.search(r"(?i)\bLLLP$", name):
             legal_form = "LLLP"
+        elif re.search(r"(?i)\bLLP$", name):
+            legal_form = "LLP"
+        elif re.search(r"(?i)\bCorporation$", name):
+            legal_form = "Corporation"
         if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
@@ -221,4 +225,5 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
             "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
             "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
     return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
+
 
