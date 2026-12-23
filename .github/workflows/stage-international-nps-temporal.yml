@@ -21,6 +21,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_nps_holdings.py
+            scripts/verify_nps_temporal_restage.py
+            tests/test_nps_holdings.py
+            CapitalSignal/data/international/staging/nps-20251231-descriptors.json
+            CapitalSignal/data/international/staging/nps-status.json
       - name: Reuse original artifact, not another source fetch
         uses: actions/download-artifact@v4
         with:
