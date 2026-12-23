@@ -2,11 +2,14 @@
   "approval_state": "candidate_pending_supervisor_and_75_review_not_frozen",
   "canonical_release_verified": false,
   "eu_reviewed_members": [
-    "NL",
     "BE",
+    "DE",
+    "ES",
     "FR",
-    "SE",
-    "ES"
+    "IE",
+    "IT",
+    "NL",
+    "SE"
   ],
   "freeze_deadline": "2027-01-05",
   "global_market_ownership_denominator": null,
@@ -17,7 +20,9 @@
     "Source row, document, portfolio key and archive measures are nonadditive; distinct as-of vintages are nonadditive. Never sum as market ownership.",
     "Stage records not canonical ownership or verified production. Only #75 owns reconciliation/merge/release. #53 shared identity contract; #21 supervisor reads candidate and independently validates.",
     "Licensing exclusions are source-specific, not country-wide claims. No scraping, paywalls, new accounts, outreach or bypass.",
-    "Only exact validated source-window receipts count; trace source date, license and artifact; time-limited artifacts require timely authorized #75 retention."
+    "Only exact validated source-window receipts count; trace source date, license and artifact; time-limited artifacts require timely authorized #75 retention.",
+    "EU reviewed includes route discovery/reuse exclusion, not acquired records; remaining members explicitly unreviewed; ESAP future public availability July 2027 is beyond Jan29.",
+    "Artifact links with earlier pre-correction stage or restricted raw do not grant onward redistribution; review retention and regenerate corrected redacted stage before canonical."
   ],
   "owner_deadline": "2027-01-31",
   "priority_markets": [
@@ -118,16 +123,16 @@
         {
           "as_of": "2026-12-23",
           "denominator": 13,
-          "detail": "13 disclosed workbook links; 2 validated priority vintages.",
-          "processed": 2,
+          "detail": "13 disclosed workbook links; 3 validated listed priority vintages.",
+          "processed": 3,
           "scope": "all links June 2023 through June 2026 (observed Dec 23)",
           "unit": "quarterly_archive_links"
         },
         {
           "as_of": "2026-12-23",
           "denominator": 3,
-          "detail": "March 2026 listed but pending; September 2026 not yet listed.",
-          "processed": 2,
+          "detail": "3/3 listed priority dates; September 2026 not yet listed (3/4 owner target quarter-ends publicly listed).",
+          "processed": 3,
           "scope": "owner-priority quarter ends 2025Q4–2026Q3 listed",
           "unit": "quarterly_archive_links"
         }
@@ -136,7 +141,12 @@
         "https://github.com/cstrohwork/aibank/pull/132",
         "https://github.com/cstrohwork/aibank/pull/154",
         "https://github.com/cstrohwork/aibank/actions/runs/51365716480/artifacts/17675857486",
-        "https://www.data.gov.uk/dataset/a6b2ca03-c9f5-46ca-918f-e71a952984f0/ea-pension-fund-investment-holdings4"
+        "https://www.data.gov.uk/dataset/a6b2ca03-c9f5-46ca-918f-e71a952984f0/ea-pension-fund-investment-holdings4",
+        "https://github.com/cstrohwork/aibank/pull/162",
+        "https://github.com/cstrohwork/aibank/actions/runs/51390142780/artifacts/17687370931",
+        "https://github.com/cstrohwork/aibank/actions/runs/51389364877/artifacts/17687100672",
+        "https://environment.data.gov.uk/dataset/2edf8251-2355-4d48-8b5f-aa7e9d3cd43f",
+        "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031"
       ],
       "frequency": "quarterly (>=3 month lag)",
       "jurisdiction": "GB",
@@ -144,7 +154,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       "marketwide_ownership_denominator": null,
-      "next_action": "Acquire March 2026 Brunel; re-check September listing; reconcile instruments/parents before canonical.",
+      "next_action": "Re-check September listing; reconcile instruments/parents and source reuse conditions before canonical; retain redacted stage only for Brunel.",
       "source_budget": "One workbook per source run, no retry storm",
       "source_id": "gb_eapf_quarterly",
       "source_kind": "pension_fund_disclosed_positions",
@@ -161,13 +171,34 @@
           "source_position_observations": 4923
         },
         {
-          "artifact_url": null,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51390142780/artifacts/17687370931",
+          "artifact_sha256": "3d96e81b7915179c655af32d2bdea13b8ed04a819487afb128c619747f018f94",
+          "artifact_bytes": 1285055,
+          "artifact_created_at": "2026-12-23T17:07:31Z",
+          "artifact_expires_at": "2027-03-23T17:07:17Z",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "4,204 mixed look-through rows all held; 30 nonadditive summary lines and five totals verified; raw workbook withheld; runner independent raw comparison, local redacted readback",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/162#issuecomment-8001559352",
+          "portfolio_as_of_date": "2026-03-31",
+          "quarantine_entries": 4204,
+          "source_position_observations": 4204,
+          "raw_source_bytes": 442421,
+          "source_sha256": "59806081c35290588789b3f2a6ff51b2b56f3e6ea5bf61a1c11e2a31b8f9f3fa",
+          "source_retrieved_at": "2026-12-23T17:07:29.499982Z",
+          "throughput_note": "Prior 17:03:53 UTC HTTP200 raw pin but parser failed sparse summary; one subsequent run exact hash confirmed, 3 tests and replay, no raw redistribution."
+        },
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
           "canonical_eligible_rows": 0,
           "coverage_scope": "mixed positions, 46 repeat rows held",
-          "evidence_url": "https://github.com/cstrohwork/aibank/pull/132",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7984359508",
           "portfolio_as_of_date": "2026-06-30",
           "quarantine_entries": 490,
-          "source_position_observations": 4381
+          "source_position_observations": 4381,
+          "artifact_sha256": "e142e3f00eadeb5e02a77b0e7fbb5ed22bb706e2c03db7d97a8ced99900709af",
+          "artifact_bytes": 1061592,
+          "artifact_expires_at": "2027-03-23T06:06:55Z",
+          "retention_note": "Original internal archive and pre-correction stage, not verified corrected artifact; #132 replayed immutable raw, must regenerate corrected redacted/canonical-safe stage; no raw third-party redistribution."
         }
       ]
     },
@@ -285,15 +316,15 @@
           "as_of": "2026-12-23",
           "denominator": 32,
           "detail": "Latest archive revisions only; no special funds.",
-          "processed": 3,
+          "processed": 4,
           "scope": "all visible Q4 2018–Q3 2026",
           "unit": "quarterly_archive_links"
         },
         {
           "as_of": "2026-12-23",
           "denominator": 4,
-          "detail": "2026 Q2 pending.",
-          "processed": 3,
+          "detail": "Four listed priority archives independently raw-to-stage reconciled, not additive, no market coverage.",
+          "processed": 4,
           "scope": "owner-priority Dec25, Mar26, Jun26, Sep26",
           "unit": "quarterly_archive_links"
         },
@@ -320,6 +351,14 @@
           "processed": 724,
           "scope": "2026Q3 archive",
           "unit": "fund_xml_files"
+        },
+        {
+          "as_of": "2026-06-30",
+          "denominator": 727,
+          "processed": 727,
+          "scope": "2026Q2 archive",
+          "unit": "fund_xml_files",
+          "detail": "678 active, 49 with no instruments"
         }
       ],
       "evidence_urls": [
@@ -328,7 +367,9 @@
         "https://github.com/cstrohwork/aibank/pull/156",
         "https://github.com/cstrohwork/aibank/actions/runs/51326749574/artifacts/17659563691",
         "https://github.com/cstrohwork/aibank/actions/runs/51364122693/artifacts/17675623414",
-        "https://github.com/cstrohwork/aibank/actions/runs/51375168159/artifacts/17680581748"
+        "https://github.com/cstrohwork/aibank/actions/runs/51375168159/artifacts/17680581748",
+        "https://github.com/cstrohwork/aibank/pull/161",
+        "https://github.com/cstrohwork/aibank/actions/runs/51388883251/artifacts/17685804446"
       ],
       "frequency": "quarterly (2 month delay)",
       "jurisdiction": "SE",
@@ -336,7 +377,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.fi.se/en/about-fi/about-fi.se/open-data/",
       "marketwide_ownership_denominator": null,
-      "next_action": "Stage Q2 and use #53+#75 dated security/fund/manager resolution and original first-disclosure lineage if independently documented.",
+      "next_action": "Priority dates all 4/4 staged, #53/#75 dated security/fund/manager resolution and original first-disclosure lineage if independently documented; capture later archive revisions as separate immutable vintages.",
       "source_budget": "1 ZIP <=10MiB/run; 2 metadata docs <=512KiB each; local replay",
       "source_id": "se_fi_ucits",
       "source_kind": "fund_instrument_positions",
@@ -365,6 +406,23 @@
           "source_position_observations": 116720,
           "source_retrieved_at": "2026-12-23T15:57:30.916361Z",
           "throughput_note": "Artifact retained ~28s after source retrieval (included census/stage/replay/upload); independent readback reconciled all rows. Not sustained or canonical throughput."
+        },
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51388883251/artifacts/17685804446",
+          "artifact_sha256": "3210d0f15efbbf99ea114dc5410515469d265a2075218f42e12e81924bd9d1e5",
+          "artifact_bytes": 29069749,
+          "artifact_created_at": "2026-12-23T17:02:12Z",
+          "artifact_expires_at": "2027-03-23T17:01:25Z",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "complete published UCITS instrument rows in latest 2026Q2 archive, all held",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/161#issuecomment-8001429290",
+          "portfolio_as_of_date": "2026-06-30",
+          "quarantine_entries": 42078,
+          "source_position_observations": 122262,
+          "raw_source_bytes": 6695466,
+          "source_retrieved_at": "2026-12-23T17:01:46.369486Z",
+          "throughput_note": "~26s capture to artifact; independent raw readback all records, not sustained/canonical throughput",
+          "source_sha256": "9cae0a74489f846f29bb7069fd951c758234b179f70436f029d096dd2901f4d9"
         },
         {
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51326749574/artifacts/17659563691",
@@ -535,7 +593,8 @@
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/141",
-        "https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002"
+        "https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002",
+        "https://github.com/cstrohwork/aibank/actions/runs/51317361788/artifacts/17655367220"
       ],
       "frequency": "semiannual",
       "jurisdiction": "NZ",
@@ -551,22 +610,30 @@
       "stage_state": "bounded_source_stage",
       "vintages": [
         {
-          "artifact_url": null,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51317361788/artifacts/17655367220",
           "canonical_eligible_rows": 0,
           "coverage_scope": "direct-equity source rows",
           "evidence_url": "https://github.com/cstrohwork/aibank/pull/141",
           "portfolio_as_of_date": "2025-12-31",
           "quarantine_entries": null,
-          "source_position_observations": 1080
+          "source_position_observations": 1080,
+          "artifact_sha256": "c3a17b81c6a915ad800cb7e7384a5c6847e699e04266bc1e3aa70dd3d7cdb5e6",
+          "artifact_bytes": 673904,
+          "artifact_expires_at": "2027-03-23T11:09:20Z",
+          "retention_note": "Both redacted vintages in one artifact; independently verified source rows by #21, all canonical held."
         },
         {
-          "artifact_url": null,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51317361788/artifacts/17655367220",
           "canonical_eligible_rows": 0,
           "coverage_scope": "direct-equity source rows",
           "evidence_url": "https://github.com/cstrohwork/aibank/pull/141",
           "portfolio_as_of_date": "2026-06-30",
           "quarantine_entries": null,
-          "source_position_observations": 1002
+          "source_position_observations": 1002,
+          "artifact_sha256": "c3a17b81c6a915ad800cb7e7384a5c6847e699e04266bc1e3aa70dd3d7cdb5e6",
+          "artifact_bytes": 673904,
+          "artifact_expires_at": "2027-03-23T11:09:20Z",
+          "retention_note": "Both redacted vintages in one artifact; independently verified source rows by #21, all canonical held."
         }
       ]
     },
@@ -1171,6 +1238,298 @@
       "source_url": "https://www.nbim.no/en/",
       "stage_state": "excluded_pending_permission",
       "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "BaFin requires issuer publication of major voting-rights changes; public search is not full daily/monthly positions or commercial reuse authority; no document acquisition.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "BaFin requires issuer publication of major voting-rights changes; public search is not full daily/monthly positions or commercial reuse authority; no document acquisition.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.unternehmensregister.de/en/howto/search",
+        "https://bafin.de/DE/unternehmen-maerkte/aufsicht/emittenten/transparenzpflichten/transparenzpflichten_node.html",
+        "https://unternehmensregister.de/en/howto/costs",
+        "https://www.unternehmensregister.de/en/howto/registration"
+      ],
+      "frequency": "event",
+      "jurisdiction": "DE",
+      "license_conditions": "Official Company Register states database protection and consent for use beyond statutory limits; no commercial bulk license established; some retrieval via security query or fee/registration.",
+      "license_state": "restricted",
+      "license_url": "https://unternehmensregister.de/en/imprint",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "de_company_register_voting",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.unternehmensregister.de/en/howto/search",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "No source records acquired; index dates not thresholds/trades, no portfolio or market denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No source records acquired; index dates not thresholds/trades, no portfolio or market denominator.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.consob.it/web/consob-and-its-activities/listed-companies/major-shareholdings-list",
+        "https://www.consob.it/web/consob-and-its-activities/listed-companies/major-shareholdings-list"
+      ],
+      "frequency": "event",
+      "jurisdiction": "IT",
+      "license_conditions": "Official index lists dated major notifications/declarations, document-specific commercial reuse or lawful bulk acquisition not established; open of index failed in research tool.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "it_consob_major_holdings",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.consob.it/web/consob-and-its-activities/listed-companies/major-shareholdings-list",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Future portal, not public at target",
+      "canonical_release_verified": false,
+      "constraints": "Other member state OAMs separately required; no public ESAP acquisition before target and no market coverage.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "Other member state OAMs separately required; no public ESAP acquisition before target and no market coverage.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.esma.europa.eu/esmas-activities/data/european-single-access-point-esap",
+        "https://www.esma.europa.eu/press-news/esma-news/esma-launches-data-collection-under-first-phase-esap",
+        "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/transparency-directive/article-21-access"
+      ],
+      "frequency": "future phased",
+      "jurisdiction": "EU",
+      "license_conditions": "ESMA first-phase collection began July 2026 but public portal scheduled July 2027 after Jan29 target; future reuse terms not assumed.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "eu_esap_future",
+      "source_kind": "future_regulated_disclosure_portal",
+      "source_url": "https://www.esma.europa.eu/esmas-activities/data/european-single-access-point-esap",
+      "stage_state": "excluded_not_available_by_target",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "No holdings downloaded; fund/share-class, country and manager denominators unknown; schedule and portfolio changes nonadditive.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No holdings downloaded; fund/share-class, country and manager denominators unknown; schedule and portfolio changes nonadditive.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "fund_reports"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.amundietf.com/pdfDocuments/annual-report/IE00061J0RC6/ENG/LUX/20260429",
+        "https://www.amundi.com/dl/doc/annual-report/IE00050V8E00/ENG/IRL/20260415?inline="
+      ],
+      "frequency": "annual",
+      "jurisdiction": "IE",
+      "license_conditions": "Annual ICAV report includes schedule of investments; other Amundi published documents have express reproduction constraints; cannot assume identical terms or annual schedule commercial authorization.",
+      "license_state": "unverified",
+      "license_url": "https://www.amundietf.com/pdfDocuments/Distribution_de_dividendes_pour_plusieurs_ETFs.pdf",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "ie_amundi_icav_reports",
+      "source_kind": "fund_full_schedule_reports",
+      "source_url": "https://www.amundietf.com/pdfDocuments/annual-report/IE00061J0RC6/ENG/LUX/20260429",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "No holdings acquired; monthly equity vs full financial-statement portfolios and hedged classes distinct; no authorized denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No holdings acquired; monthly equity vs full financial-statement portfolios and hedged classes distinct; no authorized denominator.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "fund_reports"
+        }
+      ],
+      "evidence_urls": [
+        "https://harvestportfolios.com/harvest-etfs-faqs/"
+      ],
+      "frequency": "monthly equity; semiannual full",
+      "jurisdiction": "CA",
+      "license_conditions": "Harvest publishes monthly equity holdings and full portfolios semiannually in financial statements; site terms withhold permission to copy/redistribute except as specified.",
+      "license_state": "restricted",
+      "license_url": "https://harvestportfolios.com/contact-us/legal-terms-conditions/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "ca_harvest_etf_reports",
+      "source_kind": "fund_full_schedule_reports",
+      "source_url": "https://harvestportfolios.com/harvest-etfs-faqs/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "Source dates are reports as-of, not current trades; master-fund units versus look-through and share classes must not double-count; no source records acquired.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "Source dates are reports as-of, not current trades; master-fund units versus look-through and share classes must not double-count; no source records acquired.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "fund_reports"
+        }
+      ],
+      "evidence_urls": [
+        "https://faq1.am.mufg.jp/answer/67ef6e7247682c775c2d1495/",
+        "https://faq1.am.mufg.jp/answer/676a3bf69275e54c980ca384/",
+        "https://www.toushin.or.jp/mailmag/backnumber/pages/detail/316",
+        "https://www.am.mufg.jp/pdf/zenunyou/253425/253425_20240425.pdf"
+      ],
+      "frequency": "varies by fund and report",
+      "jurisdiction": "JP",
+      "license_conditions": "Manager FAQ confirms full reports and some monthly/ETF full-security lists; report-specific factual commercial reuse not verified; third-party benchmarks excluded.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "jp_mufg_investment_trust_reports",
+      "source_kind": "investment_trust_full_holdings",
+      "source_url": "https://faq1.am.mufg.jp/answer/67ef6e7247682c775c2d1495/",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "Current transitional substantial holding notices may incorporate economic derivative interest; not dated portfolio positions or beneficial shares. No denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "Current transitional substantial holding notices may incorporate economic derivative interest; not dated portfolio positions or beneficial shares. No denominator.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.asx.com.au/markets/trade-our-cash-market/announcements.nkl",
+        "https://www.asic.gov.au/about-asic/news-centre/news-items/asic-issues-interim-no-action-positions-and-faqs-as-enhanced-beneficial-ownership-reforms-take-effect"
+      ],
+      "frequency": "event",
+      "jurisdiction": "AU",
+      "license_conditions": "ASX market announcement terms provide private/personal use only; commercial use requires express written authority; no acquisition or workaround.",
+      "license_state": "restricted",
+      "license_url": "https://www.asx.com.au/legals/terms-of-use",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "au_asx_substantial_notice",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.asx.com.au/markets/trade-our-cash-market/announcements.nkl",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "No holdings reports acquired; full per-fund position coverage and class-level denominators not demonstrated.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No holdings reports acquired; full per-fund position coverage and class-level denominators not demonstrated.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "fund_reports"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.legalandgeneral.com/existing-customers/investment-support/prices-and-reports",
+        "https://prod-epi.lgim.com/landg-assets/lgim/_document-library/terms-conditions/legal-and-general-adviser-wealth-website-legal-and-regulatory-information.pdf"
+      ],
+      "frequency": "varies",
+      "jurisdiction": "GB",
+      "license_conditions": "Manager report directory available for selected funds; general/adviser site limits private noncommercial viewing, reproduction/commercial exploitation; exact report exception unverified.",
+      "license_state": "restricted",
+      "license_url": "https://www.legalandgeneral.com/log-in/shared-pages/footer-links/legal/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "gb_lg_fund_reports",
+      "source_kind": "fund_manager_reports",
+      "source_url": "https://www.legalandgeneral.com/existing-customers/investment-support/prices-and-reports",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition; metadata and rights review only",
+      "canonical_release_verified": false,
+      "constraints": "One asset owner, 4 priority dates listed, per-asset category documents not acquired; no position denominator or verified direct/indirect classification.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "One asset owner, 4 priority dates listed, per-asset category documents not acquired; no position denominator or verified direct/indirect classification.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "quarterly_reports"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.nottspf.org.uk/about-the-fund/investments/",
+        "https://foi.nottinghamshire.gov.uk/request?id=D464789BD1B3C2B036265DDD74EDC481"
+      ],
+      "frequency": "quarterly",
+      "jurisdiction": "GB",
+      "license_conditions": "Public PDFs by asset class, including all four priority dates; council rights guidance not a document-specific commercial reuse grant; some FOI material excludes commercial re-use without consent.",
+      "license_state": "unverified",
+      "license_url": "https://www.nottinghamshire.gov.uk/global-content/copyright",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only source-specific public commercial-use permission or eligible future availability; no outreach, fees, accounts, automated collection or inference.",
+      "source_budget": null,
+      "source_id": "gb_nottspf_holdings",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://www.nottspf.org.uk/about-the-fund/investments/",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
     }
   ],
   "supplemental_markets": [
@@ -1178,5 +1537,26 @@
     "NZ",
     "NO"
   ],
-  "unknown_other_eu_member_coverage": true
+  "unknown_other_eu_member_coverage": true,
+  "eu_members_not_individually_reviewed": [
+    "AT",
+    "BG",
+    "HR",
+    "CY",
+    "CZ",
+    "DK",
+    "EE",
+    "FI",
+    "GR",
+    "HU",
+    "LV",
+    "LT",
+    "LU",
+    "MT",
+    "PL",
+    "PT",
+    "RO",
+    "SK",
+    "SI"
+  ]
 }
