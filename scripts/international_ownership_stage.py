@@ -47,6 +47,22 @@ class StageError(RuntimeError):
     pass
 
 
+def valid_isin(value: str) -> bool:
+    """Validate ISO 6166 shape and Luhn check digit; identity is still unreconciled."""
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", value):
+        return False
+    digits = "".join(str(int(char, 36)) for char in value)
+    total = 0
+    for i, char in enumerate(reversed(digits)):
+        digit = int(char) * (2 if i % 2 else 1)
+        total += digit // 10 + digit % 10
+    return total % 10 == 0
+
+
+class AmbiguousShareClass(StageError):
+    pass
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -256,13 +272,17 @@ def parse_fca_tr1_text(text: str) -> dict:
         r"6\.\s*Date on which issuer notified[^:]*:\s*([^\n]+)",
         "issuer notification date",
     )
-    isin_match = re.search(
+    isin_matches = list(re.finditer(
         r"\n\s*([A-Z]{2}[A-Z0-9]{9}\d)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)",
         text,
-    )
-    if not isin_match:
+    ))
+    if not isin_matches:
         raise StageError("TR-1 missing a parseable voting-rights share-class row")
-    isin, direct, indirect, direct_pct, indirect_pct = isin_match.groups()
+    if len(isin_matches) != 1:
+        raise AmbiguousShareClass("TR-1 contains multiple share-class rows; resolution required")
+    isin, direct, indirect, direct_pct, indirect_pct = isin_matches[0].groups()
+    if not valid_isin(isin):
+        raise AmbiguousShareClass("TR-1 share-class ISIN checksum invalid")
     total_match = re.search(
         r"threshold was\s+\n?\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d,]+)\s*\n\s*crossed or reached",
         text,
@@ -346,15 +366,25 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
     total_values = [clean_decimal(value) for value in values[total_label + 1:total_label + 5]]
     if len(total_values) != 4 or any(value is None for value in total_values):
         raise StageError("TR-1 HTML missing total-position values")
-    class_row = next(
-        i for i in range(total_label, len(values))
-        if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", values[i].replace(" ", "").upper())
-    )
+    # Never attribute an issuer-wide total to the first of multiple classes.
+    class_header = next((i for i in range(total_label, len(values))
+                         if values[i].startswith("Class/Type of shares ISIN")), None)
+    if class_header is None:
+        raise AmbiguousShareClass("TR-1 HTML missing share-class section")
+    subtotal = next((i for i in range(class_header + 1, len(values))
+                     if values[i].startswith("Sub Total 8.A")), None)
+    if subtotal is None:
+        raise AmbiguousShareClass("TR-1 HTML missing share-class subtotal boundary")
+    class_rows = [i for i in range(class_header + 1, subtotal)
+                  if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", values[i].replace(" ", "").upper())]
+    if len(class_rows) != 1:
+        raise AmbiguousShareClass("TR-1 HTML requires exactly one identifiable share-class row")
+    class_row = class_rows[0]
     reported_isin = values[class_row].replace(" ", "").upper()
-    subtotal = next(
-        (i for i in range(class_row + 1, len(values)) if values[i].startswith("Sub Total 8.A")),
-        min(class_row + 8, len(values)),
-    )
+    if not valid_isin(reported_isin) or not valid_isin(isin.replace(" ", "").upper()):
+        raise AmbiguousShareClass("TR-1 HTML issuer or share-class ISIN checksum invalid")
+    if reported_isin != isin.replace(" ", "").upper():
+        raise AmbiguousShareClass("TR-1 HTML issuer/share-class ISIN mismatch")
     class_values = [clean_decimal(value) for value in values[class_row + 1:subtotal]]
     class_values = [value for value in class_values if value is not None]
     if len(class_values) < 2:
@@ -470,9 +500,11 @@ def stage_fca(args: argparse.Namespace) -> Path:
     source_bytes = pdf_path.read_bytes()
     if not source_bytes.startswith(b"%PDF-"):
         raise StageError("FCA input is not a PDF")
-    return build_fca_bundle(
-        args, source_bytes, parse_fca_tr1_text(extract_pdf_text(pdf_path)), ".pdf"
-    )
+    try:
+        parsed = parse_fca_tr1_text(extract_pdf_text(pdf_path))
+    except AmbiguousShareClass as exc:
+        return quarantine_fca(args, source_bytes, ".pdf", str(exc))
+    return build_fca_bundle(args, source_bytes, parsed, ".pdf")
 
 
 def stage_fca_html(args: argparse.Namespace) -> Path:
@@ -480,7 +512,33 @@ def stage_fca_html(args: argparse.Namespace) -> Path:
     source_bytes = html_path.read_bytes()
     if b"<html" not in source_bytes[:4096].lower():
         raise StageError("FCA input is not HTML")
-    return build_fca_bundle(args, source_bytes, parse_fca_tr1_html(source_bytes), ".html")
+    try:
+        parsed = parse_fca_tr1_html(source_bytes)
+    except AmbiguousShareClass as exc:
+        return quarantine_fca(args, source_bytes, ".html", str(exc))
+    return build_fca_bundle(args, source_bytes, parsed, ".html")
+
+
+def quarantine_fca(args: argparse.Namespace, raw: bytes, extension: str, reason: str) -> Path:
+    """Preserve the complete source and explicit ambiguity; emit no position."""
+    retrieved = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    source_id = stable_id("source", FCA_SOURCE, args.source_url, sha256_bytes(raw))
+    source = {
+        "source_document_id": source_id, "source": FCA_SOURCE, "jurisdiction": "GB",
+        "source_url": args.source_url, "source_record_id": args.source_record_id,
+        "source_sha256": sha256_bytes(raw), "retrieved_at": retrieved,
+        "license_status": "public_regulatory_disclosure_terms_apply",
+        "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "portfolio_as_of_date": None,
+        "original_public_filing_date": iso_date(args.publication_date, field="publication_date"),
+        "latest_position_specific_amendment_date": iso_date(args.latest_amendment_date, field="latest_amendment_date"),
+        "staging_status": "quarantined_share_class_identity",
+    }
+    return finalized_bundle(Path(args.output_root), FCA_SOURCE, raw, extension, source,
+                            [], [], [], [{"source_document_id": source_id,
+                                         "reason": "ambiguous_share_class_identity",
+                                         "detail": reason}], retrieved)
 
 
 def column_index(cell_ref: str) -> int:
@@ -585,7 +643,7 @@ def value_at(row: list[str], mapping: dict[str, int], key: str) -> str | None:
 def disclosed_currency_from_headers(row: list[str], mapping: dict[str, int]) -> str | None:
     """Return only a currency explicitly disclosed in the value-column header."""
     header = value_at(row, mapping, "market_value") or ""
-    if "£" in header or re.search(r"\\bGBP\\b", header, flags=re.IGNORECASE):
+    if "£" in header or re.search(r"\bGBP\b", header, flags=re.IGNORECASE):
         return "GBP"
     return None
 
@@ -604,7 +662,7 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
     entities: dict[str, dict] = {}
     securities: dict[str, dict] = {}
     quarantines: list[dict] = []
-    seen: set[tuple[str, str, str, str, str]] = set()
+    seen: set[tuple[str, tuple[str, ...]]] = set()
     fund_id = "institution:environment-agency-pension-fund"
     entities[fund_id] = {
         "entity_observation_id": fund_id,
@@ -637,12 +695,13 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
             weight = clean_decimal(value_at(values, mapping, "weight"))
             if weight is not None and weight_multiplier != Decimal("1"):
                 weight = format(Decimal(weight) * weight_multiplier, "f")
-            if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", isin):
+            if isin and not valid_isin(isin):
                 quarantines.append({
                     "source_document_id": source_id,
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "invalid_reported_isin",
+                    "raw_cells": values,
                     "reported_isin": isin,
                     "reported_name": name,
                 })
@@ -653,17 +712,21 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "missing_security_identifier",
+                    "raw_cells": values,
                     "reported_name": name,
                 })
                 continue
             security_id = f"isin:{isin}" if isin else stable_id("reported-security", EAPF_SOURCE, ticker, name)
-            key = (sheet, manager or "", portfolio or "", isin or ticker or "", shares or market_value or weight or "")
+            # Only identical source rows in the same sheet are duplicates. Equal
+            # quantities alone cannot establish equality of valuation or weight.
+            key = (sheet, tuple(values))
             if key in seen:
                 quarantines.append({
                     "source_document_id": source_id,
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "exact_source_duplicate_held_out",
+                    "raw_cells": values,
                     "reported_name": name,
                     "reported_isin": isin,
                 })
@@ -726,6 +789,17 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
                 "source_sheet": sheet,
                 "source_row": row_number,
             })
+    # Distinct repeated security observations can be lots or overlapping rows.
+    # Retain each source row, but require reconciliation before aggregation.
+    groups: dict[tuple, list[dict]] = {}
+    for position in positions:
+        identity = (position["source_sheet"], position["reported_manager_name"],
+                    position["reported_portfolio"], position["security_id"])
+        groups.setdefault(identity, []).append(position)
+    for group in groups.values():
+        if len(group) > 1:
+            for position in group:
+                position["aggregation_eligibility"] = "withheld_pending_repeated_security_observation_reconciliation"
     if not positions:
         raise StageError("EAPF workbook produced no identified holdings")
     return positions, list(entities.values()), list(securities.values()), quarantines
