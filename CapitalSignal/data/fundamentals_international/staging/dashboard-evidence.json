@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 5,
-  "staged_reviewed_rows": 264,
-  "staged_periods": 13,
-  "validated_reconciliations": 81,
+  "staged_issuers": 6,
+  "staged_reviewed_rows": 322,
+  "staged_periods": 16,
+  "validated_reconciliations": 105,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,14 +17,15 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Five selected foreign SEC registrants only; global and country-level denominator not frozen.",
+    "Six selected foreign SEC registrants only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
     "Supervisor owns shared registry and dashboard publication.",
     "NVO 2025 accession contains 2023–25 income/cash-flow and 2024–25 balance lines. Reclassified comparative presentation; parent scope, signed expenses and inclusive cash change withheld. No adjusted EPS or company FCF substituted.",
     "AZN uses actual USD functional/reporting currency per F-6, not GBP or FX conversion. Negative displayed liabilities/expense lines and pre-FX cash change withheld. Cash-flow closing cash differs from balance cash.",
-    "Shell source presentation currency USD; no ADS/FX or adjusted metrics; capex withheld pending PPE-only scope."
+    "Shell source presentation currency USD; no ADS/FX or adjusted metrics; capex withheld pending PPE-only scope.",
+    "Toyota FY ends March 31; 2025 provisions reclassified. FY2026 cash change withheld because separate held-for-sale transfer changes opening-to-closing reconciliation. Existing cache revenue present, overlap not yet validated. No new independent-review or production count implied."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -105,6 +106,23 @@
         "scale_checks_passed": 59,
         "exact_readback": true,
         "python_bridge_replay": "pending independent #84 review"
+      }
+    },
+    {
+      "cik": "0001094517",
+      "country": "JP",
+      "currency": "JPY",
+      "rows": 58,
+      "stage_commit": "3c50d10760f04d03f85e764baae4c086b7c4d5ef",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001094517/0001193125-26-264811.json",
+      "blob": "3b7388537e34a2e3b79d599fa14362a1dd7ccc61",
+      "source": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/d101983d20f.htm",
+      "status": "New producer-reviewed candidate, independent source/digest/bridge and existing cache overlap review pending",
+      "reconciliations": 24,
+      "group_counts": {
+        "income": 24,
+        "balance": 14,
+        "cashflow": 20
       }
     }
   ],
