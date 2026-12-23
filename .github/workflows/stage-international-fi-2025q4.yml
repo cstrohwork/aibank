@@ -34,7 +34,13 @@ jobs:
           mkdir fi-history
           python scripts/fetch_fi_ucits_vintage.py 2025Q4 fi-history/capture > "$RUNNER_TEMP/acquire.json"
           python scripts/fetch_fi_ucits_vintage.py 2025Q4 fi-history/capture > "$RUNNER_TEMP/acquire-replay.json"
-          cmp "$RUNNER_TEMP/acquire.json" "$RUNNER_TEMP/acquire-replay.json"
+          # The initial dict and the reloaded sorted descriptor can have a
+          # different JSON key order; compare exact values, not whitespace/order.
+          python - <<'PYCODE'
+          import os,pathlib,json
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          assert json.loads((root/'acquire.json').read_text())==json.loads((root/'acquire-replay.json').read_text())==json.loads(pathlib.Path('fi-history/capture/descriptor.json').read_text())
+          PYCODE
       - name: Stage and replay unchanged raw data
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -54,7 +60,7 @@ jobs:
           assert r['counts']['canonical_equity_eligible_rows']==0 and r['canonical_merge_performed'] is False
           status={'source':'Finansinspektionen (FI), Sweden','jurisdiction':'SE','source_snapshot':d,
                   'issue_ids':[20,75,21],'canonical_merge_performed':False,'canonical_release_verified':False,
-                  'initial_acquisition_failure':'Run 51363332180: HTTP 302 then 404 while retrieving the official linked Q4 archive. Anonymous exact-URL GET recovery with first-response status and no redirect follows.', 'status':'durable source stage candidate, awaiting independent readback and #75','verified_receipt':r,
+                  'initial_acquisition_failure':'Run 51363332180: HTTP 302 then 404 while retrieving official linked Q4 archive. Run 51363818750 exact anonymous curl GET HTTP 200 and local checkpoint verified; byte comparison failed only due JSON key order of two semantically equal dictionaries, and no artifact retained. Corrected semantic equality and always retain capture for diagnosis; one bounded recovery fetch.', 'status':'durable source stage candidate, awaiting independent readback and #75','verified_receipt':r,
                   'workflow_run_id':os.environ['GITHUB_RUN_ID'],'head_sha':os.environ['HEAD_SHA'],
                   'scope':'All current published 2025Q4 UCITS XML files, not special funds or marketwide owners; preserve revised archived vintage as observed now.',
                   'source_budget':'One published ZIP <= 10MiB; index and licence pages <=512KiB each. Bounded transient retry at most once; no 403 retry. Local replay makes no external requests.',
@@ -72,9 +78,10 @@ jobs:
           cmp fi-history/capture/source.zip "fi-history/staged/se_fi_ucits_quarterly/$(python -c 'import json; print(json.load(open("fi-history/capture/descriptor.json"))["source_sha256"])')/source.zip"
           rm fi-history/capture/source.zip
       - name: Retain #75 source vintage, stage and registry receipt
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fi-2025q4-issue75-stage-${{ github.run_id }}
           path: fi-history/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
