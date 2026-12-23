@@ -103,3 +103,44 @@ test('legacy Worker compatibility rejects redirect:error; manual mode still reje
   assert.deepEqual(reasons,['certificate_fetch']);
   assert.equal(calls,2);
 });
+
+test('private public-evidence routes enforce signed admin; fixed upstream, no forwarding or redirects',async()=>{
+ const root='https://dashboard.ainvestmentbank.ai/dashboard-evidence/ownership/';
+ const exp=Math.floor(Date.now()/1000)+60;
+ const signed=await token({exp});
+ let calls=[];
+ const evidence=async (url,opts)=>{
+   if(url===issuer+'/cdn-cgi/access/certs')return keys(url,opts);
+   calls.push(url);assert.deepEqual(opts,{redirect:'manual'});
+   return Response.json({release_id:'test-release'});
+ };
+ const req=(suffix,bearer)=>new Request(root+suffix,{headers:bearer?{'Cf-Access-Jwt-Assertion':bearer,'Authorization':'Bearer must-not-forward'}:{}});
+ assert.equal((await worker.fetch(req('coverage'),env,evidence)).status,403);
+ assert.equal(calls.length,0);
+ assert.equal((await worker.fetch(req('unknown',signed),env,evidence)).status,404);
+ assert.equal((await worker.fetch(req('coverage?url=https://untrusted.invalid',signed),env,evidence)).status,400);
+ assert.equal(calls.length,0);
+ for(const [path,expected] of [['coverage','https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v1/coverage?include_counts=1'],['market-manifest','https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v2/manifest']]){
+ const r=await worker.fetch(req(path,signed),env,evidence);
+ assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(calls.at(-1),expected);assert.deepEqual(await r.json(),{release_id:'test-release'});
+ }
+ for(const response of [new Response(null,{status:302,headers:{location:'https://untrusted.invalid'}}),new Response('not json'),Response.json({oversize:'x'.repeat(1024*1024)})]){
+  const r=await worker.fetch(req('coverage',signed),env,(url,opts)=>url===issuer+'/cdn-cgi/access/certs'?keys(url,opts):response);
+  assert.equal(r.status,503);
+ }
+});
+test('generated private dashboard contains current public dashboard and safe data/navigation mapping',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {renderPrivateDashboard}=await import('./generate-dashboard.mjs');
+ const {default:actual}=await import('./dashboard-template.mjs');
+ const source=readFileSync(new URL('../CapitalSignal/workerdashboard/index.html',import.meta.url),'utf8');
+ assert.equal(actual,renderPrivateDashboard(source));
+ assert.match(actual,/Production database releases/);
+ assert.match(actual,/December 22 owner priority/);
+ assert.match(actual,/https:\/\/ainvestmentbank\.ai\/CapitalSignal\/ownership\//);
+ assert.match(actual,/https:\/\/raw\.githubusercontent\.com\/cstrohwork\/aibank_public\/main\/CapitalSignal\/data\//);
+ assert.match(actual,/\/dashboard-evidence\/ownership\/market-manifest/);
+ assert.doesNotMatch(actual,/href="\.\.\/|href="\/CapitalSignal\/|["']\.\.\/data\//);
+ const vm=await import('node:vm');
+ for(const match of actual.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);
+});
