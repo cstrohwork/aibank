@@ -1,0 +1,64 @@
+name: Verify NPS corrected exact-byte source vintage
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_nps_holdings.py'
+      - 'scripts/verify_nps_temporal_restage.py'
+      - 'tests/test_nps_holdings.py'
+      - 'CapitalSignal/data/international/staging/nps-*.json'
+      - '.github/workflows/stage-international-nps-temporal.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-nps-temporal-fix-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_nps_holdings.py
+            scripts/verify_nps_temporal_restage.py
+            tests/test_nps_holdings.py
+            CapitalSignal/data/international/staging/nps-20251231-descriptors.json
+            CapitalSignal/data/international/staging/nps-status.json
+      - name: Reuse original artifact, not another source fetch
+        uses: actions/download-artifact@v4
+        with:
+          name: nps-issue75-stage-51352186115
+          run-id: 51352186115
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/nps-prior
+      - name: Verify old manifest, preserve input, replay corrected staging and compare all rows
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p test_nps_holdings.py -v
+          mkdir nps-handoff
+          desc=CapitalSignal/data/international/staging/nps-20251231-descriptors.json
+          cp "$desc" CapitalSignal/data/international/staging/nps-status.json nps-handoff/
+          python scripts/verify_nps_temporal_restage.py extract "$RUNNER_TEMP/nps-prior" "$RUNNER_TEMP/nps-input" "$desc"
+          python scripts/stage_nps_holdings.py "$RUNNER_TEMP/nps-input" "$desc" nps-handoff/staged nps-handoff/receipt.json
+          python scripts/stage_nps_holdings.py "$RUNNER_TEMP/nps-input" "$desc" nps-handoff/staged "$RUNNER_TEMP/replay.json"
+          cmp nps-handoff/receipt.json "$RUNNER_TEMP/replay.json"
+          python scripts/verify_nps_temporal_restage.py verify "$RUNNER_TEMP/nps-prior" nps-handoff/staged "$desc" > nps-handoff/verification.json
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path('nps-handoff')
+          s=json.loads((p/'nps-status.json').read_text())
+          assert s['verified_local_receipt']==json.loads((p/'receipt.json').read_text())
+          assert s['temporal_correction']['verification']==json.loads((p/'verification.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nps-temporal-v2-issue75-stage-${{ github.run_id }}
+          path: nps-handoff/
+          if-no-files-found: error
+          retention-days: 90

@@ -42,8 +42,8 @@ class TestNPS(unittest.TestCase):
             f.write_bytes(raw)
             d={"dataset_id":"3070507","source_sha256":s.sha256_bytes(raw),"source_bytes":len(raw),
                "portfolio_as_of_date":"2025-12-31","portal_registered_date":"2026-09-30",
-               "portal_modified_date":"2026-09-30","original_public_filing_date":"2026-08-11",
-               "disclosure_url":"https://fund.nps.or.kr/filing",
+               "portal_modified_date":"2026-09-30","original_public_filing_date":None,
+               "related_scope_disclosure_date":"2026-08-11","related_scope_disclosure_url":"https://fund.nps.or.kr/filing",
                "retrieved_at":"2026-12-23T14:00:00Z","catalog_url":"https://www.data.go.kr/data/3070507/fileData.do",
                "download_url":"https://www.data.go.kr/cmm/cmm/fileDownload.do","expected_rows":2,
                "license_statement":"이용허락범위 제한 없음"}
@@ -59,6 +59,17 @@ class TestNPS(unittest.TestCase):
                 self.assertIsNone(row["latest_position_specific_amendment_date"])
                 self.assertIsNone(row["pct_portfolio"])
                 self.assertEqual(row["market_value_currency"],"KRW")
+                self.assertIsNone(row["native_currency"])
+                self.assertIsNone(row["original_public_filing_date"])
+                self.assertEqual(row["related_scope_disclosure_date"],"2026-08-11")
+                self.assertEqual(row["portal_publication_date"],"2026-09-30")
+                self.assertFalse(s.source_visible_at(row,"2026-08-11T23:59:59Z"))
+                self.assertFalse(s.source_visible_at(row,"2026-09-29T23:59:59Z"))
+                self.assertFalse(s.source_visible_at(row,"2026-09-30T23:59:59Z"))
+                self.assertFalse(s.source_visible_at(row,"2026-12-23T13:59:59Z"))
+                self.assertTrue(s.source_visible_at(row,"2026-12-23T14:00:00Z"))
+                self.assertTrue(s.source_visible_at(row,"2026-12-24T00:00:00Z"))
+            with self.assertRaises(s.StageError):s.stage(f,p/"stage",{**d,"original_public_filing_date":"2026-08-11"})
             with self.assertRaises(s.StageError):s.stage(f,p/"stage",{**d,"expected_rows":3})
             (b/"positions.jsonl").write_text("tampered")
             with self.assertRaises(s.StageError):s.stage(f,p/"stage",d,{"a"})

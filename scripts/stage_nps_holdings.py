@@ -12,7 +12,7 @@ import collections
 import csv
 import io
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -105,6 +105,19 @@ def verify(bundle, raw, items):
     return manifest
 
 
+def public_observation_timestamp(value):
+    """Timestamp of exact observed bytes, not the portal metadata or a scope bulletin."""
+    try:
+        t=datetime.fromisoformat(value.replace("Z","+00:00"))
+        if t.tzinfo is None:raise ValueError("missing offset")
+        return t.astimezone(timezone.utc).isoformat()
+    except (AttributeError,ValueError) as exc:
+        raise StageError("exact capture timestamp required") from exc
+
+def source_visible_at(record, cutoff):
+    """Source-stage PIT admission demonstration; canonical query remains #75."""
+    return datetime.fromisoformat(public_observation_timestamp(cutoff))>=datetime.fromisoformat(record["source_vintage_available_from"])
+
 def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
     raw = csv_path.read_bytes()
     digest = sha256_bytes(raw)
@@ -115,13 +128,18 @@ def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
     as_of = date.fromisoformat(descriptor["portfolio_as_of_date"]).isoformat()
     registered = date.fromisoformat(descriptor["portal_registered_date"]).isoformat()
     modified = date.fromisoformat(descriptor["portal_modified_date"]).isoformat()
-    initial = descriptor.get("original_public_filing_date")
-    if initial:
-        initial = date.fromisoformat(initial).isoformat()
-        if not descriptor.get("disclosure_url"):
-            raise StageError("filing date without official source")
+    # An earlier NPS scope-level bulletin is not demonstrated row-level first disclosure.
+    if descriptor.get("original_public_filing_date") is not None:
+        raise StageError("unverified row-level first filing date; use related scope disclosure separately")
+    related = descriptor.get("related_scope_disclosure_date")
+    related_url = descriptor.get("related_scope_disclosure_url")
+    if related:
+        related = date.fromisoformat(related).isoformat()
+        if not related_url or not related_url.startswith("https://fund.nps.or.kr/"):
+            raise StageError("related scope date without official source")
+    observed = public_observation_timestamp(descriptor["retrieved_at"])
     retrieved = iso_timestamp(descriptor["retrieved_at"], field="retrieved_at")
-    if not (as_of <= registered <= modified <= retrieved[:10]) or initial and not as_of <= initial <= registered:
+    if not (as_of <= registered <= modified <= observed[:10]) or related and not as_of <= related <= registered:
         raise StageError("impossible temporal order")
     catalog = "https://www.data.go.kr/data/" + data_id + "/fileData.do"
     if descriptor["catalog_url"] != catalog or not descriptor["download_url"].startswith("https://www.data.go.kr/"):
@@ -140,9 +158,14 @@ def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
            "source_license_url":LICENSE,"license_status":"unrestricted source dataset reuse",
            "source_license_statement":descriptor["license_statement"],"attribution":"National Pension Service / Korea Public Data Portal",
            "frequency":"annual","retrieved_at":retrieved,"portfolio_as_of_date":as_of,
-           "original_public_filing_date":initial,"original_public_filing_url":descriptor.get("disclosure_url"),
+           "original_public_filing_date":None,"original_public_filing_url":None,
            "portal_registered_date":registered,"portal_publication_date":registered,"portal_modified_date":modified,
-           "original_public_filing_basis":"earliest separately dated NPS disclosure of matching portfolio scope and period; exact PDF-to-CSV row correspondence not asserted" if initial else None,
+           "portal_date_basis":"catalog metadata, not verified availability of the exact CSV bytes",
+           "related_scope_disclosure_date":related,"related_scope_disclosure_url":related_url,
+           "related_scope_disclosure_basis":"scope-level bulletin; exact PDF-to-CSV row correspondence unverified",
+           "original_public_filing_basis":None,"public_observed_at":observed,"source_vintage_available_from":observed,
+           "source_vintage_availability_basis":"conservative exact byte capture timestamp, not source first-public date",
+           "source_stage_interpretation_revision":"nps-temporal-currency-v2",
            "catalog_sha256":descriptor.get("catalog_sha256"),"related_disclosure_page_sha256":descriptor.get("disclosure_page_sha256"),
            "latest_position_specific_amendment_date":None,
            "coverage_type":coverage,"source_row_denominator":len(rows),
@@ -151,7 +174,8 @@ def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
            "limitations":["Source KRW market valuations are scaled from 100 million KRW, not underlying trading currency.",
                          "No security identifiers, exchange, share classes or share counts are supplied.",
                          "Asset-class weight is not fund-wide weight; issued-share percentage does not supply denominator shares.",
-                         "Portal registration/modification is not a position-level amendment.",
+                         "Portal registration/modification is not a position-level amendment or an exact-byte availability guarantee.",
+                         "Related scope disclosure date is not a position first-public date. Exact observed bytes only admitted from public_observed_at for PIT.",
                          "Never aggregate domestic/foreign or other NPS filings without reconciliation.",
                          "Foreign file excludes positions below KRW 1 billion.",
                          "Zero rounded market-value rows are source observations, not evidence of active holdings or disposals."]}
@@ -181,14 +205,19 @@ def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
                     "security_id":sid,"reported_issuer_name":name,"reported_security_name":name,"reported_isin":None,
                     "reported_ticker":None,"reported_share_class":None,
                     "source_asset_class":scope,"reported_issuer_country":None,"instrument_type":None,
-                    "portfolio_as_of_date":as_of,"original_public_filing_date":initial,
+                    "source":SOURCE,"frequency":"annual",
+                    "portfolio_as_of_date":as_of,"original_public_filing_date":None,
                     "latest_position_specific_amendment_date":None,
                     "portal_registered_date":registered,"portal_publication_date":registered,"portal_modified_date":modified,
-                    "original_public_filing_basis":"earliest separately dated NPS disclosure of matching portfolio scope and period; exact PDF-to-CSV row correspondence not asserted" if initial else None,
+                    "original_public_filing_basis":None,"related_scope_disclosure_date":related,
+                    "related_scope_disclosure_url":related_url,"public_observed_at":observed,
+                    "source_vintage_available_from":observed,
+                    "source_vintage_availability_basis":"conservative exact byte capture timestamp, not source first-public date",
+                    "source_stage_interpretation_revision":"nps-temporal-currency-v2",
                     "trade_date":None,"effective_or_transaction_date":None,
                     "shares":None,"market_value":r["value_krw"],"market_value_currency":"KRW",
                     "zero_reported_value":Decimal(r["value_krw"]) == 0,
-                    "native_currency":"KRW","native_currency_basis":"reported valuation currency; underlying security currency unknown",
+                    "native_currency":None,"native_currency_basis":"underlying security currency unknown; KRW reported valuation only",
                     "raw_market_value_hundred_million_krw":r["raw_value"],
                     "reported_asset_class_weight_pct":r["asset_class_weight_pct"],
                     "reported_asset_class_weight_raw":r["weight_raw"],"pct_portfolio":None,
@@ -203,7 +232,9 @@ def stage(csv_path, output, descriptor, overlapping_names=frozenset()):
     return {"dataset_id":data_id,"scope":scope,"source_rows":len(rows),"source_sha256":digest,
             "market_value_krw_sum":fmt(sum(Decimal(x["value_krw"]) for x in rows)),
             "quarantine_reasons":dict(collections.Counter(x["reason"] for x in quarantines)),
-            "canonical_eligible_rows":0,"zero_reported_value_rows":sum(Decimal(x["value_krw"])==0 for x in rows),"counts":manifest["counts"],
+            "canonical_eligible_rows":0,"source_vintage_available_from":observed,
+            "related_scope_disclosure_date":related,"original_public_filing_date":None,
+            "source_stage_interpretation_revision":"nps-temporal-currency-v2","zero_reported_value_rows":sum(Decimal(x["value_krw"])==0 for x in rows),"counts":manifest["counts"],
             "manifest_path":str((bundle/"manifest.json").relative_to(output)),
             "manifest_sha256":sha256_bytes((bundle/"manifest.json").read_bytes()),
             "source_first_row":rows[0],"source_last_row":rows[-1]}
