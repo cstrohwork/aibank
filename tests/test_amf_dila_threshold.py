@@ -61,7 +61,7 @@ class TestAMFDILA(unittest.TestCase):
         self.assertEqual(p,[])
         self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
     def test_explicit_source_legal_form_without_inference(self):
-        for reported,expected,form in (("anonyme EXAMPLE BANK","EXAMPLE BANK","société anonyme"),("Example Partners, LLLP","Example Partners, LLLP","LLLP")):
+        for reported,expected,form in (("anonyme EXAMPLE BANK","EXAMPLE BANK","société anonyme"),("Example Partners, LLLP","Example Partners, LLLP","LLLP"),("Example Partners LLP","Example Partners LLP","LLP"),("Example Corporation","Example Corporation","Corporation")):
             with self.subTest(reported=reported):
                 p,e,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.",reported))
                 self.assertEqual(q,[])
@@ -73,6 +73,16 @@ class TestAMFDILA(unittest.TestCase):
         p,_,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.","Example Partners"))
         self.assertEqual(p,[])
         self.assertEqual(q[0]["reason"],"holder_legal_entity_not_explicit")
+    def test_indirect_literal_control_clause_only(self):
+        z=TEXT.replace("franchi en hausse,", "franchi en hausse, indirectement par l’intermédiaire des sociétés qu’elle contrôle,")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_threshold_position_date"],"2026-12-14")
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertTrue(p[0]["aggregation_eligibility"].startswith("withheld_nonadditive"))
+        p,_,_,q,_=self.parse(z.replace("des sociétés qu’elle contrôle","des personnes de concert"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
     def test_exact_pdf_header_legal_suffix_only(self):
         z=TEXT.replace("Déclaration de franchissement de seuil","EXAMPLE SA\n\nDéclaration de franchissement de seuil").replace("6 000 000 actions EXAMPLE 2","6 000 000 actions EXAMPLE SA 2")
         p,_,_,q,_=self.parse(z)
@@ -144,4 +154,5 @@ class TestAMFDILA(unittest.TestCase):
             anchored_selection({"results":[b,c]},prior,0)
 
 if __name__=="__main__":unittest.main()
+
 
