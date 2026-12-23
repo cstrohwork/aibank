@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 12,
-  "staged_reviewed_rows": 589,
-  "staged_periods": 32,
-  "validated_reconciliations": 228,
+  "staged_issuers": 13,
+  "staged_reviewed_rows": 636,
+  "staged_periods": 35,
+  "validated_reconciliations": 247,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -227,6 +227,23 @@
         "balance": 14,
         "cashflow": 21
       }
+    },
+    {
+      "cik": "0001114448",
+      "country": "CH",
+      "currency": "USD",
+      "rows": 47,
+      "stage_commit": "c45b0fa1046d39cb46d3e31840f0ec77db03224a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001114448/0001114448-26-000004.json",
+      "blob": "d36afd08a6b06e480c7f59d61fcfe8fbda391787",
+      "source": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/nvs-20251231.htm",
+      "status": "Producer-reviewed native IFRS USD annual lines; independent source/digest/raw overlap and bridge review pending",
+      "reconciliations": 19,
+      "group_counts": {
+        "income": 12,
+        "balance": 14,
+        "cashflow": 21
+      }
     }
   ],
   "cache_triage": {
@@ -286,12 +303,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "32434790dfb65e604a576ecd8a4fe290fca41674",
-    "blob": "c7679ec515b419df7522e16bf45ed8d39dc4565c",
+    "stage_commit": "90af994a951b5befaa7da26424e53955f2e9d786",
+    "blob": "8596160218f21d7cd03a5d2f712fd773e58ddfd8",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 11,
-    "staged_jurisdictions": 9,
+    "prior_receipts_retained": 12,
+    "staged_jurisdictions": 10,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
