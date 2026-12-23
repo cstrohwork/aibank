@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-23",
+  "owner": "CS-INTL-FUNDAMENTALS",
+  "scope": "First-release source and issuer inventory seed; not frozen. Only pinned stage batches counted. Local access discovery is not a license or verified ingest.",
+  "freeze_target": "2027-01-05",
+  "integration_target": "2027-01-26",
+  "joint_acceptance": "2027-01-31",
+  "coverage": {
+    "staged_distinct_issuers": 8,
+    "staged_jurisdictions": [
+      "CA",
+      "DE",
+      "DK",
+      "GB",
+      "JP",
+      "NL",
+      "TW"
+    ],
+    "staged_rows": 412,
+    "issuer_periods": 21,
+    "submissions_captures": 0,
+    "eligible_global_issuer_denominator": null,
+    "local_source_issuer_denominator": null,
+    "production_integrated_rows": null
+  },
+  "denominator_policy": "Freeze unique eligible issuer identities by source, jurisdiction, filing family and date window only after an actual official roster/cached index and permission check; deduplicate cross-listings; distinguish accessible, staged, independently approved and live. Do not use selected batch count as market denominator.",
+  "issuer_receipts": [
+    {
+      "cik": "0001046179",
+      "issuer": "Taiwan Semiconductor Manufacturing Company Limited",
+      "jurisdiction": "TW",
+      "form": "20-F",
+      "accession": "0001628280-26-025362",
+      "filed": "2026-04-16",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "TWD",
+      "period_ends": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/0001628280-26-025362-index.htm",
+      "stage_commit": "ab993784e31b419379b42d2eb59f89727dd67111",
+      "stage_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
+      "staged_rows": 52,
+      "cache_blob": "96a60e6be05ece30bd6ccccbb0082bf4842bdc2e",
+      "submissions_capture_blob": null,
+      "independent_release_status": "corrected printed-page provenance independently accepted; release gate pending"
+    },
+    {
+      "cik": "0001000184",
+      "issuer": "SAP SE",
+      "jurisdiction": "DE",
+      "form": "20-F",
+      "accession": "0001104659-26-020058",
+      "filed": "2026-02-26",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; also EU-endorsed IFRS",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/0001104659-26-020058-index.htm",
+      "stage_commit": "1c1351af1da25f2c42cc48844354d7c06b2b6bad",
+      "stage_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001000184/0001104659-26-020058.json",
+      "staged_rows": 44,
+      "cache_blob": "bb1d2ad172556a50f3c7106b915a3dbf8cdb04c4",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Independent source reconciliation and isolated bridge QA accepted; release pending"
+    },
+    {
+      "cik": "0000353278",
+      "issuer": "NOVO NORDISK A/S",
+      "jurisdiction": "DK",
+      "form": "20-F",
+      "accession": "0000353278-26-000012",
+      "filed": "2026-02-04",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "DKK",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/0000353278-26-000012-index.htm",
+      "stage_commit": "22d08fab25efa9ac72da4b9122b8b32363dba423",
+      "stage_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+      "staged_rows": 54,
+      "cache_blob": "8c428abd8cdec9a29889752c032333aa15164edb",
+      "submissions_capture_blob": null,
+      "independent_release_status": "new candidate; independent source/digest review pending"
+    },
+    {
+      "cik": "0000901832",
+      "issuer": "ASTRAZENECA PLC",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0001104659-26-019130",
+      "filed": "2026-02-24",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; UK-adopted and EU-adopted international accounting standards",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/0001104659-26-019130-index.htm",
+      "stage_commit": "7fd07523b0afe6210fefe7157c0e83eaa1009487",
+      "stage_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+      "staged_rows": 55,
+      "cache_blob": "8162862bb732024882606c107ed69fa2b14aebf2",
+      "submissions_capture_blob": null,
+      "independent_release_status": "New candidate; independent source/digest review pending; actual USD reporting currency not FX fallback"
+    },
+    {
+      "cik": "0001306965",
+      "issuer": "SHELL PLC",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0001628280-26-017024",
+      "filed": "2026-03-12",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; UK-adopted international accounting standards",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1306965/0001628280-26-017024-index.htm",
+      "stage_commit": "dc69d99b1a174c98918c966dd5422555f5105b7d",
+      "stage_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+      "staged_rows": 59,
+      "cache_blob": "907434cb46c11031ef851ee410902c0155ef90af",
+      "submissions_capture_blob": null,
+      "independent_release_status": "59/59 values independently source-matched; 14 balance start_date nulls corrected to empty string only; independent corrected digest and bridge replay pending"
+    },
+    {
+      "cik": "0001094517",
+      "issuer": "TOYOTA MOTOR CORP",
+      "jurisdiction": "JP",
+      "form": "20-F",
+      "accession": "0001193125-26-264811",
+      "filed": "2026-06-10",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "IFRS Accounting Standards as issued by IASB",
+      "reporting_currency": "JPY",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/d101983d20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/0001193125-26-264811-index.htm",
+      "stage_commit": "3c50d10760f04d03f85e764baae4c086b7c4d5ef",
+      "stage_blob": "3b7388537e34a2e3b79d599fa14362a1dd7ccc61",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001094517/0001193125-26-264811.json",
+      "staged_rows": 58,
+      "cache_blob": "09390100d96ff34f8a20e72093c78932a4de3973",
+      "submissions_capture_blob": null,
+      "independent_release_status": "New producer-reviewed candidate, independent source/digest/bridge and existing cache overlap review pending"
+    },
+    {
+      "cik": "0001000275",
+      "issuer": "ROYAL BANK OF CANADA",
+      "jurisdiction": "CA",
+      "form": "40-F",
+      "accession": "0001193125-26-485878",
+      "filed": "2026-12-03",
+      "filing_period_end": "2026-10-31",
+      "accounting_standard": "IFRS Accounting Standards as issued by IASB",
+      "reporting_currency": "CAD",
+      "period_ends": [
+        "2025-10-31",
+        "2026-10-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1000275/000119312526485878/R3.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1193125/000119312526485878/0001193125-26-485878-index.htm",
+      "stage_commit": "b52ea50f98906ea498c9e8d681a166ead1d7c932",
+      "stage_blob": "d4e448bac75154bef5fe3c4686b3060c13fbc176",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001000275/0001193125-26-485878.json",
+      "staged_rows": 38,
+      "cache_blob": "1c2506f862daa40e3403e6fc8c04c7f4e6fb6061",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-validated 40-F candidate; blocked by 20-F-only #124 and filer-agent index alias; independent review and raw overlap pending"
+    },
+    {
+      "cik": "0000937966",
+      "issuer": "ASML HOLDING NV",
+      "jurisdiction": "NL",
+      "form": "20-F",
+      "accession": "0001628280-26-011378",
+      "filed": "2026-02-25",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "US GAAP",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/R3.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm",
+      "stage_commit": "b156db735e5c32d9b699b3708c5df32ac8159893",
+      "stage_blob": "21c123599c982d37189f04334d57f2454f791da3",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000937966/0001628280-26-011378.json",
+      "staged_rows": 52,
+      "cache_blob": "8412732c576b93dbfed8a5e347ff56fae77abecf",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed SEC rendered US GAAP candidate; quarantine pending accounting basis/R-page/overlap/digest approval"
+    }
+  ],
+  "sources": [
+    {
+      "id": "sec",
+      "jurisdiction": "multi",
+      "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "access": "Public unauthenticated API and nightly bulk cache",
+      "forms": [
+        "20-F",
+        "20-F/A",
+        "40-F",
+        "40-F/A",
+        "6-K",
+        "6-K/A"
+      ],
+      "status": "8 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
+    },
+    {
+      "id": "uk-nsm",
+      "jurisdiction": "GB",
+      "url": "https://www.fca.org.uk/markets/primary-markets/regulatory-disclosures/national-storage-mechanism",
+      "access": "Free search/document download and CSV export, new interface October 2026; bulk API described as future",
+      "status": "Discovery verified; permission for automated reuse and actual roster/filings not verified."
+    },
+    {
+      "id": "eu-esef",
+      "jurisdiction": "EU",
+      "url": "https://www.esma.europa.eu/issuer-disclosure/electronic-reporting",
+      "access": "ESEF annual XHTML and consolidated IFRS iXBRL regime",
+      "status": "Country-by-country official repository and reuse terms required; not a central issuer denominator."
+    },
+    {
+      "id": "ca-sedar",
+      "jurisdiction": "CA",
+      "url": "https://systems.securities-administrators.ca/onlinehelp/general-help/getting-started/general-public-access/",
+      "access": "Public profiles and document downloads without account",
+      "status": "Public access verified; automation/reuse terms and roster pending."
+    },
+    {
+      "id": "jp-edinet",
+      "jurisdiction": "JP",
+      "url": "https://api-catalog.e-gov.go.jp/info/en/apicatalog/view/33",
+      "access": "REST JSON ZIP PDF API; key/account gate per official API documentation",
+      "terms_evidence": "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/download/ESE140206.pdf",
+      "status": "API excluded unless existing authorized key; no account creation. Permitted issuer-direct filings alternative pending."
+    },
+    {
+      "id": "au-asx",
+      "jurisdiction": "AU",
+      "url": "https://www.asx.com.au/markets/trade-our-cash-market/announcements",
+      "access": "Public annual and interim report search",
+      "status": "Public interface verified; terms apply, automated reuse permission and roster pending."
+    },
+    {
+      "id": "hk-hkex",
+      "jurisdiction": "HK",
+      "url": "https://www.hkexnews.hk/search/titlesearch.xhtml",
+      "access": "Public annual report/financial statement search; results capped at 1000",
+      "status": "Public interface verified; reuse terms and roster pending."
+    },
+    {
+      "id": "sg-sgx",
+      "jurisdiction": "SG",
+      "url": "https://www.sgx.com/terms-use",
+      "access": "Terms describe public SGXNet dissemination",
+      "status": "Source discovery only; automated use, direct filing endpoint and roster not verified."
+    }
+  ],
+  "submission_capture_attempt": {
+    "cik": "0001046179",
+    "url": "https://data.sec.gov/submissions/CIK0001046179.json",
+    "web": "JSON response visible as excerpt, exact complete bytes unavailable",
+    "direct": "ConnectionError NameResolutionError: Failed to resolve data.sec.gov ([Errno -3] Temporary failure in name resolution)",
+    "result": "No fabricated or reconstructed capture; reuse exact cached JSON from existing authorized bulk archive when accessible. No new acquisition job."
+  },
+  "constraints": "No local normalized rows admitted, no holdings join, no production changes; #84 owns admission/release."
+}
