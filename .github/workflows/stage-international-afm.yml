@@ -1,13 +1,6 @@
 name: Stage authorized AFM ownership source
 
 on:
-  pull_request:
-    paths:
-      - scripts/fetch_afm_substantial_holdings_source.py
-      - scripts/international_ownership_stage.py
-      - tests/test_fetch_afm_substantial_holdings_source.py
-      - tests/test_international_ownership_stage.py
-      - .github/workflows/stage-international-afm.yml
   workflow_dispatch:
 
 permissions:
