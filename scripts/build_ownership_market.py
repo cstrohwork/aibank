@@ -19,6 +19,24 @@ def jbytes(value):
 def digest(path):
     with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 
+# These inputs determine public position eligibility, identity and storage bytes.
+MARKET_BUILD_INPUTS = (
+    "build_ownership_market.py",
+    "build_identity_master.py",
+    "ownership_store.py",
+    "ownership_store.sql",
+    "ownership_revision.sql",
+)
+
+
+def build_fingerprint(archive_tree):
+    """Identify the archive and the exact code and engine that transform it."""
+    directory = pathlib.Path(__file__).resolve().parent
+    inputs = [(name, digest(directory / name)) for name in MARKET_BUILD_INPUTS]
+    contract = ["ownership-market-build-v2", archive_tree, duckdb.__version__, inputs]
+    return hashlib.sha256(jbytes(contract)).hexdigest()
+
+
 def cv(value):
     if value is None:return r"\N"
     if isinstance(value,Decimal):return format(value,"f")
@@ -214,10 +232,10 @@ def main():
     descriptors=assets(db,a.output,receipt);db.close()
     # Reject silent scope regression instead of replacing a functioning release.
     if receipt["distinct_securities"]<1000 or min(v["reporter_count"] for v in receipt["published"].values())<100:raise RuntimeError("unexpectedly narrow current-period market scope")
-    build_fingerprint=hashlib.sha256((tree+":"+hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()).encode()).hexdigest()
-    tag="ownership-market-"+period.strftime("%Y%m%d")+"-"+build_fingerprint[:16]
+    fingerprint=build_fingerprint(tree)
+    tag="ownership-market-"+period.strftime("%Y%m%d")+"-"+fingerprint[:16]
     manifest={k:v for k,v in receipt.items() if k!="quarantine"}
-    manifest.update(schema_version=1,tag=tag,build_fingerprint=build_fingerprint,columns=COLUMN_NAMES,assets=descriptors,scope="All eligible source-linked positions from the pinned normalized SEC archives for this reporting date; no ticker selection. Separate firm/fund lanes. Not an exhaustive beneficial ownership register.")
+    manifest.update(schema_version=1,tag=tag,build_fingerprint=fingerprint,columns=COLUMN_NAMES,assets=descriptors,scope="All eligible source-linked positions from the pinned normalized SEC archives for this reporting date; no ticker selection. Separate firm/fund lanes. Not an exhaustive beneficial ownership register.")
     (a.workspace/"archive-receipt.json").write_bytes(jbytes(receipt)+b"\n")
     (a.output/"manifest.json").write_bytes(jbytes(manifest)+b"\n")
     print("OWNERSHIP_MARKET_RELEASE",json.dumps(manifest),flush=True)
