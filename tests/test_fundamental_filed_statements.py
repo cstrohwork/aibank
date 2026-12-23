@@ -172,7 +172,7 @@ class ReviewedNativeLineTests(unittest.TestCase):
                         start_date="" if statement=="balance" else "2025-01-01",
                         source_type="reviewed_filed_table_row",scope="consolidated",
                         xbrl_taxonomy=None,xbrl_tag=None,requires_reviewed_line_bridge=True,
-                        source_url=root+"source.htm",filing_index_url=root+"index.htm",
+                        source_url=root+"source.htm",filing_index_url=root+self.acc+"-index.htm",
                         source_label=metric,source_page="F-1",accounting_standard="IFRS",
                         metric=metric,statement=statement,currency="TWD",unit="TWD",
                         fiscal_period="FY",observation_role="current",value=value,
@@ -257,11 +257,32 @@ class ReviewedNativeLineTests(unittest.TestCase):
             row["currency"]="EUR"
             row["unit"]=row["unit"].replace("TWD","EUR")
             for key in ("source_url","filing_index_url"):
-                row[key]=row[key].replace("000162828026025362","000162828026999998")
+                row[key]=row[key].replace("000162828026025362","000162828026999998").replace(self.acc,new["checkpoint"]["accession"])
         self.load(new)
         self.assertEqual(self.view()["status"],"reviewed_native_candidate_not_production")
         self.assertEqual(self.view("2026-05-20")["status"],"competing_reviewed_vintage")
         self.assertEqual(self.view("2026-05-20","EUR")["status"],"reviewed_native_candidate_not_production")
+
+    def test_exact_sec_filing_index_aliases(self):
+        from security_fundamentals_reviewed_lines import git_blob_sha, validate
+        cik_root = "https://www.sec.gov/Archives/edgar/data/1046179/"
+        direct = cik_root+self.acc+"-index.htm"
+        nested = cik_root+self.acc.replace("-", "")+"/"+self.acc+"-index.htm"
+        def check(url):
+            batch = self.batch()
+            for row in batch["rows"]:
+                row["filing_index_url"] = url
+            raw = json.dumps(batch).encode()
+            return validate(raw, git_blob_sha(raw))
+        for url in (direct, nested):
+            with self.subTest(url=url):
+                self.assertEqual(len(check(url)), 8)
+        for url in (direct.replace("1046179", "1046180"),
+                    direct.replace(self.acc, "0001628280-26-999999"),
+                    direct.replace("www.sec.gov", "example.org"),
+                    direct+"?other=1", nested.replace(self.acc+"-index.htm", "index.htm")):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "source lineage mismatch"):
+                check(url)
 
     def test_invalid_contract_and_immutable_vintage(self):
         from security_fundamentals_reviewed_lines import load_reviewed_batch

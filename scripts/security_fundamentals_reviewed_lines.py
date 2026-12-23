@@ -84,7 +84,11 @@ def validate(raw, reviewed_blob_sha):
                 or row["xbrl_taxonomy"] is not None or row["xbrl_tag"] is not None
                 or row["requires_reviewed_line_bridge"] is not True):
             raise ValueError("invalid reviewed source type or scope")
-        if not row["source_url"].startswith(root) or not row["filing_index_url"].startswith(root):
+        # SEC publishes the same accession index in two exact locations.
+        # Preserve the reviewed URL; reject unrelated filenames, hosts and suffixes.
+        index_name = accession+"-index.htm"
+        index_urls = (root+index_name, root.rsplit("/", 2)[0]+"/"+index_name)
+        if not row["source_url"].startswith(root) or row["filing_index_url"] not in index_urls:
             raise ValueError("source lineage mismatch")
         if not row["source_label"] or not row["source_page"] or not row["accounting_standard"]:
             raise ValueError("missing source metadata")
