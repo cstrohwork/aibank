@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p afm-acquisition
           python scripts/fetch_afm_substantial_holdings_source.py \
-            afm-acquisition/substantial-holdings.xml \
+            afm-acquisition/substantial-holdings.csv \
             afm-acquisition/acquisition-evidence.json
 
       - name: Upload acquisition evidence
@@ -56,11 +56,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: afm-substantial-holdings-source-${{ github.run_id }}
-          path: afm-acquisition/substantial-holdings.xml
+          path: afm-acquisition/substantial-holdings.csv
           if-no-files-found: error
           retention-days: 90
 
       - name: Record fail-closed outcome
         if: steps.acquire.outcome != 'success'
         run: |
-          echo "AFM did not yield a validated XML register export. Evidence retained; no holdings staged."
+          echo "AFM did not yield a validated CSV register export. Evidence retained; no holdings staged."
