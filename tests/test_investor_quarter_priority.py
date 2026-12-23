@@ -1,13 +1,22 @@
 """Current investor intake must complete before June-quarter and older backfill."""
+import datetime as dt
 import pathlib
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from sec_history import investor_intake_window, select_download_queue
 
 
 class InvestorQuarterPriorityTests(unittest.TestCase):
+    def setUp(self):
+        # Intake windows are filing dates; pin the quarter so this test remains
+        # deterministic across CI dates and does not imply portfolio coverage.
+        clock = patch('sec_history.dt.datetime', wraps=dt.datetime)
+        self.addCleanup(clock.stop)
+        clock.start().now.return_value = dt.datetime(2026, 12, 22, 23, tzinfo=dt.timezone.utc)
+
     def rows(self):
         return [
             dict(accession='current', form='13F-HR', filing_date='2026-11-12'),
@@ -66,9 +75,10 @@ class InvestorQuarterPriorityTests(unittest.TestCase):
             dict(accession='sep25', form='13F-HR', filing_date='2025-11-14'),
             dict(accession='dec25', form='13F-HR', filing_date='2026-02-13')]
         state = {key: {'status': 'archived'} for key in ('current', 'notice', 'june')}
-        for accession, period in [('sep25', '2025-09-30'), ('dec25', '2025-12-31'), ('old', '2026-03-31')]:
+        for accession, period in [('old', '2026-03-31'), ('dec25', '2025-12-31'), ('sep25', '2025-09-30')]:
             available = [row for row in rows if row['accession'] not in state]
             queue, plan = select_download_queue(rows, state, available, 10)
+            self.assertEqual(plan['priority_order'], ['2026-09-30', '2026-06-30', '2026-03-31', '2025-12-31', '2025-09-30', 'historical'])
             self.assertEqual(plan['active_target_report_date'], period)
             self.assertEqual(queue[0]['accession'], accession)
             state[accession] = {'status': 'archived'}
