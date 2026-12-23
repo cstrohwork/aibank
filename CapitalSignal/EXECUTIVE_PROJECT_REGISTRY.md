@@ -63,3 +63,8 @@ Through December 31, 2026, include Keurig Dr Pepper (KDP, CIK 0001418135) alongs
 ### Investor Sustainability publication recovery
 
 GitHub Pages run [47404926821](https://github.com/cstrohwork/aibank_public/actions/runs/47404926821) failed to deploy. The retry found two artifacts with the same name. The publisher now uses an attempt-specific artifact name for upload, readiness checks, and deployment. Verify the custom-domain page and ESG holdings payload after deployment.
+
+
+## P0 private dashboard access recovery — 2026-12-22 ET
+
+**Verified:** the authorized administrator browser session rendered the live private Worker Dashboard after deployment, instead of HTTP 403. Access policy tester approved the sole administrator; the Worker audience and administrator digest were correct. Live diagnostics isolated a certificate-fetch exception. The pinned Worker runtime date (2026-11-24) did not support `redirect: "error"` without a compatibility flag. [PR #106](https://github.com/cstrohwork/aibank/pull/106) uses receiver-safe fetch and `redirect: "manual"`, rejecting non-OK responses without following redirects; all 14 tests passed, including invalid assertions and 3xx rejection. [Verified branch deployment](https://github.com/cstrohwork/aibank/actions/runs/51222969798). The fix is merged into main; the previous version remains retained for rollback. No credential, Access policy, DNS, or repository visibility changes. This resolves the private-login incident, not broader P0 telemetry, data coverage, or live anonymous post-release checks.

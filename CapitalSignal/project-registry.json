@@ -8,18 +8,23 @@
       "component": "Dashboard and migration isolation",
       "agent": "ChatGPT / Cloudflare",
       "acceptance": "Verify public dashboard, private authentication and independent workflows",
-      "status": "stalled",
+      "status": "private authentication verified; broader continuity audit pending",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/actions/runs/46653530308",
         "https://github.com/cstrohwork/aibank/commit/f624318215a7b137b467bb93df2dba07ab01a3f7",
-        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7344033158"
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7344033158",
+        "https://github.com/cstrohwork/aibank/pull/106",
+        "https://github.com/cstrohwork/aibank/actions/runs/51222969798",
+        "https://dashboard.ainvestmentbank.ai/"
       ],
       "blockers": [
-        "Owner reports Forbidden after successful deployment; denial layer and authenticated access unverified"
+        "Private access incident resolved in authenticated browser; separate public dashboard telemetry, live anonymous post-deployment smoke and independent workflow checks remain to be verified."
       ],
       "dependencies": [],
-      "next_action": "Inspect read-only diagnostic branch run and classify edge vs Worker rejection; repair within authorized scope and verify authorized dashboard telemetry plus denied unauthorized access."
+      "next_action": "Verify main-branch deployment, monitor private authentication and complete remaining independent public/telemetry checks. Preserve existing security policy.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Authorized Cloudflare browser session rendered the actual private Worker Dashboard after the compatibility fix; 14 regression tests passed, including denial of invalid assertions and redirects."
     },
     {
       "id": "CS-2",
@@ -258,6 +263,16 @@
         "corrective_action": "Generate an attempt-specific artifact name for upload, readiness polling, and deploy.",
         "recovery_verification": "The reviewed mirror verified the ESG-only KDP data. Custom-domain deployment is the acceptance check.",
         "recovery_status": "open"
+      },
+      {
+        "workstream": "CS-1",
+        "run_or_job": "51222969798 / PR 106",
+        "failure_time_and_attempts": "2026-12-22 ET — reproduced 403 after Cloudflare sign-in; initial runtime receiver patch narrowed the exception but did not restore access.",
+        "error_evidence": "Cloudflare Access policy tester approved the only administrator; Worker live diagnostic reported validation_exception_certificate_fetch. Auth config matched intended audience and administrator digest.",
+        "root_cause_or_unknown": "Worker compatibility date 2026-11-24 did not support fetch redirect:error without the fetch_redirect_error flag. The authenticated dashboard loaded once manual redirect mode retained non-OK rejection without following redirects.",
+        "corrective_action": "Use receiver-safe runtime fetch, redirect:manual with non-OK rejection, stage-only exception diagnostics, and three additional security regressions; merge PR 106, retain Access policy and previous Worker version.",
+        "recovery_verification": "14/14 tests pass; deployed branch https://github.com/cstrohwork/aibank/actions/runs/51222969798; authorized browser rendered actual dashboard at its canonical URL after deployment. Main merged; live anonymous post-release smoke not independently run.",
+        "recovery_status": "private login restored and verified; wider P0 audit pending"
       }
     ],
     "data_retrieval_failure_is_completion": false
