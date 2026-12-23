@@ -14,7 +14,7 @@ async function token(overrides={},header={}) {
  const data=enc({alg:'RS256',kid:'test-key',...header})+'.'+enc({...claims,...overrides});
  return data+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,Buffer.from(data))).toString('base64url');
 }
-const keys=async (url,opts)=>{assert.equal(url,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'error');return Response.json({keys:[jwk]});};
+const keys=async (url,opts)=>{assert.equal(url,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'manual');return Response.json({keys:[jwk]});};
 test('valid signed JWT',async()=>assert.equal(await authenticate(await token(),env,keys,now),true));
 for(const [name,override] of Object.entries({issuer:{iss:'https://wrong.invalid'},audience:{aud:['wrong']},expired:{exp:now},future:{nbf:now+1},email:{email:'other@example.invalid'}})){
  test('reject '+name,async()=>assert.equal(await authenticate(await token(override),env,keys,now),false));
@@ -80,4 +80,26 @@ test('certificate transport exceptions remain fail closed and diagnose stage',as
   const reasons=[];
   assert.equal(await authenticate(await token(),env,async()=>{throw new TypeError('test-only');},now,r=>reasons.push(r)),false);
   assert.deepEqual(reasons,['validation_exception_certificate_fetch']);
+});
+
+test('legacy Worker compatibility rejects redirect:error; manual mode still rejects 3xx without following',async()=>{
+  const t=await token();
+  let calls=0;
+  const legacy=async(url,opts)=>{
+    calls++;
+    if(opts.redirect==='error') throw new TypeError('unsupported redirect mode');
+    assert.equal(opts.redirect,'manual');
+    return keys(url,opts);
+  };
+  assert.equal(await authenticate(t,env,legacy,now),true);
+  const reasons=[];
+  const redirect=async(url,opts)=>{
+    calls++;
+    assert.equal(url,issuer+'/cdn-cgi/access/certs');
+    assert.equal(opts.redirect,'manual');
+    return new Response(null,{status:302,headers:{location:'https://untrusted.example.invalid/certs'}});
+  };
+  assert.equal(await authenticate(t,env,redirect,now,r=>reasons.push(r)),false);
+  assert.deepEqual(reasons,['certificate_fetch']);
+  assert.equal(calls,2);
 });

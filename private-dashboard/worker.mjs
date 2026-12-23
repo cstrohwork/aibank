@@ -27,8 +27,9 @@ export async function authenticate(token, env, fetcher=runtimeFetch, now=Math.fl
       const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(claims.email.toLowerCase()));
       if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")!==env.ADMIN_EMAIL_SHA256) return deny('identity');
     } else if(claims.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase()) return deny('identity');
+    // Manual mode rejects 3xx via the non-OK check below, without requiring fetch_redirect_error.
     stage="certificate_fetch";
-    const res=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"error"});
+    const res=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"manual"});
     if(!res.ok) return deny('certificate_fetch');
     stage="certificate_json";
     const {keys}=await res.json();
@@ -60,7 +61,8 @@ export default {async fetch(request,env={},context) {
   if(researchPath) {
     const suffix=url.pathname.slice("/investorprofiles/".length);
     const path=suffix || "research.html";
-    const source=await fetcher("https://www.ainvestmentbank.ai/CapitalSignal/spotlight/investors/"+path,{redirect:"error"});
+    // Never follow redirects to another upstream; manual mode works with the pinned runtime date.
+    const source=await fetcher("https://www.ainvestmentbank.ai/CapitalSignal/spotlight/investors/"+path,{redirect:"manual"});
     if(!source.ok)return new Response("Investor research unavailable",{status:503,headers});
     const json=path.endsWith(".json");
     let body=await source.text();
