@@ -1,0 +1,186 @@
+import argparse
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "international_ownership_stage", ROOT / "scripts" / "international_ownership_stage.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+
+TR1_TEXT = """TR-1: Standard form for notification of major holdings
+ NOTIFICATION OF MAJOR HOLDINGS
+ 1a. Identity of the issuer or the underlying issuer
+ of existing shares to which voting rights are at-                         UPLAND RESOURCES LIMITED
+ tached ii:
+ 3. Details of person subject to the notification obligation iv
+ Name                                                           Mohamad Norza Bin Zakaria
+ 5. Date on which the threshold was crossed or
+                                                                05 June 2024
+ reached vi:
+ 6. Date on which issuer notified (DD/MM/YYYY):                 06/06/2024
+ Resulting situation
+ on the date on which
+ threshold was
+                          14.04                    0                           14.04                 186,280,535
+ crossed or reached
+ A: Voting rights attached to shares
+ JE00BJXN4P16               186,280,535                 0                      14.04                    0
+"""
+
+
+def write_minimal_xlsx(path: Path):
+    content_types = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+ <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+ <Default Extension="xml" ContentType="application/xml"/>
+ <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+ <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>"""
+    relationships = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>"""
+    workbook = """<?xml version="1.0" encoding="UTF-8"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+ <sheets><sheet name="Listed Equity" sheetId="1" r:id="rId1"/></sheets>
+</workbook>"""
+    workbook_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>"""
+    rows = [
+        ["Holding name", "ISIN", "Shares", "Market value", "Currency", "Investment manager", "Portfolio weight"],
+        ["Example plc", "GB0000000001", "100", "1250.50", "GBP", "Example Manager", "1.25"],
+        ["Example plc", "GB0000000001", "100", "1250.50", "GBP", "Example Manager", "1.25"],
+        ["Unidentified asset", "", "7", "10", "GBP", "Example Manager", "0.01"],
+    ]
+    xml_rows = []
+    for ridx, row in enumerate(rows, 1):
+        cells = []
+        for cidx, value in enumerate(row):
+            ref = chr(65 + cidx) + str(ridx)
+            cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{value}</t></is></c>')
+        xml_rows.append(f'<row r="{ridx}">{"".join(cells)}</row>')
+    sheet = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        f'<sheetData>{"".join(xml_rows)}</sheetData></worksheet>'
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("[Content_Types].xml", content_types)
+        archive.writestr("_rels/.rels", relationships)
+        archive.writestr("xl/workbook.xml", workbook)
+        archive.writestr("xl/_rels/workbook.xml.rels", workbook_rels)
+        archive.writestr("xl/worksheets/sheet1.xml", sheet)
+
+
+class InternationalOwnershipStageTests(unittest.TestCase):
+    def test_parses_real_fca_tr1_shape_without_inferred_dates(self):
+        row = MODULE.parse_fca_tr1_text(TR1_TEXT)
+        self.assertEqual(row["issuer_name"], "UPLAND RESOURCES LIMITED")
+        self.assertEqual(row["notifier_name"], "Mohamad Norza Bin Zakaria")
+        self.assertEqual(row["portfolio_as_of_date"], "2024-06-05")
+        self.assertEqual(row["issuer_notified_date"], "2024-06-06")
+        self.assertEqual(row["isin"], "JE00BJXN4P16")
+        self.assertEqual(row["total_voting_rights"], "186280535")
+        self.assertEqual(row["total_voting_pct"], "14.04")
+
+    def test_parses_current_fca_rns_html_without_inventing_direct_split(self):
+        fixture = b"""<html><body>
+<p>London Stock Exchange Group PLC</p><p>08 December 2026</p>
+<h1>TR-1: Standard form for notification of major holdings</h1>
+<p>1. Issuer Details</p><p>ISIN</p><p>GB00B0SWJX34</p>
+<p>Issuer Name</p><p>LONDON STOCK EXCHANGE GROUP PLC</p>
+<p>3. Details of person subject to the notification obligation</p>
+<p>Name</p><p>BlackRock, Inc.</p>
+<p>5. Date on which the threshold was crossed or reached</p><p>04-Dec-2026</p>
+<p>6. Date on which Issuer notified</p><p>07-Dec-2026</p>
+<p>Resulting situation on the date on which threshold was crossed or reached</p>
+<p>5.050000</p><p>2.790000</p><p>7.840000</p><p>37577278</p>
+<p>Class/Type of shares ISIN code(if possible)</p><p>GB00B0SWJX34</p>
+<p>24138668</p><p>5.050000</p><p>Sub Total 8.A</p>
+</body></html>"""
+        row = MODULE.parse_fca_tr1_html(fixture)
+        self.assertEqual(row["notifier_name"], "BlackRock, Inc.")
+        self.assertEqual(row["portfolio_as_of_date"], "2026-12-04")
+        self.assertEqual(row["document_publication_date"], "2026-12-08")
+        self.assertEqual(row["attached_voting_rights"], "24138668")
+        self.assertEqual(row["total_voting_rights"], "37577278")
+        self.assertIsNone(row["direct_voting_rights"])
+
+    def test_eapf_workbook_quarantines_duplicates_and_missing_identifiers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workbook = Path(tmp) / "holdings.xlsx"
+            write_minimal_xlsx(workbook)
+            positions, entities, securities, quarantine = MODULE.parse_eapf_workbook(
+                workbook, "source:test", "2026-06-30"
+            )
+        self.assertEqual(len(positions), 1)
+        self.assertEqual(len(securities), 1)
+        self.assertEqual(len(entities), 2)
+        self.assertEqual({item["reason"] for item in quarantine}, {
+            "exact_source_duplicate_held_out", "missing_security_identifier"
+        })
+        self.assertEqual(positions[0]["native_currency"], "GBP")
+        self.assertEqual(positions[0]["portfolio_as_of_date"], "2026-06-30")
+        self.assertIsNone(positions[0]["trade_date"])
+        self.assertEqual(
+            positions[0]["aggregation_eligibility"],
+            "direct_asset_owner_only_no_manager_or_parent_rollup",
+        )
+
+    def test_eapf_stage_writes_checksum_addressed_idempotent_handoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workbook = Path(tmp) / "holdings.xlsx"
+            output = Path(tmp) / "out"
+            write_minimal_xlsx(workbook)
+            args = argparse.Namespace(
+                input_xlsx=str(workbook), output_root=str(output),
+                source_url="https://example.gov.uk/holdings.xlsx",
+                source_record_id="eapf-2026-06-30", as_of="2026-06-30",
+                publication_date="2026-09-18", retrieved_at="2026-12-22T23:00:00Z",
+            )
+            first = MODULE.stage_eapf(args)
+            second = MODULE.stage_eapf(args)
+            manifest = json.loads((first / "manifest.json").read_text())
+            source = json.loads((first / "source_documents.jsonl").read_text())
+        self.assertEqual(first, second)
+        self.assertEqual(manifest["counts"]["positions"], 1)
+        self.assertEqual(manifest["counts"]["quarantined"], 2)
+        self.assertFalse(manifest["canonical_merge_performed"])
+        self.assertEqual(source["license_status"], "permitted_open_government_licence_v3")
+        self.assertEqual(source["portfolio_as_of_date"], "2026-06-30")
+        self.assertEqual(source["original_public_filing_date"], "2026-09-18")
+
+    def test_eapf_html_block_is_not_misrepresented_as_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blocked = Path(tmp) / "holdings.xlsx"
+            blocked.write_text("<html><body>access denied</body></html>")
+            args = argparse.Namespace(
+                input_xlsx=str(blocked), output_root=str(Path(tmp) / "out"),
+                source_url="https://example.gov.uk/holdings.xlsx",
+                source_record_id="blocked", as_of="2026-06-30",
+                publication_date=None, retrieved_at=None,
+            )
+            with self.assertRaisesRegex(MODULE.StageError, "returned HTML"):
+                MODULE.stage_eapf(args)
+
+    def test_invalid_dates_and_isins_fail_closed(self):
+        with self.assertRaises(MODULE.StageError):
+            MODULE.iso_date("06/30/2026", field="as_of", required=True)
+        bad = TR1_TEXT.replace("JE00BJXN4P16", "NOT-AN-ISIN")
+        with self.assertRaisesRegex(MODULE.StageError, "share-class"):
+            MODULE.parse_fca_tr1_text(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
