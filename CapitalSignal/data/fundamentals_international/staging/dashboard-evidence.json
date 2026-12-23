@@ -88,12 +88,24 @@
       "country": "GB",
       "currency": "USD",
       "rows": 59,
-      "stage_commit": "7c5eb20caf8c112baa3f0515230846274e814a14",
+      "stage_commit": "dc69d99b1a174c98918c966dd5422555f5105b7d",
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
-      "blob": "de648c3f4758159a4a2774bcb28bdbebf0b8e16f",
+      "blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
       "source": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
-      "status": "New candidate; independent source/digest review pending",
-      "reconciliations": 28
+      "status": "59/59 values independently source-matched; 14 balance start_date nulls corrected to empty string only; independent corrected digest and bridge replay pending",
+      "reconciliations": 28,
+      "previous_blob": "de648c3f4758159a4a2774bcb28bdbebf0b8e16f",
+      "previous_stage_commit": "7c5eb20caf8c112baa3f0515230846274e814a14",
+      "review": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7987748993",
+      "serialization_qa": {
+        "rows": 59,
+        "instant_keys_corrected": 14,
+        "other_fields_unchanged": true,
+        "duplicate_keys": 0,
+        "scale_checks_passed": 59,
+        "exact_readback": true,
+        "python_bridge_replay": "pending independent #84 review"
+      }
     }
   ],
   "cache_triage": {
