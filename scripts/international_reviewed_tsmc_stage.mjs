@@ -1,9 +1,39 @@
 // Isolated reviewed foreign filing line normalization; no network or production write.
 // Input schema: [statement,metric,source_label,source_page,2024_value,2025_value,unit?,sign_transform?].
 // This bounded adapter is for the 2025 TSMC report only, not a generic XBRL parser.
+// Printed page numbers independently reviewed in #84; footer follows the table.
+const printedPages = Object.freeze({
+  "current_assets": "F-5",
+  "assets": "F-5",
+  "property_plant_equipment": "F-5",
+  "current_liabilities": "F-6",
+  "liabilities": "F-6",
+  "equity_attributable_to_parent": "F-6",
+  "equity_including_noncontrolling": "F-6",
+  "revenue": "F-7",
+  "cost_of_revenue": "F-7",
+  "gross_profit": "F-7",
+  "research_and_development": "F-7",
+  "operating_income": "F-7",
+  "pretax_income": "F-7",
+  "income_tax_expense": "F-7",
+  "net_income_consolidated": "F-7",
+  "net_income_attributable_to_parent": "F-8",
+  "eps_basic": "F-8",
+  "eps_diluted": "F-8",
+  "operating_cash_flow": "F-11",
+  "investing_cash_flow": "F-12",
+  "capital_expenditure": "F-12",
+  "financing_cash_flow": "F-13",
+  "cash_fx_effect": "F-13",
+  "cash_change": "F-13",
+  "cash_begin": "F-13",
+  "cash_end": "F-13"
+});
 function normalize(meta,input){
  const rows=[];const seen=new Set();
  for(const [statement,metric,source_label,source_page,v24,v25,unit="TWD",sign="as_filed"] of input){
+  if(!Object.prototype.hasOwnProperty.call(printedPages,metric)||source_page!==printedPages[metric])throw Error("unverified printed source page for "+metric);
   if(!["TWD","TWD/shares"].includes(unit)||!["income","balance","cashflow"].includes(statement))throw Error("invalid row unit/statement");
   for(const [year,display] of [[2024,v24],[2025,v25]]){
    if(!/^-?\d+\.\d+$/.test(display))throw Error("invalid filed numeric string");
