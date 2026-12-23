@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/publish-ownership-market.yml'
       - 'scripts/build_ownership_market.py'
+      - 'scripts/build_identity_master.py'
+      - 'scripts/ownership_store.py'
+      - 'scripts/ownership_store.sql'
+      - 'scripts/ownership_revision.sql'
   schedule:
     - cron: '30 10 * * *'
 permissions:
@@ -46,9 +50,10 @@ jobs:
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
           prior=$(git ls-tree --format='%(objectname)' HEAD -- CapitalSignal/data/ownership_market/manifest.json)
           echo "prior_pointer_blob=${prior:-absent}" >> "$GITHUB_OUTPUT"
-          python - "$tree" "$period" <<'PY'
-          import hashlib,json,os,pathlib,sys
-          fingerprint=hashlib.sha256((sys.argv[1]+":"+hashlib.sha256(pathlib.Path("scripts/build_ownership_market.py").read_bytes()).hexdigest()).encode()).hexdigest()
+          PYTHONPATH=scripts python - "$tree" "$period" <<'PY'
+          import json,os,pathlib,sys
+          from build_ownership_market import build_fingerprint
+          fingerprint=build_fingerprint(sys.argv[1])
           p=pathlib.Path("CapitalSignal/data/ownership_market/manifest.json")
           old=json.loads(p.read_text()) if p.exists() else {}
           unchanged=(old.get("build_fingerprint")==fingerprint and old.get("report_period")==sys.argv[2])
