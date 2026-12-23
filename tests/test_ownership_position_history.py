@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -47,10 +48,41 @@ class PositionHistoryTests(unittest.TestCase):
                                             asset_category="EC", balance_units="NS", currency_code="USD"))
         return load_filing(self.db, doc, sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest())
 
-    def read(self, security=KDP, *, cutoff=None, lane="firm", report=REPORT):
+    def read(self, security=KDP, *, cutoff=None, known=None, lane="firm", report=REPORT):
         reporter = "cik:0000000001" if lane == "firm" else "series:S000000043"
         return position_history(self.db, lane, reporter, "cusip:" + security, report,
-                                filed_through=date.fromisoformat(cutoff) if cutoff else None)
+                                filed_through=date.fromisoformat(cutoff) if cutoff else None,
+                                known_through=date.fromisoformat(known) if known else None)
+
+    def test_knowledge_cutoff_cannot_see_a_backdated_restatement(self):
+        for lane, cik in (("firm", "0000000001"), ("fund", "0000000002")):
+            with self.subTest(lane=lane):
+                self.load(1, "2026-11-10", [(KDP, "100", "500")], lane=lane, cik=cik,
+                          accepted_at="2026-11-11T02:00:00+00:00")
+                self.load(2, "2026-11-12", [(KDP, "105", "500")], lane=lane, cik=cik,
+                          revision="RESTATEMENT", accepted_at="2026-11-13T13:22:21+00:00")
+                self.assertEqual(self.read(lane=lane, known="2026-11-10")["latest"]["filing_date"],
+                                 date(2026, 11, 10))
+                early = self.read(lane=lane, known="2026-11-12")
+                self.assertEqual(len(early["filings"]), 1)
+                self.assertEqual(Decimal(early["latest"]["positions"][0]["shares"]), Decimal("100"))
+                self.assertEqual(self.read(lane=lane, cutoff="2026-11-12")["latest"]["status"], "amounts_changed")
+                late = self.read(lane=lane, known="2026-11-13")
+                self.assertEqual(late["latest"]["knowledge_date"], date(2026, 11, 13))
+                self.assertEqual(late["latest"]["last_position_update_filing_date"], date(2026, 11, 12))
+                self.assertEqual(late["latest"]["positions"], self.read(lane=lane)["latest"]["positions"])
+
+    def test_knowledge_cutoff_requires_acceptance_and_respects_later_official_date(self):
+        self.load(1, "2026-11-12", [(KDP, "100", "500")], accepted_at="2026-11-11T02:00:00+00:00")
+        self.load(2, "2026-11-15", [(KDP, "105", "500")], revision="RESTATEMENT")
+        self.assertEqual(self.read(known="2026-11-11")["filings"], [])
+        known = self.read(known="2026-11-16")
+        self.assertEqual(known["excluded_missing_acceptance"], 1)
+        self.assertEqual(known["latest"]["knowledge_date"], date(2026, 11, 12))
+        self.assertEqual(known["latest"]["latest_source_filing_date"], date(2026, 11, 12))
+        self.assertEqual(self.read()["latest"]["last_position_update_filing_date"], date(2026, 11, 15))
+        with self.assertRaisesRegex(ValueError, "choose either"):
+            self.read(cutoff="2026-11-16", known="2026-11-16")
 
     def test_late_filing_and_daily_knowledge_cutoff_use_the_public_date(self):
         self.load(1, "2026-11-17", [(KDP, "100", "222.125")],

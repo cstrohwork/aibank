@@ -11,7 +11,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from build_reported_ownership_view import ISSUERS, SEC_FILE, format_value
-from ownership_store import revision_query
+from ownership_store import knowledge_date_sql, revision_query
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -77,7 +77,7 @@ def scoped_additive_identity_holds(db, revisions, dates, period, securities):
 
 
 def select_positions(db, lane, period, securities, limit, *, filed_through=None, fund_accessions=None,
-                     reporter_id=None, hold_additive_identity_changes=False):
+                     reporter_id=None, hold_additive_identity_changes=False, known_through=None):
     role, eligible = {
         "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
@@ -86,10 +86,15 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
     revisions = "ownership_revision_status"
     dates = []
     filing_filter = ""
-    if filed_through is not None:
-        revisions = "(" + revision_query(filed_through=True, family=lane) + ")"
-        dates = [filed_through, period, period, reporter_id, reporter_id]
-        filing_filter = "AND f.filing_date <= ?"
+    if filed_through is not None and known_through is not None:
+        raise ValueError("choose either filing date or knowledge date")
+    cutoff = known_through if known_through is not None else filed_through
+    if cutoff is not None:
+        knowledge = known_through is not None
+        revisions = "(" + revision_query(filed_through=not knowledge, known_through=knowledge, family=lane) + ")"
+        dates = [cutoff, period, period, reporter_id, reporter_id]
+        cutoff_date = knowledge_date_sql("f.") if knowledge else "f.filing_date"
+        filing_filter = f"AND {cutoff_date} <= ?"
     accession_filter = ""
     if fund_accessions is not None:
         if lane != "fund":
@@ -131,8 +136,8 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
             WINDOW same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
         """
     args = [SEC_FILE, *dates, role, period, securities]
-    if filed_through is not None:
-        args.append(filed_through)
+    if cutoff is not None:
+        args.append(cutoff)
     if fund_accessions is not None:
         args.append(fund_accessions)
     if reporter_id is not None:

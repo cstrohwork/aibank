@@ -8,7 +8,7 @@ from pathlib import Path
 
 from build_identity_master import cusip_valid
 from materialize_ownership_d1 import additive_identity_change, select_positions
-from ownership_store import revision_query
+from ownership_store import knowledge_date_sql, revision_query
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -34,26 +34,32 @@ def source_filing(row):
     }
 
 
-def position_history(db, lane, reporter_id, security_id, portfolio_date, *, filed_through=None):
-    """Replay end-of-filing-date states for a single portfolio-date position scope."""
+def position_history(db, lane, reporter_id, security_id, portfolio_date, *, filed_through=None,
+                     known_through=None):
+    """Replay official filing days or conservative knowledge days for one position."""
     if lane not in {"firm", "fund"}:
         raise ValueError("ownership lane must be firm or fund")
     if not security_id.startswith("cusip:") or not cusip_valid(security_id[6:]) or security_id == "cusip:000000000":
         raise ValueError("a canonical SEC CUSIP security ID is required")
 
-    filings = db.execute("""
-        SELECT accession, filing_date, epoch_us(accepted_at), revision, source_url, normalized_sha256
-        FROM filings
+    if filed_through is not None and known_through is not None:
+        raise ValueError("choose either filing date or knowledge date")
+    knowledge = known_through is not None
+    event_date = knowledge_date_sql("f.") if knowledge else "f.filing_date"
+    cutoff = known_through if knowledge else filed_through
+    filings = db.execute(f"""
+        SELECT accession, filing_date, epoch_us(accepted_at), revision, source_url, normalized_sha256,
+               {event_date} AS event_date
+        FROM filings f
         WHERE family = ? AND reporter_id = ? AND report_date = ?
-              AND (? IS NULL OR filing_date <= ?)
+              AND (? IS NULL OR {event_date} <= ?)
         ORDER BY filing_date, accepted_at NULLS LAST, accession
-    """, [lane, reporter_id, portfolio_date, filed_through, filed_through]).fetchall()
-    starts_with_original = bool(filings) and filings[0][3] == "original"
+    """, [lane, reporter_id, portfolio_date, cutoff, cutoff]).fetchall()
     filings_by_date = {}
     for row in filings:
-        filings_by_date.setdefault(row[1], []).append(row[0])
-    by_accession = {row[0]: source_filing(row) for row in filings}
-    revisions = revision_query(filed_through=True, family=lane)
+        filings_by_date.setdefault(row[6], []).append(row[0])
+    by_accession = {row[0]: source_filing(row[:6]) for row in filings}
+    revisions = revision_query(filed_through=not knowledge, known_through=knowledge, family=lane)
     # A shared CUSIP is insufficient when the disclosed instrument attributes differ.
     # Identifiers and currency are compared only within their lane.
     attributes = {
@@ -66,16 +72,21 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         FROM {lane}_holdings h
         JOIN filings f USING (accession)
         WHERE f.family = ? AND f.reporter_id = ? AND f.report_date = ?
-              AND h.security_id = ? AND (? IS NULL OR f.filing_date <= ?)
-    """, [lane, reporter_id, portfolio_date, security_id, filed_through, filed_through]).fetchall()}
+              AND h.security_id = ? AND (? IS NULL OR {event_date} <= ?)
+    """, [lane, reporter_id, portfolio_date, security_id, cutoff, cutoff]).fetchall()}
 
     history = []
     identity_changes = {}
     first = last_update = previous = None
     uncertain = False
-    for day, same_day in filings_by_date.items():
+    visible = set()
+    for day, same_day in sorted(filings_by_date.items()):
+        visible.update(same_day)
+        starts_with_original = next(row[3] for row in filings if row[0] in visible) == "original"
         positions, outcomes = select_positions(db, lane, portfolio_date, [security_id], 1000,
-                                               filed_through=day, reporter_id=reporter_id)
+                                               filed_through=None if knowledge else day,
+                                               known_through=day if knowledge else None,
+                                               reporter_id=reporter_id)
         filing_statuses = dict(db.execute(
             f"SELECT accession, status FROM ({revisions})",
             [day, portfolio_date, portfolio_date, reporter_id, reporter_id],
@@ -144,10 +155,11 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         if sources and not starts_with_original:
             blocked.append("missing_original_filing")
         if len(same_day) > 1:
-            blocked.append("same_day_states_collapsed")
+            blocked.append("same_knowledge_day_states_collapsed" if knowledge else "same_day_states_collapsed")
 
-        history.append({
-            "filing_date": day,
+        official_dates = {by_accession[accession]["public_filing_date"] for accession in same_day}
+        event = {
+            "filing_date": next(iter(official_dates)) if len(official_dates) == 1 else None,
             "status": status,
             "lineage_limits": blocked,
             "first_public_filing_date": first,
@@ -155,9 +167,12 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
             "latest_source_filing_date": sources[0]["public_filing_date"] if len(sources) == 1 else None,
             "transaction_date": None,
             "positions": sources,
-        })
+        }
+        if knowledge:
+            event["knowledge_date"] = day
+        history.append(event)
 
-    return {
+    result = {
         "lane": lane,
         "reporter_id": reporter_id,
         "security_id": security_id,
@@ -167,6 +182,14 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         "history": history,
         "latest": history[-1] if history else None,
     }
+    if knowledge:
+        result["known_through"] = known_through
+        result["excluded_missing_acceptance"] = db.execute("""
+            SELECT count(*) FROM filings
+            WHERE family = ? AND reporter_id = ? AND report_date = ?
+                  AND filing_date <= ? AND accepted_at IS NULL
+        """, [lane, reporter_id, portfolio_date, known_through]).fetchone()[0]
+    return result
 
 
 def main():
@@ -177,13 +200,15 @@ def main():
     parser.add_argument("--reporter-id", required=True)
     parser.add_argument("--security-id", required=True)
     parser.add_argument("--portfolio-date", type=date.fromisoformat, required=True)
-    parser.add_argument("--filed-through", type=date.fromisoformat)
+    cutoff = parser.add_mutually_exclusive_group()
+    cutoff.add_argument("--filed-through", type=date.fromisoformat)
+    cutoff.add_argument("--known-through", type=date.fromisoformat)
     args = parser.parse_args()
 
     try:
         with open_snapshot_reader(args.snapshot, args.manifest_sha256) as db:
             result = position_history(db, args.lane, args.reporter_id, args.security_id, args.portfolio_date,
-                                      filed_through=args.filed_through)
+                                      filed_through=args.filed_through, known_through=args.known_through)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result, default=lambda value: value.isoformat(), sort_keys=True))
