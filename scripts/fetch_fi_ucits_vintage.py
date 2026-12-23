@@ -6,7 +6,7 @@ raw SHA, independently census all XML members and positions, and retain them
 with a descriptor. Never relabel the archive update timestamp as a filing date.
 """
 from __future__ import annotations
-import argparse, datetime as dt, hashlib, json, random, re, shutil, tempfile, time
+import argparse, datetime as dt, hashlib, json, random, re, shutil, subprocess, tempfile, time
 import urllib.error, urllib.parse, urllib.request, zipfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -72,9 +72,31 @@ def check_license(raw):
         or "state the source, fi and date" not in text):
         raise ValueError("FI reuse/attribution terms not confirmed")
 
+def fetch_archive_once(url,cap):
+    # The earlier Q3 capture used a standard, anonymous curl GET. Keep the
+    # source URL identical, record the first response and stop on a redirect
+    # or non-success rather than following a failing route or evading controls.
+    with tempfile.TemporaryDirectory() as td:
+        p=Path(td); body=p/"response.zip";headers=p/"headers.txt"
+        proc=subprocess.run(["curl","--silent","--show-error","--max-time","90","--max-filesize",str(cap),
+                             "--dump-header",str(headers),"--output",str(body),"--write-out","%{http_code}",url],
+                            capture_output=True,text=True,timeout=100)
+        status=proc.stdout.strip()
+        header_text=headers.read_text(errors="replace") if headers.exists() else ""
+        location=next((x.split(":",1)[1].strip() for x in header_text.splitlines() if x.lower().startswith("location:")),None)
+        print("FI archive first-response HTTP",status,"redirect",location or "none","source",url,flush=True,file=__import__("sys").stderr)
+        if proc.returncode or status!="200":
+            raise ValueError("FI exact public archive unavailable (HTTP "+status+"); stop; no workaround")
+        raw=body.read_bytes()
+        if not 0<len(raw)<=cap or not raw.startswith(b"PK"):
+            raise ValueError("not a bounded ZIP response")
+        return raw
+
 def fetch(url,cap):
     if urllib.parse.urlsplit(url).netloc!=HOST or not url.startswith("https://"):
         raise ValueError("unexpected source origin")
+    if urllib.parse.urlsplit(url).path=="/FondInnehavLista/download":
+        return fetch_archive_once(url,cap)
     opener=urllib.request.build_opener(SafeRedirect())
     for attempt in range(2):
         try:
