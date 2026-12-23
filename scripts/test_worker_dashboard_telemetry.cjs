@@ -1,0 +1,16 @@
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm'), assert=require('node:assert/strict');
+const html=readFileSync('CapitalSignal/workerdashboard/index.html','utf8');
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);
+for (const js of scripts) new vm.Script(js);
+const source=scripts.find(s=>s.includes('function stateLabel('));
+const fake={quarterTrackerRows:{},quarterTrackerMeta:{}};
+const env=vm.createContext({$:id=>fake[id],fmtNum:x=>x==null?'—':Number(x).toLocaleString('en-US'),esc:String,pill:(_c,l)=>l});
+vm.runInContext(source.match(/function stateLabel[\s\S]*?\n\}/)[0]+'\n'+source.match(/function renderQuarterTracker[\s\S]*?\n\}/)[0],env);
+for (const [status,conclusion,enabled,expected] of [['pending',null,true,'Pending'],['queued',null,true,'Queued'],['waiting',null,true,'Waiting'],['requested',null,true,'Queued'],['in_progress',null,true,'Running'],['completed','success',true,'Successful'],['completed','cancelled',true,'Cancelled'],['completed','skipped',true,'Completed: skipped'],['completed',null,true,'Completed · outcome unavailable'],[null,null,true,'No recent run returned'],['unknown_future',null,true,'State: unknown_future'],[null,null,false,'Disabled']]) assert.equal(env.stateLabel(status,conclusion,enabled)[1],expected);
+env.renderQuarterTracker({filing_quarter_tracker:{quarters:[{quarter:'2026Q2',archive_coverage_pct:1.9,window_status:'complete_calendar_quarter',investor_forms:{discovered:35459,archived:4768},catalogued:248540,archived:4768,remaining_not_archived:243772,position_forms_parsed:4332}],coverage_start:'2025-09-30',as_of_date:'2026-12-22'}});
+assert.match(fake.quarterTrackerRows.innerHTML,/4,768 \/ 35,459 archived/);
+const percent=scripts.find(s=>s.includes('const percent=(n,d)')).match(/const percent=([^;]+);/)[1];
+const p=vm.runInNewContext(percent); assert.equal(p(29866,29866),'100.0%'); for (const pair of [[null,100],[0,null],[101,100],[-1,100],['1',2],[1,0]]) assert.equal(p(...pair),'Not measurable');
+assert.match(html,/"sec-history.yml"/); assert.match(html,/"sp1500-fundamentals.yml"/); assert.match(html,/"publish-ownership-market.yml"/);
+console.log('PASS: '+scripts.length+' script syntax checks; 12 run states, investor archive numerator, seven coverage inputs, three actual workflow links.');

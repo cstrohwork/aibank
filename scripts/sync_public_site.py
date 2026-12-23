@@ -183,6 +183,37 @@ PROJECTION_LIMIT = 12000
 PROJECTION_BYTES = 600_000_000
 
 
+def _compact_statement_history_valid(history):
+    """Validate the versioned period-aligned history emitted by the reviewed projector."""
+    if (not isinstance(history, dict)
+            or set(history) != {"schema_version", "periods", "statements", "derived", "sources", "scope"}
+            or history["schema_version"] != 1 or not isinstance(history["scope"], str)):
+        return False
+    periods, statements, derived, sources = (history[key] for key in
+                                               ("periods", "statements", "derived", "sources"))
+    if (not isinstance(periods, list) or len(periods) > 8
+            or not all(isinstance(p, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", p) for p in periods)
+            or periods != sorted(set(periods), reverse=True)
+            or not isinstance(statements, dict)
+            or set(statements) != {"income_statement", "balance_sheet", "cash_flow"}
+            or not isinstance(derived, dict) or not isinstance(sources, list)
+            or any(not isinstance(group, dict) for group in statements.values())
+            or any(not isinstance(row, list) or len(row) != 10 for row in sources)):
+        return False
+    for group in (*statements.values(), derived):
+        for cells in group.values():
+            if not isinstance(cells, list) or len(cells) != len(periods):
+                return False
+            for cell in cells:
+                if cell is None:
+                    continue
+                if (not isinstance(cell, list) or len(cell) != 5
+                        or not isinstance(cell[4], list)
+                        or any(type(i) is not int or not 0 <= i < len(sources) for i in cell[4])):
+                    return False
+    return True
+
+
 def _reviewed_projection_paths(root: Path):
     """Only manifest-referenced immutable, schema-checked public read bundles.
 
@@ -234,8 +265,10 @@ def _reviewed_projection_paths(root: Path):
                 or set(bundle.get("views", {})) != {"annual", "quarterly"}):
             raise RuntimeError(f"Fundamentals projection bundle contract mismatch: {cik}")
         for frequency, view in bundle["views"].items():
-            if (set(view) != {"normalized", "filed", "summary", "history",
-                              "cash_flow_history", "multiples"}
+            legacy_view = {"normalized", "filed", "summary", "history", "cash_flow_history", "multiples"}
+            compact_view = {"normalized", "filed", "summary", "statement_history", "multiples"}
+            if ((set(view) != legacy_view and
+                    (set(view) != compact_view or not _compact_statement_history_valid(view["statement_history"])))
                     or view.get("normalized", {}).get("cik") != cik
                     or view.get("normalized", {}).get("period_type") != frequency
                     or view.get("summary", {}).get("cik") != cik

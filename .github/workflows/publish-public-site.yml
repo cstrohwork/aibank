@@ -2,7 +2,7 @@ name: Stage reviewed public site
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: [Refresh sustainability disclosures, S&P 1500 fundamentals ingestion, Publish full cached fundamentals read model, Populate full-market ownership database]
+    workflows: [Refresh sustainability disclosures, S&P 1500 fundamentals ingestion, Publish full cached fundamentals read model, Populate full-market ownership database, Retain existing published fundamentals SQL generation]
     types: [completed]
     branches: [main]
   pull_request:
