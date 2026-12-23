@@ -10,9 +10,14 @@ permissions:
 jobs:
   candidate-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: commercial-access
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
