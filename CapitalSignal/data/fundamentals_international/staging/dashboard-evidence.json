@@ -1,0 +1,25 @@
+{
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-22",
+  "status": "staging_only",
+  "staged_issuers": 1,
+  "staged_reviewed_rows": 52,
+  "staged_periods": 2,
+  "validated_reconciliations": 10,
+  "negative_input_tests": 3,
+  "production_integrated_rows": null,
+  "coverage_denominator": null,
+  "inventory_freeze_target": "2027-01-05",
+  "production_integration_target": "2027-01-26",
+  "joint_acceptance_target": "2027-01-31",
+  "source": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+  "stage_commit": "edf60e7ec7690dc7260a034ffe27b537ae5f55f0",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
+  "release_owner": "#84",
+  "limitations": [
+    "Manual reviewed-filed-line observations, not XBRL facts; no inferred taxonomy tags.",
+    "Existing TSM cache has 9 DEI share observations and zero statement observations.",
+    "No native-currency production integration or query acceptance verified.",
+    "Public/private dashboard publishing remains with supervisor; this independent evidence record is not a live dashboard update."
+  ]
+}
