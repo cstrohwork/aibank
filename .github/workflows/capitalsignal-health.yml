@@ -24,7 +24,9 @@ permissions:
   contents: read
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('capitalsignal-health-pr-{0}', github.event.pull_request.number) || 'capitalsignal-health' }}
-  # Superseded PR heads must not consume another full checkout/test budget.\n  # Main/scheduled health runs remain serialized and are never pre-empted.\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Superseded PR heads must not consume another full checkout/test budget.
+  # Main/scheduled health runs remain serialized and are never pre-empted.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   health:
     runs-on: ubuntu-latest
