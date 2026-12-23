@@ -3,7 +3,9 @@
   "canonical_release_verified": false,
   "eu_reviewed_members": [
     "BE",
+    "CZ",
     "DE",
+    "DK",
     "ES",
     "FR",
     "IE",
@@ -438,7 +440,7 @@
     {
       "acquisition_route": "Official quarterly ZIP; retain raw immutable archive",
       "canonical_release_verified": false,
-      "constraints": "Not all Spanish funds; class/series not replicated; values not shares; commercial notice gate open.",
+      "constraints": "Not all Spanish funds; class/series not replicated; values not shares; commercial notice gate open. Exact March official link returned monthly metadata only; no alternate route inferred.",
       "coverage_metrics": [
         {
           "as_of": "2026-06-30",
@@ -455,11 +457,29 @@
           "processed": 137592,
           "scope": "June 2026 archive cash plus derivative observations",
           "unit": "source_rows"
+        },
+        {
+          "as_of": "2026-12-23",
+          "denominator": 2,
+          "processed": 1,
+          "detail": "Two quarter-end month labels March and June in captured 2026 Jan–Aug index; only June verified position archive. Exact March link contains only FONDREGISTRO and FONDMENS XML, not holdings; September not listed.",
+          "scope": "2026 quarter-end labelled links in captured index with verified position archive",
+          "unit": "quarter_end_labelled_links"
+        },
+        {
+          "as_of": "2026-03-31",
+          "denominator": null,
+          "processed": 0,
+          "detail": "Exact link returned monthly registry/NAV/participant metadata for 1,434 funds and 1,670 compartment keys, not cash or derivative holdings; no zero-ownership claim.",
+          "scope": "March source portfolio position population",
+          "unit": "source_rows"
         }
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/146",
-        "https://github.com/cstrohwork/aibank/actions/runs/51339081200/artifacts/17665750462"
+        "https://github.com/cstrohwork/aibank/actions/runs/51339081200/artifacts/17665750462",
+        "https://github.com/cstrohwork/aibank/pull/163",
+        "https://github.com/cstrohwork/aibank/actions/runs/51400560089/artifacts/17689564213"
       ],
       "frequency": "quarterly holdings; monthly metadata",
       "jurisdiction": "ES",
@@ -467,7 +487,7 @@
       "license_state": "conditional",
       "license_url": "https://www.cnmv.es/portal/utilidades/notalegal?lang=en",
       "marketwide_ownership_denominator": null,
-      "next_action": "Verify exact licensing presentation before #75 release; expand adjacent priority quarter archive.",
+      "next_action": "Verify exact licensing presentation before #75 release; monitor official catalog for March/September position archive or independently authorized adjacent vintages; no repeat March monthly link.",
       "source_budget": "1 public ZIP, <=50MiB compressed, <=150MiB expanded, max 40 members and 200k rows",
       "source_id": "es_cnmv_cis",
       "source_kind": "fund_instrument_positions",
@@ -482,6 +502,24 @@
           "portfolio_as_of_date": "2026-06-30",
           "quarantine_entries": 89443,
           "source_position_observations": 137592
+        }
+      ],
+      "excluded_source_captures": [
+        {
+          "date": "2026-03-31",
+          "source_sha256": "427333072ab469f357cacd077e627daf1bc5ac75566f08f55c9fe5d8c16c7396",
+          "source_bytes": 2310760,
+          "artifact_id": 17689564213,
+          "run_id": 51400560089,
+          "reason": "monthly_registry_nav_participant_data_only_no_security_positions",
+          "source_xml": [
+            "FONDREGISTRO_202603.xml",
+            "FONDMENS_202603.xml"
+          ],
+          "source_entities": 1434,
+          "source_compartment_keys": 1670,
+          "position_denominator": null,
+          "source_rows_staged": 0
         }
       ]
     },
@@ -521,7 +559,7 @@
     {
       "acquisition_route": "Official public download linked on 3070507 and 3070517, no account",
       "canonical_release_verified": false,
-      "constraints": "No share count/qualified security ID; publication lineage Aug11 bulletin vs Sep30 exact CSV unproven; no full NAV or market coverage.",
+      "constraints": "No share count or qualified security ID; all 4,676 withheld. Initial exact CSV public date, latest position amendment, underlying native currency unknown (KRW valuation currency only). Scope bulletin Aug11 and portal registered/modified Sep30 are separate metadata; no exact byte availability before capture.",
       "coverage_metrics": [
         {
           "as_of": "2025-12-31",
@@ -543,7 +581,9 @@
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/150",
         "https://github.com/cstrohwork/aibank/actions/runs/51352186115/artifacts/17670732852",
-        "https://www.data.go.kr/data/3070517/fileData.do"
+        "https://www.data.go.kr/data/3070517/fileData.do",
+        "https://github.com/cstrohwork/aibank/pull/165",
+        "https://github.com/cstrohwork/aibank/actions/runs/51402435691/artifacts/17693340099"
       ],
       "frequency": "annual",
       "jurisdiction": "KR",
@@ -551,7 +591,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
       "marketwide_ownership_denominator": null,
-      "next_action": "Use conservative exact CSV observed-public availability distinct from portfolio; #53/#75 reconcile names and classes.",
+      "next_action": "Use superseding exact CSV capture-time conservative PIT availability, not scope/portal date. #53/#75 resolve names/classes; no count increase or old interpretation admission.",
       "source_budget": "Two distinct annual CSVs, bounded official catalog and replay",
       "source_id": "kr_nps_equity",
       "source_kind": "annual_pension_equity_positions",
@@ -559,13 +599,27 @@
       "stage_state": "bounded_source_stage",
       "vintages": [
         {
-          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51352186115/artifacts/17670732852",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51402435691/artifacts/17693340099",
           "canonical_eligible_rows": 0,
           "coverage_scope": "domestic and foreign disclosed files; one fund owner",
-          "evidence_url": "https://github.com/cstrohwork/aibank/pull/150",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/165",
           "portfolio_as_of_date": "2025-12-31",
           "quarantine_entries": 4676,
-          "source_position_observations": 4676
+          "source_position_observations": 4676,
+          "interpretation_revision": "nps-temporal-currency-v2",
+          "artifact_sha256": "c5c9c74d8c4afeb55edf5ab2600079f42e2c2c68fa4374c14a948dc49c1f3c00",
+          "supersedes_interpretation_artifact_id": 17670732852,
+          "related_scope_disclosure_date": "2026-08-11",
+          "portal_registered_modified_date": "2026-09-30",
+          "original_public_filing_date": null,
+          "position_specific_amendment_date": null,
+          "valuation_currency": "KRW",
+          "native_currency": null,
+          "source_vintage_available_from_by_dataset": {
+            "3070507": "2026-12-23T14:07:05.560330Z",
+            "3070517": "2026-12-23T14:07:10.686400Z"
+          },
+          "raw_vintage_unchanged": true
         }
       ]
     },
@@ -1530,6 +1584,104 @@
       "source_url": "https://www.nottspf.org.uk/about-the-fund/investments/",
       "stage_state": "excluded_pending_rights",
       "vintages": []
+    },
+    {
+      "source_id": "dk_dfsa_oam_direct_shareholder",
+      "jurisdiction": "DK",
+      "source_kind": "threshold_notifications",
+      "frequency": "event",
+      "source_url": "https://www.dfsa.dk/reporting/notification-of-major-shareholdings",
+      "license_url": "https://www.dfsa.dk/financial-themes/capital-market/submission-of-announcements-and-notifications-to-the-danish-fsa-via-the-oam-system",
+      "license_state": "unverified",
+      "license_conditions": "Direct major-shareholder reports are not made public; no authority to access non-public notices and no account creation.",
+      "stage_state": "excluded_nonpublic",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "acquisition_route": "None; explicitly nonpublic direct reporting route.",
+      "source_budget": null,
+      "constraints": "Do not conflate direct notices with publicly released issuer announcements. Public source denominator not established.",
+      "next_action": "Use only separately licensed public issuer announcements, never direct reported notices or credentials.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "scope": "direct major shareholder report public population",
+          "unit": "documents",
+          "processed": 0,
+          "denominator": null,
+          "detail": "Official guidance specifies direct notices not publicly accessible; population unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.dfsa.dk/reporting/notification-of-major-shareholdings",
+        "https://www.dfsa.dk/financial-themes/capital-market/submission-of-announcements-and-notifications-to-the-danish-fsa-via-the-oam-system",
+        "https://cdn.finanstilsynet.dk/finanstilsynet/Media/639305995899395829/guide-to-assigning-authorisations-in-oam-updated-2026.pdf"
+      ],
+      "vintages": []
+    },
+    {
+      "source_id": "dk_dfsa_oam_issuer_public",
+      "jurisdiction": "DK",
+      "source_kind": "issuer_announced_threshold_events",
+      "frequency": "event",
+      "source_url": "https://www.dfsa.dk/financial-themes/capital-market/company-announcements",
+      "license_url": "https://www.dfsa.dk/financial-themes/capital-market/submission-of-announcements-and-notifications-to-the-danish-fsa-via-the-oam-system/oam-privacy-policy",
+      "license_state": "unverified",
+      "license_conditions": "Public issuer dissemination is established; document-level commercial reuse and bulk access terms not established. Privacy policy is not reuse permission.",
+      "stage_state": "excluded_pending_rights",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "acquisition_route": "Public announcement search identified; metadata review only; no acquisition.",
+      "source_budget": null,
+      "constraints": "Issuer required to announce threshold notices; direct reports to FSA nonpublic. No whole-market or full holding portfolio denominator.",
+      "next_action": "Check affirmative public issuer-document reuse authorization and bounded search scope before any acquisition.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "scope": "qualifying authorized issuer announcements",
+          "unit": "documents",
+          "processed": 0,
+          "denominator": null,
+          "detail": "Public issuer announcement search exists, but no licensed document population or throughput established."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.dfsa.dk/reporting/notification-of-major-shareholdings",
+        "https://www.dfsa.dk/financial-themes/capital-market/company-announcements",
+        "https://www.dfsa.dk/financial-themes/capital-market/submission-of-announcements-and-notifications-to-the-danish-fsa-via-the-oam-system/oam-privacy-policy"
+      ],
+      "vintages": []
+    },
+    {
+      "source_id": "cz_cnb_oam_voting_rights",
+      "jurisdiction": "CZ",
+      "source_kind": "threshold_notifications",
+      "frequency": "event",
+      "source_url": "https://www.cnb.cz/en/supervision-financial-market/information-published-issuers/",
+      "license_url": "https://www.cnb.cz/en/privacy-statement-and-disclaimer/disclaimer-copyright/",
+      "license_state": "unverified",
+      "license_conditions": "CNB-owned website info may be faithfully stored/reproduced with source attribution; authored texts are excepted and require author permission. Third-party issued threshold notices not affirmatively licensed by this notice; no assumption.",
+      "stage_state": "excluded_pending_rights",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "acquisition_route": "CNB Central Storage category 8 for major voting-rights holdings; official source discovery only.",
+      "source_budget": null,
+      "constraints": "Public free announcements from issuers/other obliged persons since Aug 2009; author-specific reuse rights, access scope, and denominator unresolved. Not full portfolio.",
+      "next_action": "Verify actual public document rights and bounded search route with no outreach or credentials before acquisition.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "scope": "qualifying authorized major-voting-right notices",
+          "unit": "documents",
+          "processed": 0,
+          "denominator": null,
+          "detail": "Official public source category exists; third-party authored notice permission and population not established."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.cnb.cz/en/supervision-financial-market/information-published-issuers/",
+        "https://www.cnb.cz/en/privacy-statement-and-disclaimer/disclaimer-copyright/"
+      ],
+      "vintages": []
     }
   ],
   "supplemental_markets": [
@@ -1543,8 +1695,6 @@
     "BG",
     "HR",
     "CY",
-    "CZ",
-    "DK",
     "EE",
     "FI",
     "GR",
