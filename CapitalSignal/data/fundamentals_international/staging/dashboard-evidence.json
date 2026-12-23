@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 6,
-  "staged_reviewed_rows": 322,
-  "staged_periods": 16,
-  "validated_reconciliations": 105,
+  "staged_issuers": 7,
+  "staged_reviewed_rows": 360,
+  "staged_periods": 18,
+  "validated_reconciliations": 121,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -25,7 +25,8 @@
     "NVO 2025 accession contains 2023–25 income/cash-flow and 2024–25 balance lines. Reclassified comparative presentation; parent scope, signed expenses and inclusive cash change withheld. No adjusted EPS or company FCF substituted.",
     "AZN uses actual USD functional/reporting currency per F-6, not GBP or FX conversion. Negative displayed liabilities/expense lines and pre-FX cash change withheld. Cash-flow closing cash differs from balance cash.",
     "Shell source presentation currency USD; no ADS/FX or adjusted metrics; capex withheld pending PPE-only scope.",
-    "Toyota FY ends March 31; 2025 provisions reclassified. FY2026 cash change withheld because separate held-for-sale transfer changes opening-to-closing reconciliation. Existing cache revenue present, overlap not yet validated. No new independent-review or production count implied."
+    "Toyota FY ends March 31; 2025 provisions reclassified. FY2026 cash change withheld because separate held-for-sale transfer changes opening-to-closing reconciliation. Existing cache revenue present, overlap not yet validated. No new independent-review or production count implied.",
+    "RBC 40-F CAD bank statement candidate: 38 observations, 16 exact arithmetic reconciliations, no current/noncurrent or industrial margins, capex withheld. #124 rejects 40-F and SEC filing agent index path; keep quarantined. Source denominator reference only: SEC 2025Q4–2026Q3 reports 1,184 foreign domiciled exchange-listed companies and 369 ADRs, not the accessible global denominator."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -123,6 +124,23 @@
         "income": 24,
         "balance": 14,
         "cashflow": 20
+      }
+    },
+    {
+      "cik": "0001000275",
+      "country": "CA",
+      "currency": "CAD",
+      "rows": 38,
+      "stage_commit": "b52ea50f98906ea498c9e8d681a166ead1d7c932",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001000275/0001193125-26-485878.json",
+      "blob": "d4e448bac75154bef5fe3c4686b3060c13fbc176",
+      "source": "https://www.sec.gov/Archives/edgar/data/1000275/000119312526485878/R3.htm",
+      "status": "Producer-validated 40-F candidate; blocked by 20-F-only #124 and filer-agent index alias; independent review and raw overlap pending",
+      "reconciliations": 16,
+      "group_counts": {
+        "income": 14,
+        "balance": 10,
+        "cashflow": 14
       }
     }
   ],
