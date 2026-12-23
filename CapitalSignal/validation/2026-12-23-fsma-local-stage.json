@@ -1,0 +1,76 @@
+{
+  "canonical_merge_performed": false,
+  "index_sha256": "5e8e3918ed460deafaf524ff59861148fed680b408fc0dbd651f0f64b3b9ac32",
+  "issuer_document_denominator": 107,
+  "results": [
+    {
+      "counts": {
+        "entities": 27,
+        "positions": 34,
+        "quarantined": 7,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "issuer_registry_number": "0417497106",
+      "manifest_sha256": "aa4ff01b2a981c0b6c20e5c0476ffb7632a64178bd71995d9d14b6266f24e7dc",
+      "retrieved_at": "2026-12-23T07:52:30.004515+00:00",
+      "sha256": "39eeeb78eef9177805e50a63a578652073e807415090866c3327261f6791546c",
+      "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0417497106_en.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 17,
+        "positions": 22,
+        "quarantined": 6,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "issuer_registry_number": "0451406524",
+      "manifest_sha256": "7c8511c7ed74d448599bd94c1c5c9048004da1a7a3df6a803cb7e8f5730d3ae7",
+      "retrieved_at": "2026-12-23T07:52:47.214660+00:00",
+      "sha256": "70f80ffbd24228bc7911d68b1948ccd860d8f1a982b809b9b7c3ac0a044729d5",
+      "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0451406524_en.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 58,
+        "positions": 62,
+        "quarantined": 12,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "issuer_registry_number": "0403227515",
+      "manifest_sha256": "34e9e20cc157f5577850cc1652adb96a8e7bb3c30d78a19e335f1ba7ffabe249",
+      "retrieved_at": "2026-12-23T07:52:49.910616+00:00",
+      "sha256": "02f3acfecd819348235cbd514cb103f351a3764313fccaa0df125c544e818e5c",
+      "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0403227515_en.pdf",
+      "status": "staged"
+    }
+  ],
+  "selected_ids": [
+    "0417497106",
+    "0451406524",
+    "0403227515"
+  ],
+  "source": "https://www.fsma.be/en/shareholding",
+  "validation": {
+    "local_replay_identical": true,
+    "manifest_file_digests_and_row_counts_verified": true,
+    "notification_total_checks_passed": 11,
+    "notification_total_checks_attempted": 11,
+    "raw_quantified_components": 134,
+    "accepted_components": 118,
+    "quarantined_quantified_components": 16,
+    "unquantified_name_layout_groups": 9,
+    "tests_passed": 15,
+    "source_snapshot_overview_date": "2026-12-22",
+    "canonical_merge_performed": false,
+    "production_rows_verified": 0,
+    "source_initial_public_date": null,
+    "position_specific_amendment_date": null,
+    "trade_date": null
+  },
+  "note": "Local evidence only. GitHub Actions handoff will persist newly bounded current snapshot; compare source digests before using. No raw PDFs in Git tree."
+}
