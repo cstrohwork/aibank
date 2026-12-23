@@ -41,7 +41,10 @@ for (const row of manifest.issuers) {
   await reject(()=>decode(packed,e,manifest,{"content-encoding":"gzip"}),/Raw gzip HTTP/);
   const broken=packed.subarray(0,packed.length-8);
   await reject(()=>decode(broken,{...e,transport_bytes:broken.length,
-    transport_sha256:digest(broken)}),/unexpected|invalid|end|length/i);
+    transport_sha256:digest(broken)}),error =>
+      /unexpected|invalid|end|length/i.test(error?.message ?? "") ||
+      (error instanceof TypeError && error.code === "Z_BUF_ERROR" &&
+       /unexpected end of file/i.test(error.cause?.message ?? "")));
 }
 console.log("FUNDAMENTALS_BROWSER_TRANSPORT_REHEARSAL "+JSON.stringify({
   issuer_count:manifest.issuers.length,checks,generation:manifest.generation.sha256,
