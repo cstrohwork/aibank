@@ -991,8 +991,8 @@ jobs:
                       normalized = read('normalized', **dict(params, period_end=end))
                       summary = read('summary', **dict(params, period_end=end))
                       for group, rows in normalized['statements'].items():
-                          for row in rows:
-                              check_cell(history['statements'][group][row['metric']][idx], row['observation'])
+                          for metric_row in rows:
+                              check_cell(history['statements'][group][metric_row['metric']][idx], metric_row['observation'])
                           for metric in EXTRA_HISTORY[group]:
                               points = [p for p in extra[metric] if p['end_date'] == end]
                               obs = None
