@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 14,
+    "staged_distinct_issuers": 15,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,8 +21,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 692,
-    "issuer_periods": 38,
+    "staged_rows": 736,
+    "issuer_periods": 41,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -445,6 +445,36 @@
       "cache_blob": "fbbfd761efcad29ae6c0b6537e857b111f720c6b",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed USD IFRS candidate, pre-FX cash change and net combined capex withheld; independent source/digest/raw overlap pending"
+    },
+    {
+      "cik": "0000217410",
+      "issuer": "UNILEVER PLC",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0000217410-26-000007",
+      "filed": "2026-03-12",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; UK-adopted international accounting standards",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/0000217410-26-000007-index.html",
+      "stage_commit": "02ba533cfab4fe44afbb4ccd25bb35e289113414",
+      "stage_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000217410/0000217410-26-000007.json",
+      "staged_rows": 44,
+      "cache_blob": "f07c12cf728e1e70fa1b253cc9305016a7fc348a",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed native EUR IFRS total-scope annual lines; Ice Cream demerger continuing-only metrics withheld; independent digest/source/overlap and bridge review pending"
     }
   ],
   "sources": [
@@ -461,7 +491,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "14 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "15 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
