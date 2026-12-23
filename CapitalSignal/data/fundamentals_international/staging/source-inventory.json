@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 13,
+    "staged_distinct_issuers": 14,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -16,12 +16,13 @@
       "DK",
       "FR",
       "GB",
+      "IN",
       "JP",
       "NL",
       "TW"
     ],
-    "staged_rows": 636,
-    "issuer_periods": 35,
+    "staged_rows": 692,
+    "issuer_periods": 38,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -414,6 +415,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed native USD IFRS candidate; Sandoz FY2023 discontinued scope guarded; independent source/digest/raw overlap pending"
+    },
+    {
+      "cik": "0001067491",
+      "issuer": "INFOSYS LIMITED",
+      "jurisdiction": "IN",
+      "form": "20-F",
+      "accession": "0001193125-26-270520",
+      "filed": "2026-06-15",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "IFRS Accounting Standards as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/infy-20260331.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/0001193125-26-270520-index.htm",
+      "stage_commit": "864524fd2e703d36f888bdafe7cf5474a7188fa7",
+      "stage_blob": "5e815a42c230d7b0ebfb1b4c266add39bb86168a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001067491/0001193125-26-270520.json",
+      "staged_rows": 56,
+      "cache_blob": "fbbfd761efcad29ae6c0b6537e857b111f720c6b",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed USD IFRS candidate, pre-FX cash change and net combined capex withheld; independent source/digest/raw overlap pending"
     }
   ],
   "sources": [
@@ -430,7 +461,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "13 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "14 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
