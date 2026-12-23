@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 from decimal import Decimal
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -16,6 +17,8 @@ from international_ownership_stage import (
 )
 
 SOURCE = "fsma_shareholding_structure"
+FREQUENCY = "daily overview of still-valid threshold notifications; publication lag"
+REVISION = "fsma-notification-temporal-v2"
 TERMS = "https://www.fsma.be/en/disclaimer-copyright"
 INDEX = "https://www.fsma.be/en/shareholding"
 PREFIX = "/sites/default/files/issuers/files/"
@@ -148,7 +151,10 @@ def parse_snapshot(text: str, source_id: str, registry_number: str):
                 "reported_holder_name": c["name"], "ultimate_parent_id": None,
                 "parent_rollup_status": "unknown_not_inferred", "security_id": security_id,
                 "reported_issuer_name": issuer, "reported_isin": None, "reported_share_class": None,
-                "portfolio_as_of_date": as_of, "portfolio_as_of_date_basis": "FSMA notification date",
+                "portfolio_as_of_date": None, "portfolio_as_of_date_basis": None,
+                "reported_notification_date": as_of,
+                "reported_notification_date_basis": "FSMA printed notification date; actual portfolio/effective date unknown",
+                "source": SOURCE, "frequency": FREQUENCY,
                 "original_public_filing_date": None, "latest_position_specific_amendment_date": None,
                 "snapshot_overview_date": snapshot, "trade_date": None, "shares": None,
                 "voting_rights": str(c["quantity"]) if c["section"] == "attached_voting_rights" else None,
@@ -184,17 +190,25 @@ def stage(pdf: Path, output: Path, url: str, retrieved_at: str):
     txt = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True,
                          check=True, timeout=30).stdout.decode("utf-8")
     rows, entities, securities, quarantines, meta = parse_snapshot(txt, source_id, registry_number)
+    # Existing bounded downloader stores capture seconds rounded down.  An end-of-second
+    # availability bound is conservative and avoids admitting bytes before observation.
+    available = (datetime.fromisoformat(retrieved) + timedelta(seconds=1)).isoformat()
+    temporal = {"source_interpretation_revision": REVISION, "public_observed_at": retrieved,
+                "source_vintage_available_from": available,
+                "source_vintage_availability_basis": "conservative end of captured UTC second; not first public date"}
+    for row in rows:
+        row.update(temporal)
     doc = {"source_document_id": source_id, "source": SOURCE, "jurisdiction": "BE",
            "source_url": url, "source_sha256": digest, "source_record_id": registry_number,
            "license_status": "CC BY 4.0; source information freely available and must be identified",
            "license_url": TERMS, "attribution": "Source: Financial Services and Markets Authority (FSMA), Belgium",
            "retrieved_at": retrieved, "portfolio_as_of_date": None,
            "original_public_filing_date": None, "latest_position_specific_amendment_date": None,
-           "frequency": "daily overview of still-valid threshold notifications; publication lag",
+           "frequency": FREQUENCY,
            "coverage_type": "threshold_disclosure_not_full_portfolio",
            "limitations": ["Overview omits filings below lowest threshold and historical superseded notifications.",
                            "Voting rights are not shares; no security class or beneficial-owner inference.",
-                           "Notification date is not first public date or trade date."], **meta}
+                           "Notification date is not actual portfolio/as-of, position-level effective, first public or trade date."], **meta, **temporal}
     return finalized_bundle(output, SOURCE, raw, ".pdf", doc, rows, entities, securities, quarantines, retrieved)
 
 

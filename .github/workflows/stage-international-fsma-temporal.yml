@@ -1,0 +1,69 @@
+name: Verify FSMA corrected notification dates and immutable source replay
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-fsma-temporal.yml'
+      - 'scripts/stage_fsma_shareholding.py'
+      - 'scripts/verify_fsma_temporal_restage.py'
+      - 'tests/test_fsma_shareholding_stage.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-belgium-fsma-temporal-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fsma_shareholding.py
+            scripts/fetch_fsma_shareholding.py
+            scripts/verify_fsma_temporal_restage.py
+            tests/test_fsma_shareholding_stage.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-issue-75-stage-51281451108
+          run-id: 51281451108
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/fsma1
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-batch2-issue75-stage-51401841520
+          run-id: 51401841520
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/fsma2
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-batch3-issue75-stage-51411949876
+          run-id: 51411949876
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/fsma3
+      - name: Test conservative temporal fields and verify every prior payload before restaging
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_fsma_shareholding_stage.py -v
+          mkdir fsma-handoff
+          cp "$RUNNER_TEMP/fsma1/index.html" fsma-handoff/index.html
+          python scripts/verify_fsma_temporal_restage.py "$RUNNER_TEMP/fsma1" "$RUNNER_TEMP/fsma2" "$RUNNER_TEMP/fsma3" fsma-handoff > fsma-handoff/receipt.json
+          python scripts/verify_fsma_temporal_restage.py "$RUNNER_TEMP/fsma1" "$RUNNER_TEMP/fsma2" "$RUNNER_TEMP/fsma3" fsma-handoff > "$RUNNER_TEMP/replay.json"
+          cmp fsma-handoff/receipt.json "$RUNNER_TEMP/replay.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fsma-temporal-v2-issue75-stage-${{ github.run_id }}
+          path: fsma-handoff/
+          if-no-files-found: error
+          retention-days: 90
