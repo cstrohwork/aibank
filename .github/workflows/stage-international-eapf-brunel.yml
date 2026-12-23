@@ -1,0 +1,67 @@
+name: Stage EAPF Brunel historical factual holdings
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/stage-international-eapf-brunel.yml'
+      - 'scripts/stage_eapf_brunel.py'
+      - 'tests/test_eapf_brunel.py'
+      - 'CapitalSignal/data/international/staging/eapf-brunel-*'
+permissions:
+  contents: read
+concurrency:
+  group: international-eapf-brunel-${{ github.head_ref }}
+  cancel-in-progress: true
+jobs:
+  stage:
+    if: startsWith(github.head_ref, 'international-eapf-2025q4-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_eapf_brunel.py
+            tests/test_eapf_brunel.py
+            CapitalSignal/data/international/staging/eapf-brunel-20251231-descriptor.json
+            CapitalSignal/data/international/staging/eapf-brunel-status.json
+      - name: Verify parser and immutable checkpoint contract
+        run: |
+          python -m unittest discover -s tests -p test_eapf_brunel.py -v
+          python -m py_compile scripts/stage_eapf_brunel.py
+      - name: Acquire exact authorized archive and redact third-party fields
+        run: |
+          set -euo pipefail
+          mkdir -p eapf-handoff
+          descriptor=CapitalSignal/data/international/staging/eapf-brunel-20251231-descriptor.json
+          status=CapitalSignal/data/international/staging/eapf-brunel-status.json
+          url=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_url"])' "$descriptor")
+          trap 'rm -f "$RUNNER_TEMP/eapf-brunel.xlsx"' EXIT
+          curl --fail --silent --show-error --max-time 60 --max-filesize 10485760 "$url" -o "$RUNNER_TEMP/eapf-brunel.xlsx"
+          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-brunel.xlsx" "$descriptor" eapf-handoff/staged eapf-handoff/receipt.json
+          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-brunel.xlsx" "$descriptor" eapf-handoff/staged "$RUNNER_TEMP/eapf-replay.json"
+          cp "$descriptor" "$status" eapf-handoff/
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path('eapf-handoff')
+          r = json.loads((root / 'receipt.json').read_text())
+          expected = json.loads((root / 'eapf-brunel-status.json').read_text())['verified_receipt']
+          replay = json.loads((Path(os.environ['RUNNER_TEMP']) / 'eapf-replay.json').read_text())
+          assert r == replay == expected
+          assert r['counts']['positions'] == r['counts']['quarantined'] == 4923
+          assert r['canonical_eligible_rows'] == 0 and not r['canonical_merge_performed']
+          assert not list(root.rglob('*.xlsx'))
+          print(r['counts'], r['manifest_sha256'])
+          PY
+      - name: Retain redacted facts and immutable source-only stage
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapf-brunel-redacted-handoff-${{ github.run_id }}
+          path: eapf-handoff
+          if-no-files-found: error
+          retention-days: 90
