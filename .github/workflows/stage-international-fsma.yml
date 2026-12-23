@@ -37,6 +37,14 @@ jobs:
             scripts/stage_fsma_shareholding.py
             scripts/fetch_fsma_shareholding.py
             tests/test_fsma_shareholding_stage.py
+      - name: Prepare evidence and PDF dependency
+        run: |
+          mkdir -p fsma-handoff
+          printf "%s\n" '{"status":"runner_initialized","canonical_merge_performed":false}' > fsma-handoff/runner-evidence.json
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
       - name: Validate contract
         run: |
           command -v pdftotext
