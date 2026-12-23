@@ -1,11 +1,11 @@
 {
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
-  "status": "staging_only_quarantined_pending_release_and_independent_SAP_NVO_acceptance",
-  "staged_issuers": 3,
-  "staged_reviewed_rows": 150,
-  "staged_periods": 7,
-  "validated_reconciliations": 34,
+  "status": "staging_only_quarantined_pending_release_and_independent_NVO_AZN_acceptance",
+  "staged_issuers": 4,
+  "staged_reviewed_rows": 205,
+  "staged_periods": 10,
+  "validated_reconciliations": 53,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,12 +17,13 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Three selected foreign SEC registrants only; global and country-level denominator not frozen.",
+    "Four selected foreign SEC registrants only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
     "Supervisor owns shared registry and dashboard publication.",
-    "NVO 2025 accession contains 2023–25 income/cash-flow and 2024–25 balance lines. Reclassified comparative presentation; parent scope, signed expenses and inclusive cash change withheld. No adjusted EPS or company FCF substituted."
+    "NVO 2025 accession contains 2023–25 income/cash-flow and 2024–25 balance lines. Reclassified comparative presentation; parent scope, signed expenses and inclusive cash change withheld. No adjusted EPS or company FCF substituted.",
+    "AZN uses actual USD functional/reporting currency per F-6, not GBP or FX conversion. Negative displayed liabilities/expense lines and pre-FX cash change withheld. Cash-flow closing cash differs from balance cash."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -53,8 +54,9 @@
       "blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
       "adapter_commit": "71708252174b65f13c9e67d94584d3c8a1565e8a",
       "source": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm",
-      "status": "new candidate; independent source/digest review pending",
-      "local_assertions": 318
+      "status": "Independent source reconciliation and isolated bridge QA accepted; release pending",
+      "local_assertions": 318,
+      "review": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7982951714"
     },
     {
       "cik": "0000353278",
@@ -67,6 +69,18 @@
       "source": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
       "status": "new candidate; independent source/digest review pending",
       "reconciliations": 14
+    },
+    {
+      "cik": "0000901832",
+      "country": "GB",
+      "currency": "USD",
+      "rows": 55,
+      "stage_commit": "7fd07523b0afe6210fefe7157c0e83eaa1009487",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+      "blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "source": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+      "status": "New candidate; independent source/digest review pending; actual USD reporting currency not FX fallback",
+      "reconciliations": 19
     }
   ],
   "cache_triage": {
