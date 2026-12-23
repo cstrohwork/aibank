@@ -1,7 +1,7 @@
 {
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-22",
-  "status": "staging_only",
+  "status": "staging_only_quarantined_pending_independent_acceptance",
   "staged_issuers": 1,
   "staged_reviewed_rows": 52,
   "staged_periods": 2,
@@ -13,13 +13,21 @@
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
   "source": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
-  "stage_commit": "edf60e7ec7690dc7260a034ffe27b537ae5f55f0",
+  "stage_commit": "ab993784e31b419379b42d2eb59f89727dd67111",
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
     "Manual reviewed-filed-line observations, not XBRL facts; no inferred taxonomy tags.",
     "Existing TSM cache has 9 DEI share observations and zero statement observations.",
     "No native-currency production integration or query acceptance verified.",
-    "Public/private dashboard publishing remains with supervisor; this independent evidence record is not a live dashboard update."
-  ]
+    "Public/private dashboard publishing remains with supervisor; this independent evidence record is not a live dashboard update.",
+    "Corrected source printed pages to independent review; fresh independent readback and native-currency routing, parent/consolidated scope, ordinary-share EPS and vintage guards remain release gates."
+  ],
+  "printed_page_correction": {
+    "rows": 52,
+    "old_page_rejection_tests": 26,
+    "non_page_fields_unchanged": true,
+    "adapter_commit": "9bf4d0e8671510f3c54acf033a6fe81af6e90bef",
+    "review": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7979743766"
+  }
 }
