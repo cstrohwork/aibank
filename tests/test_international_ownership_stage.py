@@ -153,6 +153,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             second = MODULE.stage_eapf(args)
             manifest = json.loads((first / "manifest.json").read_text())
             source = json.loads((first / "source_documents.jsonl").read_text())
+            position = json.loads((first / "positions.jsonl").read_text())
         self.assertEqual(first, second)
         self.assertEqual(manifest["counts"]["positions"], 1)
         self.assertEqual(manifest["counts"]["quarantined"], 2)
@@ -160,6 +161,8 @@ class InternationalOwnershipStageTests(unittest.TestCase):
         self.assertEqual(source["license_status"], "permitted_open_government_licence_v3")
         self.assertEqual(source["portfolio_as_of_date"], "2026-06-30")
         self.assertEqual(source["original_public_filing_date"], "2026-09-18")
+        self.assertEqual(position["original_public_filing_date"], "2026-09-18")
+        self.assertIsNone(position["latest_position_specific_amendment_date"])
 
     def test_eapf_html_block_is_not_misrepresented_as_data(self):
         with tempfile.TemporaryDirectory() as tmp:
