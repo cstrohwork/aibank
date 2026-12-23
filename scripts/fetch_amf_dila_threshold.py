@@ -64,7 +64,32 @@ def validate_index(raw,limit):
         raise ValueError("duplicate document IDs in response")
     return d
 
-def batch(root:Path,*,limit=5,offset=0):
+def anchored_selection(current, prior_raw, offset):
+    """Fail closed if the prior page boundary moved. Never refetch anchor or prior IDs."""
+    previous=validate_index(prior_raw, MAX_DOCS)["results"]
+    if not previous or offset!=len(previous)-1:
+        raise ValueError("prior page boundary not aligned")
+    rows=current["results"]
+    if not rows or len(rows)<2:
+        raise ValueError("anchor absent or no next documents")
+    anchor=previous[-1]
+    key=lambda r:(r["uin_idt_uin"],r["uin_dat_amf"],source_url(r))
+    if key(rows[0])!=key(anchor):
+        raise ValueError("source page boundary moved; no document requests made")
+    visited={r["uin_idt_uin"] for r in previous}
+    if any(r["uin_idt_uin"] in visited for r in rows[1:]):
+        raise ValueError("previously acquired record repeated; no document requests made")
+    # Descending technical time then ascending ID; timestamp compared as aware datetimes.
+    keys=[(datetime.fromisoformat(r["uin_dat_amf"]),r["uin_idt_uin"]) for r in rows]
+    if any(a[0]<b[0] or (a[0]==b[0] and a[1]>=b[1]) for a,b in zip(keys,keys[1:])):
+        raise ValueError("source ordering inconsistent")
+    return rows[1:], {"excluded_anchor_id":anchor["uin_idt_uin"],
+                       "excluded_anchor_technical_timestamp":anchor["uin_dat_amf"],
+                       "prior_index_sha256":hashlib.sha256(prior_raw).hexdigest(),
+                       "previous_ids":sorted(visited),
+                       "selection_policy":"overlapping anchor first, prior IDs excluded; mutable catalogue, not frozen complete universe"}
+
+def batch(root:Path,*,limit=5,offset=0,prior_index=None):
     query=index_url(limit,offset)
     root.mkdir(parents=True,exist_ok=True)
     index=root/"index.json"
@@ -82,8 +107,12 @@ def batch(root:Path,*,limit=5,offset=0):
         "query":query,"source_category_document_denominator":d["total_count"],
         "denominator_basis":"API total_count for category 023000 in 2026 technical transmission window at retrieval; not unique notices, issuers, equity or market coverage",
         "offset":offset,"limit":limit,"canonical_merge_performed":False,"results":[]}
-    if not d["results"]: raise ValueError("no source documents in bounded selection")
-    for row in d["results"]:
+    rows=d["results"]
+    if prior_index is not None:
+        rows, anchor=anchored_selection(d, Path(prior_index).read_bytes(), offset)
+        receipt["anchor"]=anchor
+    if not rows: raise ValueError("no source documents in bounded selection")
+    for row in rows:
         key=row["uin_idt_uin"];u=source_url(row)
         result={"source_record_id":key,"source_url":u}
         try:
@@ -120,6 +149,6 @@ def batch(root:Path,*,limit=5,offset=0):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("root",type=Path);p.add_argument("--limit",type=int,default=5);p.add_argument("--offset",type=int,default=0)
-    a=p.parse_args();r=batch(a.root,limit=a.limit,offset=a.offset)
+    p.add_argument("root",type=Path);p.add_argument("--limit",type=int,default=5);p.add_argument("--offset",type=int,default=0);p.add_argument("--prior-index",type=Path)
+    a=p.parse_args();r=batch(a.root,limit=a.limit,offset=a.offset,prior_index=a.prior_index)
     print(json.dumps(r,sort_keys=True));raise SystemExit(0 if all(x["status"]=="staged" for x in r["results"]) else 2)
