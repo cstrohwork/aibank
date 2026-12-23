@@ -7,8 +7,9 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 10,
+    "staged_distinct_issuers": 11,
     "staged_jurisdictions": [
+      "AU",
       "CA",
       "DE",
       "DK",
@@ -18,8 +19,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 495,
-    "issuer_periods": 26,
+    "staged_rows": 542,
+    "issuer_periods": 29,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -322,6 +323,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed SEC rendered pages; source-page, raw cache overlap and digest approval pending"
+    },
+    {
+      "cik": "0000811809",
+      "issuer": "BHP GROUP LIMITED",
+      "jurisdiction": "AU",
+      "form": "20-F",
+      "accession": "0001193125-26-354647",
+      "filed": "2026-08-18",
+      "filing_period_end": "2026-06-30",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/R2.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/0001193125-26-354647-index.htm",
+      "stage_commit": "178cd0a47ed1cedf284e2308c36c15733f4ac6a6",
+      "stage_blob": "f70e4107f47a38560d71b1995c554cdbca2335cc",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000811809/0001193125-26-354647.json",
+      "staged_rows": 47,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed SEC rendered pages; independent source-page, native cash scope, raw cache overlap and digest approval pending"
     }
   ],
   "sources": [
@@ -338,7 +369,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "10 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "11 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
