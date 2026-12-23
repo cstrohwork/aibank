@@ -1,0 +1,62 @@
+name: Verify Spain CNMV quarterly CIS fixed vintage
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_cnmv_cis.py'
+      - 'tests/test_cnmv_cis.py'
+      - 'CapitalSignal/data/international/staging/cnmv-cis-*.json'
+      - '.github/workflows/stage-international-cnmv-cis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: international-cnmv-cis-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-cnmv-cis-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_cnmv_cis.py
+            tests/test_cnmv_cis.py
+            CapitalSignal/data/international/staging/cnmv-cis-202606-descriptor.json
+            CapitalSignal/data/international/staging/cnmv-cis-status.json
+      - name: Verify schema and reconciliation safety
+        run: |
+          python -m unittest discover -s tests -p test_cnmv_cis.py -v
+          python -m py_compile scripts/stage_cnmv_cis.py
+      - name: Fetch exact public archive and replay candidate stage
+        run: |
+          set -euo pipefail
+          desc=CapitalSignal/data/international/staging/cnmv-cis-202606-descriptor.json
+          status=CapitalSignal/data/international/staging/cnmv-cis-status.json
+          mkdir cnmv-handoff
+          cp "$desc" "$status" cnmv-handoff/
+          url=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_url"])' "$desc")
+          curl --fail --silent --show-error --max-time 150 --max-filesize 52428800 "$url" -o "$RUNNER_TEMP/cnmv.zip"
+          python scripts/stage_cnmv_cis.py "$RUNNER_TEMP/cnmv.zip" "$desc" cnmv-handoff/staged cnmv-handoff/receipt.json
+          python scripts/stage_cnmv_cis.py "$RUNNER_TEMP/cnmv.zip" "$desc" cnmv-handoff/staged "$RUNNER_TEMP/cnmv-replay.json"
+          cmp cnmv-handoff/receipt.json "$RUNNER_TEMP/cnmv-replay.json"
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('cnmv-handoff')
+          actual=json.loads((root/'receipt.json').read_text())
+          expected=json.loads((root/'cnmv-cis-status.json').read_text())['verified_local_receipt']
+          assert actual==expected
+          assert actual['counts']['cash_rows']==130475 and actual['counts']['derivative_commitment_rows']==7117
+          assert actual['stage_counts']['positions']==137592 and actual['counts']['canonical_equity_eligible_rows']==0
+          PY
+      - name: Retain faithful licensed source archive and issue 75 stage
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnmv-cis-issue75-stage-${{ github.run_id }}
+          path: cnmv-handoff/
+          if-no-files-found: error
+          retention-days: 90
