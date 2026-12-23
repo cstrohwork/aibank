@@ -1,11 +1,11 @@
 {
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
-  "status": "staging_only_quarantined_pending_release_and_independent_SAP_acceptance",
-  "staged_issuers": 2,
-  "staged_reviewed_rows": 96,
-  "staged_periods": 4,
-  "validated_reconciliations": 20,
+  "status": "staging_only_quarantined_pending_release_and_independent_SAP_NVO_acceptance",
+  "staged_issuers": 3,
+  "staged_reviewed_rows": 150,
+  "staged_periods": 7,
+  "validated_reconciliations": 34,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,11 +17,12 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Two selected foreign SEC registrants only; global and country-level denominator not frozen.",
-    "Reviewed filed-table lines only, no XBRL tags invented; both cached catalogs had zero statement observations.",
+    "Three selected foreign SEC registrants only; global and country-level denominator not frozen.",
+    "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
-    "Supervisor owns shared registry and dashboard publication."
+    "Supervisor owns shared registry and dashboard publication.",
+    "NVO 2025 accession contains 2023–25 income/cash-flow and 2024–25 balance lines. Reclassified comparative presentation; parent scope, signed expenses and inclusive cash change withheld. No adjusted EPS or company FCF substituted."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -54,6 +55,74 @@
       "source": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm",
       "status": "new candidate; independent source/digest review pending",
       "local_assertions": 318
+    },
+    {
+      "cik": "0000353278",
+      "country": "DK",
+      "currency": "DKK",
+      "rows": 54,
+      "stage_commit": "22d08fab25efa9ac72da4b9122b8b32363dba423",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+      "blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "source": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+      "status": "new candidate; independent source/digest review pending",
+      "reconciliations": 14
     }
-  ]
+  ],
+  "cache_triage": {
+    "scope": "Bounded selected existing SEC cache scan; not a full denominator; only revenue field presence checked, not complete current-period statements",
+    "inspected": 8,
+    "empty_revenue_field": 6,
+    "nonempty_revenue_field": 2,
+    "rows": [
+      {
+        "cik": "0001046179",
+        "country": "TW",
+        "blob": "96a60e6be05ece30bd6ccccbb0082bf4842bdc2e",
+        "revenue_present": false
+      },
+      {
+        "cik": "0001000184",
+        "country": "DE",
+        "blob": "bb1d2ad172556a50f3c7106b915a3dbf8cdb04c4",
+        "revenue_present": false
+      },
+      {
+        "cik": "0000937966",
+        "country": "NL",
+        "blob": "8412732c576b93dbfed8a5e347ff56fae77abecf",
+        "revenue_present": true
+      },
+      {
+        "cik": "0000353278",
+        "country": "DK",
+        "blob": "8c428abd8cdec9a29889752c032333aa15164edb",
+        "revenue_present": false
+      },
+      {
+        "cik": "0001094517",
+        "country": "JP",
+        "blob": "09390100d96ff34f8a20e72093c78932a4de3973",
+        "revenue_present": true
+      },
+      {
+        "cik": "0001306965",
+        "country": "GB",
+        "blob": "907434cb46c11031ef851ee410902c0155ef90af",
+        "revenue_present": false
+      },
+      {
+        "cik": "0000901832",
+        "country": "GB",
+        "blob": "8162862bb732024882606c107ed69fa2b14aebf2",
+        "revenue_present": false
+      },
+      {
+        "cik": "0001000275",
+        "country": "CA",
+        "blob": "1c2506f862daa40e3403e6fc8c04c7f4e6fb6061",
+        "revenue_present": false
+      }
+    ]
+  }
 }
