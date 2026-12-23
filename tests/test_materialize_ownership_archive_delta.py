@@ -1,0 +1,108 @@
+from decimal import Decimal
+import gzip
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+try:
+    from materialize_ownership_archive_delta import exact_positions, stage
+    from verify_ownership_snapshot import open_snapshot_reader
+except ModuleNotFoundError as exc:
+    if exc.name != "duckdb":
+        raise
+    raise unittest.SkipTest("DuckDB is required for the ownership archive loader") from exc
+
+
+PORTFOLIO = "2026-03-31"
+ACCESSION = "0000000123-26-000001"
+CUSIP = "49271V100"
+SOURCE = f"https://www.sec.gov/Archives/edgar/data/123/{ACCESSION}.txt"
+
+
+def submission(form, xml, accession=ACCESSION):
+    return (
+        f"<ACCEPTANCE-DATETIME>20260527182519\nACCESSION NUMBER:\t{accession}\n"
+        f"CONFORMED SUBMISSION TYPE:\t{form}\nCONFORMED PERIOD OF REPORT:\t20260331\n"
+        f"FILED AS OF DATE:\t20260528\n<DOCUMENT>\n<TYPE>{form}\n<XML>{xml}</XML>\n</DOCUMENT>"
+    ).encode()
+
+
+def write_archive(root, raw):
+    data = gzip.compress(raw, mtime=0)
+    name = f"history/raw/{ACCESSION}.txt.gz"
+    shard = root / "source.tar"
+    with tarfile.open(shard, "w") as archive:
+        member = tarfile.TarInfo(name)
+        member.size = len(data)
+        archive.addfile(member, BytesIO(data))
+    pin = sha256(shard.read_bytes()).hexdigest()
+    record = {"accession": ACCESSION, "cik": "0000000123", "name": "Test Advisor",
+              "form": "13F-HR", "filing_date": "2026-05-27", "source": SOURCE,
+              "raw_file": name, "raw_bytes": len(raw), "archive_bytes": len(data),
+              "status": "archived", "sha256": sha256(raw).hexdigest(),
+              "release_asset_sha256": pin}
+    return {ACCESSION: record}, {pin: shard}
+
+
+class ArchiveDeltaMaterializationTests(unittest.TestCase):
+    def test_fund_amounts_use_source_decimal_and_guard_line_alignment(self):
+        exact = "681200617.72000001"
+        raw = submission(
+            "NPORT-P",
+            f"<edgarSubmission><invstOrSec><cusip>{CUSIP}</cusip><balance>32.5</balance>"
+            f"<units>NS</units><valUSD>{exact}</valUSD></invstOrSec></edgarSubmission>",
+        )
+        row = {"cusip": CUSIP, "balance": "32.5", "balance_units": "NS",
+               "reported_value_usd": float(exact)}
+        filing = {"form": "NPORT-P", "holdings": [row]}
+        self.assertEqual(exact_positions(raw, filing, "fund"), (1, Decimal(exact), [1]))
+        self.assertEqual(row["reported_value_usd"], exact)
+        row["balance"] = "33"
+        with self.assertRaisesRegex(ValueError, "quantity at ordinal 1"):
+            exact_positions(raw, filing, "fund")
+
+    def test_distinct_public_acceptance_dates_survive_snapshot_and_replay(self):
+        cover = '<edgarSubmission><reportCalendarOrQuarter>03-31-2026</reportCalendarOrQuarter><filingManager><name>Test Advisor</name></filingManager></edgarSubmission>'
+        table = f"""<DOCUMENT>
+<TYPE>INFORMATION TABLE
+<XML><informationTable><infoTable><nameOfIssuer>Example</nameOfIssuer><titleOfClass>COM</titleOfClass>
+<cusip>{CUSIP}</cusip><value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt>
+<sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable></informationTable></XML>
+</DOCUMENT>"""
+        raw = submission("13F-HR", cover) + b"\n" + table.encode()
+        with TemporaryDirectory() as path:
+            root = Path(path)
+            after, shards = write_archive(root, raw)
+            first, second = root / "first", root / "second"
+            receipt = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, first)
+            pin = receipt["snapshot_manifest_sha256"]
+            self.assertEqual(receipt["inserted_by_family"], {"firm": 1})
+            self.assertEqual(receipt["unchanged_on_replay"], {"firm": 1})
+            proof = receipt["filing_evidence"][ACCESSION]
+            self.assertEqual(proof["public_filing_date"], "2026-05-28")
+            self.assertEqual(proof["ledger_filing_date"], "2026-05-27")
+            self.assertEqual(proof["accepted_at"], "2026-05-27T18:25:19-04:00")
+            with open_snapshot_reader(first, pin) as db:
+                actual = db.execute("SELECT filing_date,report_date,source_position_count FROM filings").fetchone()
+                self.assertEqual(tuple(map(str, actual)), ("2026-05-28", PORTFOLIO, "1"))
+            replay = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, second, first, pin)
+            self.assertEqual(replay["snapshot_manifest_sha256"], pin)
+            self.assertEqual(replay["inserted_by_family"], {"firm": 0})
+            self.assertEqual(replay["unchanged_on_replay"], {"firm": 1})
+
+    def test_empty_selection_does_not_create_snapshot(self):
+        with TemporaryDirectory() as path:
+            output = Path(path) / "snapshot"
+            with self.assertRaisesRegex(ValueError, "no selected priority filings"):
+                stage({}, {}, {}, "2025-12-31", {PORTFOLIO}, output)
+            self.assertFalse(output.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
