@@ -101,6 +101,24 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertEqual(result["positions"][0]["shares"], "9.123456789123456789")
         self.assertIsNone(result["last_position_update_filing_date"])
 
+    def test_additive_filing_that_repeats_economics_and_changes_one_cusip_withholds_lineage(self):
+        apple = "037833100"
+        self.load(1, "2026-11-10", [(KDP, "100", "500"), (apple, "7", "100")])
+        self.load(2, "2026-11-15", [(NVDA, "100", "500"), (apple, "7", "100")],
+                  revision="NEW HOLDINGS")
+        original = self.read(cutoff="2026-11-14")["latest"]
+        self.assertEqual(original["first_public_filing_date"], date(2026, 11, 10))
+        self.assertEqual(self.read(NVDA, cutoff="2026-11-14")["latest"]["positions"], [])
+        for security in (KDP, NVDA):
+            with self.subTest(security=security):
+                output = self.read(security)["latest"]
+                self.assertEqual(output["status"], "unresolved")
+                self.assertIn("ambiguous_additive_identity_change", output["lineage_limits"])
+                self.assertIsNone(output["first_public_filing_date"])
+                self.assertIsNone(output["last_position_update_filing_date"])
+                self.assertEqual(len(output["positions"]), 1)
+        self.assertIn("ambiguous_additive_overlap", self.read(apple)["latest"]["lineage_limits"])
+
     def test_replacements_without_original_do_not_establish_first_disclosure(self):
         for lane, cik in (("firm", "0000000001"), ("fund", "0000000002")):
             with self.subTest(lane=lane):

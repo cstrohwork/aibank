@@ -34,6 +34,30 @@ def source_filing(row):
     }
 
 
+def additive_identity_change(db, original, amendment):
+    """Find one changed identifier in otherwise matching additive schedules."""
+    pair = db.execute("""
+        WITH aligned AS (
+            SELECT base.security_id AS old_id, extra.security_id AS new_id,
+                   base.security_id IS DISTINCT FROM extra.security_id AS identity_changed,
+                   base.source_row IS NOT NULL AND extra.source_row IS NOT NULL
+                       AND (base.quantity, base.quantity_unit, base.option_side, base.value_usd)
+                           IS NOT DISTINCT FROM
+                           (extra.quantity, extra.quantity_unit, extra.option_side, extra.value_usd)
+                       AND (base.security_id IS DISTINCT FROM extra.security_id
+                            OR (base.reported_issuer, base.reported_class)
+                               IS NOT DISTINCT FROM (extra.reported_issuer, extra.reported_class))
+                       AS evidence_matches
+            FROM (SELECT * FROM firm_holdings WHERE accession = ?) base
+            FULL OUTER JOIN (SELECT * FROM firm_holdings WHERE accession = ?) extra USING (source_row)
+        )
+        SELECT min(old_id) FILTER (WHERE identity_changed), min(new_id) FILTER (WHERE identity_changed)
+        FROM aligned
+        HAVING count(*) > 1 AND bool_and(evidence_matches) AND count_if(identity_changed) = 1
+    """, [original, amendment]).fetchone()
+    return set(pair) if pair and all(pair) else set()
+
+
 def position_history(db, lane, reporter_id, security_id, portfolio_date, *, filed_through=None):
     """Replay end-of-filing-date states for a single portfolio-date position scope."""
     if lane not in {"firm", "fund"}:
@@ -70,6 +94,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     """, [lane, reporter_id, portfolio_date, security_id, filed_through, filed_through]).fetchall()}
 
     history = []
+    identity_changes = {}
     first = last_update = previous = None
     uncertain = False
     for day, same_day in filings_by_date.items():
@@ -88,6 +113,20 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
                 **source, "source_row": row[7],
                 "shares": format(row[4], "f"), "value_usd": format(row[5], "f"),
             })
+
+        if lane == "firm" and len(sources) == 1 and not blocked:
+            active = [a for a in by_accession if filing_statuses.get(a) == "effective"]
+            baseline = next((a for a in reversed(active)
+                             if by_accession[a]["revision"] in {"original", "replace"}), None)
+            for a in active:
+                if baseline is None or by_accession[a]["revision"] != "add":
+                    continue
+                key = baseline, a
+                if key not in identity_changes:
+                    identity_changes[key] = additive_identity_change(db, *key)
+                if security_id in identity_changes[key]:
+                    blocked.append("ambiguous_additive_identity_change")
+                    break
 
         if blocked or len(sources) > 1:
             first = last_update = previous = None
