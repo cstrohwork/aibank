@@ -3,7 +3,7 @@
 
 import argparse
 from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, localcontext
 import gzip
 from hashlib import file_digest, sha256
@@ -25,6 +25,7 @@ POSITION_FIELDS = {
     "firm": ("value", "value_usd", "sshPrnamt", "shares", "sshPrnamtType", "share_type"),
     "fund": ("valUSD", "reported_value_usd", "balance", "balance", "units", "balance_units"),
 }
+UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def raw_positions(raw, form, family):
@@ -167,17 +168,21 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             export_snapshot(db, snapshot)
         manifest_pin = sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
         with open_snapshot_reader(snapshot, manifest_pin) as db:
-            dates = {accession: (period, filed, accepted) for accession, period, filed, accepted in db.execute("""
-                SELECT accession, report_date, filing_date, accepted_at
+            dates = {accession: (period, filed, accepted_us)
+                     for accession, period, filed, accepted_us in db.execute("""
+                SELECT accession, report_date, filing_date, epoch_us(accepted_at)
                 FROM filings WHERE accession IN (SELECT unnest(?))
             """, [list(evidence)]).fetchall()}
             for accession, proof in evidence.items():
                 expected = proof["canonical_sha256"], proof["position_rows"], Decimal(proof["reported_usd"])
                 if filing_totals(db, accession, proof["family"]) != expected:
                     raise ValueError(f"pinned snapshot reconciliation failed for {accession}")
-                accepted = datetime.fromisoformat(proof["accepted_at"]) if proof["accepted_at"] else None
+                accepted_us = None
+                if proof["accepted_at"]:
+                    accepted = datetime.fromisoformat(proof["accepted_at"])
+                    accepted_us = (accepted - UTC_EPOCH) // timedelta(microseconds=1)
                 expected_dates = (date.fromisoformat(proof["portfolio_date"]),
-                                  date.fromisoformat(proof["public_filing_date"]), accepted)
+                                  date.fromisoformat(proof["public_filing_date"]), accepted_us)
                 if dates.get(accession) != expected_dates:
                     raise ValueError(f"pinned snapshot date reconciliation failed for {accession}")
             counts = db.execute("SELECT report_date, family, count(*), sum(source_position_count) FROM filings GROUP BY ALL ORDER BY ALL").fetchall()
