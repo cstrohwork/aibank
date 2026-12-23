@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Stage DILA open-data AMF threshold notices; not canonical ownership."""
+from __future__ import annotations
+
+import re
+import subprocess
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import urlparse
+from international_ownership_stage import (
+    StageError, finalized_bundle, iso_timestamp, sha256_bytes, stable_id, valid_isin,
+)
+
+SOURCE = "amf_dila_threshold_notice"
+DATASET = "https://www.data.gouv.fr/datasets/info-financiere"
+TERMS = "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"
+API = "https://www.info-financiere.gouv.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records"
+MONTHS = {m: i for i, m in enumerate(
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), 1)}
+DATE = r"\d{1,2} (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
+NUM = r"\d{1,3}(?: \d{3})+|\d+"
+PCT = r"\d+(?:,\d+)?"
+HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+)\s*\n\s*("+DATE+r")\s*$")
+DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant ("+NUM+r") droits de vote", re.I)
+START = re.compile(r"Par courrier reçu le ("+DATE+r")", re.I)
+LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
+CROSS = re.compile(r"franchi en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
+
+
+def french_date(s: str) -> str:
+    d, m, y = s.lower().split()
+    return date(int(y), MONTHS[m], int(d)).isoformat()
+
+
+def source_url(row: dict) -> str:
+    """Accept only official DILA attachment paths matching portal record IDs."""
+    uid = row.get("uin_idt_uin", "")
+    if not isinstance(uid, str) or not re.fullmatch(r"\d+_\d{8}", uid):
+        raise StageError("invalid information unit ID")
+    path = row.get("fichierdecontenu_inf_fic_nom", "")
+    u = row.get("url_de_recuperation", "")
+    if not isinstance(path, str) or not re.fullmatch(r"[A-Za-z0-9]+/\d{4}/\d{2}/FC[A-Za-z0-9]+_\d{8}\.pdf", path):
+        raise StageError("unrecognized content path")
+    if not path.endswith(uid+".pdf") or u != "https://fr.ftp.opendatasoft.com/datadila/INFOFI/"+path:
+        raise StageError("attachment path/ID does not match DILA record")
+    if urlparse(u).netloc != "fr.ftp.opendatasoft.com":
+        raise StageError("unexpected source host")
+    if row.get("informationdeposee_inf_stp_pri") != "023000":
+        raise StageError("not the threshold category")
+    return u
+
+
+def qty(s): return int(s.replace(" ", ""))
+
+
+def parser(text: str, row: dict, source_id: str):
+    head = HEADER.search(text)
+    if not head:
+        raise StageError("unrecognized AMF notice header")
+    notice_id, pdf_isin, series, notice_date = head.groups()
+    notice_date = french_date(notice_date)
+    flat = " ".join(text.replace("\u00a0", " ").replace("\u202f", " ").split())
+    issuer = row.get("identificationsociete_iso_nom_soc")
+    if not isinstance(issuer, str) or not issuer.strip():
+        raise StageError("missing issuer metadata")
+    metadata_isin = row.get("identificationsociete_iso_cd_isi")
+    status = row.get("informationdeposee_inf_upg_inf_inf_upg_sts")
+    metadata_amf = iso_timestamp(row.get("uin_dat_amf"), field="AMF technical receipt") if row.get("uin_dat_amf") else None
+    metadata_tx = iso_timestamp(row.get("informationdeposee_inf_dat_emt"), field="content transmission") if row.get("informationdeposee_inf_dat_emt") else None
+    raw_market_date = row.get("uin_dat_mar")
+    # OAM metadata formally uses year 8888/9999 sentinel dates. The API may
+    # convert these to the previous year in UTC. Keep raw, never infer public date.
+    market_date = None
+    if raw_market_date and re.match(r"20\d{2}-", raw_market_date):
+        market_date = iso_timestamp(raw_market_date, field="market dissemination timestamp")
+    meta = {"amf_notice_number": notice_id, "amf_notice_series": "FS"+series,
+            "amf_notice_document_date": notice_date, "reported_pdf_isin": pdf_isin,
+            "reported_index_isin": metadata_isin, "reported_issuer_name": issuer,
+            "metadata_status": status, "metadata_linked_information_unit_id": row.get("informationdeposee_inf_upg_inf_inf_upg_rel"),
+            "amf_technical_send_at": metadata_amf, "content_transmitted_at": metadata_tx,
+            "raw_market_dissemination_at": raw_market_date, "market_dissemination_at": market_date}
+    quarantines = []
+    def reject(reason, **extra):
+        quarantines.append({"source_document_id":source_id,"reason":reason,
+                            "reported_notice_number":notice_id,**extra})
+    # No implied class succession; even a matching issuer name cannot resolve
+    # an index versus source notice ISIN discrepancy.
+    if not valid_isin(pdf_isin) or pdf_isin != metadata_isin:
+        reject("index_pdf_isin_mismatch_or_invalid", pdf_isin=pdf_isin, index_isin=metadata_isin)
+        return [], [], [], quarantines, meta
+    if status != "NEW" or meta["metadata_linked_information_unit_id"]:
+        reject("notice_amendment_lineage_requires_reconciliation")
+        return [], [], [], quarantines, meta
+    if not metadata_amf or notice_date > metadata_amf[:10]:
+        reject("invalid_notice_chronology")
+        return [], [], [], quarantines, meta
+    denom = {(qty(a),qty(b)) for a,b in DENOM.findall(flat)}
+    if len(denom)!=1 or not all(next(iter(denom), (0,0))):
+        reject("missing_or_ambiguous_denominator")
+        return [], [], [], quarantines, meta
+    capital,votes = next(iter(denom))
+    starts = list(START.finditer(flat))
+    if not starts:
+        reject("no_recognized_notice_declaration")
+        return [], [], [], quarantines, meta
+    # Source total only: attached share counts may incorporate deemed holdings,
+    # ADR equivalents, financial derivatives/collateral. Never label plain shares.
+    amount = re.compile(r"("+NUM+r") actions "+re.escape(issuer)+r"(?: \d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et ("+PCT+r")% des droits de vote", re.I)
+    rows, entities = [], {}
+    sec_id = stable_id("reported-security",SOURCE,pdf_isin)
+    security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
+                "reported_issuer_lei":row.get("identificationsociete_iso_cd_lei"),
+                "reported_share_class":None,"canonical_security_id":None,
+                "resolution_status":"matching_index_pdf_isin_unreconciled_share_class",
+                "source_document_id":source_id}
+    for i,m in enumerate(starts,1):
+        fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
+        # Only named legal entity holder explicitly in the declaration.
+        holder=LEGAL.match(fragment)
+        if not holder or fragment.startswith(", complété"):
+            reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
+            continue
+        name=holder[1].strip()
+        if not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+            reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
+            continue
+        crossing=CROSS.search(fragment)
+        amounts=list(amount.finditer(fragment.split("Ce franchissement de seuil",1)[0]))
+        if not crossing or len(amounts)!=1:
+            reject("ambiguous_position_or_crossing",declaration_ordinal=i)
+            continue
+        a=amounts[0]
+        received=french_date(m[1]); asof=french_date(crossing[2])
+        if not asof <= received <= notice_date:
+            reject("invalid_declaration_chronology",declaration_ordinal=i)
+            continue
+        shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
+        cp=Decimal(a[4].replace(",",".")); vp=Decimal(a[5].replace(",","."))
+        if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
+            abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
+            reject("denominator_percentage_mismatch",declaration_ordinal=i)
+            continue
+        notice=stable_id("reported-notification",SOURCE,notice_id,i)
+        holder_id=stable_id("reported-holder",source_id,notice,name)
+        entities[holder_id]={"entity_id":holder_id,"reported_name":name,
+            "entity_type":"reported_legal_entity_declarant","canonical_entity_id":None,
+            "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
+        rows.append({"position_id":stable_id("position-observation",source_id,notice),
+            "notification_group_id":notice,"source_document_id":source_id,
+            "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
+            "holder_observation_id":holder_id,"reported_holder_name":name,
+            "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
+            "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
+            "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
+            "declaration_received_date":received,"amf_notice_document_date":notice_date,
+            "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
+            "trade_date":None,"reported_crossing_direction":crossing[1].lower(),
+            "shares":None,"reported_threshold_share_equivalent_count":str(shares),
+            "reported_threshold_voting_rights_total":str(voting),"voting_rights":None,
+            "reported_capital_interest_pct":str(cp),"reported_voting_rights_pct":str(vp),
+            "reported_capital_denominator":str(capital),"voting_rights_denominator":str(votes),
+            "market_value":None,"native_currency":None,"native_currency_basis":"not_reported_position_value",
+            "coverage_type":"threshold_disclosure_not_full_portfolio",
+            "aggregation_eligibility":"withheld_nonadditive_reported_total_includes_potential_instruments",
+            "confidence":"reported_unreconciled_threshold_total",
+            "component_policy":"source aggregate only; underlying manager, instrument, ADR, client-excluded and concert rows not separately staged"})
+    return rows,list(entities.values()),[security] if rows else [],quarantines,meta
+
+
+def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str):
+    url=source_url(row)
+    raw=pdf.read_bytes()
+    if not raw.startswith(b"%PDF-") or len(raw)>16*1024*1024:
+        raise StageError("invalid/budget-exceeding PDF")
+    retrieved=iso_timestamp(retrieved_at,field="retrieved_at")
+    if not re.fullmatch(r"[a-f0-9]{64}",index_sha):
+        raise StageError("missing immutable metadata index digest")
+    digest=sha256_bytes(raw)
+    source_id=stable_id("source",SOURCE,url,digest)
+    txt=subprocess.run(["pdftotext","-layout",str(pdf),"-"],capture_output=True,
+        check=True,timeout=30).stdout.decode("utf-8")
+    rows,entities,securities,quarantines,meta=parser(txt,row,source_id)
+    doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"FR",
+        "source_url":url,"source_sha256":digest,"source_record_id":row["uin_idt_uin"],
+        "source_index_sha256":index_sha,"source_dataset_url":DATASET,
+        "license_status":"DILA INFO-FINANCIERE dataset Open Licence; release review for third-party/privacy and correction duties",
+        "license_url":TERMS,"attribution":"Direction de l’information légale et administrative (DILA), AMF notice via INFO-FINANCIERE",
+        "retrieved_at":retrieved,"portfolio_as_of_date":None,"original_public_filing_date":None,
+        "latest_position_specific_amendment_date":None,"frequency":"event-driven notice feed, publication lag",
+        "coverage_type":"threshold_disclosure_not_full_portfolio",
+        "limitations":["AMF notice document date and technical transmission dates are not proved first public filing dates.",
+            "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
+            "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
+    return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
