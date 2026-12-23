@@ -16,13 +16,13 @@ SPEC.loader.exec_module(MODULE)
 
 class FakeHeaders:
     def get_content_type(self):
-        return "application/xml"
+        return "text/csv"
 
 
 class FakeResponse:
     def __init__(self, body, url=None):
         self._stream = BytesIO(body)
-        self._url = url or MODULE.AFM_XML_URL
+        self._url = url or MODULE.AFM_CSV_URL
         self.headers = FakeHeaders()
 
     def read(self, size=-1):
@@ -60,17 +60,18 @@ class AFMFetchTests(unittest.TestCase):
             handler.redirect_request(None, None, 302, "Found", {}, "https://example.com/file.xml")
 
     def test_success_is_atomic_and_records_checksum(self):
-        body = b'<?xml version="1.0"?><Register><Record><Id>1</Id></Record></Register>'
+        body = b'Date;Issuer;Notifier\n2026-12-21;Example N.V.;Example Holder\n'
         original = MODULE.urllib.request.build_opener
         MODULE.urllib.request.build_opener = lambda *args: FakeOpener(FakeResponse(body))
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                output = Path(tmp) / "register.xml"
+                output = Path(tmp) / "register.csv"
                 evidence = Path(tmp) / "evidence.json"
-                result = MODULE.fetch(MODULE.AFM_XML_URL, output, evidence)
+                result = MODULE.fetch(MODULE.AFM_CSV_URL, output, evidence)
                 recorded = json.loads(evidence.read_text())
                 self.assertEqual(output.read_bytes(), body)
-                self.assertEqual(result["xml_root"], "Register")
+                self.assertEqual(result["delimiter"], ";")
+                self.assertEqual(result["header"], ["Date", "Issuer", "Notifier"])
                 self.assertEqual(recorded["sha256"], MODULE.hashlib.sha256(body).hexdigest())
                 self.assertFalse(recorded["credentials_used"])
         finally:
@@ -81,10 +82,10 @@ class AFMFetchTests(unittest.TestCase):
         MODULE.urllib.request.build_opener = lambda *args: FakeOpener(FakeResponse(b"<html>blocked</html>"))
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                output = Path(tmp) / "register.xml"
+                output = Path(tmp) / "register.csv"
                 evidence = Path(tmp) / "evidence.json"
                 with self.assertRaisesRegex(MODULE.AcquisitionError, "HTML"):
-                    MODULE.fetch(MODULE.AFM_XML_URL, output, evidence)
+                    MODULE.fetch(MODULE.AFM_CSV_URL, output, evidence)
                 self.assertEqual(json.loads(evidence.read_text())["status"], "failed")
                 self.assertFalse(output.exists())
         finally:
@@ -97,7 +98,7 @@ class AFMFetchTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 evidence = Path(tmp) / "evidence.json"
                 with self.assertRaises(MODULE.AcquisitionError):
-                    MODULE.fetch(MODULE.AFM_XML_URL, Path(tmp) / "register.xml", evidence)
+                    MODULE.fetch(MODULE.AFM_CSV_URL, Path(tmp) / "register.csv", evidence)
                 self.assertEqual(json.loads(evidence.read_text())["error_type"], "URLError")
         finally:
             MODULE.urllib.request.build_opener = original
