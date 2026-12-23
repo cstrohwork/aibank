@@ -1,0 +1,30 @@
+import tempfile,unittest
+from pathlib import Path
+from dataclasses import replace
+from unittest.mock import patch
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import stage_mnb_amundi_catalogue as a
+def fixture(r):
+ return ' '.join([r.fund,a.MANAGER,'2026. augusztus 27.','2025.12.31','2026.06.30','Érték (HUF)','magyar forint',r.unit_isin,*(f'{x:,}'.replace(',',' ') for x in r.nav+r.totals)])+'\nIV.     Az értékpapírállomány összetétele\nISIN 2025.12.31 2026.06.30\nIssuer One - US67066G1040   US67066G1040   100   0    P\nFund unit   HU0000706635   0   250   P\nV.  Elemzés\n'
+class Test(unittest.TestCase):
+ def setUp(self):
+  self.r=replace(a.REPORTS[1],row_count=2,totals=(100,250),nav=(110,260))
+ def test_layout_heading_and_duplicate_isin_in_label(self):
+  f=a.parse_text(self.r,fixture(self.r));self.assertEqual([x['reported_isin'] for x in f['reported_rows']],['US67066G1040','HU0000706635'])
+ def test_fail_closed_wrong_total_or_duplicate(self):
+  t=fixture(self.r)
+  with self.assertRaises(ValueError):a.parse_text(self.r,t.replace('100   0','101   0'))
+  with self.assertRaises(ValueError):a.parse_text(self.r,t.replace('HU0000706635','US67066G1040'))
+  with self.assertRaises(ValueError):a.parse_text(self.r,t.replace('2025.12.31','2025.12.30'))
+ def test_no_row_inferred_from_unit_metadata(self):
+  f=dict(**a.parse_text(self.r,fixture(self.r)),record_id=a.RECORD,attachment_id=self.r.attachment,source_record_key=self.r.key,source_url=a.META,attachment_url=self.r.url,document_origin='Eredeti',publication_display_local='2026.08.27. 17:54:06',publication_display_timezone=None,raw_metadata_sha256='a'*64,raw_metadata_bytes=1,raw_pdf_sha256='b'*64,raw_pdf_bytes=1,retrieved_at='2026-12-23T23:00:00+00:00',source_vintage_available_from='2026-12-23T23:00:00+00:00',source_payload_kind='transformed_redacted_factual_extract')
+  with tempfile.TemporaryDirectory() as td:
+   root=Path(td);q=a.stage(f,root);self.assertEqual(q,a.stage(f,root));self.assertEqual(q['counts']['positions'],2);self.assertEqual(q['counts']['quarantined'],4);self.assertEqual(q['counts']['securities'],2)
+   import json
+   rows=[json.loads(x) for x in (root/q['bundle']/'positions.jsonl').read_text().splitlines()]
+   self.assertTrue(all(x['shares'] is None and x['native_currency'] is None and x['market_value'] is None and x['ultimate_parent_id'] is None for x in rows))
+   self.assertEqual(len({x['holder_observation_id'] for x in rows}),1)
+ def test_no_reacquire_predecessor(self):
+  with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+a.RECORD+'&id=934807')
+if __name__=='__main__':unittest.main()
