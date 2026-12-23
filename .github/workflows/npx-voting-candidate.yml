@@ -39,7 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_npx_voting.py' -v
       - name: Resume previous candidate if explicitly supplied
         env:
-          PREVIOUS: ${{ inputs.previous_release }}
+          PREVIOUS: ${{ inputs.previous_release || 'npx-voting-candidate-51226653464-1' }}
         run: |
           mkdir -p candidate
           if [ -n "$PREVIOUS" ]; then
@@ -49,7 +49,7 @@ jobs:
           fi
       - name: Load bounded batch using existing checksum-verified SEC archive
         run: |
-          python scripts/npx_voting.py --archive-root CapitalSignal/data --db candidate/voting.sqlite --manifest candidate/manifest.json --source-commit "$GITHUB_SHA" --limit 30 --seconds 540
+          python scripts/npx_voting.py --archive-root CapitalSignal/data --db candidate/voting.sqlite --manifest candidate/manifest.json --source-commit "$GITHUB_SHA" --limit 80 --seconds 540
       - name: Retain candidate and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,6 +60,7 @@ jobs:
           if-no-files-found: warn
       - name: Publish immutable candidate only after integrity gates
         run: |
+          test "$(stat -c %s candidate/voting.sqlite)" -lt 1500000000
           TAG="npx-voting-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" candidate/voting.sqlite candidate/manifest.json --target "$GITHUB_SHA" --prerelease --title "N-PX voting database candidate $GITHUB_RUN_ID" --notes "Bounded, as-filed public SEC voting data. Not a production release or complete annual coverage."
           gh release view "$TAG" --json url,assets
