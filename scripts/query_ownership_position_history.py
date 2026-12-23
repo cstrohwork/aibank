@@ -48,6 +48,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
               AND (? IS NULL OR filing_date <= ?)
         ORDER BY filing_date, accepted_at NULLS LAST, accession
     """, [lane, reporter_id, portfolio_date, filed_through, filed_through]).fetchall()
+    starts_with_original = bool(filings) and filings[0][3] == "original"
     filings_by_date = {}
     for row in filings:
         filings_by_date.setdefault(row[1], []).append(row[0])
@@ -113,8 +114,11 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
             if uncertain:
                 status = "lineage_unresolved"
             elif previous is None:
-                first = row[8]
-                status = "first_disclosed"
+                if starts_with_original:
+                    first = row[8]
+                    status = "first_disclosed"
+                else:
+                    status = "lineage_unresolved"
             elif amounts != previous[1]:
                 last_update = row[8]
                 status = "amounts_changed"
@@ -122,6 +126,8 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
                 status = "unchanged_amounts"
             previous = instrument, amounts, row[6]
 
+        if sources and not starts_with_original:
+            blocked.append("missing_original_filing")
         if len(same_day) > 1:
             blocked.append("same_day_states_collapsed")
 

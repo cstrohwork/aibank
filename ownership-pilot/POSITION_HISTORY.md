@@ -11,8 +11,8 @@ python scripts/query_ownership_position_history.py "$SNAPSHOT" "$MANIFEST_SHA256
 The cutoff uses the official public filing date, inclusive. Omit it to see the latest restatement in the pinned archive. Each event represents the end of one filing date. The response retains the accessions, revisions and acceptance timestamps that were visible by that date. Same-day intermediate states are outside the daily read contract.
 
 - `portfolio_date` is the period of the holdings disclosure.
-- `first_public_filing_date` is the first observed public date of the current continuous position in the reviewed archive. It is unavailable when the lineage cannot be resolved across filings.
-- `last_position_update_filing_date` is the most recent later filing that changed that position’s disclosed shares or USD value. It stays null until a change can be matched. An unrelated amendment or republication of identical amounts does not advance it.
+- `first_public_filing_date` is the first verified public date of the current continuous position in the reviewed archive. The date is unavailable when the filing history begins with an amendment or the position lineage cannot be resolved. An amendment can still supply the latest source line.
+- `last_position_update_filing_date` is the most recent later filing that changed that position’s disclosed shares or USD value. It stays null until a change can be matched between verified source lines, including when the first disclosure date is unavailable. An unrelated amendment or republication of identical amounts does not advance it.
 - `latest_source_filing_date` is the public date of the currently selected source line. A restatement may advance this date while leaving the position’s reported amounts unchanged.
 - `accepted_at` is the independently retained acceptance instant when available. It can precede the official public filing date. `transaction_date` stays null because this SEC holdings reader has no transaction-date evidence.
 

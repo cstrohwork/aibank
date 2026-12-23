@@ -101,6 +101,24 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertEqual(result["positions"][0]["shares"], "9.123456789123456789")
         self.assertIsNone(result["last_position_update_filing_date"])
 
+    def test_replacements_without_original_do_not_establish_first_disclosure(self):
+        for lane, cik in (("firm", "0000000001"), ("fund", "0000000002")):
+            with self.subTest(lane=lane):
+                self.load(1, "2026-11-12", [(KDP, "9", "100")], lane=lane, cik=cik, revision="RESTATEMENT")
+                initial = self.read(lane=lane, cutoff="2026-11-12")["latest"]
+                self.assertEqual(initial["status"], "lineage_unresolved")
+                self.assertIn("missing_original_filing", initial["lineage_limits"])
+                self.assertEqual(initial["latest_source_filing_date"], date(2026, 11, 12))
+                self.assertIsNone(initial["first_public_filing_date"])
+                self.assertIsNone(initial["last_position_update_filing_date"])
+
+                self.load(2, "2026-11-20", [(KDP, "10", "100")], lane=lane, cik=cik, revision="RESTATEMENT")
+                verified_update = self.read(lane=lane)["latest"]
+                self.assertEqual(verified_update["status"], "amounts_changed")
+                self.assertIn("missing_original_filing", verified_update["lineage_limits"])
+                self.assertIsNone(verified_update["first_public_filing_date"])
+                self.assertEqual(verified_update["last_position_update_filing_date"], date(2026, 11, 20))
+
     def test_duplicate_and_ambiguous_same_day_rows_withhold_dates(self):
         self.load(1, "2026-11-10", [(KDP, "20", "50")])
         self.load(2, "2026-11-11", [(KDP, "20", "50")], revision="NEW HOLDINGS")
