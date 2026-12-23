@@ -194,6 +194,83 @@ class InternationalOwnershipStageTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.StageError, "share-class"):
             MODULE.parse_fca_tr1_text(bad)
 
+    def test_afm_threshold_components_are_idempotent_and_not_parent_rolled(self):
+        headers = list(MODULE.AFM_HEADERS)
+        # Use the regulator's published column order rather than set order.
+        headers = [
+            "Datum meldingsplicht", "Uitgevende instelling", "Meldingsplichtige", "Kvk-nr",
+            "Plaats", "Soort aandeel", "Kapitaalbelang", "Stemrecht",
+            "Wijze van beschikken", "Aantal aandelen", "Aantal stemmen",
+            "Aantal equivalente aandelen", "Soort aandeel ENG", "Toelichting",
+            "Soort aandeel procentuele verdeling", "Totale deelneming",
+            "Rechtstreeks reëel", "Rechtstreeks potentieel", "Middellijk reëel",
+            "Middellijk potentieel", "Totaal kapitaalbelang", "Rechtstreeks", "Middellijk",
+        ]
+        current = {
+            "Datum meldingsplicht": "2026-12-21 00:00:00",
+            "Uitgevende instelling": "Example N.V.",
+            "Meldingsplichtige": "Example Group plc",
+            "Kvk-nr": "12345678",
+            "Plaats": "Amsterdam",
+            "Soort aandeel": "Gewoon aandeel",
+            "Kapitaalbelang": "Reëel",
+            "Stemrecht": "Reëel",
+            "Wijze van beschikken": "Middellijk<BR>(Example Manager Ltd)",
+            "Aantal aandelen": "2049560.00000",
+            "Aantal stemmen": "2049560.00000",
+            "Aantal equivalente aandelen": "",
+            "Soort aandeel ENG": "Ordinary share",
+            "Toelichting": "",
+            "Soort aandeel procentuele verdeling": "Kapitaalbelang",
+            "Totale deelneming": "4,91 %",
+            "Rechtstreeks reëel": "0,00 %",
+            "Rechtstreeks potentieel": "0,00 %",
+            "Middellijk reëel": "4,91 %",
+            "Middellijk potentieel": "0,00 %",
+            "Totaal kapitaalbelang": "",
+            "Rechtstreeks": "",
+            "Middellijk": "",
+        }
+        old = dict(current, **{"Datum meldingsplicht": "2025-12-31 00:00:00"})
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "afm.csv"
+            with csv_path.open("w", encoding="cp1252", newline="") as handle:
+                writer = MODULE.csv.DictWriter(handle, fieldnames=headers, delimiter=";", quoting=MODULE.csv.QUOTE_ALL)
+                writer.writeheader()
+                writer.writerow(current)
+                writer.writerow(current)
+                writer.writerow(old)
+                handle.write("\"Disclaimer CSV\"\r\n\"Datum laatste update 23 Dec 2026\"\r\n")
+            args = argparse.Namespace(
+                input_csv=str(csv_path), output_root=str(Path(tmp) / "out"),
+                source_url="https://www.afm.nl/export.aspx?format=csv&type=test",
+                source_record_id="afm-full-2026-12-23", since="2026-01-01",
+                retrieved_at="2026-12-23T06:36:47Z",
+            )
+            first = MODULE.stage_afm(args)
+            second = MODULE.stage_afm(args)
+            manifest = json.loads((first / "manifest.json").read_text())
+            source = json.loads((first / "source_documents.jsonl").read_text())
+            position = json.loads((first / "positions.jsonl").read_text())
+            quarantine = json.loads((first / "quarantine.jsonl").read_text())
+        self.assertEqual(first, second)
+        self.assertEqual(manifest["counts"]["positions"], 1)
+        self.assertEqual(manifest["counts"]["quarantined"], 1)
+        self.assertEqual(quarantine["reason"], "exact_source_duplicate_held_out")
+        self.assertEqual(source["source_last_update_date"], "2026-12-23")
+        self.assertEqual(source["coverage_denominator"]["raw_disclosure_components_in_full_export"], 3)
+        self.assertEqual(position["portfolio_as_of_date"], "2026-12-21")
+        self.assertIsNone(position["trade_date"])
+        self.assertIsNone(position["original_public_filing_date"])
+        self.assertIsNone(position["latest_position_specific_amendment_date"])
+        self.assertIsNone(position["native_currency"])
+        self.assertEqual(position["total_participation_pct"], "4.91")
+        self.assertEqual(position["parent_rollup_status"], "unknown_not_inferred")
+        self.assertEqual(
+            position["aggregation_eligibility"],
+            "withheld_pending_notification_and_share_class_reconciliation",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
