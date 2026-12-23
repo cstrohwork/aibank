@@ -1,0 +1,1171 @@
+{
+  "approval_state": "candidate_pending_supervisor_and_75_review_not_frozen",
+  "canonical_release_verified": false,
+  "eu_reviewed_members": [
+    "NL",
+    "BE",
+    "FR",
+    "SE",
+    "ES"
+  ],
+  "freeze_deadline": "2027-01-05",
+  "global_market_ownership_denominator": null,
+  "integration_target": "2027-01-29",
+  "metric_rules": [
+    "Denominators describe same-unit bounded source scope or are null; never market coverage.",
+    "Processed 0 means no source-stage evidence, not zero ownership; missing source denominator remains null.",
+    "Source row, document, portfolio key and archive measures are nonadditive; distinct as-of vintages are nonadditive. Never sum as market ownership.",
+    "Stage records not canonical ownership or verified production. Only #75 owns reconciliation/merge/release. #53 shared identity contract; #21 supervisor reads candidate and independently validates.",
+    "Licensing exclusions are source-specific, not country-wide claims. No scraping, paywalls, new accounts, outreach or bypass.",
+    "Only exact validated source-window receipts count; trace source date, license and artifact; time-limited artifacts require timely authorized #75 retention."
+  ],
+  "owner_deadline": "2027-01-31",
+  "priority_markets": [
+    "GB",
+    "EU",
+    "CA",
+    "JP",
+    "AU",
+    "HK",
+    "SG"
+  ],
+  "schema_version": "international-source-inventory-freeze-candidate-v1",
+  "snapshot_as_of": "2026-12-23",
+  "source_only": true,
+  "sources": [
+    {
+      "acquisition_route": "No authorized anonymous position report discovered",
+      "canonical_release_verified": false,
+      "constraints": "Registered holders and nominees are not verified beneficial owners. No outreach, fee, account, or bulk access. The existence of the statutory route is not evidence of a monthly report licence.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No lawful public feed demonstrated; not a market estimate.",
+          "processed": 0,
+          "scope": "authorized public reports",
+          "unit": "issuer_monthly_registers"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/122",
+        "https://equiniti.com/uk/services/eq-boardroom/eq-insight/",
+        "https://www.legislation.gov.uk/ukpga/2006/46/section/116"
+      ],
+      "frequency": "monthly target",
+      "jurisdiction": "GB",
+      "license_conditions": "Section 116 request and purpose requirements; inspection/copies distinct; no authorization for commercial monthly bulk register. Secure registrar portal not public.",
+      "license_state": "unverified",
+      "license_url": "https://www.legislation.gov.uk/ukpga/2006/46/section/116",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Monitor public issuer reports with explicit reuse permission; do not request register copies or enter portals.",
+      "source_budget": null,
+      "source_id": "gb_registrar_monthly",
+      "source_kind": "registered_holder_monthly",
+      "source_url": "https://equiniti.com/uk/services/eq-boardroom/eq-insight/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Free NSM search/CSV and bounded document retrieval; no bulk API assumed",
+      "canonical_release_verified": false,
+      "constraints": "Threshold crossing, notification and initial publication distinguished; not full ownership; derivatives not shares.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "One verified sample; no discovery census.",
+          "processed": 1,
+          "scope": "public NSM TR-1 discovery population",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/122",
+        "https://github.com/cstrohwork/aibank/pull/132",
+        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "GB",
+      "license_conditions": "Public filings; FCA terms and source-specific rights apply; do not assume broad redistribution.",
+      "license_state": "conditional",
+      "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Freeze a bounded official search time window and distinct record denominator; stage incremental documents.",
+      "source_budget": "12 documents per run, serial and bounded backoff",
+      "source_id": "gb_fca_tr1",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.fca.org.uk/markets/primary-markets/regulatory-disclosures/national-storage-mechanism",
+      "stage_state": "bounded_source_stage",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Public exact workbook link; checksum-pinned, preserve factual redacted extract",
+      "canonical_release_verified": false,
+      "constraints": "One asset owner, Brunel/LPPI distinct pools; summary totals and historical vintages nonadditive; not registered or legal/beneficial position proof.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 13,
+          "detail": "13 disclosed workbook links; 2 validated priority vintages.",
+          "processed": 2,
+          "scope": "all links June 2023 through June 2026 (observed Dec 23)",
+          "unit": "quarterly_archive_links"
+        },
+        {
+          "as_of": "2026-12-23",
+          "denominator": 3,
+          "detail": "March 2026 listed but pending; September 2026 not yet listed.",
+          "processed": 2,
+          "scope": "owner-priority quarter ends 2025Q4–2026Q3 listed",
+          "unit": "quarterly_archive_links"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/132",
+        "https://github.com/cstrohwork/aibank/pull/154",
+        "https://github.com/cstrohwork/aibank/actions/runs/51365716480/artifacts/17675857486",
+        "https://www.data.gov.uk/dataset/a6b2ca03-c9f5-46ca-918f-e71a952984f0/ea-pension-fund-investment-holdings4"
+      ],
+      "frequency": "quarterly (>=3 month lag)",
+      "jurisdiction": "GB",
+      "license_conditions": "OGL factual positions attribution; third-party GICS/ICB and original raw Brunel workbook excluded from redistribution.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Acquire March 2026 Brunel; re-check September listing; reconcile instruments/parents before canonical.",
+      "source_budget": "One workbook per source run, no retry storm",
+      "source_id": "gb_eapf_quarterly",
+      "source_kind": "pension_fund_disclosed_positions",
+      "source_url": "https://www.eapf.org.uk/investment/companies-we-invest-in",
+      "stage_state": "bounded_source_stage",
+      "vintages": [
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51365716480/artifacts/17675857486",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "mixed look-through; 30 nonadditive summary rows excluded",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/154",
+          "portfolio_as_of_date": "2025-12-31",
+          "quarantine_entries": 4923,
+          "source_position_observations": 4923
+        },
+        {
+          "artifact_url": null,
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "mixed positions, 46 repeat rows held",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/132",
+          "portfolio_as_of_date": "2026-06-30",
+          "quarantine_entries": 490,
+          "source_position_observations": 4381
+        }
+      ]
+    },
+    {
+      "acquisition_route": "Official CSV full export",
+      "canonical_release_verified": false,
+      "constraints": "Register may not be fully updated; components/notifications not additive across dates or instruments.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 313466,
+          "detail": "Full export denominator; not universe; 130 issuers/1199 notifying persons per receipt.",
+          "processed": null,
+          "scope": "full published AFM export",
+          "unit": "export_components"
+        },
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "3515 notifications, 208 notifying persons, 451 issuer-share-class observations; 4 exact duplicates held, date scope distinct from full export.",
+          "processed": 80492,
+          "scope": "2026 selected records",
+          "unit": "unique_disclosure_components"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/128",
+        "https://github.com/cstrohwork/aibank/pull/131",
+        "https://github.com/cstrohwork/aibank/actions/runs/51268510939/artifacts/17635034590"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "NL",
+      "license_conditions": "Attribution and register warning; source vendor integration discussed by AFM; retain source and incomplete register caveat.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.afm.nl/en/over-de-afm/over-deze-website",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Reconcile event components and evidence-backed IDs; preserve full-export and in-window denominators apart.",
+      "source_budget": "One CSV <=256MiB; serial",
+      "source_id": "nl_afm_substantial",
+      "source_kind": "threshold_components",
+      "source_url": "https://www.afm.nl/en/sector/registers/meldingenregisters/substantiele-deelnemingen",
+      "stage_state": "bounded_source_stage",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Public linked issuer PDFs",
+      "canonical_release_verified": false,
+      "constraints": "Not complete ownership, latest valid reports only; below-minimum nonincluded.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-22",
+          "denominator": 107,
+          "detail": "3 retrieved source PDFs; 11 notification groups, 134 quantified lines, 118 staged components, ambiguity quarantined.",
+          "processed": 3,
+          "scope": "2026-12-22 published issuer snapshot index",
+          "unit": "issuer_pdf_links"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/134",
+        "https://github.com/cstrohwork/aibank/actions/runs/51281451108"
+      ],
+      "frequency": "event-driven current snapshot",
+      "jurisdiction": "BE",
+      "license_conditions": "CC BY 4.0 (lane receipt); valid threshold notifications only; attribution required.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.fsma.be/en/disclaimer-copyright",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Advance next 12 or fewer distinct documents with immutable document checkpoints.",
+      "source_budget": "12 docs/run; max16MiB/document; serial bounded retry",
+      "source_id": "be_fsma_threshold",
+      "source_kind": "threshold_snapshot",
+      "source_url": "https://www.fsma.be/en/shareholding-structure-0",
+      "stage_state": "bounded_source_stage",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Public OAM API category 023000, technical send window 2026",
+      "canonical_release_verified": false,
+      "constraints": "Source technical send time not market dissemination or filing date; totals nonadditive.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 1117,
+          "detail": "5 source docs; 4 threshold totals from 3; 2 docs held.",
+          "processed": 5,
+          "scope": "category 023000, technical send date 2026",
+          "unit": "catalogue_documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/136",
+        "https://github.com/cstrohwork/aibank/pull/136#issuecomment-7987929650"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "FR",
+      "license_conditions": "DILA open-data route incl. notice attachments; attribution, last-update and privacy/correction duties; direct AMF website noncommercial route excluded.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Continue bounded offset/checkpoint with stable record identity; do not publish personal data.",
+      "source_budget": "12 docs/run <=16MiB/document, serial",
+      "source_id": "fr_dila_oam",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.data.gouv.fr/datasets/info-financiere",
+      "stage_state": "bounded_source_stage",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Official index-discovered ZIP, bounded exact anonymous GET",
+      "canonical_release_verified": false,
+      "constraints": "Latest revised reports only; instrument category/nominal/quantity not necessarily shares; manager numbers may conflict; no marketwide denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": 32,
+          "detail": "Latest archive revisions only; no special funds.",
+          "processed": 3,
+          "scope": "all visible Q4 2018–Q3 2026",
+          "unit": "quarterly_archive_links"
+        },
+        {
+          "as_of": "2026-12-23",
+          "denominator": 4,
+          "detail": "2026 Q2 pending.",
+          "processed": 3,
+          "scope": "owner-priority Dec25, Mar26, Jun26, Sep26",
+          "unit": "quarterly_archive_links"
+        },
+        {
+          "as_of": "2025-12-31",
+          "denominator": 706,
+          "detail": "666 active 40 inactive",
+          "processed": 706,
+          "scope": "2025Q4 archive",
+          "unit": "fund_xml_files"
+        },
+        {
+          "as_of": "2026-03-31",
+          "denominator": 711,
+          "detail": "675 active 36 inactive",
+          "processed": 711,
+          "scope": "2026Q1 archive",
+          "unit": "fund_xml_files"
+        },
+        {
+          "as_of": "2026-09-30",
+          "denominator": 724,
+          "detail": "688 active 36 inactive",
+          "processed": 724,
+          "scope": "2026Q3 archive",
+          "unit": "fund_xml_files"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/143",
+        "https://github.com/cstrohwork/aibank/pull/153",
+        "https://github.com/cstrohwork/aibank/pull/156",
+        "https://github.com/cstrohwork/aibank/actions/runs/51326749574/artifacts/17659563691",
+        "https://github.com/cstrohwork/aibank/actions/runs/51364122693/artifacts/17675623414",
+        "https://github.com/cstrohwork/aibank/actions/runs/51375168159/artifacts/17680581748"
+      ],
+      "frequency": "quarterly (2 month delay)",
+      "jurisdiction": "SE",
+      "license_conditions": "Free attributed processing/reuse; preserve FI source and date.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.fi.se/en/about-fi/about-fi.se/open-data/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Stage Q2 and use #53+#75 dated security/fund/manager resolution and original first-disclosure lineage if independently documented.",
+      "source_budget": "1 ZIP <=10MiB/run; 2 metadata docs <=512KiB each; local replay",
+      "source_id": "se_fi_ucits",
+      "source_kind": "fund_instrument_positions",
+      "source_url": "https://www.fi.se/en/vara-register/fund-holdings/quarterly-fund-holdings/",
+      "stage_state": "bounded_source_stage",
+      "vintages": [
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51364122693/artifacts/17675623414",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "reported positions",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/153",
+          "portfolio_as_of_date": "2025-12-31",
+          "quarantine_entries": 39515,
+          "source_position_observations": 112193
+        },
+        {
+          "artifact_bytes": 27828011,
+          "artifact_created_at": "2026-12-23T15:57:59Z",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51375168159/artifacts/17680581748",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "reported positions",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/156",
+          "portfolio_as_of_date": "2026-03-31",
+          "quarantine_entries": 40381,
+          "raw_source_bytes": 6439375,
+          "source_position_observations": 116720,
+          "source_retrieved_at": "2026-12-23T15:57:30.916361Z",
+          "throughput_note": "Artifact retained ~28s after source retrieval (included census/stage/replay/upload); independent readback reconciled all rows. Not sustained or canonical throughput."
+        },
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51326749574/artifacts/17659563691",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "reported positions",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/143",
+          "portfolio_as_of_date": "2026-09-30",
+          "quarantine_entries": 41659,
+          "source_position_observations": 122224
+        }
+      ]
+    },
+    {
+      "acquisition_route": "Official quarterly ZIP; retain raw immutable archive",
+      "canonical_release_verified": false,
+      "constraints": "Not all Spanish funds; class/series not replicated; values not shares; commercial notice gate open.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-06-30",
+          "denominator": 2086,
+          "detail": "19 not reporting; do not treat as zero; 1846 CIS, 3532 class/series.",
+          "processed": 2067,
+          "scope": "June 2026 source register",
+          "unit": "registered_portfolio_keys"
+        },
+        {
+          "as_of": "2026-06-30",
+          "denominator": 137592,
+          "detail": "130475 cash and 7117 derivative commitments distinct; not additive economically.",
+          "processed": 137592,
+          "scope": "June 2026 archive cash plus derivative observations",
+          "unit": "source_rows"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/146",
+        "https://github.com/cstrohwork/aibank/actions/runs/51339081200/artifacts/17665750462"
+      ],
+      "frequency": "quarterly holdings; monthly metadata",
+      "jurisdiction": "ES",
+      "license_conditions": "Faithful reuse and derived calculations; free-source notice before paid purchase/subscription and each data provision, separate public source link; do not commercially release until verified.",
+      "license_state": "conditional",
+      "license_url": "https://www.cnmv.es/portal/utilidades/notalegal?lang=en",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Verify exact licensing presentation before #75 release; expand adjacent priority quarter archive.",
+      "source_budget": "1 public ZIP, <=50MiB compressed, <=150MiB expanded, max 40 members and 200k rows",
+      "source_id": "es_cnmv_cis",
+      "source_kind": "fund_instrument_positions",
+      "source_url": "https://www.cnmv.es/Portal/Publicaciones/Descarga-Informacion-Individual?lang=en",
+      "stage_state": "bounded_source_stage",
+      "vintages": [
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51339081200/artifacts/17665750462",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "cash and derivative source rows, separate measures",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/146",
+          "portfolio_as_of_date": "2026-06-30",
+          "quarantine_entries": 89443,
+          "source_position_observations": 137592
+        }
+      ]
+    },
+    {
+      "acquisition_route": "Manual selected public filings; local sanitized factual replay only",
+      "canonical_release_verified": false,
+      "constraints": "No plain shares, no full portfolio/market denominator; submission date not dissemination, raw PDF not redistributed.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "3 selected notices/2 corporate filers/1 local issuer, 4 flags; raw documents not independently verified.",
+          "processed": 3,
+          "scope": "selected EDINET sample (not full catalogue)",
+          "unit": "documents"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/139",
+        "https://github.com/cstrohwork/aibank/pull/139#issuecomment-7989842320",
+        "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "JP",
+      "license_conditions": "Public factual numerical reuse subject to PDL1.0 and third-party terms; effective Dec11 EDINET terms prohibit mechanical acquisition outside API absent exception; new API registration disallowed.",
+      "license_state": "conditional",
+      "license_url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Continue lawful manual selection where justified; no automated acquisition; independently reconcile lineage.",
+      "source_budget": "Manual selection only, no API/crawler",
+      "source_id": "jp_edinet_manual",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://disclosure2.edinet-fsa.go.jp/",
+      "stage_state": "bounded_source_stage",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "Official public download linked on 3070507 and 3070517, no account",
+      "canonical_release_verified": false,
+      "constraints": "No share count/qualified security ID; publication lineage Aug11 bulletin vs Sep30 exact CSV unproven; no full NAV or market coverage.",
+      "coverage_metrics": [
+        {
+          "as_of": "2025-12-31",
+          "denominator": 1206,
+          "detail": "40 rounded zero rows",
+          "processed": 1206,
+          "scope": "domestic 2025 year-end disclosed file",
+          "unit": "source_rows"
+        },
+        {
+          "as_of": "2025-12-31",
+          "denominator": 3470,
+          "detail": "154 repeated-name rows; disclosed cutoff excludes small holdings.",
+          "processed": 3470,
+          "scope": "foreign year-end disclosed holdings >= KRW 1bn",
+          "unit": "source_rows"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/150",
+        "https://github.com/cstrohwork/aibank/actions/runs/51352186115/artifacts/17670732852",
+        "https://www.data.go.kr/data/3070517/fileData.do"
+      ],
+      "frequency": "annual",
+      "jurisdiction": "KR",
+      "license_conditions": "Government portal datasets marked unrestricted; attribution NPS/portal.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Use conservative exact CSV observed-public availability distinct from portfolio; #53/#75 reconcile names and classes.",
+      "source_budget": "Two distinct annual CSVs, bounded official catalog and replay",
+      "source_id": "kr_nps_equity",
+      "source_kind": "annual_pension_equity_positions",
+      "source_url": "https://www.data.go.kr/data/3070507/fileData.do",
+      "stage_state": "bounded_source_stage",
+      "vintages": [
+        {
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51352186115/artifacts/17670732852",
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "domestic and foreign disclosed files; one fund owner",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/150",
+          "portfolio_as_of_date": "2025-12-31",
+          "quarantine_entries": 4676,
+          "source_position_observations": 4676
+        }
+      ]
+    },
+    {
+      "acquisition_route": "Public workbook direct equity factual extracts; no raw proprietary redistribution",
+      "canonical_release_verified": false,
+      "constraints": "No durable IDs; 2 ambiguous name/risk rows, all held; no fund NAV, indirect exposures or market denominator.",
+      "coverage_metrics": [
+        {
+          "as_of": "2025-12-31",
+          "denominator": 1080,
+          "detail": "NZ domestic subset nonadditive",
+          "processed": 1080,
+          "scope": "2025-12-31 direct equities workbook global rows",
+          "unit": "source_rows"
+        },
+        {
+          "as_of": "2026-06-30",
+          "denominator": 1002,
+          "detail": "Domestic subset evidence only; 94 across both.",
+          "processed": 1002,
+          "scope": "2026-06-30 direct equities workbook global rows",
+          "unit": "source_rows"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/141",
+        "https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002"
+      ],
+      "frequency": "semiannual",
+      "jurisdiction": "NZ",
+      "license_conditions": "Accurate reproduction, source attribution, no misleading use, third-party GICS excluded; see #141 terms evidence.",
+      "license_state": "permitted_attributed",
+      "license_url": "https://www.nzsuperfund.nz/copyright/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "#53/#75 identify share classes and dated security mapping; no name-only merge.",
+      "source_budget": "Two dated direct-equity workbooks, bounded exact source pins",
+      "source_id": "nz_super_direct",
+      "source_kind": "direct_equity_positions",
+      "source_url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/",
+      "stage_state": "bounded_source_stage",
+      "vintages": [
+        {
+          "artifact_url": null,
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "direct-equity source rows",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/141",
+          "portfolio_as_of_date": "2025-12-31",
+          "quarantine_entries": null,
+          "source_position_observations": 1080
+        },
+        {
+          "artifact_url": null,
+          "canonical_eligible_rows": 0,
+          "coverage_scope": "direct-equity source rows",
+          "evidence_url": "https://github.com/cstrohwork/aibank/pull/141",
+          "portfolio_as_of_date": "2026-06-30",
+          "quarantine_entries": null,
+          "source_position_observations": 1002
+        }
+      ]
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/122"
+      ],
+      "frequency": "varies",
+      "jurisdiction": "GB",
+      "license_conditions": "Personal/noncommercial use restriction; no paid/authorized feed demonstrated.",
+      "license_state": "restricted",
+      "license_url": "https://www.vanguard.co.uk/professional",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "gb_vanguard",
+      "source_kind": "fund_holdings",
+      "source_url": "https://www.vanguard.co.uk/professional",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/122"
+      ],
+      "frequency": "varies",
+      "jurisdiction": "GB",
+      "license_conditions": "Noncommercial restriction, stated adviser exception not assumed.",
+      "license_state": "restricted",
+      "license_url": "https://www.ishares.com/uk/individual/en",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "gb_ishares",
+      "source_kind": "fund_holdings",
+      "source_url": "https://www.ishares.com/uk/individual/en",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/134",
+        "https://github.com/cstrohwork/aibank/pull/150"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "CA",
+      "license_conditions": "Prior lane SEDAR+/SEDI automated/commercial reuse unresolved or restricted. No qualifying permission.",
+      "license_state": "unverified",
+      "license_url": "https://www.sedarplus.ca/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "ca_sedar_sedi",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.sedarplus.ca/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/141"
+      ],
+      "frequency": "annual",
+      "jurisdiction": "CA",
+      "license_conditions": "Noncommercial and copying/scraping restrictions.",
+      "license_state": "restricted",
+      "license_url": "https://www.bci.ca/terms-of-use/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "ca_bci",
+      "source_kind": "pension_fund_investment_inventory",
+      "source_url": "https://www.bci.ca/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/141",
+        "https://www.lacaisse.com/en/conditions-of-use"
+      ],
+      "frequency": "annual",
+      "jurisdiction": "CA",
+      "license_conditions": "Public/commercial exploitation and copying restricted absent specific exception.",
+      "license_state": "restricted",
+      "license_url": "https://www.lacaisse.com/en/conditions-of-use",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "ca_lacaisse",
+      "source_kind": "statutory_investment_list",
+      "source_url": "https://www.lacaisse.com/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.cppinvestments.com/",
+        "https://github.com/cstrohwork/aibank/issues/20"
+      ],
+      "frequency": "annual",
+      "jurisdiction": "CA",
+      "license_conditions": "No source-specific commercial reuse clearance established in this bounded review. Public disclosure not a licence; no files acquired.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "ca_cpp",
+      "source_kind": "pension_fund_holdings",
+      "source_url": "https://www.cppinvestments.com/",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/146",
+        "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1"
+      ],
+      "frequency": "quarterly",
+      "jurisdiction": "CA",
+      "license_conditions": "Open Government Licence Canada, but asset aggregates only; no named security positions.",
+      "license_state": "not_applicable_to_positions",
+      "license_url": "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "ca_statscan",
+      "source_kind": "aggregate_pension_assets",
+      "source_url": "https://open.canada.ca/data/en/dataset/b2f8dea9-37c3-45d1-9b23-223b678c18d1",
+      "stage_state": "excluded_wrong_grain",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/146",
+        "https://www.gpif.go.jp/en/disclaimer/"
+      ],
+      "frequency": "annual",
+      "jurisdiction": "JP",
+      "license_conditions": "Nonpersonal reproduction limited except as permitted by law; annual-report commercial-use prior contact requirement; third-party rights.",
+      "license_state": "restricted",
+      "license_url": "https://www.gpif.go.jp/en/disclaimer/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "jp_gpif",
+      "source_kind": "pension_fund_holdings",
+      "source_url": "https://www.gpif.go.jp/en/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/152",
+        "https://github.com/cstrohwork/aibank/actions/runs/51362387257"
+      ],
+      "frequency": "unknown",
+      "jurisdiction": "AU",
+      "license_conditions": "Official index HTTP403; rights unresolved; no bypass.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "au_future_fund",
+      "source_kind": "pension_fund_positions",
+      "source_url": "https://www.futurefund.gov.au/investment/how-we-invest/what-we-invest-in",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-06-30",
+          "denominator": 5,
+          "detail": "Five observed links; no authorized files or positions acquired.",
+          "processed": 0,
+          "scope": "PSSap June 2026 catalog only",
+          "unit": "option_download_links"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/152",
+        "https://www.csc.gov.au/disclaimer"
+      ],
+      "frequency": "semiannual",
+      "jurisdiction": "AU",
+      "license_conditions": "CSC disclaimer does not establish portfolio workbook commercial reuse.",
+      "license_state": "unverified",
+      "license_url": "https://www.csc.gov.au/disclaimer",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "au_csc",
+      "source_kind": "superannuation_option_holdings",
+      "source_url": "https://www.csc.gov.au/members/investment/how-we-invest/what-we-invest-in?scheme=pssap",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/152",
+        "https://tcorp.nsw.gov.au/terms-of-use/"
+      ],
+      "frequency": "unknown",
+      "jurisdiction": "AU",
+      "license_conditions": "Website commercial reproduction excluded without authorization.",
+      "license_state": "restricted",
+      "license_url": "https://tcorp.nsw.gov.au/copyright/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "au_tcorp",
+      "source_kind": "asset_manager_holdings",
+      "source_url": "https://tcorp.nsw.gov.au/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.australiansuper.com/terms-of-use-and-disclaimer",
+        "https://github.com/cstrohwork/aibank/pull/141"
+      ],
+      "frequency": "semiannual",
+      "jurisdiction": "AU",
+      "license_conditions": "Terms restrict automated extraction, storage, derivative works/commercial gain; statutory disclosure not license.",
+      "license_state": "restricted",
+      "license_url": "https://www.australiansuper.com/terms-of-use-and-disclaimer",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "au_australiansuper",
+      "source_kind": "option_portfolio_holdings",
+      "source_url": "https://www.australiansuper.com/investments/what-we-invest-in",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/141"
+      ],
+      "frequency": "semiannual",
+      "jurisdiction": "AU",
+      "license_conditions": "Commercial reuse requires written permission per prior lane review.",
+      "license_state": "restricted",
+      "license_url": "https://www.statesuper.nsw.gov.au/terms-of-use",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "au_statesuper",
+      "source_kind": "option_portfolio_holdings",
+      "source_url": "https://www.statesuper.nsw.gov.au/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+        "https://www.info.gov.hk/gia/general/201703/24/P2017032000373.htm"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "HK",
+      "license_conditions": "Terms prohibit programmatic/mechanical access, systematic compilation and third-party redistribution without permission.",
+      "license_state": "restricted",
+      "license_url": "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "hk_hkex_di",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.hkexnews.hk/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/150"
+      ],
+      "frequency": "varies",
+      "jurisdiction": "HK",
+      "license_conditions": "Prior MPFA disclosures aggregate only; no named holdings.",
+      "license_state": "not_applicable_to_positions",
+      "license_url": "https://data.gov.hk/en-datasets",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "hk_mpfa",
+      "source_kind": "fund_aggregate_assets",
+      "source_url": "https://data.gov.hk/en-datasets",
+      "stage_state": "excluded_wrong_grain",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.sgx.com/terms-use"
+      ],
+      "frequency": "event-driven",
+      "jurisdiction": "SG",
+      "license_conditions": "Materials personal/noncommercial; no public/commercial modification, systematic compilation or distribution.",
+      "license_state": "restricted",
+      "license_url": "https://www.sgx.com/terms-use",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "sg_sgx_notifications",
+      "source_kind": "threshold_notifications",
+      "source_url": "https://www.sgx.com/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.gic.com.sg/who-we-are/faqs/",
+        "https://www.gic.com.sg/uploads/sites/2/2025/07/GIC-Report-FY202425.pdf#page=61"
+      ],
+      "frequency": "unknown",
+      "jurisdiction": "SG",
+      "license_conditions": "Detailed monthly/quarterly holdings reports go to government, not demonstrated public; public aggregate not substitute.",
+      "license_state": "unverified",
+      "license_url": null,
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "sg_gic",
+      "source_kind": "sovereign_fund_positions",
+      "source_url": "https://www.gic.com.sg/who-we-are/faqs/",
+      "stage_state": "excluded_pending_rights",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/cstrohwork/aibank/pull/141"
+      ],
+      "frequency": "varies",
+      "jurisdiction": "SG",
+      "license_conditions": "Business entity data, not security-position disclosure.",
+      "license_state": "not_applicable_to_positions",
+      "license_url": "https://www.acra.gov.sg/resources/open-data-initiative/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "sg_acra",
+      "source_kind": "business_entity_register",
+      "source_url": "https://www.acra.gov.sg/resources/open-data-initiative/",
+      "stage_state": "excluded_wrong_grain",
+      "vintages": []
+    },
+    {
+      "acquisition_route": "No acquisition",
+      "canonical_release_verified": false,
+      "constraints": "No qualifying records acquired; market denominator unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-23",
+          "denominator": null,
+          "detail": "No qualifying records acquired; market denominator unknown.",
+          "processed": 0,
+          "scope": "qualifying authorized record population",
+          "unit": "source_position_observations"
+        }
+      ],
+      "evidence_urls": [
+        "https://www.nbim.no/en/disclaimer/",
+        "https://www.nbim.no/en/terms-of-use-holdings-data-in-snowflake-marketplace/",
+        "https://github.com/cstrohwork/aibank/pull/146"
+      ],
+      "frequency": "semiannual",
+      "jurisdiction": "NO",
+      "license_conditions": "Website reproduction only personal/noncommercial; repeated/systematic/automatic copy forbidden; separately licensed marketplace route requires account not authorized.",
+      "license_state": "restricted",
+      "license_url": "https://www.nbim.no/en/disclaimer/",
+      "marketwide_ownership_denominator": null,
+      "next_action": "Re-evaluate only documented source-specific public/commercial permission; no outreach or account creation.",
+      "source_budget": null,
+      "source_id": "no_nbim_web",
+      "source_kind": "sovereign_fund_positions",
+      "source_url": "https://www.nbim.no/en/",
+      "stage_state": "excluded_pending_permission",
+      "vintages": []
+    }
+  ],
+  "supplemental_markets": [
+    "KR",
+    "NZ",
+    "NO"
+  ],
+  "unknown_other_eu_member_coverage": true
+}
