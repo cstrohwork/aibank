@@ -1,0 +1,51 @@
+import sys,unittest,tempfile,json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import stage_fca_tr1_sample as s
+
+ID=s.IDS[0];NOW='2026-12-23T16:05:00Z'
+def fixture():
+    return b'''<html><body><p>RNS Number : 1234G</p><p>Example Issuer</p><p>08 December 2026</p>
+<h1>TR-1: Standard form for notification of major holdings</h1>
+<p>1. Issuer Details</p><p>ISIN</p><p>GB00B0SWJX34</p><p>Issuer Name</p><p>Example Issuer</p>
+<p>3. Details of person subject to the notification obligation</p><p>Name</p><p>BlackRock, Inc.</p>
+<p>5. Date on which the threshold was crossed or reached</p><p>04-Dec-2026</p>
+<p>6. Date on which Issuer notified</p><p>07-Dec-2026</p>
+<table><tr><td>Resulting situation on the date on which threshold was crossed or reached</td><td>5.05</td><td>2.79</td><td>7.84</td><td>37577278</td></tr></table>
+<p>Class/Type of shares ISIN code(if possible)</p>
+<table><tr><td>GB00B0SWJX34</td><td></td><td>24138668</td><td></td><td>5.05</td></tr>
+<tr><td>Sub Total 8.A</td><td>24138668</td><td>5.05%</td></tr>
+<tr><td>Sub Total 8.B1</td><td></td><td>10333722</td><td>2.15%</td></tr>
+<tr><td>Sub Total 8.B2</td><td></td><td>3104888</td><td>0.64%</td></tr></table>
+<p>PRIVATE_CONTACT_FIXTURE do not distribute</p></body></html>'''
+class TestFcaSample(unittest.TestCase):
+    def test_dates_and_independent_table(self):
+        f=s.parsed_facts(fixture(),ID,NOW)
+        self.assertEqual(f['threshold_crossing_date'],'2026-12-04')
+        self.assertEqual(f['source_document_publication_date'],'2026-12-08')
+        self.assertEqual(f['issuer_notified_date'],'2026-12-07')
+        for k in ('portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','direct_voting_rights'):
+            self.assertIsNone(f[k])
+        self.assertEqual(f['indirect_voting_rights'],'24138668')
+        self.assertEqual(f['rights_component_minus_total'],'0')
+        self.assertNotIn('PRIVATE_CONTACT_FIXTURE',json.dumps(f))
+    def test_different_totals_preserved_and_mismatch_fails_closed(self):
+        f=s.parsed_facts(fixture().replace(b'37577278',b'37577279'),ID,NOW)
+        self.assertEqual(f['rights_component_minus_total'],'-1')
+        self.assertIn('reported_total_rights_vs_component_residual_preserved',f['quarantine_reasons'])
+        for bad in (fixture().replace(b'GB00B0SWJX34',b'JE00BJXN4P16',1),
+                    fixture().replace(b'BlackRock, Inc.',b'Personal holder'),
+                    fixture().replace(b'24138668</td><td>5.05%',b'24138669</td><td>5.05%')):
+            with self.assertRaises(s.StageError):s.parsed_facts(bad,ID,NOW)
+    def test_replay_and_redacted_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            o=Path(td);f=s.parsed_facts(fixture(),ID,NOW)
+            r=s.stage(f,o);self.assertEqual(r,s.stage(f,o));b=(o/r['manifest_path']).parent
+            self.assertEqual(r['counts']['quarantined'],1);self.assertFalse(list(o.rglob('*.html')))
+            pos=json.loads((b/'positions.jsonl').read_text())
+            self.assertIsNone(pos['shares']);self.assertIsNone(pos['ultimate_parent_id'])
+            self.assertIsNone(pos['portfolio_as_of_date'])
+            self.assertNotIn('PRIVATE_CONTACT_FIXTURE',(b/'source.json').read_text())
+            (b/'positions.jsonl').write_text('tampered')
+            with self.assertRaises(s.StageError):s.stage(f,o)
+if __name__=='__main__':unittest.main()
