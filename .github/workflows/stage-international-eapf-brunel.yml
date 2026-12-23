@@ -9,6 +9,7 @@ on:
       - 'CapitalSignal/data/international/staging/eapf-brunel-*'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: international-eapf-brunel-${{ github.head_ref }}
   cancel-in-progress: true
@@ -33,17 +34,23 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_eapf_brunel.py -v
           python -m py_compile scripts/stage_eapf_brunel.py
-      - name: Acquire exact authorized archive and redact third-party fields
+      - name: Retrieve original pinned acquisition internally
+        uses: actions/download-artifact@v4
+        with:
+          name: eapf-2025q4-acquisition
+          run-id: 51363954688
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/eapf-original
+      - name: Stage pinned archived facts and redact third-party fields
         run: |
           set -euo pipefail
           mkdir -p eapf-handoff
           descriptor=CapitalSignal/data/international/staging/eapf-brunel-20251231-descriptor.json
           status=CapitalSignal/data/international/staging/eapf-brunel-status.json
-          url=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_url"])' "$descriptor")
-          trap 'rm -f "$RUNNER_TEMP/eapf-brunel.xlsx"' EXIT
-          curl --fail --silent --show-error --max-time 60 --max-filesize 10485760 "$url" -o "$RUNNER_TEMP/eapf-brunel.xlsx"
-          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-brunel.xlsx" "$descriptor" eapf-handoff/staged eapf-handoff/receipt.json
-          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-brunel.xlsx" "$descriptor" eapf-handoff/staged "$RUNNER_TEMP/eapf-replay.json"
+          trap 'rm -rf "$RUNNER_TEMP/eapf-original"' EXIT
+          test -f "$RUNNER_TEMP/eapf-original/source.xlsx"
+          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-original/source.xlsx" "$descriptor" eapf-handoff/staged eapf-handoff/receipt.json
+          python scripts/stage_eapf_brunel.py "$RUNNER_TEMP/eapf-original/source.xlsx" "$descriptor" eapf-handoff/staged "$RUNNER_TEMP/eapf-replay.json"
           cp "$descriptor" "$status" eapf-handoff/
           python - <<'PY'
           import json, os
