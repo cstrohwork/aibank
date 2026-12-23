@@ -85,4 +85,9 @@ UK registrar monthly positions are an explicit acquisition source where accessib
 
 Ownership contract: distinct portfolio/as-of date, first public position filing, latest position-specific public update date, optional sourced effective date, acceptance timestamps and immutable revisions. Test point-in-time and latest-restated queries and avoid look-ahead or reporting-date/transaction-date substitution.
 
-Worker schedules: active centralized database engineering assignment amended; paused international ownership and global fundamentals engineering schedules enabled. Activation is not evidence of completed acquisition or production deployment. Historical target Jan 4–10 and first-market international pilots Jan 8–15 are provisional pending measured throughput.
+Worker schedules: active centralized database engineering assignment amended; paused international ownership and global fundamentals engineering schedules enabled. Activation is not evidence of completed acquisition or production deployment. Historical Jan 15; international fundamentals Jan 26; international ownership Jan 29; joint production QA and acceptance Jan 31, 2027. Source inventory/coverage denominators freeze Jan 5. All delivery dates are owner-directed targets contingent on measured throughput and defined accessible scope.
+
+
+## January 31 joint delivery allocation
+
+Five active hourly schedules: Centralized Database Engineering (historical/canonical integration); International Ownership Worker (public/authorized international acquisition); Global Fundamentals Worker (international standalone acquisition); Security Fundamentals Database (standalone release integration); Global Data Completion Watch (independent QA/recovery and completion-only alert). Preserve current processing and security, reuse existing databases and sources; no duplicate writers or proprietary data access assumptions. Report actual durable row counts, tested query and coverage evidence in the dashboards and [#21](https://github.com/cstrohwork/aibank/issues/21). Jan 30–31 production acceptance checks, not automatic completion.
