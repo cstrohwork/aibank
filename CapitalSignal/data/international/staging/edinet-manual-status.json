@@ -1,0 +1,66 @@
+{
+  "acquisition_mode": "three individually selected public official documents, no API, no crawler. Future acquisition via manual public download only; no programmatic retrieval.",
+  "blockers": [
+    "EDINET terms effective 2026-12-11 section 2.2 prohibit mechanical acquisition outside API; API registration not authorized",
+    "Market denominator unknown, not estimated",
+    "Separate asset manager previous filing unavailable; no inferred initial date",
+    "Potential instruments, fund/manager/joint-holder reconciliation and canonical security mapping pending."
+  ],
+  "canonical_merge_performed": false,
+  "distinct_reported_corporate_filers": 2,
+  "distinct_reported_issuer_local_codes": 1,
+  "eligible_plain_share_rows": 0,
+  "facts_sha256": "dd2c77557af7156bb292b8f93eca9257536d37fd5ef7d13580cb28588b1f01f4",
+  "jurisdiction": "JP",
+  "local_replay_exact": true,
+  "manifest_file_checks": 18,
+  "manifests": [
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "path": "edinet_manual_threshold/3ad3629a03260f6b2b64a057fd58647d545e3a462164aadf86c66c0cc5a195ed/manifest.json",
+      "sha256": "4111272cc51538c81476192e16e482652dff2214c8c4df20420f14f0ac1b6cee"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "path": "edinet_manual_threshold/6568632f08de15efe6d3382dee5e9c1c0a3145010f953bbe52fc297ef5956290/manifest.json",
+      "sha256": "fcbc8d803e19d601c411ea4805653cd86fb65109406cd7cfa08a19ed26698fb8"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 2,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "path": "edinet_manual_threshold/74f5aaa8045b9525fdea5548b313b74bd22ee136bd8e81b5b591808bece0509c/manifest.json",
+      "sha256": "fb9f883792e453f2167de2b1d155164ace2e2a08a712f3a0a49a37e9e4427601"
+    }
+  ],
+  "quarantine_flags": 4,
+  "raw_pdf_digests_verified_locally": 3,
+  "raw_pdfs_not_redistributed": true,
+  "selected_documents": 3,
+  "source": "edinet_manual_threshold",
+  "source_budget_max_docs": 6,
+  "source_denominator": null,
+  "source_denominator_unit": "official market universe not established; API enumeration requires new account, manual public search not surveyed; selected documents only",
+  "source_license": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+  "source_terms": "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html",
+  "staged_source_documents": 3,
+  "status": "verified_local_offline_stage_only",
+  "threshold_observations": 3,
+  "unresolved_entity_observations": 3
+}
