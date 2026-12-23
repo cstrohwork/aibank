@@ -52,16 +52,31 @@ class TestInventoryCandidate(unittest.TestCase):
                 self.assertTrue(v['evidence_url'].startswith('https://'))
         fi=self.by['se_fi_ucits']
         self.assertEqual({v['portfolio_as_of_date']:v['source_position_observations'] for v in fi['vintages']},
-                         {'2025-12-31':112193,'2026-03-31':116720,'2026-09-30':122224})
+                         {'2025-12-31':112193,'2026-03-31':116720,'2026-06-30':122262,'2026-09-30':122224})
         self.assertEqual(fi['coverage_metrics'][1]['denominator'],4)
         self.assertEqual(fi['coverage_metrics'][1]['processed'],len(fi['vintages']))
-        self.assertEqual(self.by['gb_eapf_quarterly']['coverage_metrics'][0]['processed'],2)
+        self.assertEqual(self.by['gb_eapf_quarterly']['coverage_metrics'][0]['processed'],3)
+        self.assertEqual(self.by['gb_eapf_quarterly']['coverage_metrics'][1]['denominator'],3)
+        self.assertEqual({v['portfolio_as_of_date']:v['source_position_observations'] for v in self.by['gb_eapf_quarterly']['vintages']},{'2025-12-31':4923,'2026-03-31':4204,'2026-06-30':4381})
+        for source in ('se_fi_ucits','gb_eapf_quarterly','nz_super_direct'):
+            for v in self.by[source]['vintages']:
+                self.assertTrue(v['artifact_url'].startswith('https://github.com/'))
+        self.assertIn('pre-correction', self.by['gb_eapf_quarterly']['vintages'][-1]['retention_note'])
 
     def test_priority_markets_and_registrar_gate(self):
         actual={s['jurisdiction'] for s in self.entries}
         self.assertTrue(set(self.doc['priority_markets'])-{'EU'} <= actual)
         self.assertTrue(set(self.doc['eu_reviewed_members']) <= actual)
         self.assertTrue(self.doc['unknown_other_eu_member_coverage'])
+        self.assertEqual(len(self.doc['eu_reviewed_members']),8)
+        self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),19)
+        self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
+        self.assertEqual(len(self.entries),39)
+        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),10)
+        for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
+            self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
+            self.assertIsNone(self.by[key]['coverage_metrics'][0]['denominator'])
+        self.assertEqual(self.by['eu_esap_future']['stage_state'],'excluded_not_available_by_target')
         registrar=self.by['gb_registrar_monthly']
         self.assertIsNone(registrar['coverage_metrics'][0]['denominator'])
         self.assertEqual(registrar['stage_state'],'excluded_pending_permission')
