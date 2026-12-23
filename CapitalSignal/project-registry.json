@@ -222,23 +222,29 @@
       "priority": "P0",
       "component": "Commercial product access and release security",
       "agent": "ChatGPT / Executive Supervisor",
-      "status": "implementation in progress; release gated",
+      "status": "isolated candidate implemented; local tests passed; production release blocked pending provider and infrastructure verification",
       "initiated_at": "2026-12-22",
       "started_at": "2026-12-22",
       "verified_completion_pct": null,
       "queue_rank": "Independent P0 lane; no interruption of ingestion, ownership, fundamentals or publications",
       "acceptance": "Reviewed customer login, authorization and subscription lifecycle; tenant isolation, private storage and direct-origin checks, authenticated and denied production smoke tests, rollback and launch evidence.",
       "evidence": [
-        "https://github.com/cstrohwork/aibank/issues/108"
+        "https://github.com/cstrohwork/aibank/issues/108",
+        "https://github.com/cstrohwork/aibank/pull/109",
+        "https://github.com/cstrohwork/aibank/commit/4443192e897a5580abd11e19278fcc67cf52526b"
       ],
       "dependencies": [
         "Authorized identity/billing provider configuration",
         "Reviewed private serving infrastructure"
       ],
       "blockers": [
-        "Provider authorization and production cutover not yet verified"
+        "Authorized customer identity and billing provider tenants not verified",
+        "Independent security review, immutable private serving backend and production access tests pending",
+        "Production DNS, repository visibility and live billing require explicit authorization under current constraints"
       ],
-      "next_action": "Implement isolated gateway and tests; verify provider access and readiness before deployment."
+      "next_action": "Review candidate, verify tenant/secret-manager access without exposing secrets, inventory permitted data origins, build provider-verified staging and test release gates; maintain existing admin and data workflows.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "12 branch files read back exactly; 9/9 isolated tests passed, portal syntax checked. No live customer auth or data cutover."
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
