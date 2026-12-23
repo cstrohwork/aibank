@@ -1,4 +1,4 @@
-import pathlib,sys,tempfile,unittest,zipfile,io
+import pathlib,sys,tempfile,unittest,zipfile,io,subprocess
 from unittest.mock import patch
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"scripts"))
 import fetch_fi_ucits_vintage as f
@@ -23,6 +23,11 @@ class FetchTests(unittest.TestCase):
         self.assertRaises(ValueError,f.select_link,INDEX+INDEX.replace(b"08.12",b"08.13"),"2025Q4")
         f.check_license(LICENSE)
         self.assertRaises(ValueError,f.check_license,b"<p>Paid restricted use</p>")
+    def test_archive_redirect_and_nonzip_fail_closed(self):
+        with patch.object(f.subprocess,"run",return_value=subprocess.CompletedProcess([],0,"302","")):
+            with self.assertRaisesRegex(ValueError,"HTTP 302"):f.fetch_archive_once("https://www.fi.se/FondInnehavLista/download?filnamn=x.zip",100)
+        with patch.object(f.subprocess,"run",return_value=subprocess.CompletedProcess([],22,"403","")):
+            with self.assertRaisesRegex(ValueError,"HTTP 403"):f.fetch_archive_once("https://www.fi.se/FondInnehavLista/download?filnamn=x.zip",100)
     def test_immutable_capture(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=pathlib.Path(tmp)/"capture"
