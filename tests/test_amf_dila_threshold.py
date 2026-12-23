@@ -1,0 +1,158 @@
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from stage_amf_dila_threshold import parser,source_url,StageError
+from fetch_amf_dila_threshold import index_url,validate_index,anchored_selection
+import json
+
+ROW={"uin_idt_uin":"123456_20261217","fichierdecontenu_inf_fic_nom":"307/8888/01/FC307123456_20261217.pdf",
+"url_de_recuperation":"https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307123456_20261217.pdf",
+"informationdeposee_inf_stp_pri":"023000","identificationsociete_iso_nom_soc":"EXAMPLE",
+"identificationsociete_iso_cd_isi":"FR0000130452","informationdeposee_inf_upg_inf_inf_upg_sts":"NEW",
+"uin_dat_amf":"2026-12-17T08:58:09+00:00","informationdeposee_inf_dat_emt":"2026-12-17T08:58:09+00:00",
+"uin_dat_mar":"8887-12-31T23:00:00+00:00"}
+TEXT="""226C2371
+FR0000130452-FS1072
+15 décembre 2026
+
+Déclaration de franchissement de seuil
+Par courrier reçu le 15 décembre 2026, la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse,
+le 14 décembre 2026, le seuil de 5% des droits de vote de la société EXAMPLE et détenir, pour le compte desdits clients
+et fonds, 6 000 000 actions EXAMPLE 2 représentant autant de droits de vote, soit 6,00% du capital et 5,00% des droits
+de vote de cette société 3.
+Ce franchissement de seuil résulte d’une acquisition.
+2 Dont 1 000 000 actions assimilées.
+3 Sur la base d'un capital composé de 100 000 000 actions représentant 120 000 000 droits de vote.
+"""
+class TestAMFDILA(unittest.TestCase):
+    def parse(self,t=TEXT,row=ROW): return parser(t,row,"src")
+    def test_dates_and_nonadditive(self):
+        p,e,s,q,m=self.parse()
+        self.assertEqual(len(p),1);self.assertEqual(q,[])
+        self.assertEqual(p[0]['reported_holder_name'],'BlackRock, Inc.')
+        self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],'6000000')
+        self.assertEqual(p[0]['reported_threshold_position_date'],'2026-12-14')
+        self.assertEqual(p[0]['declaration_received_date'],'2026-12-15')
+        self.assertIsNone(m['market_dissemination_at'])
+        self.assertIsNone(p[0]['shares']);self.assertIsNone(p[0]['voting_rights'])
+        self.assertIsNone(p[0]['portfolio_as_of_date']);self.assertIsNone(p[0]['original_public_filing_date'])
+        self.assertIsNone(p[0]['trade_date']);self.assertIsNone(p[0]['ultimate_parent_id'])
+        self.assertIsNone(p[0]['latest_position_specific_amendment_date'])
+    def test_first_day_ordinal_crossing_and_receipt(self):
+        z=TEXT.replace("14 décembre 2026","1er décembre 2026")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_threshold_position_date"],"2026-12-01")
+        z=TEXT.replace("15 décembre 2026","1er décembre 2026").replace("14 décembre 2026","30 novembre 2026")
+        p,_,_,q,m=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_threshold_position_date"],"2026-11-30")
+        self.assertEqual(p[0]["declaration_received_date"],"2026-12-01")
+        self.assertEqual(m["amf_notice_document_date"],"2026-12-01")
+        self.assertIsNone(p[0]["portfolio_as_of_date"])
+        self.assertIsNone(p[0]["original_public_filing_date"])
+        self.assertIsNone(p[0]["trade_date"])
+        self.assertIsNone(p[0]["latest_position_specific_amendment_date"])
+        p,_,_,q,_=self.parse(z.replace("30 novembre 2026","2 décembre 2026"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"invalid_declaration_chronology")
+        p,_,_,q,_=self.parse(TEXT.replace("14 décembre 2026","2er décembre 2026"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
+    def test_explicit_source_legal_form_without_inference(self):
+        for reported,expected,form in (("anonyme EXAMPLE BANK","EXAMPLE BANK","société anonyme"),("Example Partners, LLLP","Example Partners, LLLP","LLLP"),("Example Partners LLP","Example Partners LLP","LLP"),("Example Corporation","Example Corporation","Corporation")):
+            with self.subTest(reported=reported):
+                p,e,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.",reported))
+                self.assertEqual(q,[])
+                self.assertEqual(p[0]["reported_holder_name"],expected)
+                self.assertEqual(p[0]["reported_holder_legal_form"],form)
+                self.assertEqual(e[0]["reported_legal_form"],form)
+                self.assertIsNone(p[0]["ultimate_parent_id"])
+                self.assertIsNone(e[0]["canonical_entity_id"])
+        p,_,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.","Example Partners"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"holder_legal_entity_not_explicit")
+    def test_indirect_literal_control_clause_only(self):
+        z=TEXT.replace("franchi en hausse,", "franchi en hausse, indirectement par l’intermédiaire des sociétés qu’elle contrôle,")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_threshold_position_date"],"2026-12-14")
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertTrue(p[0]["aggregation_eligibility"].startswith("withheld_nonadditive"))
+        p,_,_,q,_=self.parse(z.replace("des sociétés qu’elle contrôle","des personnes de concert"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
+    def test_exact_pdf_header_legal_suffix_only(self):
+        z=TEXT.replace("Déclaration de franchissement de seuil","EXAMPLE SA\n\nDéclaration de franchissement de seuil").replace("6 000 000 actions EXAMPLE 2","6 000 000 actions EXAMPLE SA 2")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_issuer_name"],"EXAMPLE")
+        self.assertEqual(p[0]["reported_threshold_amount_issuer_name"],"EXAMPLE SA")
+        for altered in (z.replace("EXAMPLE SA\n\n","EXAMPLE AG\n\n"), z.replace("actions EXAMPLE SA 2","actions EXAMPLE AG 2")):
+            p,_,_,q,_=self.parse(altered)
+            self.assertEqual(p,[])
+            self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
+        p,_,_,q,_=self.parse(z,row=dict(ROW,identificationsociete_iso_cd_isi="FR001400AJ45"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"index_pdf_isin_mismatch_or_invalid")
+    def test_index_isin_conflict(self):
+        p,_,_,q,_=self.parse(row=dict(ROW,identificationsociete_iso_cd_isi="FR001400AJ45"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'index_pdf_isin_mismatch_or_invalid')
+    def test_no_amendment_inference(self):
+        p,_,_,q,_=self.parse(row=dict(ROW,informationdeposee_inf_upg_inf_inf_upg_sts="REC"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'notice_amendment_lineage_requires_reconciliation')
+    def test_concert_hold(self):
+        p,_,_,q,_=self.parse(TEXT.replace("la société BlackRock, Inc. (New York)","le concert composé d'un groupe familial et d'une société"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'joint_concert_or_unrecognized_holder')
+    def test_pct_mismatch_hold(self):
+        p,_,_,q,_=self.parse(TEXT.replace("6,00% du capital","7,00% du capital"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'denominator_percentage_mismatch')
+    def test_allowlist_and_budget(self):
+        self.assertEqual(source_url(ROW),ROW['url_de_recuperation'])
+        with self.assertRaises(StageError):source_url(dict(ROW,url_de_recuperation="https://example.com/a.pdf"))
+        with self.assertRaises(ValueError):index_url(13)
+        with self.assertRaises(ValueError):validate_index(json.dumps({"total_count":2,"results":[ROW,ROW]}).encode(),2)
+    def test_same_vote_denominator_and_combined_percentage(self):
+        z=TEXT.replace("120 000 000 droits de vote","autant de droits de vote").replace(
+            "6,00% du capital et 5,00% des droits\nde vote","6,00% du capital et des droits de vote").replace(
+            "6 000 000 actions EXAMPLE 2","6 000 000actions EXAMPLE2").replace(
+            "franchi en hausse","franchi indirectement en hausse")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_capital_denominator"],"100000000")
+        self.assertEqual(p[0]["voting_rights_denominator"],"100000000")
+        self.assertEqual(p[0]["reported_capital_interest_pct"],p[0]["reported_voting_rights_pct"])
+        self.assertIsNone(p[0]["shares"])
+        p,_,_,q,_=self.parse(z.replace("100 000 000 actions représentant autant de droits de vote",
+                                      "100 000 000 actions représentant 120 000 000 droits de vote"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"combined_percentage_without_explicit_equal_vote_and_capital_denominators")
+    def test_compound_exemption_notice_is_whole_document_hold(self):
+        p,_,_,q,m=self.parse(TEXT.replace("-FS1072","-FS1072-DER13-DER14-EX05"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"compound_threshold_exemption_or_concert_notice_requires_reconciliation")
+        self.assertEqual(m["amf_notice_series"],"FS1072-DER13-DER14-EX05")
+    def test_anchor_excludes_prior_records_and_checks_order(self):
+        def row(n,t):
+            id=f"{n}_20261217"
+            path=f"307/8888/01/FC307{id}.pdf"
+            return dict(ROW,uin_idt_uin=id,uin_dat_amf=t,fichierdecontenu_inf_fic_nom=path,
+                        url_de_recuperation="https://fr.ftp.opendatasoft.com/datadila/INFOFI/"+path)
+        a=row(123456,"2026-12-17T08:58:09+00:00")
+        b=row(123457,"2026-12-17T08:58:08+00:00")
+        c=row(123458,"2026-12-17T08:58:08+00:00")
+        d=row(123459,"2026-12-17T08:58:07+00:00")
+        prior=json.dumps({"total_count":8,"results":[a,b]}).encode()
+        chosen,receipt=anchored_selection({"results":[b,c,d]},prior,1)
+        self.assertEqual(chosen,[c,d])
+        self.assertEqual(receipt["excluded_anchor_id"],b["uin_idt_uin"])
+        for current in ([c,d],[b,a],[b,d,c],[b]):
+            with self.subTest(current=current),self.assertRaises(ValueError):
+                anchored_selection({"results":current},prior,1)
+        with self.assertRaises(ValueError):
+            anchored_selection({"results":[b,c]},prior,0)
+
+if __name__=="__main__":unittest.main()
+
+
