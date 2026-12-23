@@ -21,6 +21,7 @@ CIK = re.compile(r'[0-9]{10}\Z')
 GENERATION = re.compile(r'fundamentals-([a-f0-9]{64})\.sqlite\Z')
 ROUTES = {
     'coverage': set(), 'search': {'q', 'limit'},
+    'reviewed-native-annual': {'cik', 'asof', 'period_end', 'currency'},
     'source': {'cik', 'accession', 'filed', 'asof', 'metric', 'limit', 'offset'},
     'filed': {'cik', 'frequency', 'asof', 'period_end'},
     'normalized': {'cik', 'frequency', 'asof', 'period_end'},
@@ -144,7 +145,21 @@ def create_app(directory, manifest_name='current.json'):
                             raise ValueError('invalid frequency')
                         if not db.execute('SELECT 1 FROM issuer WHERE cik=?', (cik,)).fetchone():
                             return respond(start_response, '404 Not Found', {'error': 'issuer not covered'})
-                        if route == 'source':
+                        if route == 'reviewed-native-annual':
+                            # Candidate route only: no silent fallback to domestic USD,
+                            # no quarterly inference, and no write to immutable snapshots.
+                            from security_fundamentals_reviewed_lines import annual_reviewed_view, iso
+                            end, currency = p.get('period_end', ''), p.get('currency', '')
+                            if not end or iso(end) > asof or not re.fullmatch(r'[A-Z]{3}', currency):
+                                raise ValueError('explicit eligible period and native currency required')
+                            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reviewed_filed_line'").fetchone():
+                                data = {'cik': cik, 'period_end': end, 'as_of': asof,
+                                        'currency': currency, 'frequency': 'annual',
+                                        'status': 'unavailable', 'observations': [], 'derived': {},
+                                        'submissions_coverage': 'unverified'}
+                            else:
+                                data = annual_reviewed_view(db, cik, end, asof, currency)
+                        elif route == 'source':
                             data = source_drilldown(db, cik, p.get('accession', ''),
                                                     p.get('filed', ''), asof, p.get('metric'),
                                                     int(p.get('limit', 50)), int(p.get('offset', 0)))

@@ -58,3 +58,75 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             self.assertEqual(views, 13)
             self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 264)
             self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
+
+
+    def test_candidate_api_pinned_generation_and_legacy_rollback(self):
+        from security_fundamentals_api import create_app
+        from security_fundamentals_db import file_sha256, NORMALIZATION_VERSION
+        from urllib.parse import urlencode
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            cik, currency, digest, count = BATCHES[0]
+            raw = (pathlib.Path(__file__).parent / "fixtures/reviewed_native_20261223" /
+                   (cik + ".json")).read_bytes()
+            batch = json.loads(raw)
+            row = batch["rows"][0]
+            end, filed = row["end_date"], row["filed"]
+
+            def generation(reviewed):
+                stage = root / ("reviewed.sqlite" if reviewed else "legacy.sqlite")
+                db = connect(stage)
+                try:
+                    db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                               (cik, "Reviewed replay", "https://data.sec.gov/",
+                                "2026-12-23", "fixture"))
+                    db.commit()
+                    if reviewed:
+                        self.assertEqual(load_reviewed_batch(db, raw, digest)["added"], count)
+                finally:
+                    db.close()
+                sha = file_sha256(stage)
+                name = "fundamentals-" + sha + ".sqlite"
+                stage.rename(root / name)
+                manifest = dict(database=name, sha256=sha, bytes=(root / name).stat().st_size,
+                                normalization_version=NORMALIZATION_VERSION,
+                                source_revision="test-fixture", published_at="2026-12-23",
+                                cache_issuer_denominator=1, counts={"issuers":1},
+                                scope="candidate fixture, not production")
+                m = name + ".json"
+                (root / m).write_text(json.dumps(manifest))
+                return m, sha
+
+            legacy, legacy_sha = generation(False)
+            native, native_sha = generation(True)
+            self.assertNotEqual(legacy_sha, native_sha)
+
+            def query(app, **overrides):
+                params = dict(cik=cik, currency=currency, period_end=end, asof=filed)
+                params.update(overrides)
+                status = []
+                result = json.loads(b"".join(app(
+                    {"REQUEST_METHOD":"GET","PATH_INFO":"/v1/fundamentals/reviewed-native-annual",
+                     "QUERY_STRING":urlencode(params)}, lambda s,h: status.append(s))))
+                return status[0], result
+
+            app = create_app(root, native)
+            status, result = query(app)
+            self.assertEqual(status, "200 OK")
+            self.assertEqual(result["generation"]["sha256"], native_sha)
+            self.assertEqual(result["data"]["status"], "reviewed_native_candidate_not_production")
+            self.assertEqual(result["data"]["submissions_coverage"], "unverified")
+            self.assertTrue(result["data"]["observations"])
+            self.assertTrue(all(x["source"]["accession"] == row["accession"]
+                                for x in result["data"]["observations"]))
+            self.assertEqual(query(app, currency="USD")[1]["data"]["status"], "unavailable")
+            prior = (dt.date.fromisoformat(filed) - dt.timedelta(days=1)).isoformat()
+            self.assertEqual(query(app, asof=prior)[1]["data"]["status"], "unavailable")
+            for bad in ({"frequency":"quarterly"}, {"currency":""}, {"period_end":"2099-01-01"}):
+                self.assertEqual(query(app, **bad)[0], "400 Bad Request")
+            status, rolled = query(create_app(root, legacy))
+            self.assertEqual(status, "200 OK")
+            self.assertEqual(rolled["generation"]["sha256"], legacy_sha)
+            self.assertEqual(rolled["data"]["status"], "unavailable")
+            self.assertEqual(query(app)[1]["generation"]["sha256"], native_sha)
