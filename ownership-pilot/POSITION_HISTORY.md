@@ -1,0 +1,19 @@
+# Verify a position’s disclosure history
+
+Use the private reviewed ownership Parquet snapshot and its manifest SHA-256. The reader reuses the canonical SEC amendment and position-eligibility rules for one reporter, security and portfolio date.
+
+```sh
+python scripts/query_ownership_position_history.py "$SNAPSHOT" "$MANIFEST_SHA256" \
+  --lane firm --reporter-id cik:0001761013 --security-id cusip:49271V100 \
+  --portfolio-date 2026-09-30 --filed-through 2026-12-15
+```
+
+The cutoff uses the official public filing date, inclusive. Omit it to see the latest restatement in the pinned archive. Each event represents the end of one filing date. The response retains the accessions, revisions and acceptance timestamps that were visible by that date. Same-day intermediate states are outside the daily read contract.
+
+- `portfolio_date` is the period of the holdings disclosure.
+- `first_public_filing_date` is the first observed public date of the current continuous position in the reviewed archive. It is unavailable when the lineage cannot be resolved across filings.
+- `last_position_update_filing_date` is the most recent later filing that changed that position’s disclosed shares or USD value. It stays null until a change can be matched. An unrelated amendment or republication of identical amounts does not advance it.
+- `latest_source_filing_date` is the public date of the currently selected source line. A restatement may advance this date while leaving the position’s reported amounts unchanged.
+- `accepted_at` is the independently retained acceptance instant when available. It can precede the official public filing date. `transaction_date` stays null because this SEC holdings reader has no transaction-date evidence.
+
+The reader preserves eligible source lines when multiple rows or missing instrument evidence prevent a unique match. Derived lineage dates remain unavailable in those cases. The output measures the pinned archive’s coverage. It is meant for private historical validation ahead of API and CSV integration.
