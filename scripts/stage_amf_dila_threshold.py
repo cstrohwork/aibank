@@ -21,11 +21,11 @@ MONTHS = {m: i for i, m in enumerate(
 DATE = r"\d{1,2} (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
 NUM = r"\d{1,3}(?: \d{3})+|\d+"
 PCT = r"\d+(?:,\d+)?"
-HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+)\s*\n\s*("+DATE+r")\s*$")
-DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant ("+NUM+r") droits de vote", re.I)
+HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX)\d+)*)\s*\n\s*("+DATE+r")\s*$")
+DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
 START = re.compile(r"Par courrier reçu le ("+DATE+r")", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
-CROSS = re.compile(r"franchi en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
+CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 
 
 def french_date(s: str) -> str:
@@ -95,7 +95,10 @@ def parser(text: str, row: dict, source_id: str):
     if not metadata_amf or notice_date > metadata_amf[:10]:
         reject("invalid_notice_chronology")
         return [], [], [], quarantines, meta
-    denom = {(qty(a),qty(b)) for a,b in DENOM.findall(flat)}
+    if "-" in series:
+        reject("compound_threshold_exemption_or_concert_notice_requires_reconciliation")
+        return [], [], [], quarantines, meta
+    denom = {(qty(a),qty(a) if b.lower()=="autant de" else qty(b)) for a,b in DENOM.findall(flat)}
     if len(denom)!=1 or not all(next(iter(denom), (0,0))):
         reject("missing_or_ambiguous_denominator")
         return [], [], [], quarantines, meta
@@ -106,7 +109,7 @@ def parser(text: str, row: dict, source_id: str):
         return [], [], [], quarantines, meta
     # Source total only: attached share counts may incorporate deemed holdings,
     # ADR equivalents, financial derivatives/collateral. Never label plain shares.
-    amount = re.compile(r"("+NUM+r") actions "+re.escape(issuer)+r"(?: \d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et ("+PCT+r")% des droits de vote", re.I)
+    amount = re.compile(r"("+NUM+r")\s*actions "+re.escape(issuer)+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:("+PCT+r")% )?des droits de vote", re.I)
     rows, entities = [], {}
     sec_id = stable_id("reported-security",SOURCE,pdf_isin)
     security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
@@ -136,7 +139,10 @@ def parser(text: str, row: dict, source_id: str):
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
         shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
-        cp=Decimal(a[4].replace(",",".")); vp=Decimal(a[5].replace(",","."))
+        if a[5] is None and (a[2].lower()!="autant de" or capital!=votes):
+            reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
+            continue
+        cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[4]).replace(",","."))
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
