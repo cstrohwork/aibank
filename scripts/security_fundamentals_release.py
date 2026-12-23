@@ -103,6 +103,26 @@ def main():
     index.write_text(json.dumps(projection, sort_keys=True, separators=(",", ":"), allow_nan=False)+"\n")
     total = sum(p.stat().st_size for p in args.output.iterdir())
     if total > MAX_PROJECTION_BYTES:
+        # Measure the exact rejected generation while it still exists on the
+        # runner, rather than rebuilding it or extrapolating four pilot files.
+        # This diagnostic cannot authorize publication: the raw cap below is
+        # unchanged, and even a passing compressed estimate must fail this run.
+        try:
+            from security_fundamentals_transport_probe import probe
+            candidate = probe(args.output)
+            if (candidate["raw_total_bytes"] != total
+                    or candidate["issuer_count"] != len(expected)
+                    or candidate["verified_roundtrips"] != len(expected)
+                    or candidate["generation"] != snapshot["sha256"]
+                    or candidate["reviewed_public_budget_bytes"] != MAX_PROJECTION_BYTES):
+                raise ValueError("transport diagnostic does not match rejected generation")
+            print("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT " + json.dumps(
+                dict(candidate, source_revision=revision,
+                     source_input_fingerprint=pin, publication_allowed=False),
+                sort_keys=True), flush=True)
+        except Exception as exc:
+            print("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT_FAILED " +
+                  type(exc).__name__ + ": " + str(exc), flush=True)
         raise RuntimeError(f"full projection exceeds reviewed public budget: {total} bytes")
     coverage = {}
     for freq in ("annual", "quarterly"):
