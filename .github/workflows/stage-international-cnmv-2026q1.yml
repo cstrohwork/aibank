@@ -1,0 +1,66 @@
+name: Verify CNMV March 2026 historical CIS vintage
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - 'scripts/fetch_cnmv_vintage.py'
+      - 'tests/test_fetch_cnmv_vintage.py'
+      - '.github/workflows/stage-international-cnmv-2026q1.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-cnmv-history-2026q1-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_cnmv_cis.py
+            scripts/fetch_cnmv_vintage.py
+            tests/test_cnmv_cis.py
+            tests/test_fetch_cnmv_vintage.py
+      - name: Test source gates and deterministic immutable parsing
+        run: |
+          python -m unittest discover -s tests -p 'test_*cnmv*.py' -v
+          python -m py_compile scripts/fetch_cnmv_vintage.py scripts/stage_cnmv_cis.py
+      - name: Acquire one exact official quarter archive then replay offline
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir cnmv-handoff
+          python scripts/fetch_cnmv_vintage.py 202603 cnmv-handoff/capture > "$RUNNER_TEMP/first.json"
+          python scripts/fetch_cnmv_vintage.py 202603 cnmv-handoff/capture > "$RUNNER_TEMP/replay.json"
+          cmp "$RUNNER_TEMP/first.json" "$RUNNER_TEMP/replay.json"
+          python scripts/stage_cnmv_cis.py cnmv-handoff/capture/source.zip cnmv-handoff/capture/descriptor.json cnmv-handoff/staged cnmv-handoff/receipt.json
+          python scripts/stage_cnmv_cis.py cnmv-handoff/capture/source.zip cnmv-handoff/capture/descriptor.json cnmv-handoff/staged "$RUNNER_TEMP/stage-replay.json"
+          cmp cnmv-handoff/receipt.json "$RUNNER_TEMP/stage-replay.json"
+          python - <<'PY'
+          import os,pathlib,json
+          root=pathlib.Path('cnmv-handoff');d=json.loads((root/'capture/descriptor.json').read_text());r=json.loads((root/'receipt.json').read_text())
+          assert r['source_counts']==d['expected_source_counts'] and r['portfolio_as_of_date']=='2026-03-31'
+          assert r['stage_counts']['positions']==r['counts']['cash_rows']+r['counts']['derivative_commitment_rows'] and r['counts']['canonical_equity_eligible_rows']==0
+          status={'source':'Spain CNMV quarterly CIS portfolio archive','issue_ids':[20,75,21,53],'head_sha':os.environ['HEAD_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],
+                  'source_capture':d,'verified_receipt':r,'source_budget':'two metadata requests <=512KiB each, one exact public quarterly ZIP <=50MiB, no redirects/retries; replay offline.',
+                  'license':'faithful reproduction/calculations only; free-source notice each data provision and before payment, link separately; commercial release held.',
+                  'dates':'March31 source date; original filing, amendments/trade unknown; retrieved separately.',
+                  'coverage':'Listed March and June 2026 quarterly archives; September not established in prior index; updated captured catalogue is denominator. No market or full Spain population.',
+                  'canonical_merge_performed':False,'canonical_release_verified':False,'registry_dashboard':'Source status for #21, no shared writes.'}
+          (root/'cnmv-march-status.json').write_text(json.dumps(status,ensure_ascii=False,indent=2,sort_keys=True)+'\n')
+          PY
+          cmp cnmv-handoff/capture/source.zip "cnmv-handoff/staged/es_cnmv_cis_quarterly/$(python -c 'import json; print(json.load(open("cnmv-handoff/capture/descriptor.json"))["source_sha256"])')/source.zip"
+          rm cnmv-handoff/capture/source.zip
+      - name: Retain #75 licensed verified archive and source-only stage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnmv-2026q1-issue75-stage-${{ github.run_id }}
+          path: cnmv-handoff/
+          if-no-files-found: warn
+          retention-days: 90
