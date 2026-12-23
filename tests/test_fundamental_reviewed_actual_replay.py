@@ -248,3 +248,47 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             self.assertEqual(view()["status"], "conflicting_submission_metadata")
             self.assertEqual(view()["submissions_coverage"], "unverified")
             self.assertEqual(view()["observations"], [])
+
+    def test_cross_capture_nonannual_metadata_conflicts(self):
+        from security_fundamentals_reviewed_lines import load_submission_catalog
+        for cik, currency, digest, _ in BATCHES:
+            raw = (pathlib.Path(__file__).parent / "fixtures/reviewed_native_20261223" /
+                   (cik + ".json")).read_bytes()
+            row = json.loads(raw)["rows"][0]
+            filed, end, report = row["filed"], row["end_date"], row["filing_period_end"]
+            accession = row["accession"]
+            for conflict_form, conflict_date in (("6-K", filed), (row["form"], "2026-12-23")):
+                with self.subTest(cik=cik, form=conflict_form, date=conflict_date):
+                    with tempfile.TemporaryDirectory() as tmp:
+                        db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
+                        try:
+                            db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                                       (cik, "Reviewed replay", "https://data.sec.gov/", "2026-12-23", "fixture"))
+                            db.commit()
+                            load_reviewed_batch(db, raw, digest)
+
+                            def capture(acc, form, filing_date, report_date):
+                                payload = json.dumps({"cik": int(cik), "filings": {"recent": {
+                                    "accessionNumber": [acc], "form": [form],
+                                    "filingDate": [filing_date], "reportDate": [report_date]
+                                }}}).encode()
+                                return load_submission_catalog(db, payload, git_blob_sha(payload), "2026-12-23")
+
+                            def view():
+                                return annual_reviewed_view(db, cik, end, filed, currency)
+
+                            capture(accession, "", filed, "")
+                            self.assertEqual(view()["submissions_coverage"], "unverified")
+                            capture(accession, row["form"], filed, report)
+                            self.assertEqual(view()["submissions_coverage"], "pinned_recent_window")
+                            result = capture("0000000000-26-999999", "6-K", filed, report)
+                            self.assertEqual(result["annual_notices"], 0)
+                            self.assertEqual(result["metadata_notices"], 1)
+                            self.assertEqual(view()["status"], "reviewed_native_candidate_not_production")
+                            self.assertEqual(view()["submissions_coverage"], "pinned_recent_window")
+                            capture(accession, conflict_form, conflict_date, report)
+                            self.assertEqual(view()["status"], "conflicting_submission_metadata")
+                            self.assertEqual(view()["submissions_coverage"], "unverified")
+                            self.assertEqual(view()["observations"], [])
+                        finally:
+                            db.close()
