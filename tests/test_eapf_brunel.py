@@ -23,6 +23,16 @@ class TestBrunel(unittest.TestCase):
         self.assertNotIn("RESTRICTED_ICB",json.dumps(pos))
         bad=list(fixture());bad[-1]=("Lookthrough Holdings",15,["Total:","","","","","","","5","1"])
         with self.assertRaises(s.StageError):s.parse(bad)
+    def test_sparse_summary_rows(self):
+        rows=fixture()
+        # Excel-style sparse group label, and styled trailing empty cells.
+        rows[2:2]=[("Portfolio Holdings",3,["Equities"]),("Portfolio Holdings",4,["Equities","Fund","4","",""])]
+        rows[4]=("Portfolio Holdings",5,["Total:","","4"])
+        pos,tots,summaries,res,diff=s.parse(rows)
+        self.assertEqual(len(summaries),3)
+        self.assertIsNone(summaries[0]["market_value_gbp_raw"])
+        rows[3]=("Portfolio Holdings",4,["Equities","Fund","4","unexpected-data"])
+        with self.assertRaises(s.StageError):s.parse(rows)
     def test_immutable_source_scope(self):
         with tempfile.TemporaryDirectory() as td:
             t=pathlib.Path(td);p=t/"fixture.xlsx"
