@@ -1,0 +1,201 @@
+"""Quarantined reviewed-line bridge for the standalone fundamentals SQLite model.
+
+Explicit review digest required. No acquisition, production pointer, raw XBRL
+insertion, FX conversion, ADS conversion, or ownership dependencies.
+"""
+import datetime as dt
+from decimal import Decimal, InvalidOperation
+import hashlib
+import json
+import re
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS reviewed_filed_line (
+ cik TEXT NOT NULL REFERENCES issuer(cik),
+ metric TEXT NOT NULL, canonical_metric TEXT NOT NULL, scope TEXT NOT NULL,
+ unit TEXT NOT NULL, currency TEXT NOT NULL, start_date TEXT NOT NULL,
+ end_date TEXT NOT NULL, filed TEXT NOT NULL, accession TEXT NOT NULL,
+ form TEXT NOT NULL, value_text TEXT NOT NULL, batch_blob_sha TEXT NOT NULL,
+ row_json TEXT NOT NULL,
+ PRIMARY KEY(cik,metric,scope,unit,start_date,end_date,filed,accession)
+);
+CREATE INDEX IF NOT EXISTS reviewed_line_lookup ON reviewed_filed_line
+ (cik,end_date,filed DESC,currency,canonical_metric);
+"""
+# Scope is part of metric identity, not guessed from the consolidated report header.
+SPECIAL = {
+    "net_income_attributable_to_parent": ("net_income", "parent_attributable"),
+    "net_income_consolidated": ("net_income_consolidated", "including_noncontrolling"),
+    "equity_attributable_to_parent": ("equity", "parent_attributable"),
+    "equity_including_noncontrolling": ("equity_including_noncontrolling", "including_noncontrolling"),
+    "eps_basic": ("eps_basic", "ordinary_share"),
+    "eps_diluted": ("eps_diluted", "ordinary_share"),
+}
+GROUPS = {
+    "income": set("revenue cost_of_revenue gross_profit research_and_development operating_income pretax_income income_tax_expense net_income_consolidated net_income_attributable_to_parent eps_basic eps_diluted".split()),
+    "balance": set("current_assets assets property_plant_equipment current_liabilities liabilities equity_attributable_to_parent equity_including_noncontrolling".split()),
+    "cashflow": set("operating_cash_flow investing_cash_flow financing_cash_flow capital_expenditure cash_fx_effect cash_change cash_begin cash_end".split()),
+}
+
+
+def git_blob_sha(raw):
+    return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+
+
+def iso(value):
+    if not isinstance(value, str) or dt.date.fromisoformat(value).isoformat() != value:
+        raise ValueError("invalid date")
+    return value
+
+
+def validate(raw, reviewed_blob_sha):
+    """Accept only an explicitly reviewed byte-identical candidate."""
+    if not re.fullmatch(r"[0-9a-f]{40}", reviewed_blob_sha) or git_blob_sha(raw) != reviewed_blob_sha:
+        raise ValueError("unreviewed batch bytes")
+    batch = json.loads(raw)
+    if batch.get("schema_version") != 1 or batch.get("stage") != "reviewed_filed_line_candidate_not_production":
+        raise ValueError("unsupported batch contract")
+    checkpoint = batch["checkpoint"]
+    cik, accession = checkpoint["cik"], checkpoint["accession"]
+    if not re.fullmatch(r"[0-9]{10}", cik) or not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
+        raise ValueError("invalid issuer/accession")
+    root = "https://www.sec.gov/Archives/edgar/data/"+str(int(cik))+"/"+accession.replace("-", "")+"/"
+    rows = batch["rows"]
+    if not rows or len(rows) != batch["qa"]["row_count"] or len(rows) > 10000:
+        raise ValueError("invalid row count")
+    output, seen = [], set()
+    for row in rows:
+        if row["cik"] != cik or row["accession"] != accession or row["form"] not in ("20-F", "20-F/A"):
+            raise ValueError("mixed issuer/accession/form")
+        if (row["source_type"] != "reviewed_filed_table_row" or row["scope"] != "consolidated"
+                or row["xbrl_taxonomy"] is not None or row["xbrl_tag"] is not None
+                or row["requires_reviewed_line_bridge"] is not True):
+            raise ValueError("invalid reviewed source type or scope")
+        if not row["source_url"].startswith(root) or not row["filing_index_url"].startswith(root):
+            raise ValueError("source lineage mismatch")
+        if not row["source_label"] or not row["source_page"] or not row["accounting_standard"]:
+            raise ValueError("missing source metadata")
+        metric, group, currency = row["metric"], row["statement"], row["currency"]
+        if metric not in GROUPS.get(group, set()) or not re.fullmatch(r"[A-Z]{3}", currency):
+            raise ValueError("unsupported metric or currency")
+        canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
+        unit = currency+"/shares" if scope == "ordinary_share" else currency
+        if row["unit"] != unit:
+            raise ValueError("currency/share unit mismatch")
+        end, filed, start = iso(row["end_date"]), iso(row["filed"]), row["start_date"]
+        filing_end = iso(row["filing_period_end"])
+        if not end <= filing_end <= filed or row["fiscal_period"] != "FY":
+            raise ValueError("invalid annual vintage")
+        if group == "balance":
+            if start != "":
+                raise ValueError("instant metric with duration")
+        elif not 300 <= (dt.date.fromisoformat(end)-dt.date.fromisoformat(iso(start))).days <= 400:
+            raise ValueError("invalid annual duration")
+        if row["observation_role"] != ("current" if end == filing_end else "comparative"):
+            raise ValueError("incorrect comparative vintage")
+        try:
+            value = Decimal(str(row["value"]))
+            displayed = Decimal(row["source_display_value"])
+            scale = Decimal(str(row["source_scale"]))
+        except (InvalidOperation, TypeError):
+            raise ValueError("invalid numeric row") from None
+        if not all(x.is_finite() for x in (value, displayed, scale)) or scale <= 0:
+            raise ValueError("nonfinite source or scale")
+        transform = row["sign_transform"]
+        if transform == "payment_positive" and metric == "capital_expenditure":
+            expected = abs(displayed*scale)
+        elif transform == "as_filed":
+            expected = displayed*scale
+        else:
+            raise ValueError("unsupported sign transform")
+        if expected != value:
+            raise ValueError("displayed value and scale do not reconcile")
+        identity = (cik, metric, scope, unit, start, end, filed, accession)
+        if identity in seen:
+            raise ValueError("duplicate reviewed line")
+        seen.add(identity)
+        output.append((cik, metric, canonical, scope, unit, currency, start, end, filed,
+                       accession, row["form"], str(value), reviewed_blob_sha,
+                       json.dumps(row, sort_keys=True, separators=(",", ":"))))
+    if len({r[5] for r in output}) != 1:
+        raise ValueError("mixed reporting currency")
+    return output
+
+
+def load_reviewed_batch(db, raw, reviewed_blob_sha):
+    """Stage in the existing standalone DB; same issuer identity, immutable rows."""
+    rows = validate(raw, reviewed_blob_sha)
+    if not db.execute("SELECT 1 FROM issuer WHERE cik=?", (rows[0][0],)).fetchone():
+        raise ValueError("shared issuer identity not present")
+    db.executescript(SCHEMA)
+    added = 0
+    with db:
+        for row in rows:
+            old = db.execute("SELECT batch_blob_sha,row_json FROM reviewed_filed_line "
+                "WHERE cik=? AND metric=? AND scope=? AND unit=? AND start_date=? "
+                "AND end_date=? AND filed=? AND accession=?",
+                (row[0],row[1],row[3],row[4],row[6],row[7],row[8],row[9])).fetchone()
+            if old:
+                if tuple(old) != (row[12],row[13]):
+                    raise ValueError("conflicting immutable reviewed vintage")
+                continue
+            db.execute("INSERT INTO reviewed_filed_line VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
+            added += 1
+    return {"rows":len(rows),"added":added,"batch_blob_sha":reviewed_blob_sha}
+
+
+def annual_reviewed_view(db, cik, period_end, asof, currency):
+    """Native annual candidate only; never silently coalesce USD or unscoped facts."""
+    iso(period_end)
+    iso(asof)
+    if not re.fullmatch(r"[0-9]{10}", cik) or not re.fullmatch(r"[A-Z]{3}", currency):
+        raise ValueError("invalid identity or currency")
+    rows = db.execute("SELECT canonical_metric,scope,unit,value_text,row_json,filed,accession "
+        "FROM reviewed_filed_line WHERE cik=? AND end_date=? AND filed<=? AND currency=? "
+        "ORDER BY filed DESC,accession DESC,canonical_metric", (cik,period_end,asof,currency)).fetchall()
+    result = {"cik":cik,"period_end":period_end,"as_of":asof,"currency":currency,
+              "frequency":"annual","status":"unavailable","observations":[],"derived":{}}
+    if not rows:
+        return result
+    latest = rows[0][5]
+    accessions = {r[6] for r in rows if r[5] == latest}
+    if len(accessions) != 1:
+        return dict(result,status="ambiguous_reviewed_vintage")
+    accession = next(iter(accessions))
+    # A later known source for this end requires review. No claim that the
+    # latest known filing is necessarily an amendment or equivalent scope.
+    if db.execute("SELECT 1 FROM fact WHERE cik=? AND end_date=? AND filed>? AND filed<=? "
+                  "AND form IN ('20-F','20-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone() or db.execute(
+        "SELECT 1 FROM filed_statement WHERE cik=? AND period_end=? AND filed>? AND filed<=? "
+        "AND form IN ('20-F','20-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone():
+        return dict(result,status="newer_unreviewed_vintage")
+    for canonical,scope,unit,value,raw,filed,acc in rows:
+        if filed != latest or acc != accession:
+            continue
+        source = json.loads(raw)
+        # Fact schema lacks dimension/scope; competing native observations
+        # require equivalence review before either can take precedence.
+        conflict = db.execute("SELECT 1 FROM fact WHERE cik=? AND metric IN (?,?) AND unit=? "
+            "AND start_date=? AND end_date=? AND filed<=? LIMIT 1",
+            (cik,canonical,source["metric"],unit,source["start_date"],period_end,asof)).fetchone()
+        result["observations"].append({"metric":canonical,"scope":scope,"unit":unit,
+            "value":None if conflict else value,"candidate_value":value,
+            "status":"requires_xbrl_scope_review" if conflict else "reviewed_line_candidate",
+            "source":source})
+    result["status"]="reviewed_native_candidate_not_production"
+    index={o["metric"]:o for o in result["observations"]
+           if o["scope"]=="consolidated" and o["unit"]==currency and o["value"] is not None}
+    for name, a,b,method in (
+        ("gross_margin","gross_profit","revenue","ratio"),
+        ("operating_margin","operating_income","revenue","ratio"),
+        ("current_ratio","current_assets","current_liabilities","ratio"),
+        ("free_cash_flow","operating_cash_flow","capital_expenditure","difference")):
+        if a not in index or b not in index:
+            continue
+        x,y=Decimal(index[a]["value"]),Decimal(index[b]["value"])
+        if method=="ratio" and y==0:
+            continue
+        result["derived"][name]={"value":str(x/y if method=="ratio" else x-y),
+            "unit":"ratio" if method=="ratio" else currency,
+            "formula_version":"reviewed-native-v1","inputs":[index[a],index[b]]}
+    return result
