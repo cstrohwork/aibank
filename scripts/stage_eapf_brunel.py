@@ -60,7 +60,10 @@ def parse(rows):
     if groups!=GROUPS or len(totals)!=5 or totals[-1]["label"]!="Total:" or group is not None:raise StageError("incomplete look-through groups")
     summaries=[]
     for i,r in b[2:]:
-        if len(r)!=3 or not r[0]:raise StageError("unexpected summary row")
+        # Excel omits trailing blank cells and may materialize styled blanks.
+        # Retain all named summary rows, require no data beyond known columns.
+        if not r or not r[0] or any(r[3:]):raise StageError("unexpected summary row")
+        r=(r+[""]*3)[:3]
         if r[2]:dec(r[2])
         summaries.append({"row":i,"source_label":r[0],"portfolio_name":r[1] or None,"market_value_gbp_raw":r[2] or None})
     if summaries[-1]["source_label"]!="Total:":raise StageError("missing portfolio grand total")
