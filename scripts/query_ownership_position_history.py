@@ -2,7 +2,7 @@
 """Read daily disclosure lineage for one SEC reporter and security in a pinned snapshot."""
 
 import argparse
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 
@@ -12,6 +12,9 @@ from ownership_store import revision_query
 from verify_ownership_snapshot import open_snapshot_reader
 
 
+UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
 BLOCKED_OUTCOMES = {
     "missing_baseline", "ambiguous_revision", "unverified_provenance",
     "ineligible_quantity_or_value", "ambiguous_additive_overlap",
@@ -19,7 +22,8 @@ BLOCKED_OUTCOMES = {
 
 
 def source_filing(row):
-    accession, filed, accepted, revision, source, normalized_sha256 = row
+    accession, filed, accepted_us, revision, source, normalized_sha256 = row
+    accepted = UTC_EPOCH + timedelta(microseconds=accepted_us) if accepted_us is not None else None
     return {
         "accession": accession,
         "public_filing_date": filed,
@@ -38,7 +42,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         raise ValueError("a canonical SEC CUSIP security ID is required")
 
     filings = db.execute("""
-        SELECT accession, filing_date, accepted_at, revision, source_url, normalized_sha256
+        SELECT accession, filing_date, epoch_us(accepted_at), revision, source_url, normalized_sha256
         FROM filings
         WHERE family = ? AND reporter_id = ? AND report_date = ?
               AND (? IS NULL OR filing_date <= ?)

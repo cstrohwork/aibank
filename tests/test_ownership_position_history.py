@@ -54,7 +54,7 @@ class PositionHistoryTests(unittest.TestCase):
 
     def test_late_filing_and_daily_knowledge_cutoff_use_the_public_date(self):
         self.load(1, "2026-11-17", [(KDP, "100", "222.125")],
-                  accepted_at="2026-11-16T23:59:00+00:00")
+                  accepted_at="2026-11-16T23:59:00.123456+00:00")
         self.assertIsNone(self.read(cutoff="2026-11-16")["latest"])
         self.assertEqual(self.read(cutoff="2026-11-16")["filings"], [])
         output = self.read(cutoff="2026-11-17")
@@ -62,7 +62,7 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertEqual(output["latest"]["first_public_filing_date"], date(2026, 11, 17))
         self.assertIsNone(output["latest"]["last_position_update_filing_date"])
         self.assertIsNone(output["latest"]["transaction_date"])
-        self.assertEqual(output["filings"][0]["accepted_at"].date(), date(2026, 11, 16))
+        self.assertEqual(output["filings"][0]["accepted_at"].isoformat(), "2026-11-16T23:59:00.123456+00:00")
         self.assertEqual(output["latest"]["positions"][0]["value_usd"], "222.125000000000")
 
     def test_latest_restated_history_keeps_amount_change_and_republication_separate(self):
