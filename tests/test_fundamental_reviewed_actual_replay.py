@@ -206,3 +206,45 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             self.assertEqual(query(legacy)["status"], "unavailable")
             self.assertEqual(query(candidate)["status"], "reviewed_native_candidate_not_production")
             self.assertEqual(query(updated)["status"], "reviewed_native_candidate_not_production")
+
+
+    def test_submissions_coverage_requires_exact_filing_metadata(self):
+        from security_fundamentals_reviewed_lines import load_submission_catalog, validate
+        cik, currency, digest, _ = BATCHES[0]
+        raw = (pathlib.Path(__file__).parent / "fixtures/reviewed_native_20261223" /
+               (cik + ".json")).read_bytes()
+        batch = json.loads(raw)
+        row = batch["rows"][0]
+        # A comparative observation must match the report's actual fiscal end.
+        end, filed = row["end_date"], row["filed"]
+        self.assertNotEqual(end, row["filing_period_end"])
+        batch["rows"][1]["accounting_standard"] = "inconsistent basis"
+        changed = json.dumps(batch).encode()
+        with self.assertRaisesRegex(ValueError, "inconsistent accession metadata"):
+            validate(changed, git_blob_sha(changed))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
+            self.addCleanup(db.close)
+            db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                       (cik, "Reviewed replay", "https://data.sec.gov/", "2026-12-23", "fixture"))
+            db.commit()
+            load_reviewed_batch(db, raw, digest)
+
+            def capture(report_date):
+                payload = json.dumps({"cik": int(cik), "filings": {"recent": {
+                    "accessionNumber": [row["accession"]], "form": [row["form"]],
+                    "filingDate": [filed], "reportDate": [report_date]
+                }}}).encode()
+                load_submission_catalog(db, payload, git_blob_sha(payload), "2026-12-23")
+
+            def view():
+                return annual_reviewed_view(db, cik, end, filed, currency)
+
+            capture("")
+            self.assertEqual(view()["submissions_coverage"], "unverified")
+            capture(row["filing_period_end"])
+            self.assertEqual(view()["submissions_coverage"], "pinned_recent_window")
+            capture(end)
+            self.assertEqual(view()["status"], "conflicting_submission_metadata")
+            self.assertEqual(view()["submissions_coverage"], "unverified")
+            self.assertEqual(view()["observations"], [])

@@ -136,6 +136,9 @@ def validate(raw, reviewed_blob_sha):
                        json.dumps(row, sort_keys=True, separators=(",", ":"))))
     if len({r[5] for r in output}) != 1:
         raise ValueError("mixed reporting currency")
+    if len({(r["form"], r["filed"], r["filing_period_end"],
+             r["accounting_standard"]) for r in rows}) != 1:
+        raise ValueError("inconsistent accession metadata")
     return output
 
 
@@ -233,11 +236,21 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
                   "AND (report_date='' OR report_date>=?) LIMIT 1",
                   (cik,asof,latest,latest,accession,period_end)).fetchone():
         return dict(result,status="newer_unreviewed_vintage")
+    # A digest pin establishes byte identity, not semantic agreement with
+    # the reviewed accession. Check the filing's own report date (not the
+    # comparative observation's end date), form and filing date.
+    selected = json.loads(next(r[4] for r in rows if r[5] == latest and r[6] == accession))
+    report_date, form = selected["filing_period_end"], selected["form"]
+    if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND accession=? "
+                  "AND filed<=? AND (filed<>? OR form<>? OR "
+                  "(report_date<>'' AND report_date<>?)) LIMIT 1",
+                  (cik,accession,asof,latest,form,report_date)).fetchone():
+        return dict(result,status="conflicting_submission_metadata")
     if db.execute("SELECT 1 FROM reviewed_submission_capture c JOIN reviewed_filing_notice n "
                   "ON c.cik=n.cik AND c.capture_sha=n.capture_sha "
                   "WHERE c.cik=? AND c.earliest_filed<=? AND c.observed_on>=? "
-                  "AND n.accession=? AND n.filed=? LIMIT 1",
-                  (cik,latest,asof,accession,latest)).fetchone():
+                  "AND n.accession=? AND n.filed=? AND n.form=? AND n.report_date=? LIMIT 1",
+                  (cik,latest,asof,accession,latest,form,report_date)).fetchone():
         result["submissions_coverage"]="pinned_recent_window"
     # A later known source for this end requires review. No claim that the
     # latest known filing is necessarily an amendment or equivalent scope.
