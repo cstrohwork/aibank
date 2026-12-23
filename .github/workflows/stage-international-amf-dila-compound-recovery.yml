@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             scripts/international_ownership_stage.py
             scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
             tests/test_amf_dila_threshold.py
       - uses: actions/download-artifact@v4
         with:
