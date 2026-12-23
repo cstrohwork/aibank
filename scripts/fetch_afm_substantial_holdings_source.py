@@ -1,13 +1,3 @@
-test_html_failure_writes_evidence_and_no_output (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_html_failure_writes_evidence_and_no_output) ... ok
-test_network_failure_writes_evidence (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_network_failure_writes_evidence) ... ok
-test_rejects_cross_host_redirect (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_rejects_cross_host_redirect) ... ok
-test_rejects_non_allowlisted_url (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_rejects_non_allowlisted_url) ... ok
-test_success_is_atomic_and_records_checksum (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_success_is_atomic_and_records_checksum) ... ok
-
-----------------------------------------------------------------------
-Ran 5 tests in 0.004s
-
-OK
 #!/usr/bin/env python3
 """Retrieve one approved AFM substantial-holdings register CSV export.
 
