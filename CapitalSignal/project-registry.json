@@ -245,6 +245,28 @@
       "next_action": "Review candidate, verify tenant/secret-manager access without exposing secrets, inventory permitted data origins, build provider-verified staging and test release gates; maintain existing admin and data workflows.",
       "last_verified_at": "2026-12-22",
       "last_measurable_progress": "12 branch files read back exactly; 9/9 isolated tests passed, portal syntax checked. No live customer auth or data cutover."
+    },
+    {
+      "id": "CS-P3B",
+      "priority": "P3B",
+      "component": "Standalone annual N-PX voting database",
+      "agent": "ChatGPT / GitHub Actions",
+      "acceptance": "Accession-reconciled real annual votes by reporting investor, security and category; distinct fund/manager scopes; resolved amendments; durable database and read API; NVDA/KDP validation",
+      "status": "isolated candidate implemented; local synthetic tests passed; real archive load and review pending",
+      "verified_completion_pct": null,
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/52",
+        "CapitalSignal/NPX_VOTING_DATABASE.md"
+      ],
+      "blockers": [
+        "Full real archive parse and validation; amendment and included manager identity resolution; production read path"
+      ],
+      "dependencies": [
+        "Checksum-backed shared SEC release archive; common security/investor identity conventions"
+      ],
+      "next_action": "Run isolated bounded archive loader, verify immutable database candidate and measured coverage; scale and reconcile before production",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Seven standalone XML/SQLite regression tests passed on local fixtures."
     }
   ],
   "failure_recovery_policy": "CapitalSignal/AUTONOMOUS_FAILURE_RECOVERY.md",
