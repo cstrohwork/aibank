@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Six selected foreign SEC registrants only; global and country-level denominator not frozen.",
+    "Eight selected foreign SEC registrants in seven jurisdictions only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -218,5 +218,17 @@
         "revenue_present": false
       }
     ]
+  },
+  "inventory_seed": {
+    "stage_commit": "609eba88a4ee9a7cc14db10fea3c0206dbeb6ae4",
+    "blob": "877ca8a446ba826f69cd721b932dedf5077fdbb3",
+    "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
+    "pinned_receipts_checked": 8,
+    "staged_jurisdictions": 7,
+    "source_channels_documented": 8,
+    "exact_submissions_captures": 0,
+    "freeze_status": "open",
+    "denominator": null,
+    "coverage_counts_unchanged": true
   }
 }
