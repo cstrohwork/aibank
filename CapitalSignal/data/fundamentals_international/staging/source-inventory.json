@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 11,
+    "staged_distinct_issuers": 12,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -19,8 +19,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 542,
-    "issuer_periods": 29,
+    "staged_rows": 589,
+    "issuer_periods": 32,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -353,6 +353,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed SEC rendered pages; independent source-page, native cash scope, raw cache overlap and digest approval pending"
+    },
+    {
+      "cik": "0000313838",
+      "issuer": "SONY GROUP CORP",
+      "jurisdiction": "JP",
+      "form": "20-F",
+      "accession": "0001193125-26-274893",
+      "filed": "2026-06-18",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "IFRS Accounting Standards as issued by IASB",
+      "reporting_currency": "JPY",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/313838/000119312526274893/d28719d20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/313838/000119312526274893/0001193125-26-274893-index.htm",
+      "stage_commit": "41a1ca90148aad42321707c24d01a7fb5ff9cec7",
+      "stage_blob": "54cdd23b21564d49261fe66ac1181cf29e64ceaa",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000313838/0001193125-26-274893.json",
+      "staged_rows": 47,
+      "cache_blob": "d51f05885a0425dae6110b2dfcfdf6441d3887c0",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed native JPY candidate; continuing-only revenue and operating metrics excluded to prevent mixed-scope margins; independent digest, cache overlap and bridge replay pending"
     }
   ],
   "sources": [
@@ -369,7 +399,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "11 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "12 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
