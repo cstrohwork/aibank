@@ -56,6 +56,26 @@ class TestAMFDILA(unittest.TestCase):
         with self.assertRaises(StageError):source_url(dict(ROW,url_de_recuperation="https://example.com/a.pdf"))
         with self.assertRaises(ValueError):index_url(13)
         with self.assertRaises(ValueError):validate_index(json.dumps({"total_count":2,"results":[ROW,ROW]}).encode(),2)
+    def test_same_vote_denominator_and_combined_percentage(self):
+        z=TEXT.replace("120 000 000 droits de vote","autant de droits de vote").replace(
+            "6,00% du capital et 5,00% des droits\nde vote","6,00% du capital et des droits de vote").replace(
+            "6 000 000 actions EXAMPLE 2","6 000 000actions EXAMPLE2").replace(
+            "franchi en hausse","franchi indirectement en hausse")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_capital_denominator"],"100000000")
+        self.assertEqual(p[0]["voting_rights_denominator"],"100000000")
+        self.assertEqual(p[0]["reported_capital_interest_pct"],p[0]["reported_voting_rights_pct"])
+        self.assertIsNone(p[0]["shares"])
+        p,_,_,q,_=self.parse(z.replace("100 000 000 actions représentant autant de droits de vote",
+                                      "100 000 000 actions représentant 120 000 000 droits de vote"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"combined_percentage_without_explicit_equal_vote_and_capital_denominators")
+    def test_compound_exemption_notice_is_whole_document_hold(self):
+        p,_,_,q,m=self.parse(TEXT.replace("-FS1072","-FS1072-DER13-DER14-EX05"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"compound_threshold_exemption_or_concert_notice_requires_reconciliation")
+        self.assertEqual(m["amf_notice_series"],"FS1072-DER13-DER14-EX05")
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
