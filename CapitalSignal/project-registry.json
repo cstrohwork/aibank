@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-23T05:56:00-05:00",
+  "as_of": "2026-12-23T06:56:00-05:00",
   "policy": "Proposed assignments; no agent acceptance or execution verified. Public metadata only. Unknown progress is null.",
   "assignments": [
     {
@@ -96,7 +96,7 @@
       "component": "Historical ownership",
       "agent": "GitHub Actions",
       "acceptance": "Complete canonical historical firm/fund holdings for portfolio dates 2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30; verified vintages and current updates; defer older dates",
-      "status": "New durable archive and normalized blob checkpoint sampled; repeated derived rebuild cancellation; canonical production pending",
+      "status": "Durable archive unchanged; independent #121 sample candidate replay; recurring derived rebuild recovery pending",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/75",
@@ -119,15 +119,17 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51303582143",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989863467",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989881186",
-        "https://github.com/cstrohwork/aibank/commit/38849e5d9b603b3ed72d66d747ffe5e8247871e4"
+        "https://github.com/cstrohwork/aibank/commit/38849e5d9b603b3ed72d66d747ffe5e8247871e4",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-7991570782",
+        "https://github.com/cstrohwork/aibank/pull/121#issuecomment-7990062046"
       ],
       "blockers": [
         "Recurring derived rebuild interruptions after successful acquisition checkpoint; canonical acceptance pending. #137 chronology and immutability findings open."
       ],
       "dependencies": [],
-      "next_action": "Existing serialized supervisor owns next recovery; owning lane instrument/bound derived build and checkpoint partitions with lease protection; verify immutable actual original/amended position dates, source-defined denominators, PIT/latest-restated production and rollback. No duplicate writer.",
+      "next_action": "Existing serialized supervisor owns next recovery after cooldown; verify new durable checkpoint and derived rebuild, immutable actual position dates, source-defined denominators, PIT/latest-restated production and rollback. No duplicate writer.",
       "target_completion": "2027-01-15",
-      "last_measurable_progress": "181,905 archived at 05:29 ET; Apr–Jun filing window 5,815/35,459 (29,644 pending, 0 failed), 4,852 parsed. 327 new normalized blobs, sample 23/6,330 lines (22 Mar31, 1 Dec31). Not canonical or position coverage; rebuild interrupted.",
+      "last_measurable_progress": "181,905 archived at 05:29 ET; Apr–Jun filing window 5,815/35,459 (29,644 pending, 0 failed), 4,852 parsed. 327 new normalized blobs, sample 23/6,330 lines (22 Mar31, 1 Dec31). Not canonical or position coverage; rebuild interrupted. No newer checkpoint 06:55 ET; exact #121 23 immutable replays, 16 actual source-linked sample reads, 9 tests; not population or production.",
       "last_verified_at": "2026-12-23"
     },
     {
@@ -136,7 +138,7 @@
       "component": "International ownership",
       "agent": "ChatGPT / public-source research",
       "acceptance": "UK monthly registrar source where authorized, TR-1, full fund holdings, parent rollups and canonical integration with actual source dates/coverage",
-      "status": "FCA/EAPF/AFM/FSMA/French DILA stage QA and selected EDINET offline facts artifact replay; zero verified canonical production",
+      "status": "FCA/EAPF/AFM/FSMA/DILA/EDINET staging QA plus NZ Super Fund two semiannual direct-equity vintages; zero verified canonical production",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/20",
@@ -163,19 +165,22 @@
         "https://github.com/cstrohwork/aibank/pull/136#issuecomment-7987929650",
         "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7988068306",
         "https://github.com/cstrohwork/aibank/pull/139#issuecomment-7989842320",
-        "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7989863816"
+        "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7989863816",
+        "https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002",
+        "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7991518875"
       ],
       "blockers": [
         "Corrected EAPF immutable raw replay independently verified; withhold 46 repeated observations in 23 groups pending reconciliation.",
         "Canonical import, security/entity/share-class reconciliation, cross-snapshot identity, parent rollups, component-to-notification grouping and release remain #75 responsibilities and unverified.",
         "FCA NSM market denominator and authorized public monthly UK registrar feed unresolved; January 5 inventory freeze pending.",
-        "AFM/FSMA/DILA are source/category denominators, not full market or dated portfolio holdings. Canada SEDAR+ terms restrictive; Japan selected manual EDINET only; no authorized API or established automatic acquisition exception; selected facts not population. AU/HK reuse unresolved; SG/NO source-specific rights/exclusions pending."
+        "AFM/FSMA/DILA are source/category denominators, not full market or dated portfolio holdings. Canada SEDAR+ terms restrictive; Japan selected manual EDINET only; no authorized API or established automatic acquisition exception; selected facts not population. AU/HK reuse unresolved; SG/NO source-specific rights/exclusions pending.",
+        "NZ Super Fund direct equities: 2 ambiguous name/risk rows and 2,080 other missing durable IDs. No first-publication or amendment lineage, no fund NAV/indirect exposure or marketwide coverage."
       ],
       "dependencies": [],
       "next_action": "Existing #75/#20 lanes reconcile held source components/identities, source dates, and licensed source denominators. EDINET selected manual route only; no mechanical filing retrieval/account. Jan 5 freeze, then canonical IDs, cross-snapshot/share-class matching, parent rollups, production queries and rollback.",
       "target_completion": "2027-01-29",
       "last_verified_at": "2026-12-23",
-      "last_measurable_progress": "Independently validated immutable AFM full export and EAPF corrected raw artifact/replay: AFM 80,492 unique 2026 threshold components / 3,515 groups / 208 notifying persons / 451 issuer-share-class observations, 4 duplicates held; EAPF 4,381 staged observations / 4,358 securities / 490 quarantines, 46 held. New FSMA #134 3/107 PDFs, 118 components / 11 notification groups; exact hashes, raw PDF replay, and source quantity/percentage reconciliation; 102 entity and 3 issuer observations unresolved, aggregation withheld. All candidate staging; no verified canonical/production rows. France #136 sample 5/1,117 DILA category documents, 4 threshold totals from 3 notices, 2 quarantined; exact artifact and repeat raw replay, 6/6 tests; 4 holder and 3 security observations unresolved. No market or global coverage. Japan #139 selected 3 threshold docs / 2 corporate filers / 1 local issuer, 4 flags, 0 plain shares; 21 exact replay files/18 hashes/5 tests. Raw PDFs not independently verified; no denominator, canonical IDs, parent or dissemination proof."
+      "last_measurable_progress": "Independently validated immutable AFM full export and EAPF corrected raw artifact/replay: AFM 80,492 unique 2026 threshold components / 3,515 groups / 208 notifying persons / 451 issuer-share-class observations, 4 duplicates held; EAPF 4,381 staged observations / 4,358 securities / 490 quarantines, 46 held. New FSMA #134 3/107 PDFs, 118 components / 11 notification groups; exact hashes, raw PDF replay, and source quantity/percentage reconciliation; 102 entity and 3 issuer observations unresolved, aggregation withheld. All candidate staging; no verified canonical/production rows. France #136 sample 5/1,117 DILA category documents, 4 threshold totals from 3 notices, 2 quarantined; exact artifact and repeat raw replay, 6/6 tests; 4 holder and 3 security observations unresolved. No market or global coverage. Japan #139 selected 3 threshold docs / 2 corporate filers / 1 local issuer, 4 flags, 0 plain shares; 21 exact replay files/18 hashes/5 tests. Raw PDFs not independently verified; no denominator, canonical IDs, parent or dissemination proof. NZ Super Fund 2,082 independently source-reconciled direct-equity rows (1,080 Dec31 /1,002 Jun30), both immutable raw workbook hashes and deterministic stage replay verified; all canonical aggregation held."
     },
     {
       "id": "CS-8",
@@ -354,7 +359,7 @@
       "priority": "P4 accelerated",
       "component": "International fundamentals",
       "agent": "Global Fundamentals Worker",
-      "status": "264 source-checked annual candidate lines across TSMC/SAP/Novo/AZN/Shell; exact revised bridge replay passes; production unverified",
+      "status": "264 native annual candidate lines across five actual issuers; exact candidate API and isolated legacy rollback replay; hosted production unverified",
       "verified_completion_pct": null,
       "acceptance": "Source-linked international financial statements and normalized metrics in separate #84 DB; country/source coverage and live read checks",
       "evidence": [
@@ -376,18 +381,20 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51301250931",
         "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7989841962",
         "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7989864248",
-        "https://github.com/cstrohwork/aibank/actions/runs/51312862501"
+        "https://github.com/cstrohwork/aibank/actions/runs/51312862501",
+        "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7991550345",
+        "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7991554274"
       ],
       "blockers": [
         "Measured source coverage, submissions census and throughput not established",
-        "Candidate-only exact revised bridge verified; native standalone generation, production API and rollback remain unverified."
+        "Actual local pinned generation/native API and legacy rollback verified; production hosted generation, source census and live rollback remain unverified."
       ],
       "dependencies": [
         "Shared issuer/security identifiers only"
       ],
       "next_action": "Owning #84 lane verify digest-pinned actual submissions coverage, separate generation fingerprint/replay, native API/readback, rollback and country/source denominator; no USD or quarterly fallback.",
       "target_completion": "2027-01-26",
-      "last_measurable_progress": "Exact revised #124 ba74f731 accepts all 264 native annual candidates across 5 already archived actual caches; zero replay additions, 24 original facts unchanged, 13 annual views, 16/16 tests; rejects old null keys/invalid URL aliases/wrong currency/prehistorical views.",
+      "last_measurable_progress": "Exact revised #124 ba74f731 accepts all 264 native annual candidates across 5 already archived actual caches; zero replay additions, 24 original facts unchanged, 13 annual views, 16/16 tests; rejects old null keys/invalid URL aliases/wrong currency/prehistorical views. Exact 998232a3 candidate API: 13 native views/264 lines, cutoff/currency negative checks, legacy rollback unavailable, unchanged generation hashes, all 24 raw rows identical; 2 tests. Hosted release unverified.",
       "last_verified_at": "2026-12-23"
     },
     {
@@ -586,12 +593,12 @@
       },
       {
         "workstream": "CS-6 recurring derived history rebuild cancellation",
-        "run_or_job": "51303582143 / 158484542083; watchdogs 51305060092 and 51307234751",
+        "run_or_job": "51303582143 / 158484542083; watchdogs 51305060092 and 51307234751; 51316592337 and 51319049525",
         "failure_time_and_attempts": "Dec 23 05:52:53 ET recurring cancellation after successful checkpoint",
         "error_evidence": "Steps through durable SEC evidence succeeded; rebuild did not conclude, derived persistence and next dispatch not reached. Job log unavailable.",
         "root_cause_or_unknown": "Recurring interrupted rebuild; exact duration/memory cause unverified.",
         "corrective_action": "Retain new immutable evidence; lane to instrument and bound/checkpoint derived partitions with serialized lease and generation/rollback verification. Existing watchdog handles next acquisition; no duplicate writer.",
-        "recovery_verification": "38849e5d exact +349 archive,+327 normalized; independent sample 23 blobs/6,330 lines, all SHA verified. Watchdog logs explicitly waited for active writer. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989881186",
+        "recovery_verification": "38849e5d exact +349 archive,+327 normalized; independent sample 23 blobs/6,330 lines, all SHA verified. Watchdog logs explicitly waited for active writer. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989881186 Cooldown until 06:22:53 ET independently checked; 06:55 ET still no history/refresh writer and health wake-up pending; no new durable checkpoint. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7991570782",
         "recovery_status": "Durable progress verified; derived recovery pending"
       }
     ],
@@ -709,7 +716,7 @@
     ]
   },
   "consolidated_initiatives": {
-    "as_of": "2026-12-23T05:56:00-05:00",
+    "as_of": "2026-12-23T06:56:00-05:00",
     "rank_policy": "Executive delivery order; concurrent lanes, existing P0–P6 charter priority labels retained; final three sustainability initiatives. Conditional targets not measured ETAs; unknown dates null/TBD.",
     "rows": [
       {
@@ -816,7 +823,7 @@
         "description": "Four quarter-end firm/fund portfolios from Dec 31, 2025; retain as-of, first filing and latest update separately.",
         "initiated": "2026-11-07",
         "expected_end": "Jan 15, 2027",
-        "status": "181,905 archived; Apr–Jun filing-window 5,815/35,459; 327 new normalized blobs; derived rebuild interrupted, canonical production pending",
+        "status": "181,905 archived; Apr–Jun filing-window 5,815/35,459; #121 sample immutable replays verified; derived recovery and canonical production pending",
         "owner": "Centralized Database Engineering",
         "evidence": "https://github.com/cstrohwork/aibank/issues/75"
       },
@@ -828,7 +835,7 @@
         "description": "Foreign SEC filers and permitted local filings; normalized statements and metrics.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 26, 2027",
-        "status": "264 source-checked annual candidate lines; exact bridge replay across five issuers verified; standalone production unverified",
+        "status": "264 annual candidate lines across five issuers; native API/legacy rollback independently replayed offline; standalone production unverified",
         "owner": "Global Fundamentals / Security Fundamentals Database",
         "evidence": "https://github.com/cstrohwork/aibank/issues/57"
       },
@@ -840,9 +847,9 @@
         "description": "UK monthly registrar where authorized, TR-1, public fund holdings, EU threshold sources and reconciled identities.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 29, 2027",
-        "status": "4,381 EAPF staged (46 held); 80,492 AFM components; FSMA 118 / 3 of 107 PDFs; France 4 / 5 of 1,117; Japan 3 threshold observations, no plain shares; production unverified",
+        "status": "EAPF 4,381 (46 held); AFM 80,492; FSMA 118 / 3 PDFs; France 4 / 5 docs; Japan 3 threshold docs; NZ 2,082 (all held); no canonical production",
         "owner": "International Ownership / Centralized Database Engineering",
-        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7989891650"
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7991577225"
       },
       {
         "rank": 12,
@@ -1123,21 +1130,21 @@
     ]
   },
   "global_data_completion_watch": {
-    "as_of": "2026-12-23T05:56:00-05:00",
+    "as_of": "2026-12-23T06:56:00-05:00",
     "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7989891650",
     "dashboard": {
       "consolidated_pr": 120,
       "public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51239891167",
       "public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51240846229",
       "private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51239891179",
-      "verified": "Dec 23 05:49 ET independently reloaded both actual sites after #138: all 34×8 cells/headers equal, ranks 1–34, Jan 5/15/26/29/31 gates, sustainability 32–34, unknown initiation 2/4/34 TBD.",
+      "verified": "Dec 23 06:49 ET independently reloaded both actual sites after #140: all 34×8 cells/headers equal, ranks 1–34, Jan 5/15/26/29/31 gates, sustainability 32–34, unknown initiation 2/4/34 TBD.",
       "limitations": "Full private telemetry/navigation parity #118 separate; new evidence-only status refresh pending deployment/live comparison. Data release separate.",
       "owner_notification": "Consolidated display previously confirmed to owner; do not repeat.",
-      "latest_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51305656890",
-      "current_reconciliation": "#138 merge 52e4963e, mirror 55beca06, publisher 51304438714, Pages 51305656890, Worker 51304438707 verified. New evidence-only status refresh pending deployment/live readback. https://github.com/cstrohwork/aibank/pull/138#issuecomment-7989763123",
-      "recovery_public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51304438714",
-      "recovery_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51305656890",
-      "recovery_private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51304438707"
+      "latest_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51316848189",
+      "current_reconciliation": "#140 merge 0017b359, mirror e8eb3d21, publisher 51315633390, Pages 51316848189, Worker 51315633464 verified. New evidence-only status refresh pending deployment/live readback. https://github.com/cstrohwork/aibank/pull/140#issuecomment-7991426430",
+      "recovery_public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51315633390",
+      "recovery_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51316848189",
+      "recovery_private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51315633464"
     },
     "gates": {
       "source_freeze": "2027-01-05",
@@ -1147,7 +1154,7 @@
       "joint": "2027-01-31"
     },
     "historical": {
-      "status": "New durable archive and normalized blob checkpoint sampled; repeated derived rebuild cancellation; canonical production pending",
+      "status": "Durable archive unchanged; independent #121 sample candidate replay; recurring derived rebuild recovery pending",
       "last_archive_check": "2026-12-23T05:29:46-05:00",
       "filing_window_q2_investor_archived": 5815,
       "filing_window_q2_investor_discovered": 35459,
@@ -1156,7 +1163,7 @@
       "current_quarter_investor_discovered": 30094,
       "current_quarter_positions_parsed": 20733,
       "current_quarter_normalization_errors": 1,
-      "limitation": "Filing-window not portfolio-date denominator. 349 new archived, 332 parsed; commit inventory 3 new 13F and 324 fund blobs. Independent Git SHA/decompression sample 23 (all 3 firm, 20 distributed funds), 6,330 recorded lines, 22 Mar31/1 Dec31 portfolio dates; forms include explicit 13F RESTATEMENT and NPORT amendment; accession and SEC URLs. Sample holding rows do not carry position-specific disclosure dates; no full ledger or exact original/amended pairing audit. Prior 20605fc4 30 series/date caches (7,847 lines), 16 target-date/3,818. Run 51303582143 cancelled after durable persistence, derived rebuild did not conclude; watchdogs explicitly waited for active writer. Owning lane to instrument/bound and checkpoint derived builds with lease protection; no duplicate dispatch. #121 draft, #137 chronology/immutability findings open; PIT/latest-restated issuer/investor/fund and rollback unverified. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989863467 https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989881186",
+      "limitation": "Filing-window not portfolio-date denominator. 349 new archived, 332 parsed; commit inventory 3 new 13F and 324 fund blobs. Independent Git SHA/decompression sample 23 (all 3 firm, 20 distributed funds), 6,330 recorded lines, 22 Mar31/1 Dec31 portfolio dates; forms include explicit 13F RESTATEMENT and NPORT amendment; accession and SEC URLs. Sample holding rows do not carry position-specific disclosure dates; no full ledger or exact original/amended pairing audit. Prior 20605fc4 30 series/date caches (7,847 lines), 16 target-date/3,818. Run 51303582143 cancelled after durable persistence, derived rebuild did not conclude; watchdogs explicitly waited for active writer. Owning lane to instrument/bound and checkpoint derived builds with lease protection; no duplicate dispatch. #121 draft, #137 chronology/immutability findings open; PIT/latest-restated issuer/investor/fund and rollback unverified. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989863467 https://github.com/cstrohwork/aibank/issues/75#issuecomment-7989881186 Dec 23 06:55 ET checkpoint unchanged; watchdogs 51316592337 and 51319049525 honored cooldown until 06:22:53 ET; scheduled health 51324118615 active, serialized supervisor wake-up pending. #121 independent sample 9/9 tests, 23 immutable replays and 16 source-linked sample readbacks; no first-ever vs continuous disclosure or same-day intermediate amendment chronology proof. https://github.com/cstrohwork/aibank/issues/75#issuecomment-7991570782",
       "archived_filings": 181905,
       "filing_window_q2_investor_failed": 0,
       "filing_window_q2_investor_positions_parsed": 4852,
@@ -1171,14 +1178,14 @@
       "independent_sample_position_lines": 6330
     },
     "international_ownership": {
-      "status": "FCA/EAPF/AFM/FSMA/French DILA stage QA and selected EDINET offline facts artifact replay; zero verified canonical production",
-      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7989891650",
-      "limitations": "FCA single threshold row and 4,381 EAPF observations/4,358 securities/490 quarantines, 46 held in 23 groups; corrected exact raw replay independently tested. AFM official 2026 export 80,492 components/3,515 groups/208 notifying persons/451 issuer-share-class observations/4 duplicates held; full export 313,466 components, 130 issuers, 1,199 notifying persons; obligation date not portfolio, publication or trade date. Independent artifact and raw bytes/replay verified. Belgium FSMA #134 draft: 3/107 pinned still-valid notification PDFs (2.80%), 118 components (99 attached rights, 19 instruments), 11 groups, 102 entity and 3 issuer observations unresolved; 16 quantified and 9 unquantified held; no shares/portfolio/publication/trade/amendment dates inferred; exact immutable raw replay. CC BY 4.0 attribution and documented free-source availability/notice condition. No market or global coverage; authorized monthly UK registrar, TR-1 population, identity/parent rollups and other jurisdictions' denominators/licensing pending. France #136 exact raw replay 5/1,117 DILA category documents, 4 staged threshold totals from 3 notices and 2 quarantined; 4 holder/3 security observations unresolved. Technical transmission not disclosure. Controlled-entity components/derivatives not additive. DILA Open Licence attribution, correction/privacy duties; not direct AMF reuse permission. FCA NSM lawful use subject terms/third-party rights; no authorized monthly registrar feed yet. Canada SEDAR+ database/services and scraping restricted; Japan EDINET selected lawful manual threshold source route; 3 documents, 2 reported corporate filers, 1 local issuer code, 4 quarantines, zero eligible plain shares. Exact artifact 21 stage files / 18 payload checks / 3 manifests, 5 tests, numeric extracted facts and original PDF hashes lane-attested (raw withheld; independent source PDF verification unavailable). Reported submission dates not verified dissemination. §2.2 mechanical website acquisition prohibited except API or API-unavailable content; no exception demonstrated for these filings; no authorized API account. PDL1.0 numerical facts with attribution, transformations and third-party rights respected; GPIF copying limited. AU/HK rights unresolved; SG/NO restricted or pending documented source permission. No market/global denominator. https://github.com/cstrohwork/aibank/issues/20#issuecomment-7988068306 https://github.com/cstrohwork/aibank/pull/139#issuecomment-7989842320"
+      "status": "FCA/EAPF/AFM/FSMA/DILA/EDINET staging QA plus NZ Super Fund two semiannual direct-equity vintages; zero verified canonical production",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7991577225",
+      "limitations": "FCA single threshold row and 4,381 EAPF observations/4,358 securities/490 quarantines, 46 held in 23 groups; corrected exact raw replay independently tested. AFM official 2026 export 80,492 components/3,515 groups/208 notifying persons/451 issuer-share-class observations/4 duplicates held; full export 313,466 components, 130 issuers, 1,199 notifying persons; obligation date not portfolio, publication or trade date. Independent artifact and raw bytes/replay verified. Belgium FSMA #134 draft: 3/107 pinned still-valid notification PDFs (2.80%), 118 components (99 attached rights, 19 instruments), 11 groups, 102 entity and 3 issuer observations unresolved; 16 quantified and 9 unquantified held; no shares/portfolio/publication/trade/amendment dates inferred; exact immutable raw replay. CC BY 4.0 attribution and documented free-source availability/notice condition. No market or global coverage; authorized monthly UK registrar, TR-1 population, identity/parent rollups and other jurisdictions' denominators/licensing pending. France #136 exact raw replay 5/1,117 DILA category documents, 4 staged threshold totals from 3 notices and 2 quarantined; 4 holder/3 security observations unresolved. Technical transmission not disclosure. Controlled-entity components/derivatives not additive. DILA Open Licence attribution, correction/privacy duties; not direct AMF reuse permission. FCA NSM lawful use subject terms/third-party rights; no authorized monthly registrar feed yet. Canada SEDAR+ database/services and scraping restricted; Japan EDINET selected lawful manual threshold source route; 3 documents, 2 reported corporate filers, 1 local issuer code, 4 quarantines, zero eligible plain shares. Exact artifact 21 stage files / 18 payload checks / 3 manifests, 5 tests, numeric extracted facts and original PDF hashes lane-attested (raw withheld; independent source PDF verification unavailable). Reported submission dates not verified dissemination. §2.2 mechanical website acquisition prohibited except API or API-unavailable content; no exception demonstrated for these filings; no authorized API account. PDL1.0 numerical facts with attribution, transformations and third-party rights respected; GPIF copying limited. AU/HK rights unresolved; SG/NO restricted or pending documented source permission. No market/global denominator. https://github.com/cstrohwork/aibank/issues/20#issuecomment-7988068306 https://github.com/cstrohwork/aibank/pull/139#issuecomment-7989842320 NZ Super Fund #141 exact artifact and existing raw workbooks independently reconciled, 2,082 direct-equity observations (1,080 at 2025-12-31; 1,002 at 2026-06-30); two dates nonadditive, source-reported NZD values/quantity not complete NAV. 2 ambiguous QIAGEN rows and 2,080 other absent durable security IDs; all held, 0 canonical eligible, no issuer/share-class/parent rollup or first-disclosure/amendment date proven. Semiannual index, accurate attributed reuse with third-party exclusion; no NZ marketwide or global denominator. https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002"
     },
     "international_fundamentals": {
-      "status": "264 source-checked annual candidate lines across TSMC/SAP/Novo/AZN/Shell; exact revised bridge replay passes; production unverified",
-      "evidence": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7989841962",
-      "limitations": "Exact #124 ba74f731 narrow alternate SEC CIK/accession index path fixed; reject original null instant keys and wrong CIK/accession/host/query aliases. Five existing actual companyfacts caches, 264 reviewed native candidate inserts, replay zero, 24 raw facts preserved, 13 issuer-year views; 16/16 tests, no prefiling/wrong-currency fallback. Shell 59 source-matched audited FY25 USD lines for 2023/24/25, 14 corrected instant keys; FY23 selected balances unavailable, unsupported parent-only inference and signed liabilities/expense metrics withheld. PPE-only FCF distinct from company non-IFRS metric. Actual submissions catalogue, standalone generation and live native readback/rollback, source denominators pending."
+      "status": "264 native annual candidate lines across five actual issuers; exact candidate API and isolated legacy rollback replay; hosted production unverified",
+      "evidence": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7991550345",
+      "limitations": "Exact #124 ba74f731 narrow alternate SEC CIK/accession index path fixed; reject original null instant keys and wrong CIK/accession/host/query aliases. Five existing actual companyfacts caches, 264 reviewed native candidate inserts, replay zero, 24 raw facts preserved, 13 issuer-year views; 16/16 tests, no prefiling/wrong-currency fallback. Shell 59 source-matched audited FY25 USD lines for 2023/24/25, 14 corrected instant keys; FY23 selected balances unavailable, unsupported parent-only inference and signed liabilities/expense metrics withheld. PPE-only FCF distinct from company non-IFRS metric. Actual submissions catalogue, standalone generation and live native readback/rollback, source denominators pending. Exact #124 998232a3 API, all 13 source-linked issuer/year responses, before-filed/wrong-currency unavailable, absent issuer 404 and invalid queries 400; legacy 13 unavailable with legacy digest, native process remains pinned, both DB hashes unchanged, all 24 raw fact rows exactly identical, bad manifest size rejected, 2/2 new focused tests. Offline actual five-cache native/legacy generation only; no hosted production rollback; Toyota candidate not admitted by this check. https://github.com/cstrohwork/aibank/pull/124#issuecomment-7991550345"
     },
     "all_three_production_verified": false,
     "owner_intervention_required": false
