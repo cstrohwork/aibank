@@ -1,0 +1,135 @@
+{
+  "as_of": "2025-12-31",
+  "budget": "One completed source acquisition, one CI pin mismatch (run 51365425759; no data staged from changed response). Recovery reuses prior immutable acquisition artifact 17676435400 with existing GitHub token, no further network request to source. Inputs always hash pinned; local and CI exact replay.",
+  "canonical_merge_performed": false,
+  "canonical_release_verified": false,
+  "coverage": "One disclosed mixed-instrument pension fund, 4923 named look-through positions and 30 nonadditive portfolio summary rows. Not registered holdings, legal or beneficial holdings, a marketwide denominator, or a fund-manager parent rollup.",
+  "dates": "Public source index identifies actual portfolio as-of; initial publication and latest position amendment unknown; trade dates null. Retrieval preserved separately.",
+  "issues": [
+    20,
+    75,
+    21
+  ],
+  "license": "Official public workbook under OGL; third-party GICS/ICB classifications excluded. Raw source acquisition artifact 17676435400 is internal acquisition evidence, not release material; do not redistribute raw workbook. Release candidate only redacted factual extract with attribution and original fingerprint.",
+  "registry_dashboard": "Supervisor to consume this source-specific receipt; independent branch only.",
+  "source": "Environment Agency Pension Fund (EAPF), Brunel lookthrough workbook",
+  "source_descriptor": {
+    "acquisition_artifact_sha256": "38ebf7b8c3d44acd8740ae07880c4f716c80d66095cde1c12b949afbc5544028",
+    "acquisition_run": 51363954688,
+    "bytes": 495091,
+    "expected_lookthrough_rows": 4923,
+    "latest_position_specific_amendment_date": null,
+    "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "original_public_filing_date": null,
+    "portfolio_as_of_date": "2025-12-31",
+    "retrieved_at": "2026-12-23T15:05:21.713520+00:00",
+    "sha256": "4a278e5158a89b3335242f81683291d1766c1cd263c85b9693ea627c596caf43",
+    "source_index_url": "https://www.eapf.org.uk/investment/companies-we-invest-in",
+    "source_url": "https://www.eapf.org.uk/~/media/document-libraries/eapf2/investment-pages/holdings-data/eapf_holdings_-_31_dec_25_-_final.xlsx"
+  },
+  "status": "Independent source-only candidate; #75 acceptance required",
+  "verified_receipt": {
+    "canonical_eligible_rows": 0,
+    "canonical_merge_performed": false,
+    "counts": {
+      "entities": 1,
+      "positions": 4923,
+      "quarantined": 4923,
+      "securities": 4923,
+      "source_documents": 1
+    },
+    "derived_source_sha256": "c8e06a739778c5d0212822e53239390cf0c3dfb7186a241ab528ad2f0104a32f",
+    "manifest_path": "environment_agency_pension_fund/c8e06a739778c5d0212822e53239390cf0c3dfb7186a241ab528ad2f0104a32f/manifest.json",
+    "manifest_sha256": "12fa7b609b591e659fb6bf98865f4e18f42f4f5fd54422efa74da3490b9872bb",
+    "original_workbook_sha256": "4a278e5158a89b3335242f81683291d1766c1cd263c85b9693ea627c596caf43",
+    "portfolio_as_of_date": "2025-12-31",
+    "portfolio_summary_nonadditive_rows": 30,
+    "quarantine_reasons": {
+      "instrument_class_quantity_and_cross_source_unreconciled": 4923,
+      "invalid_source_isin_field": 271,
+      "lookthrough_not_verified_legal_or_beneficial_holding": 4923,
+      "missing_identifier": 281,
+      "negative_reported_value": 110,
+      "repeated_identifier_across_or_within_group_hold": 50
+    },
+    "reconciliation": {
+      "Total Equities:": {
+        "reported_total_gbp": "1500252405.81601",
+        "reported_total_weight_fraction": "0.29488382000000002",
+        "row_value_sum_gbp": "1500252405.81601598719544805",
+        "row_weight_fraction_sum": "0.294883819999999998897993",
+        "rows": 1288,
+        "value_residual_gbp": "0.00000598719544805",
+        "weight_fraction_residual": "-0.000000000000000021102007"
+      },
+      "Total Fixed income:": {
+        "reported_total_gbp": "882257758.629004",
+        "reported_total_weight_fraction": "0.17340294000000001",
+        "row_value_sum_gbp": "882257758.6290020017683462903",
+        "row_weight_fraction_sum": "0.173402939999999999739700",
+        "rows": 2802,
+        "value_residual_gbp": "-0.0000019982316537097",
+        "weight_fraction_residual": "-0.000000000000000010260300"
+      },
+      "Total Other:": {
+        "reported_total_gbp": "1824595698.2801399",
+        "reported_total_weight_fraction": "0.35863999999999902",
+        "row_value_sum_gbp": "1824595698.28014509990690927",
+        "row_weight_fraction_sum": "0.358625490000000001757828",
+        "rows": 826,
+        "value_residual_gbp": "0.00000519990690927",
+        "weight_fraction_residual": "-0.000014509999999018242172"
+      },
+      "Total Private markets  (incl. property):": {
+        "reported_total_gbp": "880389328.96000004",
+        "reported_total_weight_fraction": "0.17304961999999999",
+        "row_value_sum_gbp": "880389328.9599999796",
+        "row_weight_fraction_sum": "0.1730496199999999969",
+        "rows": 7,
+        "value_residual_gbp": "-0.0000000604",
+        "weight_fraction_residual": "0.0000000000000000069"
+      },
+      "Total:": {
+        "reported_total_gbp": "5087495191.6851902",
+        "reported_total_weight_fraction": "0.999976379999999",
+        "row_value_sum_gbp": "5087495191.685163068470703610",
+        "row_weight_fraction_sum": "0.999961869999999997295521",
+        "rows": 4923,
+        "value_residual_gbp": "-0.000027131529296390",
+        "weight_fraction_residual": "-0.000014509999999002704479"
+      }
+    },
+    "smokes": [
+      {
+        "identifier": "US0378331005",
+        "name": "APPLE INC",
+        "reported_quantity": "162477.00718700001",
+        "row": 7,
+        "value_gbp": "32820689.595231"
+      },
+      {
+        "identifier": "US67066G1040",
+        "name": "NVIDIA CORP",
+        "reported_quantity": "201135.16416700001",
+        "row": 8,
+        "value_gbp": "27852119.760341998"
+      },
+      {
+        "identifier": "US49271V1008",
+        "name": "KEURIG DR PEPPER INC",
+        "reported_quantity": "7000.87878",
+        "row": 682,
+        "value_gbp": "145795.28183399999"
+      }
+    ],
+    "source": "environment_agency_pension_fund",
+    "source_group_counts": {
+      "Equities": 1288,
+      "Fixed income": 2802,
+      "Other": 826,
+      "Private markets  (incl. property)": 7
+    },
+    "source_rows": 4923,
+    "summary_vs_lookthrough_grand_total_diff_gbp": "0.0518398"
+  }
+}
