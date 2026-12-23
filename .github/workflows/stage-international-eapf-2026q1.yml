@@ -1,0 +1,77 @@
+name: Stage EAPF March 2026 factual vintage
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/stage-international-eapf-2026q1.yml'
+      - 'scripts/verify_eapf_brunel_vintage.py'
+      - 'scripts/stage_eapf_brunel.py'
+      - 'tests/test_eapf_brunel.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: startsWith(github.head_ref, 'international-eapf-2026q1-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_eapf_brunel.py
+            scripts/verify_eapf_brunel_vintage.py
+            tests/test_eapf_brunel.py
+      - name: Test historical date allowlist and immutable replay
+        run: |
+          python -m unittest discover -s tests -p test_eapf_brunel.py -v
+          python -m py_compile scripts/stage_eapf_brunel.py scripts/verify_eapf_brunel_vintage.py
+      - name: Capture one exact official link, stage, and independently compare
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p eapf-handoff
+          raw="$RUNNER_TEMP/eapf-brunel-march.xlsx"
+          trap 'rm -f "$raw"' EXIT
+          url=$(PYTHONPATH=scripts python -c 'from verify_eapf_brunel_vintage import URL; print(URL)')
+          code=$(curl --silent --show-error --max-time 60 --max-filesize 10485760 --output "$raw" --write-out '%{http_code}' "$url")
+          printf '%s\n' "$code" > eapf-handoff/http-status.txt
+          test "$code" = 200
+          # Prior HTTP 200 captured this exact workbook but the strict summary
+          # parser rejected sparse OOXML rows. Allow one new workflow GET only,
+          # require the previously observed raw fingerprint before processing.
+          echo "59806081c35290588789b3f2a6ff51b2b56f3e6ea5bf61a1c11e2a31b8f9f3fa  $raw" | sha256sum -c -
+          python scripts/verify_eapf_brunel_vintage.py descriptor "$raw" eapf-handoff
+          python scripts/stage_eapf_brunel.py "$raw" eapf-handoff/descriptor.json eapf-handoff/staged eapf-handoff/receipt.json
+          python scripts/stage_eapf_brunel.py "$raw" eapf-handoff/descriptor.json eapf-handoff/staged "$RUNNER_TEMP/replay.json"
+          cmp eapf-handoff/receipt.json "$RUNNER_TEMP/replay.json"
+          python scripts/verify_eapf_brunel_vintage.py verify "$raw" eapf-handoff
+          python - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path('eapf-handoff')
+          status={'source':'Environment Agency Pension Fund, UK','as_of':'2026-03-31','issue_ids':[20,75,21],
+                  'head_sha':os.environ['HEAD_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],
+                  'source_catalog':'https://www.eapf.org.uk/investment/companies-we-invest-in',
+                  'coverage':'3 of 4 priority quarter ends published at current index; 3 candidate staged vintages if this run succeeds; one fund, not full UK market. September 2026 not listed.',
+                  'licensing':'OGL v3 attribution; redacted factual extract only, third-party classifications and original workbook withheld.',
+                  'source_budget':'one exact HTTPS GET in each run, no redirects or retries, 60s, 10MiB. One diagnostic correction after prior 200; replay reads captured bytes only.',
+                  'prior_acquisition':'Run 51389364877 artifact 17687100672 observed the exact SHA at 2026-12-23T17:03:53.735734+00:00, source stage failed on sparse portfolio summary rows; prior source hash pinned now, no change permitted.',
+                  'date_semantics':'Portfolio as-of catalog date, retrieval separate; initial filing/amendment/trade unknown.',
+                  'canonical_merge_performed':False,'production_release_verified':False,
+                  'registry_dashboard':'Source receipt for supervisor publication; no shared registry write.',
+                  'verified_receipt':json.loads((root/'receipt.json').read_text()),
+                  'raw_verification':json.loads((root/'independent-raw-verification.json').read_text())}
+          (root/'eapf-brunel-march-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - name: Retain only redacted factual stage and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapf-brunel-2026q1-issue75-stage-${{ github.run_id }}
+          path: eapf-handoff/
+          if-no-files-found: warn
+          retention-days: 90

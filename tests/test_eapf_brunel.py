@@ -23,14 +23,30 @@ class TestBrunel(unittest.TestCase):
         self.assertNotIn("RESTRICTED_ICB",json.dumps(pos))
         bad=list(fixture());bad[-1]=("Lookthrough Holdings",15,["Total:","","","","","","","5","1"])
         with self.assertRaises(s.StageError):s.parse(bad)
+    def test_sparse_summary_rows(self):
+        rows=fixture()
+        # Excel-style sparse group label, and styled trailing empty cells.
+        rows[2:2]=[("Portfolio Holdings",3,["Equities"]),("Portfolio Holdings",4,["Equities","Fund","4","",""])]
+        rows[4]=("Portfolio Holdings",5,["Total:","","4"])
+        pos,tots,summaries,res,diff=s.parse(rows)
+        self.assertEqual(len(summaries),3)
+        self.assertIsNone(summaries[0]["market_value_gbp_raw"])
+        rows[3]=("Portfolio Holdings",4,["Equities","Fund","4","unexpected-data"])
+        with self.assertRaises(s.StageError):s.parse(rows)
     def test_immutable_source_scope(self):
         with tempfile.TemporaryDirectory() as td:
             t=pathlib.Path(td);p=t/"fixture.xlsx"
             with zipfile.ZipFile(p,"w") as z:z.writestr("raw","source")
             d={"bytes":p.stat().st_size,"sha256":s.sha256_bytes(p.read_bytes()),"retrieved_at":"2026-12-23T15:05:00Z",
-               "portfolio_as_of_date":"2025-12-31","source_url":"https://www.eapf.org.uk/fixture.xlsx","expected_lookthrough_rows":4}
+               "portfolio_as_of_date":"2025-12-31","source_url":s.VINTAGE_URLS["2025-12-31"],"expected_lookthrough_rows":4}
             with patch.object(s,"read_xlsx_rows",return_value=fixture()):
+                with self.assertRaises(s.StageError):
+                    s.run(p,{**d,"portfolio_as_of_date":"2026-03-31"},t/"stage")
+                q2={**d,"portfolio_as_of_date":"2026-03-31","source_url":s.VINTAGE_URLS["2026-03-31"]}
+                later=s.run(p,q2,t/"stage")
+                self.assertEqual(later["portfolio_as_of_date"],"2026-03-31")
                 r=s.run(p,d,t/"stage")
+                self.assertNotEqual(later["manifest_sha256"],r["manifest_sha256"])
                 self.assertEqual(r,s.run(p,d,t/"stage"));self.assertEqual(r["canonical_eligible_rows"],0)
                 b=(t/"stage"/r["manifest_path"]).parent
                 self.assertFalse((b/"source.xlsx").exists())
