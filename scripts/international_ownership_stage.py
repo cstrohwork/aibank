@@ -33,14 +33,33 @@ from xml.etree import ElementTree as ET
 SCHEMA_VERSION = "international-ownership-stage-v1"
 FCA_SOURCE = "fca_nsm_tr1"
 EAPF_SOURCE = "environment_agency_pension_fund"
+AFM_SOURCE = "afm_substantial_holdings_register"
 OGL_V3 = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 EAPF_ATTRIBUTION = "© Environment Agency copyright and/or database right 2022"
+AFM_TERMS = "https://www.afm.nl/en/over-de-afm/over-deze-website"
+AFM_ATTRIBUTION = "Source: Netherlands Authority for the Financial Markets (AFM)"
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 class StageError(RuntimeError):
+    pass
+
+
+def valid_isin(value: str) -> bool:
+    """Validate ISO 6166 shape and Luhn check digit; identity is still unreconciled."""
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", value):
+        return False
+    digits = "".join(str(int(char, 36)) for char in value)
+    total = 0
+    for i, char in enumerate(reversed(digits)):
+        digit = int(char) * (2 if i % 2 else 1)
+        total += digit // 10 + digit % 10
+    return total % 10 == 0
+
+
+class AmbiguousShareClass(StageError):
     pass
 
 
@@ -100,6 +119,26 @@ def clean_decimal(value: object) -> str | None:
     except InvalidOperation:
         return None
     return format(number, "f")
+
+
+def clean_afm_decimal(value: object) -> str | None:
+    """Parse AFM's dot-decimal quantities and comma-decimal percentages."""
+    if value is None:
+        return None
+    text = str(value).strip().replace(" ", "").replace("%", "")
+    if not text or text in {"-", "—", "N/A", "n/a"}:
+        return None
+    if "," in text and "." in text:
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    elif "," in text:
+        text = text.replace(",", ".")
+    try:
+        return format(Decimal(text), "f")
+    except InvalidOperation:
+        return None
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
@@ -233,13 +272,17 @@ def parse_fca_tr1_text(text: str) -> dict:
         r"6\.\s*Date on which issuer notified[^:]*:\s*([^\n]+)",
         "issuer notification date",
     )
-    isin_match = re.search(
+    isin_matches = list(re.finditer(
         r"\n\s*([A-Z]{2}[A-Z0-9]{9}\d)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)",
         text,
-    )
-    if not isin_match:
+    ))
+    if not isin_matches:
         raise StageError("TR-1 missing a parseable voting-rights share-class row")
-    isin, direct, indirect, direct_pct, indirect_pct = isin_match.groups()
+    if len(isin_matches) != 1:
+        raise AmbiguousShareClass("TR-1 contains multiple share-class rows; resolution required")
+    isin, direct, indirect, direct_pct, indirect_pct = isin_matches[0].groups()
+    if not valid_isin(isin):
+        raise AmbiguousShareClass("TR-1 share-class ISIN checksum invalid")
     total_match = re.search(
         r"threshold was\s+\n?\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d,]+)\s*\n\s*crossed or reached",
         text,
@@ -323,15 +366,25 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
     total_values = [clean_decimal(value) for value in values[total_label + 1:total_label + 5]]
     if len(total_values) != 4 or any(value is None for value in total_values):
         raise StageError("TR-1 HTML missing total-position values")
-    class_row = next(
-        i for i in range(total_label, len(values))
-        if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", values[i].replace(" ", "").upper())
-    )
+    # Never attribute an issuer-wide total to the first of multiple classes.
+    class_header = next((i for i in range(total_label, len(values))
+                         if values[i].startswith("Class/Type of shares ISIN")), None)
+    if class_header is None:
+        raise AmbiguousShareClass("TR-1 HTML missing share-class section")
+    subtotal = next((i for i in range(class_header + 1, len(values))
+                     if values[i].startswith("Sub Total 8.A")), None)
+    if subtotal is None:
+        raise AmbiguousShareClass("TR-1 HTML missing share-class subtotal boundary")
+    class_rows = [i for i in range(class_header + 1, subtotal)
+                  if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", values[i].replace(" ", "").upper())]
+    if len(class_rows) != 1:
+        raise AmbiguousShareClass("TR-1 HTML requires exactly one identifiable share-class row")
+    class_row = class_rows[0]
     reported_isin = values[class_row].replace(" ", "").upper()
-    subtotal = next(
-        (i for i in range(class_row + 1, len(values)) if values[i].startswith("Sub Total 8.A")),
-        min(class_row + 8, len(values)),
-    )
+    if not valid_isin(reported_isin) or not valid_isin(isin.replace(" ", "").upper()):
+        raise AmbiguousShareClass("TR-1 HTML issuer or share-class ISIN checksum invalid")
+    if reported_isin != isin.replace(" ", "").upper():
+        raise AmbiguousShareClass("TR-1 HTML issuer/share-class ISIN mismatch")
     class_values = [clean_decimal(value) for value in values[class_row + 1:subtotal]]
     class_values = [value for value in class_values if value is not None]
     if len(class_values) < 2:
@@ -447,9 +500,11 @@ def stage_fca(args: argparse.Namespace) -> Path:
     source_bytes = pdf_path.read_bytes()
     if not source_bytes.startswith(b"%PDF-"):
         raise StageError("FCA input is not a PDF")
-    return build_fca_bundle(
-        args, source_bytes, parse_fca_tr1_text(extract_pdf_text(pdf_path)), ".pdf"
-    )
+    try:
+        parsed = parse_fca_tr1_text(extract_pdf_text(pdf_path))
+    except AmbiguousShareClass as exc:
+        return quarantine_fca(args, source_bytes, ".pdf", str(exc))
+    return build_fca_bundle(args, source_bytes, parsed, ".pdf")
 
 
 def stage_fca_html(args: argparse.Namespace) -> Path:
@@ -457,7 +512,33 @@ def stage_fca_html(args: argparse.Namespace) -> Path:
     source_bytes = html_path.read_bytes()
     if b"<html" not in source_bytes[:4096].lower():
         raise StageError("FCA input is not HTML")
-    return build_fca_bundle(args, source_bytes, parse_fca_tr1_html(source_bytes), ".html")
+    try:
+        parsed = parse_fca_tr1_html(source_bytes)
+    except AmbiguousShareClass as exc:
+        return quarantine_fca(args, source_bytes, ".html", str(exc))
+    return build_fca_bundle(args, source_bytes, parsed, ".html")
+
+
+def quarantine_fca(args: argparse.Namespace, raw: bytes, extension: str, reason: str) -> Path:
+    """Preserve the complete source and explicit ambiguity; emit no position."""
+    retrieved = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    source_id = stable_id("source", FCA_SOURCE, args.source_url, sha256_bytes(raw))
+    source = {
+        "source_document_id": source_id, "source": FCA_SOURCE, "jurisdiction": "GB",
+        "source_url": args.source_url, "source_record_id": args.source_record_id,
+        "source_sha256": sha256_bytes(raw), "retrieved_at": retrieved,
+        "license_status": "public_regulatory_disclosure_terms_apply",
+        "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "portfolio_as_of_date": None,
+        "original_public_filing_date": iso_date(args.publication_date, field="publication_date"),
+        "latest_position_specific_amendment_date": iso_date(args.latest_amendment_date, field="latest_amendment_date"),
+        "staging_status": "quarantined_share_class_identity",
+    }
+    return finalized_bundle(Path(args.output_root), FCA_SOURCE, raw, extension, source,
+                            [], [], [], [{"source_document_id": source_id,
+                                         "reason": "ambiguous_share_class_identity",
+                                         "detail": reason}], retrieved)
 
 
 def column_index(cell_ref: str) -> int:
@@ -531,7 +612,7 @@ HEADER_ALIASES = {
     "currency": {"currency", "market value currency", "valuation currency"},
     "manager": {"manager", "investment manager", "fund manager", "portfolio manager"},
     "portfolio": {"portfolio", "fund", "mandate", "asset class", "pool"},
-    "weight": {"weight", "portfolio weight", "percent of fund", "% of fund", "% of market value"},
+    "weight": {"weight", "portfolio weight", "percent of fund", "% of fund", "% of market value", "of pension fund"},
 }
 
 
@@ -559,6 +640,20 @@ def value_at(row: list[str], mapping: dict[str, int], key: str) -> str | None:
     return row[index].strip() or None
 
 
+def disclosed_currency_from_headers(row: list[str], mapping: dict[str, int]) -> str | None:
+    """Return only a currency explicitly disclosed in the value-column header."""
+    header = value_at(row, mapping, "market_value") or ""
+    if "£" in header or re.search(r"\bGBP\b", header, flags=re.IGNORECASE):
+        return "GBP"
+    return None
+
+
+def portfolio_weight_multiplier(row: list[str], mapping: dict[str, int]) -> Decimal:
+    """Convert an Excel fractional value only when the source header says percent."""
+    header = value_at(row, mapping, "weight") or ""
+    return Decimal("100") if "%" in header else Decimal("1")
+
+
 def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     by_sheet: dict[str, list[tuple[str, int, list[str]]]] = {}
     for record in read_xlsx_rows(path):
@@ -567,7 +662,7 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
     entities: dict[str, dict] = {}
     securities: dict[str, dict] = {}
     quarantines: list[dict] = []
-    seen: set[tuple[str, str, str, str, str]] = set()
+    seen: set[tuple[str, tuple[str, ...]]] = set()
     fund_id = "institution:environment-agency-pension-fund"
     entities[fund_id] = {
         "entity_observation_id": fund_id,
@@ -582,6 +677,9 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
             header_offset, mapping = detect_header(rows)
         except StageError:
             continue
+        header_values = rows[header_offset][2]
+        disclosed_value_currency = disclosed_currency_from_headers(header_values, mapping)
+        weight_multiplier = portfolio_weight_multiplier(header_values, mapping)
         for _, row_number, values in rows[header_offset + 1:]:
             name = value_at(values, mapping, "name")
             if not name or normalized_header(name) in {"total", "subtotal"}:
@@ -592,14 +690,18 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
             portfolio = value_at(values, mapping, "portfolio")
             shares = clean_decimal(value_at(values, mapping, "shares"))
             market_value = clean_decimal(value_at(values, mapping, "market_value"))
-            currency = (value_at(values, mapping, "currency") or "").upper() or None
+            reported_currency = (value_at(values, mapping, "currency") or "").upper() or None
+            currency = reported_currency or disclosed_value_currency
             weight = clean_decimal(value_at(values, mapping, "weight"))
-            if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", isin):
+            if weight is not None and weight_multiplier != Decimal("1"):
+                weight = format(Decimal(weight) * weight_multiplier, "f")
+            if isin and not valid_isin(isin):
                 quarantines.append({
                     "source_document_id": source_id,
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "invalid_reported_isin",
+                    "raw_cells": values,
                     "reported_isin": isin,
                     "reported_name": name,
                 })
@@ -610,17 +712,21 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "missing_security_identifier",
+                    "raw_cells": values,
                     "reported_name": name,
                 })
                 continue
             security_id = f"isin:{isin}" if isin else stable_id("reported-security", EAPF_SOURCE, ticker, name)
-            key = (sheet, manager or "", portfolio or "", isin or ticker or "", shares or market_value or weight or "")
+            # Only identical source rows in the same sheet are duplicates. Equal
+            # quantities alone cannot establish equality of valuation or weight.
+            key = (sheet, tuple(values))
             if key in seen:
                 quarantines.append({
                     "source_document_id": source_id,
                     "sheet": sheet,
                     "source_row": row_number,
                     "reason": "exact_source_duplicate_held_out",
+                    "raw_cells": values,
                     "reported_name": name,
                     "reported_isin": isin,
                 })
@@ -666,13 +772,34 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
                 "shares": shares,
                 "market_value": market_value,
                 "native_currency": currency,
+                "native_currency_basis": (
+                    "reported_row_currency" if reported_currency
+                    else "reported_market_value_header" if disclosed_value_currency
+                    else "unavailable"
+                ),
                 "pct_portfolio": weight,
+                "pct_portfolio_basis": (
+                    "reported_percent_header_scaled_from_excel_fraction"
+                    if weight_multiplier != Decimal("1")
+                    else "reported_raw_value"
+                ),
                 "coverage_type": "full_disclosed_fund_holdings",
                 "aggregation_eligibility": "direct_asset_owner_only_no_manager_or_parent_rollup",
                 "confidence": "reported",
                 "source_sheet": sheet,
                 "source_row": row_number,
             })
+    # Distinct repeated security observations can be lots or overlapping rows.
+    # Retain each source row, but require reconciliation before aggregation.
+    groups: dict[tuple, list[dict]] = {}
+    for position in positions:
+        identity = (position["source_sheet"], position["reported_manager_name"],
+                    position["reported_portfolio"], position["security_id"])
+        groups.setdefault(identity, []).append(position)
+    for group in groups.values():
+        if len(group) > 1:
+            for position in group:
+                position["aggregation_eligibility"] = "withheld_pending_repeated_security_observation_reconciliation"
     if not positions:
         raise StageError("EAPF workbook produced no identified holdings")
     return positions, list(entities.values()), list(securities.values()), quarantines
@@ -715,6 +842,226 @@ def stage_eapf(args: argparse.Namespace) -> Path:
     )
 
 
+AFM_HEADERS = {
+    "Datum meldingsplicht", "Uitgevende instelling", "Meldingsplichtige",
+    "Kvk-nr", "Plaats", "Soort aandeel", "Kapitaalbelang", "Stemrecht",
+    "Wijze van beschikken", "Aantal aandelen", "Aantal stemmen",
+    "Aantal equivalente aandelen", "Soort aandeel ENG", "Toelichting",
+    "Soort aandeel procentuele verdeling", "Totale deelneming",
+    "Rechtstreeks reëel", "Rechtstreeks potentieel", "Middellijk reëel",
+    "Middellijk potentieel", "Totaal kapitaalbelang", "Rechtstreeks", "Middellijk",
+}
+
+
+def parse_afm_date(value: str) -> str:
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S").date().isoformat()
+    except ValueError as exc:
+        raise StageError(f"invalid AFM notification-obligation date: {value!r}") from exc
+
+
+def parse_afm_register(
+    path: Path,
+    source_id: str,
+    *,
+    since: str | None = None,
+) -> tuple[list[dict], list[dict], list[dict], list[dict], dict]:
+    since_date = iso_date(since, field="since")
+    positions: list[dict] = []
+    entities: dict[str, dict] = {}
+    securities: dict[str, dict] = {}
+    quarantines: list[dict] = []
+    seen: set[str] = set()
+    notification_groups: set[str] = set()
+    all_issuers: set[str] = set()
+    all_holders: set[str] = set()
+    total_source_rows = 0
+    source_last_update_date = None
+    with path.open(encoding="cp1252", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=";")
+        if not reader.fieldnames or not AFM_HEADERS.issubset(reader.fieldnames):
+            raise StageError("AFM CSV header does not match the approved register schema")
+        for row_number, row in enumerate(reader, 2):
+            raw_date = (row.get("Datum meldingsplicht") or "").strip()
+            if raw_date.startswith("Datum laatste update "):
+                source_last_update_date = datetime.strptime(
+                    raw_date.removeprefix("Datum laatste update ").strip(), "%d %b %Y"
+                ).date().isoformat()
+                continue
+            if raw_date == "Disclaimer CSV" or not raw_date:
+                continue
+            total_source_rows += 1
+            issuer = (row.get("Uitgevende instelling") or "").strip()
+            holder = (row.get("Meldingsplichtige") or "").strip()
+            all_issuers.add(issuer)
+            all_holders.add(holder)
+            as_of = parse_afm_date(raw_date)
+            if since_date and as_of < since_date:
+                continue
+            if not issuer or not holder:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "source_row": row_number,
+                    "reason": "missing_issuer_or_notifying_person",
+                    "raw_date_notification_obligation": raw_date,
+                })
+                continue
+            canonical_raw = json.dumps(
+                {key: row.get(key) for key in reader.fieldnames},
+                sort_keys=True,
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            row_hash = sha256_bytes(canonical_raw.encode("utf-8"))
+            if row_hash in seen:
+                quarantines.append({
+                    "source_document_id": source_id,
+                    "source_row": row_number,
+                    "reason": "exact_source_duplicate_held_out",
+                    "source_record_hash": row_hash,
+                    "reported_issuer_name": issuer,
+                    "reported_holder_name": holder,
+                })
+                continue
+            seen.add(row_hash)
+            holder_id = stable_id("entity-observation", AFM_SOURCE, holder)
+            entities.setdefault(holder_id, {
+                "entity_observation_id": holder_id,
+                "reported_name": holder,
+                "entity_type": "person_or_legal_entity_unknown",
+                "canonical_entity_id": None,
+                "resolution_status": "unresolved_no_parent_inference",
+                "source_document_id": source_id,
+            })
+            share_class = (
+                (row.get("Soort aandeel ENG") or "").strip()
+                or (row.get("Soort aandeel") or "").strip()
+                or None
+            )
+            security_id = stable_id("reported-security", AFM_SOURCE, issuer, share_class)
+            securities.setdefault(security_id, {
+                "security_id": security_id,
+                "reported_isin": None,
+                "reported_issuer_name": issuer,
+                "reported_share_class": share_class,
+                "reported_issuer_registry_number": (row.get("Kvk-nr") or "").strip() or None,
+                "reported_issuer_location": (row.get("Plaats") or "").strip() or None,
+                "canonical_security_id": None,
+                "resolution_status": "no_security_identifier_unreconciled",
+                "source_document_id": source_id,
+            })
+            notification_group_id = stable_id("notification-group", AFM_SOURCE, as_of, issuer, holder)
+            notification_groups.add(notification_group_id)
+            positions.append({
+                "position_id": stable_id("position", source_id, row_hash),
+                "source_document_id": source_id,
+                "source_record_id": f"row-sha256:{row_hash}",
+                "source_record_id_basis": "deterministic_row_hash_no_regulator_record_id_in_export",
+                "source_row": row_number,
+                "notification_group_id": notification_group_id,
+                "holder_observation_id": holder_id,
+                "reported_holder_name": holder,
+                "ultimate_parent_id": None,
+                "parent_rollup_status": "unknown_not_inferred",
+                "security_id": security_id,
+                "reported_issuer_name": issuer,
+                "reported_isin": None,
+                "reported_share_class": share_class,
+                "portfolio_as_of_date": as_of,
+                "portfolio_as_of_date_basis": "afm_date_notification_obligation",
+                "original_public_filing_date": None,
+                "latest_position_specific_amendment_date": None,
+                "effective_or_transaction_date": as_of,
+                "effective_date_basis": "afm_date_notification_obligation_not_trade_date",
+                "trade_date": None,
+                "shares": clean_afm_decimal(row.get("Aantal aandelen")),
+                "voting_rights": clean_afm_decimal(row.get("Aantal stemmen")),
+                "equivalent_shares": clean_afm_decimal(row.get("Aantal equivalente aandelen")),
+                "market_value": None,
+                "native_currency": None,
+                "native_currency_basis": "not_reported",
+                "reported_capital_interest_type": (row.get("Kapitaalbelang") or "").strip() or None,
+                "reported_voting_rights_type": (row.get("Stemrecht") or "").strip() or None,
+                "reported_disposition_method": (row.get("Wijze van beschikken") or "").strip() or None,
+                "reported_percentage_distribution_type": (
+                    row.get("Soort aandeel procentuele verdeling") or ""
+                ).strip() or None,
+                "total_participation_pct": clean_afm_decimal(row.get("Totale deelneming")),
+                "direct_actual_pct": clean_afm_decimal(row.get("Rechtstreeks reëel")),
+                "direct_potential_pct": clean_afm_decimal(row.get("Rechtstreeks potentieel")),
+                "indirect_actual_pct": clean_afm_decimal(row.get("Middellijk reëel")),
+                "indirect_potential_pct": clean_afm_decimal(row.get("Middellijk potentieel")),
+                "total_capital_interest_pct": clean_afm_decimal(row.get("Totaal kapitaalbelang")),
+                "direct_pct": clean_afm_decimal(row.get("Rechtstreeks")),
+                "indirect_pct": clean_afm_decimal(row.get("Middellijk")),
+                "reported_note": (row.get("Toelichting") or "").strip() or None,
+                "coverage_type": "threshold_disclosure_not_full_portfolio",
+                "aggregation_eligibility": "withheld_pending_notification_and_share_class_reconciliation",
+                "confidence": "reported_unreconciled_component",
+            })
+    if not positions:
+        raise StageError("AFM register produced no selected disclosure components")
+    metadata = {
+        "total_source_rows": total_source_rows,
+        "selected_unique_rows": len(positions),
+        "selected_notification_groups": len(notification_groups),
+        "total_source_issuers": len(all_issuers - {""}),
+        "total_source_notifying_persons": len(all_holders - {""}),
+        "source_last_update_date": source_last_update_date,
+        "selection_since": since_date,
+    }
+    return positions, list(entities.values()), list(securities.values()), quarantines, metadata
+
+
+def stage_afm(args: argparse.Namespace) -> Path:
+    input_path = Path(args.input_csv)
+    source_bytes = input_path.read_bytes()
+    if source_bytes.lstrip().lower().startswith((b"<html", b"<!doctype html")):
+        raise StageError("AFM download returned HTML instead of CSV; access is blocked, not ingested")
+    retrieved_at = iso_timestamp(args.retrieved_at, field="retrieved_at")
+    source_sha = sha256_bytes(source_bytes)
+    source_id = stable_id("source", AFM_SOURCE, args.source_url, source_sha)
+    positions, entities, securities, quarantines, metadata = parse_afm_register(
+        input_path, source_id, since=args.since,
+    )
+    source_document = {
+        "source_document_id": source_id,
+        "source": AFM_SOURCE,
+        "jurisdiction": "NL",
+        "source_url": args.source_url,
+        "source_sha256": source_sha,
+        "license_status": "copy_and_distribution_permitted_with_explicit_afm_attribution",
+        "license_url": AFM_TERMS,
+        "attribution": AFM_ATTRIBUTION,
+        "portfolio_as_of_date": None,
+        "original_public_filing_date": None,
+        "latest_position_specific_amendment_date": None,
+        "source_last_update_date": metadata["source_last_update_date"],
+        "retrieved_at": retrieved_at,
+        "frequency": "event_driven_threshold_disclosure_register_snapshot",
+        "coverage_type": "threshold_disclosure_not_full_portfolio",
+        "source_record_id": args.source_record_id,
+        "selection_since": metadata["selection_since"],
+        "coverage_denominator": {
+            "raw_disclosure_components_in_full_export": metadata["total_source_rows"],
+            "issuers_in_full_export": metadata["total_source_issuers"],
+            "notifying_persons_in_full_export": metadata["total_source_notifying_persons"],
+            "selected_unique_disclosure_components": metadata["selected_unique_rows"],
+            "selected_notification_groups": metadata["selected_notification_groups"],
+        },
+        "limitations": [
+            "AFM export has no row-level notification identifier; deterministic row hashes are staging identifiers.",
+            "Rows are disclosure components and are withheld from aggregation until notification and share-class reconciliation.",
+            "Notification-obligation date is preserved separately and is not treated as a trade date.",
+            "This threshold register is not a full portfolio and does not establish beneficial ownership below thresholds.",
+        ],
+    }
+    return finalized_bundle(
+        Path(args.output_root), AFM_SOURCE, source_bytes, ".csv", source_document,
+        positions, entities, securities, quarantines, retrieved_at,
+    )
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
@@ -745,6 +1092,14 @@ def parser() -> argparse.ArgumentParser:
     eapf.add_argument("--publication-date")
     eapf.add_argument("--retrieved-at")
     eapf.set_defaults(handler=stage_eapf)
+    afm = commands.add_parser("afm-csv", help="stage the public AFM substantial-holdings register CSV")
+    afm.add_argument("input_csv")
+    afm.add_argument("output_root")
+    afm.add_argument("--source-url", required=True)
+    afm.add_argument("--source-record-id", required=True)
+    afm.add_argument("--since")
+    afm.add_argument("--retrieved-at")
+    afm.set_defaults(handler=stage_afm)
     return root
 
 
@@ -761,3 +1116,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

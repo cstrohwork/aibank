@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-23",
   "coverage_denominator_status": "first-release inventory open; freeze required by 2027-01-05",
   "jurisdictions": {
     "GB": {
@@ -24,10 +24,11 @@
           "latest_listed_portfolio_date": "2026-06-30",
           "license_status": "permitted under Open Government Licence v3.0",
           "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-          "machine_access": "source workbook link is public but returned an HTML web-application-firewall response to the worker on 2026-12-22; adapter rejects that response",
-          "status": "adapter implemented; zero production holdings staged until an authorized workbook response is retrieved",
+          "machine_access": "official workbook retrieved by bounded allowlisted GitHub runner request on 2026-12-23; 507,630-byte XLSX; no credentials or account session",
+          "status": "retrieved and independently staged; 4,381 identified positions / 4,358 securities / 490 quarantines; canonical import and production release pending #75",
           "source": "https://www.eapf.org.uk/investment/companies-we-invest-in",
-          "source_budget": "1 workbook per quarter; no retry storm"
+          "source_budget": "one official workbook version per portfolio quarter; manual bounded workflow; no retry storm",
+          "latest_retrieved_source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224"
         },
         {
           "adapter": null,
@@ -41,14 +42,60 @@
           "provider": "iShares UK individual website",
           "reason": "website terms prohibit commercial use except their stated adviser exception"
         }
+      ],
+      "registrar_position_feed": {
+        "status": "excluded_pending_authorized_public_source",
+        "coverage": "public annual-report aggregate share-register analyses may exist, but no licensed public monthly position-level feed verified",
+        "identity_caveat": "registered holders, custodians and nominees must not be represented as identified beneficial owners",
+        "evidence_reviewed": "UK registrar/issuer pages describe client-only monthly analysis; no public reusable position file verified as of 2026-12-23"
+      }
+    },
+    "EU": {
+      "priority": 2,
+      "status": "first permitted regulatory threshold source independently staged; Europe-wide source inventory and coverage denominator remain incomplete",
+      "sources": [
+        {
+          "adapter": "afm-csv",
+          "attribution": "Source: Netherlands Authority for the Financial Markets (AFM)",
+          "coverage": "Dutch AFM substantial-holdings threshold disclosures; not a complete portfolio or Europe-wide market denominator",
+          "frequency": "event driven register snapshot; source page warns updates are being completed step by step",
+          "license_status": "copy and distribution permitted with explicit AFM source acknowledgement",
+          "license_url": "https://www.afm.nl/en/over-de-afm/over-deze-website",
+          "machine_access": "official public 115,824,598-byte CSV retrieved without credentials; semicolon-delimited CP1252",
+          "status": "2026 stage verified: 80,492 unique disclosure components / 3,515 notification groups / 208 notifying persons / 451 issuer-share-class observations / 4 exact-duplicate quarantines; canonical import and production release pending #75",
+          "source": "https://www.afm.nl/en/sector/registers/meldingenregisters/substantiele-deelnemingen",
+          "export_url": "https://www.afm.nl/export.aspx?format=csv&type=1331d46f-3fb6-4a36-b903-9584972675af",
+          "source_budget": "one full official snapshot per bounded manual run; 256 MiB hard ceiling; no scheduled retry storm",
+          "source_last_update_date": "2026-12-23",
+          "latest_retrieved_source_sha256": "9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202",
+          "full_export_denominator": {
+            "raw_disclosure_components": 313466,
+            "issuers": 130,
+            "notifying_persons": 1199
+          }
+        }
       ]
     },
-    "EU": {"priority": 2, "status": "source and licensing inventory pending"},
-    "CA": {"priority": 3, "status": "source and licensing inventory pending"},
-    "JP": {"priority": 4, "status": "source and licensing inventory pending"},
-    "AU": {"priority": 5, "status": "source and licensing inventory pending"},
-    "HK": {"priority": 6, "status": "source and licensing inventory pending"},
-    "SG": {"priority": 7, "status": "source and licensing inventory pending"}
+    "CA": {
+      "priority": 3,
+      "status": "source and licensing inventory pending"
+    },
+    "JP": {
+      "priority": 4,
+      "status": "source and licensing inventory pending"
+    },
+    "AU": {
+      "priority": 5,
+      "status": "source and licensing inventory pending"
+    },
+    "HK": {
+      "priority": 6,
+      "status": "source and licensing inventory pending"
+    },
+    "SG": {
+      "priority": 7,
+      "status": "source and licensing inventory pending"
+    }
   },
   "schema_version": "international-source-inventory-v1"
 }

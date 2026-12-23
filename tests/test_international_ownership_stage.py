@@ -37,7 +37,7 @@ TR1_TEXT = """TR-1: Standard form for notification of major holdings
 """
 
 
-def write_minimal_xlsx(path: Path):
+def write_minimal_xlsx(path: Path, extra_rows=None):
     content_types = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -59,10 +59,11 @@ def write_minimal_xlsx(path: Path):
 </Relationships>"""
     rows = [
         ["Holding name", "ISIN", "Shares", "Market value", "Currency", "Investment manager", "Portfolio weight"],
-        ["Example plc", "GB0000000001", "100", "1250.50", "GBP", "Example Manager", "1.25"],
-        ["Example plc", "GB0000000001", "100", "1250.50", "GBP", "Example Manager", "1.25"],
+        ["Example plc", "GB0000000009", "100", "1250.50", "GBP", "Example Manager", "1.25"],
+        ["Example plc", "GB0000000009", "100", "1250.50", "GBP", "Example Manager", "1.25"],
         ["Unidentified asset", "", "7", "10", "GBP", "Example Manager", "0.01"],
     ]
+    rows.extend(extra_rows or [])
     xml_rows = []
     for ridx, row in enumerate(rows, 1):
         cells = []
@@ -109,6 +110,22 @@ class InternationalOwnershipStageTests(unittest.TestCase):
 <p>Class/Type of shares ISIN code(if possible)</p><p>GB00B0SWJX34</p>
 <p>24138668</p><p>5.050000</p><p>Sub Total 8.A</p>
 </body></html>"""
+        with self.assertRaisesRegex(MODULE.AmbiguousShareClass, "mismatch"):
+            MODULE.parse_fca_tr1_html(fixture.replace(b"GB00B0SWJX34", b"JE00BJXN4P16", 1))
+        with self.assertRaisesRegex(MODULE.AmbiguousShareClass, "exactly one"):
+            MODULE.parse_fca_tr1_html(fixture.replace(b"<p>Sub Total 8.A", b"<p>JE00BJXN4P16</p><p>100</p><p>1</p><p>Sub Total 8.A"))
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "ambiguous.html"
+            source.write_bytes(fixture.replace(b"GB00B0SWJX34", b"JE00BJXN4P16", 1))
+            output = MODULE.stage_fca_html(argparse.Namespace(
+                input_html=str(source), output_root=str(Path(tmp) / "out"),
+                source_url="https://example.gov.uk/tr1", source_record_id="test",
+                publication_date=None, latest_amendment_date=None,
+                retrieved_at="2026-12-23T00:00:00Z"))
+            manifest = json.loads((output / "manifest.json").read_text())
+            self.assertEqual(manifest["counts"]["positions"], 0)
+            self.assertEqual(manifest["counts"]["quarantined"], 1)
+            self.assertEqual((output / "source.html").read_bytes(), source.read_bytes())
         row = MODULE.parse_fca_tr1_html(fixture)
         self.assertEqual(row["notifier_name"], "BlackRock, Inc.")
         self.assertEqual(row["portfolio_as_of_date"], "2026-12-04")
@@ -177,6 +194,39 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.StageError, "returned HTML"):
                 MODULE.stage_eapf(args)
 
+    def test_eapf_header_preserves_disclosed_gbp_and_percent_units(self):
+        row = [
+            "ISIN", "Issuer", "Quantity", "Market Value (£)", "% of Pension Fund"
+        ]
+        mapping = {
+            "isin": 0, "name": 1, "shares": 2, "market_value": 3, "weight": 4
+        }
+        self.assertEqual(MODULE.disclosed_currency_from_headers(row, mapping), "GBP")
+        self.assertEqual(MODULE.portfolio_weight_multiplier(row, mapping), MODULE.Decimal("100"))
+
+    def test_gbp_header_word_boundary(self):
+        self.assertEqual(MODULE.disclosed_currency_from_headers(["Market Value (GBP)"], {"market_value": 0}), "GBP")
+        self.assertIsNone(MODULE.disclosed_currency_from_headers(["Market Value (GBPX)"], {"market_value": 0}))
+
+    def test_distinct_values_not_discarded_and_invalid_checksum_quarantined(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workbook = Path(tmp) / "holdings.xlsx"
+            write_minimal_xlsx(workbook, [
+                ["Example plc", "GB0000000009", "100", "1300", "GBP", "Example Manager", "1.30"],
+                ["Example plc", "GB0000000009", "100", "1300", "GBP", "Example Manager", "1.31"],
+                ["Invalid checksum", "GB0000000001", "100", "1300", "GBP", "Example Manager", "1.30"],
+            ])
+            positions, _, _, quarantines = MODULE.parse_eapf_workbook(workbook, "source:test", "2026-06-30")
+        self.assertEqual(len(positions), 3)
+        self.assertEqual({p["pct_portfolio"] for p in positions}, {"1.25", "1.30", "1.31"})
+        self.assertEqual(len({p["position_id"] for p in positions}), 3)
+        self.assertTrue(all(p["aggregation_eligibility"].startswith("withheld_pending") for p in positions))
+        self.assertEqual({q["reason"] for q in quarantines}, {"exact_source_duplicate_held_out", "missing_security_identifier", "invalid_reported_isin"})
+
+    def test_multiple_pdf_classes_are_rejected(self):
+        with self.assertRaisesRegex(MODULE.AmbiguousShareClass, "multiple share-class"):
+            MODULE.parse_fca_tr1_text(TR1_TEXT + "\nGB00B0SWJX34 100 0 1.0 0\n")
+
     def test_invalid_dates_and_isins_fail_closed(self):
         with self.assertRaises(MODULE.StageError):
             MODULE.iso_date("06/30/2026", field="as_of", required=True)
@@ -184,6 +234,84 @@ class InternationalOwnershipStageTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.StageError, "share-class"):
             MODULE.parse_fca_tr1_text(bad)
 
+    def test_afm_threshold_components_are_idempotent_and_not_parent_rolled(self):
+        headers = list(MODULE.AFM_HEADERS)
+        # Use the regulator's published column order rather than set order.
+        headers = [
+            "Datum meldingsplicht", "Uitgevende instelling", "Meldingsplichtige", "Kvk-nr",
+            "Plaats", "Soort aandeel", "Kapitaalbelang", "Stemrecht",
+            "Wijze van beschikken", "Aantal aandelen", "Aantal stemmen",
+            "Aantal equivalente aandelen", "Soort aandeel ENG", "Toelichting",
+            "Soort aandeel procentuele verdeling", "Totale deelneming",
+            "Rechtstreeks reëel", "Rechtstreeks potentieel", "Middellijk reëel",
+            "Middellijk potentieel", "Totaal kapitaalbelang", "Rechtstreeks", "Middellijk",
+        ]
+        current = {
+            "Datum meldingsplicht": "2026-12-21 00:00:00",
+            "Uitgevende instelling": "Example N.V.",
+            "Meldingsplichtige": "Example Group plc",
+            "Kvk-nr": "12345678",
+            "Plaats": "Amsterdam",
+            "Soort aandeel": "Gewoon aandeel",
+            "Kapitaalbelang": "Reëel",
+            "Stemrecht": "Reëel",
+            "Wijze van beschikken": "Middellijk<BR>(Example Manager Ltd)",
+            "Aantal aandelen": "2049560.00000",
+            "Aantal stemmen": "2049560.00000",
+            "Aantal equivalente aandelen": "",
+            "Soort aandeel ENG": "Ordinary share",
+            "Toelichting": "",
+            "Soort aandeel procentuele verdeling": "Kapitaalbelang",
+            "Totale deelneming": "4,91 %",
+            "Rechtstreeks reëel": "0,00 %",
+            "Rechtstreeks potentieel": "0,00 %",
+            "Middellijk reëel": "4,91 %",
+            "Middellijk potentieel": "0,00 %",
+            "Totaal kapitaalbelang": "",
+            "Rechtstreeks": "",
+            "Middellijk": "",
+        }
+        old = dict(current, **{"Datum meldingsplicht": "2025-12-31 00:00:00"})
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "afm.csv"
+            with csv_path.open("w", encoding="cp1252", newline="") as handle:
+                writer = MODULE.csv.DictWriter(handle, fieldnames=headers, delimiter=";", quoting=MODULE.csv.QUOTE_ALL)
+                writer.writeheader()
+                writer.writerow(current)
+                writer.writerow(current)
+                writer.writerow(old)
+                handle.write("\"Disclaimer CSV\"\r\n\"Datum laatste update 23 Dec 2026\"\r\n")
+            args = argparse.Namespace(
+                input_csv=str(csv_path), output_root=str(Path(tmp) / "out"),
+                source_url="https://www.afm.nl/export.aspx?format=csv&type=test",
+                source_record_id="afm-full-2026-12-23", since="2026-01-01",
+                retrieved_at="2026-12-23T06:36:47Z",
+            )
+            first = MODULE.stage_afm(args)
+            second = MODULE.stage_afm(args)
+            manifest = json.loads((first / "manifest.json").read_text())
+            source = json.loads((first / "source_documents.jsonl").read_text())
+            position = json.loads((first / "positions.jsonl").read_text())
+            quarantine = json.loads((first / "quarantine.jsonl").read_text())
+        self.assertEqual(first, second)
+        self.assertEqual(manifest["counts"]["positions"], 1)
+        self.assertEqual(manifest["counts"]["quarantined"], 1)
+        self.assertEqual(quarantine["reason"], "exact_source_duplicate_held_out")
+        self.assertEqual(source["source_last_update_date"], "2026-12-23")
+        self.assertEqual(source["coverage_denominator"]["raw_disclosure_components_in_full_export"], 3)
+        self.assertEqual(position["portfolio_as_of_date"], "2026-12-21")
+        self.assertIsNone(position["trade_date"])
+        self.assertIsNone(position["original_public_filing_date"])
+        self.assertIsNone(position["latest_position_specific_amendment_date"])
+        self.assertIsNone(position["native_currency"])
+        self.assertEqual(position["total_participation_pct"], "4.91")
+        self.assertEqual(position["parent_rollup_status"], "unknown_not_inferred")
+        self.assertEqual(
+            position["aggregation_eligibility"],
+            "withheld_pending_notification_and_share_class_reconciliation",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
+
