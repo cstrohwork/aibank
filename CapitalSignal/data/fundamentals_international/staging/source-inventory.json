@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 16,
+    "staged_distinct_issuers": 17,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,8 +21,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 777,
-    "issuer_periods": 44,
+    "staged_rows": 819,
+    "issuer_periods": 47,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -512,6 +512,36 @@
       "cache_blob": "105c1637b132a985b35660ca502bcc8cceb833d0",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending DLC identity, raw overlap, source and bridge verification"
+    },
+    {
+      "cik": "0001121404",
+      "issuer": "SANOFI",
+      "jurisdiction": "FR",
+      "form": "20-F",
+      "accession": "0001628280-26-008403",
+      "filed": "2026-02-17",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB and endorsed by EU",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/0001628280-26-008403-index.htm",
+      "stage_commit": "1ec807961d0d55d3570c69a67e3bd1d7a8d8e0d8",
+      "stage_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+      "staged_rows": 42,
+      "cache_blob": "6473850ce25b57868577028231e1d780e5e9eb6c",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending source/digest/overlap/bridge review"
     }
   ],
   "sources": [
