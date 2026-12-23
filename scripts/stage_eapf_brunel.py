@@ -17,6 +17,10 @@ HEADER=["ISIN","Issuer","Security Name","GICS Sector Name","GICS Sub-Industry Na
 PORT_HEADER=["Group","Portfolio","Market Value (£)"]
 GROUPS=["Equities","Fixed income","Other","Private markets  (incl. property)"]
 INDEX="https://www.eapf.org.uk/investment/companies-we-invest-in"
+VINTAGE_URLS={
+    "2025-12-31":"https://www.eapf.org.uk/~/media/document-libraries/eapf2/investment-pages/holdings-data/eapf_holdings_-_31_dec_25_-_final.xlsx",
+    "2026-03-31":"https://www.eapf.org.uk/~/media/document-libraries/eapf2/investment-pages/holdings-data/eapf_holdings_-_31_mar_26_-_final.xlsx",
+}
 
 def dec(v):
     try:
@@ -81,7 +85,8 @@ def run(path,descriptor,out):
     with zipfile.ZipFile(path) as z:
         if len(z.infolist())>1000 or sum(x.file_size for x in z.infolist())>120*1024*1024 or z.testzip() is not None:raise StageError("workbook budget/CRC")
     retrieved=iso_timestamp(descriptor["retrieved_at"],field="retrieved_at")
-    if descriptor["portfolio_as_of_date"]!="2025-12-31" or not descriptor["source_url"].startswith("https://www.eapf.org.uk/"):raise StageError("unreviewed vintage")
+    asof=descriptor["portfolio_as_of_date"]
+    if asof not in VINTAGE_URLS or descriptor["source_url"]!=VINTAGE_URLS[asof]:raise StageError("unreviewed vintage")
     pos,totals,summaries,residuals,diff=parse(read_xlsx_rows(path))
     if len(pos)!=descriptor["expected_lookthrough_rows"]:raise StageError("source census mismatch")
     # Preserve a redacted, immutable factual source representation and original
@@ -91,9 +96,9 @@ def run(path,descriptor,out):
     payload=(json.dumps(facts,ensure_ascii=False,sort_keys=True)+"\n").encode()
     digest=sha256_bytes(payload);source_id=stable_id("source",SOURCE,descriptor["source_url"],descriptor["sha256"],digest)
     doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"GB","source_url":descriptor["source_url"],"source_index_url":INDEX,
-         "source_record_id":"eapf-brunel-2025-12-31","source_sha256":digest,"original_workbook_sha256":descriptor["sha256"],"original_workbook_bytes":len(raw),
+         "source_record_id":"eapf-brunel-"+asof,"source_sha256":digest,"original_workbook_sha256":descriptor["sha256"],"original_workbook_bytes":len(raw),
          "source_payload_kind":"redacted_factual_extract_not_original_xlsx","license_url":OGL_V3,"license_status":"OGL v3 factual holdings; third-party GICS/ICB omitted",
-         "attribution":EAPF_ATTRIBUTION,"portfolio_as_of_date":"2025-12-31","retrieved_at":retrieved,"original_public_filing_date":None,
+         "attribution":EAPF_ATTRIBUTION,"portfolio_as_of_date":asof,"retrieved_at":retrieved,"original_public_filing_date":None,
          "latest_position_specific_amendment_date":None,"frequency":"quarterly","coverage_type":"reported_fund_lookthrough_mixed_instruments_not_registered_or_beneficial_holdings",
          "source_row_denominator":len(pos),"reported_pool_name":"Brunel Pension Partnership",
          "limitations":["Workbook links identify quarter-end; no initial public filing date verified.",
@@ -127,7 +132,7 @@ def run(path,descriptor,out):
                           "security_id":sid,"reported_isin":id,"reported_isin_valid":valid,
                           "reported_issuer_name":p["reported_issuer_name"],"reported_security_name":p["reported_security_name"],
                           "reported_country":p["reported_country"],"reported_share_class":None,"source_group":p["group"],
-                          "portfolio_as_of_date":"2025-12-31","original_public_filing_date":None,"latest_position_specific_amendment_date":None,
+                          "portfolio_as_of_date":asof,"original_public_filing_date":None,"latest_position_specific_amendment_date":None,
                           "trade_date":None,"effective_or_transaction_date":None,"reported_quantity":fmt(dec(p["quantity_raw"])),
                           "shares":None,"quantity_basis":"source quantity; not verified equity shares","native_currency":None,
                           "market_value_currency":"GBP","market_value":fmt(dec(p["market_value_gbp_raw"])),
@@ -143,7 +148,7 @@ def run(path,descriptor,out):
     if set(m["files"])!=set(expected) or m["source_sha256"]!=digest:raise StageError("manifest mismatch")
     for n,data in expected.items():
         if (bundle/n).read_bytes()!=data or m["files"][n]["sha256"]!=sha256_bytes(data) or m["files"][n]["bytes"]!=len(data):raise StageError("immutable replay mismatch")
-    return {"source":SOURCE,"original_workbook_sha256":descriptor["sha256"],"derived_source_sha256":digest,"portfolio_as_of_date":"2025-12-31",
+    return {"source":SOURCE,"original_workbook_sha256":descriptor["sha256"],"derived_source_sha256":digest,"portfolio_as_of_date":asof,
             "source_rows":len(pos),"counts":m["counts"],"quarantine_reasons":dict(reasons),"canonical_eligible_rows":0,
             "source_group_counts":dict(collections.Counter(p["group"] for p in pos)),"reconciliation":residuals,
             "portfolio_summary_nonadditive_rows":len(summaries),"summary_vs_lookthrough_grand_total_diff_gbp":diff,
