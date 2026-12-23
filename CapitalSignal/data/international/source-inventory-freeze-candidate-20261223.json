@@ -253,15 +253,25 @@
         {
           "as_of": "2026-12-22",
           "denominator": 107,
-          "detail": "3 retrieved source PDFs; 11 notification groups, 134 quantified lines, 118 staged components, ambiguity quarantined.",
-          "processed": 3,
+          "detail": "9 distinct same-overview-date issuer PDFs from pinned 107-link index; 17 notification groups, 151 quantified lines, 133 staged candidates, 18 quantified ambiguity holds and 14 unquantified layout/name groups; not marketwide.",
+          "processed": 9,
           "scope": "2026-12-22 published issuer snapshot index",
           "unit": "issuer_pdf_links"
+        },
+        {
+          "as_of": "2026-12-22",
+          "denominator": 151,
+          "processed": 133,
+          "detail": "114 attached voting-right components and 19 equivalent instrument components; 18 quantified ambiguity held; 14 additional unquantified groups; all 133 aggregation withheld.",
+          "scope": "quantified source lines in nine independently verified distinct issuer documents",
+          "unit": "quantified_components"
         }
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/134",
-        "https://github.com/cstrohwork/aibank/actions/runs/51281451108"
+        "https://github.com/cstrohwork/aibank/actions/runs/51281451108",
+        "https://github.com/cstrohwork/aibank/pull/166",
+        "https://github.com/cstrohwork/aibank/actions/runs/51401841520/artifacts/17693031174"
       ],
       "frequency": "event-driven current snapshot",
       "jurisdiction": "BE",
@@ -269,13 +279,50 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.fsma.be/en/disclaimer-copyright",
       "marketwide_ownership_denominator": null,
-      "next_action": "Advance next 12 or fewer distinct documents with immutable document checkpoints.",
+      "next_action": "Advance another <=12 disjoint issuer documents against exact frozen index; no index refetch per batch; exact capture PIT conservative and all notification/component IDs, person-type and security-class held until #75 resolution.",
       "source_budget": "12 docs/run; max16MiB/document; serial bounded retry",
       "source_id": "be_fsma_threshold",
       "source_kind": "threshold_snapshot",
       "source_url": "https://www.fsma.be/en/shareholding-structure-0",
       "stage_state": "bounded_source_stage",
-      "vintages": []
+      "vintages": [],
+      "batch_receipts": [
+        {
+          "artifact_id": 17641236062,
+          "verified_issuer_documents": 3,
+          "notification_groups": 11,
+          "quantified_components": 134,
+          "staged_components": 118,
+          "held_quantified": 16,
+          "unquantified_groups": 9,
+          "canonical_eligible": 0,
+          "issuer_registry_ids": [
+            "0417497106",
+            "0451406524",
+            "0403227515"
+          ]
+        },
+        {
+          "artifact_id": 17693031174,
+          "artifact_sha256": "ec8d84f8c1baefadf8cd8e8e4d48cc4e69329e485ccdcf1dd1a85e3adacf3a70",
+          "verified_issuer_documents": 6,
+          "notification_groups": 6,
+          "quantified_components": 17,
+          "staged_components": 15,
+          "held_quantified": 2,
+          "unquantified_groups": 5,
+          "canonical_eligible": 0,
+          "issuer_registry_ids": [
+            "0010872426",
+            "0202239951",
+            "0203201340",
+            "0214596464",
+            "0220324117",
+            "0400378485"
+          ]
+        }
+      ],
+      "frozen_index_sha256": "5e8e3918ed460deafaf524ff59861148fed680b408fc0dbd651f0f64b3b9ac32"
     },
     {
       "acquisition_route": "Public OAM API category 023000, technical send window 2026",
