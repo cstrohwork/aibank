@@ -18,7 +18,7 @@ TERMS = "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"
 API = "https://www.info-financiere.gouv.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records"
 MONTHS = {m: i for i, m in enumerate(
     "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), 1)}
-DATE = r"\d{1,2} (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
+DATE = r"(?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
 NUM = r"\d{1,3}(?: \d{3})+|\d+"
 PCT = r"\d+(?:,\d+)?"
 HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA)\d+)*)\s*\n\s*("+DATE+r")\s*$")
@@ -30,7 +30,7 @@ CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),
 
 def french_date(s: str) -> str:
     d, m, y = s.lower().split()
-    return date(int(y), MONTHS[m], int(d)).isoformat()
+    return date(int(y), MONTHS[m], 1 if d == "1er" else int(d)).isoformat()
 
 
 def source_url(row: dict) -> str:
