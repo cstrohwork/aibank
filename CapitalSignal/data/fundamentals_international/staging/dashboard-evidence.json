@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 14,
-  "staged_reviewed_rows": 692,
-  "staged_periods": 38,
-  "validated_reconciliations": 276,
+  "staged_issuers": 15,
+  "staged_reviewed_rows": 736,
+  "staged_periods": 41,
+  "validated_reconciliations": 305,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Fourteen selected foreign SEC registrants in eleven jurisdictions only; global and country-level denominator not frozen.",
+    "Fifteen selected foreign SEC registrants in eleven jurisdictions only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -32,7 +32,8 @@
     "TotalEnergies 45 native USD IFRS annual candidates; 21 exact checks. Pre-FX change, combined intangible/PPE additions and derived total liabilities withheld. Cache path search returned no result; overlap and submissions unverified, no repeated CompanyFacts requests.",
     "BHP AU FY2026 47 native USD IFRS rows; 23 exact arithmetic checks. Net-of-overdraft cash flow cash differs from balance cash; EPS cents/dollars, signed expenses and capex withheld. No raw overlap, exact submissions capture or independent approval claimed.",
     "Sony FY2026 native JPY: 47 total/consolidated lines, 31 exact arithmetic reconciliations. Continuing-only sales, operating/pretax/tax and combined PPE/intangible capex withheld after financial-services spin-off; do not compute mixed-scope margins. Existing gzip cache pinned, raw overlap unverified. No independent approval or production coverage implied.",
-    "Infosys: 56 filed USD IFRS annual candidate rows; 29 producer arithmetic checks; pre-FX cash change and net combined capex withheld. Existing normalized cache pinned but overlap not checked. Aggregate 276 checks reconciled by reading three earlier pinned receipts with omitted per-batch counts. No new independent admission."
+    "Infosys: 56 filed USD IFRS annual candidate rows; 29 producer arithmetic checks; pre-FX cash change and net combined capex withheld. Existing normalized cache pinned but overlap not checked. Aggregate 276 checks reconciled by reading three earlier pinned receipts with omitted per-batch counts. No new independent admission.",
+    "Unilever 44 native EUR IFRS total-scope annual candidates; 29 exact producer reconciliations. Ice Cream demerger restates comparative income/cash flows; continuing-only metrics withheld. Cash flow cash includes overdrafts. Cache pinned but overlap not checked; no independent admission or production coverage."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -265,6 +266,23 @@
         "balance": 14,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0000217410",
+      "country": "GB",
+      "currency": "EUR",
+      "rows": 44,
+      "stage_commit": "02ba533cfab4fe44afbb4ccd25bb35e289113414",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000217410/0000217410-26-000007.json",
+      "blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "source": "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm",
+      "status": "Producer-reviewed native EUR IFRS total-scope annual lines; Ice Cream demerger continuing-only metrics withheld; independent digest/source/overlap and bridge review pending",
+      "reconciliations": 29,
+      "group_counts": {
+        "income": 12,
+        "balance": 14,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -324,11 +342,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "9101f3450abafbf5b710f3a96ce81ec7169f3eb9",
-    "blob": "a0fcc4598713c3ed6a57208c5a958d69b950fefc",
+    "stage_commit": "55a9eebd7b0dc91af3ecbb1ccf568d0f80d20832",
+    "blob": "90c9aaa3e9e68aee7d9a3ab2380caebcdcb37034",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 13,
+    "prior_receipts_retained": 14,
     "staged_jurisdictions": 11,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
