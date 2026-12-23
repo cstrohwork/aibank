@@ -96,18 +96,20 @@
       "component": "Historical ownership",
       "agent": "GitHub Actions",
       "acceptance": "Complete canonical historical firm/fund holdings for portfolio dates 2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30; verified vintages and current updates; defer older dates",
-      "status": "Historical archive progressing; private history reader exact-head CI passed; production and portfolio-date acceptance unverified",
+      "status": "Historical archive checkpoint verified; #129 fixture repair; private reader CI passed but production coverage unverified",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/75",
         "https://github.com/cstrohwork/aibank/issues/21",
         "https://github.com/cstrohwork/aibank/issues/53",
         "https://github.com/cstrohwork/aibank/pull/125",
-        "https://github.com/cstrohwork/aibank/actions/runs/51251202070"
+        "https://github.com/cstrohwork/aibank/actions/runs/51251202070",
+        "https://github.com/cstrohwork/aibank/pull/129",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-7982952259"
       ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Replay archived and authorized Drive data, reconcile each quarter, validate first/latest filing versus portfolio date and point-in-time queries",
+      "next_action": "Verify post-#129 existing backfill/health execution and durable growth; establish actual portfolio-date form/accession denominator, point-in-time/first/latest position-specific lineage, production and rollback.",
       "target_completion": "2027-01-15",
       "last_measurable_progress": "Q2 investor filing-window archived 5,191/35,459, 30,268 pending; +423 since 22:33 ET Dec 22. Not a portfolio-date denominator.",
       "last_verified_at": "2026-12-23"
@@ -127,15 +129,17 @@
         "https://github.com/cstrohwork/aibank/pull/127",
         "https://github.com/cstrohwork/aibank/actions/runs/51262531865",
         "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
-        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html"
+        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html",
+        "https://github.com/cstrohwork/aibank/issues/20#issuecomment-7982952007"
       ],
       "blockers": [
         "Canonical import, security/entity reconciliation and release remain owned by #75 and are not yet verified.",
         "FCA NSM market denominator and an authorized public monthly registrar position feed remain unresolved; January 5 inventory freeze is pending.",
-        "Europe, Canada, Japan, Australia, Hong Kong and Singapore source/licensing inventories remain pending."
+        "Europe, Canada, Japan, Australia, Hong Kong and Singapore source/licensing inventories remain pending.",
+        "Independent synthetic tests identified ambiguous dedup key and text GBP header bug; correct before canonical regeneration from original source, validate identities and checksums."
       ],
       "dependencies": [],
-      "next_action": "Hand EAPF source SHA 17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224 and 4,381-position/490-quarantine bundle to #75; establish UK denominators, then license-check EU/CA/APAC adapters",
+      "next_action": "Owning #20/#75 lanes correct negative cases and re-normalize immutable EAPF raw XLSX before canonical identity/rollup/release; FCA and registrar denominator and priority-market source permissions.",
       "target_completion": "2027-01-29",
       "last_verified_at": "2026-12-23",
       "last_measurable_progress": "Official EAPF workbook retrieved without credentials and staged from a 2026-06-30 portfolio: 4,381 identified positions, 4,358 securities, 490 quarantines. Corrected adapter preserves disclosed GBP header currency and reported percentage units; all trade dates null and parent rollups unknown. Canonical/production rows remain zero."
@@ -317,14 +321,16 @@
       "priority": "P4 accelerated",
       "component": "International fundamentals",
       "agent": "Global Fundamentals Worker",
-      "status": "52 reviewed TSMC filed-line candidates corrected; native-unit bridge draft CI passed; no verified production ingestion",
+      "status": "96 reviewed annual candidate lines (TSMC/SAP) independently QA-tested in isolation; new vintage guard tested; production unverified",
       "verified_completion_pct": null,
       "acceptance": "Source-linked international financial statements and normalized metrics in separate #84 DB; country/source coverage and live read checks",
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/57",
         "https://github.com/cstrohwork/aibank/issues/84",
         "https://github.com/cstrohwork/aibank/pull/124",
-        "https://github.com/cstrohwork/aibank/actions/runs/51259335885"
+        "https://github.com/cstrohwork/aibank/actions/runs/51259335885",
+        "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7982951714",
+        "https://github.com/cstrohwork/aibank/actions/runs/51268988814"
       ],
       "blockers": [
         "Measured source coverage and throughput not established"
@@ -332,9 +338,9 @@
       "dependencies": [
         "Shared issuer/security identifiers only"
       ],
-      "next_action": "Verify actual corrected batch in isolated copy of standalone store; native/scope/as-of guards, equivalent XBRL checks, immutable vintages; then versioned publish and production readback",
+      "next_action": "Actual digest-pinned submissions coverage, full standalone generation fingerprint and replay, native API/readback, rollback, country/source denominator; rebase #124 and validate merged candidate. No USD or quarterly fallback.",
       "target_completion": "2027-01-26",
-      "last_measurable_progress": "One issuer, 52 filed-line candidates across FY2024/2025, correct printed pages. No production adds or overall denominator.",
+      "last_measurable_progress": "2 selected foreign issuers, 96 reviewed FY2024/2025 lines; 44 SAP values independently reconciled to SEC original; exact bridge loaded 96, replay 0, 18 raw facts unchanged. SAP FCF withheld. Zero new production records verified; no global denominator.",
       "last_verified_at": "2026-12-23"
     },
     {
@@ -448,8 +454,8 @@
         "error_evidence": "1 of 370 tests failed (12 skipped): test_requested_quarter_sequence; #122 tested old fixture on its green branch but merge included #123 regression",
         "root_cause_or_unknown": "#122 wrong selector tuple reverted #113; exact-head tests lacked current main test-only #123",
         "corrective_action": "#125 restores exact approved single tuple; 3/3 targeted tests passed; merged 234b20a0fe2c1d7a63d569d917a3e9f409f9d96d; merged readback verified. Require relevant base-aligned tests and scope checks before release.",
-        "recovery_verification": "Correct #123 pre-reversal main health 51250779942 successful; committed archive grew 423 before #122 post-merge recovery, serialized backfill ongoing. Verify subsequent #125 health and durable data before marking recovered.",
-        "recovery_status": "code regression corrected; end-to-end post-fix verification pending"
+        "recovery_verification": "Correct #123 pre-reversal main health 51250779942 successful; committed archive grew 423 before #122 post-merge recovery, serialized backfill ongoing. Verify subsequent #125 health and durable data before marking recovered.; subsequent health/backfill failed second stale test; see #129 recovery below.",
+        "recovery_status": "selector corrected; second fixture corrected separately; end-to-end pending"
       },
       {
         "workstream": "CS-1 consolidated table parity/status attribution",
@@ -458,8 +464,28 @@
         "error_evidence": "Main registry rank 10 ownership status misattributed to fundamentals, public rank 11 changed but private template stale; three unknown initiated fields rendered Unconfirmed rather than TBD; rank 7 outdated 4,145",
         "root_cause_or_unknown": "Shared status updated on wrong registry rank and only one dashboard source",
         "corrective_action": "Publish exact same initiative-table block from structured registry; preserve every rank/date and update only evidence-backed statuses and TBD initiation display. Preserve private auth and #118 separate parity work.",
-        "recovery_verification": "Candidate exact source-table equality/registry rows and syntax checks; live rollout pending",
-        "recovery_status": "publication correction pending end-to-end verification"
+        "recovery_verification": "Merged #126 3d60b185; public publisher 51260470675, Pages 51261427813 and Worker 51260470700 succeeded. Dec 23 01:52 ET reloaded both actual sites, all 34×8 cells identical, gates, ranks and TBD correct; later #127 staging update still requires shared table refresh.",
+        "recovery_status": "consolidated table recovery verified; full telemetry parity #118 pending"
+      },
+      {
+        "workstream": "CS-6 second stale priority regression fixture after #125",
+        "run_or_job": "51259894554 / 51259901171 / 51259894484 / 51261026833 / 51263639906",
+        "failure_time_and_attempts": "2026-12-23 ET: five failed runs before acquisition/release",
+        "error_evidence": "test_owner_backfill_order_after_completed_june expected deferred 2025-09-30 ahead of 2026-03-31; one failure in each run",
+        "root_cause_or_unknown": "#122 carried a second outdated regression fixture; #125 restored selector correctly but first focused audit did not include this test file",
+        "corrective_action": "Test-only #129 merge 9d828ee6b39faeb19a055915b4cbcd0789446489; pin clock, full priority order assertion, current intake guards retained; require both priority suites against actual merged base",
+        "recovery_verification": "Exact current main 1 of 10 targeted failed before fix; all 10 passed after; exact merged blob confirmed; main health 51269755390 in progress; historical archive unchanged since 00:28 ET.",
+        "recovery_status": "fixture repaired; production acquisition/end-to-end pending"
+      },
+      {
+        "workstream": "CS-7 EAPF staging adapter independent release QA",
+        "run_or_job": "51262531865 / 158347839742; #127",
+        "failure_time_and_attempts": "2026-12-23 01:54 ET independent synthetic negative checks",
+        "error_evidence": "Same share count with changed market value/weight incorrectly classified exact duplicate; GBP text header fails due to double-escaped boundary (actual £ header works)",
+        "root_cause_or_unknown": "Dedup key first nonempty shares/value/weight, not full payload; literal regex escape",
+        "corrective_action": "Handoff to #20/#75; correct adapter, preserve distinct observations or conflict quarantine; validate identity/ISIN checksum and source percent semantics before corrected immutable raw source replay",
+        "recovery_verification": "12/12 exact merged focused tests passed; actual acquisition manifest log and unexpired artifact metadata confirmed; synthetic negatives reproduced; no independent artifact byte replay in this run",
+        "recovery_status": "staged only; correction and canonical production pending"
       }
     ],
     "data_retrieval_failure_is_completion": false
@@ -683,7 +709,7 @@
         "description": "Four quarter-end firm/fund portfolios from Dec 31, 2025; retain as-of, first filing and latest update separately.",
         "initiated": "2026-11-07",
         "expected_end": "Jan 15, 2027",
-        "status": "Private history reader CI passed; portfolio-date coverage and production unverified",
+        "status": "Private history reader CI passed; test-gate repair #129; portfolio-date coverage and production unverified",
         "owner": "Centralized Database Engineering",
         "evidence": "https://github.com/cstrohwork/aibank/issues/75"
       },
@@ -695,7 +721,7 @@
         "description": "Foreign SEC filers and permitted local filings; normalized statements and metrics.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 26, 2027",
-        "status": "52 corrected TSMC filed-line candidates; native-unit bridge in review; production unverified",
+        "status": "96 TSMC/SAP reviewed annual candidates independently tested in isolation; production unverified",
         "owner": "Global Fundamentals / Security Fundamentals Database",
         "evidence": "https://github.com/cstrohwork/aibank/issues/57"
       },
@@ -707,7 +733,7 @@
         "description": "UK monthly registrar where authorized, TR-1, public fund holdings, identities.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 29, 2027",
-        "status": "UK adapters merged; 1 official TR-1 staged; canonical/production integration unverified",
+        "status": "1 FCA threshold and 4,381 EAPF staged positions; corrected raw replay/canonical integration pending",
         "owner": "International Ownership / Centralized Database Engineering",
         "evidence": "https://github.com/cstrohwork/aibank/issues/20"
       },
@@ -990,18 +1016,21 @@
     ]
   },
   "global_data_completion_watch": {
-    "as_of": "2026-12-23T00:53:00-05:00",
-    "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7981329846",
+    "as_of": "2026-12-23T01:55:00-05:00",
+    "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7982964616",
     "dashboard": {
       "consolidated_pr": 120,
       "public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51239891167",
       "public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51240846229",
       "private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51239891179",
-      "verified": "Both live canonical dashboard pages; exact rendered table cells, 34 sequential ranks and eight columns, all five dates and sustainability ranks 32–34; authenticated private root loaded",
-      "limitations": "Three unknown initiation cells display Unconfirmed, expected-end unknown dates TBD; rank 7 static count 4,145 vs live 5,889 projection; full private telemetry/navigation parity still #118. Handoff to current #118/#122 shared-path writers, no competing edits.",
+      "verified": "Dec 23 01:52 ET: independently reloaded both live dashboards, all 34×8 cells identical, rank 1–34, Jan 5/15/26/29/31, sustainability 32–34, unknown initiation 2/4/34 TBD.",
+      "limitations": "Full private telemetry/navigation parity remains #118. Table snapshot verified prior to #127 staging status refresh; data release separate.",
       "owner_notification": "Consolidated display previously confirmed to owner; do not repeat.",
-      "latest_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51255353014",
-      "current_reconciliation": "Correct status attribution in registry ranks 10/11, reconcile both shared table blocks, render unknown initiation dates TBD and update stale 5,889 projection count; live deployment verification pending. Full private parity remains #118."
+      "latest_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51262913022",
+      "current_reconciliation": "Shared 34-row table refresh with verified EAPF staged count and isolated TSMC/SAP QA; deployment pending.",
+      "recovery_public_publisher": "https://github.com/cstrohwork/aibank/actions/runs/51260470675",
+      "recovery_public_pages": "https://github.com/cstrohwork/aibank_public/actions/runs/51261427813",
+      "recovery_private_worker": "https://github.com/cstrohwork/aibank/actions/runs/51260470700"
     },
     "gates": {
       "source_freeze": "2027-01-05",
@@ -1020,17 +1049,17 @@
       "current_quarter_investor_discovered": 30094,
       "current_quarter_positions_parsed": 20733,
       "current_quarter_normalization_errors": 1,
-      "limitation": "Filing-window counts only; not canonical portfolio-date coverage. #121 corrected exact-head CI passed; not deployed. #125 restored approved priority after #122 selector reversal; 3/3 tests, merged readback; end-to-end post-merge recovery pending."
+      "limitation": "Filing-window not portfolio-date denominator; #121 private, #125 selector restored; second stale test repaired #129 (10/10 targeted; exact merged readback); main health 51269755390 pending, no post-fix persisted growth yet verified."
     },
     "international_ownership": {
       "status": "UK staging: 1 FCA threshold position plus 4,381 EAPF fund positions; no verified canonical production",
       "evidence": "https://github.com/cstrohwork/aibank/actions/runs/51262531865",
-      "limitations": "EAPF artifact is independent staging for #75: 4,358 securities, 490 ambiguous/invalid identifier rows quarantined; canonical import/release zero/unverified. FCA threshold is not a complete portfolio. Registrar and priority-market denominators, parent rollups and EU/CA/APAC sources pending."
+      "limitations": "EAPF artifact is independent staging for #75: 4,358 securities, 490 ambiguous/invalid identifier rows quarantined; canonical import/release zero/unverified. FCA threshold is not a complete portfolio. Registrar and priority-market denominators, parent rollups and EU/CA/APAC sources pending. Independent exact merged adapter 12/12 tests and artifact metadata confirmed; synthetic duplicate/GBP-label defects handed to owner lane before corrected raw replay; no independent artifact download in this run."
     },
     "international_fundamentals": {
-      "status": "Corrected reviewed batch and native unit bridge in review; no production acceptance",
-      "evidence": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7981222804",
-      "limitations": "One issuer / 52 candidate lines, corrected provenance verified by engineering; #124 targeted CI passed, actual integration/native guard and live data acceptance pending; global denominator pending."
+      "status": "96 reviewed annual candidate lines (TSMC/SAP) independently QA-tested in isolation; new vintage guard tested; production unverified",
+      "evidence": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7982951714",
+      "limitations": "Two selected Taiwan/German SEC registrants, 96 annual staged lines (52/44); exact isolated bridge replay 0 rows, 18 raw facts unchanged, SAP FCF withheld; unmapped filing guard fixture tested. Actual catalogue, full generation, live native reads, rollback and source/issuer denominators pending."
     },
     "all_three_production_verified": false,
     "owner_intervention_required": false
