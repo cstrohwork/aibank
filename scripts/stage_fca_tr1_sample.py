@@ -15,13 +15,28 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=('0d96ab0c-830f-4b56-a85e-d52b6b640603','9d2b6e34-9252-4b7c-9d63-125aafb9cf2f',
+IDS=('d53e24ee-aa6f-4d78-b647-3b6e0a844bf6','e0e9b218-5ede-4f19-b3dc-cfe1aa7c79fa',
+     'e0e5abb6-782b-45cd-8aa4-d34ab5ee4c0a','bf5c20cd-6e31-4e72-888d-3dee8157272c',
+     'b6e848d8-2cd7-4ee4-b4bd-7114b5fab83a','f8f1cf44-38f2-42a1-8f64-a077992ae5ab')
+PRIOR_IDS=('0d96ab0c-830f-4b56-a85e-d52b6b640603','9d2b6e34-9252-4b7c-9d63-125aafb9cf2f',
      'b7b8b5a1-6d68-4c0b-94f1-baeeb569f332','573ccdd4-647d-4d12-b3c2-67e0ae862768',
-     '02dbd382-e736-47b6-8dff-c20a224e76dd','cfab4f73-2cec-4f08-ae11-760d8d7b4a45')
-PRIOR_IDS=('fffaad35-f93f-4784-88b7-3f21131f0178','d23d5859-2750-4d9f-9358-cc17674f2454',
+     '02dbd382-e736-47b6-8dff-c20a224e76dd','cfab4f73-2cec-4f08-ae11-760d8d7b4a45',
+     'fffaad35-f93f-4784-88b7-3f21131f0178','d23d5859-2750-4d9f-9358-cc17674f2454',
      'f60521bc-9014-4893-8236-87b720c9a57f','9e91301f-6142-4c86-93ff-1762ba7e43e7',
-     'da81960f-a5bc-430a-9ae7-d8180ac42c29','8259eea2-5406-4aba-9b8c-b29b2ac2ef7f')
-assert len(IDS)==len(set(IDS))==6 and not set(IDS)&(set(PRIOR_IDS)|{'e33a21d2-c685-47c2-b0ed-b21350a9d730'})
+     'da81960f-a5bc-430a-9ae7-d8180ac42c29','8259eea2-5406-4aba-9b8c-b29b2ac2ef7f',
+     'e33a21d2-c685-47c2-b0ed-b21350a9d730')
+assert len(IDS)==len(set(IDS))==6 and len(PRIOR_IDS)==len(set(PRIOR_IDS))==13 and not set(IDS)&set(PRIOR_IDS)
+# Independent public search-index cross-check (corporate source factual cells only).
+# These expected source values must not substitute for parsing live HTML.
+INDEXED_EXPECTED={
+    'd53e24ee-aa6f-4d78-b647-3b6e0a844bf6':('4912F','GB00B2NGPM57','2026-11-30','2026-12-01','2026-12-01','9394469','5.130000'),
+    'e0e9b218-5ede-4f19-b3dc-cfe1aa7c79fa':('3822F','GB00B019KW72','2026-11-27','2026-11-30','2026-12-01','212245765','9.560000'),
+    'e0e5abb6-782b-45cd-8aa4-d34ab5ee4c0a':('7870F','GB00B019KW72','2026-12-01','2026-12-02','2026-12-03','216052818','9.780000'),
+    'bf5c20cd-6e31-4e72-888d-3dee8157272c':('8569F','GB00BJFFLV09','2026-12-02','2026-12-03','2026-12-03','7043005','5.030000'),
+    'b6e848d8-2cd7-4ee4-b4bd-7114b5fab83a':('2211H','GB00BNGDN821','2026-12-11','2026-12-14','2026-12-14','85302248','6.840000'),
+    'f8f1cf44-38f2-42a1-8f64-a077992ae5ab':('4334H','GB0004915632','2026-12-14','2026-12-15','2026-12-15','21620043','5.000000'),
+}
+assert set(INDEXED_EXPECTED)==set(IDS)
 class Tables(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.rows=[];self.row=None;self.cell=None
@@ -142,6 +157,12 @@ def stage(f,output):
     for n,raw in expected.items():
         if (bundle/n).read_bytes()!=raw or m['files'][n]['sha256']!=sha256_bytes(raw) or m['files'][n]['bytes']!=len(raw):raise StageError('immutable stage mismatch')
     return dict(record_id=f['record_id'],raw_source_sha256=f['source_html_sha256'],source_payload_sha256=digest,manifest_path=str((bundle/'manifest.json').relative_to(output)),manifest_sha256=sha256_bytes((bundle/'manifest.json').read_bytes()),counts=m['counts'])
+def validate_indexed_facts(f):
+    indexed=INDEXED_EXPECTED[f['record_id']]
+    observed=tuple(f[k] for k in ('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'))
+    if observed[:6]!=indexed[:6] or Decimal(observed[6])!=Decimal(indexed[6]):
+        raise StageError('public search-index factual cross-check mismatch')
+    return True
 def acquire(out):
     out.mkdir(parents=True,exist_ok=True)
     checkpoint=out/'receipt.json'
@@ -149,6 +170,7 @@ def acquire(out):
         r=json.loads(checkpoint.read_text())
         for e in r['staged']:
             b=(out/'staged'/e['manifest_path']).parent; f=json.loads((b/'source.json').read_text())
+            validate_indexed_facts(f)
             if stage(f,out/'staged')!=e:raise StageError('checkpoint replay differs')
         return r
     if any(out.iterdir()):raise StageError('incomplete batch; inspect rather than overwrite')
@@ -165,14 +187,16 @@ def acquire(out):
                 continue
             try:
                 retrieved=dt.datetime.now(dt.timezone.utc).isoformat()
-                f=parsed_facts(raw,record_id,retrieved);staged.append(stage(f,out/'staged'))
+                f=parsed_facts(raw,record_id,retrieved)
+                validate_indexed_facts(f)
+                staged.append(stage(f,out/'staged'))
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=str(e)[:180],source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding seven prior record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding thirteen prior record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
-           source_position_rows=len(staged),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
+           source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
            canonical_eligible_rows=0,canonical_merge_performed=False,raw_payload_redistributed=False)
     checkpoint.write_bytes(encode(r))
     return r
