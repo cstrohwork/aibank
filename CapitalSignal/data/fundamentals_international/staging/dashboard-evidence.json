@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 16,
-  "staged_reviewed_rows": 777,
-  "staged_periods": 44,
-  "validated_reconciliations": 321,
+  "staged_issuers": 17,
+  "staged_reviewed_rows": 819,
+  "staged_periods": 47,
+  "validated_reconciliations": 345,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Sixteen selected foreign SEC economic enterprises in eleven jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "Seventeen selected foreign SEC economic enterprises in eleven jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -34,7 +34,8 @@
     "Sony FY2026 native JPY: 47 total/consolidated lines, 31 exact arithmetic reconciliations. Continuing-only sales, operating/pretax/tax and combined PPE/intangible capex withheld after financial-services spin-off; do not compute mixed-scope margins. Existing gzip cache pinned, raw overlap unverified. No independent approval or production coverage implied.",
     "Infosys: 56 filed USD IFRS annual candidate rows; 29 producer arithmetic checks; pre-FX cash change and net combined capex withheld. Existing normalized cache pinned but overlap not checked. Aggregate 276 checks reconciled by reading three earlier pinned receipts with omitted per-batch counts. No new independent admission.",
     "Unilever 44 native EUR IFRS total-scope annual candidates; 29 exact producer reconciliations. Ice Cream demerger restates comparative income/cash flows; continuing-only metrics withheld. Cash flow cash includes overdrafts. Cache pinned but overlap not checked; no independent admission or production coverage.",
-    "Rio Tinto: 41 USD IFRS candidate rows, 16 exact checks; one economic enterprise with UK and AU co-filers; signed liabilities, parent scope, EPS and combined capex withheld. Net-of-overdraft cash flow scope preserved. Cache pinned but not decoded or reconciled; second co-filer cache path 404; source R2/R5/R7 and R9 reviewed. Quarantine until independent identity, source and bridge approval."
+    "Rio Tinto: 41 USD IFRS candidate rows, 16 exact checks; one economic enterprise with UK and AU co-filers; signed liabilities, parent scope, EPS and combined capex withheld. Net-of-overdraft cash flow scope preserved. Cache pinned but not decoded or reconciled; second co-filer cache path 404; source R2/R5/R7 and R9 reviewed. Quarantine until independent identity, source and bridge approval.",
+    "Sanofi: 42 native EUR FY2023–25 rows; 24 exact producer arithmetic reconciliations. 2023 re-presented for Opella discontinued operations; continuing-only income metrics and ambiguous R8 investing/financing total labels withheld; cash change includes reclassification; normalized cache pinned only; no independent admission."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -304,6 +305,23 @@
         "income": 12,
         "balance": 8,
         "cashflow": 21
+      }
+    },
+    {
+      "cik": "0001121404",
+      "country": "FR",
+      "currency": "EUR",
+      "rows": 42,
+      "stage_commit": "1ec807961d0d55d3570c69a67e3bd1d7a8d8e0d8",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+      "blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "source": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+      "status": "Producer-reviewed only; independent source/digest/cache and bridge review pending",
+      "reconciliations": 24,
+      "group_counts": {
+        "income": 12,
+        "balance": 18,
+        "cashflow": 12
       }
     }
   ],
