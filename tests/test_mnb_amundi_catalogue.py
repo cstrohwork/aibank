@@ -25,6 +25,11 @@ class Test(unittest.TestCase):
    rows=[json.loads(x) for x in (root/q['bundle']/'positions.jsonl').read_text().splitlines()]
    self.assertTrue(all(x['shares'] is None and x['native_currency'] is None and x['market_value'] is None and x['ultimate_parent_id'] is None for x in rows))
    self.assertEqual(len({x['holder_observation_id'] for x in rows}),1)
+ def test_exact_known_missing_label_preserves_identifier_only(self):
+  r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260),strategy_date=None)
+  f=fixture(r).replace('Fund unit   HU0000706635','                               LU1681041205')
+  rows=a.parse_text(r,f)['reported_rows'];self.assertIsNone(rows[1]['reported_security_name']);self.assertEqual(rows[1]['reported_isin'],'LU1681041205')
+  with self.assertRaises(ValueError):a.parse_text(r,f.replace('LU1681041205','HU0000706635'))
  def test_no_reacquire_predecessor(self):
   with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+a.RECORD+'&id=934807')
 if __name__=='__main__':unittest.main()

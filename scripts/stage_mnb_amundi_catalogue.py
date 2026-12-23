@@ -77,8 +77,12 @@ def parse_text(r,txt):
    m=ROW.fullmatch(line)
    if not m:raise ValueError('unrecognized security numeric layout: '+repr(line.strip())[:170])
    name,isin,x,y=m.groups()
-   if not any(c.isalpha() for c in name):raise ValueError('missing security name')
-   rows.append(dict(reported_security_name=' '.join(name.split()),reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin)))
+   if not any(c.isalpha() for c in name):
+    # The verified 934804 row is printed with a wrapped name outside the extracted row.
+    # Preserve its explicit ISIN and valuation, but do not guess the missing name.
+    if r.attachment!='934804' or isin!='LU1681041205' or name.strip():raise ValueError('missing security name')
+    name=None
+   rows.append(dict(reported_security_name=' '.join(name.split()) if name else None,reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin)))
  if len(rows)!=r.row_count or len({x['reported_isin'] for x in rows})!=r.row_count:raise ValueError('security table row census/uniqueness mismatch')
  for i,(nav,total) in enumerate(zip(r.nav,r.totals)):
   if sum(x['reported_values'][i] for x in rows)!=total:raise ValueError('security table does not reconcile')
@@ -146,7 +150,7 @@ def batch(root):
    f=json.loads((root/'staged'/s['bundle']/'source.json').read_text())
    if stage(f,root/'staged')!=s:raise ValueError('offline replay mismatch')
   return receipt
- r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=7,source_requests=0,maximum_network_attempts=6,canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
+ r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=7,source_requests=0,maximum_network_attempts=2*(len(REPORTS)+1),canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
  start=time.monotonic();meta=None
  try:
   r['source_requests']+=1;meta,_=get(META);r.update(raw_metadata_sha256=sha(meta),raw_metadata_bytes=len(meta));parse_meta(meta)
