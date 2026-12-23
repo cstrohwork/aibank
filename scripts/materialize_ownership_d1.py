@@ -24,12 +24,60 @@ D1_MAX_SQL_STATEMENT_BYTES = 100_000
 OUTCOMES = (
     "published", "superseded", "missing_baseline", "ambiguous_revision",
     "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
-    "ambiguous_additive_overlap",
+    "ambiguous_additive_overlap", "ambiguous_additive_identity_change",
 )
 
 
+def additive_identity_change(db, original, amendment):
+    """Find one changed identifier in otherwise matching additive schedules."""
+    pair = db.execute("""
+        WITH aligned AS (
+            SELECT base.security_id AS old_id, extra.security_id AS new_id,
+                   base.security_id IS DISTINCT FROM extra.security_id AS identity_changed,
+                   base.source_row IS NOT NULL AND extra.source_row IS NOT NULL
+                       AND (base.quantity, base.quantity_unit, base.option_side, base.value_usd)
+                           IS NOT DISTINCT FROM
+                           (extra.quantity, extra.quantity_unit, extra.option_side, extra.value_usd)
+                       AND (base.security_id IS DISTINCT FROM extra.security_id
+                            OR (base.reported_issuer, base.reported_class)
+                               IS NOT DISTINCT FROM (extra.reported_issuer, extra.reported_class))
+                       AS evidence_matches
+            FROM (SELECT * FROM firm_holdings WHERE accession = ?) base
+            FULL OUTER JOIN (SELECT * FROM firm_holdings WHERE accession = ?) extra USING (source_row)
+        )
+        SELECT min(old_id) FILTER (WHERE identity_changed), min(new_id) FILTER (WHERE identity_changed)
+        FROM aligned
+        HAVING count(*) > 1 AND bool_and(evidence_matches) AND count_if(identity_changed) = 1
+    """, [original, amendment]).fetchone()
+    return set(pair) if pair and all(pair) else set()
+
+
+def scoped_additive_identity_holds(db, revisions, dates, period, securities):
+    """Find affected reporter/security scopes in effective additive pairs."""
+    pairs = db.execute(f"""
+        WITH effective AS (
+            SELECT f.accession, f.reporter_id, f.revision, f.source_position_count
+            FROM filings f JOIN {revisions} r USING (accession)
+            WHERE f.family = 'firm' AND f.report_date = ? AND r.status = 'effective'
+        )
+        SELECT original.reporter_id, original.accession, amendment.accession
+        FROM effective original JOIN effective amendment USING (reporter_id, source_position_count)
+        WHERE original.revision IN ('original', 'replace') AND amendment.revision = 'add'
+          AND EXISTS (
+              SELECT 1 FROM firm_holdings h
+              WHERE h.accession IN (original.accession, amendment.accession)
+                AND h.security_id IN (SELECT unnest(?))
+          )
+    """, [*dates, period, securities]).fetchall()
+    scoped = set(securities)
+    return sorted({
+        (reporter, security) for reporter, original, amendment in pairs
+        for security in additive_identity_change(db, original, amendment) & scoped
+    })
+
+
 def select_positions(db, lane, period, securities, limit, *, filed_through=None, fund_accessions=None,
-                     reporter_id=None):
+                     reporter_id=None, hold_additive_identity_changes=False):
     role, eligible = {
         "firm": ("13f_manager", "h.quantity_unit = 'SH' AND h.option_side IS NULL"),
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
@@ -89,6 +137,19 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
         args.append(fund_accessions)
     if reporter_id is not None:
         args.append(reporter_id)
+    if lane == "firm" and hold_additive_identity_changes:
+        held = scoped_additive_identity_holds(db, revisions, dates, period, securities)
+        if held:
+            scope = f"""
+                SELECT * EXCLUDE (outcome),
+                       CASE WHEN outcome = 'published' AND EXISTS (
+                           SELECT 1 FROM (SELECT unnest(?) AS reporter, unnest(?) AS security) held
+                           WHERE held.reporter = candidate.reporter_id AND held.security = candidate.security_id
+                       ) THEN 'ambiguous_additive_identity_change' ELSE outcome END AS outcome
+                FROM ({scope}) candidate
+            """
+            reporters, ids = zip(*held)
+            args = [list(reporters), list(ids), *args]
     counts = db.execute(f"""
         SELECT security_id, outcome, count(*) FROM ({scope})
         GROUP BY security_id, outcome
@@ -230,7 +291,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
                 raise ValueError("unresolved issuer identity: " + ticker)
         for lane in ("firm", "fund"):
             positions, counts = select_positions(
-                db, lane, period, list(securities.values()), max_rows - len(rows), filed_through=filed_through,
+                db, lane, period, list(securities.values()), max_rows - len(rows),
+                filed_through=filed_through, hold_additive_identity_changes=True,
             )
             for security, outcome, count in counts:
                 reconciliation[lane + ":" + ticker_by_security[security]][outcome] = count
@@ -257,8 +319,9 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     for scope, outcomes in reconciliation.items():
         if outcomes["published"] != coverage[scope]:
             raise ValueError("published row count differs from scoped archive reconciliation")
-        if not outcomes["ambiguous_additive_overlap"]:
-            del outcomes["ambiguous_additive_overlap"]
+        for optional in ("ambiguous_additive_overlap", "ambiguous_additive_identity_change"):
+            if not outcomes[optional]:
+                del outcomes[optional]
         outcomes["normalized_rows"] = sum(outcomes.values())
     audit = {
         "manifest_sha256": manifest_sha256,

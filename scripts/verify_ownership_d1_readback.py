@@ -160,8 +160,9 @@ def verify_audit_coverage(audit):
         reconciliation = audit["scope_reconciliation"]
         if not isinstance(reconciliation, dict) or reconciliation.keys() != counts.keys():
             raise ValueError("audit reconciliation scopes differ from coverage")
+        optional = {"ambiguous_additive_overlap", "ambiguous_additive_identity_change"}
         for scope, outcomes in reconciliation.items():
-            if (not isinstance(outcomes, dict) or outcomes.keys() - {"ambiguous_additive_overlap"} != SCOPE_OUTCOMES | {"normalized_rows"}
+            if (not isinstance(outcomes, dict) or outcomes.keys() - optional != SCOPE_OUTCOMES | {"normalized_rows"}
                     or any(type(count) is not int or count < 0 for count in outcomes.values())
                     or outcomes["published"] != counts[scope]
                     or outcomes["normalized_rows"] != sum(count for key, count in outcomes.items() if key != "normalized_rows")):

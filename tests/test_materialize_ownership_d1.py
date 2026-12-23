@@ -429,6 +429,48 @@ class MaterializeOwnershipTests(unittest.TestCase):
             self.assertEqual((reconciliation["normalized_rows"], reconciliation["published"],
                               reconciliation["ambiguous_additive_overlap"]), (3, 1, 2))
 
+    def test_staging_holds_both_sides_of_an_additive_identifier_change_only_after_publication(self):
+        snapshot = self.root / "identifier-change"
+        def position(cusip, shares, usd):
+            return {"cusip": cusip, "shares": shares, "share_type": "SH",
+                    "class": "COM", "value_usd": usd}
+
+        with open_store(":memory:") as db:
+            for serial, cik, filed, revision, lines in (
+                (1, "0000000011", "2026-11-01", None,
+                 [position("49271V100", 100, 500), position("037833100", 7, 100)]),
+                (2, "0000000011", "2026-11-02", "NEW HOLDINGS",
+                 [position("67066G104", 100, 500), position("037833100", 7, 100)]),
+                (3, "0000000012", "2026-11-01", None, [position("49271V100", 20, 75)]),
+            ):
+                accession = f"{cik}-26-{serial:06d}"
+                load_filing(db, {
+                    "accession": accession, "form": "13F-HR/A" if revision else "13F-HR",
+                    "amendment_type": revision, "manager_cik": cik, "manager_name": "Example",
+                    "report_date": self.period.isoformat(), "filing_date": filed, "holdings": lines,
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}.txt",
+                }, str(serial) * 64)
+            for ticker in ("AAPL", "KDP", "NVDA"):
+                _, cusip, cik = ISSUERS[ticker]
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            export_snapshot(db, snapshot)
+
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        prior, latest = self.root / "prior-identifier-change", self.root / "latest-identifier-change"
+        for output, cutoff in ((prior, date(2026, 11, 1)), (latest, None)):
+            receipt = materialize(snapshot, pin, output, period=self.period, release_date=self.release_date,
+                                  tickers=("AAPL", "KDP", "NVDA"), max_rows=10, filed_through=cutoff)
+            verify_export(output, receipt["audit_sha256"], measure_sqlite=True)
+        before = json.loads((prior / "audit.json").read_bytes())
+        after = json.loads((latest / "audit.json").read_bytes())
+        self.assertEqual(before["coverage"]["firm:KDP"], 2)
+        self.assertEqual([(r[1], r[2]) for r in after["rows"]], [("cusip:49271V100", "cik:0000000012")])
+        for ticker in ("KDP", "NVDA"):
+            self.assertEqual(after["scope_reconciliation"]["firm:" + ticker]["ambiguous_additive_identity_change"], 1)
+        self.assertEqual(after["scope_reconciliation"]["firm:AAPL"]["ambiguous_additive_overlap"], 2)
+
     def test_reconciles_normalized_scope_and_explains_exclusions(self):
         receipt = self.build("reconciled")
         audit = json.loads((self.root / "reconciled" / "audit.json").read_bytes())
