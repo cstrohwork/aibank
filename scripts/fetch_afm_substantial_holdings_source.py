@@ -1,3 +1,13 @@
+test_html_failure_writes_evidence_and_no_output (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_html_failure_writes_evidence_and_no_output) ... ok
+test_network_failure_writes_evidence (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_network_failure_writes_evidence) ... ok
+test_rejects_cross_host_redirect (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_rejects_cross_host_redirect) ... ok
+test_rejects_non_allowlisted_url (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_rejects_non_allowlisted_url) ... ok
+test_success_is_atomic_and_records_checksum (tests.test_fetch_afm_substantial_holdings_source.AFMFetchTests.test_success_is_atomic_and_records_checksum) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
 #!/usr/bin/env python3
 """Retrieve one approved AFM substantial-holdings register CSV export.
 
@@ -27,7 +37,10 @@ AFM_CSV_URL = (
 )
 APPROVED_URLS = {AFM_CSV_URL}
 APPROVED_HOSTS = {"www.afm.nl", "afm.nl"}
-MAX_BYTES = 100 * 1024 * 1024
+# The regulator's full 23k-notification export is unusually verbose. Keep a
+# hard ceiling large enough for one immutable snapshot while preventing an
+# unbounded response from consuming runner storage.
+MAX_BYTES = 256 * 1024 * 1024
 USER_AGENT = (
     "CapitalSignal-public-data/1.0 "
     "(+https://github.com/cstrohwork/aibank; bounded public-register retrieval)"
@@ -89,7 +102,7 @@ def write_evidence(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def fetch(url: str, output: Path, evidence: Path, *, timeout: int = 60) -> dict:
+def fetch(url: str, output: Path, evidence: Path, *, timeout: int = 180) -> dict:
     result = {
         "schema_version": "international-source-acquisition-v1",
         "source": "afm_substantial_holdings_register",
@@ -160,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("output", type=Path)
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--url", default=AFM_CSV_URL)
-    parser.add_argument("--timeout", type=int, default=60)
+    parser.add_argument("--timeout", type=int, default=180)
     args = parser.parse_args(argv)
     try:
         result = fetch(args.url, args.output, args.evidence, timeout=args.timeout)
