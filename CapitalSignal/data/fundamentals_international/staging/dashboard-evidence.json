@@ -5,7 +5,7 @@
   "staged_issuers": 14,
   "staged_reviewed_rows": 692,
   "staged_periods": 38,
-  "validated_reconciliations": 246,
+  "validated_reconciliations": 276,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Twelve selected foreign SEC registrants in nine jurisdictions only; global and country-level denominator not frozen.",
+    "Fourteen selected foreign SEC registrants in eleven jurisdictions only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -31,7 +31,8 @@
     "Agnico Eagle 40-F EX-99.2: 38 USD reporting currency annual candidates; 10 exact checks; 40-F/exhibit admission and raw cache overlap pending. No new production or independent-review count.",
     "TotalEnergies 45 native USD IFRS annual candidates; 21 exact checks. Pre-FX change, combined intangible/PPE additions and derived total liabilities withheld. Cache path search returned no result; overlap and submissions unverified, no repeated CompanyFacts requests.",
     "BHP AU FY2026 47 native USD IFRS rows; 23 exact arithmetic checks. Net-of-overdraft cash flow cash differs from balance cash; EPS cents/dollars, signed expenses and capex withheld. No raw overlap, exact submissions capture or independent approval claimed.",
-    "Sony FY2026 native JPY: 47 total/consolidated lines, 31 exact arithmetic reconciliations. Continuing-only sales, operating/pretax/tax and combined PPE/intangible capex withheld after financial-services spin-off; do not compute mixed-scope margins. Existing gzip cache pinned, raw overlap unverified. No independent approval or production coverage implied."
+    "Sony FY2026 native JPY: 47 total/consolidated lines, 31 exact arithmetic reconciliations. Continuing-only sales, operating/pretax/tax and combined PPE/intangible capex withheld after financial-services spin-off; do not compute mixed-scope margins. Existing gzip cache pinned, raw overlap unverified. No independent approval or production coverage implied.",
+    "Infosys: 56 filed USD IFRS annual candidate rows; 29 producer arithmetic checks; pre-FX cash change and net combined capex withheld. Existing normalized cache pinned but overlap not checked. Aggregate 276 checks reconciled by reading three earlier pinned receipts with omitted per-batch counts. No new independent admission."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -50,7 +51,8 @@
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
       "blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
       "review": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-7981222804",
-      "status": "corrected printed-page provenance independently accepted; release gate pending"
+      "status": "corrected printed-page provenance independently accepted; release gate pending",
+      "reconciliations": 10
     },
     {
       "cik": "0001000184",
@@ -64,7 +66,8 @@
       "source": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm",
       "status": "Independent source reconciliation and isolated bridge QA accepted; release pending",
       "local_assertions": 318,
-      "review": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7982951714"
+      "review": "https://github.com/cstrohwork/aibank/pull/124#issuecomment-7982951714",
+      "reconciliations": 10
     },
     {
       "cik": "0000353278",
@@ -175,7 +178,8 @@
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000002809/0001104659-26-032153.json",
       "blob": "d710ddefe9ae18fc65bafee20f58ebe252b7133f",
       "source": "https://www.sec.gov/Archives/edgar/data/2809/000110465926032153/aem-20251231xex99d2.htm",
-      "status": "Producer reviewed, 40-F exhibit and raw overlap independently unverified"
+      "status": "Producer reviewed, 40-F exhibit and raw overlap independently unverified",
+      "reconciliations": 10
     },
     {
       "cik": "0000879764",
