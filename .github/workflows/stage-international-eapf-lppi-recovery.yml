@@ -1,0 +1,68 @@
+name: Replay original EAPF June LPPI source with redacted facts
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/stage-international-eapf-lppi-recovery.yml'
+      - 'scripts/stage_eapf_lppi_recovery.py'
+      - 'scripts/verify_eapf_lppi_recovery.py'
+      - 'tests/test_eapf_lppi_recovery.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: startsWith(github.head_ref, 'international-eapf-lppi-recovery-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_eapf_lppi_recovery.py
+            scripts/verify_eapf_lppi_recovery.py
+            tests/test_eapf_lppi_recovery.py
+      - name: Test source pin, discrepancy, rights and redaction guards
+        run: |
+          python -m unittest discover -s tests -p test_eapf_lppi_recovery.py -v
+          python -m py_compile scripts/stage_eapf_lppi_recovery.py scripts/verify_eapf_lppi_recovery.py
+      - name: Strict offline recovery of already acquired raw workbook
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rawdir=$(mktemp -d)
+          trap 'rm -rf "$rawdir"' EXIT
+          mkdir -p eapf-handoff
+          gh api /repos/${GITHUB_REPOSITORY}/actions/artifacts/17633621031/zip > "$rawdir/prior.zip"
+          echo "e142e3f00eadeb5e02a77b0e7fbb5ed22bb706e2c03db7d97a8ced99900709af  $rawdir/prior.zip" | sha256sum -c -
+          python - "$rawdir" <<'PY'
+          import pathlib,sys,hashlib,zipfile
+          p=pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(p/'prior.zip') as z:
+              assert z.testzip() is None
+              names=[x for x in z.namelist() if x.endswith('/source.xlsx')]
+              assert len(names)==1
+              raw=z.read(names[0])
+              assert len(raw)==507630 and hashlib.sha256(raw).hexdigest()=='17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224'
+              (p/'source.xlsx').write_bytes(raw)
+          PY
+          python scripts/verify_eapf_lppi_recovery.py descriptor "$rawdir/source.xlsx" eapf-handoff
+          python scripts/stage_eapf_lppi_recovery.py "$rawdir/source.xlsx" eapf-handoff/descriptor.json eapf-handoff/staged eapf-handoff/receipt.json
+          python scripts/verify_eapf_lppi_recovery.py verify "$rawdir/source.xlsx" eapf-handoff
+          python scripts/stage_eapf_lppi_recovery.py "$rawdir/source.xlsx" eapf-handoff/descriptor.json "$rawdir/replay" "$rawdir/replay.json"
+          cmp eapf-handoff/receipt.json "$rawdir/replay.json"
+          diff -qr eapf-handoff/staged "$rawdir/replay"
+          test -z "$(find eapf-handoff -type f -name '*.xlsx')"
+      - name: Upload only redacted factual stage, never original workbook
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapf-lppi-june-redacted-recovery-${{ github.run_id }}
+          path: eapf-handoff/
+          if-no-files-found: error
+          retention-days: 90
