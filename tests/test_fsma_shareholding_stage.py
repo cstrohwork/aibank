@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from stage_fsma_shareholding import parse_snapshot, source_number, StageError, stage
-from fetch_fsma_shareholding import documents
+from fetch_fsma_shareholding import documents, select_disjoint
 
 SAMPLE = """Financial Services and Markets Authority
 Overview of the current shareholding structure
@@ -72,6 +72,11 @@ class TestFSMA(unittest.TestCase):
                 self.assertEqual(row["public_observed_at"],"2026-12-23T14:00:00+00:00")
                 self.assertEqual(row["source_vintage_available_from"],"2026-12-23T14:00:01+00:00")
                 self.assertEqual(row["source_vintage_available_from"],doc["source_vintage_available_from"])
+    def test_disjoint_frozen_selector(self):
+        self.assertEqual(select_disjoint(dict.fromkeys('abcdef'),['b','d'],3),['a','c','e'])
+        for bad in (['b','b'],['z']):
+            with self.assertRaises(ValueError):select_disjoint(dict.fromkeys('abcdef'),bad,3)
+        with self.assertRaises(ValueError):select_disjoint(dict.fromkeys('abcdef'),[],13)
     def test_invalid_date(self):
         with self.assertRaises(StageError):
             parse_snapshot(SAMPLE.replace("20/08/2026", "24/12/2026"), "src", "0123456789")
