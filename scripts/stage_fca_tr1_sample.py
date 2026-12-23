@@ -15,9 +15,13 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=('fffaad35-f93f-4784-88b7-3f21131f0178','d23d5859-2750-4d9f-9358-cc17674f2454',
+IDS=('0d96ab0c-830f-4b56-a85e-d52b6b640603','9d2b6e34-9252-4b7c-9d63-125aafb9cf2f',
+     'b7b8b5a1-6d68-4c0b-94f1-baeeb569f332','573ccdd4-647d-4d12-b3c2-67e0ae862768',
+     '02dbd382-e736-47b6-8dff-c20a224e76dd','cfab4f73-2cec-4f08-ae11-760d8d7b4a45')
+PRIOR_IDS=('fffaad35-f93f-4784-88b7-3f21131f0178','d23d5859-2750-4d9f-9358-cc17674f2454',
      'f60521bc-9014-4893-8236-87b720c9a57f','9e91301f-6142-4c86-93ff-1762ba7e43e7',
      'da81960f-a5bc-430a-9ae7-d8180ac42c29','8259eea2-5406-4aba-9b8c-b29b2ac2ef7f')
+assert len(IDS)==len(set(IDS))==6 and not set(IDS)&(set(PRIOR_IDS)|{'e33a21d2-c685-47c2-b0ed-b21350a9d730'})
 class Tables(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.rows=[];self.row=None;self.cell=None
@@ -117,7 +121,7 @@ def stage(f,output):
              source_payload_kind='redacted_source_factual_extract',frequency='event_driven_threshold_disclosure',license_url=TERMS,
              acceptable_use_policy_url=AUP,license_status='public filed material lawful use including commercial subject to terms/AUP, no branding, public home link only',
              public_source_home=HOME,coverage_type='threshold_disclosure_not_full_portfolio',retrieved_at=retrieved,
-             source_document_publication_date=f['source_document_publication_date'],original_public_filing_date=None,
+             source_vintage_available_from=f['retrieved_at'],source_document_publication_date=f['source_document_publication_date'],original_public_filing_date=None,
              latest_position_specific_amendment_date=None,portfolio_as_of_date=None,threshold_crossing_date=f['threshold_crossing_date'],
              issuer_notified_date=f['issuer_notified_date'])
     position=dict(position_id=pid,source_document_id=sid,source=FCA_SOURCE,frequency=doc['frequency'],holder_observation_id=entity,
@@ -125,7 +129,7 @@ def stage(f,output):
                   reported_isin=f['reported_isin'],ultimate_parent_id=None,reported_share_class=None,parent_rollup_status='unknown_not_inferred',
                   portfolio_as_of_date=None,threshold_crossing_date=f['threshold_crossing_date'],effective_or_transaction_date=f['threshold_crossing_date'],
                   effective_date_basis='reported_threshold_crossing_not_trade',issuer_notified_date=f['issuer_notified_date'],
-                  source_document_publication_date=f['source_document_publication_date'],original_public_filing_date=None,
+                  source_vintage_available_from=f['retrieved_at'],source_document_publication_date=f['source_document_publication_date'],original_public_filing_date=None,
                   latest_position_specific_amendment_date=None,trade_date=None,shares=None,native_currency=None,market_value=None,
                   ownership_denominator_shares=None,coverage_type=doc['coverage_type'],aggregation_eligibility='withheld_75_threshold_lineage_and_class_reconciliation')
     for k in ('direct_voting_rights','indirect_voting_rights','direct_voting_pct','indirect_voting_pct','attached_voting_rights','attached_voting_pct','total_voting_rights','total_voting_pct','instrument_b1_rights','instrument_b1_pct','instrument_b2_rights','instrument_b2_pct','rights_component_minus_total','section7_attached_pct','section7_instrument_pct','instrument_pct_component_minus_section7','section7_attached_plus_instrument_minus_total_pct'):position[k]=f[k]
@@ -165,7 +169,7 @@ def acquire(out):
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=str(e)[:180],source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six predetermined public corporate TR-1 HTML notices from search discovery, not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding seven prior record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
            source_position_rows=len(staged),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
