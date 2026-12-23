@@ -1,0 +1,89 @@
+name: Recover compound DILA notice offline
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-amf-dila-compound-recovery.yml'
+      - 'scripts/stage_amf_dila_threshold.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: startsWith(github.head_ref, 'international-france-dila-compound-recovery-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch4-issue75-stage-51437026936
+          run-id: 51437026936
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Replay saved evidence with zero source requests
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          mkdir recovery
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from unittest.mock import patch
+          from stage_amf_dila_threshold import stage
+          p=Path(os.environ['RUNNER_TEMP'])/'prior-dila'
+          output=Path('recovery')
+          r=json.loads((p/'receipt.json').read_text())
+          h=lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+          assert h(p/'index.json')==r['index_sha256']=='896bddbf0bb570c1e94371072fcd0b2854c51b1a5799b2687dec5bb980652266'
+          idx={row['uin_idt_uin']:row for row in json.loads((p/'index.json').read_text())['results']}
+          target='669422_20261217'
+          rawhash='8f245b2435d1efad7b1e87be2b1d52533d56c7f41016bb9aff84986a6192d5ba'
+          assert len(r['results'])==11
+          assert [x['source_record_id'] for x in r['results'] if x['status']=='failed']==[target]
+          with patch('socket.create_connection',side_effect=AssertionError('no source calls')), patch('urllib.request.urlopen',side_effect=AssertionError('no source calls')):
+              for x in r['results']:
+                  rid=x['source_record_id']
+                  meta=json.loads((p/(rid+'.json')).read_text())
+                  sha=meta['sha256']
+                  raw=p/(rid+'-'+sha+'.pdf')
+                  assert h(raw)==sha
+                  assert sha==(rawhash if rid==target else x['sha256'])
+                  dest=stage(raw,output/'staged',idx[rid],meta['retrieved_at'],r['index_sha256'])
+                  if rid!=target:
+                      original=p/'staged/amf_dila_threshold_notice'/sha
+                      assert h(original/'manifest.json')==x['manifest_sha256']
+                      assert {k.name for k in original.iterdir()}=={k.name for k in dest.iterdir()}
+                      assert all(k.read_bytes()==(dest/k.name).read_bytes() for k in original.iterdir())
+                  else:
+                      counts=json.loads((dest/'manifest.json').read_text())['counts']
+                      assert counts=={'entities':0,'positions':0,'quarantined':1,'securities':0,'source_documents':1}
+                      q=json.loads((dest/'quarantine.jsonl').read_text())
+                      assert q['reason']=='compound_threshold_exemption_or_concert_notice_requires_reconciliation'
+                      assert q['reported_notice_number']=='226C2298'
+                      doc=json.loads((dest/'source_documents.jsonl').read_text())
+                      assert all(doc[k] is None for k in ('portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date'))
+                      assert h(dest/'manifest.json')=='1a31d96966dd0b6370b20d5a0583d4e764cb906bfe814f69aa0a888ad370baba'
+          status={'source_requests':0,'prior_artifact_id':17705004693,'source_index_sha256':r['index_sha256'],'recovered_source_record_id':target,'recovered_source_sha256':rawhash,'prior_manifests_byte_identical':10,'stage_documents':11,'source_position_rows':4,'quarantined_documents':7,'canonical_eligible':0,'canonical_merge_performed':False}
+          (output/'receipt.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          (output/'index.json').write_bytes((p/'index.json').read_bytes())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-compound-recovery-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
+          if-no-files-found: error
