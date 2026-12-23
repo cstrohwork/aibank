@@ -57,26 +57,34 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(fi['coverage_metrics'][1]['processed'],len(fi['vintages']))
         self.assertEqual(self.by['gb_eapf_quarterly']['coverage_metrics'][0]['processed'],3)
         self.assertEqual(self.by['gb_eapf_quarterly']['coverage_metrics'][1]['denominator'],3)
-        self.assertEqual({v['portfolio_as_of_date']:v['source_position_observations'] for v in self.by['gb_eapf_quarterly']['vintages']},{'2025-12-31':4923,'2026-03-31':4204,'2026-06-30':4381})
+        self.assertEqual({v['portfolio_as_of_date']:v['source_position_observations'] for v in self.by['gb_eapf_quarterly']['vintages']},{'2025-12-31':4923,'2026-03-31':4204,'2026-06-30':4871})
         for source in ('se_fi_ucits','gb_eapf_quarterly','nz_super_direct'):
             for v in self.by[source]['vintages']:
                 self.assertTrue(v['artifact_url'].startswith('https://github.com/'))
-        self.assertIn('pre-correction', self.by['gb_eapf_quarterly']['vintages'][-1]['retention_note'])
+        ev=self.by['gb_eapf_quarterly']['vintages'][-1]
+        self.assertIn('pre-correction',ev['retention_note'])
+        self.assertEqual(ev['supersedes_interpretation_artifact_id'],17633621031)
+        self.assertEqual(ev['source_requests'],0)
+        self.assertEqual(ev['quarantine_entries'],4871)
+        self.assertEqual(ev['prior_restricted_raw_artifact']['position_observations'],4381)
+        self.assertIsNone(ev['original_public_filing_date'])
+        self.assertIsNone(ev['native_currency'])
+        self.assertTrue(ev['raw_vintage_unchanged'])
 
     def test_fsma_disjoint_frozen_link_progress(self):
         s=self.by['be_fsma_threshold']
         self.assertEqual(s['coverage_metrics'][0]['denominator'],107)
-        self.assertEqual(s['coverage_metrics'][0]['processed'],57)
+        self.assertEqual(s['coverage_metrics'][0]['processed'],69)
         self.assertEqual(s['coverage_metrics'][1]['denominator'],151)
         self.assertEqual(s['coverage_metrics'][1]['processed'],133)
-        self.assertEqual(s['coverage_metrics'][2]['denominator'],372)
-        self.assertEqual(s['coverage_metrics'][2]['processed'],336)
+        self.assertEqual(s['coverage_metrics'][2]['denominator'],420)
+        self.assertEqual(s['coverage_metrics'][2]['processed'],379)
         receipts=s['batch_receipts']
         ids=[i for r in receipts for i in r['issuer_registry_ids']]
         self.assertEqual(len(ids),len(set(ids)))
-        self.assertEqual(len(ids),57)
-        self.assertEqual(sum(x['verified_issuer_documents'] for x in receipts),57)
-        self.assertEqual(sum(x['staged_components'] for x in receipts),469)
+        self.assertEqual(len(ids),69)
+        self.assertEqual(sum(x['verified_issuer_documents'] for x in receipts),69)
+        self.assertEqual(sum(x['staged_components'] for x in receipts),512)
         self.assertEqual({r['snapshot_overview_date'] for r in receipts},{'2026-12-22','2026-12-23'})
         self.assertEqual(s['temporal_correction']['artifact_id'],17696173626)
         self.assertEqual(s['temporal_correction']['positions_unchanged'],250)
@@ -87,9 +95,9 @@ class TestInventoryCandidate(unittest.TestCase):
     def test_dila_anchored_recovery_not_incremental(self):
         s=self.by['fr_dila_oam']
         self.assertEqual(s['coverage_metrics'][0]['denominator'],1117)
-        self.assertEqual(s['coverage_metrics'][0]['processed'],49)
-        a,b,c,d,e=s['batch_receipts']
-        self.assertEqual(len(set(a['record_ids']+b['record_ids']+c['record_ids']+d['record_ids']+e['record_ids'])),49)
+        self.assertEqual(s['coverage_metrics'][0]['processed'],60)
+        a,b,c,d,e,f=s['batch_receipts']
+        self.assertEqual(len(set(a['record_ids']+b['record_ids']+c['record_ids']+d['record_ids']+e['record_ids']+f['record_ids'])),60)
         self.assertIn(c['excluded_anchor_id'],b['record_ids'])
         self.assertNotIn(c['excluded_anchor_id'],c['record_ids'])
         self.assertEqual(c['prior_chain_count'],16)
@@ -103,8 +111,8 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(d['supersedes_interpretation_artifact_id'],17705004693)
         self.assertIn(b['excluded_anchor_id'],a['record_ids'])
         self.assertNotIn(b['excluded_anchor_id'],b['record_ids'])
-        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in (a,b,c,d,e)),31)
-        self.assertEqual(sum(r['quarantined_documents'] for r in (a,b,c,d,e)),20)
+        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in (a,b,c,d,e,f)),40)
+        self.assertEqual(sum(r['quarantined_documents'] for r in (a,b,c,d,e,f)),23)
         self.assertEqual(b['supersedes_interpretation_artifact_id'],17696521419)
         self.assertEqual(b['recovery_source_requests'],0)
         self.assertEqual(e['prior_chain_count'],38)
@@ -114,7 +122,16 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(e['supersedes_interpretation_artifact_id'],17709659401)
         self.assertEqual(e['recovery_source_requests'],0)
         self.assertTrue(e['raw_vintage_unchanged'])
-        self.assertEqual(sum(r['canonical_eligible'] for r in (a,b,c,d,e)),0)
+        self.assertEqual(f['prior_chain_count'],49)
+        self.assertIn(f['excluded_anchor_id'],e['record_ids'])
+        self.assertNotIn(f['excluded_anchor_id'],f['record_ids'])
+        self.assertEqual(f['artifact_id'],17716351360)
+        self.assertEqual(f['supersedes_interpretation_artifact_id'],17715975465)
+        self.assertEqual(f['recovery_source_requests'],0)
+        self.assertTrue(f['raw_vintage_unchanged'])
+        self.assertEqual(f['partial_quarantine_documents'],1)
+        self.assertEqual(f['wholly_quarantined_documents'],2)
+        self.assertEqual(sum(r['canonical_eligible'] for r in (a,b,c,d,e,f)),0)
 
     def test_mnb_conditional_source_and_wrong_issuer(self):
         s=self.by['hu_mnb_oam_major_holdings']
@@ -145,6 +162,23 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(r['canonical_eligible'],0)
         self.assertFalse(r['raw_payload_redistributed'])
         self.assertEqual(r['source_requests'],8)
+
+    def test_amundi_reported_values_not_firm_or_shares(self):
+        s=self.by['hu_mnb_amundi_index_fund_securities']
+        self.assertEqual(s['source_kind'],'fund_reported_security_valuation_table')
+        self.assertEqual(s['coverage_metrics'][1]['denominator'],7)
+        self.assertEqual(s['coverage_metrics'][1]['processed'],1)
+        self.assertEqual(s['coverage_metrics'][2]['processed'],2)
+        self.assertEqual({v['portfolio_as_of_date']:v['source_position_observations'] for v in s['vintages']},{'2025-12-31':16,'2026-06-30':18})
+        self.assertTrue(all(v['source_value_cells']==19 and v['quarantine_entries']==19 and v['canonical_eligible_rows']==0 and v['valuation_currency']=='HUF' and v['native_currency'] is None for v in s['vintages']))
+        r=s['batch_receipts'][0]
+        self.assertEqual(r['position_observations'],34)
+        self.assertEqual(r['quarantine_entries'],38)
+        self.assertEqual(r['reported_security_ids'],19)
+        self.assertEqual(r['canonical_eligible'],0)
+        self.assertEqual(r['total_logical_requests_including_recovery'],4)
+        self.assertTrue(r['raw_source_payload_unchanged'])
+        self.assertFalse(r['raw_payload_redistributed'])
 
     def test_nps_corrected_vintage_not_incremental(self):
         nps=self.by['kr_nps_equity']
@@ -180,10 +214,11 @@ class TestInventoryCandidate(unittest.TestCase):
 
     def test_uk_incremental_and_candidate_scope(self):
         uk=self.by['gb_fca_tr1']
-        self.assertEqual(uk['coverage_metrics'][0]['processed'],19)
+        self.assertEqual(uk['coverage_metrics'][0]['processed'],25)
         self.assertEqual(uk['coverage_metrics'][2]['processed'],6)
         self.assertEqual(uk['coverage_metrics'][3]['processed'],6)
-        self.assertEqual(uk['batch_receipts'][-1]['artifact_id'],17711770318)
+        self.assertEqual(uk['coverage_metrics'][4]['processed'],6)
+        self.assertEqual(uk['batch_receipts'][-1]['artifact_id'],17714153557)
         self.assertEqual(uk['batch_receipts'][0]['quarantined_rows'],6)
         self.assertFalse(uk['batch_receipts'][0]['raw_payload_redistributed'])
         self.assertEqual(self.by['mt_mse_legacy_oam']['coverage_metrics'][0]['denominator'],34)
@@ -200,9 +235,9 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(len(self.doc['eu_reviewed_members']),27)
         self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),0)
         self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
-        self.assertEqual(len(self.entries),76)
+        self.assertEqual(len(self.entries),77)
         self.assertEqual(self.by['gb_cheshire_pf_holdings']['stage_state'],'excluded_pending_rights')
-        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),12)
+        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),13)
         for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
             self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
             self.assertIsNone(self.by[key]['coverage_metrics'][0]['denominator'])
