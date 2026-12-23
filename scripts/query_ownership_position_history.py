@@ -2,13 +2,16 @@
 """Read daily disclosure lineage for one SEC reporter and security in a pinned snapshot."""
 
 import argparse
+import csv
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
+import sys
 
 from build_identity_master import cusip_valid
 from materialize_ownership_d1 import additive_identity_change, select_positions
 from ownership_store import knowledge_date_sql, revision_query
+from read_ownership_shadow import csv_value
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -19,6 +22,14 @@ BLOCKED_OUTCOMES = {
     "missing_baseline", "ambiguous_revision", "unverified_provenance",
     "ineligible_quantity_or_value", "ambiguous_additive_overlap",
 }
+
+CSV_FIELDS = (
+    "manifest_sha256", "lane", "reporter_id", "security_id", "portfolio_date", "view", "cutoff_date",
+    "excluded_missing_acceptance", "event_filing_date", "knowledge_date", "status", "lineage_limits",
+    "first_public_filing_date", "last_position_update_filing_date", "latest_source_filing_date",
+    "transaction_date", "source_accession", "source_row", "source_revision", "source_public_filing_date",
+    "accepted_at", "shares", "value_usd", "source_url", "normalized_sha256", "event_filings",
+)
 
 
 def source_filing(row):
@@ -160,6 +171,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         official_dates = {by_accession[accession]["public_filing_date"] for accession in same_day}
         event = {
             "filing_date": next(iter(official_dates)) if len(official_dates) == 1 else None,
+            "filing_accessions": same_day,
             "status": status,
             "lineage_limits": blocked,
             "first_public_filing_date": first,
@@ -192,6 +204,48 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     return result
 
 
+def write_history_csv(result, manifest_sha256, output):
+    """Write one row per source line, plus state rows for dates without a position."""
+    writer = csv.DictWriter(output, fieldnames=CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    if "known_through" in result:
+        view, cutoff = "knowledge_as_of", result["known_through"]
+    elif result["filed_through"] is not None:
+        view, cutoff = "filing_date_as_of", result["filed_through"]
+    else:
+        view, cutoff = "latest_restated", None
+    context = {
+        **{key: result[key] for key in ("lane", "reporter_id", "security_id", "portfolio_date")},
+        "manifest_sha256": manifest_sha256, "view": view, "cutoff_date": cutoff,
+        "excluded_missing_acceptance": result.get("excluded_missing_acceptance"),
+    }
+    by_accession = {filing["accession"]: filing for filing in result["filings"]}
+    events = result["history"] or [{"status": "no_filing_evidence"}]
+    for event in events:
+        event_filings = [by_accession[accession] for accession in event.get("filing_accessions", [])]
+        metadata = {
+            **context,
+            **{key: event.get(key) for key in ("knowledge_date", "status", "first_public_filing_date",
+                                               "last_position_update_filing_date", "latest_source_filing_date",
+                                               "transaction_date")},
+            "event_filing_date": event.get("filing_date"),
+            "lineage_limits": json.dumps(event.get("lineage_limits", []), separators=(",", ":")),
+            "event_filings": json.dumps(event_filings, default=lambda value: value.isoformat(),
+                                        sort_keys=True, separators=(",", ":")),
+        }
+        for position in event.get("positions") or [{}]:
+            row = {
+                **metadata,
+                **{key: position.get(key) for key in ("source_row", "accepted_at", "shares", "value_usd",
+                                                       "source_url", "normalized_sha256")},
+                "source_accession": position.get("accession"),
+                "source_revision": position.get("revision"),
+                "source_public_filing_date": position.get("public_filing_date"),
+            }
+            writer.writerow({key: csv_value(value.isoformat() if isinstance(value, date) else value)
+                             for key, value in row.items()})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
@@ -200,6 +254,7 @@ def main():
     parser.add_argument("--reporter-id", required=True)
     parser.add_argument("--security-id", required=True)
     parser.add_argument("--portfolio-date", type=date.fromisoformat, required=True)
+    parser.add_argument("--format", choices=("json", "csv"), default="json")
     cutoff = parser.add_mutually_exclusive_group()
     cutoff.add_argument("--filed-through", type=date.fromisoformat)
     cutoff.add_argument("--known-through", type=date.fromisoformat)
@@ -211,7 +266,10 @@ def main():
                                       filed_through=args.filed_through, known_through=args.known_through)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(json.dumps(result, default=lambda value: value.isoformat(), sort_keys=True))
+    if args.format == "csv":
+        write_history_csv(result, args.manifest_sha256, sys.stdout)
+    else:
+        print(json.dumps(result, default=lambda value: value.isoformat(), sort_keys=True))
 
 
 if __name__ == "__main__":

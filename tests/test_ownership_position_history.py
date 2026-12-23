@@ -1,6 +1,8 @@
+import csv
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -9,7 +11,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from ownership_store import load_filing, open_store
-    from query_ownership_position_history import position_history
+    from query_ownership_position_history import position_history, write_history_csv
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -53,6 +55,47 @@ class PositionHistoryTests(unittest.TestCase):
         return position_history(self.db, lane, reporter, "cusip:" + security, report,
                                 filed_through=date.fromisoformat(cutoff) if cutoff else None,
                                 known_through=date.fromisoformat(known) if known else None)
+
+    def test_csv_preserves_position_and_event_provenance_for_removal(self):
+        self.load(1, "2026-11-10", [(KDP, "100", "500.125")],
+                  accepted_at="2026-11-10T14:00:00.123456+00:00")
+        self.load(2, "2026-11-12", [(KDP, "105", "500.125")], revision="RESTATEMENT",
+                  accepted_at="2026-11-13T13:22:21+00:00")
+        self.load(3, "2026-11-16", [(NVDA, "105", "500.125")], revision="RESTATEMENT",
+                  accepted_at="2026-11-16T13:22:21+00:00")
+        stream = StringIO()
+        write_history_csv(self.read(known="2026-11-16"), "a" * 64, stream)
+        first, update, removed = list(csv.DictReader(StringIO(stream.getvalue())))
+        self.assertEqual(first["accepted_at"], "2026-11-10T14:00:00.123456+00:00")
+        self.assertEqual(update["manifest_sha256"], "a" * 64)
+        self.assertEqual(update["portfolio_date"], "2026-09-30")
+        self.assertEqual(update["view"], "knowledge_as_of")
+        self.assertEqual(update["knowledge_date"], "2026-11-13")
+        self.assertEqual(update["source_public_filing_date"], "2026-11-12")
+        self.assertEqual(update["first_public_filing_date"], "2026-11-10")
+        self.assertEqual(update["last_position_update_filing_date"], "2026-11-12")
+        self.assertEqual(update["value_usd"], "500.125000000000")
+        self.assertEqual(update["transaction_date"], "")
+        self.assertEqual(update["source_accession"], "0000000001-26-000002")
+        self.assertEqual(removed["status"], "no_position_in_effective_filing")
+        self.assertEqual(removed["shares"], "")
+        self.assertEqual(removed["source_accession"], "")
+        trigger, = json.loads(removed["event_filings"])
+        self.assertEqual(trigger["accession"], "0000000001-26-000003")
+        self.assertEqual(trigger["revision"], "replace")
+        self.assertEqual(len(trigger["normalized_sha256"]), 64)
+
+    def test_csv_distinguishes_missing_evidence_from_a_reported_zero(self):
+        self.load(1, "2026-11-12", [(KDP, "100", "500")])
+        stream = StringIO()
+        write_history_csv(self.read(known="2026-11-13"), "b" * 64, stream)
+        row, = list(csv.DictReader(StringIO(stream.getvalue())))
+        self.assertEqual(row["status"], "no_filing_evidence")
+        self.assertEqual(row["cutoff_date"], "2026-11-13")
+        self.assertEqual(row["excluded_missing_acceptance"], "1")
+        self.assertEqual(row["source_accession"], "")
+        self.assertEqual(row["value_usd"], "")
+        self.assertEqual(json.loads(row["event_filings"]), [])
 
     def test_knowledge_cutoff_cannot_see_a_backdated_restatement(self):
         for lane, cik in (("firm", "0000000001"), ("fund", "0000000002")):
@@ -188,6 +231,12 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertIn("same_day_states_collapsed", end["latest"]["lineage_limits"])
         self.assertEqual(end["latest"]["positions"][0]["accession"], "0000000001-26-000002")
         self.assertEqual([f["accession"] for f in end["filings"]],
+                         ["0000000001-26-000001", "0000000001-26-000002"])
+        stream = StringIO()
+        write_history_csv(end, "c" * 64, stream)
+        row, = list(csv.DictReader(StringIO(stream.getvalue())))
+        self.assertEqual(row["source_accession"], "0000000001-26-000002")
+        self.assertEqual([filing["accession"] for filing in json.loads(row["event_filings"])],
                          ["0000000001-26-000001", "0000000001-26-000002"])
 
     def test_instrument_change_withholds_derived_dates(self):
