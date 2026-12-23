@@ -60,6 +60,32 @@ class TestAMFDILA(unittest.TestCase):
         p,_,_,q,_=self.parse(TEXT.replace("14 décembre 2026","2er décembre 2026"))
         self.assertEqual(p,[])
         self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
+    def test_explicit_source_legal_form_without_inference(self):
+        for reported,expected,form in (("anonyme EXAMPLE BANK","EXAMPLE BANK","société anonyme"),("Example Partners, LLLP","Example Partners, LLLP","LLLP")):
+            with self.subTest(reported=reported):
+                p,e,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.",reported))
+                self.assertEqual(q,[])
+                self.assertEqual(p[0]["reported_holder_name"],expected)
+                self.assertEqual(p[0]["reported_holder_legal_form"],form)
+                self.assertEqual(e[0]["reported_legal_form"],form)
+                self.assertIsNone(p[0]["ultimate_parent_id"])
+                self.assertIsNone(e[0]["canonical_entity_id"])
+        p,_,_,q,_=self.parse(TEXT.replace("BlackRock, Inc.","Example Partners"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"holder_legal_entity_not_explicit")
+    def test_exact_pdf_header_legal_suffix_only(self):
+        z=TEXT.replace("Déclaration de franchissement de seuil","EXAMPLE SA\n\nDéclaration de franchissement de seuil").replace("6 000 000 actions EXAMPLE 2","6 000 000 actions EXAMPLE SA 2")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_issuer_name"],"EXAMPLE")
+        self.assertEqual(p[0]["reported_threshold_amount_issuer_name"],"EXAMPLE SA")
+        for altered in (z.replace("EXAMPLE SA\n\n","EXAMPLE AG\n\n"), z.replace("actions EXAMPLE SA 2","actions EXAMPLE AG 2")):
+            p,_,_,q,_=self.parse(altered)
+            self.assertEqual(p,[])
+            self.assertEqual(q[0]["reason"],"ambiguous_position_or_crossing")
+        p,_,_,q,_=self.parse(z,row=dict(ROW,identificationsociete_iso_cd_isi="FR001400AJ45"))
+        self.assertEqual(p,[])
+        self.assertEqual(q[0]["reason"],"index_pdf_isin_mismatch_or_invalid")
     def test_index_isin_conflict(self):
         p,_,_,q,_=self.parse(row=dict(ROW,identificationsociete_iso_cd_isi="FR001400AJ45"))
         self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'index_pdf_isin_mismatch_or_invalid')
@@ -118,3 +144,4 @@ class TestAMFDILA(unittest.TestCase):
             anchored_selection({"results":[b,c]},prior,0)
 
 if __name__=="__main__":unittest.main()
+
