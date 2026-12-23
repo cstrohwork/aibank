@@ -57,9 +57,9 @@ def parse_text(txt):
  txt=txt.replace('\u00a0',' ').replace('\u202f',' ')
  flat=' '.join(txt.split())
  if not all(x in flat for x in (FUND,MANAGER,'2026. augusztus 27.','2025.12.31','2026.06.30','Érték (HUF)','magyar forint',*CLASS_IDS)):raise ValueError('report identity/dates/currency/classes mismatch')
- sec=txt.split('IV. Az értékpapírállomány összetétele:',1)
+ sec=re.split(r'IV\.\s+Az\s+értékpapírállomány\s+összetétele\s*:',txt,maxsplit=1)
  if len(sec)!=2:raise ValueError('security table start absent')
- table=sec[1].split('Megjegyzés:',1)[0]
+ table=re.split(r'Megjegyzés\s*:',sec[1],maxsplit=1)[0]
  if not all(x in table for x in ('ISIN','2025.12.31','2026.06.30')):raise ValueError('table date headings absent')
  rows=[]
  # Layout preserves the two amount columns separated by >=2 spaces; single spaces are thousands separators.
@@ -69,7 +69,7 @@ def parse_text(txt):
  for line in table.splitlines():
   if re.search(r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b',line):
    m=pat.fullmatch(line)
-   if not m:raise ValueError('unrecognized security numeric layout: '+re.sub(r'\s+',' ',line).strip()[:120])
+   if not m:raise ValueError('unrecognized security numeric layout: '+repr(line.strip())[:150])
    name,isin,x,y=m.groups()
    if not any(c.isalpha() for c in name):raise ValueError("missing security name")
    rows.append(dict(reported_security_name=' '.join(name.split()),reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin)))
@@ -136,7 +136,16 @@ def batch(root):
  try:
   r['source_requests']+=1;meta,_=get(META);r.update(raw_metadata_sha256=sha(meta),raw_metadata_bytes=len(meta));parse_meta(meta);time.sleep(1)
   r['source_requests']+=1;pdf,at=get(PDF);r.update(raw_pdf_sha256=sha(pdf),raw_pdf_bytes=len(pdf))
-  f=parsed(meta,pdf,at);assert parsed(meta,pdf,at)==f
+  try:
+   f=parsed(meta,pdf,at);assert parsed(meta,pdf,at)==f
+  except Exception:
+   text=pdf_text(pdf)
+   lines=[]
+   for line in text.splitlines():
+    if re.search(r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b',line) and not any(x in line for x in CLASS_IDS):
+     lines.append(line.strip()[:200])
+   (root/'diagnostic_security_cells.json').write_bytes(enc(dict(kind='bounded_layout_diagnostic_securities_only',raw_pdf_sha256=sha(pdf),lines=lines[:30])))
+   raise
   r['staged']=stage(f,root/'staged')
  except Exception as e:r['failed'].append(type(e).__name__+': '+str(e)[:220])
  r['elapsed_seconds']=round(time.monotonic()-start,3);p.write_bytes(enc(r));return r
