@@ -69,35 +69,46 @@
     {
       "acquisition_route": "Free NSM search/CSV and bounded document retrieval; no bulk API assumed",
       "canonical_release_verified": false,
-      "constraints": "Threshold crossing, notification and initial publication distinguished; not full ownership; derivatives not shares.",
+      "constraints": "Threshold crossing, issuer notification and dated RNS publication distinct; original public filing lineage, portfolio date, latest position-specific amendment, trade, verified shares and native currency unknown. Six #159 event totals nonadditive, no parent rollup; prior sample #122 separate contract, #75 canonical held.",
       "coverage_metrics": [
         {
-          "as_of": "2026-12-23",
+          "unit": "documents",
+          "scope": "previously verified plus six distinct new corporate NSM source notices, discovery population unknown",
           "denominator": null,
-          "detail": "One verified sample; no discovery census.",
-          "processed": 1,
-          "scope": "public NSM TR-1 discovery population",
-          "unit": "documents"
+          "processed": 7,
+          "as_of": "2026-12-23",
+          "detail": "One #122 and six #159, distinct record IDs; not market census."
+        },
+        {
+          "unit": "documents",
+          "scope": "six predetermined December corporate public search-discovery records #159",
+          "denominator": 6,
+          "processed": 6,
+          "as_of": "2026-12-23",
+          "detail": "Six source events, four issuer ISINs, one corporate notifier; all held; 609622 raw source bytes, 9.15 seconds acquisition/staging."
         }
       ],
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/pull/122",
         "https://github.com/cstrohwork/aibank/pull/132",
-        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html"
+        "https://github.com/cstrohwork/aibank/pull/159",
+        "https://github.com/cstrohwork/aibank/actions/runs/51377501410/artifacts/17682190386"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
-      "license_conditions": "Public filings; FCA terms and source-specific rights apply; do not assume broad redistribution.",
+      "license_conditions": "NSM terms (2020-03-19) permit lawful use/store/copy/distribution of filed content including lawful commercial use subject to terms/AUP; no branding/endorsement, public home link only. Preserve internal record IDs/hashes; redact raw documents and personal contacts.",
       "license_state": "conditional",
       "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Freeze a bounded official search time window and distinct record denominator; stage incremental documents.",
+      "next_action": "Freeze bounded official NSM search time window and record denominator; continue distinct public record checkpoints, identity and chronology.",
       "source_budget": "12 documents per run, serial and bounded backoff",
       "source_id": "gb_fca_tr1",
       "source_kind": "threshold_notifications",
       "source_url": "https://www.fca.org.uk/markets/primary-markets/regulatory-disclosures/national-storage-mechanism",
       "stage_state": "bounded_source_stage",
-      "vintages": []
+      "vintages": [],
+      "acceptable_use_policy_url": "https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf",
+      "public_source_home": "https://data.fca.org.uk/#/nsm/nationalstoragemechanism"
     },
     {
       "acquisition_route": "Public exact workbook link; checksum-pinned, preserve factual redacted extract",
