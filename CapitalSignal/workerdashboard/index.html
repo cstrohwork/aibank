@@ -99,7 +99,7 @@ for (const row of document.querySelectorAll('#fundPilotRows tr')) {
   <div class="section-head"><div><h2 id="initiativeCalendarTitle">Initiative calendar</h2><p>Initiation, work starts, reviews and estimated time to the next deliverable.</p></div>
     <label>Workstream <select id="initiativeStream"><option value="">All workstreams</option></select></label>
   </div>
-  <p class="foot"><strong>December 22 owner priority:</strong> Historical ownership from December 31, 2025, international ownership (including permitted UK monthly registrar positions) and international fundamentals are accelerated concurrent lanes. Sustainability is the final three discretionary initiatives. Portfolio/as-of dates, original filing dates and position-level updates remain distinct. Worker schedules enabled do not establish production ingestion or coverage. <a href="https://github.com/cstrohwork/aibank/issues/21">Registry and acceptance criteria</a>.</p><p class="foot">Planning ranges are provisional estimates for the stated milestone after dependencies are met. Calendar completion dates require a confirmed start and delivery baseline. A review date marks a checkpoint.</p>
+  <div class="card"><h3>January 31 global data integration deadline</h3><p class="foot">Owner-directed targets, not measured ETAs. All five assigned engineering/QA schedules are active; activation does not establish data coverage or completion.</p><div class="tablewrap"><table class="table"><thead><tr><th>Deliverable</th><th>Target date (ET)</th><th>Assigned execution lane</th><th>Acceptance</th></tr></thead><tbody><tr><td>Accessible source and coverage inventory</td><td>Jan 5, 2027</td><td>Historical + international engineering</td><td>Explicit source and issuer/position denominators; licensing gaps</td></tr><tr><td>Historical ownership since Dec 31, 2025</td><td>Jan 15, 2027</td><td>Centralized Database Engineering</td><td>Reconciled four-quarter firm/fund holdings and point-in-time dates</td></tr><tr><td>International fundamentals</td><td>Jan 26, 2027</td><td>Global Fundamentals + Security Fundamentals Database</td><td>Source-backed statements and verified live queries</td></tr><tr><td>International ownership</td><td>Jan 29, 2027</td><td>International Ownership + Centralized Database Engineering</td><td>Canonical holdings, accessible UK monthly positions, source coverage and parent reconciliation</td></tr><tr><td>Joint production QA and acceptance</td><td><strong>Jan 31, 2027</strong></td><td>Global Data Completion Watch (hourly)</td><td>Durable data, regressions, provenance, live queries and explicit unresolved gaps</td></tr></tbody></table></div><p class="foot"><a href="https://github.com/cstrohwork/aibank/issues/21">Delivery registry</a> · <a href="https://github.com/cstrohwork/aibank/issues/75">Historical</a> · <a href="https://github.com/cstrohwork/aibank/issues/20">International ownership</a> · <a href="https://github.com/cstrohwork/aibank/issues/57">International fundamentals</a></p></div><p class="foot"><strong>December 22 owner priority:</strong> Historical ownership from December 31, 2025, international ownership (including permitted UK monthly registrar positions) and international fundamentals are accelerated concurrent lanes. Sustainability is the final three discretionary initiatives. Portfolio/as-of dates, original filing dates and position-level updates remain distinct. Worker schedules enabled do not establish production ingestion or coverage. <a href="https://github.com/cstrohwork/aibank/issues/21">Registry and acceptance criteria</a>.</p><p class="foot">Planning ranges are provisional estimates for the stated milestone after dependencies are met. Calendar completion dates require a confirmed start and delivery baseline. A review date marks a checkpoint.</p>
   <div class="card tablewrap" tabindex="0" role="region" aria-label="Initiative calendar table">
     <table class="table" style="min-width:1220px"><thead id="initiativeWeeks"></thead><tbody id="initiativeRows"></tbody></table>
     <noscript>Enable JavaScript to view the initiative calendar.</noscript>
@@ -136,25 +136,35 @@ for (const row of document.querySelectorAll('#fundPilotRows tr')) {
     "Ownership",
     "Accelerated historical ownership (firm and fund)",
     "2026-11-07",
-    "",
-    "Jan 4–10 target; measured ETA pending",
-    "Portfolio dates Dec 2025, Mar/Jun/Sep 2026; reuse archived/Drive records"
+    "2026-12-22",
+    "Jan 15, 2027 integration target",
+    "Portfolio dates Dec 2025, Mar/Jun/Sep 2026; reuse archived/Drive records; freeze accessible coverage/denominators Jan 5"
   ],
   [
     "Ownership",
     "International ownership and parent rollups",
     "2026-11-14",
-    "",
-    "Jan 8–15 first-market target; measured ETA pending",
-    "UK registrar monthly positions (authorized access), TR-1, full fund holdings, canonical IDs"
+    "2026-12-22",
+    "Jan 29, 2027 integration target",
+    "UK registrar monthly positions (authorized access), TR-1, full fund holdings, canonical IDs; inventory freeze Jan 5"
   ],
   [
     "Modeling",
     "International fundamentals",
     "2026-11-14",
+    "2026-12-22",
+    "Jan 26, 2027 integration target",
+    "Foreign SEC issuers then permitted local filings; separate fundamentals DB; inventory freeze Jan 5"
+  ],
+  [
+    "Production",
+    "Joint historical and international data production verification",
+    "2026-12-22",
     "",
-    "Jan 8–15 first-market target; measured ETA pending",
-    "Foreign SEC issuers then permitted local filings; separate fundamentals DB"
+    "Jan 30–31, 2027 release QA and acceptance",
+    "Historical Jan 15; intl fundamentals Jan 26; intl ownership Jan 29",
+    "2027-01-31",
+    "Joint production acceptance target"
   ],
   [
     "Ownership",
@@ -578,8 +588,8 @@ const projects=[
     "Historical ownership — accelerated",
     "Canonical firm/fund portfolios 2025-12-31 onward; quarter comparisons and dated vintages",
     "2026-11-07",
-    "—",
-    "unknown",
+    "2026-12-22",
+    "historical-accelerated",
     "sec-history.yml"
   ],
   [
@@ -587,18 +597,18 @@ const projects=[
     "International ownership",
     "UK monthly registrar reports where permitted, TR-1 and fund holdings integrated into canonical ownership",
     "2026-11-14",
-    "—",
-    "unknown",
-    "international-ownership.yml"
+    "2026-12-22",
+    "international-ownership-accelerated",
+    ""
   ],
   [
     5,
     "International fundamentals",
     "Foreign SEC issuers and local filings; independent standalone fundamentals database",
     "2026-11-14",
-    "—",
-    "unknown",
-    "sp1500-fundamentals.yml"
+    "2026-12-22",
+    "international-fundamentals-accelerated",
+    ""
   ],
   [
     6,
@@ -722,6 +732,7 @@ const workflows=wf.status==="fulfilled"?wf.value.workflows||[]:[];
 const percent=(n,d)=>Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&n>=0&&d>0&&n<=d?(100*n/d).toFixed(1)+"%":"Not measurable";
 $("projectQueueRows").innerHTML=projects.map(([priority,name,description,initiated,started,type,workflow])=>{
 let pct="Not measurable",status="Not verified",date="ETA unavailable";
+const acceleratedTargets={"historical-accelerated":"Jan 15, 2027 target","international-ownership-accelerated":"Jan 29, 2027 target","international-fundamentals-accelerated":"Jan 26, 2027 target"};if(acceleratedTargets[type]){status="Engineering worker enabled; acceptance pending";date=acceleratedTargets[type];}
 if(type==="sec-current"&&sec.status==="fulfilled"){const d=sec.value.investor_filings?.current_quarter;if(d){pct=percent(d.archived,d.discovered);status="Current-quarter archive checkpoint";date="Continuous";}} if(type==="deferred"){status="Deprioritized";date="ETA pending";}
 if(type==="fund"&&fund.status==="fulfilled"){const d=fund.value;pct=percent(d.fresh_issuers??d.ingested_issuers,d.unique_mapped_issuers);status=d.status||"Checkpoint available";date=d.status==="complete"?d.updated_at||"Completed; date unavailable":"ETA unavailable";}
 if(type==="profiles"&&profiles.status==="fulfilled"){const d=profiles.value;pct=percent(d.generated_count,d.cached_investor_count);status=(d.errors||[]).length?"Generation errors":"Processing cached universe";date="ETA unavailable";}
