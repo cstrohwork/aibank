@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-23T01:47:00-05:00",
   "policy": "Proposed assignments; no agent acceptance or execution verified. Public metadata only. Unknown progress is null.",
   "assignments": [
     {
@@ -118,7 +118,7 @@
       "component": "International ownership",
       "agent": "ChatGPT / public-source research",
       "acceptance": "UK monthly registrar source where authorized, TR-1, full fund holdings, parent rollups and canonical integration with actual source dates/coverage",
-      "status": "UK acquisition/staging adapters merged; FCA threshold sample plus 4,381 EAPF fund positions independently staged; canonical/production coverage unverified",
+      "status": "UK and first EU acquisition/staging adapters validated; 4,381 EAPF fund positions plus 80,492 AFM 2026 threshold-disclosure components staged; canonical integration and production coverage unverified",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/issues/20",
@@ -127,18 +127,21 @@
         "https://github.com/cstrohwork/aibank/pull/127",
         "https://github.com/cstrohwork/aibank/actions/runs/51262531865",
         "https://github.com/cstrohwork/aibank/actions/runs/51262531865/artifacts/17633621031",
-        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html"
+        "https://data.fca.org.uk/artefacts/NSM/RNS/e33a21d2-c685-47c2-b0ed-b21350a9d730.html",
+        "https://github.com/cstrohwork/aibank/pull/128",
+        "https://github.com/cstrohwork/aibank/actions/runs/51268510939",
+        "https://github.com/cstrohwork/aibank/actions/runs/51268510939/artifacts/17635034590"
       ],
       "blockers": [
-        "Canonical import, security/entity reconciliation and release remain owned by #75 and are not yet verified.",
-        "FCA NSM market denominator and an authorized public monthly registrar position feed remain unresolved; January 5 inventory freeze is pending.",
-        "Europe, Canada, Japan, Australia, Hong Kong and Singapore source/licensing inventories remain pending."
+        "Canonical import, security/entity/share-class reconciliation, component-to-notification grouping and release remain owned by #75 and are not yet verified.",
+        "FCA NSM market denominator and an authorized public monthly UK registrar position feed remain unresolved; January 5 inventory freeze is pending.",
+        "AFM provides a measured Dutch threshold-register denominator but not complete portfolios or Europe-wide coverage; Canada, Japan, Australia, Hong Kong and Singapore source/licensing inventories remain pending."
       ],
       "dependencies": [],
-      "next_action": "Hand EAPF source SHA 17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224 and 4,381-position/490-quarantine bundle to #75; establish UK denominators, then license-check EU/CA/APAC adapters",
+      "next_action": "Route AFM artifact 17635034590 (80,492 components / 3,515 groups / 4 quarantines) and the EAPF source/bundle to #75 for canonical reconciliation; continue the Jan 5 source/licensing denominator freeze for Europe, Canada and APAC",
       "target_completion": "2027-01-29",
       "last_verified_at": "2026-12-23",
-      "last_measurable_progress": "Official EAPF workbook retrieved without credentials and staged from a 2026-06-30 portfolio: 4,381 identified positions, 4,358 securities, 490 quarantines. Corrected adapter preserves disclosed GBP header currency and reported percentage units; all trade dates null and parent rollups unknown. Canonical/production rows remain zero."
+      "last_measurable_progress": "Official AFM full export SHA 9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202 staged for 2026 as 80,492 unique threshold-disclosure components, 3,515 notification groups, 208 notifying persons, 451 issuer/share-class observations and 4 exact-duplicate quarantines. Dates, source fields and null trade/currency/amendment values are preserved; parent rollups and aggregation are withheld. Canonical/production rows remain zero."
     },
     {
       "id": "CS-8",
@@ -707,9 +710,9 @@
         "description": "UK monthly registrar where authorized, TR-1, public fund holdings, identities.",
         "initiated": "2026-11-14",
         "expected_end": "Jan 29, 2027",
-        "status": "UK adapters merged; 1 official TR-1 staged; canonical/production integration unverified",
+        "status": "UK and first EU staging verified; 4,381 EAPF fund positions and 80,492 AFM 2026 threshold components; canonical/production integration unverified",
         "owner": "International Ownership / Centralized Database Engineering",
-        "evidence": "https://github.com/cstrohwork/aibank/issues/20"
+        "evidence": "https://github.com/cstrohwork/aibank/actions/runs/51268510939"
       },
       {
         "rank": 12,
