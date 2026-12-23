@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/deploy-private-dashboard.yml'
       - 'private-dashboard/**'
+      - 'CapitalSignal/workerdashboard/index.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,11 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: private-dashboard
-          sparse-checkout-cone-mode: true
+          sparse-checkout: |
+            /private-dashboard/
+            /CapitalSignal/workerdashboard/index.html
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Generate private view from reviewed shared dashboard source
+        run: node private-dashboard/generate-dashboard.mjs
       - name: Security regression tests
         run: node --test private-dashboard/worker.test.mjs
       - name: Deploy authentication gate to existing Worker

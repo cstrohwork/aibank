@@ -43,11 +43,15 @@ export async function authenticate(token, env, fetcher=runtimeFetch, now=Math.fl
 }
 
 const host="dashboard.ainvestmentbank.ai";
+const evidencePaths = new Map([
+  ["/dashboard-evidence/ownership/coverage","https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v1/coverage?include_counts=1"],
+  ["/dashboard-evidence/ownership/market-manifest","https://capitalsignal-ownership-pilot.cstrohwork.workers.dev/ownership/v2/manifest"]
+]);
 const headers={
   "Cache-Control":"no-store",
   "Content-Type":"text/html; charset=utf-8",
   "X-Content-Type-Options":"nosniff",
-  "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com https://www.ainvestmentbank.ai https://ainvestmentbank.ai; frame-ancestors 'none'; base-uri 'none'",
+  "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://www.ainvestmentbank.ai https://ainvestmentbank.ai; frame-ancestors 'none'; base-uri 'none'",
   "Referrer-Policy":"no-referrer"
 };
 export default {async fetch(request,env={},context) {
@@ -56,8 +60,25 @@ export default {async fetch(request,env={},context) {
   if(url.hostname!==host||url.protocol!=="https:")return new Response("Not found",{status:404,headers});
   if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers});
   const researchPath = /^\/investorprofiles\/(?:[0-9]{10}\/(?:profile\.json|versions\/[a-f0-9]{64}\.json)?)?$/.test(url.pathname);
-  if(url.pathname!=="/" && !researchPath)return new Response("Not found",{status:404,headers});
+  const evidenceSource=evidencePaths.get(url.pathname);
+  if(url.pathname!=="/" && !researchPath && !evidenceSource)return new Response("Not found",{status:404,headers});
   if(!await authenticate(request.headers.get("Cf-Access-Jwt-Assertion"),env,fetcher,Math.floor(Date.now()/1000),reason=>console.warn("dashboard_access_denied",reason))) return new Response("Forbidden",{status:403,headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
+  if(evidenceSource) {
+    const jsonHeaders={...headers,"Content-Type":"application/json; charset=utf-8"};
+    if(url.search)return new Response(JSON.stringify({error:"Unexpected query"}),{status:400,headers:jsonHeaders});
+    try {
+      // Only these two explicitly public, fixed metadata endpoints; no forwarding caller headers or credentials.
+      const source=await fetcher(evidenceSource,{redirect:"manual"});
+      if(!source.ok||!source.headers.get("Content-Type")?.toLowerCase().includes("application/json"))throw Error("upstream");
+      const limit=1024*1024, reader=source.body?.getReader();
+      if(!reader)throw Error("missing response");
+      const chunks=[];let size=0;
+      try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error("size");chunks.push(value);}}catch(e){await reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}
+      const joined=new Uint8Array(size);let offset=0;for(const part of chunks){joined.set(part,offset);offset+=part.length;}
+      const payload=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(joined));
+      return new Response(JSON.stringify(payload),{status:200,headers:jsonHeaders});
+    }catch{return new Response(JSON.stringify({error:"Public ownership evidence unavailable"}),{status:503,headers:jsonHeaders});}
+  }
   if(researchPath) {
     const suffix=url.pathname.slice("/investorprofiles/".length);
     const path=suffix || "research.html";
