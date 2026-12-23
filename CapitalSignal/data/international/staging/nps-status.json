@@ -30,7 +30,7 @@
     "https://www.data.go.kr/data/3070517/fileData.do"
   ],
   "frequency": "annual",
-  "inventory_status": "verified_licensed_source_files_and_local_immutable_stage_pending_ci",
+  "inventory_status": "corrected_source_only_interpretation_local_replay_verified_ci_pending",
   "issue_ids": [
     20,
     75,
@@ -74,6 +74,38 @@
   ],
   "registry_and_dashboard_integration": "Source-specific evidence receipt; supervisor to consolidate without concurrent shared registry/dashboard overwrite.",
   "source": "kr_nps_annual_equities",
+  "temporal_correction": {
+    "native_currency": null,
+    "original_public_filing_date": null,
+    "original_source_artifact_preserved": true,
+    "portal_registered_modified_date": "2026-09-30",
+    "position_amendment_date": null,
+    "prior_filing_date_invalid_for_exact_csv": "2026-08-11",
+    "revision": "nps-temporal-currency-v2",
+    "same_rows_not_incremental": 4676,
+    "source_requests_this_correction": 0,
+    "supersedes_stage_artifact": 17670732852,
+    "supersedes_stage_run": 51352186115,
+    "valuation_currency": "KRW",
+    "verification": [
+      {
+        "corrected_manifest_sha256": "efa8acaeb58cac4d0a5e402b61645cd44d0c2e78ff1960811c2d467e999edc2b",
+        "dataset": "3070507",
+        "prior_manifest_sha256": "976ea05f86afcaece7a316913e6a3aa3580693a1fb167f839b1ef5f84a04e1c1",
+        "source_sha256": "c1eb25c55c9b8c4e494541bfd3a9ac71f6c4e5cd2596a75bfb379ccbbdc7c723",
+        "source_vintage_available_from": "2026-12-23T14:07:05.560330+00:00",
+        "unchanged_economic_positions": 1206
+      },
+      {
+        "corrected_manifest_sha256": "c29b6a05db5891d574266457fb3f3f646613ce473d9fb952c40c8476a1b9fc67",
+        "dataset": "3070517",
+        "prior_manifest_sha256": "c7c0d9a31a3832b985c2b61916133e538de5f54dae3cc229d49f7c5a2194e469",
+        "source_sha256": "f2ebc7e71478c4be9dce21ae3dbded7ddb6373472fffbd9086fcf5147d17eaf2",
+        "source_vintage_available_from": "2026-12-23T14:07:10.686400+00:00",
+        "unchanged_economic_positions": 3470
+      }
+    ]
+  },
   "verified_local_receipt": {
     "canonical_merge_performed": false,
     "overlapping_exact_reported_names": [],
@@ -89,11 +121,13 @@
         },
         "dataset_id": "3070507",
         "manifest_path": "kr_nps_annual_equities/c1eb25c55c9b8c4e494541bfd3a9ac71f6c4e5cd2596a75bfb379ccbbdc7c723/manifest.json",
-        "manifest_sha256": "976ea05f86afcaece7a316913e6a3aa3580693a1fb167f839b1ef5f84a04e1c1",
+        "manifest_sha256": "efa8acaeb58cac4d0a5e402b61645cd44d0c2e78ff1960811c2d467e999edc2b",
         "market_value_krw_sum": "261635400000000",
+        "original_public_filing_date": null,
         "quarantine_reasons": {
           "missing_security_identifiers_share_class_unresolved": 1206
         },
+        "related_scope_disclosure_date": "2026-08-11",
         "scope": "domestic",
         "source_first_row": {
           "asset_class_weight_pct": "21.06",
@@ -119,6 +153,8 @@
         },
         "source_rows": 1206,
         "source_sha256": "c1eb25c55c9b8c4e494541bfd3a9ac71f6c4e5cd2596a75bfb379ccbbdc7c723",
+        "source_stage_interpretation_revision": "nps-temporal-currency-v2",
+        "source_vintage_available_from": "2026-12-23T14:07:05.560330+00:00",
         "zero_reported_value_rows": 40
       },
       {
@@ -132,12 +168,14 @@
         },
         "dataset_id": "3070517",
         "manifest_path": "kr_nps_annual_equities/f2ebc7e71478c4be9dce21ae3dbded7ddb6373472fffbd9086fcf5147d17eaf2/manifest.json",
-        "manifest_sha256": "c7c0d9a31a3832b985c2b61916133e538de5f54dae3cc229d49f7c5a2194e469",
+        "manifest_sha256": "c29b6a05db5891d574266457fb3f3f646613ce473d9fb952c40c8476a1b9fc67",
         "market_value_krw_sum": "527509154000000.00",
+        "original_public_filing_date": null,
         "quarantine_reasons": {
           "missing_security_identifiers_share_class_unresolved": 3316,
           "same_name_multiple_rows": 154
         },
+        "related_scope_disclosure_date": "2026-08-11",
         "scope": "foreign",
         "source_first_row": {
           "asset_class_weight_pct": "4.79",
@@ -163,6 +201,8 @@
         },
         "source_rows": 3470,
         "source_sha256": "f2ebc7e71478c4be9dce21ae3dbded7ddb6373472fffbd9086fcf5147d17eaf2",
+        "source_stage_interpretation_revision": "nps-temporal-currency-v2",
+        "source_vintage_available_from": "2026-12-23T14:07:10.686400+00:00",
         "zero_reported_value_rows": 0
       }
     ],
