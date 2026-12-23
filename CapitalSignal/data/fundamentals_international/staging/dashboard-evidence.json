@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 10,
-  "staged_reviewed_rows": 495,
-  "staged_periods": 26,
-  "validated_reconciliations": 174,
+  "staged_issuers": 11,
+  "staged_reviewed_rows": 542,
+  "staged_periods": 29,
+  "validated_reconciliations": 197,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Ten selected foreign SEC registrants in eight jurisdictions only; global and country-level denominator not frozen.",
+    "Eleven selected foreign SEC registrants in nine jurisdictions only; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -29,7 +29,8 @@
     "RBC 40-F CAD bank statement candidate: 38 observations, 16 exact arithmetic reconciliations, no current/noncurrent or industrial margins, capex withheld. #124 rejects 40-F and SEC filing agent index path; keep quarantined. Source denominator reference only: SEC 2025Q4–2026Q3 reports 1,184 foreign domiciled exchange-listed companies and 369 ADRs, not the accessible global denominator.",
     "ASML 52 EUR US GAAP annual candidates. Separate EU-IFRS 6-K values differ (FY2025 net income EUR 10,213.0m vs 9,609.4m; total assets 55,576.8m vs 50,566.6m). Never mix accounting bases. Raw cache overlap not validated; SEC 20-F main document inaccessible to find, official R3/R6/R10 used; source_page is render identifier rather than printed page. Independent bridge review pending.",
     "Agnico Eagle 40-F EX-99.2: 38 USD reporting currency annual candidates; 10 exact checks; 40-F/exhibit admission and raw cache overlap pending. No new production or independent-review count.",
-    "TotalEnergies 45 native USD IFRS annual candidates; 21 exact checks. Pre-FX change, combined intangible/PPE additions and derived total liabilities withheld. Cache path search returned no result; overlap and submissions unverified, no repeated CompanyFacts requests."
+    "TotalEnergies 45 native USD IFRS annual candidates; 21 exact checks. Pre-FX change, combined intangible/PPE additions and derived total liabilities withheld. Cache path search returned no result; overlap and submissions unverified, no repeated CompanyFacts requests.",
+    "BHP AU FY2026 47 native USD IFRS rows; 23 exact arithmetic checks. Net-of-overdraft cash flow cash differs from balance cash; EPS cents/dollars, signed expenses and capex withheld. No raw overlap, exact submissions capture or independent approval claimed."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -191,6 +192,23 @@
         "balance": 15,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0000811809",
+      "country": "AU",
+      "currency": "USD",
+      "rows": 47,
+      "stage_commit": "178cd0a47ed1cedf284e2308c36c15733f4ac6a6",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000811809/0001193125-26-354647.json",
+      "blob": "f70e4107f47a38560d71b1995c554cdbca2335cc",
+      "source": "https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/R2.htm",
+      "status": "Producer-reviewed SEC rendered pages; independent source-page, native cash scope, raw cache overlap and digest approval pending",
+      "reconciliations": 23,
+      "group_counts": {
+        "income": 15,
+        "balance": 14,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -250,12 +268,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "fb4591614451917cc70ecae21cbe777f7f98f9c5",
-    "blob": "99d14e58ef5f3b04821a56055332ec27d7530783",
+    "stage_commit": "bd39a46a345354a6277faffd065536dd0039a5ca",
+    "blob": "62689f44f7ae2b486eb64b4f846850ef92c9bf9d",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 9,
-    "staged_jurisdictions": 8,
+    "prior_receipts_retained": 10,
+    "staged_jurisdictions": 9,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
