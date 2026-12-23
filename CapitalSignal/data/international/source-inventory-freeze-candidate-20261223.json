@@ -1209,7 +1209,7 @@
           "processed": 38,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed at four queries",
           "unit": "catalogue_documents",
-          "detail": "38 disjoint source documents acquired; 37 staged including withheld, 22 aggregate rows from 20 docs, 17 docs held, 1 failed compound header checkpoint, 0 canonical. Mutable count not market coverage."
+          "detail": "38 disjoint source documents acquired and staged including held; 22 reported nonadditive aggregate rows from 20 documents, 18 held docs, 0 remaining failures, 0 canonical. Fourth batch compound header recovered offline without new source calls; mutable category count not market coverage."
         },
         {
           "as_of": "2026-12-23",
@@ -1233,7 +1233,7 @@
           "denominator": 11,
           "processed": 11,
           "as_of": "2026-12-23",
-          "detail": "11 PDFs acquired, 10 manifests, 4 aggregate rows, 6 held documents, 1 failed compound notice header retained; canonical 0."
+          "detail": "11 PDFs acquired, 11 manifests in corrected interpretation, 4 aggregate rows, 7 held docs, no remaining failure; zero canonical; original partial artifact retained."
         }
       ],
       "evidence_urls": [
@@ -1246,7 +1246,9 @@
         "https://github.com/cstrohwork/aibank/pull/173",
         "https://github.com/cstrohwork/aibank/actions/runs/51424653860/artifacts/17702140431",
         "https://github.com/cstrohwork/aibank/pull/180",
-        "https://github.com/cstrohwork/aibank/actions/runs/51437026936/artifacts/17705004693"
+        "https://github.com/cstrohwork/aibank/actions/runs/51437026936/artifacts/17705004693",
+        "https://github.com/cstrohwork/aibank/pull/181",
+        "https://github.com/cstrohwork/aibank/actions/runs/51439394325/artifacts/17707019586"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -1338,17 +1340,17 @@
           "index_sha256": "a2862abf907010825e7c07c8f147574a0a0b1922e30e1b61a9457d64083826ab"
         },
         {
-          "artifact_id": 17705004693,
-          "artifact_sha256": "4f1c88f19b296efdd65d45bf0e0d66bd5592fa2f1584cc9933db0dbe2512c742",
-          "artifact_bytes": 2272796,
-          "artifact_expires_at": "2027-03-23T21:00:44Z",
-          "workflow_run_id": 51437026936,
-          "head_sha": "44b815f402b0736209f33f9ddafd42fea432da9e",
+          "artifact_id": 17707019586,
+          "artifact_sha256": "723c9be924a94719c7fb07d8916cc9b8be24c1019a01f001ce60838f76d0ac26",
+          "artifact_bytes": 1210113,
+          "artifact_expires_at": "2027-03-23T21:13:08Z",
+          "workflow_run_id": 51439394325,
+          "head_sha": "ebcdba88a12bfce749cecacf17c5dbbfdbc8f965",
           "selected_documents": 11,
-          "staged_documents": 10,
+          "staged_documents": 11,
           "nonadditive_threshold_rows": 4,
-          "quarantined_documents": 6,
-          "failed_documents": 1,
+          "quarantined_documents": 7,
+          "failed_documents": 0,
           "canonical_eligible": 0,
           "record_ids": [
             "669427_20261217",
@@ -1368,9 +1370,21 @@
           "source_requests": 12,
           "raw_source_bytes": 1246556,
           "index_sha256": "896bddbf0bb570c1e94371072fcd0b2854c51b1a5799b2687dec5bb980652266",
-          "failed_record_id": "669422_20261217",
-          "failed_source_sha256": "8f245b2435d1efad7b1e87be2b1d52533d56c7f41016bb9aff84986a6192d5ba",
-          "failure_reason": "Compound threshold, end of shareholder agreement and concert action header unsupported; fail closed; retained raw checkpoint for offline recovery."
+          "supersedes_interpretation_artifact_id": 17705004693,
+          "prior_partial_receipt": {
+            "staged_documents": 10,
+            "quarantined_documents": 6,
+            "failed_documents": 1,
+            "failed_record_id": "669422_20261217",
+            "failed_source_sha256": "8f245b2435d1efad7b1e87be2b1d52533d56c7f41016bb9aff84986a6192d5ba",
+            "failure_reason": "Compound threshold, end of shareholder agreement and concert action header unsupported; fail closed; retained raw checkpoint for offline recovery.",
+            "artifact_sha256": "4f1c88f19b296efdd65d45bf0e0d66bd5592fa2f1584cc9933db0dbe2512c742",
+            "workflow_run_id": 51437026936,
+            "head_sha": "44b815f402b0736209f33f9ddafd42fea432da9e"
+          },
+          "recovery_source_requests": 0,
+          "recovered_manifest_sha256": "1a31d96966dd0b6370b20d5a0583d4e764cb906bfe814f69aa0a888ad370baba",
+          "recovered_record_id": "669422_20261217"
         }
       ]
     },
