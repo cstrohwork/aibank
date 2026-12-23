@@ -400,6 +400,8 @@ def build_fca_bundle(
         "reported_issuer_name": parsed["issuer_name"],
         "reported_isin": parsed["isin"],
         "portfolio_as_of_date": parsed["portfolio_as_of_date"],
+        "original_public_filing_date": publication_date,
+        "latest_position_specific_amendment_date": latest_amendment_date,
         "effective_or_transaction_date": parsed["portfolio_as_of_date"],
         "effective_date_basis": "threshold_crossing_date_disclosed_by_filer",
         "trade_date": None,
@@ -687,6 +689,9 @@ def stage_eapf(args: argparse.Namespace) -> Path:
     source_sha = sha256_bytes(source_bytes)
     source_id = stable_id("source", EAPF_SOURCE, args.source_url, source_sha)
     positions, entities, securities, quarantines = parse_eapf_workbook(input_path, source_id, as_of or "")
+    for position in positions:
+        position["original_public_filing_date"] = publication_date
+        position["latest_position_specific_amendment_date"] = None
     source_document = {
         "source_document_id": source_id,
         "source": EAPF_SOURCE,
