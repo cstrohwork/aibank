@@ -1,0 +1,242 @@
+{
+  "additional_priority_market_licensing_exclusions": [
+    {
+      "market": "CA",
+      "source": "BCI fiscal investment inventory",
+      "status": "noncommercial-only; automated/manual copying or scraping prohibited; not acquired",
+      "terms": "https://www.bci.ca/terms-of-use/"
+    },
+    {
+      "market": "CA",
+      "source": "La Caisse statutory list",
+      "status": "public/commercial reuse prohibited absent specified exception; not acquired",
+      "terms": "https://www.lacaisse.com/fr/avis-juridique"
+    },
+    {
+      "market": "AU",
+      "source": "NSW State Super six-month option PHD files",
+      "status": "commercial reproduction/reuse requires written permission; not acquired",
+      "terms": "https://www.statesuper.nsw.gov.au/terms-of-use"
+    },
+    {
+      "market": "SG",
+      "source": "ACRA open data business registry",
+      "status": "entity identifiers/business information only; no actual shareholders positions; no position ingestion",
+      "terms": "https://www.acra.gov.sg/resources/open-data-initiative/"
+    },
+    {
+      "market": "AU",
+      "source": "AustralianSuper/CSC PHD disclosures",
+      "status": "public statutory disclosure obligation does not grant commercial workbook reuse; workbook-specific clearance remains pending",
+      "terms": "https://www.asic.gov.au/regulatory-resources/superannuation-funds/superannuation-guidance-relief-and-legislative-instruments/inventory-of-superannuation-trustee-transparency-and-disclosure-obligations"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "canonical_eligible_rows": 0,
+  "canonical_merge_performed": false,
+  "independent_local_source_check": "openpyxl readback all 2,082 global rows and 94 NZ percentage subset rows, 6 fractional quantities, 12 payload hashes/sizes/counts; fresh and identical checkpoint replay; third-party GICS omitted",
+  "limitations": [
+    "All 2,082 source observations are held pending canonical security identifiers/share class and entity resolution; 2 repeated QIAGEN NV lines in 2025-12 across different countries of risk quarantined, no merged exposure.",
+    "Do not add two as-of vintages or mixed known/unidentified securities; no cross-vintage name-only matches or speculative trade changes.",
+    "Underlying currency unavailable; GAAP valuation denominated NZD; 6 fractional quantities explicitly reported.",
+    "2025-12 workbook metadata modified 2026-10-18 although index upload label 2025-12-31; neither establishes initial position-level filing or amendment. No inferred disclosure timestamps.",
+    "Separate manager, fund, direct private investment and pooled mandate sheets omitted to avoid double counting; indirect exposures are not represented. Country of risk not necessarily listing jurisdiction.",
+    "Raw workbook digest/size kept; public workflow exports only direct-equity factual data; original workbooks remain separately retrievable public source, excluded from artifact to avoid redistribution of GICS third-party data and author fields."
+  ],
+  "nz_subset_overlap_rows": 94,
+  "portfolio_periods": [
+    "2025-12-31",
+    "2026-06-30"
+  ],
+  "results": [
+    {
+      "ambiguous_repeated_name_rows": 2,
+      "country_row_counts": {
+        "Australia": 35,
+        "Austria": 1,
+        "Belgium": 7,
+        "Brazil": 14,
+        "Canada": 38,
+        "Chile": 4,
+        "China": 136,
+        "Czech Republic": 2,
+        "Denmark": 8,
+        "Finland": 6,
+        "France": 28,
+        "Germany": 19,
+        "Greece": 4,
+        "Hong Kong": 13,
+        "Hungary": 2,
+        "India": 54,
+        "Indonesia": 4,
+        "Ireland": 1,
+        "Israel": 5,
+        "Italy": 13,
+        "Japan": 65,
+        "Kazakhstan": 1,
+        "Kuwait": 3,
+        "Malaysia": 5,
+        "Mexico": 9,
+        "Netherlands": 9,
+        "New Zealand": 48,
+        "Norway": 6,
+        "Peru": 3,
+        "Philippines": 1,
+        "Poland": 11,
+        "Portugal": 3,
+        "Qatar": 3,
+        "Saudi Arabia": 14,
+        "Singapore": 9,
+        "South Africa": 11,
+        "South Korea": 24,
+        "Spain": 14,
+        "Sweden": 15,
+        "Switzerland": 30,
+        "Taiwan": 30,
+        "Thailand": 3,
+        "Turkey": 5,
+        "United Arab Emirates": 1,
+        "United Kingdom": 45,
+        "United States": 318
+      },
+      "counts": {
+        "entities": 1,
+        "positions": 1080,
+        "quarantined": 1080,
+        "securities": 1080,
+        "source_documents": 1
+      },
+      "derived_source_sha256": "3c4e5ad9708846eba846070066ec3d589f3ba5bfd5746500fbf7f0288276be0e",
+      "eligible_canonical_positions": 0,
+      "issuer_smoke_tests": {
+        "AAPL": [
+          {
+            "market_value_nzd": "2127686843.75",
+            "reported_name": "Apple Inc",
+            "shares": "4500575"
+          }
+        ],
+        "KDP": [],
+        "NVDA": [
+          {
+            "market_value_nzd": "3053794880.44",
+            "reported_name": "NVIDIA Corp",
+            "shares": "9416004"
+          }
+        ]
+      },
+      "manifest_path": "nz_super_fund_direct_equities/3c4e5ad9708846eba846070066ec3d589f3ba5bfd5746500fbf7f0288276be0e/manifest.json",
+      "manifest_sha256": "01beaa722b1e86c30fd756994950769a3a718a1bc9efb4f7ede574c8bd90c502",
+      "missing_identifier_only_rows": 1078,
+      "nz_overlap_nzd": "3419515146.56",
+      "nz_overlap_rows_reconciled": 48,
+      "original_workbook_sha256": "9ae5185740da5ac81aaa12109b84d54943d23ab628dcaead61ff43809bf101af",
+      "overlap_rows_added": 0,
+      "portfolio_as_of_date": "2025-12-31",
+      "reported_index_upload_date": "2025-12-31",
+      "retrieved_at": "2026-12-23T11:02:41+00:00",
+      "source_document_id": "source:daebaa4d7ea88115aea93f90ad864117d66de894bbb3516206dd29043e6dfa3a",
+      "source_global_row_denominator": 1080,
+      "source_value_total_nzd": "50559882814.96",
+      "workbook_metadata_modified_at": "2026-10-18T20:37:09Z"
+    },
+    {
+      "ambiguous_repeated_name_rows": 0,
+      "country_row_counts": {
+        "Australia": 34,
+        "Austria": 1,
+        "Belgium": 8,
+        "Brazil": 16,
+        "Canada": 41,
+        "Chile": 4,
+        "China": 130,
+        "Czech Republic": 2,
+        "Denmark": 7,
+        "Finland": 5,
+        "France": 27,
+        "Germany": 12,
+        "Greece": 4,
+        "Hong Kong": 12,
+        "Hungary": 2,
+        "India": 52,
+        "Indonesia": 3,
+        "Israel": 3,
+        "Italy": 13,
+        "Japan": 52,
+        "Kazakhstan": 1,
+        "Kuwait": 3,
+        "Malaysia": 5,
+        "Mexico": 9,
+        "Netherlands": 11,
+        "New Zealand": 46,
+        "Norway": 5,
+        "Peru": 3,
+        "Philippines": 2,
+        "Poland": 11,
+        "Portugal": 3,
+        "Qatar": 2,
+        "Saudi Arabia": 11,
+        "Singapore": 9,
+        "South Africa": 11,
+        "South Korea": 27,
+        "Spain": 12,
+        "Sweden": 14,
+        "Switzerland": 27,
+        "Taiwan": 30,
+        "Thailand": 3,
+        "Turkey": 4,
+        "United Kingdom": 40,
+        "United States": 285
+      },
+      "counts": {
+        "entities": 1,
+        "positions": 1002,
+        "quarantined": 1002,
+        "securities": 1002,
+        "source_documents": 1
+      },
+      "derived_source_sha256": "1e2fe36848c0a79dbb65c6cef37deea7f6f33b80e7a205bb0a45b38beb853feb",
+      "eligible_canonical_positions": 0,
+      "issuer_smoke_tests": {
+        "AAPL": [
+          {
+            "market_value_nzd": "2319952002.38",
+            "reported_name": "Apple Inc",
+            "shares": "4560771"
+          }
+        ],
+        "KDP": [],
+        "NVDA": [
+          {
+            "market_value_nzd": "3362779336.33",
+            "reported_name": "NVIDIA Corp",
+            "shares": "9560283"
+          }
+        ]
+      },
+      "manifest_path": "nz_super_fund_direct_equities/1e2fe36848c0a79dbb65c6cef37deea7f6f33b80e7a205bb0a45b38beb853feb/manifest.json",
+      "manifest_sha256": "f04d29517463a753806a3f9849bb564bf435005f96f155dd4f8b6ce77f10e9ca",
+      "missing_identifier_only_rows": 1002,
+      "nz_overlap_nzd": "3649497528.54",
+      "nz_overlap_rows_reconciled": 46,
+      "original_workbook_sha256": "d3367ea19e4f2aff0ed43ac7b7dfad26cf9aac5a1a7de0eb81c8cb8bece0aaf0",
+      "overlap_rows_added": 0,
+      "portfolio_as_of_date": "2026-06-30",
+      "reported_index_upload_date": "2026-10-19",
+      "retrieved_at": "2026-12-23T11:02:36+00:00",
+      "source_document_id": "source:c18b67fd6855266be58c5616fccefe2bd150447e139667e4d91f57ced790f8ca",
+      "source_global_row_denominator": 1002,
+      "source_value_total_nzd": "53064196353.43",
+      "workbook_metadata_modified_at": "2026-10-16T01:06:58Z"
+    }
+  ],
+  "source": "nz_super_fund_direct_equities",
+  "source_acquisition_budget": "2 workbooks, 1 index, sequential, bounded retry once for transient errors; no account",
+  "source_docs": 2,
+  "source_index_url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/",
+  "source_license_url": "https://www.nzsuperfund.nz/copyright/",
+  "source_observations": 2082,
+  "source_row_denominator_basis": "1,080 and 1,002 published direct listed equity rows, all staged as source observations; 94 duplicate domestic lines only used for percentage evidence; no market/full-fund denominator",
+  "source_scope": "NZ-domiciled institutional asset owner; 2 semiannual direct-equity listings; not local exchange market coverage",
+  "status": "verified_source_factual_stage_only"
+}
