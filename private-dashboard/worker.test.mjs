@@ -14,7 +14,7 @@ async function token(overrides={},header={}) {
  const data=enc({alg:'RS256',kid:'test-key',...header})+'.'+enc({...claims,...overrides});
  return data+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,Buffer.from(data))).toString('base64url');
 }
-const keys=async (url,opts)=>{assert.equal(url,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'error');return Response.json({keys:[jwk]});};
+const keys=async (url,opts)=>{assert.equal(url,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'manual');return Response.json({keys:[jwk]});};
 test('valid signed JWT',async()=>assert.equal(await authenticate(await token(),env,keys,now),true));
 for(const [name,override] of Object.entries({issuer:{iss:'https://wrong.invalid'},audience:{aud:['wrong']},expired:{exp:now},future:{nbf:now+1},email:{email:'other@example.invalid'}})){
  test('reject '+name,async()=>assert.equal(await authenticate(await token(override),env,keys,now),false));
@@ -58,4 +58,48 @@ test('pinned administrator digest accepts only matching signed identity',async()
  assert.equal(await authenticate(await token(),pinned,keys,now),true);
  assert.equal(await authenticate(await token({email:'other@example.invalid'}),pinned,keys,now),false);
  assert.equal(await authenticate(await token(),{...pinned,ADMIN_EMAIL_SHA256:'0'.repeat(64)},keys,now),false);
+});
+
+test('production fetch is called with its required global receiver', async()=>{
+  const old=globalThis.fetch;
+  let certCalls=0;
+  globalThis.fetch=async function(url,opts){
+    assert.equal(this,globalThis,'runtime fetch must retain globalThis receiver');
+    certCalls++;
+    return keys(url,opts);
+  };
+  try {
+    assert.equal(await authenticate(await token(),env,undefined,now),true);
+    const signed=await token({exp:Math.floor(Date.now()/1000)+60});
+    const response=await worker.fetch(new Request('https://dashboard.ainvestmentbank.ai/',{headers:{'Cf-Access-Jwt-Assertion':signed}}),env,{});
+    assert.equal(response.status,200);
+    assert.equal(certCalls,2);
+  } finally { globalThis.fetch=old; }
+});
+test('certificate transport exceptions remain fail closed and diagnose stage',async()=>{
+  const reasons=[];
+  assert.equal(await authenticate(await token(),env,async()=>{throw new TypeError('test-only');},now,r=>reasons.push(r)),false);
+  assert.deepEqual(reasons,['validation_exception_certificate_fetch']);
+});
+
+test('legacy Worker compatibility rejects redirect:error; manual mode still rejects 3xx without following',async()=>{
+  const t=await token();
+  let calls=0;
+  const legacy=async(url,opts)=>{
+    calls++;
+    if(opts.redirect==='error') throw new TypeError('unsupported redirect mode');
+    assert.equal(opts.redirect,'manual');
+    return keys(url,opts);
+  };
+  assert.equal(await authenticate(t,env,legacy,now),true);
+  const reasons=[];
+  const redirect=async(url,opts)=>{
+    calls++;
+    assert.equal(url,issuer+'/cdn-cgi/access/certs');
+    assert.equal(opts.redirect,'manual');
+    return new Response(null,{status:302,headers:{location:'https://untrusted.example.invalid/certs'}});
+  };
+  assert.equal(await authenticate(t,env,redirect,now,r=>reasons.push(r)),false);
+  assert.deepEqual(reasons,['certificate_fetch']);
+  assert.equal(calls,2);
 });
