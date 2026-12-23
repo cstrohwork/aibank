@@ -177,6 +177,16 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.StageError, "returned HTML"):
                 MODULE.stage_eapf(args)
 
+    def test_eapf_header_preserves_disclosed_gbp_and_percent_units(self):
+        row = [
+            "ISIN", "Issuer", "Quantity", "Market Value (£)", "% of Pension Fund"
+        ]
+        mapping = {
+            "isin": 0, "name": 1, "shares": 2, "market_value": 3, "weight": 4
+        }
+        self.assertEqual(MODULE.disclosed_currency_from_headers(row, mapping), "GBP")
+        self.assertEqual(MODULE.portfolio_weight_multiplier(row, mapping), MODULE.Decimal("100"))
+
     def test_invalid_dates_and_isins_fail_closed(self):
         with self.assertRaises(MODULE.StageError):
             MODULE.iso_date("06/30/2026", field="as_of", required=True)
@@ -187,3 +197,4 @@ class InternationalOwnershipStageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
