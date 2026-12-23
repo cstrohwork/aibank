@@ -130,3 +130,79 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             self.assertEqual(rolled["generation"]["sha256"], legacy_sha)
             self.assertEqual(rolled["data"]["status"], "unavailable")
             self.assertEqual(query(app)[1]["generation"]["sha256"], native_sha)
+
+
+    def test_snapshot_explicit_reviewed_inputs_and_rollback(self):
+        import gzip
+        import security_fundamentals_db as sf
+        from security_fundamentals_api import create_app
+        from urllib.parse import urlencode
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            source = root / "source"
+            (source / "companyfacts").mkdir(parents=True)
+            cik, currency, digest, count = BATCHES[0]
+            raw = (pathlib.Path(__file__).parent / "fixtures/reviewed_native_20261223" /
+                   (cik + ".json")).read_bytes()
+            row = json.loads(raw)["rows"][0]
+            cache = {"cik": cik, "entity_name": "Test issuer identity",
+                     "source_url": f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
+                     "retrieved_at": "2026-12-23T00:00:00+00:00", "fields": {}}
+            (source / "companyfacts" / (cik + ".json.gz")).write_bytes(
+                gzip.compress(json.dumps(cache).encode()))
+            dest = root / "snapshots"
+            legacy = sf.publish_snapshot(source, dest, "legacy-fixture")
+            candidate = sf.publish_snapshot(source, dest, "candidate-fixture",
+                                            reviewed_inputs=([(raw, digest)], []))
+            self.assertTrue(candidate["published"])
+            self.assertNotEqual(candidate["sha256"], legacy["sha256"])
+            self.assertEqual(candidate["reviewed_candidate"]["rows"], count)
+            self.assertEqual(candidate["reviewed_candidate"]["capture_count"], 0)
+            self.assertEqual(candidate["counts"], legacy["counts"])
+            replay = sf.publish_snapshot(source, dest, "candidate-fixture",
+                                         reviewed_inputs=([(raw, digest)], []))
+            self.assertFalse(replay["published"])
+            self.assertEqual(replay["sha256"], candidate["sha256"])
+            self.assertEqual(replay["refresh"]["reviewed_rows_written"], 0)
+            with self.assertRaises(ValueError):
+                sf.publish_snapshot(source, dest, "missing-pins")
+            with self.assertRaises(ValueError):
+                sf.publish_snapshot(source, dest, "bad-pin",
+                                    reviewed_inputs=([(raw+b" ", digest)], []))
+            self.assertEqual(json.loads((dest/"current.json").read_text())["sha256"],
+                             candidate["sha256"])
+
+            # Synthetic submissions capture tests generation mechanics only.
+            catalog = json.dumps({"cik": int(cik), "filings": {"recent": {
+                "accessionNumber": [row["accession"]], "form": [row["form"]],
+                "filingDate": [row["filed"]], "reportDate": [row["filing_period_end"]]
+            }}}).encode()
+            pins = ([(raw, digest)], [(catalog, git_blob_sha(catalog), "2026-12-23")])
+            updated = sf.publish_snapshot(source, dest, "catalog-fixture", reviewed_inputs=pins)
+            self.assertTrue(updated["published"])
+            self.assertNotEqual(updated["sha256"], candidate["sha256"])
+            self.assertNotEqual(updated["reviewed_candidate"]["input_fingerprint"],
+                                candidate["reviewed_candidate"]["input_fingerprint"])
+            self.assertEqual(updated["reviewed_candidate"]["capture_count"], 1)
+            self.assertEqual(updated["reviewed_candidate"]["rows"], count)
+            with self.assertRaises(ValueError):
+                sf.publish_snapshot(source, dest, "lost-catalog",
+                                    reviewed_inputs=([(raw, digest)], []))
+            self.assertEqual(json.loads((dest/"current.json").read_text())["sha256"],
+                             updated["sha256"])
+
+            def query(manifest):
+                app = create_app(dest, manifest["database"] + ".json")
+                status = []
+                payload = json.loads(b"".join(app({
+                    "REQUEST_METHOD": "GET", "PATH_INFO": "/v1/fundamentals/reviewed-native-annual",
+                    "QUERY_STRING": urlencode(dict(cik=cik, currency=currency,
+                        period_end=row["end_date"], asof=row["filed"]))
+                }, lambda s,h: status.append(s))))
+                self.assertEqual(status, ["200 OK"])
+                self.assertEqual(payload["generation"]["sha256"], manifest["sha256"])
+                return payload["data"]
+            self.assertEqual(query(legacy)["status"], "unavailable")
+            self.assertEqual(query(candidate)["status"], "reviewed_native_candidate_not_production")
+            self.assertEqual(query(updated)["status"], "reviewed_native_candidate_not_production")
