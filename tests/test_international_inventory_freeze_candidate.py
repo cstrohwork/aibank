@@ -63,6 +63,18 @@ class TestInventoryCandidate(unittest.TestCase):
                 self.assertTrue(v['artifact_url'].startswith('https://github.com/'))
         self.assertIn('pre-correction', self.by['gb_eapf_quarterly']['vintages'][-1]['retention_note'])
 
+    def test_fsma_disjoint_frozen_link_progress(self):
+        s=self.by['be_fsma_threshold']
+        self.assertEqual(s['coverage_metrics'][0]['denominator'],107)
+        self.assertEqual(s['coverage_metrics'][0]['processed'],9)
+        self.assertEqual(s['coverage_metrics'][1]['denominator'],151)
+        self.assertEqual(s['coverage_metrics'][1]['processed'],133)
+        a,b=s['batch_receipts']
+        self.assertFalse(set(a['issuer_registry_ids']) & set(b['issuer_registry_ids']))
+        self.assertEqual(sum(x['verified_issuer_documents'] for x in s['batch_receipts']),9)
+        self.assertEqual(sum(x['staged_components'] for x in s['batch_receipts']),133)
+        self.assertEqual(sum(x['canonical_eligible'] for x in s['batch_receipts']),0)
+
     def test_nps_corrected_vintage_not_incremental(self):
         nps=self.by['kr_nps_equity']
         self.assertEqual(len(nps['vintages']),1)
