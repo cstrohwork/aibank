@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 8,
+    "staged_distinct_issuers": 9,
     "staged_jurisdictions": [
       "CA",
       "DE",
@@ -17,8 +17,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 412,
-    "issuer_periods": 21,
+    "staged_rows": 450,
+    "issuer_periods": 23,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -262,6 +262,35 @@
       "cache_blob": "8412732c576b93dbfed8a5e347ff56fae77abecf",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed SEC rendered US GAAP candidate; quarantine pending accounting basis/R-page/overlap/digest approval"
+    },
+    {
+      "cik": "0000002809",
+      "issuer": "AGNICO EAGLE MINES LIMITED",
+      "jurisdiction": "CA",
+      "form": "40-F",
+      "accession": "0001104659-26-032153",
+      "filed": "2026-03-19",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2809/000110465926032153/aem-20251231xex99d2.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/2809/000110465926032153/0001104659-26-032153-index.htm",
+      "stage_commit": "5814311ea68eedde4aa48f1e7a5a2a820f242802",
+      "stage_blob": "d710ddefe9ae18fc65bafee20f58ebe252b7133f",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000002809/0001104659-26-032153.json",
+      "staged_rows": 38,
+      "cache_blob": "fb5ec37be4ee96f8783d4c10c0e302607a6629a9",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reviewed 40-F EX-99.2 candidate; independent raw overlap, exhibit/40-F bridge and digest approval pending"
     }
   ],
   "sources": [
@@ -278,7 +307,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "8 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "9 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
