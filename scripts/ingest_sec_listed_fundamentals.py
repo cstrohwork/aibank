@@ -161,6 +161,13 @@ def acquisition_queue(states, prior):
         queue.extend(upgrades[offset:offset+1])
     return queue
 
+def due_for_acquisition(existing, failure):
+    """Recheck the refreshed local checkpoint before spending another SEC request."""
+    if existing is not None and existing["current"]:
+        return False
+    return not (failure.get("status") == "companyfacts_not_found"
+                and valid_recent(failure.get("at"), 30))
+
 def new_facts(cik, stage):
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
     blob = request(url)
@@ -178,10 +185,11 @@ def new_facts(cik, stage):
         path.unlink()
         raise ValueError("new cache readback verification failed")
 
-def summarize(folder, directory, errors, attempts, acquired, provider_status, start, upgraded=0):
+def summarize(folder, directory, errors, attempts, acquired, provider_status, start, upgraded=0, skipped=0):
     if directory is None:
         return {"updated_at":now(),"status":"directory_unavailable","provider_status":provider_status,
-                "scope":SCOPE,"failures":errors,"attempted_this_run":attempts,"new_cache_files_this_checkpoint":acquired}
+                "scope":SCOPE,"failures":errors,"attempted_this_run":attempts,"new_cache_files_this_checkpoint":acquired,
+                "skipped_satisfied_or_deferred_this_run":skipped}
     targets = validate_directory(directory)
     states = {cik:cache_info(folder,cik) for cik in sorted(targets)}
     supported = sorted(k for k,v in states.items() if v and v["state"] == "supported_observations")
@@ -206,13 +214,14 @@ def summarize(folder, directory, errors, attempts, acquired, provider_status, st
             "concept_catalog_upgrade_pending_issuers":upgrades,
             "concept_catalog_upgrade_not_found_deferred":upgrade_deferred,
             "catalog_upgraded_files_this_checkpoint":upgraded,
+            "skipped_satisfied_or_deferred_this_run":skipped,
             "failures":failures,"attempted_this_run":attempts,"new_cache_files_this_checkpoint":acquired,
             "cache_reused":len(supported)+len(empty)-acquired-upgraded,"elapsed_seconds":round(time.monotonic()-start)}
 
 def git(*args):
     return subprocess.check_output(["git",*args],text=True).strip()
 
-def publish(stage, directory, errors, attempts, provider_status, start):
+def publish(stage, directory, errors, attempts, provider_status, start, skipped=0):
     if os.getenv("GITHUB_ACTIONS") != "true":
         raise RuntimeError("writeback only permitted in disposable Actions checkout")
     for attempt in range(5):
@@ -245,7 +254,7 @@ def publish(stage, directory, errors, attempts, provider_status, start):
                 acquired+=1
             else:
                 upgraded+=1
-        report=summarize(OUT,current,merged,attempts,acquired,provider_status,start,upgraded)
+        report=summarize(OUT,current,merged,attempts,acquired,provider_status,start,upgraded,skipped)
         dump(OUT/STATUS,report)
         paths += [str(OUT/STATUS)] + ([str(OUT/DIRECTORY)] if current is not None else [])
         git("add","--",*paths)
@@ -268,7 +277,7 @@ def main():
     if os.getenv("GITHUB_ACTIONS")!="true" or not 1<=args.limit<=3000 or not 60<=args.max_seconds<=2600:
         parser.error("bounded disposable production runner required")
     start=time.monotonic()
-    errors={};attempts=0;provider_status="available";directory=read(OUT/DIRECTORY)
+    errors={};attempts=0;skipped=0;provider_status="available";directory=read(OUT/DIRECTORY)
     prior=read(OUT/STATUS,{}).get("failures",{})
     with tempfile.TemporaryDirectory(prefix="sec-listed-checkpoint-") as location:
         stage=pathlib.Path(location)
@@ -281,13 +290,19 @@ def main():
             print("SEC_LISTED_QUEUE "+json.dumps({"issuer_denominator":len(targets),
                 "due_missing_ciks":sum(states[c] is None for c in queue),
                 "due_catalog_upgrades":sum(states[c] is not None for c in queue)}),flush=True)
-            publish(stage,directory,errors,attempts,provider_status,start)
+            checkpoint = publish(stage,directory,errors,attempts,provider_status,start,skipped)
             for cik in queue:
                 if attempts>=args.limit or time.monotonic()-start>=args.max_seconds:break
+                # publish() fetches and resets to fresh main. The initial queue
+                # can now contain completed or newly deferred work.
+                existing = cache_info(OUT,cik)
+                if not due_for_acquisition(existing, checkpoint.get("failures",{}).get(cik,{})):
+                    skipped += 1
+                    continue
                 attempts+=1
                 try:
                     new_facts(cik,stage)
-                    if not eligible_replacement(states[cik], cache_info(stage,cik)):
+                    if not eligible_replacement(existing, cache_info(stage,cik)):
                         (stage/"companyfacts"/(cik+".json.gz")).unlink(missing_ok=True)
                         raise ValueError("catalog upgrade would erase observations or replace newer cache")
                 except urllib.error.HTTPError as exc:
@@ -298,7 +313,7 @@ def main():
                 except Exception as exc:
                     errors[cik]={"at":now(),"status":"failed","reason":str(exc)[:150]}
                 if attempts%250==0:
-                    publish(stage,directory,errors,attempts,provider_status,start)
+                    checkpoint = publish(stage,directory,errors,attempts,provider_status,start,skipped)
                 if attempts%100==0:
                     print("SEC_LISTED_PROGRESS "+json.dumps({"attempts":attempts,"staged_cache_files":len(list((stage/"companyfacts").glob("*.json.gz")))}),flush=True)
         except urllib.error.HTTPError as exc:
@@ -307,7 +322,7 @@ def main():
             provider_status="interrupted_partial_checkpoint"
         except (ValueError,KeyError,TypeError,OSError) as exc:
             provider_status="directory_or_cache_error:"+str(exc)[:120]
-        publish(stage,directory,errors,attempts,provider_status,start)
+        publish(stage,directory,errors,attempts,provider_status,start,skipped)
 
 if __name__=="__main__":
     main()

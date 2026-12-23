@@ -183,6 +183,20 @@ class FundamentalQueueTests(unittest.TestCase):
 
 
 class ListedCatalogUpgradeTests(unittest.TestCase):
+    def test_fresh_checkpoint_recheck_avoids_redundant_sec_requests(self):
+        from ingest_sec_listed_fundamentals import due_for_acquisition
+        now = dt.datetime.now(dt.timezone.utc)
+        current = {'current': True, 'state': 'supported_observations', 'retrieved': now}
+        legacy = dict(current, current=False)
+        recent_404 = {'status': 'companyfacts_not_found', 'at': now.isoformat()}
+        old_404 = dict(recent_404, at=(now-dt.timedelta(days=31)).isoformat())
+        self.assertFalse(due_for_acquisition(current, {}))
+        self.assertFalse(due_for_acquisition(None, recent_404))
+        self.assertFalse(due_for_acquisition(legacy, recent_404))
+        self.assertTrue(due_for_acquisition(None, old_404))
+        self.assertTrue(due_for_acquisition(legacy, {}))
+        self.assertTrue(due_for_acquisition(None, {'status': 'failed'}))
+
     def test_interleaves_missing_with_legacy_catalog_and_defers_recent_404(self):
         from ingest_sec_listed_fundamentals import acquisition_queue
         now = dt.datetime.now(dt.timezone.utc)
@@ -232,7 +246,8 @@ class ListedCatalogUpgradeTests(unittest.TestCase):
             write(ids[1], False, True)
             write(ids[2], True, False)
             failures = {ids[1]:{'status':'companyfacts_not_found','at':now.isoformat()}}
-            report = summarize(folder,directory,failures,3,1,'available',time.monotonic(),upgraded=1)
+            report = summarize(folder,directory,failures,3,1,'available',time.monotonic(),upgraded=1,skipped=2)
+            self.assertEqual(report['skipped_satisfied_or_deferred_this_run'],2)
             self.assertEqual(report['cached_listed_issuers'],3)
             self.assertEqual(report['issuers_with_supported_observations'],2)
             self.assertEqual(report['concept_catalog_current_issuers'],2)
