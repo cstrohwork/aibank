@@ -1,0 +1,52 @@
+name: Acquire two licensed NPS equity CSVs
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/international-nps-acquire.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: startsWith(github.head_ref, 'international-nps-holdings-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the portal download route and fetch exactly two files
+        run: |
+          set -euo pipefail
+          mkdir nps-download
+          curl --fail --silent --show-error --max-time 30 --max-filesize 800000 https://www.data.go.kr/js/biz/datset/script_fileDetail.js -o "$RUNNER_TEMP/fileDetail.js"
+          grep -n -E 'fn_fileDataDown|fileData.do|publicDataHistSn|fileDownload.do' "$RUNNER_TEMP/fileDetail.js" | head -50 > nps-download/public-route.txt
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('nps-download/public-route.txt')
+          print(p.read_text())
+          PY
+          for item in '3070507:b32185ed-8e1a-4468-9222-892713bab04a' '3070517:6e733c49-e590-4174-8cba-ee53fdf6c041'; do
+            id=${item%%:*}
+            uuid=${item#*:}
+            url="https://www.data.go.kr/download/uddi:$uuid/fileData.do?publicDataHistSn=1"
+            curl --fail --silent --show-error --max-time 45 --max-filesize 3145728 --dump-header "$RUNNER_TEMP/$id.headers" "$url" -o "nps-download/$id.csv"
+            grep -iE '^HTTP/|^content-type:|^content-disposition:|^location:' "$RUNNER_TEMP/$id.headers" > "nps-download/$id.http.txt" || true
+            sleep 2
+          done
+          curl --fail --silent --show-error --max-time 30 --max-filesize 2000000 'https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0006M0.do?tmpltdataSn=5931' -o "$RUNNER_TEMP/disclosure.html" || true
+          python - <<'PY'
+          import re,pathlib,json,hashlib,os
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'disclosure.html'
+          if p.exists():
+            s=p.read_text()
+            m=re.search(r'등록일</span>\s*<span class="data">([0-9/]+)',s)
+            source={'domestic_disclosure_title_observed':'국내주식 종목별 투자 현황(2025년 말)' in s,'domestic_disclosure_date':m.group(1) if m else None,'page_sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+            pathlib.Path('nps-download/domestic-disclosure-facts.json').write_text(json.dumps(source))
+          PY
+          date -u +%FT%TZ > nps-download/acquired-at.txt
+          sha256sum nps-download/*.csv
+      - name: Preserve bounded licensed CSVs and factual acquisition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nps-public-csv-acquisition
+          path: nps-download/
+          retention-days: 90
+          if-no-files-found: error
