@@ -649,7 +649,7 @@ def investor_intake_window(row):
 
 def select_download_queue(rows, state, available, limit):
     """Prioritize current holdings, then the active investor backfill window."""
-    periods = ('2026-09-30', '2026-06-30', '2025-09-30', '2025-12-31', '2026-03-31', 'historical')
+    periods = ('2026-09-30', '2026-06-30', '2026-03-31', '2025-12-31', '2025-09-30', 'historical')
     outstanding = {
         period: sum(row['form'] in INVESTOR_FORMS
                     and investor_intake_window(row) == period
