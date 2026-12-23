@@ -1022,4 +1022,9 @@ jobs:
           }),flush=True)
           PY
 
+      - name: Measure lossless projection transport candidate (review only)
+        if: github.event_name == 'pull_request'
+        run: |
+          python scripts/security_fundamentals_transport_probe.py --self-test "$RUNNER_TEMP/fundamentals-refresh-readback"
+
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.
