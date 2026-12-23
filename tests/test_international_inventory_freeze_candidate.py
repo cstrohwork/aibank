@@ -63,15 +63,47 @@ class TestInventoryCandidate(unittest.TestCase):
                 self.assertTrue(v['artifact_url'].startswith('https://github.com/'))
         self.assertIn('pre-correction', self.by['gb_eapf_quarterly']['vintages'][-1]['retention_note'])
 
+    def test_nps_corrected_vintage_not_incremental(self):
+        nps=self.by['kr_nps_equity']
+        self.assertEqual(len(nps['vintages']),1)
+        v=nps['vintages'][0]
+        self.assertEqual(v['source_position_observations'],4676)
+        self.assertEqual(v['quarantine_entries'],4676)
+        self.assertTrue(v['raw_vintage_unchanged'])
+        self.assertEqual(v['supersedes_interpretation_artifact_id'],17670732852)
+        self.assertTrue(v['artifact_url'].endswith('/17693340099'))
+        self.assertIsNone(v['original_public_filing_date'])
+        self.assertIsNone(v['position_specific_amendment_date'])
+        self.assertIsNone(v['native_currency'])
+        self.assertEqual(v['valuation_currency'],'KRW')
+        self.assertEqual(v['source_vintage_available_from_by_dataset']['3070507'],'2026-12-23T14:07:05.560330Z')
+
+    def test_cnmv_monthly_wrong_grain_and_danish_nonpublic(self):
+        es=self.by['es_cnmv_cis']
+        self.assertEqual(len(es['vintages']),1)
+        self.assertEqual(es['vintages'][0]['portfolio_as_of_date'],'2026-06-30')
+        capture=es['excluded_source_captures'][0]
+        self.assertIsNone(capture['position_denominator'])
+        self.assertEqual(capture['source_rows_staged'],0)
+        self.assertEqual(capture['source_compartment_keys'],1670)
+        self.assertEqual(es['coverage_metrics'][2]['denominator'],2)
+        self.assertEqual(es['coverage_metrics'][2]['processed'],1)
+        self.assertIsNone(es['coverage_metrics'][3]['denominator'])
+        self.assertEqual(self.by['dk_dfsa_oam_direct_shareholder']['stage_state'],'excluded_nonpublic')
+        self.assertEqual(self.by['dk_dfsa_oam_issuer_public']['stage_state'],'excluded_pending_rights')
+        self.assertNotIn('DK',self.doc['eu_members_not_individually_reviewed'])
+        self.assertEqual(self.by['cz_cnb_oam_voting_rights']['stage_state'],'excluded_pending_rights')
+        self.assertNotIn('CZ',self.doc['eu_members_not_individually_reviewed'])
+
     def test_priority_markets_and_registrar_gate(self):
         actual={s['jurisdiction'] for s in self.entries}
         self.assertTrue(set(self.doc['priority_markets'])-{'EU'} <= actual)
         self.assertTrue(set(self.doc['eu_reviewed_members']) <= actual)
         self.assertTrue(self.doc['unknown_other_eu_member_coverage'])
-        self.assertEqual(len(self.doc['eu_reviewed_members']),8)
-        self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),19)
+        self.assertEqual(len(self.doc['eu_reviewed_members']),10)
+        self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),17)
         self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
-        self.assertEqual(len(self.entries),39)
+        self.assertEqual(len(self.entries),42)
         self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),10)
         for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
             self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
