@@ -8,7 +8,7 @@
       "component": "Dashboard and migration isolation",
       "agent": "ChatGPT / Cloudflare",
       "acceptance": "Verify public dashboard, private authentication and independent workflows",
-      "status": "private authentication verified; broader continuity audit pending",
+      "status": "private authentication independently reverified; public telemetry correction merged; private parity candidate pending review/deployment",
       "verified_completion_pct": null,
       "evidence": [
         "https://github.com/cstrohwork/aibank/actions/runs/46653530308",
@@ -16,15 +16,21 @@
         "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7344033158",
         "https://github.com/cstrohwork/aibank/pull/106",
         "https://github.com/cstrohwork/aibank/actions/runs/51222969798",
-        "https://dashboard.ainvestmentbank.ai/"
+        "https://dashboard.ainvestmentbank.ai/",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7977616374",
+        "https://github.com/cstrohwork/aibank/pull/115",
+        "https://github.com/cstrohwork/aibank/pull/116",
+        "https://github.com/cstrohwork/aibank/pull/118",
+        "https://github.com/cstrohwork/aibank/actions/runs/51235536612"
       ],
       "blockers": [
-        "Private access incident resolved in authenticated browser; separate public dashboard telemetry, live anonymous post-deployment smoke and independent workflow checks remain to be verified."
+        "Private template and selected status reads need production parity; draft #118 independent review and live authenticated/anonymous checks pending.",
+        "Public reviewed mirror publisher 51235536612 running; merged telemetry not yet live verified."
       ],
       "dependencies": [],
-      "next_action": "Verify main-branch deployment, monitor private authentication and complete remaining independent public/telemetry checks. Preserve existing security policy.",
+      "next_action": "Independently review #118, validate current source and auth denial, deploy via reviewed main-only flow, smoke-test both dashboards and rollback. Verify #115 public mirror publication.",
       "last_verified_at": "2026-12-22",
-      "last_measurable_progress": "Authorized Cloudflare browser session rendered the actual private Worker Dashboard after the compatibility fix; 14 regression tests passed, including denial of invalid assertions and redirects."
+      "last_measurable_progress": "Dec 22 ET authenticated private dashboard rendered; public dashboard rendered with real counts. #115 telemetry regression tests passed and merged, #116 main-only auto deploy merged, #118 private parity 16/16 tests passed; production parity not verified."
     },
     {
       "id": "CS-2",
@@ -32,12 +38,18 @@
       "component": "Current SEC ingestion and parsing",
       "agent": "ChatGPT / GitHub Actions",
       "acceptance": "Reconcile accession counts at each durable processing stage",
-      "status": "queued",
+      "status": "current-quarter archive checkpoint verified; normalization incomplete; historical recovery running",
       "verified_completion_pct": null,
-      "evidence": [],
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-7977569975",
+        "https://github.com/cstrohwork/aibank/actions/runs/51232138594",
+        "https://www.ainvestmentbank.ai/CapitalSignal/workerdashboard/"
+      ],
       "blockers": [],
       "dependencies": [],
-      "next_action": "Reconcile accession counts at each durable processing stage"
+      "next_action": "Reconcile actual position-form denominator, correct remaining normalization error, verify durable new records from historical recovery without blocking live intake.",
+      "last_verified_at": "2026-12-22",
+      "last_measurable_progress": "Public checkpoint Dec 22 10:10 ET: 29,866/29,866 discovered investor filings archived, 20,543 position forms parsed, one normalization error. Historical worker retry reached acquisition step (no new durable records yet verified)."
     },
     {
       "id": "CS-3",
@@ -231,7 +243,7 @@
       "priority": "P0",
       "component": "Commercial product access and release security",
       "agent": "ChatGPT / Executive Supervisor",
-      "status": "hardened isolated candidate; local checks passed; production blocked pending provider and private-infrastructure acceptance",
+      "status": "isolated candidate exact-head CI passed; provider/private-infrastructure acceptance incomplete",
       "initiated_at": "2026-12-22",
       "started_at": "2026-12-22",
       "verified_completion_pct": null,
@@ -243,7 +255,10 @@
         "https://github.com/cstrohwork/aibank/commit/4443192e897a5580abd11e19278fcc67cf52526b",
         "https://github.com/cstrohwork/aibank/commit/59df73bd65623f7a0f1a10dc359b099db278748e",
         "https://github.com/cstrohwork/aibank/issues/108#issuecomment-7977061543",
-        "https://github.com/cstrohwork/aibank/actions/runs/51232259426"
+        "https://github.com/cstrohwork/aibank/actions/runs/51232259426",
+        "https://github.com/cstrohwork/aibank/commit/38ae12462fb5a1b810e8a1e935a91aebd2dd3fcb",
+        "https://github.com/cstrohwork/aibank/actions/runs/51235604377",
+        "https://github.com/cstrohwork/aibank/issues/108#issuecomment-7977585788"
       ],
       "dependencies": [
         "Authorized identity/billing provider configuration",
@@ -252,12 +267,11 @@
       "blockers": [
         "No approved customer API origin, real test identities, or authorized identity/billing configuration available in the verification environment",
         "Independent release review, provider-backed customer flows, private backend/storage and complete direct-origin inventory, production backup/restore and deployment unverified",
-        "Inherited general health-test failure independently diagnosed in #84/#105; latest exact-head CI pending",
         "DNS, repository visibility and live billing changes remain owner-reserved"
       ],
-      "next_action": "Verify exact-head CI and independent review; obtain approved existing provider and private serving configuration via authorized access; use real organization fixtures and read-only live probe, verify signed Stripe test lifecycle, complete origin inventory and backup/restore; preserve production and independent ingestion/publication lanes.",
+      "next_action": "Obtain authorized existing identity/billing-test and approved private-serving configuration; independent security review and actual tenant/provider/direct-origin/recovery checks; preserve private admin and ingestion.",
       "last_verified_at": "2026-12-22",
-      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI running."
+      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI passed after sparse checkout, verified all job steps; no provider/live commercial acceptance."
     },
     {
       "id": "CS-P3B",
@@ -355,8 +369,8 @@
         "error_evidence": "11 tests passed and version deployed 100% Dec 1; user still denied; both web probes unavailable",
         "root_cause_or_unknown": "Authentication denial layer unknown; migration task expired before acceptance",
         "corrective_action": "Re-enabled hourly migration without fixed expiry; isolated diagnostics commit f624318215a7b137b467bb93df2dba07ab01a3f7",
-        "recovery_verification": "Deployment verified; authorized browser access and telemetry not verified",
-        "recovery_status": "open"
+        "recovery_verification": "Authenticated browser access verified Dec 22 after #106; independently reverified 10:15 PM ET. Dashboard parity tracked separately.",
+        "recovery_status": "resolved — authentication incident only"
       },
       {
         "workstream": "Investor Sustainability public publication",
@@ -377,6 +391,26 @@
         "corrective_action": "Use receiver-safe runtime fetch, redirect:manual with non-OK rejection, stage-only exception diagnostics, and three additional security regressions; merge PR 106, retain Access policy and previous Worker version.",
         "recovery_verification": "14/14 tests pass; deployed branch https://github.com/cstrohwork/aibank/actions/runs/51222969798; authorized browser rendered actual dashboard at its canonical URL after deployment. Main merged; live anonymous post-release smoke not independently run.",
         "recovery_status": "private login restored and verified; wider P0 audit pending"
+      },
+      {
+        "workstream": "CS-13 commercial candidate CI",
+        "run_or_job": "51232259426 / 158248270095",
+        "failure_time_and_attempts": "2026-12-22 ET; earlier candidate also canceled before tests",
+        "error_evidence": "Full checkout canceled at 75,177/305,881 paths; no tests ran",
+        "root_cause_or_unknown": "Full archive checkout consumed isolated CI timeout",
+        "corrective_action": "Sparse checkout commercial-access; readonly credentials unchanged, no persistent git credentials; 38ae12462",
+        "recovery_verification": "Exact-head 51235604377 job 158259302179 successful, all test and build steps passed",
+        "recovery_status": "verified candidate CI; commercial production acceptance remains open"
+      },
+      {
+        "workstream": "CS-1 dashboard parity and telemetry",
+        "run_or_job": "PRs #115 #116 #118",
+        "failure_time_and_attempts": "2026-12-22 ET live dashboard audit",
+        "error_evidence": "Public Q2 count inverted, pending mislabeled; private authenticated HTML stale and selected cross-origin fetches failed",
+        "root_cause_or_unknown": "Incorrect render semantics; private separately embedded old public view, relative links and CORS",
+        "corrective_action": "Merged #115 and #116; tested draft #118 shared generator and two fixed authenticated public metadata routes",
+        "recovery_verification": "Public source readback, 16/16 isolated private/security tests, five exact branch blobs read back; authenticated private root rendered. Reviewed deployment/parity not verified.",
+        "recovery_status": "implemented/tested; live parity pending"
       }
     ],
     "data_retrieval_failure_is_completion": false
