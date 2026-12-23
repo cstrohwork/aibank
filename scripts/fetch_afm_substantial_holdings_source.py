@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retrieve one approved AFM substantial-holdings register export.
+"""Retrieve one approved AFM substantial-holdings register CSV export.
 
 The fetch is public, credential-free and fail-closed. Redirects stay on the
 explicit AFM host allowlist, HTML challenge/error pages are rejected, and a
@@ -18,14 +18,14 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from xml.etree import ElementTree as ET
+import csv
 
 
-AFM_XML_URL = (
-    "https://www.afm.nl/export.aspx?format=xml&"
+AFM_CSV_URL = (
+    "https://www.afm.nl/export.aspx?format=csv&"
     "type=1331d46f-3fb6-4a36-b903-9584972675af"
 )
-APPROVED_URLS = {AFM_XML_URL}
+APPROVED_URLS = {AFM_CSV_URL}
 APPROVED_HOSTS = {"www.afm.nl", "afm.nl"}
 MAX_BYTES = 100 * 1024 * 1024
 USER_AGENT = (
@@ -58,17 +58,30 @@ class ApprovedRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def validate_xml(path: Path) -> str:
+def validate_csv(path: Path) -> tuple[str, int, list[str]]:
+    """Validate a bounded text export without assuming a locale delimiter."""
+    sample = path.read_bytes()[:65536]
+    if not sample:
+        raise AcquisitionError("register CSV is empty")
     try:
-        root = ET.parse(path).getroot()
-    except ET.ParseError as exc:
-        raise AcquisitionError("download is not well-formed XML") from exc
-    local_name = root.tag.rsplit("}", 1)[-1]
-    if local_name.lower() in {"html", "error"}:
-        raise AcquisitionError("source returned an HTML/error document instead of register XML")
-    if len(root) == 0:
-        raise AcquisitionError("register XML contains no records")
-    return local_name
+        text = sample.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = sample.decode("cp1252")
+    try:
+        dialect = csv.Sniffer().sniff(text, delimiters=",;\t|")
+    except csv.Error as exc:
+        raise AcquisitionError("register export is not recognizable delimited text") from exc
+    rows = csv.reader(text.splitlines(), dialect)
+    try:
+        header = [cell.strip() for cell in next(rows)]
+    except StopIteration as exc:
+        raise AcquisitionError("register CSV has no header") from exc
+    if len(header) < 3 or not all(header[:3]):
+        raise AcquisitionError("register CSV header is incomplete")
+    row_count_lower_bound = sum(1 for row in rows if any(cell.strip() for cell in row))
+    if row_count_lower_bound == 0:
+        raise AcquisitionError("register CSV contains no records")
+    return dialect.delimiter, row_count_lower_bound, header
 
 
 def write_evidence(path: Path, payload: dict) -> None:
@@ -93,7 +106,7 @@ def fetch(url: str, output: Path, evidence: Path, *, timeout: int = 60) -> dict:
         opener = urllib.request.build_opener(ApprovedRedirectHandler())
         request = urllib.request.Request(
             url,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/xml,text/xml"},
+            headers={"User-Agent": USER_AGENT, "Accept": "text/csv,text/plain"},
         )
         output.parent.mkdir(parents=True, exist_ok=True)
         fd, raw_path = tempfile.mkstemp(prefix=".afm-register-", dir=output.parent)
@@ -116,8 +129,8 @@ def fetch(url: str, output: Path, evidence: Path, *, timeout: int = 60) -> dict:
                 digest.update(chunk)
         prefix = temporary.read_bytes()[:512].lstrip().lower()
         if prefix.startswith((b"<html", b"<!doctype html")):
-            raise AcquisitionError("source returned HTML instead of register XML")
-        root_name = validate_xml(temporary)
+            raise AcquisitionError("source returned HTML instead of register CSV")
+        delimiter, sample_records, header = validate_csv(temporary)
         temporary.replace(output)
         temporary = None
         result.update({
@@ -126,7 +139,9 @@ def fetch(url: str, output: Path, evidence: Path, *, timeout: int = 60) -> dict:
             "content_type": content_type,
             "bytes": size,
             "sha256": digest.hexdigest(),
-            "xml_root": root_name,
+            "delimiter": delimiter,
+            "sample_records_lower_bound": sample_records,
+            "header": header,
             "output": str(output),
         })
         write_evidence(evidence, result)
@@ -144,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("evidence", type=Path)
-    parser.add_argument("--url", default=AFM_XML_URL)
+    parser.add_argument("--url", default=AFM_CSV_URL)
     parser.add_argument("--timeout", type=int, default=60)
     args = parser.parse_args(argv)
     try:
