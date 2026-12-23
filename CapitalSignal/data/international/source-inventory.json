@@ -52,7 +52,29 @@
     },
     "EU": {
       "priority": 2,
-      "status": "source and licensing inventory pending"
+      "status": "first permitted regulatory threshold source independently staged; Europe-wide source inventory and coverage denominator remain incomplete",
+      "sources": [
+        {
+          "adapter": "afm-csv",
+          "attribution": "Source: Netherlands Authority for the Financial Markets (AFM)",
+          "coverage": "Dutch AFM substantial-holdings threshold disclosures; not a complete portfolio or Europe-wide market denominator",
+          "frequency": "event driven register snapshot; source page warns updates are being completed step by step",
+          "license_status": "copy and distribution permitted with explicit AFM source acknowledgement",
+          "license_url": "https://www.afm.nl/en/over-de-afm/over-deze-website",
+          "machine_access": "official public 115,824,598-byte CSV retrieved without credentials; semicolon-delimited CP1252",
+          "status": "2026 stage verified: 80,492 unique disclosure components / 3,515 notification groups / 208 notifying persons / 451 issuer-share-class observations / 4 exact-duplicate quarantines; canonical import and production release pending #75",
+          "source": "https://www.afm.nl/en/sector/registers/meldingenregisters/substantiele-deelnemingen",
+          "export_url": "https://www.afm.nl/export.aspx?format=csv&type=1331d46f-3fb6-4a36-b903-9584972675af",
+          "source_budget": "one full official snapshot per bounded manual run; 256 MiB hard ceiling; no scheduled retry storm",
+          "source_last_update_date": "2026-12-23",
+          "latest_retrieved_source_sha256": "9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202",
+          "full_export_denominator": {
+            "raw_disclosure_components": 313466,
+            "issuers": 130,
+            "notifying_persons": 1199
+          }
+        }
+      ]
     },
     "CA": {
       "priority": 3,
