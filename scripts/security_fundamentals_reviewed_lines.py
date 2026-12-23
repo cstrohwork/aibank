@@ -19,6 +19,19 @@ CREATE TABLE IF NOT EXISTS reviewed_filed_line (
  row_json TEXT NOT NULL,
  PRIMARY KEY(cik,metric,scope,unit,start_date,end_date,filed,accession)
 );
+CREATE TABLE IF NOT EXISTS reviewed_filing_notice (
+ cik TEXT NOT NULL REFERENCES issuer(cik),
+ accession TEXT NOT NULL, form TEXT NOT NULL, filed TEXT NOT NULL,
+ report_date TEXT NOT NULL, capture_sha TEXT NOT NULL,
+ PRIMARY KEY(cik,accession,form,filed,report_date,capture_sha)
+);
+CREATE INDEX IF NOT EXISTS reviewed_notice_lookup ON reviewed_filing_notice
+ (cik,filed,report_date,accession);
+CREATE TABLE IF NOT EXISTS reviewed_submission_capture (
+ cik TEXT NOT NULL REFERENCES issuer(cik),
+ capture_sha TEXT NOT NULL, observed_on TEXT NOT NULL, earliest_filed TEXT NOT NULL,
+ PRIMARY KEY(cik,capture_sha,observed_on)
+);
 CREATE INDEX IF NOT EXISTS reviewed_line_lookup ON reviewed_filed_line
  (cik,end_date,filed DESC,currency,canonical_metric);
 """
@@ -144,6 +157,46 @@ def load_reviewed_batch(db, raw, reviewed_blob_sha):
     return {"rows":len(rows),"added":added,"batch_blob_sha":reviewed_blob_sha}
 
 
+def load_submission_catalog(db, raw, reviewed_blob_sha, observed_on):
+    """Retain known annual filings even if no financial statement was mapped.
+
+    Only an explicitly pinned SEC submissions capture is accepted. The recent
+    window is not a claim of complete historical archive or acceptance times.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", reviewed_blob_sha) or git_blob_sha(raw) != reviewed_blob_sha:
+        raise ValueError("unreviewed submissions bytes")
+    observed_on = iso(observed_on)
+    payload = json.loads(raw)
+    raw_cik = str(payload["cik"])
+    if not re.fullmatch(r"[0-9]{1,10}", raw_cik):
+        raise ValueError("invalid submissions CIK")
+    cik = raw_cik.zfill(10)
+    if not db.execute("SELECT 1 FROM issuer WHERE cik=?", (cik,)).fetchone():
+        raise ValueError("shared issuer identity not present")
+    recent = payload["filings"]["recent"]
+    columns = [recent[key] for key in ("accessionNumber","form","filingDate","reportDate")]
+    if not all(isinstance(c,list) for c in columns) or not columns[0] or len({len(c) for c in columns}) != 1:
+        raise ValueError("invalid submissions arrays")
+    dates, notices, seen = [], [], set()
+    for accession, form, filed, report in zip(*columns):
+        if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession) or accession in seen:
+            raise ValueError("invalid or duplicate submissions accession")
+        seen.add(accession)
+        filed = iso(filed)
+        if filed > observed_on or (report and iso(report) > filed):
+            raise ValueError("invalid submissions chronology")
+        dates.append(filed)
+        if form in ("20-F","20-F/A"):
+            notices.append((cik,accession,form,filed,report or "",reviewed_blob_sha))
+    db.executescript(SCHEMA)
+    with db:
+        db.executemany("INSERT OR IGNORE INTO reviewed_filing_notice VALUES (?,?,?,?,?,?)", notices)
+        db.execute("INSERT OR IGNORE INTO reviewed_submission_capture VALUES (?,?,?,?)",
+                   (cik,reviewed_blob_sha,observed_on,min(dates)))
+    return {"cik":cik,"annual_notices":len(notices),"earliest_filed":min(dates),
+            "observed_on":observed_on,"capture_sha":reviewed_blob_sha}
+
+
 def annual_reviewed_view(db, cik, period_end, asof, currency):
     """Native annual candidate only; never silently coalesce USD or unscoped facts."""
     iso(period_end)
@@ -154,7 +207,8 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
         "FROM reviewed_filed_line WHERE cik=? AND end_date=? AND filed<=? AND currency=? "
         "ORDER BY filed DESC,accession DESC,canonical_metric", (cik,period_end,asof,currency)).fetchall()
     result = {"cik":cik,"period_end":period_end,"as_of":asof,"currency":currency,
-              "frequency":"annual","status":"unavailable","observations":[],"derived":{}}
+              "frequency":"annual","status":"unavailable","observations":[],"derived":{},
+              "submissions_coverage":"unverified"}
     if not rows:
         return result
     latest = rows[0][5]
@@ -162,6 +216,25 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
     if len(accessions) != 1:
         return dict(result,status="ambiguous_reviewed_vintage")
     accession = next(iter(accessions))
+    # A newer reviewed filing in another currency cannot make an older native
+    # observation current; a same-day competing accession is also ambiguous.
+    if db.execute("SELECT 1 FROM reviewed_filed_line WHERE cik=? AND end_date=? "
+                  "AND filed<=? AND (filed>? OR (filed=? AND accession<>?)) LIMIT 1",
+                  (cik,period_end,asof,latest,latest,accession)).fetchone():
+        return dict(result,status="competing_reviewed_vintage")
+    # A later annual filing can revise comparative years even if extraction
+    # produced no rows. Unknown report dates are conservatively quarantined.
+    if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND filed<=? "
+                  "AND (filed>? OR (filed=? AND accession<>?)) "
+                  "AND (report_date='' OR report_date>=?) LIMIT 1",
+                  (cik,asof,latest,latest,accession,period_end)).fetchone():
+        return dict(result,status="newer_unreviewed_vintage")
+    if db.execute("SELECT 1 FROM reviewed_submission_capture c JOIN reviewed_filing_notice n "
+                  "ON c.cik=n.cik AND c.capture_sha=n.capture_sha "
+                  "WHERE c.cik=? AND c.earliest_filed<=? AND c.observed_on>=? "
+                  "AND n.accession=? AND n.filed=? LIMIT 1",
+                  (cik,latest,asof,accession,latest)).fetchone():
+        result["submissions_coverage"]="pinned_recent_window"
     # A later known source for this end requires review. No claim that the
     # latest known filing is necessarily an amendment or equivalent scope.
     if db.execute("SELECT 1 FROM fact WHERE cik=? AND end_date=? AND filed>? AND filed<=? "
