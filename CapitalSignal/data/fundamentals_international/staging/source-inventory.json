@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 15,
+    "staged_distinct_issuers": 16,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,8 +21,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 736,
-    "issuer_periods": 41,
+    "staged_rows": 777,
+    "issuer_periods": 44,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -475,6 +475,43 @@
       "cache_blob": "f07c12cf728e1e70fa1b253cc9305016a7fc348a",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reviewed native EUR IFRS total-scope annual lines; Ice Cream demerger continuing-only metrics withheld; independent digest/source/overlap and bridge review pending"
+    },
+    {
+      "cik": "0000863064",
+      "issuer": "RIO TINTO PLC / RIO TINTO LTD (DLC group)",
+      "jurisdiction": "GB",
+      "co_filer_ciks": [
+        "0000887028"
+      ],
+      "co_filer_jurisdictions": [
+        "AU"
+      ],
+      "issuer_scope": "Single economic DLC enterprise; do not count both CIKs as separate financial observations; canonical identity review pending.",
+      "form": "20-F",
+      "accession": "0001628280-26-009531",
+      "filed": "2026-02-19",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; also UK-adopted international accounting standards",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/R2.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/0001628280-26-009531-index.htm",
+      "stage_commit": "3758f5fc8d4364dd9f3ff635b75da165caf404bf",
+      "stage_blob": "1ce907eb76cb6f2f7ebb1ab1d519568f91fecbc3",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000863064/0001628280-26-009531.json",
+      "staged_rows": 41,
+      "cache_blob": "105c1637b132a985b35660ca502bcc8cceb833d0",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending DLC identity, raw overlap, source and bridge verification"
     }
   ],
   "sources": [
@@ -491,7 +528,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "15 actual staged issuer receipts; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "16 actual staged issuer receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
