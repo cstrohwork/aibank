@@ -109,7 +109,14 @@ def parser(text: str, row: dict, source_id: str):
         return [], [], [], quarantines, meta
     # Source total only: attached share counts may incorporate deemed holdings,
     # ADR equivalents, financial derivatives/collateral. Never label plain shares.
-    amount = re.compile(r"("+NUM+r")\s*actions "+re.escape(issuer)+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:("+PCT+r")% )?des droits de vote", re.I)
+    # Exact PDF header corroboration plus the matched ISIN above permits the
+    # specific literal " SA" suffix, not fuzzy issuer-name matching.
+    issuer_pattern = re.escape(issuer)
+    issuer_alias = None
+    if re.search(r"(?m)^\s*"+re.escape(issuer)+r" SA\s*$", text):
+        issuer_alias = issuer+" SA"
+        issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
+    amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:("+PCT+r")% )?des droits de vote", re.I)
     rows, entities = [], {}
     sec_id = stable_id("reported-security",SOURCE,pdf_isin)
     security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
@@ -125,7 +132,17 @@ def parser(text: str, row: dict, source_id: str):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
         name=holder[1].strip()
-        if not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+        legal_form = None
+        # The source may specify a legal form before the name ("la société
+        # anonyme NAME") or include an explicit LLLP suffix. These are source
+        # labels only, not proof of ultimate beneficial owner or identity.
+        prefixed_form = re.fullmatch(r"anonyme\s+(.+)", name, re.I)
+        if prefixed_form:
+            name = prefixed_form[1].strip()
+            legal_form = "société anonyme"
+        elif re.search(r"(?i)\bLLLP$", name):
+            legal_form = "LLLP"
+        if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
         crossing=CROSS.search(fragment)
@@ -134,6 +151,7 @@ def parser(text: str, row: dict, source_id: str):
             reject("ambiguous_position_or_crossing",declaration_ordinal=i)
             continue
         a=amounts[0]
+        amount_issuer = issuer_alias if issuer_alias and re.search(r"actions "+re.escape(issuer_alias)+r"(?:\s*\d{1,2})? représentant",a[0], re.I) else None
         received=french_date(m[1]); asof=french_date(crossing[2])
         if not asof <= received <= notice_date:
             reject("invalid_declaration_chronology",declaration_ordinal=i)
@@ -150,13 +168,16 @@ def parser(text: str, row: dict, source_id: str):
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
+            **({"reported_legal_form": legal_form} if legal_form else {}),
             "entity_type":"reported_legal_entity_declarant","canonical_entity_id":None,
             "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
             "notification_group_id":notice,"source_document_id":source_id,
             "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
             "holder_observation_id":holder_id,"reported_holder_name":name,
+            **({"reported_holder_legal_form": legal_form} if legal_form else {}),
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
+            **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
@@ -200,3 +221,4 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
             "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
             "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
     return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
+
