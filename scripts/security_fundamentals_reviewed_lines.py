@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS reviewed_filing_notice (
 );
 CREATE INDEX IF NOT EXISTS reviewed_notice_lookup ON reviewed_filing_notice
  (cik,filed,report_date,accession);
+CREATE INDEX IF NOT EXISTS reviewed_notice_accession ON reviewed_filing_notice
+ (cik,accession);
 CREATE TABLE IF NOT EXISTS reviewed_submission_capture (
  cik TEXT NOT NULL REFERENCES issuer(cik),
  capture_sha TEXT NOT NULL, observed_on TEXT NOT NULL, earliest_filed TEXT NOT NULL,
@@ -165,7 +167,7 @@ def load_reviewed_batch(db, raw, reviewed_blob_sha):
 
 
 def load_submission_catalog(db, raw, reviewed_blob_sha, observed_on):
-    """Retain known annual filings even if no financial statement was mapped.
+    """Retain all accession metadata, including nonannual notices.
 
     Only an explicitly pinned SEC submissions capture is accepted. The recent
     window is not a claim of complete historical archive or acceptance times.
@@ -193,14 +195,17 @@ def load_submission_catalog(db, raw, reviewed_blob_sha, observed_on):
         if filed > observed_on or (report and iso(report) > filed):
             raise ValueError("invalid submissions chronology")
         dates.append(filed)
-        if form in ("20-F","20-F/A"):
-            notices.append((cik,accession,form,filed,report or "",reviewed_blob_sha))
+        if not isinstance(form, str):
+            raise ValueError("invalid submissions form")
+        # Keep nonannual forms for cross-capture accession consistency.
+        notices.append((cik,accession,form,filed,report or "",reviewed_blob_sha))
     db.executescript(SCHEMA)
     with db:
         db.executemany("INSERT OR IGNORE INTO reviewed_filing_notice VALUES (?,?,?,?,?,?)", notices)
         db.execute("INSERT OR IGNORE INTO reviewed_submission_capture VALUES (?,?,?,?)",
                    (cik,reviewed_blob_sha,observed_on,min(dates)))
-    return {"cik":cik,"annual_notices":len(notices),"earliest_filed":min(dates),
+    return {"cik":cik,"annual_notices":sum(n[2] in ("20-F","20-F/A") for n in notices),
+            "metadata_notices":len(notices),"earliest_filed":min(dates),
             "observed_on":observed_on,"capture_sha":reviewed_blob_sha}
 
 
@@ -229,23 +234,23 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
                   "AND filed<=? AND (filed>? OR (filed=? AND accession<>?)) LIMIT 1",
                   (cik,period_end,asof,latest,latest,accession)).fetchone():
         return dict(result,status="competing_reviewed_vintage")
-    # A later annual filing can revise comparative years even if extraction
-    # produced no rows. Unknown report dates are conservatively quarantined.
+    # Any pinned contradiction for the selected accession is unsafe,
+    # even if the disputed date falls after asof. Empty metadata does not
+    # establish positive coverage.
+    selected = json.loads(next(r[4] for r in rows if r[5] == latest and r[6] == accession))
+    report_date, form = selected["filing_period_end"], selected["form"]
+    if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND accession=? "
+                  "AND (filed<>? OR (form<>'' AND form<>?) OR "
+                  "(report_date<>'' AND report_date<>?)) LIMIT 1",
+                  (cik,accession,latest,form,report_date)).fetchone():
+        return dict(result,status="conflicting_submission_metadata")
+    # Only annual filings compete for the annual vintage.
     if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND filed<=? "
+                  "AND form IN ('20-F','20-F/A') "
                   "AND (filed>? OR (filed=? AND accession<>?)) "
                   "AND (report_date='' OR report_date>=?) LIMIT 1",
                   (cik,asof,latest,latest,accession,period_end)).fetchone():
         return dict(result,status="newer_unreviewed_vintage")
-    # A digest pin establishes byte identity, not semantic agreement with
-    # the reviewed accession. Check the filing's own report date (not the
-    # comparative observation's end date), form and filing date.
-    selected = json.loads(next(r[4] for r in rows if r[5] == latest and r[6] == accession))
-    report_date, form = selected["filing_period_end"], selected["form"]
-    if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND accession=? "
-                  "AND filed<=? AND (filed<>? OR form<>? OR "
-                  "(report_date<>'' AND report_date<>?)) LIMIT 1",
-                  (cik,accession,asof,latest,form,report_date)).fetchone():
-        return dict(result,status="conflicting_submission_metadata")
     if db.execute("SELECT 1 FROM reviewed_submission_capture c JOIN reviewed_filing_notice n "
                   "ON c.cik=n.cik AND c.capture_sha=n.capture_sha "
                   "WHERE c.cik=? AND c.earliest_filed<=? AND c.observed_on>=? "
