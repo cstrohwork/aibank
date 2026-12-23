@@ -63,7 +63,13 @@ def now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def batch(root: Path, *, offset: int | None = None, limit: int = 3):
+def select_disjoint(urls, prior, limit=12):
+    if not 1 <= limit <= MAX_DOCS or len(prior)!=len(set(prior)) or not set(prior)<=set(urls):
+        raise ValueError("invalid frozen index exclusion ledger")
+    return [key for key in urls if key not in set(prior)][:limit]
+
+
+def batch(root: Path, *, offset: int | None = None, limit: int = 3, selected_ids=None):
     if not 1 <= limit <= MAX_DOCS or (offset is not None and offset < 0):
         raise ValueError("invalid bounded batch")
     root.mkdir(parents=True, exist_ok=True)
@@ -77,7 +83,9 @@ def batch(root: Path, *, offset: int | None = None, limit: int = 3):
         temporary.replace(index)
     raw = index.read_bytes()
     urls = documents(raw)
-    ids = list(SAMPLE_IDS) if offset is None else list(urls)[offset:offset + limit]
+    ids = list(selected_ids) if selected_ids is not None else (list(SAMPLE_IDS) if offset is None else list(urls)[offset:offset + limit])
+    if len(ids)>MAX_DOCS or len(ids)!=len(set(ids)):
+        raise ValueError('selected IDs duplicate or exceed source budget')
     receipt_path = root / "receipt.json"
     if not ids or any(i not in urls for i in ids):
         raise ValueError("selected issuer missing from source index")
