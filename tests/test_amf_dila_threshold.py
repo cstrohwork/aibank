@@ -1,0 +1,59 @@
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from stage_amf_dila_threshold import parser,source_url,StageError
+from fetch_amf_dila_threshold import index_url,validate_index
+import json
+
+ROW={"uin_idt_uin":"123456_20261217","fichierdecontenu_inf_fic_nom":"307/8888/01/FC307123456_20261217.pdf",
+"url_de_recuperation":"https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307123456_20261217.pdf",
+"informationdeposee_inf_stp_pri":"023000","identificationsociete_iso_nom_soc":"EXAMPLE",
+"identificationsociete_iso_cd_isi":"FR0000130452","informationdeposee_inf_upg_inf_inf_upg_sts":"NEW",
+"uin_dat_amf":"2026-12-17T08:58:09+00:00","informationdeposee_inf_dat_emt":"2026-12-17T08:58:09+00:00",
+"uin_dat_mar":"8887-12-31T23:00:00+00:00"}
+TEXT="""226C2371
+FR0000130452-FS1072
+15 décembre 2026
+
+Déclaration de franchissement de seuil
+Par courrier reçu le 15 décembre 2026, la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse,
+le 14 décembre 2026, le seuil de 5% des droits de vote de la société EXAMPLE et détenir, pour le compte desdits clients
+et fonds, 6 000 000 actions EXAMPLE 2 représentant autant de droits de vote, soit 6,00% du capital et 5,00% des droits
+de vote de cette société 3.
+Ce franchissement de seuil résulte d’une acquisition.
+2 Dont 1 000 000 actions assimilées.
+3 Sur la base d'un capital composé de 100 000 000 actions représentant 120 000 000 droits de vote.
+"""
+class TestAMFDILA(unittest.TestCase):
+    def parse(self,t=TEXT,row=ROW): return parser(t,row,"src")
+    def test_dates_and_nonadditive(self):
+        p,e,s,q,m=self.parse()
+        self.assertEqual(len(p),1);self.assertEqual(q,[])
+        self.assertEqual(p[0]['reported_holder_name'],'BlackRock, Inc.')
+        self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],'6000000')
+        self.assertEqual(p[0]['reported_threshold_position_date'],'2026-12-14')
+        self.assertEqual(p[0]['declaration_received_date'],'2026-12-15')
+        self.assertIsNone(m['market_dissemination_at'])
+        self.assertIsNone(p[0]['shares']);self.assertIsNone(p[0]['voting_rights'])
+        self.assertIsNone(p[0]['portfolio_as_of_date']);self.assertIsNone(p[0]['original_public_filing_date'])
+        self.assertIsNone(p[0]['trade_date']);self.assertIsNone(p[0]['ultimate_parent_id'])
+        self.assertIsNone(p[0]['latest_position_specific_amendment_date'])
+    def test_index_isin_conflict(self):
+        p,_,_,q,_=self.parse(row=dict(ROW,identificationsociete_iso_cd_isi="FR001400AJ45"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'index_pdf_isin_mismatch_or_invalid')
+    def test_no_amendment_inference(self):
+        p,_,_,q,_=self.parse(row=dict(ROW,informationdeposee_inf_upg_inf_inf_upg_sts="REC"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'notice_amendment_lineage_requires_reconciliation')
+    def test_concert_hold(self):
+        p,_,_,q,_=self.parse(TEXT.replace("la société BlackRock, Inc. (New York)","le concert composé d'un groupe familial et d'une société"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'joint_concert_or_unrecognized_holder')
+    def test_pct_mismatch_hold(self):
+        p,_,_,q,_=self.parse(TEXT.replace("6,00% du capital","7,00% du capital"))
+        self.assertEqual(p,[]);self.assertEqual(q[0]['reason'],'denominator_percentage_mismatch')
+    def test_allowlist_and_budget(self):
+        self.assertEqual(source_url(ROW),ROW['url_de_recuperation'])
+        with self.assertRaises(StageError):source_url(dict(ROW,url_de_recuperation="https://example.com/a.pdf"))
+        with self.assertRaises(ValueError):index_url(13)
+        with self.assertRaises(ValueError):validate_index(json.dumps({"total_count":2,"results":[ROW,ROW]}).encode(),2)
+if __name__=="__main__":unittest.main()
