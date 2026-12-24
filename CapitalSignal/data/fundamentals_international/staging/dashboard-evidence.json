@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-23",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 21,
-  "staged_reviewed_rows": 1021,
-  "staged_periods": 59,
-  "validated_reconciliations": 428,
+  "staged_issuers": 22,
+  "staged_reviewed_rows": 1061,
+  "staged_periods": 62,
+  "validated_reconciliations": 458,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Twenty-one selected foreign SEC economic enterprises in thirteen jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "Twenty-two selected foreign SEC economic enterprises in thirteen jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -39,7 +39,8 @@
     "Honda: 56 native JPY IFRS FY2024–26 candidate rows; 21 exact arithmetic checks; FY24/25 cash-flow captions reclassified; FY26 cash-flow cash includes held-for-sale JPY51,649 million. Cache pinned, not decoded; no independent admission.",
     "BP: 50 native USD FY2023–25 candidates; 17 exact producer checks. R2 EBIT not substituted for operating profit; reported capex scope includes acquisitions/investments; opening/closing cash withheld due to held-for-sale cash distinction. Ordinary share EPS not ADS. Earlier vintage not compared; cache pinned only. No independent admission.",
     "Ericsson: 49 native SEK FY2023–25 audited annual candidates, 23 exact arithmetic checks. EBIT includes associate earnings; no operating income substitution; total liabilities and ambiguous expense/capex withheld. Cash change includes FX and FY24/25 closing equals balance cash. Cache pinned only; independent source/digest/cache review and bridge admission pending.",
-    "Nokia: 47 native EUR FY2023–25 audited candidates and 22 arithmetic reconciliations; continuing-only sales/operating/pretax/tax excluded, cash flow includes discontinued operations; venture investment comparative presentation recast; combined capex withheld; cache search yielded no result and exact submissions endpoint unavailable, no inferred absence. No independent admission."
+    "Nokia: 47 native EUR FY2023–25 audited candidates and 22 arithmetic reconciliations; continuing-only sales/operating/pretax/tax excluded, cash flow includes discontinued operations; venture investment comparative presentation recast; combined capex withheld; cache search yielded no result and exact submissions endpoint unavailable, no inferred absence. No independent admission.",
+    "Diageo FY2026: 40 native USD IFRS annual candidate rows, 30 exact producer arithmetic checks; gross-of-excise sales vs net sales ambiguity, signed liabilities, net-overdraft cash scope, combined capex and impairment-inclusive depreciation withheld. Existing cache blob pinned, overlap not reconciled. No independent admission."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -390,6 +391,23 @@
         "balance": 14,
         "cashflow": 21
       }
+    },
+    {
+      "cik": "0000835403",
+      "country": "GB",
+      "currency": "USD",
+      "rows": 40,
+      "stage_commit": "fefbc06c89006cd43214376905caa32611a030dd",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000835403/0001628280-26-057529.json",
+      "blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "source": "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+      "status": "Producer-reviewed; independent source/digest/cache overlap and bridge admission pending",
+      "reconciliations": 30,
+      "group_counts": {
+        "income": 21,
+        "balance": 10,
+        "cashflow": 9
+      }
     }
   ],
   "cache_triage": {
@@ -449,11 +467,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "57e5f8b6b0049c5e90f09deb2e4eaa8fa062bf4f",
-    "blob": "873fa8b11340265b509c4ad1ecd2b2be3e4b841d",
+    "stage_commit": "929730c5fa2194233eb301445345b89bdae76eab",
+    "blob": "1885d50bddf011a8233883b128b532c9b6deac18",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 20,
+    "prior_receipts_retained": 21,
     "staged_jurisdictions": 13,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
