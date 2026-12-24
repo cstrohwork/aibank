@@ -18,7 +18,7 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):a.parse_text(self.r,t.replace('HU0000706635','US67066G1040'))
   with self.assertRaises(ValueError):a.parse_text(self.r,t.replace('2025.12.31','2025.12.30'))
  def test_no_row_inferred_from_unit_metadata(self):
-  f=dict(**a.parse_text(self.r,fixture(self.r)),record_id=a.RECORD,attachment_id=self.r.attachment,source_record_key=self.r.key,source_url=a.META,attachment_url=self.r.url,document_origin='Eredeti',publication_display_local='2026.08.27. 17:54:06',publication_display_timezone=None,raw_metadata_sha256='a'*64,raw_metadata_bytes=1,raw_pdf_sha256='b'*64,raw_pdf_bytes=1,retrieved_at='2026-12-23T23:00:00+00:00',source_vintage_available_from='2026-12-23T23:00:00+00:00',source_payload_kind='transformed_redacted_factual_extract')
+  f=dict(**a.parse_text(self.r,fixture(self.r)),record_id=self.r.record_id,attachment_id=self.r.attachment,source_record_key=self.r.key,source_url=a.ROOT+'/kozzetetelek?viewid='+self.r.record_id,attachment_url=self.r.url,document_origin='Eredeti',publication_display_local='2026.08.27. 17:54:06',publication_display_timezone=None,raw_metadata_sha256='a'*64,raw_metadata_bytes=1,raw_pdf_sha256='b'*64,raw_pdf_bytes=1,retrieved_at='2026-12-23T23:00:00+00:00',source_vintage_available_from='2026-12-23T23:00:00+00:00',source_payload_kind='transformed_redacted_factual_extract')
   with tempfile.TemporaryDirectory() as td:
    root=Path(td);q=a.stage(f,root);self.assertEqual(q,a.stage(f,root));self.assertEqual(q['counts']['positions'],2);self.assertEqual(q['counts']['quarantined'],4);self.assertEqual(q['counts']['securities'],2)
    import json
@@ -43,22 +43,37 @@ class Test(unittest.TestCase):
   self.assertIsNone(f['reported_fund_name_strategy_change_effective_date'])
   with self.assertRaises(ValueError):a.parse_text(r,fixture(r))
  def test_no_reacquire_predecessor(self):
-  for i in ('934804','934805','934806','934807','934808'):
-   with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+a.RECORD+'&id='+i)
+  for i in ('934804','934805','934806','934807','934808','934809','934810'):
+   with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+'K433089/2026'+'&id='+i)
 
  def test_inactive_class_explicit_not_another_portfolio(self):
-  r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260))
+  r=replace(a.PREVIOUS_REPORTS[4],row_count=2,totals=(100,250),nav=(110,260))
   t=fixture(r);f=a.parse_text(r,t)
   self.assertEqual([(c['reported_isin'],c['active']) for c in f['reported_unit_share_classes']],[('HU0000726211',True),('HU0000726229',False)])
   self.assertEqual(len(f['reported_rows']),2)
   with self.assertRaises(ValueError):a.parse_text(r,t.replace(' (nem aktív sorozat)',''))
  def test_bare_isin_label_explicit_and_fail_closed(self):
-  r=replace(a.REPORTS[1],row_count=2,totals=(100,250),nav=(110,260))
+  r=replace(a.PREVIOUS_REPORTS[5],row_count=2,totals=(100,250),nav=(110,260))
   t=fixture(r)
   self.assertEqual(a.parse_text(r,t)['reported_unit_share_classes'][0]['reported_isin'],'HU0000721931')
   with self.assertRaises(ValueError):a.parse_text(r,t.replace('„A” sorozat ISIN','„I” sorozat ISIN'))
  def test_pinned_disjoint_catalogue(self):
-  self.assertEqual({r.attachment for r in a.REPORTS},{'934809','934810'})
-  self.assertEqual(sum(r.row_count for r in a.REPORTS),22)
+  self.assertEqual({r.attachment for r in a.REPORTS},{'934823','934830'})
+  self.assertEqual(sum(r.row_count for r in a.REPORTS),67)
   self.assertFalse({r.attachment for r in a.REPORTS}&{r.attachment for r in a.PREVIOUS_REPORTS})
+ def test_second_catalogue_class_and_currency(self):
+  for r in a.REPORTS:
+   q=replace(r,row_count=2,totals=(100,250),nav=(110,260))
+   f=a.parse_text(q,fixture(q))
+   self.assertEqual([(c['reported_series'],c['active']) for c in f['reported_unit_share_classes']],[('A',True),('C',False),('I',True)])
+   self.assertEqual(f['valuation_currency'],'HUF')
+   self.assertEqual(len(f['reported_rows']),2)
+   self.assertIn('K433095/2026',r.url)
+   with self.assertRaises(ValueError):a.parse_text(q,fixture(q).replace(' (nem aktív sorozat)',''))
+ def test_portal_exact_date_and_catalogue_count(self):
+  names=[r.filename for r in a.REPORTS]+[f'Amundi_Fund{i}_Feleves_jelentes_20260630'+('_' if i==0 else '')+'.pdf' for i in range(6)]
+  raw=(' '.join([a.RECORD,a.REG,'Amundi','2026.I.féléves','hu-HU','Eredeti','Publikálás dátuma : 2026.08.27. 17:59:25',*names,*[r.attachment for r in a.REPORTS]])).encode()
+  self.assertEqual(a.parse_meta(raw),'2026.08.27. 17:59:25')
+  with self.assertRaises(ValueError):a.parse_meta(raw.replace(b'17:59:25',b'17:59:26'))
+  with self.assertRaises(ValueError):a.parse_meta(raw.replace(names[-1].encode(),b''))
 if __name__=='__main__':unittest.main()
