@@ -185,8 +185,32 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 "reported_share_class":None,"canonical_security_id":None,
                 "resolution_status":"matching_index_pdf_isin_unreconciled_share_class",
                 "source_document_id":source_id}
+    # An otherwise matching first-page header/index does not establish the
+    # instrument of an entirely separate declaration on a conflicting later
+    # page footer. Align explicit declaration starts to layout pages; never
+    # silently carry the first-page ISIN into an inconsistent source page.
+    page_starts = []
+    footer_pat = re.compile(r"(?m)^\s*\d{3}C\d+-([A-Z]{2}[A-Z0-9]{9}\d)-FS\d+(?:-(?:DER|EX|PA)\d+)*\s*$")
+    for page_no, page in enumerate(text.split("\f"), 1):
+        page_flat = " ".join(page.replace("\u00a0"," ").replace("\u202f"," ").split())
+        footers = sorted(set(footer_pat.findall(page)))
+        page_starts.extend([(page_no, footers)] * len(list(START.finditer(page_flat))))
+    # An unalignable page with conflicting instrument evidence is not safe.
+    if len(page_starts)!=len(starts) and any(k!=pdf_isin for _,v in page_starts for k in v):
+        reject("declaration_page_isin_conflict_scope_unresolved")
+        return [], [], [], quarantines, meta
     previous_explicit = None
+    prior_named_fund = None
     for i,m in enumerate(starts,1):
+        if len(page_starts)==len(starts):
+            page_no, footers = page_starts[i-1]
+            if any(k!=pdf_isin for k in footers):
+                reject("declaration_page_footer_isin_conflicts_with_notice_header",
+                       declaration_ordinal=i, source_pdf_page=page_no,
+                       reported_header_isin=pdf_isin, reported_page_footer_isins=footers)
+                previous_explicit = None
+                prior_named_fund = None
+                continue
         if m[1] is not None:
             previous_explicit = None
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
@@ -220,10 +244,19 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
-        if not (holder or swiss or bare or plural_holder):
+        # A subsequent separately received declaration may omit the address
+        # while repeating the exact earlier addressed manager AND named fund.
+        # Require the repeated mandate and holding clauses before accepting it.
+        fund_repeat = re.match(
+            r"^, la société ([A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Limited), agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion, a déclaré,? (?:à titre de régularisation, )?avoir franchi en (?:hausse|baisse),",
+            fragment,re.I)
+        if fund_repeat and (prior_named_fund!=(i-1,fund_repeat[1],fund_repeat[2]) or
+                m[1] is None or not re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
+            fund_repeat=None
+        if not (holder or swiss or bare or plural_holder or fund_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or holder or bare or plural_holder)[1].strip()
+        name=(swiss or holder or bare or plural_holder or fund_repeat)[1].strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -341,6 +374,28 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             fund_match = re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",fragment,re.I)
             if fund_match:
                 fund_scope = fund_match[1].strip()
+        elif re.search(r"\bLimited$",name,re.I) and (holder or fund_repeat):
+            # Exact named-fund mandate AND the actual holding on behalf of
+            # that fund: retain source scope, not a manager-level holding.
+            fund_match=re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",declaration_body,re.I)
+            if fund_match and re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",declaration_body,re.I):
+                fund_scope=fund_match[1].strip()
+                if holder:
+                    prior_named_fund=(i,name,fund_scope)
+                elif fund_repeat:
+                    # Explicit additional dated holding is not the crossing.
+                    # Keep raw evidence and a distinct review marker; do not
+                    # silently merge it with either threshold event.
+                    extra=[]
+                    for x in re.finditer(r"Le déclarant,? a précisé détenir, au ("+DATE+r"),\s*",fragment,re.I):
+                        y=amount.match(fragment,x.end())
+                        # Included derivative components do not carry the
+                        # aggregate's vote and percentage grammar.
+                        if y:
+                            extra.append(french_date(x[1]))
+                    if extra:
+                        reject("additional_dated_non_crossing_holding_outside_threshold_adapter",
+                               declaration_ordinal=i, reported_additional_position_dates=extra)
         client_mandate_scope = (
             legal_form == "LP" and bool(re.search(
                 r"agissant pour le compte de clients dans le cadre d['’]un mandat de gestion", declaration_body, re.I))
