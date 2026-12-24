@@ -1,0 +1,39 @@
+name: Bounded NSM Chelverton annual fund PDF
+on:
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    if: github.head_ref == 'international-fca-chelverton-r27-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_chelverton.py
+            tests/test_fca_chelverton.py
+          sparse-checkout-cone-mode: false
+      - name: Verify parser and toolchain
+        run: |
+          command -v pdftotext
+          PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_fca_chelverton.py -v
+      - name: Single authorized fixed public record
+        run: python3 scripts/stage_fca_chelverton.py out
+      - name: Offline idempotent checkpoint replay
+        if: always()
+        run: |
+          test -f out/receipt.json && python3 scripts/stage_fca_chelverton.py out
+      - name: Archive factual-only immutable evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: international-nsm-chelverton-r27
+          path: out/
+          retention-days: 90
+          if-no-files-found: error
