@@ -64,7 +64,23 @@ def parse_snapshot(text: str, source_id: str, registry_number: str):
                 "canonical_security_id": None, "source_document_id": source_id,
                 "resolution_status": "issuer_only_share_class_unresolved"}
     starts = [(i, NOTIFICATION.fullmatch(x.strip())) for i, x in enumerate(lines) if x.strip().startswith("Notification of ")]
-    if not starts or any(m is None for _, m in starts):
+    if not starts:
+        # The regulator sometimes prints a one-page overview with no notification
+        # blocks at all. Classify only the exact header/denominator/page-marker
+        # layout; any other nonempty content remains an unrecognized document.
+        tail = [line.strip() for line in lines[overview + 1:] if line.strip()]
+        if (len(tail) != 2 or not tail[0].startswith("Current denominator:")
+                or re.fullmatch(r"1\s*/\s*1", tail[1]) is None):
+            raise StageError("unrecognized notification header")
+        return [], [], [security], [{
+            "reason": "no_printed_notification_blocks",
+            "source_document_id": source_id,
+            "scope": "single-page FSMA overview only",
+            "limitation": "no printed notification blocks; not evidence of zero ownership or zero reportable holdings"
+        }], {"snapshot_overview_date": snapshot, "snapshot_current_denominator": current,
+             "issuer_name": issuer, "notification_count": 0, "notification_checks": [],
+             "snapshot_content_status": "empty_printed_overview_held_not_zero_ownership"}
+    if any(m is None for _, m in starts):
         raise StageError("unrecognized notification header")
     positions, entities, quarantines, aggregate_checks = [], {}, [], []
     for ordinal, (start, match) in enumerate(starts, 1):

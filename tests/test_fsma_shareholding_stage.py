@@ -77,6 +77,21 @@ class TestFSMA(unittest.TestCase):
         for bad in (['b','b'],['z']):
             with self.assertRaises(ValueError):select_disjoint(dict.fromkeys('abcdef'),bad,3)
         with self.assertRaises(ValueError):select_disjoint(dict.fromkeys('abcdef'),[],13)
+    def test_empty_printed_overview_held_not_zero(self):
+        base = SAMPLE.split("Notification of ",1)[0]
+        rows, entities, securities, held, meta = parse_snapshot(base+"\n    1/1\n", "src", "0123456789")
+        self.assertEqual(rows, [])
+        self.assertEqual(entities, [])
+        self.assertEqual(len(securities), 1)
+        self.assertEqual(held[0]["reason"], "no_printed_notification_blocks")
+        self.assertIn("not evidence of zero ownership", held[0]["limitation"])
+        self.assertEqual(meta["snapshot_current_denominator"], 10000)
+        self.assertEqual(meta["notification_count"], 0)
+        self.assertEqual(meta["notification_checks"], [])
+        self.assertIn("held_not_zero", meta["snapshot_content_status"])
+        for extra in ("", "unrecognized body\n1/1", "1/2", "Notification of 20/08/2026\n1/1"):
+            with self.subTest(extra=extra), self.assertRaises(StageError):
+                parse_snapshot(base+extra, "src", "0123456789")
     def test_invalid_date(self):
         with self.assertRaises(StageError):
             parse_snapshot(SAMPLE.replace("20/08/2026", "24/12/2026"), "src", "0123456789")
