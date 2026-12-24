@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "status": "independent_source_review_matched_candidate_replay_pending_not_production",
+  "issuer_cik": "0001121404",
+  "accession": "0001628280-26-008403",
+  "stage": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+    "commit": "1ec807961d0d55d3570c69a67e3bd1d7a8d8e0d8",
+    "git_blob_sha": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0"
+  },
+  "source": {
+    "income": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm",
+    "balance": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+    "cashflow": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/0001628280-26-008403-index.htm",
+    "filing_date": "2026-02-17",
+    "accepted_display": "2026-02-17 12:34:08"
+  },
+  "review": {
+    "rows": 42,
+    "matched": 42,
+    "distinct_metric_periods": 42,
+    "expected_display_values_2025_2024_2023": {
+      "net_income_consolidated": [
+        7851,
+        5618,
+        5436
+      ],
+      "net_income_attributable_to_parent": [
+        7813,
+        5560,
+        5400
+      ],
+      "eps_basic": [
+        6.4,
+        4.44,
+        4.31
+      ],
+      "eps_diluted": [
+        6.37,
+        4.43,
+        4.3
+      ],
+      "current_assets": [
+        30952,
+        42588,
+        30670
+      ],
+      "assets": [
+        126805,
+        132798,
+        126464
+      ],
+      "property_plant_equipment": [
+        10052,
+        10091,
+        10160
+      ],
+      "current_liabilities": [
+        28345,
+        29162,
+        24207
+      ],
+      "equity_attributable_to_parent": [
+        71376,
+        77507,
+        74040
+      ],
+      "equity_including_noncontrolling": [
+        71710,
+        77857,
+        74353
+      ],
+      "operating_cash_flow": [
+        10750,
+        9081,
+        10258
+      ],
+      "cash_fx_effect": [
+        -47,
+        -13,
+        -32
+      ],
+      "cash_begin": [
+        7441,
+        8710,
+        12736
+      ],
+      "cash_end": [
+        7657,
+        7441,
+        8710
+      ]
+    },
+    "independent_residuals_eur_millions": [
+      {
+        "year": 2025,
+        "net_income": 0,
+        "balance": 0,
+        "cash_flow": 0,
+        "cash_roll": 0
+      },
+      {
+        "year": 2024,
+        "net_income": 0,
+        "balance": 0,
+        "cash_flow": 0,
+        "cash_roll": 0
+      },
+      {
+        "year": 2023,
+        "net_income": 0,
+        "balance": 0,
+        "cash_flow": 0,
+        "cash_roll": 0
+      }
+    ],
+    "scope": "Consolidated with parent-attributable income/equity and ordinary-share EPS separately identified; 2023 comparative re-presented for Opella. No continuing-only revenue, ambiguous investing/financing totals, capex or pre-FX cash change inferred.",
+    "submissions_coverage": "unverified",
+    "production_verified": false
+  },
+  "normalized_cache_review": {
+    "path": "CapitalSignal/data/fundamentals/companyfacts/0001121404.json.gz",
+    "git_blob_sha": "6473850ce25b57868577028231e1d780e5e9eb6c",
+    "retrieved_at": "2026-12-22T17:23:39.048043+00:00",
+    "observations": 9,
+    "financial_statement_observations": 0,
+    "matching_metric_unit_period_observations": 0,
+    "notes": "Exact gzip locally decoded; Git blob SHA recomputed. DEI shares only; not raw SEC census."
+  }
+}
