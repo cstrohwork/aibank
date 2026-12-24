@@ -146,6 +146,8 @@ def parse(path,descriptor):
     if not 0<len(raw)<=MAX_ZIP or source_sha!=descriptor["source_sha256"] or len(raw)!=descriptor["source_bytes"]:
         raise StageError("source changed or outside budget; retain distinct source vintage and review")
     source_url=descriptor["source_url"]
+    source_index_url=descriptor.get("source_index_url",INDEX)
+    if source_index_url not in {INDEX,"https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025&lang=en"}:raise StageError("unrecognized official catalogue URL")
     if not source_url.startswith("https://www.cnmv.es/webservices/verdocumento/ver?e="):raise StageError("unrecognized official source URL")
     month=descriptor["report_month"]
     if not re.fullmatch(r"\d{4}(03|06|09|12)",month):raise StageError("not quarterly source report month")
@@ -291,10 +293,11 @@ def parse(path,descriptor):
     counts["source_position_observations"]=len(positions);counts["quarantined_rows"]=len(quarantines);counts["canonical_equity_eligible_rows"]=0
     if counts["cash_rows"]+counts["derivative_commitment_rows"]!=len(positions) or source_counts!=descriptor["expected_source_counts"]:
         raise StageError("source census differs from pinned denominator")
-    doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"ES","source_url":source_url,"source_index_url":INDEX,
+    doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"ES","source_url":source_url,"source_index_url":source_index_url,
         "source_index_sha256":descriptor["source_index_sha256"],"source_record_id":month,"source_sha256":source_sha,"source_bytes":len(raw),
         "license_url":LEGAL,"license_status":"conditional faithful reproduction/calculations permitted; explicit gratis source notice required each use and before payment",
         "attribution":NOTICE,"frequency":"quarterly","portfolio_as_of_date":asof,"source_month":month,"retrieved_at":retrieved,"public_observed_at":retrieved,
+        **({"captured_at_exact":descriptor["captured_at_exact"],"source_vintage_available_from":retrieved} if "captured_at_exact" in descriptor else {}),
         "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
         "source_documentation_url":DOC,"source_members":metadata,"denominator_basis":"all source FONDCART/SOCCART and FONDDERI/SOCDERI report rows, registry at fund/compartment level; not whole Spanish market",
         "coverage_type":"quarterly_cis_cash_and_derivative_commitments_separate","source_counts":source_counts,
