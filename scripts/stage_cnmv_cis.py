@@ -147,7 +147,7 @@ def parse(path,descriptor):
         raise StageError("source changed or outside budget; retain distinct source vintage and review")
     source_url=descriptor["source_url"]
     source_index_url=descriptor.get("source_index_url",INDEX)
-    if source_index_url not in {INDEX,"https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025&lang=en"}:raise StageError("unrecognized official catalogue URL")
+    if source_index_url not in {INDEX,"https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025&lang=en","https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025"}:raise StageError("unrecognized official catalogue URL")
     if not source_url.startswith("https://www.cnmv.es/webservices/verdocumento/ver?e="):raise StageError("unrecognized official source URL")
     month=descriptor["report_month"]
     if not re.fullmatch(r"\d{4}(03|06|09|12)",month):raise StageError("not quarterly source report month")
