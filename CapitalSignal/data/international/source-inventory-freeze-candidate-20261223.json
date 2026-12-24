@@ -1594,10 +1594,10 @@
         {
           "as_of": "2026-12-24",
           "denominator": 1117,
-          "processed": 225,
+          "processed": 236,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "225 disjoint originals across 21 anchored selections; baseline 174 nonadditive observations from 165 contributing documents, 66 held (60 whole,6 partial). Same-raw source-grammar correction pending for batch21. Mutable category catalogue not market universe."
+          "detail": "236 disjoint originals across 22 anchored selections; 186 nonadditive observations from 174 contributors, 67 held (62 whole, 5 partial). Corrected batches20/21 preserve raw vintages; mutable category catalogue not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -1749,15 +1749,23 @@
           "processed": 11,
           "scope": "Twentieth anchored selection, 203 prior excluded, same-raw corrections ALSTOM and MPM",
           "unit": "catalogue_documents",
-          "detail": "11 distinct originals, nine observations, eight contributors, three whole holds, seven issuer ISINs. Zero recovery GETs."
+          "detail": "11 distinct originals, nine observations, eight contributors, three whole holds, seven issuer ISINs. Zero recovery GETs. r34 qualifier scope correction on 3 rows; counts unchanged, 0 GET."
         },
         {
           "as_of": "2026-12-24",
           "denominator": 11,
           "processed": 11,
-          "scope": "Twenty-first anchored selection, 214 prior excluded; baseline verified, same-raw correction pending",
+          "scope": "Twenty-first anchored selection, 214 prior excluded; same-raw correction verified",
           "unit": "catalogue_documents",
-          "detail": "11 distinct originals, 10 baseline nonadditive observations from 10 contributors, 2 held (1 whole,1 partial); 9 position issuer ISINs. Five documented source-grammar omissions/qualifiers pending source-free correction."
+          "detail": "11 originals, 13 observations/11 contributors, zero document holds; three recovered rows, two scope-only qualifiers, 10 position issuer ISINs, zero recovery GETs."
+        },
+        {
+          "as_of": "2026-12-24",
+          "denominator": 11,
+          "processed": 11,
+          "unit": "catalogue_documents",
+          "scope": "Twenty-second anchored selection, 225 prior excluded",
+          "detail": "11 originals, 9 nonadditive observations, 8 contributors, 3 whole holds/4 quarantine records, 8 ISINs. 0 canonical."
         }
       ],
       "evidence_urls": [
@@ -1830,7 +1838,12 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033720565",
         "https://github.com/cstrohwork/aibank/actions/runs/51589980607/artifacts/17770350808",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035675756",
-        "https://github.com/cstrohwork/aibank/actions/runs/51600007857/artifacts/17774092995"
+        "https://github.com/cstrohwork/aibank/actions/runs/51600007857/artifacts/17774092995",
+        "https://github.com/cstrohwork/aibank/actions/runs/51610966259/artifacts/17777188770",
+        "https://github.com/cstrohwork/aibank/actions/runs/51610966259/artifacts/17777388261",
+        "https://github.com/cstrohwork/aibank/actions/runs/51611567874/artifacts/17778018523",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037289658",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037398972"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -1838,7 +1851,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "First resolve five batch21 same-raw source-grammar/scope omissions, no source calls; then continue anchor 650696_20261016 technical timestamp 2026-10-16T10:13:51Z offset 224, 225 prior IDs, 21 index hashes, guard SHA256 0de5009f08d982d170ce360a58b324a5c29753aaa23d2839ae9f68188e93b5bf. Catalogue 1117 mutable transmissions, not market universe.",
+      "next_action": "Continue next anchor 648026_20260929 technical timestamp 2026-09-29T12:32:47Z offset 235; 236 prior IDs, 22 index hashes, guard SHA256 01eb6e270f90af553283bd9317d6551e6ad10a8fa8701a62a3f28149c6878308. Mutable category catalogue, not market universe.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -2864,15 +2877,15 @@
           "next_guard_sha256": "5efa73fadd055f2a29f4a76fe89a5b52aed0596806e93e283f7e6574b3b81966"
         },
         {
-          "artifact_id": 17770350808,
-          "artifact_sha256": "cfe1b16a2951b429635f2e17f35f468e7a04d457090a74fab78e688408ec832f",
-          "artifact_bytes": 2492438,
-          "artifact_expires_at": "2027-03-24T12:59:08Z",
-          "workflow_run_id": 51589980607,
-          "job_id": 159452698496,
-          "head_sha": "183e7bded87db01809b4cfdb3ab2b3bc94ed4efb",
-          "receipt_sha256": "20287f8d61b94464b81e8ba3c85d29b376a6f128be1d1c2a818e5869ed3e42c8",
-          "recovery_status_sha256": "9fe72d7b86a377af123ed641df1283e02e7a27ad2474a32868d69fcd6b02a359",
+          "artifact_id": 17777188770,
+          "artifact_sha256": "77de30a75e153dc0ccba24428d326855c1e588bfc8ae48503e9317c4e3edbc93",
+          "artifact_bytes": 2497206,
+          "artifact_expires_at": "2027-03-24T15:05:26Z",
+          "workflow_run_id": 51610966259,
+          "job_id": 159522827501,
+          "head_sha": "afdf9b1b027dc8706bebc121c4ff189cfe9d3fa1",
+          "receipt_sha256": "7ea722d5d1cdc879aa46bd82ededf571f236a0ef416d0616cc78741628164fad",
+          "recovery_status_sha256": "470bbd1e89f498873b96684362ed697d7ed8b9121bdf22f2873e6dbb5f4a0863",
           "selected_documents": 11,
           "staged_documents": 11,
           "nonadditive_threshold_rows": 9,
@@ -2931,28 +2944,54 @@
             "650755_20261016",
             "650753_20261016"
           ],
-          "source_reconciliation": "37 focused tests; all 125 corrected artifact files exact local replay; 9 unchanged manifests; 77 prior batch19 and 77 fresh corrected stage files identical. Root verified ZIP digest/CRC 11 manifests and 66 payloads. Recovered ALSTOM Goldman International 23,067,093 equivalent rights 4.99% both, MPM BioImpact literal unnamed funds scope, no beneficial parent/ordinary share inference.",
-          "next_guard_sha256": "7bcaa44e06124a589c63e6de32b2462da012d4ff44adb67b601bff2a2bfa1b26"
+          "source_reconciliation": "37 focused tests; all 125 corrected artifact files exact local replay; 9 unchanged manifests; 77 prior batch19 and 77 fresh corrected stage files identical. Root verified ZIP digest/CRC 11 manifests and 66 payloads. Recovered ALSTOM Goldman International 23,067,093 equivalent rights 4.99% both, MPM BioImpact literal unnamed funds scope, no beneficial parent/ordinary share inference. r34 scope-only correction (2 docs, 3 rows), exact corrected ZIP and fresh stage; no counts changed or source refetch.",
+          "next_guard_sha256": "7bcaa44e06124a589c63e6de32b2462da012d4ff44adb67b601bff2a2bfa1b26",
+          "r34_superseded_interpretation": {
+            "artifact_id": 17770350808,
+            "artifact_sha256": "cfe1b16a2951b429635f2e17f35f468e7a04d457090a74fab78e688408ec832f",
+            "artifact_bytes": 2492438,
+            "artifact_expires_at": "2027-03-24T12:59:08Z",
+            "workflow_run_id": 51589980607,
+            "job_id": 159452698496,
+            "head_sha": "183e7bded87db01809b4cfdb3ab2b3bc94ed4efb",
+            "receipt_sha256": "20287f8d61b94464b81e8ba3c85d29b376a6f128be1d1c2a818e5869ed3e42c8",
+            "recovery_status_sha256": "9fe72d7b86a377af123ed641df1283e02e7a27ad2474a32868d69fcd6b02a359",
+            "nonadditive_threshold_rows": 9,
+            "contributing_documents": 8,
+            "quarantined_documents": 3,
+            "wholly_quarantined_documents": 3,
+            "partial_quarantine_documents": 0,
+            "quarantine_entries": 3,
+            "supersedes_interpretation_artifact_id": 17769017101
+          },
+          "r34_scope_correction": {
+            "record_ids": [
+              "650751_20261016",
+              "653198_20261103"
+            ],
+            "scope_only_rows": 3,
+            "unchanged_manifests": 9
+          }
         },
         {
-          "artifact_id": 17774092995,
-          "artifact_sha256": "459313a3ac0f125ecdaf42d8d0af693bc74dcd86d6ab9c2c8a0093b6f3008a4e",
-          "artifact_bytes": 2550604,
-          "artifact_expires_at": "2027-03-24T14:00:26Z",
-          "workflow_run_id": 51600007857,
-          "job_id": 159486172927,
-          "head_sha": "906d86ab2703ddaca475090c49055e9423be6c7d",
-          "receipt_sha256": "62ac651f2d083575f52e816d2e2fa67658c918258cd1d05cce95e95c72c94033",
-          "status_sha256": "add22b1a5276a49ac8f57cae1487ab38203f5f98901f344075980f2554532a35",
+          "artifact_id": 17777388261,
+          "artifact_sha256": "eaa9094f78ba152aeb5d466f8dd455ea31878f573e4720ff7410044b0b509861",
+          "artifact_bytes": 2556958,
+          "artifact_expires_at": "2027-03-24T15:05:26Z",
+          "workflow_run_id": 51610966259,
+          "job_id": 159522827501,
+          "head_sha": "afdf9b1b027dc8706bebc121c4ff189cfe9d3fa1",
+          "receipt_sha256": "53128a346c8f39b723bfcc8ed59887987dca929d0ca8337261c66a6617079a8e",
+          "status_sha256": "b8b1f0eba846790f7ab60d5418c78a1fae5c4ae3001d9b825e7b9944bdf145fa",
           "budget_sha256": "6aabcde231719e6bdf42e3bd273294978dc3a59482d10acbd8ba94149fcfd9d1",
           "selected_documents": 11,
           "staged_documents": 11,
-          "nonadditive_threshold_rows": 10,
-          "contributing_documents": 10,
-          "quarantined_documents": 2,
-          "wholly_quarantined_documents": 1,
-          "partial_quarantine_documents": 1,
-          "quarantine_entries": 2,
+          "nonadditive_threshold_rows": 13,
+          "contributing_documents": 11,
+          "quarantined_documents": 0,
+          "wholly_quarantined_documents": 0,
+          "partial_quarantine_documents": 0,
+          "quarantine_entries": 0,
           "failed_documents": 0,
           "canonical_eligible": 0,
           "record_ids": [
@@ -2980,12 +3019,31 @@
           "capture_start": "2026-12-24T14:00:50Z",
           "capture_end": "2026-12-24T14:01:06Z",
           "recovery_source_requests": 0,
-          "unique_issuer_isins": 9,
+          "unique_issuer_isins": 10,
           "document_issuer_isins": 10,
           "workflow_conclusion": "success",
           "next_guard_sha256": "0de5009f08d982d170ce360a58b324a5c29753aaa23d2839ae9f68188e93b5bf",
-          "source_reconciliation": "37 focused tests, 11 manifests and 66 payload checks; exact ZIP verified by HTTP Range after transient 503; exact fresh source-free replay; fallback audit #307 cancelled at checkout before download. Base 10 observations safe nonadditive; correction pending.",
-          "pending_same_raw_correction": {
+          "source_reconciliation": "41 focused tests, 22 manifests/132 checks across both corrected batches, exact fresh 77-file replay per batch. Batch21 +3 nonadditive observations on unchanged original raw, two qualifier scope fixes, 6 unchanged manifests, zero source GETs.",
+          "raw_vintage_unchanged": true,
+          "r34_superseded_interpretation": {
+            "artifact_id": 17774092995,
+            "artifact_sha256": "459313a3ac0f125ecdaf42d8d0af693bc74dcd86d6ab9c2c8a0093b6f3008a4e",
+            "artifact_bytes": 2550604,
+            "artifact_expires_at": "2027-03-24T14:00:26Z",
+            "workflow_run_id": 51600007857,
+            "job_id": 159486172927,
+            "head_sha": "906d86ab2703ddaca475090c49055e9423be6c7d",
+            "receipt_sha256": "62ac651f2d083575f52e816d2e2fa67658c918258cd1d05cce95e95c72c94033",
+            "status_sha256": "add22b1a5276a49ac8f57cae1487ab38203f5f98901f344075980f2554532a35",
+            "nonadditive_threshold_rows": 10,
+            "contributing_documents": 10,
+            "quarantined_documents": 2,
+            "wholly_quarantined_documents": 1,
+            "partial_quarantine_documents": 1,
+            "quarantine_entries": 2,
+            "workflow_conclusion": "success"
+          },
+          "resolved_same_raw_correction": {
             "source_requests_planned": 0,
             "notice_recovery_candidates": [
               "226C1684",
@@ -2996,7 +3054,69 @@
               "226C1677",
               "226C1680"
             ],
-            "reason": "ARKEMA repeat named notifier second date without address, DBV same letter same named JP Morgan third ordinal, VALEO unique denominator optional wording/punctuation; BofA ABIVAX controlled-entity scope and fund/client ordering/typo qualifier. Preserve base raw artifact; no new acquisition for correction."
+            "reason": "ARKEMA repeat named notifier second date without address, DBV same letter same named JP Morgan third ordinal, VALEO unique denominator optional wording/punctuation; BofA ABIVAX controlled-entity scope and fund/client ordering/typo qualifier. Preserve base raw artifact; no new acquisition for correction.",
+            "recovered_observations": 3,
+            "unchanged_manifests": 6
+          }
+        },
+        {
+          "artifact_id": 17778018523,
+          "artifact_sha256": "06899e1a06efc7c44769277b7f300851c4b92e506d409dcca83205ab24ba96b5",
+          "artifact_bytes": 2541466,
+          "artifact_expires_at": "2027-03-24T15:09:01Z",
+          "workflow_run_id": 51611567874,
+          "job_id": 159524868186,
+          "head_sha": "d114e4e5419d413c57957c35b2c9e132bdd5779d",
+          "receipt_sha256": "47db69aa7155611f80c591bfa1b44df976795965391e2d38c991a7294e2efbc2",
+          "status_sha256": "659e77e506a4e40342f9c28daab4499d677902804e0817ed344d22c279cd7507",
+          "budget_sha256": "7f30d79c9edd19cafd1af3f6cceee69adb8e5fce24b8b6aa6560c127e1a3fe59",
+          "selected_documents": 11,
+          "staged_documents": 11,
+          "nonadditive_threshold_rows": 9,
+          "contributing_documents": 8,
+          "quarantined_documents": 3,
+          "wholly_quarantined_documents": 3,
+          "partial_quarantine_documents": 0,
+          "quarantine_entries": 4,
+          "failed_documents": 0,
+          "canonical_eligible": 0,
+          "record_ids": [
+            "650685_20261016",
+            "650683_20261016",
+            "650681_20261016",
+            "650679_20261016",
+            "650676_20261016",
+            "648597_20261002",
+            "648034_20260929",
+            "648031_20260929",
+            "648029_20260929",
+            "648028_20260929",
+            "648026_20260929"
+          ],
+          "excluded_anchor_id": "650696_20261016",
+          "prior_chain_count": 225,
+          "source_requests": 12,
+          "maximum_network_attempts": 24,
+          "raw_source_bytes": 1322656,
+          "metadata_bytes": 24901,
+          "acquisition_elapsed_seconds": 18.344,
+          "index_sha256": "ffb9d479cb9c1c9a61031080349b79c53089bc36476adf654d67a5edaabea08f",
+          "index_captured_at": "2026-12-24T15:09:23+00:00",
+          "capture_start": "2026-12-24T15:09:25+00:00",
+          "capture_end": "2026-12-24T15:09:41+00:00",
+          "recovery_source_requests": 0,
+          "unique_issuer_isins": 8,
+          "workflow_conclusion": "success",
+          "next_guard_sha256": "01eb6e270f90af553283bd9317d6551e6ad10a8fa8701a62a3f28149c6878308",
+          "source_reconciliation": "ZIP SHA/CRC, all 11 manifests/66 payloads and independent exact 77-file source-free replay. Prior 225 guard and no overlaps.",
+          "pending_same_raw_review": {
+            "records": [
+              "650679_20261016",
+              "648597_20261002",
+              "648028_20260929"
+            ],
+            "source_requests_planned": 0,
+            "detail": "Preserve index/PDF identity and privacy hold; ATEME date-specific denominators and DBV same-letter ordinal independently review, never repair printed inconsistent counts."
           }
         }
       ]
@@ -3206,11 +3326,11 @@
       "coverage_metrics": [
         {
           "unit": "documents",
-          "scope": "103 verified public notices from #122 and disjoint bounded batches; 106 distinct attempts, discovery population unknown",
+          "scope": "109 verified public notices from #122 and disjoint batches; 112 distinct attempts, discovery population unknown",
           "denominator": null,
-          "processed": 103,
+          "processed": 109,
           "as_of": "2026-12-24",
-          "detail": "103 distinct verified notices (100 numeric, 3 reported below threshold with censored current amounts); three prior publication parse failures remain. Not market denominator or beneficial ownership census."
+          "detail": "109 verified distinct notices (106 numeric, 3 censored); three prior parse failures; not market or beneficial census."
         },
         {
           "unit": "documents",
@@ -3355,6 +3475,14 @@
           "denominator": 3,
           "processed": 3,
           "detail": "Three exact source observations/holds, below minimum threshold is null (unknown) not zero, prior numeric percentages separate; 72 independent source fields checked; zero canonical."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "documents",
+          "scope": "Six r34 disjoint corporate TR-1 notices, including both pending source IDs",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "Six held source rights events; four indexed/44 facts, two source-only, no canonical."
         }
       ],
       "evidence_urls": [
@@ -3403,7 +3531,9 @@
         "https://github.com/cstrohwork/aibank/pull/295",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033673191",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035462650",
-        "https://github.com/cstrohwork/aibank/actions/runs/51600331749/artifacts/17774530571"
+        "https://github.com/cstrohwork/aibank/actions/runs/51600331749/artifacts/17774530571",
+        "https://github.com/cstrohwork/aibank/actions/runs/51610800472/artifacts/17778072489",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037307641"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
@@ -3411,7 +3541,7 @@
       "license_state": "conditional",
       "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Continue disjoint notices excluding 106 attempted IDs; three earlier publication parse failures remain; 3 prior censored notices now hold-only verified. No repeat, inferred zero, market denominator or registrar/beneficial conflation.",
+      "next_action": "Acquire next disjoint public corporate TR-1 records within source budget, excluding 112 attempts; retry prior failures only on evidence of corrected parser or access; keep censored and event dates distinct. No beneficial inference.",
       "source_budget": "12 documents per run, serial and bounded backoff",
       "source_id": "gb_fca_tr1",
       "source_kind": "threshold_notifications",
@@ -4331,11 +4461,128 @@
             }
           ],
           "source_reconciliation": "Three exact HTTP GETs, source censored current rights never zero, source explicit previous percentages retained separately. Local ZIP SHA CRC, 18 manifest payload checks and 21 exact fresh files. No inferred shares, parent, native currency, portfolio or trade date."
+        },
+        {
+          "artifact_id": 17778072489,
+          "artifact_sha256": "d35ea04d4ab9b6639fce0f003a854789df6f94421f64f392962644968176dbf8",
+          "artifact_bytes": 35942,
+          "artifact_expires_at": "2027-03-24T15:04:30Z",
+          "workflow_run_id": 51610800472,
+          "job_id": 159522279104,
+          "head_sha": "8648d8a88898725c14cc06595a575bd8e932fc08",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "e7520704c8d9a8d1cb8bee28ee54658bd463b3550bb0cbabe5b58a7753f6ae96",
+          "selected_documents": 6,
+          "source_position_rows": 6,
+          "quarantined_rows": 6,
+          "canonical_eligible": 0,
+          "raw_payload_redistributed": false,
+          "failed_documents": 0,
+          "source_requests": 6,
+          "previous_attempted_ids_excluded": 106,
+          "prior_unresolved_publication_parse_failures": 3,
+          "censored_current_observations": 0,
+          "run_receipt_started_at": "2026-12-24T15:04:40.302945+00:00",
+          "run_receipt_completed_at": "2026-12-24T15:04:49.505577+00:00",
+          "indexed_factual_crosscheck_rows": 4,
+          "independent_source_fields_checked": 44,
+          "offline_replay_files": 42,
+          "record_ids": [
+            "4463b071-2618-4b15-989b-4c04a18cdfd3",
+            "62ad341a-274b-4d5d-83c8-6519facbfd24",
+            "27dee290-c03b-496f-beb4-2110d6e66795",
+            "dfed0865-3bf1-444a-ba04-d601c9753e42",
+            "7da26843-c192-4536-9f9a-1e943ffb437a",
+            "4d0b7ab2-84c7-4c31-8d43-1ce50bc24199"
+          ],
+          "staged_records": [
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/a49ac996db6d64ef52cad039c4cf9b67c890306114fe781f6c38e0e257116479/manifest.json",
+              "manifest_sha256": "27458979ae9364ccf4d0845bea1d3573024ee9d8e864bc8db4043f168a79f8b2",
+              "raw_source_sha256": "fd4687d8caccb516345c7239cf53916d3f1eb0a36e4365c0a995a692c2c00843",
+              "record_id": "4463b071-2618-4b15-989b-4c04a18cdfd3",
+              "source_payload_sha256": "a49ac996db6d64ef52cad039c4cf9b67c890306114fe781f6c38e0e257116479"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/b39c45f0843dfd03dfb53a01e476468017d64db36de24983b7eae582911f56cf/manifest.json",
+              "manifest_sha256": "c53c66fc6a453bce3048dacadbf425ffe3351c58efc7f22f13e1a636739ad7bd",
+              "raw_source_sha256": "825e7c4f864538e7888b14955e075289d3e7cee9097ab0f3ad2c4d2f94ea93e2",
+              "record_id": "62ad341a-274b-4d5d-83c8-6519facbfd24",
+              "source_payload_sha256": "b39c45f0843dfd03dfb53a01e476468017d64db36de24983b7eae582911f56cf"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/9eaf27b063ff25ca76b4e545d8f6a934034dc75b750054c0af61b6aaf33a434b/manifest.json",
+              "manifest_sha256": "518dcdaf9204e0883e881e385c096dcb259b65cfe8ffb7de8da1134eaa8055a5",
+              "raw_source_sha256": "0300786c44a641fd07b4136c411248e5cc054d3417599975e673bc54bc5e1228",
+              "record_id": "27dee290-c03b-496f-beb4-2110d6e66795",
+              "source_payload_sha256": "9eaf27b063ff25ca76b4e545d8f6a934034dc75b750054c0af61b6aaf33a434b"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/83c688e6310b561ace83abb707015e3caf546ca6734c8b623ffe8031f136cb8f/manifest.json",
+              "manifest_sha256": "a05ce413fce8e51793299440bfa1aa5f114bd560d0e1d516d5e9f0bc5097e260",
+              "raw_source_sha256": "c1174d93ab0205c73f0ccb2a538d8976d9be87823ab244753d9157bfc8ecb9c5",
+              "record_id": "dfed0865-3bf1-444a-ba04-d601c9753e42",
+              "source_payload_sha256": "83c688e6310b561ace83abb707015e3caf546ca6734c8b623ffe8031f136cb8f"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/0a16c06f70e1febceec09f6e24d61b9ded325874b8bbb056ae5c2c7aa75ccb8e/manifest.json",
+              "manifest_sha256": "e9887a66800cc57c62ef38a6ec4f2a4d089e0860dd473d416efa832211f5aabb",
+              "raw_source_sha256": "2d46626c889fdd948937d2403280e712a364134463a57ff0c3d301b2f63101c1",
+              "record_id": "7da26843-c192-4536-9f9a-1e943ffb437a",
+              "source_payload_sha256": "0a16c06f70e1febceec09f6e24d61b9ded325874b8bbb056ae5c2c7aa75ccb8e"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/11de5f4940c4d0d96a468170c1abce2a0fc2900c85af66f3793a0edbc3c4a199/manifest.json",
+              "manifest_sha256": "58848455d0b0c90d72fba75ec31e15ed5bb41e6458c244be4277e61488116c83",
+              "raw_source_sha256": "c467dcbab2a0f892547448215347b993e9c56af9ee594ca6422d34d7a4191360",
+              "record_id": "4d0b7ab2-84c7-4c31-8d43-1ce50bc24199",
+              "source_payload_sha256": "11de5f4940c4d0d96a468170c1abce2a0fc2900c85af66f3793a0edbc3c4a199"
+            }
+          ],
+          "source_reconciliation": "6 original notices, 4 independently indexed/44 factual fields and 2 previously discovered source-only. All 6 position rows quarantined; archive SHA/CRC and clean replay matched."
         }
-      ],
-      "pending_disjoint_source_record_ids": [
-        "7da26843-c192-4536-9f9a-1e943ffb437a",
-        "4d0b7ab2-84c7-4c31-8d43-1ce50bc24199"
       ],
       "pending_censored_threshold_source_records": [],
       "resolved_censored_threshold_source_records": [
@@ -4368,6 +4615,10 @@
           "resolved_artifact_id": 17774530571,
           "stage_state": "bounded_censored_nonadditive_hold"
         }
+      ],
+      "resolved_disjoint_source_record_ids": [
+        "7da26843-c192-4536-9f9a-1e943ffb437a",
+        "4d0b7ab2-84c7-4c31-8d43-1ce50bc24199"
       ]
     },
     {
@@ -9945,10 +10196,10 @@
         {
           "as_of": "2026-12-24",
           "denominator": 17,
-          "processed": 14,
+          "processed": 16,
           "scope": "K430441/2026 official 17 report links listed on OAM",
           "unit": "catalogue_documents",
-          "detail": "Fourteen disjoint original reports across seven batches; three unprocessed; catalogue links not country/fund universe. Equity Jan5 table from first report remains unselected."
+          "detail": "Sixteen disjoint selected original reports across eight batches; one unselected original. Earlier equity Jan5 and Pro Jan5 raster not staged. Catalogue links not country/fund universe."
         },
         {
           "as_of": "2026-12-24",
@@ -10213,6 +10464,46 @@
           "denominator": 442,
           "processed": 442,
           "detail": "180 Jan5, 232 Jul1, 30 undated; all held, nonadditive."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "selected_source_documents",
+          "scope": "Eighth disjoint originals 934474 and 934475",
+          "denominator": 2,
+          "processed": 2,
+          "detail": "Exact public OAM original reports and source metadata, no repeat."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_tables",
+          "scope": "Eighth selected physical Section II security tables",
+          "denominator": 3,
+          "processed": 3,
+          "detail": "Pro July1 and Start Jan5/July1; Pro Jan5 raster table visible but text/OCR not verified, held outside denominator."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_rows",
+          "scope": "Eighth selected transferable security nominal/value observations",
+          "denominator": 100,
+          "processed": 100,
+          "detail": "28 Pro July1, 38 Start Jan5, 34 Start July1. All held. 12 duplicate groups/24 raw lines and 62 Section IV aggregation/classification lines not additional positions."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_tables",
+          "scope": "Cumulative selected physical security tables across eight batches",
+          "denominator": 30,
+          "processed": 30,
+          "detail": "30 selected physical tables across 16 originals; two earlier Jan5 tables unselected."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_rows",
+          "scope": "Cumulative source observations across eight batches",
+          "denominator": 542,
+          "processed": 542,
+          "detail": "218 Jan5, 294 July1, 30 undated; all held, nonadditive."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -10221,8 +10512,8 @@
       "vintages": [
         {
           "portfolio_as_of_date": "2026-01-05",
-          "source_position_observations": 180,
-          "quarantine_entries": 180,
+          "source_position_observations": 218,
+          "quarantine_entries": 218,
           "canonical_eligible_rows": 0,
           "source_report_period_end": "2026-06-30",
           "reported_date_basis": "mixed_explicit_source_table_date_bases",
@@ -10247,7 +10538,8 @@
             "https://github.com/cstrohwork/aibank/actions/runs/51571140801/artifacts/17761582069",
             "https://github.com/cstrohwork/aibank/actions/runs/51581469698/artifacts/17766795101",
             "https://github.com/cstrohwork/aibank/actions/runs/51589247349/artifacts/17768922398",
-            "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862"
+            "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862",
+            "https://github.com/cstrohwork/aibank/actions/runs/51610761203/artifacts/17778472626"
           ],
           "evidence_urls": [
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8024458256",
@@ -10256,7 +10548,8 @@
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8030694543",
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8032428256",
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033606750",
-            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035630844"
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035630844",
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037252792"
           ],
           "artifact_position_counts": [
             {
@@ -10318,14 +10611,25 @@
                 "first_trading_day_after_cutoff": 33,
                 "explicit_Section_II_dated_NAV_table_not_printed_next_trading_day": 3
               }
+            },
+            {
+              "artifact_id": 17778472626,
+              "source_position_observations": 38,
+              "valuation_currencies": [
+                "HUF"
+              ],
+              "valuation_currency_unresolved_rows": 0,
+              "reported_date_basis_counts": {
+                "first_trading_day_after_cutoff": 38
+              }
             }
           ],
           "reported_date_basis_detail": "Prior 934468 and earlier known physical tables explicitly first trading day after cutoff except 934469 whose Section II heading gives explicit dated NAV only, not next trading day. Preserve per-document evidence."
         },
         {
           "portfolio_as_of_date": "2026-07-01",
-          "source_position_observations": 232,
-          "quarantine_entries": 232,
+          "source_position_observations": 294,
+          "quarantine_entries": 294,
           "canonical_eligible_rows": 0,
           "source_report_period_end": "2026-06-30",
           "reported_date_basis": "mixed_explicit_source_table_date_bases",
@@ -10350,7 +10654,8 @@
             "https://github.com/cstrohwork/aibank/actions/runs/51571140801/artifacts/17761582069",
             "https://github.com/cstrohwork/aibank/actions/runs/51581469698/artifacts/17766795101",
             "https://github.com/cstrohwork/aibank/actions/runs/51589247349/artifacts/17768922398",
-            "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862"
+            "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862",
+            "https://github.com/cstrohwork/aibank/actions/runs/51610761203/artifacts/17778472626"
           ],
           "evidence_urls": [
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8024458256",
@@ -10359,7 +10664,8 @@
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8030694543",
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8032428256",
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033606750",
-            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035630844"
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035630844",
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037252792"
           ],
           "artifact_position_counts": [
             {
@@ -10420,12 +10726,23 @@
                 "first_trading_day_after_cutoff": 31,
                 "explicit_Section_II_dated_NAV_table_not_printed_next_trading_day": 2
               }
+            },
+            {
+              "artifact_id": 17778472626,
+              "source_position_observations": 62,
+              "valuation_currencies": [
+                "HUF"
+              ],
+              "valuation_currency_unresolved_rows": 0,
+              "reported_date_basis_counts": {
+                "first_trading_day_after_cutoff": 62
+              }
             }
           ],
           "reported_date_basis_detail": "Prior 934468 and earlier known physical tables explicitly first trading day after cutoff except 934469 whose Section II heading gives explicit dated NAV only, not next trading day. Preserve per-document evidence."
         }
       ],
-      "next_action": "14/17 original report links selected, three pending + original equity Jan5 table unselected. Distinct date bases per document; 30 earlier undated held. No repeats or lookthrough/nominal-as-shares; #75 reconciliation. Prior r32 overlap audit covers only its 373 positions.",
+      "next_action": "16/17 original report links selected; sole pending 934464 Etalon plus prior equity Jan5 and Pro Jan5 raster tables still unselected. 542 all held/30 undated; newest full source-stage overlap audit includes all eight artifacts. No repeats, inferred type/shares or rollups.",
       "evidence_urls": [
         "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K430441%2F2026",
         "https://kozzetetelek.mnb.hu/en/kezdooldal",
@@ -10458,7 +10775,11 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033763489",
         "https://github.com/cstrohwork/aibank/blob/58aaefb237bc9eb1418bafc514309e901ed9af5d/CapitalSignal/data/international/reviews/raiffeisen-cross-fund-stage-overlap-r32.json",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035630844",
-        "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862"
+        "https://github.com/cstrohwork/aibank/actions/runs/51601227557/artifacts/17774411862",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037252792",
+        "https://github.com/cstrohwork/aibank/actions/runs/51610761203/artifacts/17778472626",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037302972",
+        "https://github.com/cstrohwork/aibank/blob/a599be54ae0ed0f0395034b2b788a066777217d3/CapitalSignal/data/international/reviews/raiffeisen-cross-fund-stage-overlap-r34.json"
       ],
       "batch_receipts": [
         {
@@ -11828,6 +12149,422 @@
             "positions_staged_before_recovery": 64
           },
           "source_reconciliation": "Original source acquisition 3 requests; 934468 independently indexed source rows exact; 934469 explicit dated Section II heading without next-trading-day claim, corrected from pinned bounded factual diagnostic corroborated by official indexed source, no raw-PDF recovery; two fresh local outputs and CI ZIP same 15 files, 12 manifest payload checks, prior 7 unchanged. 69 direct debt nominals, not shares. 33 IV repeats excluded; B zero NAV vs dashes, L class conflicting currency preserved, no aggregation."
+        },
+        {
+          "canonical_eligible": 0,
+          "canonical_merge_performed": false,
+          "catalogue_report_links": 17,
+          "elapsed_seconds": 7.473,
+          "failed": [],
+          "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+          "market_denominator": null,
+          "maximum_network_attempts": 6,
+          "raw_metadata_bytes": 26644,
+          "raw_metadata_sha256": "9b4508b24f449b52ecc8461b83cbb3b5a04b0b1549a75e905f608e53c14201e3",
+          "raw_payload_redistributed": false,
+          "selected_documents": 2,
+          "selected_table_denominator": 3,
+          "source": "mnb_raiffeisen_h1_fund_securities",
+          "source_requests": 3,
+          "staged": [
+            {
+              "attachment_id": "934474",
+              "bundle": "mnb_raiffeisen_h1_fund_securities/ef9ead5bf385cf0231efca57b16f61995c5304f2070d04d0c30bb444b8c73d04",
+              "counts": {
+                "entities": 2,
+                "positions": 28,
+                "quarantined": 28,
+                "securities": 28,
+                "source_documents": 1
+              },
+              "date_counts": {
+                "2026-07-01": {
+                  "computed_value_sum": "15401859106",
+                  "duplicate_groups": 0,
+                  "duplicate_lines": 0,
+                  "portfolio_as_of_date": "2026-07-01",
+                  "printed_date": "2026-07-01",
+                  "reported_subtotal": "15401859106",
+                  "rounding_residual": "0",
+                  "rows": 28,
+                  "valuation_currency": "HUF"
+                }
+              },
+              "manifest_sha256": "c329b927368ab9dfe1422cd11c6aba2e167a2e9ba9d66a802a3555e9047ae09e",
+              "raw_metadata_bytes": 26644,
+              "raw_metadata_sha256": "9b4508b24f449b52ecc8461b83cbb3b5a04b0b1549a75e905f608e53c14201e3",
+              "raw_pdf_bytes": 475321,
+              "raw_pdf_sha256": "67d32027ab37e5aef7c58a16db7abd619421859576fb1e164b7a1c0dbac17e17",
+              "source_record_id": "K430441/2026:934474"
+            },
+            {
+              "attachment_id": "934475",
+              "bundle": "mnb_raiffeisen_h1_fund_securities/e4ad5fef682a63e4396ae1b89a8e6b27bdd4a30222e429241c9c6eb41198f566",
+              "counts": {
+                "entities": 2,
+                "positions": 72,
+                "quarantined": 72,
+                "securities": 72,
+                "source_documents": 1
+              },
+              "date_counts": {
+                "2026-01-05": {
+                  "computed_value_sum": "47185819613",
+                  "duplicate_groups": 6,
+                  "duplicate_lines": 12,
+                  "portfolio_as_of_date": "2026-01-05",
+                  "printed_date": "2026-01-05",
+                  "reported_subtotal": "47185819613",
+                  "rounding_residual": "0",
+                  "rows": 38,
+                  "valuation_currency": "HUF"
+                },
+                "2026-07-01": {
+                  "computed_value_sum": "40866833650",
+                  "duplicate_groups": 6,
+                  "duplicate_lines": 12,
+                  "portfolio_as_of_date": "2026-07-01",
+                  "printed_date": "2026-07-01",
+                  "reported_subtotal": "40866833650",
+                  "rounding_residual": "0",
+                  "rows": 34,
+                  "valuation_currency": "HUF"
+                }
+              },
+              "manifest_sha256": "fb77a3973a9b5e7d0abdf09047a0b71b21fbbb8ae1e861cd80e8631a290ebcad",
+              "raw_metadata_bytes": 26644,
+              "raw_metadata_sha256": "9b4508b24f449b52ecc8461b83cbb3b5a04b0b1549a75e905f608e53c14201e3",
+              "raw_pdf_bytes": 451017,
+              "raw_pdf_sha256": "7a4678072acc38c464b41a5018e274060baf5a00ec5c23d89f4abc27999ed1d0",
+              "source_record_id": "K430441/2026:934475"
+            }
+          ],
+          "valid_isins": 100,
+          "unique_reported_isins": 42,
+          "native_denomination_counts": {
+            "HUF": 76,
+            "EUR": 24
+          },
+          "type_counts": {
+            "reported_transferable_security_nominal_type_unresolved_not_shares": 100
+          },
+          "source_class_and_section_iv_receipts": [
+            {
+              "attachment_id": "934474",
+              "at": "2026-12-24T15:04:41.264923+00:00",
+              "iv_lines": 29,
+              "iv_distinct_lines": 28,
+              "iv_aggregate_residuals": [],
+              "unselected_source_tables": [
+                {
+                  "actual_date": "2026-01-05",
+                  "coverage_state": "raster_security_table_visible_in_official_pdf_independent_visual_review_not_text_extracted",
+                  "denominator": null,
+                  "printed_date": "2026-01-05",
+                  "source_positions_staged": 0
+                }
+              ],
+              "classes": [
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "A",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alap A sorozat",
+                      "reported_class_nav": "13 274 263 886",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "B",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alap B sorozat",
+                      "reported_class_nav": "18 464 635",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "EUR",
+                  "reported_isin": null,
+                  "reported_series": "E",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alap E sorozat",
+                      "reported_class_nav": "16 757 547,59",
+                      "reported_nav_currency": "EUR",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "Q",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alapa Q sorozat",
+                      "reported_class_nav": "37 422 094",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "R",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alap R sorozat",
+                      "reported_class_nav": "129 926 332",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "USD",
+                  "reported_isin": null,
+                  "reported_series": "U",
+                  "reported_table_dates": [
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Pro Abszolút Hozamú Alap U sorozat",
+                      "reported_class_nav": "7 979 699,31",
+                      "reported_nav_currency": "USD",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                }
+              ],
+              "class_note": "A/B/E/Q/R/U source unit classes; same portfolio, separate reported NAV currencies. No class/firm rollup or lookthrough. Q July source label typos Alapa preserved. Jan5 raster visible in official PDF; no text rows independently verified, remains unselected."
+            },
+            {
+              "attachment_id": "934475",
+              "at": "2026-12-24T15:04:44.638574+00:00",
+              "iv_lines": 33,
+              "iv_distinct_lines": 28,
+              "iv_aggregate_residuals": [],
+              "unselected_source_tables": [],
+              "classes": [
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "A",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap A sorozat",
+                      "reported_class_nav": "38 341 566 320",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap A sorozat",
+                      "reported_class_nav": "41 563 656 637",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "B",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap B sorozat",
+                      "reported_class_nav": "50 033 705",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap B sorozat",
+                      "reported_class_nav": "50 967 744",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "EUR",
+                  "reported_isin": null,
+                  "reported_series": "E",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap E sorozat",
+                      "reported_class_nav": "27 327 029,89",
+                      "reported_nav_currency": "EUR",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap E sorozat",
+                      "reported_class_nav": "37 953 264,26",
+                      "reported_nav_currency": "EUR",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "Q",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap Q sorozat",
+                      "reported_class_nav": "38 241 698",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap Q sorozat",
+                      "reported_class_nav": "40 472 594",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "HUF",
+                  "reported_isin": null,
+                  "reported_series": "R",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap R sorozat",
+                      "reported_class_nav": "15 154",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap R sorozat",
+                      "reported_class_nav": "15 451",
+                      "reported_nav_currency": "HUF",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                },
+                {
+                  "reported_currency": "USD",
+                  "reported_isin": null,
+                  "reported_series": "U",
+                  "reported_table_dates": [
+                    "2026-01-05",
+                    "2026-07-01"
+                  ],
+                  "reported_table_refs": [
+                    {
+                      "printed_date": "2026-01-05",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap U sorozat",
+                      "reported_class_nav": "15 096 877,33",
+                      "reported_nav_currency": "USD",
+                      "table_key": "2026-01-05",
+                      "verified_as_of_date": "2026-01-05"
+                    },
+                    {
+                      "printed_date": "2026-07-01",
+                      "reported_class_label": "Raiffeisen Megoldás Start Abszolút Hozamú Alap U sorozat",
+                      "reported_class_nav": "17 190 361,28",
+                      "reported_nav_currency": "USD",
+                      "table_key": "2026-07-01",
+                      "verified_as_of_date": "2026-07-01"
+                    }
+                  ]
+                }
+              ],
+              "class_note": "A/B/E/Q/R/U source unit classes; same portfolio, separate reported NAV currencies. No class/firm rollup or lookthrough. Section II duplicate lots retained separately, Section IV aggregates and repeats are crosschecks only, not additional observations."
+            }
+          ],
+          "duplicate_groups": 12,
+          "duplicate_lines": 24,
+          "source_documents": 2,
+          "position_observations": 100,
+          "quarantine_entries": 100,
+          "receipt_sha256": "b8716752bea6b11d25c4f70d949e8a95c208179dafba0272753e67a33c98a244",
+          "artifact_id": 17778472626,
+          "artifact_sha256": "b708119b8ee81986c2fa1067422744b7d12ca6e75fd894953125d161011c1151",
+          "artifact_bytes": 39528,
+          "artifact_expires_at": "2027-03-24T15:04:16Z",
+          "workflow_run_id": 51610761203,
+          "job_id": 159522150441,
+          "head_sha": "c23bbf273bbd69d1b42ec3956d0f89d29da7e18f",
+          "workflow_conclusion": "success",
+          "source_reconciliation": "4 local/CI tests; independent indexed exact 100 nominal/value rows; exact Section II subtotals, Section IV grouped nominal/value reconciliation (56 distinct fund/ISIN groups across 62 printed lines, no residual). 12 duplicate source lot groups retained. Local ZIP CRC/SHA, 12 payload hash/size/rows and 14 exact fresh replay files. Pro Jan5 raster visible official page; OCR unreliable, no rows staged or count denominator asserted. No refetch."
         }
       ],
       "undated_observation_receipts": [
@@ -11982,6 +12719,177 @@
         "script_blob_sha": "8f523d7859089ca2da94cca791320e8c2065be29",
         "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033763489",
         "audit_receipt_url": "https://github.com/cstrohwork/aibank/blob/58aaefb237bc9eb1418bafc514309e901ed9af5d/CapitalSignal/data/international/reviews/raiffeisen-cross-fund-stage-overlap-r32.json"
+      },
+      "overlap_audit_r34": {
+        "actual_date_counts": {
+          "2026-01-05": 218,
+          "2026-07-01": 294,
+          "undated": 30
+        },
+        "archive_receipts": [
+          {
+            "artifact_id": 17746545327,
+            "artifact_sha256": "b53329358a8ce69362a7da2bfcca019cb0000ccea4e0d7aebc2db3925845c98e",
+            "documents": [
+              {
+                "manifest_sha256": "2773e677596eb451d67ca9bfd859e9dd3ce248432ae1765a216b477532bca7ee",
+                "source_positions": 2,
+                "source_record_id": "K430441/2026:934461"
+              },
+              {
+                "manifest_sha256": "854dbbefb56022ec74a683eb374739f13f8fbb44210cb44c0af636dd7b0033e7",
+                "source_positions": 66,
+                "source_record_id": "K430441/2026:934471"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17749337488,
+            "artifact_sha256": "8d881b8dc01b2046c3532319919cbefac725449795336133f062e01c24bac7b3",
+            "documents": [
+              {
+                "manifest_sha256": "f6eb9587f6e7ce2ce17ba9581d4af925913550765c90f55bca0dfa003fa5b1c0",
+                "source_positions": 2,
+                "source_record_id": "K430441/2026:934463"
+              },
+              {
+                "manifest_sha256": "58a7510d3443953b771dfaacd384061adf1c0edd49c3dea91f00c47a0a2994a5",
+                "source_positions": 2,
+                "source_record_id": "K430441/2026:934472"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17753193731,
+            "artifact_sha256": "40a0a9d3eedd4128493186d44eeed9fa795a2a474c2deb89e5d6088d41e2d708",
+            "documents": [
+              {
+                "manifest_sha256": "4929fa8bd306988e703ab0fa113e3b5cf38335b99e1cc18788229e04196d32ee",
+                "source_positions": 118,
+                "source_record_id": "K430441/2026:934466"
+              },
+              {
+                "manifest_sha256": "195b733619989921cfd06d8722d0b536b4f4bafbc8a8d7e94f09de39360a573a",
+                "source_positions": 56,
+                "source_record_id": "K430441/2026:934473"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17761582069,
+            "artifact_sha256": "d0922f0d5b4318937dba73de9a0257c90fcc0859efb8e11c86a677dac420d6ee",
+            "documents": [
+              {
+                "manifest_sha256": "23b4089578496d35f946978f653fe4b692f3a951b534379c76a80ac10fd48369",
+                "source_positions": 2,
+                "source_record_id": "K430441/2026:934462"
+              },
+              {
+                "manifest_sha256": "85e7d815f0b125c8db7c0b1982786d409b467f07135ab93b1b1623e83983a524",
+                "source_positions": 56,
+                "source_record_id": "K430441/2026:934465"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17766795101,
+            "artifact_sha256": "ece2ef324294bfae66560d25fe7804109b96b574db33867231522ff4f18c080e",
+            "documents": [
+              {
+                "manifest_sha256": "ada5ce6c1b4d06571cb2499afcd65b5c5847f0e75a3e8c880b156b922d6f0a7c",
+                "source_positions": 2,
+                "source_record_id": "K430441/2026:934460"
+              },
+              {
+                "manifest_sha256": "58eeb76e56495f33df855ef950d162e94a33b58da78c8e6eedfe7b97a2fa485f",
+                "source_positions": 46,
+                "source_record_id": "K430441/2026:934467"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17768922398,
+            "artifact_sha256": "a176cf2785efc0b57e3b8adcb15c9c37a5d402ab95f5bbf6d258a54d9e3d4a4b",
+            "documents": [
+              {
+                "manifest_sha256": "f4fb09a8ae3594e6c2d550c87612f14d3d46878bd9ee059da737dee34154c317",
+                "source_positions": 15,
+                "source_record_id": "K430441/2026:934470"
+              },
+              {
+                "manifest_sha256": "f6ac026d6d797c19dd340a69492d93549cead74d99490adae21bdf7e9ce6bb00",
+                "source_positions": 6,
+                "source_record_id": "K430441/2026:934476"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17774411862,
+            "artifact_sha256": "92a651bf50cd8d9fe46dccaa0ccb6c50b01728dfe3e0cd54bb90a49531fd554f",
+            "documents": [
+              {
+                "manifest_sha256": "8be45e3abaa674eb4888640015bb4cf8fefb69d4ac60716a2f4c2715c9402897",
+                "source_positions": 64,
+                "source_record_id": "K430441/2026:934468"
+              },
+              {
+                "manifest_sha256": "28ad4001c5540988dd6f013b52c78014ea572d3b35de1b8840a9b6e07561c6d0",
+                "source_positions": 5,
+                "source_record_id": "K430441/2026:934469"
+              }
+            ]
+          },
+          {
+            "artifact_id": 17778472626,
+            "artifact_sha256": "b708119b8ee81986c2fa1067422744b7d12ca6e75fd894953125d161011c1151",
+            "documents": [
+              {
+                "manifest_sha256": "c329b927368ab9dfe1422cd11c6aba2e167a2e9ba9d66a802a3555e9047ae09e",
+                "source_positions": 28,
+                "source_record_id": "K430441/2026:934474"
+              },
+              {
+                "manifest_sha256": "fb77a3973a9b5e7d0abdf09047a0b71b21fbbb8ae1e861cd80e8631a290ebcad",
+                "source_positions": 72,
+                "source_record_id": "K430441/2026:934475"
+              }
+            ]
+          }
+        ],
+        "canonical_eligible": 0,
+        "canonical_merge_performed": false,
+        "cross_fund_exact_class_isin_candidate_rows": [],
+        "distinct_position_ids": 542,
+        "distinct_source_record_ids": 542,
+        "explicit_reported_class_isins": 0,
+        "known_date_isin_groups": 341,
+        "limitations": "Exact reported fund registry/date/ISIN observations only. Within-fund duplicate source lots and same-ISIN different funds held separately; cross-fund class candidates are NOT canonical identity or parent holdings. No valuation sum, no lookthrough, no trade dates; undated excluded.",
+        "manifest_count": 16,
+        "payload_hash_size_row_checks": 96,
+        "quarantine_entries": 542,
+        "reported_fund_registries": 16,
+        "reported_manager_observation_ids": 1,
+        "same_date_cross_fund_isin_groups": 97,
+        "same_date_cross_fund_mixed_valuation_currency_groups": 85,
+        "same_date_cross_fund_source_lines": 256,
+        "same_fund_date_isin_duplicate_groups": 28,
+        "same_fund_date_isin_duplicate_lines": 56,
+        "same_fund_isin_multiple_date_candidate_groups": 142,
+        "source_documents": 16,
+        "source_only": true,
+        "source_positions": 542,
+        "source_requests": 0,
+        "undated_excluded_from_overlap": 30,
+        "valuation_currency_counts": {
+          "EUR": 116,
+          "HUF": 424,
+          "unresolved": 2
+        },
+        "head_sha": "a599be54ae0ed0f0395034b2b788a066777217d3",
+        "script_blob_sha": "759ac4596b1e7c1d910f7208b13778c4ed6e5c1a",
+        "receipt_blob_sha": "38cadba9843a378a032aa636fa42dc446afdc936",
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037302972",
+        "audit_receipt_url": "https://github.com/cstrohwork/aibank/blob/a599be54ae0ed0f0395034b2b788a066777217d3/CapitalSignal/data/international/reviews/raiffeisen-cross-fund-stage-overlap-r34.json"
       }
     },
     {
@@ -12000,10 +12908,10 @@
         {
           "as_of": "2026-12-24",
           "denominator": null,
-          "processed": 6,
+          "processed": 7,
           "scope": "Qualifying complete authorized fund portfolio report universe",
           "unit": "source_documents",
-          "detail": "Six selected original report documents, seven bounded portfolio scopes (CT separate Growth and Income); authorized universe unknown; no companion PDF/iXBRL duplicate counted."
+          "detail": "Seven distinct original documents/eight bounded scopes (CT Growth and Income separate), authorized universe unknown."
         },
         {
           "as_of": "2026-12-24",
@@ -12140,6 +13048,22 @@
           "denominator": 342,
           "processed": 342,
           "detail": "342 held observations, seven bounded portfolio scopes; no inferred beneficial ownership and no canonical rows."
+        },
+        {
+          "as_of": "2026-08-31",
+          "unit": "source_rows",
+          "scope": "Baillie Gifford Japan Trust full listed-equity valuation schedule",
+          "denominator": 66,
+          "processed": 66,
+          "detail": "66 named rows, £836791k and 100.0% printed weights; all held."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_rows",
+          "scope": "Cumulative seven original trust reports, eight separate portfolio scopes",
+          "denominator": 408,
+          "processed": 408,
+          "detail": "408 source rows, held; no addition across scope or parent."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -12251,6 +13175,21 @@
           "source_vintage_available_from": "2026-12-24T14:07:15.178243+00:00",
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51601141393/artifacts/17774910527",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035597250"
+        },
+        {
+          "portfolio_as_of_date": "2026-08-31",
+          "source_position_observations": 66,
+          "quarantine_entries": 66,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": "2026-10-28",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "valuation_currency": "GBP",
+          "source_vintage_available_from": "2026-12-24T15:09:15.278351+00:00",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51611563301/artifacts/17778846332",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037378008"
         }
       ],
       "next_action": "Six selected original reports, seven bounded portfolio scopes, 342 held value/exposure observations; continue distinct permitted complete named equity schedules, no derivative/beneficial or market-wide coverage; leave prior Chrysalis candidate failed closed.",
@@ -12285,7 +13224,9 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8033724273",
         "https://github.com/cstrohwork/aibank/actions/runs/51589990518/artifacts/17769478874",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035597250",
-        "https://github.com/cstrohwork/aibank/actions/runs/51601141393/artifacts/17774910527"
+        "https://github.com/cstrohwork/aibank/actions/runs/51601141393/artifacts/17774910527",
+        "https://github.com/cstrohwork/aibank/actions/runs/51611563301/artifacts/17778846332",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037378008"
       ],
       "batch_receipts": [
         {
@@ -12514,6 +13455,43 @@
           },
           "retrieved_at": "2026-12-24T14:07:15.178243+00:00",
           "reported_scope": "listed_equity_valuation_schedule_not_derivatives_or_ownership"
+        },
+        {
+          "artifact_id": 17778846332,
+          "artifact_sha256": "919b8fb48ae9c2188295bbe15e429db4e4060b376ee79331bd4efa8f55212a68",
+          "artifact_bytes": 24434,
+          "artifact_expires_at": "2027-03-24T15:09:00Z",
+          "workflow_run_id": 51611563301,
+          "job_id": 159524851846,
+          "head_sha": "35c3cc58e49e48c030b9672c86494d82cac56c53",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "d4760e61d14fc4cb29855d7c7aa6b7fd7e1420fe01f3e4c20cb895749fd8e8ca",
+          "source_documents": 1,
+          "position_observations": 66,
+          "quarantine_entries": 66,
+          "canonical_eligible": 0,
+          "source_requests": 1,
+          "raw_source_bytes": 463304,
+          "raw_source_sha256": "c2837f02737b4837a47c58e7dfa68517499ce2a1f6c24163c506b45f6afb52d7",
+          "source_record_id": "7de1dc4e-6411-49bd-acc2-564c594c2ce0",
+          "reported_value_gbp_thousands": 836791,
+          "reported_equity_weights_pct": "100.0",
+          "indexed_factual_anchor_rows": 19,
+          "staged": {
+            "counts": {
+              "entities": 1,
+              "positions": 66,
+              "quarantined": 66,
+              "securities": 66,
+              "source_documents": 1
+            },
+            "manifest_path": "fca_nsm_investment_trust/73f16217fc95bc8906e59e97688e56e3ae98156fa9d8c7f552a731fdcca6d4ea/manifest.json",
+            "manifest_sha256": "d00631d615c59c4d0a6516e22357e6419b6937c5adfa0b48d0bc88cef88b1522",
+            "source_payload_sha256": "73f16217fc95bc8906e59e97688e56e3ae98156fa9d8c7f552a731fdcca6d4ea"
+          },
+          "retrieved_at": "2026-12-24T15:09:15.278351+00:00",
+          "reported_scope": "listed_equity_valuation_schedule_not_derivatives_or_ownership",
+          "source_reconciliation": "Baillie Gifford Japan Trust PLC LEI 54930037AGTKN765Y741, RNS7012A, 2026-08-31 portfolio, 2026-10-28 initial public report. 66 named rows match total and printed weights; 19 indexed anchors; exact archive and source-free replay. No inferred shares, currency or beneficial parent."
         }
       ],
       "pending_halfyear_candidate": {
@@ -13535,11 +14513,11 @@
       "coverage_metrics": [
         {
           "as_of": "2026-12-24",
-          "denominator": 6,
-          "processed": 6,
-          "scope": "Six selected official BLF half-year retirement, insurance and National Pension Insurance reports across 2025H2 and 2026H1",
+          "denominator": 9,
+          "processed": 9,
+          "scope": "Nine selected official BLF half-year retirement, insurance and National Pension Insurance reports across 2025H1, 2025H2 and 2026H1",
           "unit": "source_documents",
-          "detail": "Three distinct original PDFs for each vintage posted Feb2 2026/Aug3 2026; not national/full fund census."
+          "detail": "Three distinct official PDFs per actual vintage; not national/full fund census."
         },
         {
           "as_of": "2026-06-30",
@@ -13732,6 +14710,102 @@
           "denominator": 10,
           "processed": 10,
           "detail": "Ten reported scope allocation weights, sum 48.68%; total/direct/outsourced overlap not additive, no ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "new:all_reported_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 56.72%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "new:direct_managed_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 80.76%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "new:outsourced_domestic_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 45.94%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "old:all_reported_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 70.57%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "old:direct_managed_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 81.06%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "old:outsourced_domestic_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 47.21%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:all_reported_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 75.91%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:direct_managed_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 80.03%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:outsourced_domestic_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 50.74%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "npif:all_reported_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 67.15%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "npif:direct_managed_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 75.99%; overlapping total/direct/outsourced, not ownership percentage."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "npif:outsourced_domestic_equity top ten reported domestic equity allocation ranks (2025H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Ten reported source allocation weights sum 49.76%; overlapping total/direct/outsourced, not ownership percentage."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -13780,9 +14854,29 @@
             "o24gfjae:2025-H2": "2026-12-24T14:04:51.345965+00:00",
             "dcbptvqp:2025-H2": "2026-12-24T14:04:53.725252+00:00"
           }
+        },
+        {
+          "portfolio_as_of_date": "2025-06-30",
+          "source_position_observations": 120,
+          "quarantine_entries": 120,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": "2025-08-01",
+          "source_catalogue_last_update_date": "2025-08-01",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "valuation_currency": null,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51610421952/artifacts/17778086547",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037232919",
+          "source_vintage_available_from_by_document": {
+            "5tdd13sq:2025-H1": "2026-12-24T15:02:44.156175+00:00",
+            "jiopj1jx:2025-H1": "2026-12-24T15:02:47.018726+00:00",
+            "ki0ktx5j:2025-H1": "2026-12-24T15:02:49.456702+00:00"
+          }
         }
       ],
-      "next_action": "Retain 240 held source observations across six original reports, two known dates/24 top10 tables. #53/#75 reconcile names/share classes and overlapping views; no market/full fund coverage; no source reads for correction.",
+      "next_action": "Retain 360 held source observations across nine reports, three dates/36 top-ten scope tables. Reconcile via #53/#75 exact name/share-class/overlap; no national portfolio or ownership market denominator.",
       "evidence_urls": [
         "https://www.blf.gov.tw/49200/49255/49261/49269/49275/lpsimplelist",
         "https://www.blf.gov.tw/49200/49255/49281/49285/49291/lpsimplelist",
@@ -13801,7 +14895,13 @@
         "https://github.com/cstrohwork/aibank/blob/f4f49565a9a06de224fd0bb42cddf16c6b84e21b/CapitalSignal/data/international/reviews/tw-blf-2025H2-batch-receipt-r33-20261224.json",
         "https://github.com/cstrohwork/aibank/blob/37f5c7824099602d39c1eef1dc035c45abeb42d8/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2025H2_r33.json",
         "https://github.com/cstrohwork/aibank/blob/679ac4c16149017503ee376a6236547c51214d0c/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2025H2_r33.json",
-        "https://github.com/cstrohwork/aibank/blob/6604781c11e3bcef9251afe4a07171c68b239d77/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2025H2_r33.json"
+        "https://github.com/cstrohwork/aibank/blob/6604781c11e3bcef9251afe4a07171c68b239d77/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2025H2_r33.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037232919",
+        "https://github.com/cstrohwork/aibank/actions/runs/51610421952/artifacts/17778086547",
+        "https://github.com/cstrohwork/aibank/blob/8c3ed1c97aecfd70b4295f5de835a843cc3f6faf/CapitalSignal/data/international/reviews/tw-blf-2025H1-batch-receipt-r34-20261224.json",
+        "https://github.com/cstrohwork/aibank/blob/ec85d82ae51435679d605b749f54fc87df0a21b2/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2025H1_r34.json",
+        "https://github.com/cstrohwork/aibank/blob/2e6e929f1f5b85a93d4675e7774fee69a9600ef9/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2025H1_r34.json",
+        "https://github.com/cstrohwork/aibank/blob/ba28701b278e5f8348db65d5fb9ba1cd7b896a8e/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2025H1_r34.json"
       ],
       "batch_receipts": [
         {
@@ -14159,6 +15259,162 @@
           "source_reconciliation": "Original acquisition four HTTP200, parser failed NPIF only; exact same raw offline CI recovery zero source GET, 42 files fresh replay twice exact. Downloaded both artifacts and verified ZIP digests/CRC; 18 manifest payload digests/counts, unique 120 position and quarantine IDs exactly, source dates and null unidentified fields validated; three exact normalized envelope Git readbacks.",
           "canonical_merge_performed": false,
           "issue75_comment_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8035615801"
+        },
+        {
+          "artifact_id": 17778086547,
+          "artifact_sha256": "9caf6646c413739f6ce7d883114376c1e06c05d106eeef9aa4a114c90c42b70f",
+          "artifact_bytes": 3627862,
+          "artifact_expires_at": "2027-03-24T15:02:17Z",
+          "workflow_run_id": 51610421952,
+          "job_id": 159521021844,
+          "head_sha": "623c67058f909115b28b8d94aa3f18d1050c054c",
+          "workflow_conclusion": "success",
+          "source_requests": 4,
+          "source_documents": 3,
+          "position_observations": 120,
+          "quarantine_entries": 120,
+          "canonical_eligible": 0,
+          "source_license_sha256": "6ec8eb01d0eb20b775641c87e949c598a412814124ff5fd3f3e71863c8d93dd2",
+          "records": [
+            {
+              "canonical_eligible_rows": 0,
+              "counts": {
+                "entities": 2,
+                "positions": 60,
+                "quarantined": 60,
+                "securities": 60,
+                "source_documents": 1
+              },
+              "distinct_reported_names": 21,
+              "latest_position_specific_amendment_date": null,
+              "manifest_path": "staged/tw_blf_ranked_domestic_equity/2764bbe63cf66d88724d3e42d3b76011f5d0d85b16c3f1623e045431cfe7ca5d/manifest.json",
+              "manifest_sha256": "f52f338a2d1f8063c99c029849a978c4df4e6671d4cf1949388836326224c00b",
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": "2025-06-30",
+              "source": "tw_blf_ranked_domestic_equity",
+              "source_bytes": 1112960,
+              "source_document_publication_date": "2025-08-01",
+              "source_record_id": "5tdd13sq:2025-H1",
+              "source_scope_denominators": {
+                "new:all_reported_equity": 10,
+                "new:direct_managed_equity": 10,
+                "new:outsourced_domestic_equity": 10,
+                "old:all_reported_equity": 10,
+                "old:direct_managed_equity": 10,
+                "old:outsourced_domestic_equity": 10
+              },
+              "source_scope_weight_sum_pct": {
+                "new:all_reported_equity": "56.72",
+                "new:direct_managed_equity": "80.76",
+                "new:outsourced_domestic_equity": "45.94",
+                "old:all_reported_equity": "70.57",
+                "old:direct_managed_equity": "81.06",
+                "old:outsourced_domestic_equity": "47.21"
+              },
+              "source_sha256": "2764bbe63cf66d88724d3e42d3b76011f5d0d85b16c3f1623e045431cfe7ca5d",
+              "source_url": "https://www.blf.gov.tw/media/5tdd13sq/114%E5%B9%B4%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E9%80%80%E4%BC%91%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+              "source_vintage_available_from": "2026-12-24T15:02:44.156175+00:00"
+            },
+            {
+              "canonical_eligible_rows": 0,
+              "counts": {
+                "entities": 1,
+                "positions": 30,
+                "quarantined": 30,
+                "securities": 30,
+                "source_documents": 1
+              },
+              "distinct_reported_names": 17,
+              "latest_position_specific_amendment_date": null,
+              "manifest_path": "staged/tw_blf_ranked_domestic_equity/665ca25ce6ee7e526145c249b2101c9022ed0f0794e137dd5f3f6fe3c7f89b8e/manifest.json",
+              "manifest_sha256": "e431c44568fdf24c4eac84e2174e8bc1bb8d1308e34e7c340739ecb04ecf1a8f",
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": "2025-06-30",
+              "source": "tw_blf_ranked_domestic_equity",
+              "source_bytes": 415030,
+              "source_document_publication_date": "2025-08-01",
+              "source_record_id": "jiopj1jx:2025-H1",
+              "source_scope_denominators": {
+                "insurance:all_reported_equity": 10,
+                "insurance:direct_managed_equity": 10,
+                "insurance:outsourced_domestic_equity": 10
+              },
+              "source_scope_weight_sum_pct": {
+                "insurance:all_reported_equity": "75.91",
+                "insurance:direct_managed_equity": "80.03",
+                "insurance:outsourced_domestic_equity": "50.74"
+              },
+              "source_sha256": "665ca25ce6ee7e526145c249b2101c9022ed0f0794e137dd5f3f6fe3c7f89b8e",
+              "source_url": "https://www.blf.gov.tw/media/jiopj1jx/114%E5%B9%B4%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+              "source_vintage_available_from": "2026-12-24T15:02:47.018726+00:00"
+            },
+            {
+              "canonical_eligible_rows": 0,
+              "counts": {
+                "entities": 1,
+                "positions": 30,
+                "quarantined": 30,
+                "securities": 30,
+                "source_documents": 1
+              },
+              "distinct_reported_names": 15,
+              "latest_position_specific_amendment_date": null,
+              "manifest_path": "staged/tw_blf_ranked_domestic_equity/41aaece7175461b4796c5d87be0c18ce2417d99ef08c587e322ad81ec2396605/manifest.json",
+              "manifest_sha256": "3372664bdbf23e8fac8aed037300beab99f48b04d7572d12578254e98230bf53",
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": "2025-06-30",
+              "source": "tw_blf_ranked_domestic_equity",
+              "source_bytes": 413309,
+              "source_document_publication_date": "2025-08-01",
+              "source_record_id": "ki0ktx5j:2025-H1",
+              "source_scope_denominators": {
+                "npif:all_reported_equity": 10,
+                "npif:direct_managed_equity": 10,
+                "npif:outsourced_domestic_equity": 10
+              },
+              "source_scope_weight_sum_pct": {
+                "npif:all_reported_equity": "67.15",
+                "npif:direct_managed_equity": "75.99",
+                "npif:outsourced_domestic_equity": "49.76"
+              },
+              "source_sha256": "41aaece7175461b4796c5d87be0c18ce2417d99ef08c587e322ad81ec2396605",
+              "source_url": "https://www.blf.gov.tw/media/ki0ktx5j/114%E5%B9%B4%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+              "source_vintage_available_from": "2026-12-24T15:02:49.456702+00:00"
+            }
+          ],
+          "durable_handoffs": [
+            {
+              "role": "retirement",
+              "path": "CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2025H1_r34.json",
+              "commit_sha": "ec85d82ae51435679d605b749f54fc87df0a21b2",
+              "blob_sha": "2e43eadaab747b73bfb93ac26367582655b11e7d",
+              "bytes": 209850,
+              "sha256": "40a6b3b36c56833c962bcb04766e63e0a753cf9e5ec5e001d377d5b88ec67fab",
+              "url": "https://github.com/cstrohwork/aibank/blob/ec85d82ae51435679d605b749f54fc87df0a21b2/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2025H1_r34.json"
+            },
+            {
+              "role": "insurance",
+              "path": "CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2025H1_r34.json",
+              "commit_sha": "2e6e929f1f5b85a93d4675e7774fee69a9600ef9",
+              "blob_sha": "4700868e4421528c51cc3ee3d63bb3c5b4ee78bb",
+              "bytes": 110601,
+              "sha256": "48f978707bac3dc49011da08a13384b31d0302df0c1fc8bdb4fb1599ee496e72",
+              "url": "https://github.com/cstrohwork/aibank/blob/2e6e929f1f5b85a93d4675e7774fee69a9600ef9/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2025H1_r34.json"
+            },
+            {
+              "role": "npif",
+              "path": "CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2025H1_r34.json",
+              "commit_sha": "ba28701b278e5f8348db65d5fb9ba1cd7b896a8e",
+              "blob_sha": "4d629ac126d543c979e47d2f191444e18b0c4499",
+              "bytes": 110808,
+              "sha256": "6b3bfb8118e6509b4eec581dac61be443828dad9cd9ca204ee2b49d8964e03ae",
+              "url": "https://github.com/cstrohwork/aibank/blob/ba28701b278e5f8348db65d5fb9ba1cd7b896a8e/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2025H1_r34.json"
+            }
+          ],
+          "recovery_source_requests": 0,
+          "source_reconciliation": "Four HTTP200 source GETs (grant and three exact PDFs); 12 positive and 48 negative parser guards; CI stage and replay success; independent download ZIP SHA/CRC, 18 manifest payload digests/row counts, 120 unique positions with one-to-one holds, 12 separate scopes of ten; independent fresh offline stage and identical second replay, exact 42-file tree; no inferred dates, currency, shares, ownership or identities. Three normalized envelope exact Git readbacks. Previous 2025H2 and 2026H1 disjoint observed source vintages not reacquired.",
+          "canonical_merge_performed": false,
+          "issue75_comment_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037232919"
         }
       ]
     },
@@ -14552,6 +15808,200 @@
         "underlying_source_requests": 0,
         "source_positions_staged": 0,
         "canonical_eligible": 0
+      }
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "au_cfs_option_portfolio_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_investment_option_asset_disclosures",
+      "source_url": "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings",
+      "license_url": "https://www.cfs.com.au/about-us/terms-and-disclosure",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Publisher terms Copyright section limits reproduction to hard copy personal reference, prohibits modification, requires express permission for copyrighted site material; no report-specific commercial ingestion grant. Index provider rights separately reserved.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual",
+      "constraints": "Four distinct top-level product catalogue groups: FirstChoice Wholesale Personal Super, FirstChoice Wholesale Pension, FirstChoice Employer Super, CFS Edge Super and Pension. User guide says 30 June and 31 December disclosure within 90 days; value and weight of each option and individual holdings when affiliated responsible entity. Edge additionally advertises separately managed account CSV. Pooled options, associated entity and SMA scopes not additive; underlying file/position count unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_product_groups",
+          "scope": "Four named top-level CFS portfolio disclosure product groups",
+          "denominator": 4,
+          "processed": 0,
+          "detail": "Catalogue groups only; not number of portfolios, securities, options or licensed reports; no holdings file accessed."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings",
+        "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings/edge-phd",
+        "https://www.cfs.com.au/content/dam/prospects/fs/8/1/fs8176.pdf",
+        "https://www.cfs.com.au/about-us/terms-and-disclosure"
+      ],
+      "next_action": "Await verified report-specific permission; do not download or infer underlying portfolios, no outreach or accounts.",
+      "metadata_gate_receipt": {
+        "commit": "84623743d6dd0105bf3b9558c6f47091021db6d5",
+        "blob_sha": "ae742321b595bdaa39ab3afdf25aea17a0620f68",
+        "path": "CapitalSignal/data/international/reviews/apac-source-gates-r34-20261224.json"
+      }
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "ca_dynamic_funds_quarterly_portfolio_top25",
+      "jurisdiction": "CA",
+      "source_kind": "fund_periodic_summary_top25_net_asset_weights",
+      "source_url": "https://dynamic.ca/en/regulatory/statutory-documents-applications-and-forms/quarterly-portfolio-disclosures.html",
+      "license_url": "https://dynamic.ca/fr/reglementation/documents-reglementaires-demandes-et-formulaires/avis-juridiques.html",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Official French legal notices permit unmodified personal/noncommercial reproduction with copyright notices; downloading, storing, distributing or copying otherwise requires permission. No commercial factual reuse grant; no underlying report download.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "twice-yearly publication of quarterly portfolio disclosures per publisher",
+      "constraints": "Official catalogue period ended 2026-09-30 and 11 named Canadian Equity category documents (fund/class/ETF distinct catalogue entries only). Indexed Dynamic Equity Income Fund summary illustrates top-25 NAV weights, not full holdings/shares or market ownership; separate fund vs class and underlying fund scope.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_documents",
+          "scope": "Canadian Equity category named documents, period ended 2026-09-30",
+          "denominator": 11,
+          "processed": 0,
+          "detail": "Catalogue links counted only; no PDFs fetched or underlying rows retained; not total provider/market coverage."
+        }
+      ],
+      "evidence_urls": [
+        "https://dynamic.ca/en/regulatory/statutory-documents-applications-and-forms/quarterly-portfolio-disclosures.html",
+        "https://dynamic.ca/fr/reglementation/documents-reglementaires-demandes-et-formulaires/avis-juridiques.html"
+      ],
+      "next_action": "Require exact report-specific permission and retain fund/class, partial weights and indirect exposures separately. No acquisition or outreach.",
+      "metadata_gate_receipt": {
+        "commit": "84623743d6dd0105bf3b9558c6f47091021db6d5",
+        "blob_sha": "ae742321b595bdaa39ab3afdf25aea17a0620f68",
+        "path": "CapitalSignal/data/international/reviews/apac-source-gates-r34-20261224.json"
+      }
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "jp_daiwa_ifree_etf_reported_ranked_holdings",
+      "jurisdiction": "JP",
+      "source_kind": "etf_monthly_ranked_weights_and_periodic_report_metadata",
+      "source_url": "https://www.daiwa-am.co.jp/etf/fund_details/2624/",
+      "license_url": "https://www.daiwa-am.co.jp/notice/",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Publisher website notice explicit ban on electronic/mechanical reproduction, reference/quotation, reprinting or transmission without permission; English ETF notice similarly prohibits reuse and limits jurisdiction. No affirmative consent or bypass attempted.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "monthly report and period-end statements advertised; snapshot table refresh not independently verified",
+      "constraints": "iFreeETF Nikkei225 2624 example metadata: ranked ten holdings table as of end-April 2026, sector, country, weights, includes futures; index constituent count 225 is not actual holdings denominator. Other product detail endpoints unavailable to search; no repeat or underlying files, no full securities coverage inferred.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-04-30",
+          "unit": "ranked_table_rows",
+          "scope": "One publicly indexed 2624 iFreeETF April 2026 ranked table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ten positions reported in preview; no positional value retained or staged; no full-fund denominator."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.daiwa-am.co.jp/etf/fund_details/2624/",
+        "https://www.daiwa-am.co.jp/etf/faq/",
+        "https://www.daiwa-am.co.jp/notice/",
+        "https://www.daiwa-am.co.jp/english/etfs/note/"
+      ],
+      "next_action": "Require document-specific authorization and direct full-holdings evidence; no derivative lookthrough, permission outreach or acknowledgement-gate bypass.",
+      "metadata_gate_receipt": {
+        "commit": "84623743d6dd0105bf3b9558c6f47091021db6d5",
+        "blob_sha": "ae742321b595bdaa39ab3afdf25aea17a0620f68",
+        "path": "CapitalSignal/data/international/reviews/apac-source-gates-r34-20261224.json"
+      }
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "hk_csop_etf_annual_investment_portfolios",
+      "jurisdiction": "HK",
+      "source_kind": "etf_annual_fund_investment_portfolio_schedules",
+      "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001103_c.pdf",
+      "license_url": "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "HKEX terms clause 5 personal temporary storage only; derivative databases, programmatic requests and third-party redistribution prohibited absent written consent. No exact CSOP report-specific commercial grant verified; other CSOP publisher pages marked all rights reserved and not used as a bypass.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "constraints": "Web-indexed provider filings include FTSE East-West Equity Select ETF as of 2025-12-31 investment portfolio schedule (holdings, values, NAV weights), HKD Money Market and FTSE China A50 same report-date filings. Umbrella notes mention 20 sub-funds, including synthetic: not a verified complete filing universe or ownership. Separate synthetic exposure, derivatives, cash and actual direct securities; no source files acquired.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "indexed_subfund_report_documents",
+          "scope": "Three distinct indexed CSOP ETF Series filings with as-of 2025-12-31",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "One identified schedule heading plus other two separate report metadata. Twenty sub-funds stated in umbrella notes, not report count or universe; source positions unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001103_c.pdf",
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001212.pdf",
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043000957_c.pdf",
+        "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+        "https://csop.onlineminisite.com/nasdaq100etf/index_en.html"
+      ],
+      "next_action": "No HKEX programmatic access or provider workaround; reopen only exact report rights, preserve each sub-fund and synthetic vs physical grain.",
+      "metadata_gate_receipt": {
+        "commit": "84623743d6dd0105bf3b9558c6f47091021db6d5",
+        "blob_sha": "ae742321b595bdaa39ab3afdf25aea17a0620f68",
+        "path": "CapitalSignal/data/international/reviews/apac-source-gates-r34-20261224.json"
+      }
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "sg_uobam_etf_semiannual_fund_reports",
+      "jurisdiction": "SG",
+      "source_kind": "etf_semiannual_annual_statutory_reports",
+      "source_url": "https://www.uobam.com.sg/web-resources/uobam/pdf/uobam/common/semi-annual-accounts-and-reports-31-dec-2025.pdf",
+      "license_url": "https://www.uobam.com.sg/important-information.page",
+      "license_state": "permission_unverified",
+      "license_conditions": "UOBAM public Important Information is general-information-only, not commercial decision basis; footer-linked UOB Group terms reserve reproduction/storage/derivative material without written permission; group domain terms not assumed automatically report-specific. No exact UOBAM report commercial grant verified.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual/annual",
+      "constraints": "Official 20 February 2026 notice says 31 December 2025 semiannual reports for three named ETF entries (FTSE China A50 Index ETF, APAC Green REIT ETF, Ping An ChiNext ETF) would be posted by end-February 2026 and kept at least 12 months; notice date not exact filing/publication and availability not confirmed. No complete holdings file or row count verified.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "announced_etf_report_scopes",
+          "scope": "Three named ETFs in 20 Feb 2026 notice of 2025-12-31 semiannual reports",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Announcement only; no underlying accounts or portfolio positions acquired."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.uobam.com.sg/web-resources/uobam/pdf/uobam/common/semi-annual-accounts-and-reports-31-dec-2025.pdf",
+        "https://www.uobam.com.sg/important-information.page",
+        "https://www.uobam.com.sg/disclaimer.page",
+        "https://www.uobgroup.com/uobgroup/important/index.page"
+      ],
+      "next_action": "Hold pending exact permission and report scope proof; no acquisition, personal account, or outreach.",
+      "metadata_gate_receipt": {
+        "commit": "84623743d6dd0105bf3b9558c6f47091021db6d5",
+        "blob_sha": "ae742321b595bdaa39ab3afdf25aea17a0620f68",
+        "path": "CapitalSignal/data/international/reviews/apac-source-gates-r34-20261224.json"
       }
     }
   ],
