@@ -23,10 +23,10 @@ DATE = r"(?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|s
 NUM = r"\d{1,3}(?: \d{3})+|\d+"
 PCT = r"\d+(?:,\d+)?"
 HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA)\d+)*)\s*\n\s*("+DATE+r")\s*$")
-DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
+DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote", re.I)
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
-START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
+START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
 # A numeric company-name ending may be merged with a superscript footnote
 # by the layout extraction. Recover it only from independently checked PDF
 # typography, not the generic optional numeric suffix matcher.
@@ -45,7 +45,7 @@ BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?
 # explicit controlled-company table and literal individual threshold.
 BARE_INDIVIDUAL_COMPANY = re.compile(r"^, ((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} International)\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
 INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
-CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,\s*)?le ("+DATE+r"),", re.I)
+CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle,\s*)?le ("+DATE+r"),", re.I)
 
 
 def french_date(s: str) -> str:
@@ -204,6 +204,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         return [], [], [], quarantines, meta
     previous_explicit = None
     prior_named_fund = None
+    prior_client_fund = None
     for i,m in enumerate(starts,1):
         if len(page_starts)==len(starts):
             page_no, footers = page_starts[i-1]
@@ -213,6 +214,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                        reported_header_isin=pdf_isin, reported_page_footer_isins=footers)
                 previous_explicit = None
                 prior_named_fund = None
+                prior_client_fund = None
                 continue
         if m[1] is not None:
             previous_explicit = None
@@ -243,6 +245,23 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # and only when the preceding declaration also cited plural letters.
         same_plural = m[1] is None and m[0].lower() == "par les mêmes courriers"
         plural_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi",fragment,re.I) if same_plural else None
+        # An addressless same-letter crossing is distinct from an intervening
+        # numbered declaration of intention. Require the printed numbered
+        # crossing, exact preceding addressed declarant and explicit receipt.
+        same_singular = m[1] is None and m[0].lower() == "par le même courrier"
+        single_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi", fragment, re.I) if same_singular else None
+        printed_ordinal = None
+        if single_holder:
+            ordinals = re.findall(r"(?m)^\s*(\d{1,2})\.\s+Par le même courrier,\s+la société "
+                                  +re.escape(single_holder[1])+r"\s+a déclaré avoir franchi",text,re.I)
+            if (len(ordinals)!=1 or previous_explicit is None or previous_explicit[0]!=single_holder[1]
+                    or previous_explicit[2] or not previous_explicit[3]):
+                reject("same_letter_addressless_declaration_requires_numbered_crossing_and_exact_previous_addressed_declarant", declaration_ordinal=i)
+                continue
+            printed_ordinal=int(ordinals[0])
+            if printed_ordinal<i:
+                reject("same_letter_printed_ordinal_conflicts_with_crossing_order",declaration_ordinal=i)
+                continue
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
@@ -257,10 +276,20 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if fund_repeat and (prior_named_fund!=(i-1,fund_repeat[1],fund_repeat[2]) or
                 m[1] is None or not re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             fund_repeat=None
-        if not (holder or swiss or bare or bare_individual or plural_holder or fund_repeat):
+        # Separate dated declarations may repeat the exact preceding addressed
+        # client-and-fund manager without address. Require both mandate and
+        # holding wording in this new crossing and the prior validated row;
+        # do not infer separately allocated clients or funds.
+        client_fund_repeat = re.match(
+            r"^, la société ([A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Inc\.), agissant pour le compte de clients et de fonds dont elle assure la gestion\s*\d{0,2}, a déclaré avoir franchi en (?:hausse|baisse),",
+            fragment,re.I)
+        if client_fund_repeat and (prior_client_fund!=(i-1,client_fund_repeat[1]) or m[1] is None or
+                not re.search(r"détenir, (?:à cette date, )?pour le compte desdits clients et fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
+            client_fund_repeat=None
+        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or holder or bare or bare_individual or plural_holder or fund_repeat)[1].strip()
+        name=(swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat)[1].strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -424,9 +453,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # beneficial holding. Require both clauses in the declaration itself,
         # rather than interpreting an intention or footnote as holder evidence.
         client_fund_scope = (
-            bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
-            and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I))
+            (bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
+             and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I)))
+            # Source explicitly reverses funds/clients and may repeat the
+            # article 'des' before 'desdits'; accept only this paired wording.
+            or (bool(re.search(r"agissant pour le compte de fonds et de clients dont elle assure la gestion",declaration_body,re.I))
+                and bool(re.search(r"pour le compte (?:des )?desdits fonds et clients",declaration_body,re.I)))
         )
+        if client_fund_scope and holder and m[1] is not None and not client_fund_repeat:
+            prior_client_fund=(i,name)
         # Source may explicitly report the combined holdings of managed funds,
         # distinct from a single named fund or client-and-fund aggregate.
         # Both mandate and holding clauses are needed: never infer allocation.
@@ -451,7 +486,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # Require the explicit controlled-entity crossing and holding clauses;
         # this is a reported scope, not an inferred ultimate parent or split.
         indirect_scope=(
-            bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body[:a.start()],re.I))
+            bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle",declaration_body[:a.start()],re.I))
             and bool(re.search(r"détenir,? (?:à cette date,? )?indirectement,?",declaration_body[:a.start()],re.I)))
         # Only a literal, source-identified, cash-settled equity swap count that
         # exactly equals the aggregate and explicitly belongs to the first
@@ -463,7 +498,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             fragment, re.I))
         cash_swap_total = bool(len(cash_swap)==1 and qty(cash_swap[0][1])==shares)
         if m[1] is not None:
-            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"))
+            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_individual))
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -474,6 +509,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
             "notification_group_id":notice,"source_document_id":source_id,
             "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
+            **({"reported_notice_printed_declaration_ordinal":printed_ordinal,
+                "reported_same_letter_declarant_basis":"literal numbered crossing; exact preceding addressed declarant; narrative intention not a holding"} if printed_ordinal is not None else {}),
+            **({"reported_repeated_client_fund_declarant_basis":"separate explicit receipt and exact previous addressed declarant with same client/fund mandate; no inferred beneficial identity"} if client_fund_repeat else {}),
             "holder_observation_id":holder_id,"reported_holder_name":name,
             **({"reported_holder_legal_form": legal_form} if legal_form else {}),
             **({"reported_holder_legal_qualifier": legal_basis} if legal_basis else {}),
