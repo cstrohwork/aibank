@@ -26,7 +26,8 @@ HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(
 DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote", re.I)
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
-START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
+DATED_DENOM = re.compile(r"Sur la base d['’]un capital composé, à cette date, de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote",re.I)
+START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par le même courrier(?=, la société par actions simplifiée [^()]{2,180} a déclaré, à titre de régularisation, avoir franchi)", re.I)
 # A numeric company-name ending may be merged with a superscript footnote
 # by the layout extraction. Recover it only from independently checked PDF
 # typography, not the generic optional numeric suffix matcher.
@@ -158,10 +159,28 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         reject("compound_threshold_exemption_or_concert_notice_requires_reconciliation")
         return [], [], [], quarantines, meta
     denom = {(qty(a),qty(a) if b.lower()=="autant de" else qty(b)) for a,b in DENOM.findall(flat)}
-    if len(denom)!=1 or not all(next(iter(denom), (0,0))):
-        reject("missing_or_ambiguous_denominator")
-        return [], [], [], quarantines, meta
-    capital,votes = next(iter(denom))
+    dated_denoms=DATED_DENOM.findall(flat)
+    linked_denoms={}
+    if dated_denoms:
+        # All denominators must be separately and uniquely numbered at the
+        # printed footnote line starts, not assigned by a best-fitting ratio.
+        candidates=list(re.finditer(r"(?m)^\s*(\d{1,2})\s+(Sur la base d['’]un capital[^\n]*)$",text,re.I))
+        for m in candidates:
+            match=DATED_DENOM.search(" ".join(m[2].split())) or DENOM.search(" ".join(m[2].split()))
+            if not match or int(m[1]) in linked_denoms:
+                reject("missing_or_ambiguous_denominator")
+                return [], [], [], quarantines, meta
+            a,b=match.groups()
+            linked_denoms[int(m[1])]=(qty(a),qty(a) if b.lower()=="autant de" else qty(b),bool(DATED_DENOM.search(" ".join(m[2].split()))))
+        if (len(linked_denoms)!=len(dated_denoms)+len(DENOM.findall(flat))
+                or any(not a or not b for a,b,_ in linked_denoms.values())):
+            reject("missing_or_ambiguous_denominator")
+            return [], [], [], quarantines, meta
+    else:
+        if len(denom)!=1 or not all(next(iter(denom), (0,0))):
+            reject("missing_or_ambiguous_denominator")
+            return [], [], [], quarantines, meta
+        capital,votes = next(iter(denom))
     starts = list(START.finditer(flat))
     if not starts:
         reject("no_recognized_notice_declaration")
@@ -202,7 +221,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     if len(page_starts)!=len(starts) and any(k!=pdf_isin for _,v in page_starts for k in v):
         reject("declaration_page_isin_conflict_scope_unresolved")
         return [], [], [], quarantines, meta
+    used_dated_denom_markers=set()
     previous_explicit = None
+    prior_addressed_quantity_held = False
+    prior_sas_addressed = None
+    prior_supplement = (None,None)
     prior_named_fund = None
     prior_client_fund = None
     for i,m in enumerate(starts,1):
@@ -213,11 +236,17 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                        declaration_ordinal=i, source_pdf_page=page_no,
                        reported_header_isin=pdf_isin, reported_page_footer_isins=footers)
                 previous_explicit = None
+                prior_addressed_quantity_held = False
+                prior_sas_addressed = None
+                prior_supplement = (None,None)
                 prior_named_fund = None
                 prior_client_fund = None
                 continue
         if m[1] is not None:
             previous_explicit = None
+            prior_addressed_quantity_held = False
+            prior_sas_addressed = None
+            prior_supplement = (None,None)
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
         # The source may expressly identify a declaration supplemented by a
         # second received letter. Preserve both receipt dates, never an inferred
@@ -250,7 +279,20 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # crossing, exact preceding addressed declarant and explicit receipt.
         same_singular = m[1] is None and m[0].lower() == "par le même courrier"
         single_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi", fragment, re.I) if same_singular else None
+        same_sas=re.match(r"^, la société par actions simplifiée ([A-Za-z][A-Za-z0-9,.&'’ -]{1,150}?)\s*(\d{1,2}) a déclaré, à titre de régularisation, avoir franchi",fragment,re.I) if same_singular and linked_denoms else None
         printed_ordinal = None
+        if same_sas:
+            ordinals=re.findall(r"(?m)^\s*(\d{1,2})\.\s+Par le même courrier,\s+la société par actions simplifiée "
+                +re.escape(same_sas[1])+r"\s*"+re.escape(same_sas[2])+r" a déclaré, à titre de régularisation, avoir franchi",text,re.I)
+            if (len(ordinals)!=1 or int(ordinals[0])!=i or previous_explicit is None or prior_sas_addressed!=(same_sas[1],same_sas[2])
+                    or previous_explicit[0]!=same_sas[1] or previous_explicit[2] or not previous_explicit[3]):
+                reject("same_letter_addressless_sas_regularisation_not_linked",declaration_ordinal=i)
+                continue
+            printed_ordinal=int(ordinals[0])
+            supplement_received,supplement_raw=prior_supplement
+        if prior_addressed_quantity_held and not single_holder:
+            reject("same_letter_prior_held_quantity_requires_exact_numbered_addressless_crossing",declaration_ordinal=i)
+            continue
         if single_holder:
             ordinals = re.findall(r"(?m)^\s*(\d{1,2})\.\s+Par le même courrier,\s+la société "
                                   +re.escape(single_holder[1])+r"\s+a déclaré avoir franchi",text,re.I)
@@ -259,7 +301,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 reject("same_letter_addressless_declaration_requires_numbered_crossing_and_exact_previous_addressed_declarant", declaration_ordinal=i)
                 continue
             printed_ordinal=int(ordinals[0])
-            if printed_ordinal<i:
+            if printed_ordinal<i or (prior_addressed_quantity_held and (printed_ordinal!=3 or i!=2 or len(re.findall(r"(?m)^\s*2\.\s+Par le même courrier, la déclaration d['’]intention suivante a été effectuée",text,re.I))!=1)):
                 reject("same_letter_printed_ordinal_conflicts_with_crossing_order",declaration_ordinal=i)
                 continue
         # Only named legal entity holder explicitly in the declaration.
@@ -286,10 +328,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if client_fund_repeat and (prior_client_fund!=(i-1,client_fund_repeat[1]) or m[1] is None or
                 not re.search(r"détenir, (?:à cette date, )?pour le compte desdits clients et fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             client_fund_repeat=None
-        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat):
+        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat)[1].strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -392,6 +434,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if not asof <= received <= notice_date or (supplement_received is not None and not received <= supplement_received <= notice_date):
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
+        denom_marker=None
+        if linked_denoms:
+            marker = re.match(r"\s+de cette société\s*(\d{1,2})\.",declaration_body[a.end():],re.I)
+            if not marker or int(marker[1]) in used_dated_denom_markers or not linked_denoms.get(int(marker[1]),(0,0,False))[2] or not re.search(r"détenir, à cette date,",declaration_body[:a.start()],re.I):
+                reject("position_specific_dated_denominator_footnote_missing_or_ambiguous",declaration_ordinal=i)
+                continue
+            denom_marker=int(marker[1])
+            capital,votes,_=linked_denoms[denom_marker]
+            used_dated_denom_markers.add(denom_marker)
         shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
         if a[5] is None and a[6] is None and (a[2].lower()!="autant de" or capital!=votes):
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
@@ -415,6 +466,22 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
+            if (m[1] is not None and not linked_denoms and not supplement_received and holder and not individual_addressed
+                    and re.fullmatch(r"[A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Co\.",name)
+                    and re.match(r"^, la société "+re.escape(name)+r"\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),",fragment,re.I)
+                    and len(re.findall(r"(?m)^\s*1\.\s+Par courrier reçu le "+re.escape(m[1])+r",\s+la société "+re.escape(name)+r"\s*\(",text,re.I))==1
+                    and i==1 and len(starts)==2):
+                # The explicitly named and addressed declarant and receipt
+                # can support an independently valid same-letter crossing.
+                # Keep the first quantitative row rejected, never repair it.
+                previous_explicit=(name,received,False,True)
+                prior_addressed_quantity_held=True
+                quarantines[-1].update(reported_threshold_share_equivalent_count=str(shares),
+                    reported_threshold_voting_rights_total=str(voting),reported_capital_interest_pct=str(cp),
+                    reported_voting_rights_pct=str(vp),reported_capital_denominator=str(capital),
+                    reported_voting_rights_denominator=str(votes),
+                    reported_threshold_position_date=asof,declaration_received_date=received,
+                    reported_amount_policy="printed source values fail percentage arithmetic; never correct or admit")
             continue
         fund_scope = None
         if sas_form:
@@ -497,8 +564,34 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             r" \(prises en compte dans la détention visée au 1er alinéa\) au titre de contrats « equity swap » à dénouement en espèces",
             fragment, re.I))
         cash_swap_total = bool(len(cash_swap)==1 and qty(cash_swap[0][1])==shares)
+        if linked_denoms:
+            for extra in re.finditer(r"Le déclarant,? a précisé détenir, au ("+DATE+r"),\s*",fragment,re.I):
+                x=amount.match(fragment,extra.end())
+                if x:
+                    mark=re.match(r"\s+de cette société\s*(\d{1,2})\.",fragment[x.end():],re.I)
+                    ep=french_date(extra[1])
+                    if mark and int(mark[1]) in linked_denoms:
+                        ec,ev,dated=linked_denoms[int(mark[1])]
+                        eq=qty(x[1]); er=eq if x[2].lower()=="autant de" else qty(x[3])
+                        epc=Decimal(x[4].replace(",","."))
+                        epv=Decimal((x[5] or x[6] or x[4]).replace(",","."))
+                        if (not dated and ep<=received and ep>=asof and (x[5] or x[6] or (eq==er and ec==ev))
+                                and abs(Decimal(eq)*100/ec-epc)<=Decimal("0.01") and abs(Decimal(er)*100/ev-epv)<=Decimal("0.01")):
+                            reject("additional_dated_non_crossing_holding_outside_threshold_adapter",declaration_ordinal=i,
+                                reported_additional_position_dates=[ep],reported_additional_threshold_share_equivalent_count=str(eq),
+                                reported_additional_threshold_voting_rights_total=str(er),reported_additional_capital_interest_pct=str(epc),
+                                reported_additional_voting_rights_pct=str(epv),reported_additional_capital_denominator=str(ec),
+                                reported_additional_voting_rights_denominator=str(ev),reported_denominator_footnote=int(mark[1]))
+                            continue
+                    reject("additional_dated_non_crossing_holding_outside_threshold_adapter",declaration_ordinal=i,
+                        reported_additional_position_dates=[ep])
         if m[1] is not None:
             previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_individual))
+            if linked_denoms and sas_form and holder:
+                sas_marker=re.match(r"^, la société par actions simplifiée "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
+                if sas_marker and len(re.findall(r"(?m)^\s*"+re.escape(sas_marker[1])+r"\s+[^\n]+$",text))==1:
+                    prior_sas_addressed=(name,sas_marker[1])
+                    prior_supplement=(supplement_received,supplement_raw)
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -510,7 +603,12 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             "notification_group_id":notice,"source_document_id":source_id,
             "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
             **({"reported_notice_printed_declaration_ordinal":printed_ordinal,
-                "reported_same_letter_declarant_basis":"literal numbered crossing; exact preceding addressed declarant; narrative intention not a holding"} if printed_ordinal is not None else {}),
+                "reported_same_letter_declarant_basis":"literal numbered crossing; exact preceding addressed declarant; narrative intention not a holding"} if printed_ordinal is not None and not same_sas else {}),
+            **({"reported_notice_printed_declaration_ordinal":printed_ordinal,
+                "reported_same_letter_declarant_basis":"literal numbered regularisation crossing; exact earlier addressed SAS name and holder footnote; common correspondence"} if same_sas else {}),
+            **({"reported_previous_addressed_quantity_held_basis":"preceding expressly addressed same legal declarant and receipt used for identity only; prior printed quantity fails denominator check and remains held"} if prior_addressed_quantity_held else {}),
+            **({"reported_position_specific_denominator_footnote":denom_marker,
+                "reported_position_specific_denominator_basis":"explicit numbered date-specific capital/vote denominator footnote; not selected by arithmetic fit"} if denom_marker is not None else {}),
             **({"reported_repeated_client_fund_declarant_basis":"separate explicit receipt and exact previous addressed declarant with same client/fund mandate; no inferred beneficial identity"} if client_fund_repeat else {}),
             "holder_observation_id":holder_id,"reported_holder_name":name,
             **({"reported_holder_legal_form": legal_form} if legal_form else {}),
