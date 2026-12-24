@@ -25,7 +25,7 @@ HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(
 DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
-START = re.compile(r"Par courrier reçu le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)", re.I)
+START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
 # A source may make an individually crossed threshold declaration without
 # an address. Only the explicit Swiss-law subject + AG suffix + declaration
@@ -166,14 +166,19 @@ def parser(text: str, row: dict, source_id: str):
                 reject("invalid_supplement_receipt_date",declaration_ordinal=i)
                 continue
             fragment=fragment[suppl.end()-len(", la société "):]
+        # Same plural letters may explicitly repeat the preceding declarant
+        # without an address. Accept only exact matching named legal entity
+        # and only when the preceding declaration also cited plural letters.
+        same_plural = m[1] is None and m[0].lower() == "par les mêmes courriers"
+        plural_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi",fragment,re.I) if same_plural else None
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
-        if not (holder or swiss or bare):
+        if not (holder or swiss or bare or plural_holder):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or holder or bare)[1].strip()
+        name=(swiss or holder or bare or plural_holder)[1].strip()
         legal_form = "AG" if swiss else None
         # The source may specify a legal form before the name ("la société
         # anonyme NAME") or include an explicit LLLP suffix. These are source
@@ -233,7 +238,7 @@ def parser(text: str, row: dict, source_id: str):
         a=amounts[0]
         amount_issuer = issuer_alias if issuer_alias and re.search(r"actions "+re.escape(issuer_alias)+r"(?:\s*\d{1,2})? représentant",a[0], re.I) else None
         if m[1] is None:
-            if previous_explicit is None or previous_explicit[0] != name:
+            if previous_explicit is None or previous_explicit[0] != name or previous_explicit[2] != same_plural:
                 reject("same_letter_declaration_without_matching_prior_declarant",declaration_ordinal=i)
                 continue
             received=previous_explicit[1]
@@ -299,7 +304,7 @@ def parser(text: str, row: dict, source_id: str):
             fragment, re.I))
         cash_swap_total = bool(len(cash_swap)==1 and qty(cash_swap[0][1])==shares)
         if m[1] is not None:
-            previous_explicit=(name,received)
+            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"))
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -330,7 +335,7 @@ def parser(text: str, row: dict, source_id: str):
             **({"declaration_supplement_received_date":supplement_received,
                 "declaration_supplement_received_date_raw":supplement_raw,
                 "declaration_supplement_received_date_basis":"explicit supplementary letter receipt; abbreviated date resolved only within stated same-month/year context; not established position-specific amendment or first public filing"} if supplement_received else {}),
-            **({"declaration_received_date_basis":"explicit same-letter declaration with matching preceding declarant"} if m[1] is None else {}),
+            **({"declaration_received_date_basis":"explicit same-letters declaration with matching preceding plural-letter declarant" if same_plural else "explicit same-letter declaration with matching preceding declarant"} if m[1] is None else {}),
             "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
             "trade_date":None,"reported_crossing_direction":crossing[1].lower(),
             "shares":None,"reported_threshold_share_equivalent_count":str(shares),
