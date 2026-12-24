@@ -12,7 +12,7 @@ from international_ownership_stage import finalized_bundle, stable_id, VisibleTe
 from stage_mnb_amundi_h1 import sha,enc,pdf_text,valid_isin,integer
 SOURCE='mnb_amundi_hu_halfyear_catalogue'
 ROOT='https://kozzetetelek.mnb.hu'
-RECORD='K433089/2026'
+RECORD='K433095/2026'
 META=ROOT+'/kozzetetelek?viewid='+RECORD
 HOME=ROOT+'/en/kezdooldal'
 MANAGER='Amundi Befektetési Alapkezelő Zrt.'
@@ -34,20 +34,24 @@ class Report:
  type_change_period:str|None=None
  inactive_series:tuple[str,...]=()
  bare_isin_label:bool=False
+ record_id:str='K433089/2026'
  @property
- def url(self):return ROOT+'/downloadkozzetetel?did='+RECORD+'&id='+self.attachment
+ def url(self):return ROOT+'/downloadkozzetetel?did='+self.record_id+'&id='+self.attachment
  @property
- def key(self):return RECORD+':'+self.attachment
+ def key(self):return self.record_id+':'+self.attachment
 PREVIOUS_REPORTS=(
  Report('934804','Amundi_Diszruptiv_Alap_Feleves_jelentes_20260630.pdf','Amundi Diszruptív Vállalatok Vegyes Értékpapíralap','HU0000721949',31,(6077515839,5238068051),(6155607757,5317915216),'2026-01-19'),
  Report('934806','Amundi_Feltorekvo_Piaci_Alap_Feleves_jelentes_20260630.pdf','Amundi Feltörekvő Piaci Vegyes Alapok Alapja','HU0000710348',26,(1449666908,1769145421),(1507533129,1876621142)),
  Report('934805','Amundi_Explorer_Alap_Feleves_jelentes_20260630.pdf','Amundi Explorer Abszolút Hozamú Alap','HU0000715248',74,(7429145647,7894950987),(7723062583,8302747219),additional_unit_classes=(('I','HU0000711296'),)),
  Report('934808','Amundi_Jovo_Infrastrukturaja_Alap_Feleves_jelentes_20260630.pdf','Amundi Jövő Infrastruktúrája Vegyes Értékpapíralap','HU0000717418',61,(3023821818,3639916938),(3043318372,4103403180),type_change_period='2026H1'),
-)
-# Final two disjoint PDF attachments in the pinned seven-report catalogue.
-REPORTS=(
  Report('934809','Amundi_Klimatudatos_Alap_Feleves_jelentes_20260630.pdf','Amundi Klímatudatos Vegyes Alapok Alapja','HU0000726211',13,(3416959369,2736769560),(3444844962,2826085925),additional_unit_classes=(('I','HU0000726229'),),inactive_series=('I',)),
  Report('934810','Amundi_Kor_Trend_Alap_Feleves_jelentes_20260630.pdf','Amundi Kor Trend Vegyes Alapok Alapja','HU0000721931',9,(2844512023,2221143391),(2839689543,2266157022),bare_isin_label=True),
+)
+
+# Initial two disjoint attachments in the second eight-report catalogue.
+REPORTS=(
+ Report('934823','Amundi_Kozep-Europai_Reszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Közép-Európai Részvény Alap','HU0000701891',39,(23067613600,24034619465),(23665802814,24192589837),additional_unit_classes=(('C','HU0000704143'),('I','HU0000706668')),inactive_series=('C',),record_id=RECORD),
+ Report('934830','Amundi_USA_Devizareszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi USA Devizarészvény Alapok Alapja','HU0000701883',28,(16781931121,16069830098),(17326919732,16156331004),additional_unit_classes=(('C','HU0000712641'),('I','HU0000706684')),inactive_series=('C',),record_id=RECORD),
 )
 def get(url):
  if url not in {META,*(r.url for r in REPORTS)}:raise ValueError('URL not allowlisted')
@@ -63,9 +67,9 @@ def parse_meta(raw):
  parser=VisibleTextParser();parser.feed(html);flat=' '.join(parser.values)
  if not all(x in flat for x in (RECORD,REG,'Amundi','2026.I.féléves','hu-HU','Eredeti')):raise ValueError('portal identity original mismatch')
  dates=re.findall(r'Publikálás dátuma\s*:\s*(\d{4}\.\d{2}\.\d{2}\.\s+\d{2}:\d{2}:\d{2})',flat)
- if len(dates)!=1 or not dates[0].startswith('2026.08.27.'):raise ValueError('publication display mismatch')
- links=re.findall(r'Amundi_[^\s<>]+_Feleves_jelentes_20260630\.pdf',flat)
- if len(set(links))!=7:raise ValueError('catalogue count changed')
+ if len(dates)!=1 or dates[0]!='2026.08.27. 17:59:25':raise ValueError('publication display mismatch')
+ links=re.findall(r'Amundi_[^\s<>]+_Feleves_jelentes_20260630_?\.pdf',flat)
+ if len(set(links))!=8:raise ValueError('catalogue count changed')
  for r in REPORTS:
   if r.filename not in flat or r.attachment not in html:raise ValueError('selected report link absent')
  return dates[0]
@@ -174,7 +178,7 @@ def batch(root):
    f=json.loads((root/'staged'/s['bundle']/'source.json').read_text())
    if stage(f,root/'staged')!=s:raise ValueError('offline replay mismatch')
   return receipt
- r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=7,source_requests=0,maximum_network_attempts=2*(len(REPORTS)+1),canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
+ r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=8,source_requests=0,maximum_network_attempts=2*(len(REPORTS)+1),canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
  start=time.monotonic();meta=None
  try:
   r['source_requests']+=1;meta,_=get(META);r.update(raw_metadata_sha256=sha(meta),raw_metadata_bytes=len(meta));parse_meta(meta)
