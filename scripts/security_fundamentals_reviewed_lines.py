@@ -311,6 +311,29 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
         conflict = db.execute("SELECT 1 FROM fact WHERE cik=? AND metric IN (?,?) AND unit=? "
             "AND start_date=? AND end_date=? AND filed<=? LIMIT 1",
             (cik,canonical,source["metric"],unit,source["start_date"] or "",period_end,asof)).fetchone()
+        # The raw cache collapses parent and consolidated tags into generic
+        # income/equity metrics. A matching period is a scope-review trigger,
+        # not proof that a reviewed consolidated value equals the raw fact.
+        generic = {"net_income_consolidated": "net_income",
+                   "equity_including_noncontrolling": "equity"}.get(canonical)
+        if generic and not conflict:
+            conflict = db.execute(
+                "SELECT 1 FROM fact WHERE cik=? AND metric=? AND unit=? "
+                "AND start_date=? AND end_date=? AND filed<=? LIMIT 1",
+                (cik,generic,unit,source["start_date"] or "",period_end,asof)).fetchone()
+        # Cash-flow endpoints use the annual duration in reviewed rows,
+        # whereas raw cash balance facts are instants. Flag potential overlap
+        # at the corresponding endpoint without equating cash scopes.
+        if canonical in ("cash_begin", "cash_end") and not conflict:
+            endpoints = [period_end]
+            if canonical == "cash_begin":
+                start = dt.date.fromisoformat(source["start_date"])
+                endpoints = [start.isoformat(), (start-dt.timedelta(days=1)).isoformat()]
+            conflict = db.execute(
+                "SELECT 1 FROM fact WHERE cik=? AND metric='cash_and_equivalents' "
+                "AND unit=? AND start_date='' AND end_date IN (?,?) "
+                "AND filed<=? LIMIT 1",
+                (cik,unit,endpoints[0],endpoints[-1],asof)).fetchone()
         result["observations"].append({"metric":canonical,"scope":scope,"unit":unit,
             "value":None if conflict else value,"candidate_value":value,
             "status":"requires_xbrl_scope_review" if conflict else "reviewed_line_candidate",

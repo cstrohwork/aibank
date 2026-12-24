@@ -256,6 +256,50 @@ class ReviewedNativeLineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(raw, git_blob_sha(raw))
 
+    def test_generic_raw_scope_and_cash_endpoint_overlap_is_held(self):
+        batch = self.batch()
+        from copy import deepcopy
+        def extra(base, metric, value, statement, start):
+            row = deepcopy(base)
+            row.update(metric=metric, source_label=metric, value=value,
+                       source_display_value=str(value), statement=statement,
+                       start_date=start)
+            return row
+        batch["rows"].extend([
+            extra(batch["rows"][-1], "equity_including_noncontrolling", 80, "balance", None),
+            extra(batch["rows"][5], "cash_begin", 10, "cashflow", "2025-01-01"),
+            extra(batch["rows"][5], "cash_end", 20, "cashflow", "2025-01-01"),
+        ])
+        batch["qa"]["row_count"] = len(batch["rows"])
+        self.load(batch)
+        def raw(metric, unit, start, end, filed="2026-04-16"):
+            self.db.execute("INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (self.cik,metric,"ifrs-full","Fixture",unit,start,end,filed,
+                 self.acc,"20-F",2025,"FY","",999,"https://data.sec.gov/example"))
+            self.db.commit()
+        def observations():
+            return {o["metric"]: o for o in self.view()["observations"]}
+        raw("cash_and_equivalents", "USD", "", "2024-12-31")
+        raw("cash_and_equivalents", "TWD", "", "2025-06-30")
+        raw("cash_and_equivalents", "TWD", "", "2025-12-31", "2026-04-17")
+        self.assertEqual(observations()["cash_begin"]["value"], "10")
+        self.assertEqual(observations()["cash_end"]["value"], "20")
+        raw("net_income", "TWD", "2025-01-01", "2025-12-31")
+        raw("equity", "TWD", "", "2025-12-31")
+        raw("cash_and_equivalents", "TWD", "", "2024-12-31")
+        obs = observations()
+        for metric in ("net_income", "net_income_consolidated",
+                       "equity_including_noncontrolling", "cash_begin"):
+            self.assertIsNone(obs[metric]["value"])
+            self.assertEqual(obs[metric]["status"], "requires_xbrl_scope_review")
+        self.assertEqual(obs["cash_end"]["value"], "20")
+        raw("cash_and_equivalents", "TWD", "", "2025-12-31")
+        obs = observations()
+        self.assertIsNone(obs["cash_end"]["value"])
+        self.assertEqual(obs["cash_end"]["candidate_value"], "20")
+        self.assertEqual(obs["cash_end"]["scope"], "cashflow_statement_cash")
+        self.assertEqual(obs["cash_end"]["status"], "requires_xbrl_scope_review")
+
     def test_pinned_submissions_blocks_unmapped_amendment(self):
         from security_fundamentals_reviewed_lines import git_blob_sha,load_submission_catalog
         self.load()
