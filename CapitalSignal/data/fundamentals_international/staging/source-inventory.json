@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 17,
+    "staged_distinct_issuers": 18,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,8 +21,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 819,
-    "issuer_periods": 47,
+    "staged_rows": 875,
+    "issuer_periods": 50,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -542,6 +542,36 @@
       "cache_blob": "6473850ce25b57868577028231e1d780e5e9eb6c",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending source/digest/overlap/bridge review"
+    },
+    {
+      "cik": "0000715153",
+      "issuer": "HONDA MOTOR CO LTD",
+      "jurisdiction": "JP",
+      "form": "20-F",
+      "accession": "0001193125-26-274991",
+      "filed": "2026-06-18",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "JPY",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/0001193125-26-274991-index.htm",
+      "stage_commit": "1d5099bbf6bd610c41e592512e37b9ffbbf2df34",
+      "stage_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000715153/0001193125-26-274991.json",
+      "staged_rows": 56,
+      "cache_blob": "2819b73d00e946f488045bd23849cf9037c60b87",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
     }
   ],
   "sources": [
