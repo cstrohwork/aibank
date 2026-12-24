@@ -1,0 +1,38 @@
+name: Offline NSM CT Global factual-table recovery
+on:
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  offline-recovery:
+    if: github.head_ref == 'international-fca-ct-global-r28-offline-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_ct_global.py
+            tests/test_fca_ct_global.py
+            docs/evidence/fca-ct-global-r28-diagnostic.zip.b64
+          sparse-checkout-cone-mode: false
+      - name: Test corrected parser
+        run: PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_fca_ct_global.py -v
+      - name: Exact factual artifact replay, no public network source acquisition
+        run: |
+          base64 -d docs/evidence/fca-ct-global-r28-diagnostic.zip.b64 > diagnostic.zip
+          sha256sum diagnostic.zip
+          PYTHONPATH=scripts python3 scripts/stage_fca_ct_global.py out --recover-diagnostic diagnostic.zip
+          PYTHONPATH=scripts python3 scripts/stage_fca_ct_global.py replay --recover-diagnostic diagnostic.zip
+          diff -r out replay
+      - name: Archive factual-only immutable source stage
+        uses: actions/upload-artifact@v4
+        with:
+          name: international-nsm-ct-global-r28-offline-recovery
+          path: out/
+          retention-days: 90
+          if-no-files-found: error
