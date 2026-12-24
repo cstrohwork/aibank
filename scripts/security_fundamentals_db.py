@@ -18,6 +18,7 @@ import re
 import json
 import pathlib
 import sqlite3
+from security_fundamentals_reviewed_lines import industrial_formula_policy
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'CapitalSignal/data/fundamentals'
@@ -401,6 +402,9 @@ def historical_fiscal_multiples(db, cik, price_date, asof=None):
               'multiples_status': 'unavailable_no_reviewed_historical_close',
               'basis': 'retrospective_fiscal_year_end_not_point_in_time_or_current',
               'inputs': None}
+    if industrial_formula_policy(cik) != 'standard':
+        result['multiples_status'] = industrial_formula_policy(cik)
+        return result
     # Old retained read generations are valid rollbacks, but lack this catalog.
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_input'").fetchone():
         return result
@@ -603,7 +607,11 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
     facts = {name: (o['inputs'][0] if o and o['method'] == 'reported' and len(o['inputs']) == 1 else None)
              for name, o in observations.items()}
 
+    formula_policy = industrial_formula_policy(cik)
+
     def calculation(numerator, denominator, operation):
+        if formula_policy != 'standard':
+            return None
         a, b = observations[numerator], observations[denominator]
         if not a or not b or a['unit'] != 'USD' or b['unit'] != 'USD':
             return None
@@ -628,6 +636,8 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
         return calculation(numerator, denominator, 'divide')
 
     def long_term_debt_measure(net=False):
+        if formula_policy != 'standard':
+            return None
         # These two non-overlapping GAAP concepts cover current and noncurrent
         # portions of long-term debt only; no short-term borrowing/lease or
         # missing-component zero assumption is made.
@@ -663,6 +673,7 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
             'statement_coverage': view['coverage'],
             'facts': facts, 'observations': observations,
             'net_income_scope': 'parent_attributable_only',
+            **({'formula_policy': formula_policy} if formula_policy != 'standard' else {}),
             'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
                         'operating_margin': calculation('operating_income', 'revenue', 'divide'),
                         'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
@@ -672,12 +683,14 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
                         'reported_long_term_debt_total': long_term_debt_measure(),
                         'reported_long_term_debt_less_cash': long_term_debt_measure(net=True),
                         'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract'),
-                        **({'ttm_'+metric: trailing_four_quarters(
+                        **({'ttm_'+metric: (trailing_four_quarters(
                             db, cik, metric, view['period_end'], view['as_of'])
+                            if formula_policy == 'standard' else None)
                             for metric in ('revenue', 'net_income', 'operating_income')}
                            if frequency == 'quarterly' else {})},
             'multiples': {'pe': None, 'ev_revenue': None, 'ev_ebitda': None},
-            'multiples_status': 'unavailable_without_dated_price_and_share_count_source'}
+            'multiples_status': ('unavailable_without_dated_price_and_share_count_source'
+                                 if formula_policy == 'standard' else formula_policy)}
 
 
 def statements(db, cik, period_type='annual', asof=None, period_end=None):

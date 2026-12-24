@@ -52,6 +52,21 @@ SPECIAL = {
     "cash_change": ("cash_change", "cashflow_statement_change_as_filed"),
     "cash_fx_effect": ("cash_fx_effect", "cashflow_statement_fx"),
 }
+# Explicit reviewed issuer/statement policy, not inferred from a ticker or USD.
+# HSBC 2025 20-F R3/R6/R9 uses bank operating income before credit losses.
+# This is a narrowly pinned identity policy pending a general sector taxonomy.
+BANK_SCOPE_CIKS = frozenset({"0001089113"})
+BANK_SCOPE = {
+    "revenue": "bank_operating_income_before_credit_impairments",
+    "operating_income": "bank_operating_profit",
+    "operating_cash_flow": "bank_operating_cash_flow",
+    "investing_cash_flow": "bank_investing_cash_flow",
+    "financing_cash_flow": "bank_financing_cash_flow",
+}
+
+def industrial_formula_policy(cik):
+    return "withheld_bank_scope_no_reviewed_sector_formula" if cik in BANK_SCOPE_CIKS else "standard"
+
 GROUPS = {
     "income": set("revenue cost_of_revenue gross_profit research_and_development operating_income pretax_income income_tax_expense net_income_consolidated net_income_attributable_to_parent eps_basic eps_diluted".split()),
     "balance": set("current_assets assets property_plant_equipment current_liabilities liabilities equity_attributable_to_parent equity_including_noncontrolling".split()),
@@ -105,6 +120,8 @@ def validate(raw, reviewed_blob_sha):
         if metric not in GROUPS.get(group, set()) or not re.fullmatch(r"[A-Z]{3}", currency):
             raise ValueError("unsupported metric or currency")
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
+        if cik in BANK_SCOPE_CIKS:
+            scope = BANK_SCOPE.get(metric, scope)
         unit = currency+"/shares" if scope == "ordinary_share" else currency
         if row["unit"] != unit:
             raise ValueError("currency/share unit mismatch")
@@ -292,6 +309,7 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
             "status":"requires_xbrl_scope_review" if conflict else "reviewed_line_candidate",
             "source":source})
     result["status"]="reviewed_native_candidate_not_production"
+    result["formula_policy"] = industrial_formula_policy(cik)
     # Explicit cash roll-forward basis from same-vintage visible inputs only.
     # Never identify cash-flow closing cash with the balance-sheet cash line.
     cash = {o["metric"]:o for o in result["observations"] if o["unit"]==currency and o["value"] is not None}
@@ -307,6 +325,10 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
                  "excluding_fx" if excludes_fx and not includes_fx else
                  "ambiguous_or_unreconciled")
         cash["cash_change"]["cash_change_basis"] = basis
+    if result["formula_policy"] != "standard":
+        # Source rows remain available; no industrial ratios or cash-flow
+        # valuation substitutes are derived from banking definitions.
+        return result
     index={o["metric"]:o for o in result["observations"]
            if o["scope"]=="consolidated" and o["unit"]==currency and o["value"] is not None}
     for name, a,b,method in (
