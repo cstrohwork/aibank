@@ -1,0 +1,72 @@
+name: MNB Etalon exact source-free bounded diagnostic recovery
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/recover-international-mnb-raiffeisen-etalon.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-free-recovery:
+    if: github.head_ref == 'intl-hu-raiffeisen-20261224-r35-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_amundi_h1.py
+            scripts/stage_mnb_raiffeisen_h1_batch8.py
+            scripts/stage_mnb_raiffeisen_etalon.py
+            scripts/mnb_raiffeisen_etalon_indexed_facts.json
+            scripts/recover_mnb_raiffeisen_etalon.py
+            tests/test_mnb_raiffeisen_etalon.py
+      - name: Regression tests
+        run: python -m unittest discover -s tests -p test_mnb_raiffeisen_etalon.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: mnb-raiffeisen-etalon-redacted
+          run-id: 51619874305
+          github-token: ${{ github.token }}
+          path: prior
+      - name: Recover exact original factual diagnostic; no source access
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python - <<'PY'
+          import json,tempfile,hashlib
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_raiffeisen_etalon as a
+          import recover_mnb_raiffeisen_etalon as c
+          p=Path('corrected')
+          with patch.object(a,'get',side_effect=AssertionError('source access forbidden')):
+              r=c.recover(Path('prior'),p)
+              assert r['recovery_source_requests']==0 and r['position_observations']==189 and not r['failed']
+              assert not r['raw_pdf_parser_recovered'] and r['layout_diagnostic_recovered']
+              assert r['section_iv_lines']==121 and r['section_iv_distinct_lines']==87 and not r['section_iv_residuals']
+              with tempfile.TemporaryDirectory() as td:
+                  t=Path(td);assert c.recover(Path('prior'),t)==r
+                  for f in p.rglob('*'):
+                      if f.is_file():assert f.read_bytes()==(t/f.relative_to(p)).read_bytes()
+              for s in r['staged']:
+                  b=p/'staged'/s['bundle'];m=b/'manifest.json'
+                  assert hashlib.sha256(m.read_bytes()).hexdigest()==s['manifest_sha256']
+                  for n,e in json.loads(m.read_text())['files'].items():
+                      raw=(b/n).read_bytes()
+                      assert len(raw)==e['bytes'] and hashlib.sha256(raw).hexdigest()==e['sha256']
+                      if e['rows'] is not None: assert len(raw.splitlines())==e['rows']
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          print(json.dumps(r,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mnb-raiffeisen-etalon-corrected-redacted
+          path: corrected/
+          retention-days: 90
+          if-no-files-found: error
