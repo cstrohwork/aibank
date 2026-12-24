@@ -1,0 +1,67 @@
+name: MNB Raiffeisen batch5 exact diagnostic recovery (zero source requests)
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/recover-international-mnb-raiffeisen-h1-batch5.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'intl-hu-raiffeisen-20261224-r31-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_amundi_h1.py
+            scripts/stage_mnb_raiffeisen_h1_batch5.py
+            scripts/recover_mnb_raiffeisen_h1_batch5.py
+            tests/test_mnb_raiffeisen_h1_batch5.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: mnb-raiffeisen-h1-batch5-redacted
+          run-id: 51580842955
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: prior
+      - name: Offline recovery and exact stage replay
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p test_mnb_raiffeisen_h1_batch5.py -v
+          python scripts/recover_mnb_raiffeisen_h1_batch5.py prior recovered
+          PYTHONPATH=scripts python - <<'PY'
+          import json,hashlib,tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_raiffeisen_h1_batch5 as a
+          p=Path('recovered');r=json.loads((p/'receipt.json').read_text())
+          assert r['source_requests']==0 and r['prior_source_requests']==3 and not r['raw_pdf_parser_recovered']
+          assert r['canonical_eligible']==0 and not r['canonical_merge_performed'] and not r['raw_payload_redistributed']
+          assert sum(s['counts']['positions'] for s in r['staged'])==48
+          assert sum(s['counts']['quarantined'] for s in r['staged'])==48
+          with tempfile.TemporaryDirectory() as td,patch.object(a,'get',side_effect=AssertionError('source calls forbidden')):
+              for s in r['staged']:
+                  b=p/'staged'/s['bundle'];m=b/'manifest.json'
+                  assert hashlib.sha256(m.read_bytes()).hexdigest()==s['manifest_sha256']
+                  for name,entry in json.loads(m.read_text())['files'].items():
+                      raw=(b/name).read_bytes()
+                      assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
+                      if entry['rows'] is not None: assert len(raw.splitlines())==entry['rows']
+                  assert a.stage(json.loads((b/'source.json').read_text()),Path(td))==s
+                  assert all(x.read_bytes()==(Path(td)/s['bundle']/x.name).read_bytes() for x in b.iterdir())
+          assert sum(json.loads(line)['portfolio_as_of_date'] is None for b in p.rglob('positions.jsonl') for line in b.read_text().splitlines())==30
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mnb-raiffeisen-h1-batch5-offline-recovered
+          path: recovered/
+          retention-days: 90
+          if-no-files-found: error

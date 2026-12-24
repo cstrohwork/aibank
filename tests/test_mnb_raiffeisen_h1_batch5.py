@@ -34,6 +34,7 @@ class Test(unittest.TestCase):
   self.assertIsNone(f['tables']['undated_table_2']['portfolio_as_of_date'])
   self.assertEqual(f['reported_date_conflict']['separate_section_iii_nav_date'],'2026-07-01')
   self.assertEqual(f['reported_date_conflict']['section_iv_repeat_distinct_security_lines'],30)
+  self.assertEqual(a.parse_text('934467',fixture('934467').replace('2026.07.01-jén','2026.07.01-én')),f)
   self.assertEqual(sum(len(x['rows']) for x in f['tables'].values()),46)
   for bad in (fixture('934467').replace('2026.07.01-jén 3 509 709 269','2026.07.01-jén 3 509 709 268'),fixture('934467').replace('2 743 835 359','2 743 835 360')):
    with self.assertRaises(ValueError):a.parse_text('934467',bad)
