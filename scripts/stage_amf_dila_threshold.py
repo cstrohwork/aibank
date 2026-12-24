@@ -180,6 +180,7 @@ def parser(text: str, row: dict, source_id: str):
         # labels only, not proof of ultimate beneficial owner or identity.
         sas_form = re.fullmatch(r"par actions simplifiée\s+(.+)", name, re.I)
         prefixed_form = re.fullmatch(r"anonyme\s+(.+)", name, re.I)
+        swiss_anonymous = re.fullmatch(r"anonyme de droit suisse\s+(.+)", name, re.I)
         eu_form = re.fullmatch(r"européenne\s+(.+)", name, re.I)
         swiss_addressed = re.fullmatch(r"de droit suisse (.+ AG)", name, re.I)
         american_company = re.fullmatch(r"de droit américain (.+ Company)", name, re.I)
@@ -200,6 +201,10 @@ def parser(text: str, row: dict, source_id: str):
         elif sas_form:
             name = sas_form[1].strip()
             legal_form = "société par actions simplifiée"
+        elif swiss_anonymous:
+            name = swiss_anonymous[1].strip()
+            legal_form = "société anonyme"
+            legal_basis = "de droit suisse"
         elif prefixed_form:
             name = prefixed_form[1].strip()
             legal_form = "société anonyme"
@@ -265,6 +270,13 @@ def parser(text: str, row: dict, source_id: str):
             bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
             and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I))
         )
+        # Source may explicitly report the combined holdings of managed funds,
+        # distinct from a single named fund or client-and-fund aggregate.
+        # Both mandate and holding clauses are needed: never infer allocation.
+        managed_fund_scope = (
+            bool(re.search(r"agissant pour le compte de fonds dont elle assure la gestion", declaration_body, re.I))
+            and bool(re.search(r"pour le compte desdits fonds", declaration_body, re.I))
+        )
         # Exact numbered source footnote tied to the declarant: an adviser
         # acting for funds and explicitly aggregating positions is not the
         # beneficial holder or a source of separately additive fund holdings.
@@ -275,8 +287,8 @@ def parser(text: str, row: dict, source_id: str):
         # Require the explicit controlled-entity crossing and holding clauses;
         # this is a reported scope, not an inferred ultimate parent or split.
         indirect_scope=(
-            bool(re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body[:a.start()],re.I))
-            and bool(re.search(r"détenir,? indirectement,?",declaration_body[:a.start()],re.I)))
+            bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body[:a.start()],re.I))
+            and bool(re.search(r"détenir,? (?:à cette date,? )?indirectement,?",declaration_body[:a.start()],re.I)))
         # Only a literal, source-identified, cash-settled equity swap count that
         # exactly equals the aggregate and explicitly belongs to the first
         # paragraph is retained as a qualifier. Never subtract, infer direct
@@ -306,6 +318,7 @@ def parser(text: str, row: dict, source_id: str):
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
+            **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
             **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
             **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope else {}),
