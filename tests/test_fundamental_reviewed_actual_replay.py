@@ -335,3 +335,51 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                             self.assertEqual(view()["observations"], [])
                         finally:
                             db.close()
+
+
+    def test_canadian_annual_form_contract_synthetic_only(self):
+        """40-F compatibility rehearsal; this does not admit real Canadian data."""
+        from security_fundamentals_reviewed_lines import load_submission_catalog
+        cik, currency, digest, count = BATCHES[0]
+        raw = (pathlib.Path(__file__).parent / "fixtures/reviewed_native_20261223" /
+               (cik + ".json")).read_bytes()
+        batch = json.loads(raw)
+        for row in batch["rows"]:
+            row["form"] = "40-F"
+        synthetic = json.dumps(batch).encode()
+        row = batch["rows"][0]
+        filed, end, report, accession = (row["filed"], row["end_date"],
+                                          row["filing_period_end"], row["accession"])
+        with tempfile.TemporaryDirectory() as tmp:
+            db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
+            try:
+                db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                           (cik, "Synthetic form rehearsal", "https://data.sec.gov/", "2026-12-23", "fixture"))
+                db.commit()
+                self.assertEqual(load_reviewed_batch(db, synthetic, git_blob_sha(synthetic))["added"], count)
+                self.assertEqual(load_reviewed_batch(db, synthetic, git_blob_sha(synthetic))["added"], 0)
+                self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
+
+                def capture(acc, form, date):
+                    payload = json.dumps({"cik": int(cik), "filings": {"recent": {
+                        "accessionNumber": [acc], "form": [form],
+                        "filingDate": [date], "reportDate": [report]
+                    }}}).encode()
+                    return load_submission_catalog(db, payload, git_blob_sha(payload), "2026-12-23")
+
+                self.assertEqual(capture(accession, "40-F", filed)["annual_notices"], 1)
+                view = annual_reviewed_view(db, cik, end, filed, currency)
+                self.assertEqual(view["status"], "reviewed_native_candidate_not_production")
+                self.assertEqual(view["submissions_coverage"], "pinned_recent_window")
+                self.assertTrue(all(o["source"]["form"] == "40-F" for o in view["observations"]))
+                tomorrow = (dt.date.fromisoformat(filed) + dt.timedelta(days=1)).isoformat()
+                self.assertEqual(capture("0000000000-26-999999", "40-F/A", tomorrow)["annual_notices"], 1)
+                self.assertEqual(annual_reviewed_view(db, cik, end, filed, currency)["status"],
+                                 "reviewed_native_candidate_not_production")
+                self.assertEqual(annual_reviewed_view(db, cik, end, tomorrow, currency)["status"],
+                                 "newer_unreviewed_vintage")
+                capture(accession, "20-F", filed)
+                self.assertEqual(annual_reviewed_view(db, cik, end, filed, currency)["status"],
+                                 "conflicting_submission_metadata")
+            finally:
+                db.close()

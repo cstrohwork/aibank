@@ -86,7 +86,7 @@ def validate(raw, reviewed_blob_sha):
         raise ValueError("invalid row count")
     output, seen = [], set()
     for row in rows:
-        if row["cik"] != cik or row["accession"] != accession or row["form"] not in ("20-F", "20-F/A"):
+        if row["cik"] != cik or row["accession"] != accession or row["form"] not in ("20-F", "20-F/A", "40-F", "40-F/A"):
             raise ValueError("mixed issuer/accession/form")
         if (row["source_type"] != "reviewed_filed_table_row" or row["scope"] != "consolidated"
                 or row["xbrl_taxonomy"] is not None or row["xbrl_tag"] is not None
@@ -218,7 +218,7 @@ def load_submission_catalog(db, raw, reviewed_blob_sha, observed_on):
         db.executemany("INSERT OR IGNORE INTO reviewed_filing_notice VALUES (?,?,?,?,?,?)", notices)
         db.execute("INSERT OR IGNORE INTO reviewed_submission_capture VALUES (?,?,?,?)",
                    (cik,reviewed_blob_sha,observed_on,min(dates)))
-    return {"cik":cik,"annual_notices":sum(n[2] in ("20-F","20-F/A") for n in notices),
+    return {"cik":cik,"annual_notices":sum(n[2] in ("20-F","20-F/A","40-F","40-F/A") for n in notices),
             "metadata_notices":len(notices),"earliest_filed":min(dates),
             "observed_on":observed_on,"capture_sha":reviewed_blob_sha}
 
@@ -260,7 +260,7 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
         return dict(result,status="conflicting_submission_metadata")
     # Only annual filings compete for the annual vintage.
     if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND filed<=? "
-                  "AND form IN ('20-F','20-F/A') "
+                  "AND form IN ('20-F','20-F/A','40-F','40-F/A') "
                   "AND (filed>? OR (filed=? AND accession<>?)) "
                   "AND (report_date='' OR report_date>=?) LIMIT 1",
                   (cik,asof,latest,latest,accession,period_end)).fetchone():
@@ -274,9 +274,9 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
     # A later known source for this end requires review. No claim that the
     # latest known filing is necessarily an amendment or equivalent scope.
     if db.execute("SELECT 1 FROM fact WHERE cik=? AND end_date=? AND filed>? AND filed<=? "
-                  "AND form IN ('20-F','20-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone() or db.execute(
+                  "AND form IN ('20-F','20-F/A','40-F','40-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone() or db.execute(
         "SELECT 1 FROM filed_statement WHERE cik=? AND period_end=? AND filed>? AND filed<=? "
-        "AND form IN ('20-F','20-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone():
+        "AND form IN ('20-F','20-F/A','40-F','40-F/A') LIMIT 1",(cik,period_end,latest,asof)).fetchone():
         return dict(result,status="newer_unreviewed_vintage")
     for canonical,scope,unit,value,raw,filed,acc in rows:
         if filed != latest or acc != accession:

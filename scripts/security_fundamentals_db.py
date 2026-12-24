@@ -1614,9 +1614,9 @@ def attach_reviewed_candidate(db, reviewed_inputs):
         'rows': db.execute('SELECT count(*) FROM reviewed_filed_line').fetchone()[0],
         'issuers': db.execute('SELECT count(DISTINCT cik) FROM reviewed_filed_line').fetchone()[0],
         'capture_count': db.execute('SELECT count(*) FROM reviewed_submission_capture').fetchone()[0],
-        'notice_count': db.execute("SELECT count(*) FROM reviewed_filing_notice WHERE form IN ('20-F','20-F/A')").fetchone()[0],
+        'notice_count': db.execute("SELECT count(*) FROM reviewed_filing_notice WHERE form IN ('20-F','20-F/A','40-F','40-F/A')").fetchone()[0],
         'metadata_notice_count': db.execute('SELECT count(*) FROM reviewed_filing_notice').fetchone()[0],
-        'catalog_contract': 'all-accession-metadata-v2',
+        'catalog_contract': 'all-accession-metadata-v3-foreign-annual',
         'scope_contract': 'cashflow-statement-scope-v2',
     }, added
 
