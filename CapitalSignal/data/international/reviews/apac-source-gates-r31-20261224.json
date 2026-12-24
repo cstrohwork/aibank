@@ -1,0 +1,93 @@
+{
+  "schema_version": "international-apac-source-rights-and-grain-review-v1",
+  "snapshot_as_of": "2026-12-24",
+  "base_inventory_head_sha": "8134267d29200a967f2dde9cb2b6da91b47ac8ef",
+  "source_documents_acquired": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "source_only": true,
+  "sources": [
+    {
+      "source_id": "ca_saskatchewan_pension_plan_quarterly_ranked_equity",
+      "jurisdiction": "CA",
+      "source_kind": "quarterly_fund_ranked_equity_weights",
+      "source_url": "https://www.saskpension.com/resources/investment-updates/",
+      "license_url": "https://www.saskpension.com/privacy-policy/",
+      "license_state": "restricted",
+      "license_conditions": "Publisher copyright statement permits noncommercial reproduction; commercial reproduction requires prior written SPP permission. Acknowledged investment manager and consultant assistance further requires checking third-party rights.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "quarterly",
+      "acquisition_route": "Primary publisher index, public report metadata and publisher rights review only; no report acquisition/staging.",
+      "constraints": "June 30 2025 sample reports three ranked ten-name equity scopes (Canadian, US, non-North-American); weights labeled percent of portfolio, denominator scope requires verification; fund facts top underlying investments are separate pooled-fund grain, not lookthrough; no exact security class or identifier reported in ranked table.",
+      "coverage_metrics": [
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "Balanced Fund Canadian equity top-ten table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ranked disclosure scope only; not full Canadian equity portfolio."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "Balanced Fund US equity top-ten table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ranked disclosure scope only."
+        },
+        {
+          "as_of": "2025-06-30",
+          "unit": "source_rows",
+          "scope": "Balanced Fund non-North-American equity top-ten table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ranked disclosure scope only."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "evidence_urls": [
+        "https://www.saskpension.com/resources/investment-updates/",
+        "https://www.saskpension.com/wp-content/uploads/2025/08/2025_Q2_Investment_Update.pdf",
+        "https://www.saskpension.com/wp-content/uploads/2026/05/SPP-funds-facts-BF.pdf",
+        "https://www.saskpension.com/privacy-policy/"
+      ],
+      "next_action": "Exclude absent already-authorized commercial reuse covering publication and third-party rights. No outreach, spending, inference, or aggregation."
+    },
+    {
+      "source_id": "hk_treasury_capital_investment_fund_statement",
+      "jurisdiction": "HK",
+      "source_kind": "government_capital_investment_accounting_statements",
+      "source_url": "https://www.try.gov.hk/internet/pde_cbac2526_sinvest26.pdf",
+      "license_url": "https://www.try.gov.hk/internet/ehimportant.html",
+      "license_state": "restricted",
+      "license_conditions": "Treasury copyright notice prohibits commercial reproduction/adaptation/distribution without prior written Treasury authorization, and excludes third-party material.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "acquisition_route": "Official publication/terms metadata only; no PDF source payload acquired.",
+      "constraints": "Cash-based government accounts for 2025/26 include equity nominal share counts and government investment accounting balances, approvals and disposal/refunds, expressed HKD; values are not fair-market portfolio holdings, and government capital subscriptions are not broad regulated institutional ownership, nor evidence of trade date.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-03-31",
+          "unit": "source_documents",
+          "scope": "Selected annual Capital Investment Fund accounting statement",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Not a market denominator."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "evidence_urls": [
+        "https://www.try.gov.hk/internet/pde_cbac2526_sinvest26.pdf",
+        "https://www.try.gov.hk/internet/ehimportant.html"
+      ],
+      "next_action": "Exclude for commercial rights and inappropriate accounting grain; reconsider only separately authorized security-class-specific portfolio source."
+    }
+  ]
+}
