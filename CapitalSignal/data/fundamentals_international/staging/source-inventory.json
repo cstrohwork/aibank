@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 18,
+    "staged_distinct_issuers": 19,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,8 +21,8 @@
       "NL",
       "TW"
     ],
-    "staged_rows": 875,
-    "issuer_periods": 50,
+    "staged_rows": 925,
+    "issuer_periods": 53,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -570,6 +570,36 @@
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000715153/0001193125-26-274991.json",
       "staged_rows": 56,
       "cache_blob": "2819b73d00e946f488045bd23849cf9037c60b87",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
+    },
+    {
+      "cik": "0000313807",
+      "issuer": "BP PLC",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0000313807-26-000006",
+      "filed": "2026-03-06",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/0000313807-26-000006-index.htm",
+      "stage_commit": "bf0c07888a9b5d5d6852429bab5da3278217b62a",
+      "stage_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000313807/0000313807-26-000006.json",
+      "staged_rows": 50,
+      "cache_blob": "c32a04919d62de3565819934eb7c5814f291e20c",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
     }
