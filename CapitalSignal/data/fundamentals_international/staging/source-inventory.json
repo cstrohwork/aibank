@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 33,
+    "staged_distinct_issuers": 34,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -26,8 +26,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1596,
-    "issuer_periods": 95,
+    "staged_rows": 1658,
+    "issuer_periods": 98,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1027,6 +1027,36 @@
       "cache_blob": "2669d3672b7308ddca9c5e1f461f24f3a6ffcdf5",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reconciled; exact limited normalized cache decoded (four historical DEI shares only, no statement overlap); independent source/digest and bridge admission pending"
+    },
+    {
+      "cik": "0001395064",
+      "issuer": "Takeda Pharmaceutical Company Limited",
+      "jurisdiction": "JP",
+      "form": "20-F",
+      "accession": "0001395064-26-000177",
+      "filed": "2026-06-17",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "JPY",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/0001395064-26-000177-index.htm",
+      "stage_commit": "323fc27a7b40573ca4eb1d29c9e64ae95acfe6ab",
+      "stage_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001395064/0001395064-26-000177.json",
+      "staged_rows": 62,
+      "cache_blob": "a4828b5f7c06e67bc88f7eb00223e6ac1d1501a4",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; independent review of rounding, fiscal-year labels, cache overlap and bridge admission pending"
     }
   ],
   "sources": [
