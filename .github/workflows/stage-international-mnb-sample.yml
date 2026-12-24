@@ -1,0 +1,68 @@
+name: Verify MNB OAM two noticed corporate threshold documents
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-mnb-sample.yml'
+      - 'scripts/stage_mnb_threshold_sample.py'
+      - 'tests/test_mnb_threshold_sample.py'
+permissions:
+  contents: read
+jobs:
+  source-stage:
+    if: startsWith(github.head_ref, 'international-hungary-mnb-sample-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_threshold_sample.py
+            tests/test_mnb_threshold_sample.py
+      - name: Run isolated regression tests
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_mnb_threshold_sample.py -v
+      - name: Acquire two predetermined public OAM details and linked PDFs serially
+        run: python scripts/stage_mnb_threshold_sample.py mnb-handoff
+      - name: Verify offline checkpoint, digest and no raw distribution
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f mnb-handoff/receipt.json
+          PYTHONPATH=scripts python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_threshold_sample as a
+          p=Path('mnb-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          with patch.object(a,'get',side_effect=AssertionError('offline replay blocked source access')):
+              assert a.batch(p)==r
+          assert r['selected_documents']==2 and r['source_requests']<=4
+          assert not r['raw_payload_redistributed'] and r['canonical_eligible']==0
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          for x in r['staged']:
+              b=p/'staged'/x['bundle']
+              mb=(b/'manifest.json').read_bytes()
+              assert hashlib.sha256(mb).hexdigest()==x['manifest_sha256']
+              for n,v in json.loads(mb)['files'].items():
+                  raw=(b/n).read_bytes()
+                  assert hashlib.sha256(raw).hexdigest()==v['sha256'] and len(raw)==v['bytes']
+                  if v['rows'] is not None: assert len(raw.splitlines())==v['rows']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-threshold-issue75-stage-${{ github.run_id }}
+          path: mnb-handoff/
+          retention-days: 90
+          if-no-files-found: error
