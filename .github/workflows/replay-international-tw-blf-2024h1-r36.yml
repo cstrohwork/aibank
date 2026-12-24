@@ -1,0 +1,83 @@
+name: Taiwan BLF 2024-H1 same-raw historical batch recovery
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - '.github/workflows/replay-international-tw-blf-2024h1-r36.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-tw-blf-2024h1-r36-recovery-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_tw_blf_2024h1_ranked_equity.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: tw-blf-2024h1-source-only-stage-51630043554
+          run-id: 51630043554
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: original
+      - name: Verify four prior GET receipts and replay same raw twice without source access
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y -qq poppler-utils; fi
+          PYTHONPATH=scripts python - <<'PY'
+          import pathlib,hashlib,json,shutil
+          from unittest.mock import patch
+          from stage_tw_blf_2024h1_ranked_equity import stage, parse_page, TABLES, StageError, extract_equity, expected
+          import subprocess
+          p=pathlib.Path('original'); out=pathlib.Path('recovered'); twin=pathlib.Path('second')
+          h=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          raw_expected={
+            'license.html':('6ec8eb01d0eb20b775641c87e949c598a412814124ff5fd3f3e71863c8d93dd2',109109),
+            'retirement.pdf':('a67f104004c37408b493bbfb7c5a8929b9cec58337e00689adaa66501dd33fc7',543663),
+            'insurance.pdf':('cf23191a6f6ebeb7d5487a0cbaa289aa2add1acaaa0eea656aef6cb431e34376',368556),
+            'npif.pdf':('58c514ce1215a2b72aa5bc35c481cdf6cf78b8f8cb365d2007978dcf421d5090',359172)}
+          for name,(digest,size) in raw_expected.items():
+              assert (h(p/name),(p/name).stat().st_size)==(digest,size)
+          ledger=json.loads((p/'requests.json').read_text())
+          assert len(ledger)==4 and all(r['http_status']==200 and r['curl_exit']==0 for r in ledger)
+          assert {(r['sha256'],r['bytes']) for r in ledger}==set(raw_expected.values())
+          for role,specs in TABLES.items():
+              for spec in specs:
+                  page=spec[0]
+                  raw=subprocess.check_output(['pdftotext','-f',str(page),'-l',str(page),'-layout','-enc','UTF-8',str(p/(role+'.pdf')),'-'],text=True)
+                  left=extract_equity(p/(role+'.pdf'),page) if spec[2]!='outsourced_domestic_equity' else None
+                  assert len(parse_page(raw,spec,left))==10
+                  val=expected(spec[-1])[0][1]
+                  for bad,badleft in ((raw.replace('113 年','114 年',1),left),(raw.replace('占全部股票','占全部債券',1),left),(raw.replace(val,'99.99',1),left.replace(val,'99.99',1) if left else None),(raw+'\n假冒股份有限公司   3.00',left+'\n假冒股份有限公司   3.00' if left else None)):
+                      try:parse_page(bad,spec,badleft)
+                      except StageError:pass
+                      else:raise AssertionError('bad source table accepted')
+          print('12 exact source shape checks and 48 negative tests; two-column geometry and adjacent literal split-name correction')
+
+          for d in (out,twin):
+              shutil.copytree(p,d,ignore=shutil.ignore_patterns('staged','*-page-*.txt','receipt.json'))
+              with patch('stage_tw_blf_2024h1_ranked_equity.acquire',side_effect=AssertionError('source request forbidden')):
+                  stage(d)
+              r=json.loads((d/'receipt.json').read_text())
+              assert r['source_rows']==r['quarantine_entries']==120 and r['canonical_eligible_rows']==0 and r['source_requests']==4 and len(r['source_documents'])==3
+              expected_manifests=['9fa287e4011e64554d4040a5edd6704184c88f8162bc2808da7e5249843d9563','11a604a17af321d2bbe3d95d0e7808a4ce76cc231a2f9b01cfebe21693eb6283','888ccacd62e05d6263e60bcee4cf132fa93cde41e1c27f0f5c97427dbadee73d']
+              assert [h(d/x['manifest_path']) for x in r['source_documents']]==expected_manifests
+          files=sorted(x.relative_to(out) for x in out.rglob('*') if x.is_file())
+          assert files==sorted(x.relative_to(twin) for x in twin.rglob('*') if x.is_file())
+          assert all((out/f).read_bytes()==(twin/f).read_bytes() for f in files)
+          status=dict(prior_artifact_id=17785754331,original_source_requests=4,recovery_source_requests=0,exact_replay_files=len(files),source_rows=120,quarantine=120,canonical_eligible=0,canonical_merge_performed=False,manifests=expected_manifests)
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tw-blf-2024h1-recovered-${{ github.run_id }}
+          path: recovered/
+          retention-days: 90
