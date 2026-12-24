@@ -29,6 +29,23 @@ class TestFcaSample(unittest.TestCase):
         self.assertEqual(f['indirect_voting_rights'],'24138668')
         self.assertEqual(f['rights_component_minus_total'],'0')
         self.assertNotIn('PRIVATE_CONTACT_FIXTURE',json.dumps(f))
+    def test_rns_header_date_with_narrative_and_rejects_other_dates(self):
+        # Date in header is explicitly separate from the issuer's narrative.
+        date=b'<p>08 December 2026</p>'
+        narrative=b'<p>Issuer received the notification on 07 December 2026.</p><p>Notification of major holdings</p>'
+        actual=s.parsed_facts(fixture().replace(date,date+narrative),ID,NOW)
+        self.assertEqual(actual['source_document_publication_date'],'2026-12-08')
+        for invalid in (
+            fixture().replace(date,narrative),
+            fixture().replace(date,date+b'<p>09 December 2026</p>'),
+            fixture().replace(date,date+date),
+            fixture().replace(b'<p>RNS Number : 1234G</p>',b''),
+            fixture().replace(b'<p>RNS Number : 1234G</p>',b'<p>RNS Number : 1234G</p><p>RNS Number : 9999H</p>'),
+            fixture().replace(date,b'<p>31 November 2026</p>'),
+            fixture().replace(date,b'').replace(b'<p>RNS Number : 1234G</p>',date+b'<p>RNS Number : 1234G</p>'),
+        ):
+            with self.assertRaises(s.StageError):
+                s.parsed_facts(invalid,ID,NOW)
     def test_different_totals_preserved_and_mismatch_fails_closed(self):
         f=s.parsed_facts(fixture().replace(b'37577278',b'37577279'),ID,NOW)
         self.assertEqual(f['rights_component_minus_total'],'-1')
@@ -39,7 +56,7 @@ class TestFcaSample(unittest.TestCase):
             with self.assertRaises(s.StageError):s.parsed_facts(bad,ID,NOW)
     def test_indexed_facts_mismatch_and_disjoint_selection(self):
         self.assertEqual(len(s.IDS),6)
-        self.assertEqual(len(set(s.PRIOR_IDS)),25)
+        self.assertEqual(len(set(s.PRIOR_IDS)),31)
         self.assertFalse(set(s.IDS)&set(s.PRIOR_IDS))
         f=dict(zip(('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'),s.INDEXED_EXPECTED[ID]))
         f['record_id']=ID

@@ -1,4 +1,4 @@
-name: Verify selected December public UK TR-1 corporate factual notices
+name: Verify selected public UK TR-1 corporate factual notices
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -6,6 +6,8 @@ on:
       - '.github/workflows/stage-international-fca-tr1-sample.yml'
       - 'scripts/stage_fca_tr1_sample.py'
       - 'tests/test_fca_tr1_sample.py'
+      - 'scripts/international_ownership_stage.py'
+      - 'tests/test_international_ownership_stage.py'
 permissions:
   contents: read
 jobs:
@@ -23,9 +25,11 @@ jobs:
             scripts/international_ownership_stage.py
             scripts/stage_fca_tr1_sample.py
             tests/test_fca_tr1_sample.py
+            tests/test_international_ownership_stage.py
       - name: Test structured HTML cross-check, date semantics, ambiguity and replay
         run: |
           python -m unittest discover -s tests -p 'test_fca_tr1_sample.py' -v
+          python -m unittest discover -s tests -p 'test_international_ownership_stage.py' -v
           python -m py_compile scripts/stage_fca_tr1_sample.py
       - name: Acquire selected source notices and verify immutable replays
         run: |
