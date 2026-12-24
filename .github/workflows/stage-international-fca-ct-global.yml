@@ -1,0 +1,43 @@
+name: Bounded NSM CT Global annual fund PDF
+on:
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    if: github.head_ref == 'international-fca-ct-global-r28-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_ct_global.py
+            tests/test_fca_ct_global.py
+          sparse-checkout-cone-mode: false
+      - name: Verify parser and toolchain
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          command -v pdftotext
+          PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_fca_ct_global.py -v
+      - name: Single authorized fixed public record
+        run: python3 scripts/stage_fca_ct_global.py out
+      - name: Offline idempotent checkpoint replay
+        if: always()
+        run: |
+          test -f out/receipt.json && python3 scripts/stage_fca_ct_global.py out
+      - name: Archive factual-only immutable evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: international-nsm-ct-global-r28
+          path: out/
+          retention-days: 90
+          if-no-files-found: error
