@@ -102,6 +102,29 @@ class RecoverAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not match the pinned ledger"):
             recover(self.checkout, self.revision, self.period, [self.shard])
 
+    def test_bare_git_cache_reconstructs_the_identical_receipt_without_a_worktree(self):
+        baseline = recover(self.checkout, self.revision, self.period, [self.shard])
+        cache = self.root / "source.git"
+        self.git("clone", "--bare", "--no-hardlinks", "-q", ".", str(cache))
+        self.paths[1].unlink()
+        (self.checkout / LEDGER).unlink()
+        plan = recover(cache, self.revision, self.period, [self.shard], plan=True)
+        self.assertEqual(plan["normalized_paths"], 5)
+        self.assertEqual(len(plan["required_blobs"]), 5)
+        self.assertEqual(plan["ledger_sha256"], baseline["ledger_sha256"])
+        self.assertEqual(plan["raw_shard_sha256"], baseline["raw_shard_sha256"])
+        self.assertEqual(recover(cache, self.revision, self.period, [self.shard], git_objects=True), baseline)
+
+    def test_object_plan_reports_uncached_blobs_without_fetching(self):
+        cache = self.root / "source.git"
+        self.git("clone", "--bare", "--no-hardlinks", "-q", ".", str(cache))
+        relative = self.paths[1].relative_to(self.checkout).as_posix()
+        oid = self.git("rev-parse", f"HEAD:{relative}").strip()
+        (cache / "objects" / oid[:2] / oid[2:]).unlink()
+        plan = recover(cache, self.revision, self.period, [self.shard], plan=True)
+        self.assertIn(oid, plan["required_blobs"])
+        with self.assertRaisesRegex(ValueError, "pinned Git blob is unavailable locally"):
+            recover(cache, self.revision, self.period, [self.shard], git_objects=True)
 
     def test_merges_disjoint_receipts_without_recounting_an_exact_replay(self):
         batch = recover(self.checkout, self.revision, self.period, [self.shard])
