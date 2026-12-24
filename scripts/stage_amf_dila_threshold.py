@@ -145,11 +145,32 @@ def parser(text: str, row: dict, source_id: str):
         if m[1] is not None:
             previous_explicit = None
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
+        # The source may expressly identify a declaration supplemented by a
+        # second received letter. Preserve both receipt dates, never an inferred
+        # public amendment. Accept shortened date only in the explicit same
+        # month and year context; other unclear forms remain held.
+        supplement_received, supplement_raw = None, None
+        if fragment.startswith(", complété"):
+            suppl=re.match(r"^, complété par un courrier reçu le ((?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?: \d{4})?), la société ",fragment,re.I)
+            if m[1] is None or suppl is None:
+                reject("joint_concert_or_unrecognized_holder",declaration_ordinal=i)
+                continue
+            supplement_raw=suppl[1]
+            parts=supplement_raw.lower().split()
+            if len(parts)==2 and parts[1]!=m[1].lower().split()[1]:
+                reject("ambiguous_supplement_receipt_date",declaration_ordinal=i)
+                continue
+            try:
+                supplement_received=french_date(supplement_raw if len(parts)==3 else supplement_raw+" "+m[1].split()[2])
+            except ValueError:
+                reject("invalid_supplement_receipt_date",declaration_ordinal=i)
+                continue
+            fragment=fragment[suppl.end()-len(", la société "):]
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
-        if not (holder or swiss or bare) or fragment.startswith(", complété"):
+        if not (holder or swiss or bare):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
         name=(swiss or holder or bare)[1].strip()
@@ -214,7 +235,7 @@ def parser(text: str, row: dict, source_id: str):
         else:
             received=french_date(m[1])
         asof=french_date(crossing[2])
-        if not asof <= received <= notice_date:
+        if not asof <= received <= notice_date or (supplement_received is not None and not received <= supplement_received <= notice_date):
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
         shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
@@ -244,6 +265,18 @@ def parser(text: str, row: dict, source_id: str):
             bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
             and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I))
         )
+        # Exact numbered source footnote tied to the declarant: an adviser
+        # acting for funds and explicitly aggregating positions is not the
+        # beneficial holder or a source of separately additive fund holdings.
+        adviser_marker=re.match(r", la société "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
+        fund_adviser_scope=bool(adviser_marker and re.search(
+            r"(?m)^\s*"+adviser_marker[1]+r"\s+Agissant en qualité d['’]« investment adviser » pour le compte de fonds\.\s*"
+            +re.escape(name)+r" agrège notamment les\s+positions détenues par\b",text,re.I))
+        # Require the explicit controlled-entity crossing and holding clauses;
+        # this is a reported scope, not an inferred ultimate parent or split.
+        indirect_scope=(
+            bool(re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body[:a.start()],re.I))
+            and bool(re.search(r"détenir,? indirectement,?",declaration_body[:a.start()],re.I)))
         # Only a literal, source-identified, cash-settled equity swap count that
         # exactly equals the aggregate and explicitly belongs to the first
         # paragraph is retained as a qualifier. Never subtract, infer direct
@@ -274,11 +307,16 @@ def parser(text: str, row: dict, source_id: str):
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
+            **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
+            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope else {}),
             **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
                 "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
+            **({"declaration_supplement_received_date":supplement_received,
+                "declaration_supplement_received_date_raw":supplement_raw,
+                "declaration_supplement_received_date_basis":"explicit supplementary letter receipt; abbreviated date resolved only within stated same-month/year context; not established position-specific amendment or first public filing"} if supplement_received else {}),
             **({"declaration_received_date_basis":"explicit same-letter declaration with matching preceding declarant"} if m[1] is None else {}),
             "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
             "trade_date":None,"reported_crossing_direction":crossing[1].lower(),
