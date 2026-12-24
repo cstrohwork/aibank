@@ -487,6 +487,59 @@ class TestAMFDILA(unittest.TestCase):
         for invalid in (extra.replace("Example Master ICAV","Other Master ICAV"),extra.replace("Example Investments Limited","Other Investments Limited"),extra.replace("pour le compte dudit fonds,","pour son propre compte,")):
             p,_,_,q,_=self.parse(z+invalid)
             self.assertEqual(len(p),1);self.assertEqual(q[0]["reason"],"joint_concert_or_unrecognized_holder")
+    def test_separate_addressless_client_fund_repeat_exact_scope(self):
+        z=TEXT.replace("BlackRock, Inc.","Example Inc.")
+        second="Par courrier reçu le 15 décembre 2026, la société Example Inc., agissant pour le compte de clients et de fonds dont elle assure la gestion1, a déclaré avoir franchi en baisse, le 15 décembre 2026, le seuil de 5% du capital de la société EXAMPLE et détenir, pour le compte desdits clients et fonds, 4 900 000 actions EXAMPLE représentant autant de droits de vote, soit 4,90% du capital et 4,08% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,_,_,q,_=self.parse(z+second)
+        self.assertEqual(q,[])
+        self.assertEqual([a["reported_threshold_share_equivalent_count"] for a in p],["6000000","4900000"])
+        self.assertEqual([a["reported_threshold_position_date"] for a in p],["2026-12-14","2026-12-15"])
+        self.assertIn("separate explicit receipt",p[1]["reported_repeated_client_fund_declarant_basis"])
+        self.assertIn("not manager beneficial ownership",p[1]["reported_notice_client_fund_scope_basis"])
+        self.assertNotEqual(p[0]["position_id"],p[1]["position_id"])
+        for bad in (second.replace("Example Inc.","Other Inc."),second.replace("pour le compte desdits clients et fonds,","pour son propre compte,"),second.replace("Par courrier reçu le 15 décembre 2026","Par courrier reçu le 14 décembre 2026")):
+            p,_,_,q,_=self.parse(z+bad)
+            self.assertEqual(len(p),1);self.assertTrue(q)
+        p,_,_,q,_=self.parse(z.replace("agissant pour le compte de clients et de fonds dont elle assure la gestion 1","agissant pour son propre compte")+second)
+        self.assertEqual(len(p),1);self.assertTrue(q)
+
+    def test_numbered_same_letter_addressless_crossing_not_intention(self):
+        z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
+                       "la société Example Co. (New York) a déclaré").replace("Par courrier reçu","1. Par courrier reçu")
+        intent="2. Par le même courrier, la déclaration d’intention suivante a été effectuée : le déclarant envisage un investissement."
+        second="3. Par le même courrier, la société Example Co. a déclaré avoir franchi en baisse, le 15 décembre 2026, le seuil de 5% de EXAMPLE et détenir 4 900 000 actions EXAMPLE représentant autant de droits de vote, soit 4,90% du capital et 4,08% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,_,_,q,_=self.parse(z+"\n"+intent+"\n"+second)
+        self.assertEqual(q,[]);self.assertEqual(len(p),2)
+        self.assertEqual(p[1]["source_declaration_ordinal"],2)
+        self.assertEqual(p[1]["reported_notice_printed_declaration_ordinal"],3)
+        self.assertEqual(p[1]["declaration_received_date"],"2026-12-15")
+        self.assertIn("narrative intention not a holding",p[1]["reported_same_letter_declarant_basis"])
+        self.assertIsNone(p[1]["latest_position_specific_amendment_date"])
+        self.assertIsNone(p[1]["trade_date"])
+        for bad in (second.replace("Example Co.","Other Co."),second.replace("3. ",""),second.replace("3. ","1. ")):
+            p,_,_,q,_=self.parse(z+"\n"+intent+"\n"+bad)
+            self.assertEqual(len(p),1);self.assertTrue(q)
+
+    def test_numeric_denominator_de_rights_with_optional_comma(self):
+        t=TEXT.replace("120 000 000 droits de vote.","120 000 000 de droits de vote, en application du règlement.")
+        p,_,_,q,_=self.parse(t)
+        self.assertEqual(q,[]);self.assertEqual(p[0]["voting_rights_denominator"],"120000000")
+        p,_,_,q,_=self.parse(t+"\nSur la base d'un capital composé de 100 000 000 actions représentant 130 000 000 de droits de vote.")
+        self.assertEqual(p,[]);self.assertEqual(q[0]["reason"],"missing_or_ambiguous_denominator")
+
+    def test_fund_then_client_literal_repeated_article_and_control_pronoun(self):
+        z=TEXT.replace("clients et de fonds","fonds et de clients").replace("desdits clients\net fonds","des desdits fonds et clients")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertIn("not manager beneficial",p[0]["reported_notice_client_fund_scope_basis"])
+        for bad in (z.replace("agissant pour le compte de fonds et de clients dont elle assure la gestion","agissant pour son propre compte"),z.replace("des desdits fonds et clients","son propre compte")):
+            p,_,_,q,_=self.parse(bad);self.assertEqual(q,[]);self.assertNotIn("reported_notice_client_fund_scope_basis",p[0])
+        z=TEXT.replace("le 14 décembre 2026, le seuil","le 14 décembre 2026, indirectement par l’intermédiaire des sociétés qu’il contrôle, le seuil").replace("détenir, pour le compte desdits clients\net fonds,","détenir, indirectement,")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertIn("no ultimate parent",p[0]["reported_indirect_control_scope_basis"])
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        p,_,_,q,_=self.parse(z.replace("détenir, indirectement,","détenir, directement,"))
+        self.assertEqual(q,[]);self.assertNotIn("reported_indirect_control_scope_basis",p[0])
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
