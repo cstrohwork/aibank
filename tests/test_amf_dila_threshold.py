@@ -589,6 +589,18 @@ Le déclarant a précisé détenir, au 12 décembre 2026, 5 000 000 actions EXAM
         p,_,_,q,_=self.parse(z.replace("3 Sur la base","2 Sur la base"))
         self.assertFalse(p);self.assertEqual(q[0]["reason"],"missing_or_ambiguous_denominator")
 
+    def test_printed_rectificatif_compound_div_header_staged_as_lineage_hold(self):
+        z=TEXT.replace("FR0000130452-FS1072","FR0000130452-FS1072-DIV19").replace("Déclaration de franchissement de seuil","Déclaration de franchissement de seuil\nRectificatif à D&I 226C2369 du 14 décembre 2026")
+        p,e,sec,q,m=self.parse(z)
+        self.assertFalse(p);self.assertFalse(e);self.assertFalse(sec)
+        self.assertEqual(q[0]["reason"],"notice_amendment_lineage_requires_reconciliation")
+        self.assertEqual(q[0]["reported_notice_correction_reference_number"],"226C2369")
+        self.assertEqual(q[0]["reported_notice_correction_reference_document_date"],"2026-12-14")
+        self.assertEqual(m["metadata_status"],"NEW")
+        self.assertIsNone(m["metadata_linked_information_unit_id"])
+        p,_,_,q,m=self.parse(z.replace("Rectificatif à D&I 226C2369 du 14 décembre 2026",""))
+        self.assertFalse(p);self.assertEqual(q[0]["reason"],"compound_threshold_exemption_or_concert_notice_requires_reconciliation")
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
