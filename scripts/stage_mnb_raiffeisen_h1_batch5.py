@@ -96,7 +96,7 @@ def parse_text(a,txt):
  date_conflict=None;class_note=None
  if a=='934467':
   # Second physical Section II table repeats Jan 5 despite Section III July 1 NAV and Section IV repeated security lines.
-  if not re.search(r'Portfolió összesített nettó eszközértéke 2026\.07\.01-jén\s+3 509 709 269',compact(iii)) or 'Nettó eszközérték 3 509 709 269 HUF' not in compact(scopes[1]):raise ValueError('conflicting date NAV witness missing')
+  if not re.search(r'Portfolió összesített nettó eszközértéke 2026\.07\.01-(?:j)?én\s+3 509 709 269',compact(iii)) or 'Nettó eszközérték 3 509 709 269 HUF' not in compact(scopes[1]):raise ValueError('conflicting date NAV witness missing')
   expected=set(r['tables']['undated_table_2']['rows'])
   iv_rows=set(compact(line) for line in iv.splitlines() if re.search(r'\b'+ID+r'\b',line))
   if iv_rows!=expected:raise ValueError('Section IV repeated security set differs')
