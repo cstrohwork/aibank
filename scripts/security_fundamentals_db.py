@@ -1617,6 +1617,7 @@ def attach_reviewed_candidate(db, reviewed_inputs):
         'notice_count': db.execute("SELECT count(*) FROM reviewed_filing_notice WHERE form IN ('20-F','20-F/A')").fetchone()[0],
         'metadata_notice_count': db.execute('SELECT count(*) FROM reviewed_filing_notice').fetchone()[0],
         'catalog_contract': 'all-accession-metadata-v2',
+        'scope_contract': 'cashflow-statement-scope-v2',
     }, added
 
 
