@@ -47,7 +47,11 @@ def acquire(root):
         if p.exists() and f.exists() and json.loads(p.read_text())['source_sha256']==sha256_bytes(f.read_bytes()):
             return
         raise StageError('incomplete acquisition; hold; no automatic re-request')
-    # Preserve transport checkpoint from #265; the runner catalog HTML link guard\n    # failed. Independent official index browser review verified exact link/title/date.\n    # Do not re-request the successful index HTTP response.\n    log=[{"bytes":91889,"method":"GET","sha256":"3a3c512881376c2b6d2a9a8481a4fec12b0d19946efc76e09a54a92f025d0582","status":200,"url":INDEX,"prior_run_id":51551310287,"semantic_guard":"failed; separately verified exact publisher list link/date via primary web source"}]\n    writej(logp,log)
+    # Preserve transport checkpoint from #265; the runner catalog HTML link guard
+    # failed. Independent official index browser review verified exact link/title/date.
+    # Do not re-request the successful index HTTP response.
+    log=[{"bytes":91889,"method":"GET","sha256":"3a3c512881376c2b6d2a9a8481a4fec12b0d19946efc76e09a54a92f025d0582","status":200,"url":INDEX,"prior_run_id":51551310287,"semantic_guard":"failed; separately verified exact publisher list link/date via primary web source"}]
+    writej(logp,log)
     def fetch(uri,cap):
         if uri not in (INDEX,LICENSE,PDF) or len(log)>=3: raise StageError('request budget or unapproved URL')
         log.append({'url':uri,'method':'GET'});writej(logp,log)
