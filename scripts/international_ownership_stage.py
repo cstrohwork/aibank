@@ -349,12 +349,36 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
                    if re.fullmatch(r"RNS Number\s*:\s*[A-Z0-9]+", item, re.IGNORECASE)]
     if len(rns_headers) != 1 or form_index - rns_headers[0] > 32:
         raise StageError("missing or ambiguous bounded RNS header")
-    header_dates = [item for item in values[rns_headers[0] + 1:form_index]
-                    if re.fullmatch(r"\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}",
-                                    item, re.IGNORECASE)]
+    header = values[rns_headers[0] + 1:form_index]
+    date_pattern = re.compile(
+        r"\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}",
+        re.IGNORECASE,
+    )
+    header_dates = [item for item in header if date_pattern.fullmatch(item)]
     if len(header_dates) != 1:
-        raise StageError("missing or ambiguous standalone RNS publication date")
-    publication_date = parse_human_date(header_dates[0])
+        # Record non-personal diagnostics only. A split candidate is not
+        # accepted until underlying HTML block provenance is verified; do not
+        # replay blindly or infer a date from a narrative. Counts separate
+        # duplicate same-date fragments from conflicting or absent candidates.
+        valid_days = set()
+        for token in header_dates:
+            try:
+                valid_days.add(parse_human_date(token))
+            except StageError:
+                pass
+        split_candidates = sum(
+            bool(date_pattern.fullmatch(" ".join(header[j:j + n])))
+            for n in (2, 3) for j in range(len(header) - n + 1)
+        )
+        raise StageError(
+            "missing or ambiguous standalone RNS publication date "
+            f"(header_tokens={len(header)}, standalone={len(header_dates)}, "
+            f"distinct_valid_days={len(valid_days)}, split_candidates={split_candidates})"
+        )
+    try:
+        publication_date = parse_human_date(header_dates[0])
+    except StageError as exc:
+        raise StageError("invalid standalone RNS publication date candidate") from exc
     isin, isin_index = _next_value(values, "ISIN", start=form_index)
     issuer, issuer_index = _next_value(values, "Issuer Name", start=isin_index)
     details_index = next(
