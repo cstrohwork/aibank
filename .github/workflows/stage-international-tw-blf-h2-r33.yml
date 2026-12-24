@@ -1,7 +1,7 @@
 name: Stage three authorized Taiwan BLF historical ranked equity reports
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - '.github/workflows/stage-international-tw-blf-h2-r33.yml'
 permissions:
@@ -24,6 +24,7 @@ jobs:
       - name: Offline parser and one-time acquisition ledger guards
         run: |
           set -euo pipefail
+          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; fi
           command -v pdftotext
           PYTHONPATH=scripts python - <<'PY'
           import stage_tw_blf_h2_ranked_equity as a
