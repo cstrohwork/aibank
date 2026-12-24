@@ -236,6 +236,23 @@ def parser(text: str, row: dict, source_id: str):
                 r"agissant pour le compte de clients dans le cadre d['’]un mandat de gestion", declaration_body, re.I))
             and bool(re.search(r"pour le compte desdits clients", declaration_body, re.I))
         )
+        # A manager that explicitly acts for both unidentified clients and
+        # managed funds reports their combined threshold total, not its own
+        # beneficial holding. Require both clauses in the declaration itself,
+        # rather than interpreting an intention or footnote as holder evidence.
+        client_fund_scope = (
+            bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
+            and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I))
+        )
+        # Only a literal, source-identified, cash-settled equity swap count that
+        # exactly equals the aggregate and explicitly belongs to the first
+        # paragraph is retained as a qualifier. Never subtract, infer direct
+        # shares or add the exposure as another position.
+        cash_swap = list(re.finditer(
+            r"a précisé détenir ("+NUM+r") actions "+issuer_pattern+
+            r" \(prises en compte dans la détention visée au 1er alinéa\) au titre de contrats « equity swap » à dénouement en espèces",
+            fragment, re.I))
+        cash_swap_total = bool(len(cash_swap)==1 and qty(cash_swap[0][1])==shares)
         if m[1] is not None:
             previous_explicit=(name,received)
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
@@ -256,6 +273,9 @@ def parser(text: str, row: dict, source_id: str):
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
+            **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
+            **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
+                "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
