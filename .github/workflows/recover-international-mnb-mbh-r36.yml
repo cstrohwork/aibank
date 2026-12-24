@@ -1,0 +1,67 @@
+name: Recover MBH r36 bounded original and source-free raster table
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/recover-international-mnb-mbh-r36.yml'
+      - 'scripts/recover_mnb_mbh_r36.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recovery:
+    if: startsWith(github.head_ref, 'international-hungary-mbh-recovery-r36-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_mbh_monthly.py
+            scripts/stage_mnb_mbh_quarterly_r36.py
+            scripts/recover_mnb_mbh_r36.py
+            tests/test_mnb_mbh_monthly.py
+            tests/test_mnb_mbh_quarterly_r36.py
+            tests/test_mnb_mbh_recovery_r36.py
+      - name: Test recovery before source access
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p 'test_mnb_mbh*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: mnb-mbh-r36-issue75-stage-51630326845
+          run-id: 51630326845
+          github-token: ${{ github.token }}
+          path: prior
+      - name: Recover prior modified visual facts and bounded original source
+        run: python scripts/recover_mnb_mbh_r36.py prior recovered
+      - name: Verify source-free exact replay and prior stage bytes
+        if: always()
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          import stage_mnb_mbh_quarterly_r36 as a
+          p=Path('recovered');r=json.loads((p/'receipt.json').read_text())
+          assert r['source_requests']<=7 and r['recovery_source_requests']<=2 and r['canonical_eligible']==0
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          assert a.replay(p,r)==r
+          for f in Path('prior/staged').rglob('*'):
+              if f.is_file():assert f.read_bytes()==(p/f.relative_to('prior')).read_bytes()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-mbh-r36-recovery-issue75-${{ github.run_id }}
+          path: recovered/
+          retention-days: 90
+          if-no-files-found: error

@@ -54,7 +54,7 @@ def metadata(key,raw):
     s=raw.decode('utf-8','strict');p=VisibleTextParser();p.feed(s);flat=' '.join(p.values)
     if not all(v in flat for v in (key,'MBH Bank',REG,'hu-HU','első félévi eredményről',related)) or attachment not in s:
         raise ValueError('portal source identity/linked report mismatch')
-    displays=re.findall(r'Publikálás dátuma\s*:\s*(\d{4}\.\d{2}\.\d{2}\.\s+\d{2}:\d{2}:\d{2})',flat)
+    displays=re.findall(r'Publikálás dátuma\s*:\s*(\d{4}\.\d{2}\.\d{2}\.\s+\d{1,2}:\d{2}:\d{2})',flat)
     origins=re.findall(r'Dokumentum eredete\s*:\s*(Eredeti|Módosított)',flat)
     if len(displays)!=1 or origins!=[origin] or datetime.strptime(displays[0],'%Y.%m.%d. %H:%M:%S').date().isoformat()!=pub:
         raise ValueError('portal publication/origin mismatch')
@@ -110,7 +110,7 @@ def stage(f,root):
     doc=dict(source_document_id=sid,source=SOURCE,jurisdiction='HU',source_url=f['source_url'],
        source_record_id=f['record_id'],raw_source_sha256=f['raw_pdf_sha256'],raw_source_bytes=f['raw_pdf_bytes'],
        source_sha256=sha(payload),raw_metadata_sha256=f['raw_metadata_sha256'],raw_metadata_bytes=f['raw_metadata_bytes'],
-       source_payload_kind=f['source_payload_kind'],attribution='MBH Bank issuer-reported quarterly shareholder table via Magyar Nemzeti Bank OAM; transformed facts',
+       source_payload_kind=f['source_payload_kind'],source_cell_verification=f.get('source_cell_verification','exact_raw_pdf_layout'),attribution='MBH Bank issuer-reported quarterly shareholder table via Magyar Nemzeti Bank OAM; transformed facts',
        license_url=HOME,license_status='conditional factual extraction, attribution, accuracy, transformation disclosed, no framing; no raw report distribution',
        source_frequency='quarterly_financial_report',frequency='quarterly_financial_report',
        coverage_type='issuer_reported_named_large_shareholders_not_registrar_beneficial_or_full_census',
@@ -135,7 +135,7 @@ def stage(f,root):
             portfolio_as_of_date=f['portfolio_as_of_date'],source_document_publication_date=f['source_document_publication_date'],
             original_report_publication_date=f['original_report_publication_date'],original_public_filing_date=None,
             latest_position_specific_amendment_date=None,trade_date=None,source_vintage_available_from=f['source_vintage_available_from'],
-            shares=r['reported_shares'],market_value=None,native_currency=None,frequency=doc['frequency'],coverage_type=doc['coverage_type'],
+            source_cell_verification=f.get('source_cell_verification','exact_raw_pdf_layout'),shares=r['reported_shares'],market_value=None,native_currency=None,frequency=doc['frequency'],coverage_type=doc['coverage_type'],
             aggregation_eligibility='withheld_issuer_reported_shares_identity_class_and_lineage_pending'))
         qs.append(dict(source_document_id=sid,position_id=pid,reason='reported_named_shareholder_not_beneficial_no_security_class_or_parent'))
     b=finalized_bundle(root,SOURCE,payload,'.json',doc,pos,ents,secs,qs,f['retrieved_at'])
