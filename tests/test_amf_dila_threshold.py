@@ -162,6 +162,37 @@ class TestAMFDILA(unittest.TestCase):
         self.assertEqual(p,[])
         self.assertEqual(q[0]["reason"],"compound_threshold_exemption_or_concert_notice_requires_reconciliation")
         self.assertEqual(m["amf_notice_series"],"FS1072-DER13-DER14-EX05")
+    def test_exact_plc_header_abbreviation_only(self):
+        row=dict(ROW,identificationsociete_iso_nom_soc="EXAMPLE PUBLIC LIMITED COMPANY")
+        z=TEXT.replace("Déclaration de franchissement de seuil","EXAMPLE PLC\n\nDéclaration de franchissement de seuil").replace("6 000 000 actions EXAMPLE 2","6 000 000 actions EXAMPLE PLC 2")
+        p,_,_,q,_=self.parse(z,row=row)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_issuer_name"],"EXAMPLE PUBLIC LIMITED COMPANY")
+        self.assertEqual(p[0]["reported_threshold_amount_issuer_name"],"EXAMPLE PLC")
+        for altered in (z.replace("EXAMPLE PLC\n\n","OTHER PLC\n\n"),z.replace("actions EXAMPLE PLC 2","actions OTHER PLC 2")):
+            p,_,_,q,_=self.parse(altered,row=row)
+            self.assertFalse(p)
+            self.assertTrue(q)
+    def test_swiss_no_address_individual_only_parent_not_added(self):
+        z=TEXT.replace(
+            "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse",
+            "la société de droit suisse Example AG a déclaré avoir franchi individuellement en hausse").replace(
+            "Ce franchissement de seuil résulte d’une acquisition.",
+            "Ce franchissement de seuil résulte d’une acquisition. À cette occasion, Example Group AG n’a franchi aucun seuil et déclare 8 000 000 actions EXAMPLE représentant 9 600 000 droits de vote, soit 8,00% du capital et 8,00% des droits de vote.")
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_holder_name"],"Example AG")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"AG")
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"6000000")
+        self.assertEqual(len(e),1)
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertIsNone(p[0]["shares"])
+        self.assertTrue(p[0]["aggregation_eligibility"].startswith("withheld_nonadditive"))
+        for bad in (z.replace("de droit suisse Example AG","de droit suisse Example"),z.replace("individuellement en hausse","de concert en hausse"),z.replace("Ce franchissement de seuil résulte d’une acquisition.","")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertFalse(p)
+            self.assertTrue(q)
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
