@@ -342,6 +342,19 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
         form_index = next(i for i, item in enumerate(values) if "TR-1:" in item and "major holdings" in item.lower())
     except StopIteration as exc:
         raise StageError("document is not a recognizable TR-1 HTML filing") from exc
+    # RNS publication can precede an issuer narrative. Use a standalone date
+    # in the RNS header, not the immediately preceding arbitrary text, a
+    # form-completion date, threshold date, or date embedded in prose.
+    rns_headers = [i for i, item in enumerate(values[:form_index])
+                   if re.fullmatch(r"RNS Number\s*:\s*[A-Z0-9]+", item, re.IGNORECASE)]
+    if len(rns_headers) != 1 or form_index - rns_headers[0] > 32:
+        raise StageError("missing or ambiguous bounded RNS header")
+    header_dates = [item for item in values[rns_headers[0] + 1:form_index]
+                    if re.fullmatch(r"\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}",
+                                    item, re.IGNORECASE)]
+    if len(header_dates) != 1:
+        raise StageError("missing or ambiguous standalone RNS publication date")
+    publication_date = parse_human_date(header_dates[0])
     isin, isin_index = _next_value(values, "ISIN", start=form_index)
     issuer, issuer_index = _next_value(values, "Issuer Name", start=isin_index)
     details_index = next(
@@ -406,7 +419,7 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
         "attached_voting_pct": class_values[-1],
         "total_voting_pct": total_values[2],
         "total_voting_rights": total_values[3],
-        "document_publication_date": parse_human_date(values[form_index - 1]),
+        "document_publication_date": publication_date,
     }
 
 
