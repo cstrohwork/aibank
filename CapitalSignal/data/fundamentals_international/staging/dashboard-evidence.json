@@ -2,19 +2,19 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 32,
-  "staged_reviewed_rows": 1538,
-  "staged_periods": 92,
-  "validated_reconciliations": 725,
+  "staged_issuers": 33,
+  "staged_reviewed_rows": 1596,
+  "staged_periods": 95,
+  "validated_reconciliations": 751,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
-  "stage_commit": "58ea1606fd3005a53346f3f8c5b603863c778be8",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001973239/0001973239-26-000097.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm",
+  "stage_commit": "e14a81b37c1f0a84495348a531842dc3e1cc17f7",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
   "release_owner": "#84",
   "limitations": [
     "31 selected foreign SEC economic enterprises in 16 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
@@ -586,6 +586,23 @@
         "balance": 12,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0001648416",
+      "country": "NL",
+      "currency": "EUR",
+      "rows": 58,
+      "stage_commit": "e14a81b37c1f0a84495348a531842dc3e1cc17f7",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
+      "blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "source": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm",
+      "status": "Producer reconciled; independent source/digest/cache and native admission pending",
+      "reconciliations": 26,
+      "group_counts": {
+        "income": 21,
+        "balance": 16,
+        "cashflow": 21
+      }
     }
   ],
   "cache_triage": {
@@ -645,11 +662,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "edb35b70848c31049f4c3becf96edcff4d000ee5",
-    "blob": "21e3178bcfb4ed748d6bfc834c7bc1b4f2cfeab0",
+    "stage_commit": "ba0a1b6991cc66f7ef5023b691b3a704b4de313a",
+    "blob": "b79f4b3973833418447d5bfca6d9dca5658cb70b",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 31,
+    "prior_receipts_retained": 32,
     "staged_jurisdictions": 16,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
