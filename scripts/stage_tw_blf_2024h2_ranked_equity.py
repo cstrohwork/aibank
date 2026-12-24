@@ -167,13 +167,26 @@ def parse_page(text,spec):
     if scope=='all_reported_equity' and ('自營前十大持有股票' in cp or '自營前十大持股' in cp or '委外投資' in cp):
         raise StageError('wrong total scope')
     rows=[]
-    for line in text.splitlines():
-        # Standalone equity page; adjacent debt pages are never read.
-        m=re.fullmatch(r'\s*([\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff \tA-Za-z().]+?)\s+(\d{1,3}\.\d{2})\s*',line)
-        if not m: continue
-        name,pct=m.groups()
+    lines=[line.strip() for line in text.splitlines() if line.strip()]
+    allowed={n for n,_ in expected(guard)}
+    # Some 2024H2 retirement rows print the percentage on the next line.
+    # Accept only a complete independently previewed name followed immediately
+    # by a standalone two-decimal value. Never attach distant numbers.
+    i=0
+    while i<len(lines):
+        line=lines[i]
+        m=re.fullmatch(r'([\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff \tA-Za-z().]+?)\s+(\d{1,3}\.\d{2})',line)
+        if m:
+            name,pct=m.groups()
+        elif holder=='new' and page in (1,5) and compact(line) in allowed and i+1<len(lines) and re.fullmatch(r'\d{1,3}\.\d{2}',lines[i+1]):
+            name,pct=line,lines[i+1]
+            i+=1
+        else:
+            i+=1
+            continue
         if not Decimal(0)<Decimal(pct)<=100:raise StageError('bad reported weight')
         rows.append((clean_name(name),pct))
+        i+=1
     if [(compact(n),v) for n,v in rows]!=expected(guard):
         raise StageError('independent table preview mismatch '+str(page)+' '+repr(rows))
     return rows
