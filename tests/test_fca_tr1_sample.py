@@ -72,13 +72,22 @@ class TestFcaSample(unittest.TestCase):
             with self.assertRaises(s.StageError):s.parsed_facts(bad,ID,NOW)
     def test_indexed_facts_mismatch_and_disjoint_selection(self):
         self.assertEqual(len(s.IDS),6)
-        self.assertEqual(len(set(s.PRIOR_IDS)),31)
+        self.assertEqual(len(set(s.PRIOR_IDS)),37)
         self.assertFalse(set(s.IDS)&set(s.PRIOR_IDS))
         f=dict(zip(('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'),s.INDEXED_EXPECTED[ID]))
         f['record_id']=ID
+        f.update(s.INDEXED_COMPONENTS[ID])
         self.assertTrue(s.validate_indexed_facts(f))
+        f['section7_attached_pct']='999'
+        with self.assertRaises(s.StageError):s.validate_indexed_facts(f)
+        f.update(s.INDEXED_COMPONENTS[ID])
         f['source_document_publication_date']='2026-12-02'
         with self.assertRaises(s.StageError):s.validate_indexed_facts(f)
+    def test_receipt_error_redaction(self):
+        for e in (s.StageError("unsupported disclosed date: PRIVATE_HEADER_MARKER"), ValueError("PRIVATE_HEADER_MARKER")):
+            self.assertNotIn('PRIVATE_HEADER_MARKER',s.safe_failure(e))
+        diagnostic='missing or ambiguous standalone RNS publication date (header_tokens=3, standalone=0, distinct_valid_days=0, split_candidates=1)'
+        self.assertEqual(s.safe_failure(s.StageError(diagnostic)),diagnostic)
     def test_replay_and_redacted_only(self):
         with tempfile.TemporaryDirectory() as td:
             o=Path(td);f=s.parsed_facts(fixture(),ID,NOW)
