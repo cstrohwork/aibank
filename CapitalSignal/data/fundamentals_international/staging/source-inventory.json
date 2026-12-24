@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 28,
+    "staged_distinct_issuers": 29,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -25,8 +25,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1328,
-    "issuer_periods": 80,
+    "staged_rows": 1383,
+    "issuer_periods": 83,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -876,6 +876,36 @@
       "cache_blob": "caa025ca6d8e216e8f84eef9f2ec20f83b0cf049",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reviewed; disclosed retrospective collateral reclassification, rounding residuals and independent source/digest/cache overlap/bridge admission pending"
+    },
+    {
+      "cik": "0001131399",
+      "issuer": "GSK plc",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0001131399-26-000004",
+      "filed": "2026-03-06",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; also UK-adopted IFRS",
+      "reporting_currency": "GBP",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139926000004/gsk-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139926000004/0001131399-26-000004-index.htm",
+      "stage_commit": "8b1b2528356a2e95aa0311b8e8a9a25e8e41342c",
+      "stage_blob": "b843ae5d7e009cdde80c578fcf1dc35a71e2eb30",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001131399/0001131399-26-000004.json",
+      "staged_rows": 55,
+      "cache_blob": "2c32daa2202d3062a0fb5e93bab5821a05a2bb0a",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reviewed, zero statement observations in decoded limited normalized cache; independent EPS pence, capex, cash scope and digest/bridge admission pending"
     }
   ],
   "sources": [
