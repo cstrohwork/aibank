@@ -41,6 +41,9 @@ SWISS_INDIVIDUAL = re.compile(r"^, la société de droit suisse ([A-Z][A-Za-z0-9
 # suffix and the full singular declaration formula, never a concert or
 # narrative name. A manager's LP form must be explicitly corroborated below.
 BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?:concert|et)\b)((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} Corporation)\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
+# Bare suffixless corporate declarant: identity is corroborated only by the
+# explicit controlled-company table and literal individual threshold.
+BARE_INDIVIDUAL_COMPANY = re.compile(r"^, ((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} International)\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
 INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,\s*)?le ("+DATE+r"),", re.I)
 
@@ -244,6 +247,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
+        bare_individual=BARE_INDIVIDUAL_COMPANY.match(fragment)
         # A subsequent separately received declaration may omit the address
         # while repeating the exact earlier addressed manager AND named fund.
         # Require the repeated mandate and holding clauses before accepting it.
@@ -253,10 +257,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if fund_repeat and (prior_named_fund!=(i-1,fund_repeat[1],fund_repeat[2]) or
                 m[1] is None or not re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             fund_repeat=None
-        if not (holder or swiss or bare or plural_holder or fund_repeat):
+        if not (holder or swiss or bare or bare_individual or plural_holder or fund_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or holder or bare or plural_holder or fund_repeat)[1].strip()
+        name=(swiss or holder or bare or bare_individual or plural_holder or fund_repeat)[1].strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -324,11 +328,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # report an individual crossing. Require both individual clauses, an
         # expressly non-crossing separate company and the exact same holder's
         # four corroborating amounts in the source table. No parent allocation.
-        individual_addressed = bool(holder and not re.search(r"\b(?:concert|et)\b",name,re.I) and re.fullmatch(r"[A-Za-z][A-Za-z0-9,.&'’ -]{1,150}",name)
-            and re.match(r"^, la société "+re.escape(name)+r"\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment,re.I)
+        individual_addressed = bool((holder or bare_individual) and not re.search(r"\b(?:concert|et)\b",name,re.I) and re.fullmatch(r"[A-Za-z][A-Za-z0-9,.&'’ -]{1,150}",name)
+            and re.match(r"^, "+(r"la société " if holder else "")+re.escape(name)+r"\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment,re.I)
             and "Ce franchissement de seuil" in fragment
             and re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0],re.I)
-            and re.search(r"[AÀ] cette occasion, la société (?!"+re.escape(name)+r"\b)[^()]{2,180}\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I))
+            and (re.search(r"[AÀ] cette occasion, la société (?!"+re.escape(name)+r"\b)[^()]{2,180}\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I)
+                or (bare_individual and re.search(r"[AÀ] cette occasion, (?!"+re.escape(name)+r"\b)[A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Inc\.\s*\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I))))
+        if bare_individual and not re.search(
+            r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
+            fragment,re.I):
+            individual_addressed=False
         if not legal_form and not individual_addressed and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
@@ -361,7 +370,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
         if individual_addressed:
             table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
-            if len(table)!=1 or (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))!=(shares,cp,voting,vp):
+            four_match=(len(table)==1 and
+                        (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))==(shares,cp,voting,vp))
+            # Two-column combined table is separately supported only with the
+            # exact header and identical shares/votes and capital/vote ratios.
+            combined = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            combined_match=(not table and shares==voting and cp==vp and
+                capital==votes and len(combined)==1 and
+                bool(re.search(r"(?m)^\s*Actions et droits de vote\s{2,}% capital et droits de vote\s*$",text)) and
+                (qty(combined[0][0]),Decimal(combined[0][1].replace(",",".")))==(shares,cp))
+            if not (four_match or combined_match):
                 reject("individual_holder_table_not_corroborated",declaration_ordinal=i)
                 continue
             legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
@@ -416,6 +434,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             bool(re.search(r"agissant pour le compte de fonds dont elle assure la gestion", declaration_body, re.I))
             and bool(re.search(r"pour le compte desdits fonds", declaration_body, re.I))
         )
+        # A narrower fund mandate does not prove that this entity manages
+        # those funds. Both literal clauses are required; no named fund or
+        # ownership allocation is inferred.
+        unnamed_fund_mandate_scope=(
+            bool(re.search(r"agissant pour le compte de fonds, a déclaré", declaration_body,re.I)) and
+            bool(re.search(r"détenir, pour le compte desdits fonds,", declaration_body,re.I))
+        )
         # Exact numbered source footnote tied to the declarant: an adviser
         # acting for funds and explicitly aggregating positions is not the
         # beneficial holder or a source of separately additive fund holdings.
@@ -459,6 +484,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
+            **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
             **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
             **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope else {}),
