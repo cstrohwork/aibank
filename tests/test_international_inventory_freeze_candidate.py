@@ -269,6 +269,18 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(sum(r['source_requests'] for r in q['failed_attempts'][:3]),1)
         self.assertEqual(q['failed_attempts'][1]['artifact_id'],17754091820)
         self.assertEqual(q['failed_attempts'][2]['artifact_id'],17754505063)
+        self.assertEqual(q['stage_state'],'bounded_source_stage')
+        self.assertEqual(sum(x['source_requests'] for x in q['failed_attempts']),3)
+        self.assertEqual([m['processed'] for m in q['coverage_metrics'][:3]],[10,10,10])
+        r=q['batch_receipts'][0]
+        self.assertEqual(r['artifact_id'],17754515354)
+        self.assertEqual(r['position_observations'],30)
+        self.assertEqual(r['quarantine_entries'],30)
+        self.assertEqual(r['distinct_reported_names'],16)
+        self.assertIsNone(r['original_public_filing_date'])
+        self.assertEqual(r['source_document_publication_date'],'2026-08-03')
+        self.assertEqual(r['recovery_source_requests'],0)
+        self.assertEqual(r['canonical_eligible'],0)
 
     def test_r28_nz_source_rights(self):
         a=self.by['nz_acc_ranked_listed_equity_2025']
@@ -800,7 +812,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
         self.assertEqual(len(self.entries),136)
         self.assertEqual(self.by['gb_cheshire_pf_holdings']['stage_state'],'excluded_pending_rights')
-        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),19)
+        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),20)
         for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
             self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
             self.assertIsNone(self.by[key]['coverage_metrics'][0]['denominator'])
