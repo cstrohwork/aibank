@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 21,
+    "staged_distinct_issuers": 22,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -23,8 +23,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1021,
-    "issuer_periods": 59,
+    "staged_rows": 1061,
+    "issuer_periods": 62,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -664,6 +664,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
+    },
+    {
+      "cik": "0000835403",
+      "issuer": "DIAGEO plc",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0001628280-26-057529",
+      "filed": "2026-08-18",
+      "filing_period_end": "2026-06-30",
+      "accounting_standard": "IFRS as issued by IASB and UK-adopted international accounting standards",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/0001628280-26-057529-index.html",
+      "stage_commit": "fefbc06c89006cd43214376905caa32611a030dd",
+      "stage_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000835403/0001628280-26-057529.json",
+      "staged_rows": 40,
+      "cache_blob": "90e05c0e794ac12f6470c0c0cf8f405f6fd79d44",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
     }
   ],
   "sources": [
