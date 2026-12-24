@@ -1,0 +1,115 @@
+name: DILA batch16 exact offline plural letter declaration replay
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch16-qualifier.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-france-dila-batch16-qualifier-20261224-r28'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch16-issue75-stage-51550162204
+          run-id: 51550162204
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/original-batch16
+      - name: No-source replay, exact one provenance-preserving document interpretation change
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib,os,shutil
+          import fetch_amf_dila_threshold as f
+          p=Path(os.environ['RUNNER_TEMP'])/'original-batch16'
+          out=Path('recovery');out.mkdir()
+          h=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()
+          r=json.loads((p/'receipt.json').read_text())
+          assert h(p/'index.json')==r['index_sha256']=='2adceb71404995029855452168365a363973aa220516fa35dde42c3c3c4e2142'
+          assert len(r['anchor']['previous_ids'])==159 and r['anchor']['excluded_anchor_id']=='653680_20261105'
+          assert r['anchor']['excluded_anchor_technical_timestamp']=='2026-11-05T15:46:26+00:00'
+          assert len(r['results'])==11
+          for x in r['results']:
+              assert x['status']=='staged'
+              raw=p/(x['source_record_id']+'-'+x['sha256']+'.pdf')
+              assert h(raw)==x['sha256']
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              assert h(d/'manifest.json')==x['manifest_sha256']
+              assert raw.read_bytes()==(d/'source.pdf').read_bytes()
+              for n,e in json.loads((d/'manifest.json').read_text())['files'].items():
+                  assert h(d/n)==e['sha256'] and (d/n).stat().st_size==e['bytes']
+                  if e['rows'] is not None: assert len((d/n).read_bytes().splitlines())==e['rows']
+          for src in p.iterdir():
+              if src.is_file(): shutil.copy2(src,out/src.name)
+          (out/'prior-receipt.json').write_bytes((p/'receipt.json').read_bytes())
+          names='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth'.split()
+          with patch.object(f,'get',side_effect=AssertionError('no source requests permitted')):
+              replay=f.batch(out,offset=158,limit=12,prior_index=out/'prior-index.json',earlier_indexes=tuple(out/(n+'-index.json') for n in names))
+          assert replay['anchor']==r['anchor'] and replay['index_sha256']==r['index_sha256']
+          expected={'653679_20261105'}
+          changes=[];unchanged=0;rows=held=whole=0
+          for x,y in zip(r['results'],replay['results']):
+              rid=x['source_record_id']
+              assert all(x[k]==y[k] for k in x if k not in ('manifest_sha256','counts'))
+              old=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              new=out/'staged/amf_dila_threshold_notice'/y['sha256']
+              assert (old/'source.pdf').read_bytes()==(new/'source.pdf').read_bytes()
+              assert (old/'source_documents.jsonl').read_bytes()==(new/'source_documents.jsonl').read_bytes()
+              delta={a.name for a in old.iterdir() if a.read_bytes()!=(new/a.name).read_bytes()}
+              if rid not in expected:
+                  assert not delta and x['counts']==y['counts'];unchanged+=1
+              else:
+                  changes.append(rid)
+                  assert delta=={'positions.jsonl','entities.jsonl','securities.jsonl','quarantine.jsonl','manifest.json'}
+                  assert not (new/'quarantine.jsonl').read_text()
+                  a=[json.loads(line) for line in (new/'positions.jsonl').read_text().splitlines()]
+                  assert [v['reported_threshold_share_equivalent_count'] for v in a]==['13918408','13808159']
+                  assert [v['reported_threshold_voting_rights_total'] for v in a]==['13918408','13808159']
+                  assert [v['reported_threshold_position_date'] for v in a]==['2026-10-16','2026-10-19']
+                  assert [v['declaration_received_date'] for v in a]==['2026-10-22','2026-10-22']
+                  assert [v['amf_notice_document_date'] for v in a]==['2026-10-23','2026-10-23']
+                  assert [v['reported_capital_interest_pct'] for v in a]==['10.01','9.93']
+                  assert [v['reported_voting_rights_pct'] for v in a]==['9.22','9.15']
+                  assert all(v['reported_holder_name']=='The Goldman Sachs Group, Inc.' and v['reported_capital_denominator']=='138996121' and v['voting_rights_denominator']=='150953551' and 'no ultimate parent' in v['reported_indirect_control_scope_basis'] for v in a)
+                  assert a[0]['position_id']!=a[1]['position_id']
+                  assert 'same-letters' in a[1]['declaration_received_date_basis']
+              rows+=y['counts']['positions'];held+=y['counts']['quarantined'];whole+=bool(y['counts']['quarantined'] and not y['counts']['positions'])
+              for line in (new/'positions.jsonl').read_text().splitlines():
+                  a=json.loads(line)
+                  assert a['aggregation_eligibility'].startswith('withheld_nonadditive')
+                  assert all(a[k] is None for k in ('shares','voting_rights','native_currency','market_value','reported_share_class','portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','ultimate_parent_id'))
+              for n,e in json.loads((new/'manifest.json').read_text())['files'].items():
+                  assert h(new/n)==e['sha256'] and (new/n).stat().st_size==e['bytes']
+                  if e['rows'] is not None: assert len((new/n).read_bytes().splitlines())==e['rows']
+          assert set(changes)==expected and unchanged==10 and rows==11 and held==whole==2
+          status={'prior_artifact_id':17753411097,'prior_artifact_sha256':'1440f281fb3757ce0304ef95d4ca3a707f510b00e8019b8afd5ee33fe5fc1c2d','source_index_sha256':r['index_sha256'],'stage_documents':11,'source_position_rows':rows,'contributing_documents':9,'quarantine_records':held,'quarantined_documents':whole,'wholly_held_documents':whole,'partially_held_documents':0,'prior_manifests_byte_identical':unchanged,'reinterpreted_record_ids':sorted(changes),'recovered_observations':2,'new_source_documents':0,'source_requests':0,'canonical_eligible':0,'canonical_merge_performed':False,'raw_vintage_unchanged':True}
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch16-qualifier-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
