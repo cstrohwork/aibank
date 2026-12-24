@@ -1,4 +1,8 @@
 import hashlib
+import gzip
+import io
+import tempfile
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import unittest
@@ -50,7 +54,59 @@ class DatabaseTest(unittest.TestCase):
         self.assertEqual(n.parse(filing(placeholder=True))[3],"review")
     def test_period_disagreement(self):
         with self.assertRaisesRegex(ValueError,"period disagree"):n.parse(filing(period="06/30/2025"))
+    def test_delimiters_and_unsafe_xml_across_chunks(self):
+        with patch.object(n, "CHUNK", 3):
+            self.assertEqual(len(n.parse(self.raw)[4]), 1)
+            dangerous=self.raw.replace(b"<edgarSubmission", b"<!DOCTYPE edgarSubmission [<!ENTITY x 'bad'>]>\n<edgarSubmission", 1)
+            with self.assertRaisesRegex(ValueError,"unsafe XML"):
+                n.parse(dangerous)
+
+    def test_late_failure_rolls_back_every_row(self):
+        corrupt=self.raw.replace(b"</proxyVoteTable>", b"<proxyTable><issuerName>INVALID</issuerName></proxyTable></proxyVoteTable>")
+        n.inventory(self.db,[(self.a,dict(self.record,sha256=hashlib.sha256(corrupt).hexdigest()))])
+        with self.assertRaisesRegex(ValueError,"proposal 2"):
+            n.ingest_stream(self.db,self.a,io.BytesIO(corrupt))
+        for table in ("filings","proposals","vote_splits","proposal_categories","proposal_series"):
+            self.assertEqual(self.db.execute("SELECT count(*) FROM "+table).fetchone()[0],0)
+
+    def test_stream_hash_failure_rolls_back(self):
+        with self.assertRaisesRegex(ValueError, "archive checksum mismatch"):
+            n.ingest_stream(self.db,self.a,io.BytesIO(self.raw+b"trailer"))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM filings").fetchone()[0],0)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM proposals").fetchone()[0],0)
+
+    def test_many_proposals_stream_callback_and_ceiling(self):
+        row=self.raw.split(b"<proxyTable>",1)[1].split(b"</proxyTable>",1)[0]
+        many=self.raw.replace(b"</proxyVoteTable>",(b"<proxyTable>"+row+b"</proxyTable>")*5000+b"</proxyVoteTable>")
+        seen=[]
+        result=n.parse_stream(io.BytesIO(many),lambda ordinal, _: seen.append(ordinal))
+        self.assertEqual(result[4],5001)
+        self.assertEqual(seen,list(range(1,5002)))
+        self.assertEqual(result[5],hashlib.sha256(many).hexdigest())
+        with patch.object(n,"MAX_RAW",len(many)-1):
+            with self.assertRaisesRegex(ValueError,"safety ceiling"):
+                n.parse_stream(io.BytesIO(many),lambda *_: None)
+
+    def test_gzip_archive_and_multidocument(self):
+        extra=self.raw.replace(b"</XML><XML>",b"</XML><XML><unrelated><x>1</x></unrelated></XML><XML>")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"source.txt.gz"
+            path.write_bytes(gzip.compress(extra))
+            record=dict(self.record,raw_file=path.name,sha256=hashlib.sha256(extra).hexdigest())
+            n.inventory(self.db,[(self.a,record)])
+            with n.original_stream(Path(tmp),record) as source:
+                self.assertTrue(n.ingest_stream(self.db,self.a,source))
+            self.assertEqual(self.db.execute("SELECT count(*) FROM proposals").fetchone()[0],1)
+
+    def test_unterminated_doc_and_duplicate_cover_fail(self):
+        with self.assertRaisesRegex(ValueError,"unterminated"):
+            n.parse(self.raw[:-6])
+        primary=self.raw.split(b"<XML>",1)[1].split(b"</XML>",1)[0]
+        with self.assertRaisesRegex(ValueError,"multiple primary"):
+            n.parse(self.raw+b"<XML>"+primary+b"</XML>")
+
     def test_invalid_cusip(self):
         self.assertIsNone(n.cusip_id("000000000"))
         self.assertIsNone(n.cusip_id("67066G105"))
 if __name__=="__main__":unittest.main()
+

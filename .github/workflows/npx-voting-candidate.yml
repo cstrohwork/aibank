@@ -1,7 +1,7 @@
 name: N-PX voting database candidate
 on:
   push:
-    branches: ['p3b/voting-database-20261222']
+    branches: ['p3b/npx-streaming-recovery-20261223']
     paths: ['scripts/npx_voting.py','scripts/npx_voting.sql','tests/test_npx_voting.py','.github/workflows/npx-voting-candidate.yml']
   workflow_dispatch:
     inputs:
@@ -39,7 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_npx_voting.py' -v
       - name: Resume previous candidate if explicitly supplied
         env:
-          PREVIOUS: ${{ inputs.previous_release || 'npx-voting-candidate-51226653464-1' }}
+          PREVIOUS: ${{ inputs.previous_release || 'npx-voting-candidate-51227086557-1' }}
         run: |
           mkdir -p candidate
           if [ -n "$PREVIOUS" ]; then
@@ -47,9 +47,9 @@ jobs:
             gh release download "$PREVIOUS" --pattern 'voting.sqlite' --pattern 'manifest.json' --dir candidate
             python -c 'import hashlib,json,pathlib; p=pathlib.Path("candidate"); assert hashlib.file_digest((p/"voting.sqlite").open("rb"),"sha256").hexdigest()==json.loads((p/"manifest.json").read_text())["database_sha256"]'
           fi
-      - name: Load bounded batch using existing checksum-verified SEC archive
+      - name: Retry five prior errors using existing checksum-verified SEC archive
         run: |
-          python scripts/npx_voting.py --archive-root CapitalSignal/data --db candidate/voting.sqlite --manifest candidate/manifest.json --source-commit "$GITHUB_SHA" --limit 80 --seconds 540
+          python scripts/npx_voting.py --archive-root CapitalSignal/data --db candidate/voting.sqlite --manifest candidate/manifest.json --source-commit "$GITHUB_SHA" --limit 5 --seconds 540 --retry-errors-only
       - name: Retain candidate and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,3 +64,4 @@ jobs:
           TAG="npx-voting-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" candidate/voting.sqlite candidate/manifest.json --target "$GITHUB_SHA" --prerelease --title "N-PX voting database candidate $GITHUB_RUN_ID" --notes "Bounded, as-filed public SEC voting data. Not a production release or complete annual coverage."
           gh release view "$TAG" --json url,assets
+
