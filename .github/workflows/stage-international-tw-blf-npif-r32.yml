@@ -1,0 +1,80 @@
+name: Stage authorized Taiwan BLF National Pension Insurance Fund ranked equities
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-tw-blf-npif-r32.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-tw-blf-npif-r32-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_tw_blf_npif_ranked_equity.py
+      - name: Offline guard and acquisition-ledger regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; fi
+          command -v pdftotext
+          PYTHONPATH=scripts python - <<'PY'
+          import stage_tw_blf_npif_ranked_equity as a
+          import pathlib,tempfile,types,json
+          for docs in a.TABLES.values():
+            for spec in docs:
+              p,h,s,title,g=spec
+              text=a.HOLDERS[h]+'\n'+title+'\n115 年 6 月 30 日\n十大個股 占全部股票投資比率(％)\n'+'\n'.join(n+'    '+v for n,v in a.expected(g))+'\n註:不含 ETF、受益憑證\n'
+              assert a.parse_page(text,spec)==a.expected(g)
+              for bad in (text.replace('115 年','114 年'),text.replace('占全部股票投資比率','占全部債券投資比率'),text+'\n額外股份有限公司    2.33',text.replace(a.expected(g)[0][1],'99.99',1)):
+                try:a.parse_page(bad,spec)
+                except a.StageError:pass
+                else:raise AssertionError('wrong date/basis/extra row/changed value accepted')
+          urls=[]
+          a.time.sleep=lambda _: None
+          def stub(cmd,**kwargs):
+            urls.append(cmd[-1])
+            return types.SimpleNamespace(returncode=0,stderr=b'',stdout=('勞動基金運用局網站上刊載之所有資料與素材 政府資料開放授權條款-第1版 開發各種產品或服務 應註明出處'.encode() if cmd[-1]==a.LICENSE else b'%PDF-test'))
+          a.subprocess.run=stub
+          with tempfile.TemporaryDirectory() as dir:
+            root=pathlib.Path(dir)
+            a.acquire(root);a.acquire(root)
+            assert urls==[a.LICENSE]+[d['url'] for d in a.DOCS.values()]
+            (root/'npif.pdf').unlink()
+            try:a.acquire(root)
+            except a.StageError:pass
+            else:raise AssertionError('incomplete ledger repeated GET')
+            assert len(urls)==2
+          print('3 exact positive page shapes, 12 rejects; two-GET mock and checkpoint replay passed')
+          PY
+      - name: Verify live publisher grant and acquire one exact PDF
+        run: python scripts/stage_tw_blf_npif_ranked_equity.py acquire tw-blf-handoff
+      - name: Parse verified selected pages and replay offline
+        run: |
+          set -euo pipefail
+          python scripts/stage_tw_blf_npif_ranked_equity.py stage tw-blf-handoff
+          cp tw-blf-handoff/receipt.json /tmp/blf-initial-receipt.json
+          python scripts/stage_tw_blf_npif_ranked_equity.py stage tw-blf-handoff
+          cmp /tmp/blf-initial-receipt.json tw-blf-handoff/receipt.json
+          python - <<'PY'
+          import json
+          d=json.load(open('tw-blf-handoff/receipt.json'))
+          assert d['source_rows']==d['quarantine_entries']==30 and d['canonical_eligible_rows']==0
+          assert len(d['source_documents'])==1 and d['source_requests']==2
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tw-blf-npif-source-only-stage-${{ github.run_id }}
+          path: tw-blf-handoff/
+          compression-level: 6
+          retention-days: 90
+          if-no-files-found: warn
