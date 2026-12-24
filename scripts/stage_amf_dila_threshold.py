@@ -22,8 +22,10 @@ DATE = r"(?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|s
 NUM = r"\d{1,3}(?: \d{3})+|\d+"
 PCT = r"\d+(?:,\d+)?"
 HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA)\d+)*)\s*\n\s*("+DATE+r")\s*$")
-DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
-START = re.compile(r"Par courrier reçu le ("+DATE+r")", re.I)
+DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
+# The exact same-letter declaration grammar is a new observation, not a
+# second filing. Narrative intentions remain outside this declaration matcher.
+START = re.compile(r"Par courrier reçu le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
 # A source may make an individually crossed threshold declaration without
 # an address. Only the explicit Swiss-law subject + AG suffix + declaration
@@ -138,7 +140,10 @@ def parser(text: str, row: dict, source_id: str):
                 "reported_share_class":None,"canonical_security_id":None,
                 "resolution_status":"matching_index_pdf_isin_unreconciled_share_class",
                 "source_document_id":source_id}
+    previous_explicit = None
     for i,m in enumerate(starts,1):
+        if m[1] is not None:
+            previous_explicit = None
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
@@ -154,7 +159,24 @@ def parser(text: str, row: dict, source_id: str):
         # labels only, not proof of ultimate beneficial owner or identity.
         sas_form = re.fullmatch(r"par actions simplifiée\s+(.+)", name, re.I)
         prefixed_form = re.fullmatch(r"anonyme\s+(.+)", name, re.I)
-        if sas_form:
+        eu_form = re.fullmatch(r"européenne\s+(.+)", name, re.I)
+        swiss_addressed = re.fullmatch(r"de droit suisse (.+ AG)", name, re.I)
+        american_company = re.fullmatch(r"de droit américain (.+ Company)", name, re.I)
+        legal_basis = None
+        if eu_form:
+            name = eu_form[1].strip()
+            legal_form = "société européenne"
+        elif swiss_addressed:
+            name = swiss_addressed[1].strip()
+            legal_form = "AG"
+            legal_basis = "de droit suisse"
+        elif american_company and re.search(r"La société "+re.escape(american_company[1])+r" déclare agir indépendamment",flat,re.I):
+            # Source explicitly identifies the company by this unqualified
+            # legal name in its explanatory note. No inferred parent or form.
+            name = american_company[1].strip()
+            legal_form = "Company"
+            legal_basis = "de droit américain"
+        elif sas_form:
             name = sas_form[1].strip()
             legal_form = "société par actions simplifiée"
         elif prefixed_form:
@@ -184,7 +206,14 @@ def parser(text: str, row: dict, source_id: str):
             continue
         a=amounts[0]
         amount_issuer = issuer_alias if issuer_alias and re.search(r"actions "+re.escape(issuer_alias)+r"(?:\s*\d{1,2})? représentant",a[0], re.I) else None
-        received=french_date(m[1]); asof=french_date(crossing[2])
+        if m[1] is None:
+            if previous_explicit is None or previous_explicit[0] != name:
+                reject("same_letter_declaration_without_matching_prior_declarant",declaration_ordinal=i)
+                continue
+            received=previous_explicit[1]
+        else:
+            received=french_date(m[1])
+        asof=french_date(crossing[2])
         if not asof <= received <= notice_date:
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
@@ -207,10 +236,13 @@ def parser(text: str, row: dict, source_id: str):
                 r"agissant pour le compte de clients dans le cadre d['’]un mandat de gestion", declaration_body, re.I))
             and bool(re.search(r"pour le compte desdits clients", declaration_body, re.I))
         )
+        if m[1] is not None:
+            previous_explicit=(name,received)
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
             **({"reported_legal_form": legal_form} if legal_form else {}),
+            **({"reported_legal_qualifier": legal_basis} if legal_basis else {}),
             "entity_type":"reported_legal_entity_declarant","canonical_entity_id":None,
             "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
@@ -218,6 +250,7 @@ def parser(text: str, row: dict, source_id: str):
             "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
             "holder_observation_id":holder_id,"reported_holder_name":name,
             **({"reported_holder_legal_form": legal_form} if legal_form else {}),
+            **({"reported_holder_legal_qualifier": legal_basis} if legal_basis else {}),
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
@@ -226,6 +259,7 @@ def parser(text: str, row: dict, source_id: str):
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
+            **({"declaration_received_date_basis":"explicit same-letter declaration with matching preceding declarant"} if m[1] is None else {}),
             "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
             "trade_date":None,"reported_crossing_direction":crossing[1].lower(),
             "shares":None,"reported_threshold_share_equivalent_count":str(shares),

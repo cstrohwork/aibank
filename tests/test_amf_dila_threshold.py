@@ -230,6 +230,42 @@ class TestAMFDILA(unittest.TestCase):
             p,_,_,q,_=self.parse(bad)
             self.assertFalse(p)
             self.assertTrue(q)
+    def test_same_letter_explicit_declaration_and_narrative_intent(self):
+        z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré", "la société Example Corporation (New York) a déclaré")
+        second="Par le même courrier, la société Example Corporation (New York) a déclaré avoir franchi en baisse, le 13 décembre 2026, le seuil de 5% des droits de vote de la société EXAMPLE et détenir 5 000 000 actions EXAMPLE représentant autant de droits de vote, soit 5,00% du capital et 4,17% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,e,_,q,_=self.parse(z+"\n"+second)
+        self.assertEqual(q,[])
+        self.assertEqual([a["reported_threshold_share_equivalent_count"] for a in p],["6000000","5000000"])
+        self.assertEqual([a["declaration_received_date"] for a in p],["2026-12-15","2026-12-15"])
+        self.assertEqual([a["reported_threshold_position_date"] for a in p],["2026-12-14","2026-12-13"])
+        self.assertNotEqual(p[0]["position_id"],p[1]["position_id"])
+        self.assertIn("same-letter",p[1]["declaration_received_date_basis"])
+        self.assertTrue(all(a["latest_position_specific_amendment_date"] is None for a in p))
+        p,_,_,q,_=self.parse(z+"\n"+second.replace("Example Corporation","Other Corporation"))
+        self.assertEqual(len(p),1);self.assertEqual(q[0]["reason"],"same_letter_declaration_without_matching_prior_declarant")
+        p,_,_,q,_=self.parse(z+"\nPar le même courrier, la déclaration d’intention suivante a été effectuée.")
+        self.assertEqual(len(p),1);self.assertEqual(q,[])
+    def test_explicit_european_legal_form_and_capital_wording(self):
+        z=TEXT.replace("BlackRock, Inc.","européenne Example Industries").replace("capital composé de","capital de")
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertEqual(p[0]["reported_holder_name"],"Example Industries")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"société européenne")
+        self.assertEqual(p[0]["reported_capital_denominator"],"100000000")
+        p,_,_,q,_=self.parse(z.replace("européenne Example","Example"))
+        self.assertEqual(p,[]);self.assertTrue(q)
+    def test_addressed_swiss_qualifier_and_us_company_note(self):
+        z=TEXT.replace("BlackRock, Inc.","de droit suisse Example AG")
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertEqual(p[0]["reported_holder_name"],"Example AG")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"AG")
+        self.assertEqual(p[0]["reported_holder_legal_qualifier"],"de droit suisse")
+        z=TEXT.replace("BlackRock, Inc.","de droit américain Example Company")+"\nLa société Example Company déclare agir indépendamment."
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertEqual(p[0]["reported_holder_name"],"Example Company")
+        self.assertEqual(p[0]["reported_holder_legal_qualifier"],"de droit américain")
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        p,_,_,q,_=self.parse(z.replace("La société Example Company déclare agir indépendamment","La société Other Company déclare agir indépendamment"))
+        self.assertEqual(p,[]);self.assertTrue(q)
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
