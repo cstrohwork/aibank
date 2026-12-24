@@ -15,13 +15,19 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=("0c779b15-46d3-439e-8b4e-ae1bf9e90d81",
+IDS=("787f04c3-b35d-4ef2-9e69-03105bde9265",
+"15f9026d-5d6a-42d6-95c0-6b685d039d8f",
+"4dc010d1-03ea-4482-b84c-5534a1b1d6fd",
+"9ecac2ff-42e2-4b97-9e64-9477a7648cbd",
+"370a7959-10e7-4e65-b3f8-48a975406dbd",
+"d269d12e-cd5a-479a-b1b4-f0335d520a2a",)
+PRIOR_IDS=("0c779b15-46d3-439e-8b4e-ae1bf9e90d81",
 "d8746b01-e837-403a-8218-b016341cb6e8",
 "0ad972da-0d89-4af0-ad9b-0679dad315e9",
 "90d92140-011f-4b81-846e-508d7de7513d",
 "e283ddfb-df8b-4488-a4bb-927d578ecb3d",
-"b4ac9793-7019-4a47-8250-0849ee93d004",)
-PRIOR_IDS=("88848228-9941-4c86-a35c-4390a3a58cfb",
+"b4ac9793-7019-4a47-8250-0849ee93d004",
+"88848228-9941-4c86-a35c-4390a3a58cfb",
 "ede75a28-8df9-4355-858a-018a224d702b",
 "009ebb4a-4ce3-4dfd-b844-1543c1289bac",
 "5c4635e9-9613-4c6f-ae89-3b44f36122d4",
@@ -94,94 +100,95 @@ PRIOR_IDS=("88848228-9941-4c86-a35c-4390a3a58cfb",
 "70cf00f0-021a-4cd4-838c-19321756a67d",
 "01ba5711-e82c-4690-9161-22528316b4ca",
 "d4fe7a2c-7829-49e4-8abd-5d044a65cbdf",)
-assert len(set(IDS))==6 and len(set(PRIOR_IDS))==73 and not set(IDS)&set(PRIOR_IDS)
+assert len(set(IDS))==6 and len(set(PRIOR_IDS))==79 and not set(IDS)&set(PRIOR_IDS)
 INDEXED_EXPECTED={
-  "0c779b15-46d3-439e-8b4e-ae1bf9e90d81": [
-    "2910D",
-    "GB0006870611",
+  "787f04c3-b35d-4ef2-9e69-03105bde9265": [
+    "2439Y",
+    "GB0007958233",
+    "2026-10-06",
+    "2026-10-08",
+    "2026-10-08",
+    "25946451",
+    "6.186297"
+  ],
+  "15f9026d-5d6a-42d6-95c0-6b685d039d8f": [
+    "1793D",
+    "GB00BVFNZH21",
+    "2026-11-11",
+    "2026-11-13",
+    "2026-11-13",
+    "46959851",
+    "5.746886"
+  ],
+  "4dc010d1-03ea-4482-b84c-5534a1b1d6fd": [
+    "9790Y",
+    "GB00BNLPYF73",
+    "2026-10-12",
+    "2026-10-14",
+    "2026-10-14",
+    "22070721",
+    "5.479875"
+  ],
+  "9ecac2ff-42e2-4b97-9e64-9477a7648cbd": [
+    "9630Y",
+    "GB0004536594",
+    "2026-10-09",
+    "2026-10-13",
+    "2026-10-14",
+    "11519416",
+    "5.245538"
+  ],
+  "370a7959-10e7-4e65-b3f8-48a975406dbd": [
+    "4363B",
+    "GB0004657408",
+    "2026-10-28",
+    "2026-10-30",
+    "2026-11-02",
+    "90715561",
+    "6.969052"
+  ],
+  "d269d12e-cd5a-479a-b1b4-f0335d520a2a": [
+    "3743D",
+    "GB0004657408",
     "2026-11-11",
     "2026-11-13",
     "2026-11-16",
-    "12171376",
-    "5.316535"
-  ],
-  "d8746b01-e837-403a-8218-b016341cb6e8": [
-    "9685C",
-    "GB0006870611",
-    "2026-11-09",
-    "2026-11-11",
-    "2026-11-12",
-    "11482353",
-    "5.015565"
-  ],
-  "0ad972da-0d89-4af0-ad9b-0679dad315e9": [
-    "7385D",
-    "GB0006870611",
-    "2026-11-16",
-    "2026-11-18",
-    "2026-11-18",
-    "12594620",
-    "5.501409"
-  ],
-  "90d92140-011f-4b81-846e-508d7de7513d": [
-    "5416C",
-    "GB00BQS10J50",
-    "2026-11-05",
-    "2026-11-09",
-    "2026-11-10",
-    "9487378",
-    "10.625940"
-  ],
-  "e283ddfb-df8b-4488-a4bb-927d578ecb3d": [
-    "9230C",
-    "GB00BYZN9041",
-    "2026-11-09",
-    "2026-11-11",
-    "2026-11-12",
-    "5279435",
-    "5.951864"
-  ],
-  "b4ac9793-7019-4a47-8250-0849ee93d004": [
-    "9775C",
-    "GB00BYZN9041",
-    "2026-11-10",
-    "2026-11-12",
-    "2026-11-12",
-    "5289898",
-    "5.963660"
+    "97664695",
+    "7.502329"
   ]
 }
 assert set(INDEXED_EXPECTED)==set(IDS)
 INDEXED_COMPONENTS={
-  "0c779b15-46d3-439e-8b4e-ae1bf9e90d81": {
-    "section7_attached_pct": "1.404118",
-    "section7_instrument_pct": "3.912417",
-    "instrument_b2_rights": "8956867",
-    "instrument_b2_pct": "3.912417"
+  "787f04c3-b35d-4ef2-9e69-03105bde9265": {
+    "section7_attached_pct": "5.981298",
+    "section7_instrument_pct": "0.204999"
   },
-  "d8746b01-e837-403a-8218-b016341cb6e8": {
-    "section7_attached_pct": "0.939805",
-    "section7_instrument_pct": "4.075760"
+  "15f9026d-5d6a-42d6-95c0-6b685d039d8f": {
+    "section7_attached_pct": "0.422168",
+    "section7_instrument_pct": "5.324718"
   },
-  "0ad972da-0d89-4af0-ad9b-0679dad315e9": {
-    "section7_attached_pct": "1.381443",
-    "section7_instrument_pct": "4.119966"
+  "4dc010d1-03ea-4482-b84c-5534a1b1d6fd": {
+    "section7_attached_pct": "0.439434",
+    "section7_instrument_pct": "5.040441"
   },
-  "90d92140-011f-4b81-846e-508d7de7513d": {
-    "section7_attached_pct": "2.082659",
-    "section7_instrument_pct": "8.543281"
+  "9ecac2ff-42e2-4b97-9e64-9477a7648cbd": {
+    "section7_attached_pct": "4.324922",
+    "section7_instrument_pct": "0.920616",
+    "attached_voting_rights": "9497710",
+    "instrument_b2_rights": "2021706",
+    "instrument_b2_pct": "0.920616"
   },
-  "e283ddfb-df8b-4488-a4bb-927d578ecb3d": {
-    "section7_attached_pct": "3.985259",
-    "section7_instrument_pct": "1.966605",
-    "instrument_b2_rights": "1744422",
-    "instrument_b2_pct": "1.966605"
+  "370a7959-10e7-4e65-b3f8-48a975406dbd": {
+    "section7_attached_pct": "1.763529",
+    "section7_instrument_pct": "5.205523",
+    "attached_voting_rights": "22955724",
+    "instrument_b2_rights": "67759837",
+    "instrument_b2_pct": "5.205523"
   },
-  "b4ac9793-7019-4a47-8250-0849ee93d004": {
-    "section7_attached_pct": "4.003116",
-    "section7_instrument_pct": "1.960544",
-    "instrument_b2_rights": "1739046",
-    "instrument_b2_pct": "1.960544"
+  "d269d12e-cd5a-479a-b1b4-f0335d520a2a": {
+    "section7_attached_pct": "1.019317",
+    "section7_instrument_pct": "6.483012",
+    "attached_voting_rights": "13269379"
   }
 }
 assert set(INDEXED_COMPONENTS)==set(IDS)
@@ -356,7 +363,7 @@ def acquire(out):
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=safe_failure(e),source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding seventy-three prior attempted record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding seventy-nine prior attempted record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
            source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),indexed_factual_crosscheck_fields=sum(7+len(INDEXED_COMPONENTS[e['record_id']]) for e in staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
