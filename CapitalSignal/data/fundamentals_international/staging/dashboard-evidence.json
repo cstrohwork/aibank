@@ -2,22 +2,22 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 30,
-  "staged_reviewed_rows": 1435,
-  "staged_periods": 86,
-  "validated_reconciliations": 667,
+  "staged_issuers": 31,
+  "staged_reviewed_rows": 1487,
+  "staged_periods": 89,
+  "validated_reconciliations": 696,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm",
-  "stage_commit": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm",
+  "stage_commit": "1495c45edfbf299c9a933850c8e688c0aad974a2",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000889132/0001193125-26-188766.json",
   "release_owner": "#84",
   "limitations": [
-    "30 selected foreign SEC economic enterprises in 15 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "31 selected foreign SEC economic enterprises in 16 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -46,7 +46,8 @@
     "Ascendis Pharma: 54 EUR native IFRS FY2023–25 filed rows; negative income/equity retained; pre-FX cash movement and combined intangibles/PPE capex withheld. Exact compressed cache pinned, overlap not decoded; independent admission held.",
     "Equinor note 2 comparative restatement and rounded source residuals preserved; cache decompression/overlap and independent release review pending.",
     "GSK FY2025: 55 native GBP IFRS candidates, 35 exact arithmetic reconciliations. EPS pence scaled 0.01; PPE-only capex payment magnitude; cash net of overdrafts, pre-FX change withheld. Cache gzip decoded and digest verified: 10 DEI shares observations, zero statement overlap in limited normalized cache; no exact submissions capture or independent admission.",
-    "UMC: 52 TWD native IFRS annual rows and 29 exact producer reconciliations; convenience USD column excluded, EPS ordinary not ADS; signed expense/capex/liability metrics withheld. Cache search no indexed match; independent overlap and release held."
+    "UMC: 52 TWD native IFRS annual rows and 29 exact producer reconciliations; convenience USD column excluded, EPS ordinary not ADS; signed expense/capex/liability metrics withheld. Cache search no indexed match; independent overlap and release held.",
+    "POSCO: 52 native KRW IFRS annual candidate rows, 29 exact arithmetic reconciliations; unscaled ordinary-share EPS, parent/consolidated distinct, no capex or inclusive cash-change substitution. Comparative 20-F vintage and cache overlap not verified; separate K-IFRS 6-K not mixed. Restored missing UMC batch entry without double-counting its existing 29 checks."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -533,6 +534,40 @@
         "balance": 10,
         "cashflow": 21
       }
+    },
+    {
+      "cik": "0001033767",
+      "country": "TW",
+      "currency": "TWD",
+      "rows": 52,
+      "stage_commit": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+      "blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "source": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm",
+      "status": "Producer-reconciled; independent source/digest/cache overlap and native bridge admission pending",
+      "reconciliations": 29,
+      "group_counts": {
+        "income": 24,
+        "balance": 10,
+        "cashflow": 18
+      }
+    },
+    {
+      "cik": "0000889132",
+      "country": "KR",
+      "currency": "KRW",
+      "rows": 52,
+      "stage_commit": "1495c45edfbf299c9a933850c8e688c0aad974a2",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000889132/0001193125-26-188766.json",
+      "blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "source": "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm",
+      "status": "Producer-reconciled; independent source/digest/cache overlap and native bridge admission pending",
+      "reconciliations": 29,
+      "group_counts": {
+        "income": 24,
+        "balance": 10,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -592,12 +627,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "334692d546f53fe600b1275d2e3d473c801fd905",
-    "blob": "9a92049a49652b6b404b10a02a6bcef839471a5c",
+    "stage_commit": "f159f4fae2f78d09f0b2f13f9b77099ca64871e4",
+    "blob": "cb4038b48ecbe7fde8d3411e50d21501bd248cbe",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
-    "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 28,
-    "staged_jurisdictions": 15,
+    "pinned_receipts_checked": 2,
+    "prior_receipts_retained": 29,
+    "staged_jurisdictions": 16,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
