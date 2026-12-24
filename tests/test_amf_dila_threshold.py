@@ -601,6 +601,46 @@ Le déclarant a précisé détenir, au 12 décembre 2026, 5 000 000 actions EXAM
         p,_,_,q,m=self.parse(z.replace("Rectificatif à D&I 226C2369 du 14 décembre 2026",""))
         self.assertFalse(p);self.assertEqual(q[0]["reason"],"compound_threshold_exemption_or_concert_notice_requires_reconciliation")
 
+
+    def test_public_statutory_cdc_scope_exact_table_only(self):
+        z="""226C2371
+FR0000130452-FS1072
+15 décembre 2026
+Par courrier reçu le 15 décembre 2026, la Caisse des dépôts et consignations (CDC) (Paris) a déclaré avoir franchi en baisse, le 14 décembre 2026, indirectement par l’intermédiaire des sociétés CDC Croissance1 et CDC Tech Premium2 qu’elle contrôle, le seuil de 5% du capital de la société EXAMPLE et détenir, indirectement, 4 500 000 actions EXAMPLE représentant autant de droits de vote, soit 4,50% du capital et 3,75% des droits de vote.
+                    Actions   % capital   Droits de vote   % droits de vote
+ CDC (en direct)    0         0           0               0
+ CDC Croissance1    1 500 000  1,50       1 500 000       1,25
+ CDC Tech Premium2  3 000 000  3,00       3 000 000       2,50
+ Total CDC          4 500 000  4,50       4 500 000       3,75
+Ce franchissement de seuil résulte d’une cession.
+1 Contrôlée à 100% par la CDC.
+2 SICAV gérée par la société de gestion CDC Croissance, elle-même détenue par la CDC.
+3 Sur la base d'un capital composé de 100 000 000 actions représentant 120 000 000 droits de vote.
+"""
+        p,e,sec,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(len(e),1)
+        self.assertEqual(p[0]["reported_holder_name"],"Caisse des dépôts et consignations")
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"4500000")
+        self.assertEqual([x["reported_threshold_share_equivalent_count"] for x in p[0]["reported_control_scope_components_nonadditive"]],["0","1500000","3000000"])
+        self.assertIn("no ultimate parent",p[0]["reported_indirect_control_scope_basis"])
+        self.assertIn("LEGIARTI000019300481",p[0]["reported_public_institution_identity_evidence_url"])
+        self.assertTrue(all(p[0][k] is None for k in ("shares","ultimate_parent_id","trade_date","portfolio_as_of_date","latest_position_specific_amendment_date")))
+        for bad in (z.replace("Caisse des dépôts et consignations", "Caisse inconnue"), z.replace("CDC (en direct)","Other"),
+                    z.replace("1 500 000  1,50","1 600 000  1,50"),z.replace("CDC Croissance1 et CDC Tech Premium2","autres sociétés"),
+                    z.replace("détenir, indirectement,","détenir, directement,"),z.replace("Contrôlée à 100%","Contrôlée à 99%"),
+                    z.replace("3 000 000       2,50","3 100 000       2,50"),z.replace("Total CDC          4 500 000","Total CDC          4 600 000")):
+            p,_,_,q,_=self.parse(bad);self.assertFalse(p);self.assertTrue(q)
+
+    def test_client_funds_sous_gestion_literal_pair(self):
+        z=TEXT.replace("dont elle assure la gestion 1","sous gestion")
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[]);self.assertEqual(len(p),1)
+        self.assertIn("not manager beneficial ownership",p[0]["reported_notice_client_fund_scope_basis"])
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"6000000")
+        for bad in (z.replace("pour le compte desdits clients\net fonds","pour son propre compte"),
+                    z.replace("clients et de fonds sous gestion","clients et de fonds non gérés")):
+            p,_,_,q,_=self.parse(bad);self.assertEqual(q,[]);self.assertNotIn("reported_notice_client_fund_scope_basis",p[0])
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"

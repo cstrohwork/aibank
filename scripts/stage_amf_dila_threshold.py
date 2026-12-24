@@ -44,6 +44,13 @@ SWISS_INDIVIDUAL = re.compile(r"^, la société de droit suisse ([A-Z][A-Za-z0-9
 BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?:concert|et)\b)((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} Corporation)\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
 # Bare suffixless corporate declarant: identity is corroborated only by the
 # explicit controlled-company table and literal individual threshold.
+# The exact public statutory institution, not a generic "la Caisse" holder.
+# Legal status corroborated by Code monétaire et financier L518-2:
+# https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019300481
+# Require the named controlled-entity formula AND an independently
+# corroborating layout table before admitting a single nonadditive total.
+CDC_DECLARANT = re.compile(r"^, la (Caisse des dépôts et consignations) \(CDC\) \([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
+CDC_CONTROL = re.compile(r"indirectement par l['’]intermédiaire des sociétés CDC Croissance1 et CDC Tech Premium2 qu['’]elle contrôle,", re.I)
 BARE_INDIVIDUAL_COMPANY = re.compile(r"^, ((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} International)\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
 INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle,\s*)?le ("+DATE+r"),", re.I)
@@ -325,6 +332,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
         bare_individual=BARE_INDIVIDUAL_COMPANY.match(fragment)
+        cdc=CDC_DECLARANT.match(fragment) if m[1] is not None and len(starts)==1 else None
         # A subsequent separately received declaration may omit the address
         # while repeating the exact earlier addressed manager AND named fund.
         # Require the repeated mandate and holding clauses before accepting it.
@@ -344,10 +352,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if client_fund_repeat and (prior_client_fund!=(i-1,client_fund_repeat[1]) or m[1] is None or
                 not re.search(r"détenir, (?:à cette date, )?pour le compte desdits clients et fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             client_fund_repeat=None
-        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas):
+        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat)[1]).strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat or cdc)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -425,7 +433,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
             fragment,re.I):
             individual_addressed=False
-        if not legal_form and not individual_addressed and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+        if not legal_form and not individual_addressed and not cdc and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
         crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
@@ -464,6 +472,28 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
             continue
         cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
+        cdc_components = None
+        if cdc:
+            # Retain only exact literal source components as a witness to the
+            # printed aggregate; do not create child observations or parent IDs.
+            # The source's rounded percentages need not add, but numerators do.
+            labels=("CDC (en direct)","CDC Croissance1","CDC Tech Premium2","Total CDC")
+            component_matches=[re.findall(r"(?m)^\s*"+re.escape(label)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text) for label in labels]
+            if (not CDC_CONTROL.search(declaration_body[:a.start()])
+                    or not re.search(r"détenir, indirectement,",declaration_body[:a.start()],re.I)
+                    or not re.search(r"(?m)^\s*Actions\s{2,}% capital\s{2,}Droits de vote\s{2,}% droits de vote\s*$",text)
+                    or any(len(x)!=1 for x in component_matches)
+                    or len(re.findall(r"(?m)^\s*1\s+Contrôlée à 100% par la CDC\.\s*$",text,re.I))!=1
+                    or len(re.findall(r"(?m)^\s*2\s+SICAV gérée par la société de gestion CDC Croissance, elle-même détenue par la CDC\.\s*$",text,re.I))!=1):
+                reject("public_institution_control_scope_table_or_notes_not_corroborated",declaration_ordinal=i)
+                continue
+            comp=[(qty(x[0][0]), Decimal(x[0][1].replace(",",".")), qty(x[0][2]), Decimal(x[0][3].replace(",","."))) for x in component_matches]
+            if (comp[-1]!=(shares,cp,voting,vp) or comp[0]!=(0,0,0,0)
+                    or sum(v[0] for v in comp[:-1])!=shares or sum(v[2] for v in comp[:-1])!=voting
+                    or any(abs(Decimal(n)*100/capital-p)>Decimal("0.01") or abs(Decimal(v)*100/votes-w)>Decimal("0.01") for n,p,v,w in comp)):
+                reject("public_institution_component_totals_not_corroborated",declaration_ordinal=i)
+                continue
+            cdc_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(p),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,p,v,w) in zip(labels[:-1],comp[:-1])]
         if individual_addressed:
             table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
             four_match=(len(table)==1 and
@@ -536,7 +566,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # beneficial holding. Require both clauses in the declaration itself,
         # rather than interpreting an intention or footnote as holder evidence.
         client_fund_scope = (
-            (bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
+            (bool(re.search(r"agissant pour le compte de clients et de fonds (?:dont elle assure la gestion|sous gestion)", declaration_body, re.I))
              and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I)))
             # Source explicitly reverses funds/clients and may repeat the
             # article 'des' before 'desdits'; accept only this paired wording.
@@ -639,7 +669,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
             **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
-            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope else {}),
+            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope or cdc_components else {}),
+            **({"reported_control_scope_components_nonadditive":cdc_components,
+                "reported_public_institution_identity_evidence_url":"https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019300481",
+                "reported_control_scope_components_basis":"exact source direct/two controlled rows corroborate printed total; separate source footnotes identify control and SICAV manager; not separate holdings, beneficial identity or canonical parent links"} if cdc_components else {}),
             **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
                 "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
