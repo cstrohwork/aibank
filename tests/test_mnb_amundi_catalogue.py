@@ -58,11 +58,11 @@ class Test(unittest.TestCase):
   self.assertEqual(a.parse_text(r,t)['reported_unit_share_classes'][0]['reported_isin'],'HU0000721931')
   with self.assertRaises(ValueError):a.parse_text(r,t.replace('„A” sorozat ISIN','„I” sorozat ISIN'))
  def test_pinned_disjoint_catalogue(self):
-  self.assertEqual({r.attachment for r in a.REPORTS},{'934824','934826'})
-  self.assertEqual(sum(r.row_count for r in a.REPORTS),92)
+  self.assertEqual({r.attachment for r in a.REPORTS},{'934827','934828'})
+  self.assertEqual(sum(r.row_count for r in a.REPORTS),168)
   self.assertFalse({r.attachment for r in a.REPORTS}&{r.attachment for r in a.PREVIOUS_REPORTS})
  def test_second_catalogue_class_and_currency(self):
-  for r in a.PREVIOUS_REPORTS[-4:-2]:
+  for r in a.PREVIOUS_REPORTS[-6:-4]:
    q=replace(r,row_count=2,totals=(100,250),nav=(110,260))
    f=a.parse_text(q,fixture(q))
    self.assertEqual([(c['reported_series'],c['active']) for c in f['reported_unit_share_classes']],[('A',True),('C',False),('I',True)])
@@ -71,17 +71,17 @@ class Test(unittest.TestCase):
    self.assertIn('K433095/2026',r.url)
    with self.assertRaises(ValueError):a.parse_text(q,fixture(q).replace(' (nem aktív sorozat)',''))
  def test_new_reports_active_classes_and_explicit_type_date(self):
-  r=replace(a.PREVIOUS_REPORTS[-2],row_count=2,totals=(100,250),nav=(110,260))
+  r=replace(a.PREVIOUS_REPORTS[-4],row_count=2,totals=(100,250),nav=(110,260))
   t=fixture(r)+' 2026.01.19-i hatállyal változott az Alap típusa, a korábbi alapok alapja helyett értékpapíralap lett.'
   f=a.parse_text(r,t)
   self.assertEqual([(x['reported_series'],x['active']) for x in f['reported_unit_share_classes']],[('A',True),('C',False),('D',True),('I',False)])
   self.assertEqual(f['reported_fund_type_change_effective_date'],'2026-01-19')
   self.assertIsNone(f['reported_fund_name_strategy_change_effective_date'])
   with self.assertRaises(ValueError):a.parse_text(r,t.replace('2026.01.19','2026.01.20'))
-  q=replace(a.PREVIOUS_REPORTS[-1],row_count=2,totals=(100,250),nav=(110,260))
+  q=replace(a.PREVIOUS_REPORTS[-3],row_count=2,totals=(100,250),nav=(110,260))
   self.assertEqual([(x['reported_series'],x['active']) for x in a.parse_text(q,fixture(q).replace('(nem aktív sorozat)','(Nem aktív sorozat)'))['reported_unit_share_classes']],[('A',True),('C',False),('I',True)])
  def test_adjacent_identifier_exact_allowlist_and_fund_class_candidate(self):
-  r=replace(a.PREVIOUS_REPORTS[-1],row_count=2,totals=(100,250),nav=(110,260))
+  r=replace(a.PREVIOUS_REPORTS[-3],row_count=2,totals=(100,250),nav=(110,260))
   t=fixture(r).replace('Issuer One - US67066G1040   US67066G1040','Source labelDE000A0H08J9').replace('HU0000706635','HU0000706668')
   f=a.parse_text(r,t)
   self.assertEqual(f['reported_rows'][0]['reported_isin'],'DE000A0H08J9')
@@ -89,10 +89,10 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):a.parse_text(r,t.replace('Source labelDE000A0H08J9','Source labelUS67066G1040'))
   self.assertEqual(len(f['reported_rows']),2)
  def test_no_reacquire_previous_block2(self):
-  for r in a.PREVIOUS_REPORTS[-4:]:
+  for r in a.PREVIOUS_REPORTS[-6:]:
    with self.assertRaises(ValueError):a.get(r.url)
  def test_bond_reports_separate_issuance_counts_and_series_status(self):
-  for r in a.REPORTS:
+  for r in a.PREVIOUS_REPORTS[-2:]:
    q=replace(r,row_count=2,totals=(100,250),nav=(110,260))
    base=fixture(q)
    t=base+' '.join(isin+' '+' '.join(f'{v:,}'.replace(',',' ') for v in vals) for isin,vals in a.UNIT_COUNTS[q.attachment].items())
@@ -105,6 +105,26 @@ class Test(unittest.TestCase):
     self.assertTrue(c['active'])
     self.assertEqual(f['reported_fund_unit_issuance_counts'][-1]['reported_units_outstanding_by_date']['2026-06-30'],0)
    with self.assertRaises(ValueError):a.parse_text(q,base)
+ def test_final_reports_explicit_issuance_and_variant_labels(self):
+  for r in a.REPORTS:
+   q=replace(r,row_count=2,totals=(100,250),nav=(110,260))
+   base=fixture(q)
+   if q.attachment=='934827':base=base.replace('ISIN kódja:', 'Névértéke: 1 (egy),-Ft ISIN azonosító:')
+   if q.attachment=='934828':base=base.replace('” sorozat','”sorozat')
+   t=base+' '+ ' '.join(isin+' '+' '.join(f'{v:,}'.replace(',',' ') for v in vals) for isin,vals in a.UNIT_COUNTS[q.attachment].items())
+   f=a.parse_text(q,t)
+   self.assertEqual(len(f['reported_rows']),2)
+   self.assertEqual(len(f['reported_fund_unit_issuance_counts']),len(a.UNIT_COUNTS[q.attachment]))
+   self.assertEqual([x['reported_series'] for x in f['reported_unit_share_classes'] if not x['active']],['I'])
+   with self.assertRaises(ValueError):a.parse_text(q,base)
+   if q.attachment=='934827':
+    with self.assertRaises(ValueError):a.parse_text(q,t.replace('ISIN azonosító','ISIN kódja'))
+ def test_final_adjacent_exact_allowlist(self):
+  r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260))
+  t=fixture(r).replace('ISIN kódja:', 'Névértéke: 1 (egy),-Ft ISIN azonosító:').replace('Issuer One - US67066G1040   US67066G1040','source labelLU0568582299')
+  t+=' '+ ' '.join(isin+' '+' '.join(f'{v:,}'.replace(',',' ') for v in vals) for isin,vals in a.UNIT_COUNTS[r.attachment].items())
+  self.assertEqual(a.parse_text(r,t)['reported_rows'][0]['reported_isin'],'LU0568582299')
+  with self.assertRaises(ValueError):a.parse_text(r,t.replace('source labelLU0568582299','source labelUS67066G1040'))
  def test_portal_exact_date_and_catalogue_count(self):
   names=[r.filename for r in a.REPORTS]+[f'Amundi_Fund{i}_Feleves_jelentes_20260630'+('_' if i==0 else '')+'.pdf' for i in range(6)]
   raw=(' '.join([a.RECORD,a.REG,'Amundi','2026.I.féléves','hu-HU','Eredeti','Publikálás dátuma : 2026.08.27. 17:59:25',*names,*[r.attachment for r in a.REPORTS]])).encode()

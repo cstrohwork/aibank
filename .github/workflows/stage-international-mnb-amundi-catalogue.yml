@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   source-stage:
-    if: github.head_ref == 'intl-hu-amundi-catalogue-20261223-r24'
+    if: github.head_ref == 'intl-hu-amundi-catalogue-20261224-r25'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,7 +32,7 @@ jobs:
             sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
           fi
           python -m unittest discover -s tests -p test_mnb_amundi_catalogue.py -v
-      - name: Acquire two disjoint original reports 934824 and 934826 only
+      - name: Acquire two disjoint original reports 934827 and 934828 only
         run: python scripts/stage_mnb_amundi_catalogue.py catalogue-handoff
       - name: Verify durable immutable offline replay, no raw redistribution
         if: always()
@@ -59,7 +59,7 @@ jobs:
                   f=json.loads((b/'source.json').read_text()); assert a.stage(f,Path(td))==s
                   assert all(x.read_bytes()==(Path(td)/s['bundle']/x.name).read_bytes() for x in b.iterdir())
           assert not r['failed'] and len(r['staged'])==2
-          assert sum(s['counts']['positions'] for s in r['staged'])==135 and sum(s['counts']['quarantined'] for s in r['staged'])==184
+          assert sum(s['counts']['positions'] for s in r['staged'])==213 and sum(s['counts']['quarantined'] for s in r['staged'])==336
           PY
       - name: Store factual redacted stage
         if: always()
