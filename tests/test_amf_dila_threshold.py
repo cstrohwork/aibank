@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from stage_amf_dila_threshold import parser,source_url,StageError
+from stage_amf_dila_threshold import parser,source_url,StageError,numeric_sas_footnotes
 from fetch_amf_dila_threshold import index_url,validate_index,anchored_selection
 import json
 
@@ -116,6 +116,49 @@ class TestAMFDILA(unittest.TestCase):
         p,_,_,q,_=self.parse(z.replace("par actions simplifiée ",""))
         self.assertEqual(p,[])
         self.assertEqual(q[0]["reason"],"holder_legal_entity_not_explicit")
+    def test_numeric_sas_name_requires_geometric_attached_footnote(self):
+        z=TEXT.replace("BlackRock, Inc.", "par actions simplifiée Example Vision 20301")
+        z += "\n1 Société contrôlée par [not staged]."
+        geometry="""<doc><line>
+          <word>la</word><word>société</word><word>par</word><word>actions</word><word>simplifiée</word>
+          <word>Example</word><word>Vision</word>
+          <word xMin="410" xMax="430.45" yMin="356.61" yMax="365.57">2030</word>
+          <word xMin="430.39" xMax="433.63" yMin="355.50" yMax="361.34">1</word>
+          <word>(New</word><word>York)</word></line></doc>"""
+        proof=numeric_sas_footnotes(geometry,z)
+        self.assertEqual(proof,{"Example Vision 20301":"Example Vision 2030"})
+        p,e,_,q,_=parser(z,ROW,"src",proof)
+        self.assertFalse(q)
+        self.assertEqual(p[0]["reported_holder_name"],"Example Vision 2030")
+        self.assertEqual(e[0]["reported_name"],"Example Vision 2030")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"société par actions simplifiée")
+        self.assertIn("raised footnote",p[0]["reported_holder_legal_qualifier"])
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertNotIn("[not staged]",str(p)+str(e))
+        for bad in (numeric_sas_footnotes(geometry.replace('355.50','356.61'),z),numeric_sas_footnotes(geometry.replace('430.39','440.39'),z),numeric_sas_footnotes(geometry,z.replace("1 Société contrôlée","1 Non identifié")),{}):
+            p,_,_,q,_=parser(z,ROW,"src",bad)
+            self.assertFalse(p);self.assertEqual(q[0]["reason"],"numeric_declarant_name_footnote_unresolved")
+    def test_addressed_suffixless_company_individual_threshold_table(self):
+        z=TEXT.replace(
+            "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse",
+            "la société Example International (New York) a déclaré avoir franchi individuellement en hausse").replace(
+            "et détenir, pour le compte desdits clients\net fonds,", "et détenir, individuellement,")
+        z=z.replace("Ce franchissement de seuil résulte d’une acquisition.",
+            "Ce franchissement de seuil résulte d’une acquisition. À cette occasion, la société Example Parent Inc. (London) n’a franchi aucun seuil et détient 8 000 000 actions EXAMPLE représentant autant de droits de vote, soit 8,00% du capital et 6,67% des droits de vote.\n"
+            "Example International      6 000 000      6,00      6 000 000      5,00\n")
+        p,e,_,q,_=self.parse(z)
+        self.assertFalse(q);self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_holder_name"],"Example International")
+        self.assertNotIn("reported_holder_legal_form",p[0])
+        self.assertIn("source table",p[0]["reported_holder_legal_qualifier"])
+        self.assertIn("non-crossing aggregate not staged",p[0]["reported_individual_threshold_scope_basis"])
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"6000000")
+        self.assertEqual(len(e),1)
+        self.assertNotIn("Example Parent",str(p)+str(e))
+        self.assertIsNone(p[0]["shares"]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("individuellement en hausse","en hausse"),z.replace("détenir, individuellement,","détenir,"),z.replace("n’a franchi aucun seuil","a franchi un seuil"),z.replace("Example International      6 000 000","Other International      6 000 000"),z.replace("6 000 000      5,00","6 000 001      5,00")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertFalse(p);self.assertTrue(q)
     def test_transposed_literal_vote_percentage(self):
         z=TEXT.replace("5,00% des droits","des 5,00% droits")
         p,_,_,q,_=self.parse(z)
@@ -411,5 +454,6 @@ class TestAMFDILA(unittest.TestCase):
             anchored_selection({"results":[b,c]},prior,0)
 
 if __name__=="__main__":unittest.main()
+
 
 
