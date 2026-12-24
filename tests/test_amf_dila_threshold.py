@@ -193,6 +193,43 @@ class TestAMFDILA(unittest.TestCase):
             p,_,_,q,_=self.parse(bad)
             self.assertFalse(p)
             self.assertTrue(q)
+    def test_explicit_lp_source_definition_and_client_mandate(self):
+        z=TEXT.replace("BlackRock, Inc.", "Example Partners, LP 1").replace(
+            "agissant pour le compte de clients et de fonds dont elle assure la gestion 1",
+            "agissant pour le compte de clients dans le cadre d’un mandat de gestion").replace(
+            "pour le compte desdits clients\net fonds","pour le compte desdits clients")
+        z += '\n1 Example Partners, LP est une « limited partnership » de droit du Delaware.'
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_holder_name"],"Example Partners, LP")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"LP")
+        self.assertEqual(e[0]["reported_legal_form"],"LP")
+        self.assertIn("not named beneficial holdings",p[0]["reported_notice_client_scope_basis"])
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertIsNone(p[0]["shares"])
+        self.assertIsNone(e[0]["canonical_entity_id"])
+        for bad in (z.replace("est une « limited partnership »","est un client"), z.replace("1 Example Partners, LP est","1 Other Partners, LP est")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertFalse(p)
+            self.assertEqual(q[0]["reason"],"holder_legal_entity_not_explicit")
+        p,_,_,q,_=self.parse(z.replace("pour le compte desdits clients",""))
+        self.assertEqual(q,[])
+        self.assertNotIn("reported_notice_client_scope_basis",p[0])
+    def test_bare_corporation_requires_explicit_singular_declaration(self):
+        z=TEXT.replace(
+            "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
+            "Example Corporation (New York City) a déclaré")
+        p,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(p[0]["reported_holder_name"],"Example Corporation")
+        self.assertEqual(p[0]["reported_holder_legal_form"],"Corporation")
+        self.assertIsNone(e[0]["canonical_entity_id"])
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertTrue(p[0]["aggregation_eligibility"].startswith("withheld_nonadditive"))
+        for bad in (z.replace("Example Corporation","Example"),z.replace("a déclaré","et un autre a déclaré"),z.replace("a déclaré","ont déclaré"),z.replace("Example Corporation","le concert Example Corporation")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertFalse(p)
+            self.assertTrue(q)
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
