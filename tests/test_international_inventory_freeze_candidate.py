@@ -934,9 +934,9 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(len(self.doc['eu_reviewed_members']),27)
         self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),0)
         self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
-        self.assertEqual(len(self.entries),164)
+        self.assertEqual(len(self.entries),165)
         self.assertEqual(self.by['gb_cheshire_pf_holdings']['stage_state'],'excluded_pending_rights')
-        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),21)
+        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),22)
         for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
             self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
             self.assertIsNone(self.by[key]['coverage_metrics'][0]['denominator'])
@@ -1256,6 +1256,10 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(tw['batch_receipts'][-1]['quarantine_entries'],120)
         self.assertEqual(tw['vintages'][-1]['portfolio_as_of_date'],'2024-06-30')
         self.assertEqual(tw['coverage_metrics'][0]['processed'],15)
+        q=self.by['hu_mnb_mbh_quarterly_reported_shareholders']
+        self.assertEqual(q['batch_receipts'][0]['position_observations'],14)
+        self.assertEqual(q['batch_receipts'][0]['document_lineage_review']['same_position_observation_overlap_groups'],7)
+        self.assertFalse(q['batch_receipts'][0]['raw_text_parser_verified'])
         self.assertFalse(self.doc['canonical_release_verified'])
 
 if __name__=='__main__': unittest.main()
