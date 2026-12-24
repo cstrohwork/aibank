@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-24",
+  "metadata_review_timestamp_utc": "2026-12-24 14:05:18 UTC",
+  "run": "r33",
+  "source_only": true,
+  "underlying_holdings_source_requests_for_excluded_routes": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "sources": [
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings file download or position extraction.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "au_first_super_option_portfolio_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_investment_option_asset_disclosures",
+      "source_url": "https://www.firstsuper.com.au/investments/investment-options/what-we-invest-in/",
+      "license_url": "https://www.firstsuper.com.au/disclaimer/",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Publisher terms (Copyright) explicitly reserve reproduction, storage and transmission absent written permission except as legally permitted; no source-specific commercial grant verified. No outreach.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual",
+      "constraints": "Official catalogue lists 30 June 2026 for Balanced (MySuper), Shares Plus, Growth, Conservative Balanced and Cash; each accumulation (including TTR) and retirement income/pension scope offered as XLS and CSV. Direct securities vs investment trust manager and value distinct. No pooled lookthrough/option addition or inferred shares.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_scopes",
+          "scope": "Five option names × two account scopes as at 2026-06-30; XLS/CSV formats not separate scope/vintage",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ten distinct catalogue scope entries, raw files and security-row denominator unacquired."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.firstsuper.com.au/investments/investment-options/what-we-invest-in/",
+        "https://www.firstsuper.com.au/disclaimer/"
+      ],
+      "next_action": "Hold until exact report-specific commercial reuse authorized; no download, signup or outreach."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings file download or position extraction.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "ca_bc_college_pension_top25",
+      "jurisdiction": "CA",
+      "source_kind": "pension_top_public_equity_economic_exposure",
+      "source_url": "https://college.pensionsbc.ca/en/investment-holdings",
+      "license_url": "https://college.pensionsbc.ca/web/my-account/terms-and-conditions",
+      "license_state": "permission_unverified",
+      "license_conditions": "Pension Corporation My Account conditions apply to that service; not assumed to govern this public report. No exact public-report-specific commercial reuse or factual ingestion grant verified.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "unknown",
+      "constraints": "Official public table labelled total public equity exposure worldwide as at August 31 2025, company level portfolio weight, public equity weight and dollar exposure; separate plan-wide financial statistic March 31 2025 not its date. Company exposure not direct shares, share classes, complete holdings or ownership.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "reported_top_equity_exposure_rows",
+          "scope": "One identified top-25 company economic-exposure table as at 2025-08-31",
+          "denominator": 25,
+          "processed": 0,
+          "detail": "Table heading and declared top-25 scope verified; no individual economic-exposure rows retained or staged."
+        }
+      ],
+      "evidence_urls": [
+        "https://college.pensionsbc.ca/en/investment-holdings",
+        "https://college.pensionsbc.ca/web/my-account/terms-and-conditions"
+      ],
+      "next_action": "Require exact report-specific permission and preserve economic exposure separate from direct positions; no acquisition or outreach."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings file download or position extraction.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "ca_crown_corporations_corporate_holdings",
+      "jurisdiction": "CA",
+      "source_kind": "government_parent_subsidiary_partnership_associate_relationships",
+      "source_url": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-corporate-holdings.html",
+      "license_url": "https://www.canada.ca/en/transparency/terms.html",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Canada.ca terms allow noncommercial reuse under conditions but require written permission for commercial redistribution absent specific grant; no grant located for this report.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "annual",
+      "constraints": "Annual list of selected parent Crown corporations and subsidiaries, partnerships and associates for year ending March31 2025. Indirect and minority affiliates may be omitted, particularly commercially sensitive pension investments; parent-entity relationship is not individual listed security position or portfolio attribution. No ownership positions derived.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_documents",
+          "scope": "One official annual organizational relationship catalogue",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Organizational listing only. No qualifying security-position denominator."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-corporate-holdings.html",
+        "https://www.canada.ca/en/transparency/terms.html"
+      ],
+      "next_action": "Do not use as holdings; #53 entity metadata consideration only after exact rights and grain review, no parent holdings inferred."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings file download or position extraction.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "sg_cpf_investment_scheme_member_count",
+      "jurisdiction": "SG",
+      "source_kind": "aggregate_retirement_scheme_member_counts",
+      "source_url": "https://data.gov.sg/datasets/d_29adef1e72b8f9e7f0cbac3d7de0f262/view",
+      "license_url": "https://data.gov.sg/open-data-licence",
+      "license_state": "not_applicable_to_positions",
+      "license_conditions": "Singapore Open Data Licence v1.0 allows commercial access, copy, transmission, adaptation and use with attribution and rights exceptions; dataset does not contain institutional holdings.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "quarterly",
+      "constraints": "Official dataset metadata identifies quarterly count of members of Ordinary Account or Special Account scheme, Q1 2006–Q2 2026 updated 2026-09-30, 164 metadata rows, 3 columns quarter/scheme/count, rounded members. Counts not even necessarily invested members in Ordinary Account; no named holder-security relationship, share quantities or actual portfolio date. No raw CSV acquired.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "aggregate_member_count_rows",
+          "scope": "Dataset table metadata 164 quarterly scheme-count rows",
+          "denominator": 164,
+          "processed": 0,
+          "detail": "Zero security-level ownership observations; aggregate count denominator cannot be used for market coverage."
+        }
+      ],
+      "evidence_urls": [
+        "https://data.gov.sg/datasets/d_29adef1e72b8f9e7f0cbac3d7de0f262/view",
+        "https://data.gov.sg/open-data-licence"
+      ],
+      "next_action": "Exclude from institutional holdings. No data request needed."
+    }
+  ],
+  "priority_existing_gate_notes": [
+    {
+      "source_id": "au_future_fund",
+      "source_url": "https://www.futurefund.gov.au/investment/how-we-invest/what-we-invest-in",
+      "disclosure_rule_url": "https://ministers.finance.gov.au/financeminister/media-release/2023/10/04/new-disclosure-rules-future-fund",
+      "detail": "Official 2023 disclosure rules evidence establishes periodic share amount/value reporting, not publisher commercial reuse. Exact holdings listing and proposed copyright page unavailable to metadata browser; no holdings workbook request. Existing exclusion remains."
+    },
+    {
+      "source_id": "jp_edinet_manual",
+      "detail": "Two different signed PDF routes denied in r31/r32 (S100WWOW and S100XI18); no r33 retry, route bypass, account or source request."
+    }
+  ],
+  "next_action": "#75 staging and #21 registry adjudication only; no production or canonical changes."
+}
