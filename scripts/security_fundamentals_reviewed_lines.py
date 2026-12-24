@@ -117,7 +117,21 @@ def validate(raw, reviewed_blob_sha):
         if not row["source_label"] or not row["source_page"] or not row["accounting_standard"]:
             raise ValueError("missing source metadata")
         metric, group, currency = row["metric"], row["statement"], row["currency"]
-        if metric not in GROUPS.get(group, set()) or not re.fullmatch(r"[A-Z]{3}", currency):
+        # Exact Ferrari audited FY2025 20-F rows reviewed independently.
+        # Additional native concepts are not a blanket permission for other
+        # issuers or filings. Match the source label and statement location.
+        extra = {
+            ("balance", "inventory"): ("Inventories", "212"),
+            ("balance", "goodwill"): ("Goodwill", "212"),
+            ("balance", "cash_and_equivalents"): ("Cash and cash equivalents", "212"),
+            ("cashflow", "depreciation_amortization"): ("Amortization and depreciation", "213"),
+        }
+        extra_match = (
+            cik == "0001648416" and accession == "0001648416-26-000024"
+            and currency == "EUR" and row["source_scale"] == 1000
+            and extra.get((group, metric)) == (row["source_label"], row["source_page"])
+        )
+        if (metric not in GROUPS.get(group, set()) and not extra_match) or not re.fullmatch(r"[A-Z]{3}", currency):
             raise ValueError("unsupported metric or currency")
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
         if cik in BANK_SCOPE_CIKS:
