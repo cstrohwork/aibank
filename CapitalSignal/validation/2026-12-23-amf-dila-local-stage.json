@@ -1,0 +1,119 @@
+{
+  "amf_direct_site_excluded": "https://www.amf-france.org/en/legal-and-editorial",
+  "canonical_merge_performed": false,
+  "coverage": "5/1117 source API metadata records (0.4476%) selected; not unique notice, holdings or market denominator.",
+  "denominator_basis": "API total_count for category 023000 in 2026 technical transmission window at retrieval; not unique notices, issuers, equity or market coverage",
+  "index_retrieved_at": "2026-12-23T09:01:08+00:00",
+  "index_sha256": "7d2f5981b45d2f8cf2c520b97f93ba455816c6435119c5962cabd685a6c5868f",
+  "license_source": "https://www.data.gouv.fr/datasets/info-financiere",
+  "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
+  "limit": 5,
+  "offset": 0,
+  "query": "https://www.info-financiere.gouv.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records?where=informationdeposee_inf_stp_pri+%3D+%27023000%27+AND+uin_dat_amf+%3E%3D+%272026-01-01%27+AND+uin_dat_amf+%3C+%272027-01-01%27&order_by=uin_dat_amf+DESC%2C+uin_idt_uin+ASC&limit=5",
+  "results": [
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "d987135baa21618c67a6ae277c819c282dbf61f3e4c834fef0be4ed7685c13aa",
+      "notice_document_date": "2026-12-15",
+      "notice_number": "226C2371",
+      "retrieved_at": "2026-12-23T09:01:20+00:00",
+      "sha256": "3b304d1179120e35ad028388f5b4f4d8142fc15e50c977f534943b29d7bb7399",
+      "source_record_id": "669473_20261217",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307669473_20261217.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "manifest_sha256": "33a0dd5f2847371fc5a24ad7b583895547a32dbb9bcbcc4ab0ed99f99df86307",
+      "notice_document_date": "2026-12-15",
+      "notice_number": "226C2370",
+      "retrieved_at": "2026-12-23T09:01:26+00:00",
+      "sha256": "4bd997742afb0db2401aba7874658e151ff4e1c66d93ea53cc9f1f79936973cc",
+      "source_record_id": "669465_20261217",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307669465_20261217.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "manifest_sha256": "98408be05a4f88754591905719905e95ae1feb7a5ce2cc30df9d3cc47b0f7574",
+      "notice_document_date": "2026-12-15",
+      "notice_number": "226C2369",
+      "retrieved_at": "2026-12-23T09:01:31+00:00",
+      "sha256": "b003b5323306c468392f5e57ff19ece28be616620ea7361fbda48d590bd56597",
+      "source_record_id": "669464_20261217",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307669464_20261217.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "169ba3f69ffb734a8e5cc350873bdb9312713f1db31fd100d8a7b755225a668e",
+      "notice_document_date": "2026-12-15",
+      "notice_number": "226C2368",
+      "retrieved_at": "2026-12-23T09:01:36+00:00",
+      "sha256": "fa5d12986f793f19fef0d69931a3263caee1db9ebb88162444813d48314608dc",
+      "source_record_id": "669461_20261217",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307669461_20261217.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 2,
+        "positions": 2,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "995a0834131bb83f34004936fac3c569f631855c8b98d84761da979aa76632a3",
+      "notice_document_date": "2026-12-15",
+      "notice_number": "226C2367",
+      "retrieved_at": "2026-12-23T09:01:40+00:00",
+      "sha256": "1996f3fc100a24fb74a00220c1925141854e27a31e5dc2391274258c70753d4f",
+      "source_record_id": "669460_20261217",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307669460_20261217.pdf",
+      "status": "staged"
+    }
+  ],
+  "source": "https://www.info-financiere.gouv.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records",
+  "source_category_document_denominator": 1117,
+  "validation": {
+    "canonical_release": false,
+    "data_licence": "DILA INFO-FINANCIERE catalogue explicitly covers metadata and attached information content under Open Licence; source/last update attribution, data integrity, privacy and DILA correction duties. Direct AMF website has commercial-use restriction and is not this acquisition source. Release review required.",
+    "identity_conflict": "Michelin index FR001400AJ45 differs from PDF FR0000121261; withheld, no inferred succession.",
+    "joint_concert": "Ubisoft concert aggregate contains mixed institutional and individual participants; withheld, no normalized personal holder records.",
+    "listed_last_update": "2026-12-19",
+    "local_replay_identical": true,
+    "local_tests_passed": 17,
+    "manifest_file_sha256_byte_and_row_count_verified": true,
+    "notice_documents": 5,
+    "notices_with_staged_rows": 3,
+    "position_date_basis": "reported threshold-crossing position date, not a full portfolio or inferred trade date",
+    "production_rows_verified": 0,
+    "quarantine_records": 2,
+    "reported_threshold_totals": 4,
+    "source_notice_document_date": "2026-12-15"
+  }
+}
