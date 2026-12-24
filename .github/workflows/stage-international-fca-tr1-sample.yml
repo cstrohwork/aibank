@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international-fca-tr1-sample-batch14-20261224'
+    if: github.head_ref == 'international-fca-tr1-sample-batch15-20261224'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -45,7 +45,7 @@ jobs:
           assert receipt['source_position_rows']==receipt['quarantine_rows']
           assert receipt['prior_notice_exclusion_count']==len(set(adapter.PRIOR_IDS))
           assert not set(adapter.PRIOR_IDS) & set(adapter.IDS)
-          assert receipt['indexed_factual_crosscheck_fields']>=9*receipt['source_position_rows']
+          assert receipt['indexed_factual_crosscheck_fields']>=12*receipt['source_position_rows']
           assert receipt['canonical_eligible_rows']==0 and not receipt['canonical_merge_performed']
           assert not list(root.rglob('*.html'))
           PY
