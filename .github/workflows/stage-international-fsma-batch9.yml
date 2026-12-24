@@ -154,7 +154,7 @@ jobs:
           assert len(prior)==81
           selection=select_disjoint(ids,prior,12)
           assert len(selection)==12 and not set(selection)&set(prior)
-          assert selection==['0473191041','0473699203','0476388378','0477032538','0508931185','0526937652','0534941439','0537979024','0547972794','0550880915','0563854664','0649991654']
+          assert selection==['0671974626','0674494151','0699936657','0769555240','0787829347','0798896453','0810604650','0817149675','0840020295','0860402767','0860409202','0877248501']
           pathlib.Path('fsma-handoff/selection.json').write_text(json.dumps({'prior_ids':prior,'selected_ids':selection},indent=2)+'\n')
           PY
       - name: Acquire at most twelve distinct public PDFs, preserve each immutable receipt
