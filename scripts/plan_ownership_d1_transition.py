@@ -145,8 +145,8 @@ def plan_verified_transitions(readback, audit_path, audit_pin, retained_audit_pa
         or readback["coverage"] != verify_audit_coverage(audit)
     ):
         raise ValueError("readback does not match the reviewed candidate audit")
-    if "filed_through" in audit:
-        raise ValueError("candidate uses a historical filing cutoff; keep it staged for historical review")
+    if "filed_through" in audit or "known_through" in audit:
+        raise ValueError("candidate uses a historical cutoff; keep it staged for historical review")
     if (
         not re.fullmatch(r"[0-9a-f]{64}", retained_audit_pin)
         or readback.get("reviewed_retained_audit_sha256") != retained_audit_pin
