@@ -39,6 +39,32 @@ class TestAMFDILA(unittest.TestCase):
         self.assertIsNone(p[0]['portfolio_as_of_date']);self.assertIsNone(p[0]['original_public_filing_date'])
         self.assertIsNone(p[0]['trade_date']);self.assertIsNone(p[0]['ultimate_parent_id'])
         self.assertIsNone(p[0]['latest_position_specific_amendment_date'])
+    def test_explicit_client_and_fund_combined_scope(self):
+        p,_,_,q,_=self.parse()
+        self.assertEqual(q,[])
+        self.assertIn("not manager beneficial ownership",p[0]["reported_notice_client_fund_scope_basis"])
+        self.assertIsNone(p[0]["shares"])
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        for z in (TEXT.replace("agissant pour le compte de clients et de fonds dont elle assure la gestion","agissant pour son propre compte"),
+                  TEXT.replace("pour le compte desdits clients\net fonds","pour son propre compte")):
+            p,_,_,q,_=self.parse(z)
+            self.assertEqual(q,[])
+            self.assertNotIn("reported_notice_client_fund_scope_basis",p[0])
+    def test_literal_whole_cash_swap_matches_aggregate_only(self):
+        z=TEXT+"\nLe déclarant a précisé détenir 6 000 000 actions EXAMPLE (prises en compte dans la détention visée au 1er alinéa) au titre de contrats « equity swap » à dénouement en espèces."
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_cash_settled_swap_share_equivalent_count"],"6000000")
+        self.assertIsNone(p[0]["shares"])
+        self.assertIsNone(p[0]["native_currency"])
+        self.assertTrue(p[0]["aggregation_eligibility"].startswith("withheld_nonadditive"))
+        for bad in (z.replace("a précisé détenir 6 000 000","a précisé détenir 5 000 000"),
+                    z.replace("à dénouement en espèces","à dénouement physique"),
+                    z.replace("prises en compte dans la détention visée au 1er alinéa","non prises en compte")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertEqual(q,[])
+            self.assertNotIn("reported_cash_settled_swap_share_equivalent_count",p[0])
     def test_first_day_ordinal_crossing_and_receipt(self):
         z=TEXT.replace("14 décembre 2026","1er décembre 2026")
         p,_,_,q,_=self.parse(z)
