@@ -1,0 +1,120 @@
+name: Recover DILA twelfth batch same-letter and explicit legal names offline
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch12-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: startsWith(github.head_ref, 'international-france-dila-batch12-recovery-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch12-issue75-stage-51513077309
+          run-id: 51513077309
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/original-batch12
+      - name: Replay exact source bytes without new requests
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib,os,shutil
+          import fetch_amf_dila_threshold as f
+          p=Path(os.environ['RUNNER_TEMP'])/'original-batch12'
+          out=Path('recovery');out.mkdir()
+          h=lambda x: hashlib.sha256(x.read_bytes()).hexdigest()
+          r=json.loads((p/'receipt.json').read_text())
+          assert h(p/'index.json')==r['index_sha256']=='2aa8252594b38dccb5be3af51a347607a2023ba82a8e3f414c6548da7f5cd07e'
+          expected={'654520_20261112','654521_20261112','654522_20261112','654523_20261112'}
+          for x in r['results']:
+              assert x['status']=='staged'
+              raw=p/(x['source_record_id']+'-'+x['sha256']+'.pdf')
+              assert h(raw)==x['sha256']
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              assert h(d/'manifest.json')==x['manifest_sha256']
+              for n,e in json.loads((d/'manifest.json').read_text())['files'].items():
+                  assert h(d/n)==e['sha256'] and (d/n).stat().st_size==e['bytes']
+          for src in p.iterdir():
+              if src.is_file():
+                  shutil.copy2(src,out/src.name)
+          (out/'prior-receipt.json').write_bytes((p/'receipt.json').read_bytes())
+          with patch.object(f,'get',side_effect=AssertionError('no source requests permitted')):
+              replay=f.batch(out,offset=114,limit=12,prior_index=out/'prior-index.json',
+                             earlier_indexes=(out/'first-index.json',out/'second-index.json',out/'third-index.json',out/'fourth-index.json',out/'fifth-index.json',out/'sixth-index.json',out/'seventh-index.json',out/'eighth-index.json',out/'ninth-index.json',out/'tenth-index.json'))
+          assert replay['anchor']==r['anchor']
+          assert replay['index_sha256']==r['index_sha256']
+          assert len(r['results'])==len(replay['results'])==11
+          changes=[];unchanged=0;held=0;rows=0;held_docs=0;whole=0;partial=0
+          for x,y in zip(r['results'],replay['results']):
+              rid=x['source_record_id']
+              assert x['source_record_id']==y['source_record_id'] and x['sha256']==y['sha256'] and x['retrieved_at']==y['retrieved_at']
+              assert y['status']=='staged'
+              old=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              new=out/'staged/amf_dila_threshold_notice'/y['sha256']
+              assert (old/'source.pdf').read_bytes()==(new/'source.pdf').read_bytes()
+              assert (old/'source_documents.jsonl').read_bytes()==(new/'source_documents.jsonl').read_bytes()
+              if rid not in expected:
+                  assert {a.name for a in old.iterdir()}=={a.name for a in new.iterdir()}
+                  assert all(a.read_bytes()==(new/a.name).read_bytes() for a in old.iterdir())
+                  unchanged+=1
+              else:
+                  recs=[json.loads(a) for a in (new/'positions.jsonl').read_text().splitlines()]
+                  prior_recs=[json.loads(a) for a in (old/'positions.jsonl').read_text().splitlines()]
+                  assert y['counts']['quarantined']==0
+                  fields=('reported_threshold_share_equivalent_count','reported_threshold_voting_rights_total','reported_capital_interest_pct','reported_voting_rights_pct','reported_capital_denominator','voting_rights_denominator','reported_threshold_position_date','declaration_received_date','amf_notice_document_date','reported_crossing_direction')
+                  if rid=='654520_20261112':
+                      assert len(recs)==2 and recs[0]==prior_recs[0]
+                      assert recs[1]['reported_holder_name']=='J.P. Morgan Chase & Co.' and recs[1]['reported_isin']=='FR0013233012'
+                      assert tuple(recs[1][k] for k in fields)==('12862271','12862271','5.40','5.21','237986695','246879509','2026-11-04','2026-11-09','2026-11-09','hausse')
+                      assert 'same-letter' in recs[1]['declaration_received_date_basis']
+                  elif rid=='654521_20261112':
+                      assert len(recs)==1 and not prior_recs
+                      assert recs[0]['reported_holder_name']=='Massachusetts Financial Services Company' and recs[0]['reported_holder_legal_qualifier']=='de droit américain'
+                      assert tuple(recs[0][k] for k in fields)==('13177473','13177473','5.02','5.02','262245733','262245733','2026-11-04','2026-11-06','2026-11-09','hausse')
+                  elif rid=='654522_20261112':
+                      assert len(recs)==len(prior_recs)==1
+                      assert recs[0]['reported_holder_name']=='UBS Group AG' and recs[0]['reported_holder_legal_qualifier']=='de droit suisse'
+                      assert tuple(recs[0][k] for k in fields)==tuple(prior_recs[0][k] for k in fields)
+                  else:
+                      assert len(recs)==1 and not prior_recs
+                      assert recs[0]['reported_holder_name']=='Aubépar Industries' and recs[0]['reported_holder_legal_form']=='société européenne'
+                      assert tuple(recs[0][k] for k in fields)==('5968360','5968360','9.98','9.98','59789162','59789162','2026-11-03','2026-11-09','2026-11-10','baisse')
+                  changes.append(rid)
+              rows+=y['counts']['positions'];held+=y['counts']['quarantined']
+              held_docs+=bool(y['counts']['quarantined']);whole+=bool(y['counts']['quarantined'] and not y['counts']['positions']);partial+=bool(y['counts']['quarantined'] and y['counts']['positions'])
+              for line in (new/'positions.jsonl').read_text().splitlines():
+                  a=json.loads(line)
+                  assert a['aggregation_eligibility'].startswith('withheld_nonadditive')
+                  assert all(a[k] is None for k in ('shares','voting_rights','native_currency','market_value','reported_share_class','portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','ultimate_parent_id'))
+          assert set(changes)==expected and unchanged==7 and rows==10 and held==2 and held_docs==2 and whole==2 and partial==0
+          status={'prior_artifact_id':17739115732,'prior_artifact_sha256':'254ab47a956fa94a434a3b4dc32fc06bcdba677f7403535a12bb9eaea244ecb7','source_index_sha256':r['index_sha256'],'stage_documents':11,'source_position_rows':rows,'quarantine_records':held,'quarantined_documents':held_docs,'wholly_held_documents':whole,'partially_held_documents':partial,'prior_manifests_byte_identical':unchanged,'changed_interpretation_ids':sorted(changes),'new_positions_from_prior_holds':2,'new_same_letter_observation':1,'source_requests':0,'canonical_eligible':0,'canonical_merge_performed':False,'raw_vintage_unchanged':True}
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch12-recovery-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
+          if-no-files-found: error
