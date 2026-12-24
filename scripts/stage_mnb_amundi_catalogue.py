@@ -30,13 +30,20 @@ class Report:
  nav:tuple[int,int]
  # The issuer report explicitly describes a name/strategy change; source date only.
  strategy_date:str|None=None
+ additional_unit_classes:tuple[tuple[str,str],...]=()
+ type_change_period:str|None=None
  @property
  def url(self):return ROOT+'/downloadkozzetetel?did='+RECORD+'&id='+self.attachment
  @property
  def key(self):return RECORD+':'+self.attachment
-REPORTS=(
+PREVIOUS_REPORTS=(
  Report('934804','Amundi_Diszruptiv_Alap_Feleves_jelentes_20260630.pdf','Amundi Diszruptív Vállalatok Vegyes Értékpapíralap','HU0000721949',31,(6077515839,5238068051),(6155607757,5317915216),'2026-01-19'),
  Report('934806','Amundi_Feltorekvo_Piaci_Alap_Feleves_jelentes_20260630.pdf','Amundi Feltörekvő Piaci Vegyes Alapok Alapja','HU0000710348',26,(1449666908,1769145421),(1507533129,1876621142)),
+)
+# The already acquired 934804, 934806 and 934807 are never selected in this batch.
+REPORTS=(
+ Report('934805','Amundi_Explorer_Alap_Feleves_jelentes_20260630.pdf','Amundi Explorer Abszolút Hozamú Alap','HU0000715248',74,(7429145647,7894950987),(7723062583,8302747219),additional_unit_classes=(('I','HU0000711296'),)),
+ Report('934808','Amundi_Jovo_Infrastrukturaja_Alap_Feleves_jelentes_20260630.pdf','Amundi Jövő Infrastruktúrája Vegyes Értékpapíralap','HU0000717418',61,(3023821818,3639916938),(3043318372,4103403180),type_change_period='2026H1'),
 )
 def get(url):
  if url not in {META,*(r.url for r in REPORTS)}:raise ValueError('URL not allowlisted')
@@ -65,6 +72,14 @@ def parse_text(r,txt):
  txt=txt.replace('\u00a0',' ').replace('\u202f',' ')
  flat=' '.join(txt.split())
  if not all(x in flat for x in (r.fund,MANAGER,'2026. augusztus 27.','2025.12.31','2026.06.30','Érték (HUF)','magyar forint',r.unit_isin)):raise ValueError('report identity/dates/currency/class mismatch')
+ classes=(('A',r.unit_isin),)+r.additional_unit_classes
+ # Verify explicit series-to-ISIN labels in the fund metadata; these are NOT
+ # underlying position identities and do not multiply portfolio observations.
+ for series,isin in classes:
+  if not re.search(r'[„“"]'+series+r'[”"“]\s*sorozat\s+ISIN\s+kódja\s*:\s*'+isin+r'\b',flat):
+   raise ValueError('explicit fund-unit class label mismatch')
+ if r.type_change_period and not all(x in flat for x in ('2026. I. félév során','alapok alapja helyett vegyes értékpapíralap')):
+  raise ValueError('fund type change period evidence missing')
  if r.strategy_date and not all(s in flat for s in ('2026. január 19','megváltozott az Alap elnevezése','befektetési')):raise ValueError('reported strategy/name change evidence missing')
  # Section IV to V, not brittle colon delimiter. Both source reports have a complete single table.
  sec=re.split(r'IV\.\s+Az\s+értékpapírállomány\s+összetétele\s*:?',txt,maxsplit=1)
@@ -80,7 +95,8 @@ def parse_text(r,txt):
    if not any(c.isalpha() for c in name):
     # The verified 934804 row is printed with a wrapped name outside the extracted row.
     # Preserve its explicit ISIN and valuation, but do not guess the missing name.
-    if r.attachment!='934804' or isin!='LU1681041205' or name.strip():raise ValueError('missing security name')
+    if name.strip() or not valid_isin(isin):raise ValueError('missing security name or invalid explicit identifier')
+    if r.attachment not in ('934805','934808') and (r.attachment!='934804' or isin!='LU1681041205'):raise ValueError('missing security name')
     name=None
    rows.append(dict(reported_security_name=' '.join(name.split()) if name else None,reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin)))
  if len(rows)!=r.row_count or len({x['reported_isin'] for x in rows})!=r.row_count:raise ValueError('security table row census/uniqueness mismatch')
@@ -89,11 +105,12 @@ def parse_text(r,txt):
   if f'{total:,}'.replace(',',' ') not in flat or f'{nav:,}'.replace(',',' ') not in flat:raise ValueError('reported NAV/total absent')
  # Mixed positions, including openly named fund units, not direct common shares by default.
  return dict(reported_fund_name=r.fund,reported_manager_name=MANAGER,manager_registry_id=REG,
-  reported_unit_share_classes=[dict(reported_isin=r.unit_isin,reported_series='A',active=True)],
+  reported_unit_share_classes=[dict(reported_isin=isin,reported_series=series,active=True) for series,isin in classes],
   reported_portfolio_dates=list(DATES),reported_fund_currency='HUF',valuation_currency='HUF',
   reported_security_values=list(r.totals),reported_nav=list(r.nav),reported_rows=rows,
   report_prepared_date='2026-08-27',source_document_publication_date='2026-08-27',
-  reported_fund_name_strategy_change_effective_date=r.strategy_date)
+  reported_fund_name_strategy_change_effective_date=r.strategy_date,
+  **({'reported_fund_type_change_period':r.type_change_period} if r.type_change_period else {}))
 def parsed(r,meta,pdf,at):
  pub=parse_meta(meta)
  return dict(**parse_text(r,pdf_text(pdf)),record_id=RECORD,attachment_id=r.attachment,source_record_key=r.key,
@@ -115,7 +132,8 @@ def stage(f,root):
   source_document_publication_date=f['source_document_publication_date'],source_document_publication_display=f['publication_display_local'],source_document_publication_display_timezone=None,
   original_public_filing_date=None,latest_position_specific_amendment_date=None,source_document_origin=f['document_origin'],
   source_security_row_denominator=len(f['reported_rows']),source_value_cell_denominator=2*len(f['reported_rows']),reported_security_values=f['reported_security_values'],reported_nav=f['reported_nav'],valuation_currency='HUF',
-  reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'])
+  reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'],
+  **({'reported_fund_type_change_period':f['reported_fund_type_change_period']} if 'reported_fund_type_change_period' in f else {}))
  ents=[dict(entity_id=fund,reported_name=f['reported_fund_name'],entity_type='fund_portfolio_not_share_class',source_document_id=sid,reported_manager_id=manager,reported_unit_share_classes=f['reported_unit_share_classes'],canonical_entity_id=None,ultimate_parent_id=None),
        dict(entity_id=manager,reported_name=MANAGER,reported_manager_registry_id=REG,entity_type='reported_fund_manager_not_owner',source_document_id=sid,canonical_entity_id=None,ultimate_parent_id=None)]
  secs=[];pos=[];hold=[];date_counts={}
@@ -166,7 +184,7 @@ def batch(root):
     except Exception:
      # Factual table diagnosis only; no raw PDF, logos, personal details or narrative.
      cells=[line.strip()[:200] for line in pdf_text(pdf).splitlines() if re.search(r'\b'+ID+r'\b',line) and report.unit_isin not in line]
-     (root/f'diagnostic_{report.attachment}.json').write_bytes(enc(dict(kind='bounded_layout_diagnostic_securities_only',raw_pdf_sha256=sha(pdf),lines=cells[:80])))
+     (root/f'diagnostic_{report.attachment}.json').write_bytes(enc(dict(kind='bounded_layout_diagnostic_securities_only',raw_pdf_sha256=sha(pdf),lines=cells[:160])))
      raise
     r['staged'].append(stage(f,root/'staged'))
    except Exception as e:r['failed'].append(dict(source_record_key=report.key,error=type(e).__name__+': '+str(e)[:200],**digests))
