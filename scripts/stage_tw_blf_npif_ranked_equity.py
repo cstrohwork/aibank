@@ -50,7 +50,7 @@ def clean_name(t):
 def parse_page(text,spec):
     page,holder,scope,title,guard=spec
     cp=compact(text)
-    if HOLDERS[holder] not in cp or compact(title) not in cp or '115年6月30日' not in cp or BASIS not in cp or '不含ETF' not in cp or '受益憑證' not in cp:
+    if HOLDERS[holder] not in cp or compact(title) not in cp or '115年6月30日' not in cp or not (BASIS in cp or (scope=='outsourced_domestic_equity' and '占全部股票十大個股投資比率(%)' in cp)) or '不含ETF' not in cp or '受益憑證' not in cp:
         raise StageError('page/holder/date/weight basis/exclusion mismatch '+str(page)+' '+repr(cp[:350]))
     if scope=='all_reported_equity' and ('自營前十大持股' in cp or '委外投資' in cp):
         raise StageError('wrong total scope')
