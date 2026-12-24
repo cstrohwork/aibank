@@ -274,6 +274,8 @@ class ReviewedNativeLineTests(unittest.TestCase):
                 row["filing_index_url"] = url
             raw = json.dumps(batch).encode()
             return validate(raw, git_blob_sha(raw))
+        check(nested+"l")
+        check(direct+"l")
         for url in (direct, nested):
             with self.subTest(url=url):
                 self.assertEqual(len(check(url)), 8)

@@ -94,8 +94,9 @@ def validate(raw, reviewed_blob_sha):
             raise ValueError("invalid reviewed source type or scope")
         # SEC publishes the same accession index in two exact locations.
         # Preserve the reviewed URL; reject unrelated filenames, hosts and suffixes.
-        index_name = accession+"-index.htm"
-        index_urls = (root+index_name, root.rsplit("/", 2)[0]+"/"+index_name)
+        index_urls = tuple(base+accession+"-index."+ext
+                           for base in (root, root.rsplit("/", 2)[0]+"/")
+                           for ext in ("htm", "html"))
         if not row["source_url"].startswith(root) or row["filing_index_url"] not in index_urls:
             raise ValueError("source lineage mismatch")
         if not row["source_label"] or not row["source_page"] or not row["accounting_standard"]:
