@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 30,
+    "staged_distinct_issuers": 31,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -19,14 +19,15 @@
       "GB",
       "IN",
       "JP",
+      "KR",
       "LU",
       "NL",
       "NO",
       "SE",
       "TW"
     ],
-    "staged_rows": 1435,
-    "issuer_periods": 86,
+    "staged_rows": 1487,
+    "issuer_periods": 89,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -932,6 +933,36 @@
       "stage_commit": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
       "stage_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+      "staged_rows": 52,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reconciled; independent source/digest/cache overlap and native bridge admission pending"
+    },
+    {
+      "cik": "0000889132",
+      "issuer": "POSCO HOLDINGS INC.",
+      "jurisdiction": "KR",
+      "form": "20-F",
+      "accession": "0001193125-26-188766",
+      "filed": "2026-04-29",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "KRW",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/0001193125-26-188766-index.htm",
+      "stage_commit": "1495c45edfbf299c9a933850c8e688c0aad974a2",
+      "stage_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000889132/0001193125-26-188766.json",
       "staged_rows": 52,
       "cache_blob": null,
       "submissions_capture_blob": null,
