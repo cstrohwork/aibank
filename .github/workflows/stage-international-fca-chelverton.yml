@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   acquisition:
-    if: github.head_ref == 'international-fca-chelverton-r27-20261224'
+    if: github.head_ref == 'international-fca-chelverton-r27-toolchain-recovery'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,6 +21,10 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Verify parser and toolchain
         run: |
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
           command -v pdftotext
           PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_fca_chelverton.py -v
       - name: Single authorized fixed public record
