@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 26,
+    "staged_distinct_issuers": 27,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -19,12 +19,13 @@
       "GB",
       "IN",
       "JP",
+      "LU",
       "NL",
       "SE",
       "TW"
     ],
-    "staged_rows": 1224,
-    "issuer_periods": 74,
+    "staged_rows": 1275,
+    "issuer_periods": 77,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -814,6 +815,36 @@
       "cache_blob": "883ef4fc51cbceb2d0dbc7bab0928df974800ca5",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
+    },
+    {
+      "cik": "0001639920",
+      "issuer": "Spotify Technology S.A.",
+      "jurisdiction": "LU",
+      "form": "20-F",
+      "accession": "0001628280-26-006874",
+      "filed": "2026-02-10",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/0001628280-26-006874-index.htm",
+      "stage_commit": "cbdfada8866fb5213147f1fe948a5958c0f703cc",
+      "stage_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001639920/0001628280-26-006874.json",
+      "staged_rows": 51,
+      "cache_blob": "d2a4e3f8ae2b9b961742790802cb79c1dae70d32",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined; comparative reclassifications, cache overlap and parent equity scope review required"
     }
   ],
   "sources": [
@@ -830,7 +861,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "26 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "27 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
