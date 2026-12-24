@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 19,
+    "staged_distinct_issuers": 20,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -19,10 +19,11 @@
       "IN",
       "JP",
       "NL",
+      "SE",
       "TW"
     ],
-    "staged_rows": 925,
-    "issuer_periods": 53,
+    "staged_rows": 974,
+    "issuer_periods": 56,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -602,6 +603,36 @@
       "cache_blob": "c32a04919d62de3565819934eb7c5814f291e20c",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
+    },
+    {
+      "cik": "0000717826",
+      "issuer": "ERICSSON LM TELEPHONE CO",
+      "jurisdiction": "SE",
+      "form": "20-F",
+      "accession": "0001193125-26-104149",
+      "filed": "2026-03-12",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "SEK",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/0001193125-26-104149-index.html",
+      "stage_commit": "1d729c6059db502f458291bd91e80a42d5aed53a",
+      "stage_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000717826/0001193125-26-104149.json",
+      "staged_rows": 49,
+      "cache_blob": "0da9a838302139270045a38b0cbd864dd015559f",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
     }
   ],
   "sources": [
@@ -618,7 +649,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "16 actual staged issuer receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "20 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
