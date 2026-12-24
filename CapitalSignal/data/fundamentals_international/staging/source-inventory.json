@@ -7,9 +7,10 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 34,
+    "staged_distinct_issuers": 35,
     "staged_jurisdictions": [
       "AU",
+      "BR",
       "CA",
       "CH",
       "DE",
@@ -26,8 +27,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1658,
-    "issuer_periods": 98,
+    "staged_rows": 1718,
+    "issuer_periods": 101,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1057,6 +1058,36 @@
       "cache_blob": "a4828b5f7c06e67bc88f7eb00223e6ac1d1501a4",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reconciled; independent review of rounding, fiscal-year labels, cache overlap and bridge admission pending"
+    },
+    {
+      "cik": "0000917851",
+      "issuer": "Vale S.A.",
+      "jurisdiction": "BR",
+      "form": "20-F",
+      "accession": "0001292814-26-001844",
+      "filed": "2026-03-27",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/917851/000129281426001844/valeform20f_2025.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/917851/000129281426001844/0001292814-26-001844-index.htm",
+      "stage_commit": "aa13bc97ee4e5bae48ec9734d2466e128c328446",
+      "stage_blob": "933839d16b87e08afdff3735e2f01299b13c259a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000917851/0001292814-26-001844.json",
+      "staged_rows": 60,
+      "cache_blob": "a20f06d4206516d0b3ecb943c2e3814c97d5a09d",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reconciled; existing cache pinned but overlap not decoded; independent source/digest and bridge admission pending"
     }
   ],
   "sources": [
@@ -1073,7 +1104,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "33 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "35 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
