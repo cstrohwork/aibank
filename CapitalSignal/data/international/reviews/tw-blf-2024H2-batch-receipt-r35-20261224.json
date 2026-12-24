@@ -1,0 +1,190 @@
+{
+  "schema_version": "international-source-batch-receipt-v1",
+  "as_of": "2026-12-24",
+  "run": "r35",
+  "source_id": "tw_blf_ranked_domestic_equity",
+  "source_coverage": {
+    "selected_documents": 12,
+    "verified_documents": 12,
+    "held_positions": 480,
+    "scope_tables": 48,
+    "canonical_eligible": 0,
+    "marketwide_ownership_denominator": null,
+    "portfolio_as_of_dates": [
+      "2024-12-31",
+      "2025-06-30",
+      "2025-12-31",
+      "2026-06-30"
+    ],
+    "detail": "Three selected official documents at each vintage; 12 overlapping fund/scope tables per date, no market or complete portfolio denominator. Separate PSPF 30 not additive."
+  },
+  "verified_batch_receipt": {
+    "artifact_id": 17782675291,
+    "artifact_sha256": "f6b52cbdd5aeb0fcd34c8407ab043c4dfcdfc8b7189634075920964a1a78c0c7",
+    "artifact_bytes": 2801806,
+    "artifact_expires_at": "2027-03-24T15:58:06Z",
+    "workflow_run_id": 51619819875,
+    "job_id": 159552602645,
+    "head_sha": "e4d317cd0bab5ee8e85660aee11ede73ce082d8a",
+    "workflow_conclusion": "success",
+    "source_requests": 4,
+    "source_documents": 3,
+    "position_observations": 120,
+    "quarantine_entries": 120,
+    "canonical_eligible": 0,
+    "source_license_sha256": "6ec8eb01d0eb20b775641c87e949c598a412814124ff5fd3f3e71863c8d93dd2",
+    "records": [
+      {
+        "canonical_eligible_rows": 0,
+        "counts": {
+          "entities": 2,
+          "positions": 60,
+          "quarantined": 60,
+          "securities": 60,
+          "source_documents": 1
+        },
+        "distinct_reported_names": 18,
+        "latest_position_specific_amendment_date": null,
+        "manifest_path": "staged/tw_blf_ranked_domestic_equity/bb3c3a45b415ecfc43d58e674d93b25d2401fdc576613a63b43450c574fa3ce8/manifest.json",
+        "manifest_sha256": "47039a835ad8221baca744a54170ee70be2cdaffe20e87d56fa3ef7b289a4ea2",
+        "original_public_filing_date": null,
+        "portfolio_as_of_date": "2024-12-31",
+        "source": "tw_blf_ranked_domestic_equity",
+        "source_bytes": 765687,
+        "source_document_publication_date": "2025-02-03",
+        "source_record_id": "dgble2g0:2024-H2",
+        "source_scope_denominators": {
+          "new:all_reported_equity": 10,
+          "new:direct_managed_equity": 10,
+          "new:outsourced_domestic_equity": 10,
+          "old:all_reported_equity": 10,
+          "old:direct_managed_equity": 10,
+          "old:outsourced_domestic_equity": 10
+        },
+        "source_scope_weight_sum_pct": {
+          "new:all_reported_equity": "57.61",
+          "new:direct_managed_equity": "80.22",
+          "new:outsourced_domestic_equity": "47.32",
+          "old:all_reported_equity": "68.00",
+          "old:direct_managed_equity": "80.10",
+          "old:outsourced_domestic_equity": "50.47"
+        },
+        "source_sha256": "bb3c3a45b415ecfc43d58e674d93b25d2401fdc576613a63b43450c574fa3ce8",
+        "source_url": "https://www.blf.gov.tw/media/dgble2g0/113%E5%B9%B4%E4%B8%8B%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E9%80%80%E4%BC%91%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+        "source_vintage_available_from": "2026-12-24T15:56:14.523765+00:00"
+      },
+      {
+        "canonical_eligible_rows": 0,
+        "counts": {
+          "entities": 1,
+          "positions": 30,
+          "quarantined": 30,
+          "securities": 30,
+          "source_documents": 1
+        },
+        "distinct_reported_names": 15,
+        "latest_position_specific_amendment_date": null,
+        "manifest_path": "staged/tw_blf_ranked_domestic_equity/eb9d6b05b283c03dfacbb67af17b131579ffcda84234910b329fa1f2a9008512/manifest.json",
+        "manifest_sha256": "3af7f02f36f14221aff7faad8ba69dc0eaffb5d14dd05324f1f6a298e31cb287",
+        "original_public_filing_date": null,
+        "portfolio_as_of_date": "2024-12-31",
+        "source": "tw_blf_ranked_domestic_equity",
+        "source_bytes": 394383,
+        "source_document_publication_date": "2025-02-03",
+        "source_record_id": "tqxianeq:2024-H2",
+        "source_scope_denominators": {
+          "insurance:all_reported_equity": 10,
+          "insurance:direct_managed_equity": 10,
+          "insurance:outsourced_domestic_equity": 10
+        },
+        "source_scope_weight_sum_pct": {
+          "insurance:all_reported_equity": "75.25",
+          "insurance:direct_managed_equity": "79.19",
+          "insurance:outsourced_domestic_equity": "49.67"
+        },
+        "source_sha256": "eb9d6b05b283c03dfacbb67af17b131579ffcda84234910b329fa1f2a9008512",
+        "source_url": "https://www.blf.gov.tw/media/tqxianeq/113%E5%B9%B4%E4%B8%8B%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+        "source_vintage_available_from": "2026-12-24T15:56:15.720906+00:00"
+      },
+      {
+        "canonical_eligible_rows": 0,
+        "counts": {
+          "entities": 1,
+          "positions": 30,
+          "quarantined": 30,
+          "securities": 30,
+          "source_documents": 1
+        },
+        "distinct_reported_names": 16,
+        "latest_position_specific_amendment_date": null,
+        "manifest_path": "staged/tw_blf_ranked_domestic_equity/e4038c79e75a51be2a77fbf32f9f5e3796e010122eaf856fc7df70909d37845a/manifest.json",
+        "manifest_sha256": "3da56003276363457a449cc9e22f9dda632fcff4ab76df4149794236df183034",
+        "original_public_filing_date": null,
+        "portfolio_as_of_date": "2024-12-31",
+        "source": "tw_blf_ranked_domestic_equity",
+        "source_bytes": 292878,
+        "source_document_publication_date": "2025-02-03",
+        "source_record_id": "vrmbyxjp:2024-H2",
+        "source_scope_denominators": {
+          "npif:all_reported_equity": 10,
+          "npif:direct_managed_equity": 10,
+          "npif:outsourced_domestic_equity": 10
+        },
+        "source_scope_weight_sum_pct": {
+          "npif:all_reported_equity": "66.56",
+          "npif:direct_managed_equity": "74.95",
+          "npif:outsourced_domestic_equity": "43.72"
+        },
+        "source_sha256": "e4038c79e75a51be2a77fbf32f9f5e3796e010122eaf856fc7df70909d37845a",
+        "source_url": "https://www.blf.gov.tw/media/vrmbyxjp/113%E5%B9%B4%E4%B8%8B%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+        "source_vintage_available_from": "2026-12-24T15:56:16.976634+00:00"
+      }
+    ],
+    "durable_handoffs": [
+      {
+        "role": "retirement",
+        "path": "CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2024H2_r35.json",
+        "commit_sha": "d287ce6c118250dcf8fe66b611786e0f6ea3ac43",
+        "blob_sha": "ee909eb955d5a76bd205f43618db00d42855b149",
+        "bytes": 210041,
+        "sha256": "56d27b0c95cce5a80da663ac8edcc5c142c8202abceb5c8a018b3937783e17d2",
+        "url": "https://github.com/cstrohwork/aibank/blob/d287ce6c118250dcf8fe66b611786e0f6ea3ac43/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2024H2_r35.json"
+      },
+      {
+        "role": "insurance",
+        "path": "CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2024H2_r35.json",
+        "commit_sha": "840fd143b2717d92f1bd1e6be46d7fcfa206e108",
+        "blob_sha": "d1221ce420b8892b3edd0d333ab44f48938b197d",
+        "bytes": 110764,
+        "sha256": "9ebfa4df698c73fc1fe54b37cb3c749427cc55ca6baff298bdb52df689f3eafd",
+        "url": "https://github.com/cstrohwork/aibank/blob/840fd143b2717d92f1bd1e6be46d7fcfa206e108/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2024H2_r35.json"
+      },
+      {
+        "role": "npif",
+        "path": "CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2024H2_r35.json",
+        "commit_sha": "199da5f67c3d235b0045b66c30da9176e3d16ecb",
+        "blob_sha": "80bc3b4e8a74c3dd1226a4bddd19644b54da13da",
+        "bytes": 110947,
+        "sha256": "8a31e1f202e7a415d320ba1cbb1b49183a3df8ddd8016144be2ec62a97051a93",
+        "url": "https://github.com/cstrohwork/aibank/blob/199da5f67c3d235b0045b66c30da9176e3d16ecb/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2024H2_r35.json"
+      }
+    ],
+    "offline_correction_head_sha": "faeebf503bdb28ac23c643806249e22443c9bef6",
+    "recovery_source_requests": 0,
+    "original_parser_failure": "Retirement pages 1 and 5 complete names and standalone next-line decimal percentage; narrow exact preview guarded row recovery, no source GET repeated.",
+    "prior_failed_artifact": {
+      "artifact_id": 17782176202,
+      "artifact_sha256": "179eb67091d278657db2c313ecf704d97878bcd2e3de4810275eb05477ce0055",
+      "artifact_bytes": 1384842,
+      "artifact_expires_at": "2027-03-24T15:55:35Z",
+      "workflow_run_id": 51619421598,
+      "job_id": 159551241208,
+      "head_sha": "e7dce007d5d2184c075dab24d5b697de31854198",
+      "workflow_conclusion": "failure",
+      "source_requests": 4
+    },
+    "source_reconciliation": "Original four authorized HTTP200 requests, parser failed closed retirement split value rows. Same-raw narrow correction, CI recovery 12 positive/48 negative exact raw parser tests and two clean stage replays, exact 42 files. Independently downloaded both ZIPs, SHA/CRC verified, 18 manifest payload hashes/length/row counts, all 120 unique position IDs and one-to-one holds, date, null unidentified fields and 12 scope sums verified; two additional local fresh replay trees matched CI, exact 42 files. Three normalized envelopes exact Git readbacks.",
+    "canonical_merge_performed": false,
+    "issue75_comment_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038740834"
+  }
+}

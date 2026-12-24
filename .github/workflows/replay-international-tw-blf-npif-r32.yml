@@ -1,0 +1,70 @@
+name: Taiwan NPIF same-raw split-header recovery
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/replay-international-tw-blf-npif-r32.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-tw-blf-npif-r32-recovery-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_tw_blf_npif_ranked_equity.py
+            tests/test_tw_blf_npif_split_header.py
+            CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2026H1_r32.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: tw-blf-npif-source-only-stage-51589730907
+          run-id: 51589730907
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: original
+      - name: Verify acquired bytes; exact offline test and two fresh staged replays
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y -qq poppler-utils; fi
+          python -m unittest discover -s tests -p test_tw_blf_npif_split_header.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          import pathlib,hashlib,json,shutil
+          from unittest.mock import patch
+          from stage_tw_blf_npif_ranked_equity import stage
+          p=pathlib.Path('original'); out=pathlib.Path('recovered'); twin=pathlib.Path('second')
+          h=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h(p/'npif.pdf')=='bf6d8f1e58bcabdafa2efd778f0be7a753c3851ecfe934af239c48d8e182780b' and (p/'npif.pdf').stat().st_size==447567
+          assert h(p/'license.html')=='6ec8eb01d0eb20b775641c87e949c598a412814124ff5fd3f3e71863c8d93dd2'
+          env=pathlib.Path('CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2026H1_r32.json')
+          assert h(env)=='46e9eb22a59fb724388039d1971bc2d96c37b05fb6a5711a672e7a20a1d13da8'
+          e=json.loads(env.read_text())
+          assert (p/'requests.json').read_text()==e['requests_utf8_exact'] and (p/'npif-facts.json').read_text()==e['facts_utf8_exact']
+          for d in (out,twin):
+              shutil.copytree(p,d)
+              with patch('stage_tw_blf_npif_ranked_equity.acquire',side_effect=AssertionError('source request forbidden')):
+                  stage(d)
+              assert (d/'receipt.json').read_text()==e['receipt_utf8_exact']
+              r=json.loads(e['receipt_utf8_exact'])
+              b=(d/r['source_documents'][0]['manifest_path']).parent
+              for n,exact in e['staged_files_utf8_exact'].items(): assert (b/n).read_text()==exact
+              assert h(b/'source.pdf')==h(p/'npif.pdf')
+              assert r['source_rows']==r['quarantine_entries']==30 and r['canonical_eligible_rows']==0 and r['source_requests']==2
+          files=sorted(x.relative_to(out) for x in out.rglob('*') if x.is_file())
+          assert files==sorted(x.relative_to(twin) for x in twin.rglob('*') if x.is_file())
+          assert all((out/f).read_bytes()==(twin/f).read_bytes() for f in files)
+          status=dict(prior_artifact_id=17768423799,original_source_requests=2,recovery_source_requests=0,raw_pdf_sha256=h(p/'npif.pdf'),grant_sha256=h(p/'license.html'),exact_replay_files=len(files),source_rows=30,quarantine=30,canonical_eligible=0,canonical_merge_performed=False,manifest_sha256=r['source_documents'][0]['manifest_sha256'],durable_envelope_sha256=h(env))
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tw-blf-npif-recovered-${{ github.run_id }}
+          path: recovered/
+          retention-days: 90
