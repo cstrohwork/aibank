@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 27,
+    "staged_distinct_issuers": 28,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -21,11 +21,12 @@
       "JP",
       "LU",
       "NL",
+      "NO",
       "SE",
       "TW"
     ],
-    "staged_rows": 1275,
-    "issuer_periods": 77,
+    "staged_rows": 1328,
+    "issuer_periods": 80,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -845,6 +846,36 @@
       "cache_blob": "d2a4e3f8ae2b9b961742790802cb79c1dae70d32",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined; comparative reclassifications, cache overlap and parent equity scope review required"
+    },
+    {
+      "cik": "0001140625",
+      "issuer": "Equinor ASA",
+      "jurisdiction": "NO",
+      "form": "20-F",
+      "accession": "0001140625-26-000013",
+      "filed": "2026-03-19",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; also EU-adopted IFRS",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/0001140625-26-000013-index.htm",
+      "stage_commit": "0a427c9302b0ad474cd9fd042d497a334a7f3f0d",
+      "stage_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001140625/0001140625-26-000013.json",
+      "staged_rows": 53,
+      "cache_blob": "caa025ca6d8e216e8f84eef9f2ec20f83b0cf049",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reviewed; disclosed retrospective collateral reclassification, rounding residuals and independent source/digest/cache overlap/bridge admission pending"
     }
   ],
   "sources": [
@@ -861,7 +892,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "27 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "28 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
