@@ -241,6 +241,28 @@ class TestAMFDILA(unittest.TestCase):
         p,_,_,q,_=self.parse(z.replace("pour le compte desdits clients",""))
         self.assertEqual(q,[])
         self.assertNotIn("reported_notice_client_scope_basis",p[0])
+    def test_explicit_lp_numbered_general_partner_and_notamment_supplement(self):
+        z=TEXT.replace(
+            "15 décembre 2026, la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
+            "14 décembre 2026, complété notamment par un courrier reçu le 15 décembre, la société Example Group LP 8 (New York), agissant pour le compte de fonds dont elle assure la gestion, a déclaré").replace(
+            "desdits clients\net fonds","desdits fonds")
+        z += "\n8 Contrôlée par son « general partner » [not staged]."
+        a,e,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(a[0]["reported_holder_name"],"Example Group LP")
+        self.assertEqual(a[0]["reported_holder_legal_form"],"LP")
+        self.assertIn("linked general-partner footnote",a[0]["reported_holder_legal_qualifier"])
+        self.assertIn("not manager beneficial ownership",a[0]["reported_notice_managed_fund_scope_basis"])
+        self.assertEqual(a[0]["declaration_received_date"],"2026-12-14")
+        self.assertEqual(a[0]["declaration_supplement_received_date"],"2026-12-15")
+        self.assertEqual(a[0]["declaration_supplement_received_date_raw"],"15 décembre")
+        self.assertIsNone(e[0]["canonical_entity_id"])
+        self.assertNotIn("[not staged]",str(e)+str(a))
+        for k in ("original_public_filing_date","latest_position_specific_amendment_date","trade_date","shares","ultimate_parent_id"):
+            self.assertIsNone(a[0][k])
+        for bad in (z.replace("LP 8 (","LP 7 ("), z.replace("Contrôlée par son « general partner »","Client de son « general partner »"), z.replace("le 15 décembre,","le 15 novembre,"), z.replace("le 15 décembre,","le 16 décembre,")):
+            a,_,_,q,_=self.parse(bad)
+            self.assertFalse(a);self.assertTrue(q)
     def test_bare_corporation_requires_explicit_singular_declaration(self):
         z=TEXT.replace(
             "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
