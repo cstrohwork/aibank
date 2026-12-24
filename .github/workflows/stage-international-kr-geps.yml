@@ -1,0 +1,51 @@
+name: Stage one public unrestricted GEPS ranked equity CSV
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-kr-geps.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-kr-geps-top10-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_kr_geps_top_equity.py
+            tests/test_kr_geps_top_equity.py
+      - name: Guard source schema, date and amount/weight semantics
+        run: python -m unittest discover -s tests -p test_kr_geps_top_equity.py -v
+      - name: One public catalog, one official JS script, one download-button metadata POST, one CSV
+        run: python scripts/stage_kr_geps_top_equity.py acquire geps-handoff
+      - name: Source stage and immutable offline checkpoint replay
+        run: |
+          set -euo pipefail
+          python scripts/stage_kr_geps_top_equity.py stage geps-handoff
+          cp geps-handoff/receipt.json "$RUNNER_TEMP/prior.json"
+          python scripts/stage_kr_geps_top_equity.py stage geps-handoff
+          cmp geps-handoff/receipt.json "$RUNNER_TEMP/prior.json"
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('geps-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['source_rows']==10 and r['counts']['positions']==10 and r['counts']['quarantined']==10
+          assert r['canonical_eligible_rows']==0 and not r['canonical_merge_performed']
+          assert len(json.loads((p/'requests.json').read_text()))==4
+          PY
+      - name: Retain licensed source and factual #75 handoff or failure checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geps-ranked-equity-issue75
+          path: geps-handoff/
+          retention-days: 90
+          if-no-files-found: error
