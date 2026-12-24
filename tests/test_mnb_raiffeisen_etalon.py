@@ -16,7 +16,7 @@ def fixture():
   lines += ['    '.join(v) for v in vals]
   if k=='jul':lines+=['Átruházható értékpapírok 186 942 010 245 109,11']
   lines += ['Banki egyenlegek']
-  for cl,n in a.NAVS[d].items():lines += [a.FUND+' '+cl+' sorozat','Nettó eszközérték '+n+' '+a.CLASSES[cl]]
+  for cl,n in a.NAVS[d].items():lines += [(a.FUND.removesuffix(' Alap') if k=='jul' and cl=='U' else a.FUND)+' '+cl+' sorozat','Nettó eszközérték '+n+' '+a.CLASSES[cl]]
  lines += ['III. A forgalomban lévő befektetési jegyek száma','IV. A befektetési alap összetétele','Nagyságrend: Ft',*['    '.join(x['c']) for x in a.IDX['indexed_facts']['section_iv']],'V. Az alapkezelő működésében']
  return '\n'.join(lines)
 
@@ -26,6 +26,7 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):a.get(a.common.url('934474'))
  def test_total_and_conflicting_continuation(self):
   f=a.parse_text(fixture());self.assertEqual([len(f['tables'][d]['rows']) for d in a.DATES],[94,95])
+  self.assertEqual(next(c for c in f['reported_unit_share_classes'] if c['reported_series']=='U')['reported_table_refs'][1]['reported_class_label'],'Raiffeisen Etalon Abszolút Hozamú U sorozat')
   self.assertEqual(f['reported_july_qualification']['continuation_subtotal'],'186942010245')
   self.assertEqual(f['tables']['2026-07-01']['computed_value_sum'],'127365990374')
   self.assertEqual(f['independent_index_differences']['2026-01-05'][0]['raw_name'],'2035/A MÁK')
