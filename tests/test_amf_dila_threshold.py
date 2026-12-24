@@ -433,6 +433,26 @@ class TestAMFDILA(unittest.TestCase):
         for bad in (z.replace("indirectement, par l’intermédiaire des sociétés qu’elle contrôle, ",""),z.replace("détenir, à cette date, indirectement,","détenir, directement,")):
             a,_,_,q,_=self.parse(bad)
             self.assertEqual(q,[]);self.assertNotIn("reported_indirect_control_scope_basis",a[0])
+    def test_conflicting_declaration_page_footer_is_held(self):
+        z=TEXT+"\n226C2371-FR0000130452-FS1072\n\f"+"Par courrier reçu le 15 décembre 2026, la société BlackRock, Inc. (New York) a déclaré avoir franchi en hausse, le 14 décembre 2026, le seuil de 5% de EXAMPLE et détenir 6 100 000 actions EXAMPLE représentant autant de droits de vote, soit 6,10% du capital et 5,08% des droits de vote. Ce franchissement de seuil résulte d’une acquisition.\n226C2371-FR0013183985-FS1072"
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual(len(p),1);self.assertEqual(len(q),1)
+        self.assertEqual(q[0]["reason"],"declaration_page_footer_isin_conflicts_with_notice_header")
+        self.assertEqual(q[0]["source_pdf_page"],2)
+        self.assertEqual(q[0]["reported_page_footer_isins"],["FR0013183985"])
+        p,_,_,q,_=self.parse(z.replace("FR0013183985-FS1072","FR0000130452-FS1072"))
+        self.assertEqual(len(p),2);self.assertEqual(q,[])
+    def test_separate_same_named_fund_requires_previous_address_and_holding(self):
+        z=TEXT.replace("BlackRock, Inc.","Example Investments Limited").replace("agissant pour le compte de clients et de fonds dont elle assure la gestion 1","agissant pour le compte du fonds Example Master ICAV dont elle assure la gestion").replace("pour le compte desdits clients\net fonds,","à cette date, pour le compte dudit fonds,")
+        extra=" Par courrier reçu le 15 décembre 2026, la société Example Investments Limited, agissant pour le compte du fonds Example Master ICAV dont elle assure la gestion, a déclaré, à titre de régularisation, avoir franchi en hausse, le 15 décembre 2026, le seuil de 5% de EXAMPLE et détenir, à cette date, pour le compte dudit fonds, 6 100 000 actions EXAMPLE représentant autant de droits de vote, soit 6,10% du capital et 5,08% des droits de vote. Ce franchissement de seuil résulte d’une acquisition. Le déclarant a précisé détenir, au 15 décembre 2026, 100 000 actions EXAMPLE (prises en compte au premier alinéa). Le déclarant, a précisé détenir, au 15 décembre 2026, 6 200 000 actions EXAMPLE représentant autant de droits de vote, soit 6,20% du capital et 5,17% des droits de vote."
+        p,_,_,q,_=self.parse(z+extra)
+        self.assertEqual(len(p),2)
+        self.assertTrue(all(x["reported_notice_fund_scope_name"]=="Example Master ICAV" and x["shares"] is None and x["ultimate_parent_id"] is None for x in p))
+        self.assertEqual(q[0]["reason"],"additional_dated_non_crossing_holding_outside_threshold_adapter")
+        self.assertEqual(q[0]["reported_additional_position_dates"],["2026-12-15"])
+        for invalid in (extra.replace("Example Master ICAV","Other Master ICAV"),extra.replace("Example Investments Limited","Other Investments Limited"),extra.replace("pour le compte dudit fonds,","pour son propre compte,")):
+            p,_,_,q,_=self.parse(z+invalid)
+            self.assertEqual(len(p),1);self.assertEqual(q[0]["reason"],"joint_concert_or_unrecognized_holder")
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
