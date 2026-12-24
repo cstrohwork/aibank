@@ -29,11 +29,12 @@ BATCHES = (
     ("0000924613", "EUR", "dd42f935fd64be62dddc62a1a0a033907f67cd9a", 47),
     ("0000835403", "USD", "6d7c20bd1002d507e10018376c8c6d63cf34fbe3", 40),
     ("0000313216", "EUR", "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368", 35),
+    ("0000217410", "EUR", "0b0a7c0fbe619e532826d2c4d377428f586df28a", 44),
 )
 
 
 class ReviewedActualBatchReplay(unittest.TestCase):
-    def test_exact_twelve_issuer_replay(self):
+    def test_exact_thirteen_issuer_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
             self.addCleanup(db.close)
@@ -154,6 +155,41 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                             self.assertNotIn("assets", obs)
                         self.assertTrue(all(o["source"]["source_page"] in ("98", "99", "100")
                                             for o in view["observations"]))
+                    if cik == "0000217410":
+                        obs = {x["metric"]: x for x in view["observations"]}
+                        # Ice Cream demerger: total profit and total cash flows
+                        # include discontinued operations; no continuing-only margins.
+                        for withheld in ("revenue", "operating_income", "pretax_income",
+                                         "income_tax_expense", "capital_expenditure",
+                                         "cash_change"):
+                            self.assertNotIn(withheld, obs)
+                        for withheld in ("gross_margin", "operating_margin", "free_cash_flow"):
+                            self.assertNotIn(withheld, view["derived"])
+                        self.assertEqual(obs["net_income"]["scope"], "parent_attributable")
+                        self.assertEqual(obs["net_income_consolidated"]["scope"], "including_noncontrolling")
+                        self.assertEqual(obs["eps_basic"]["scope"], "ordinary_share")
+                        self.assertEqual(obs["eps_basic"]["unit"], "EUR/shares")
+                        self.assertEqual(obs["cash_end"]["scope"], "cashflow_statement_cash")
+                        self.assertNotIn("cash", obs)
+                        self.assertEqual(
+                            sum(int(obs[m]["value"]) for m in
+                                ("cash_begin", "operating_cash_flow", "investing_cash_flow",
+                                 "financing_cash_flow", "cash_fx_effect")),
+                            int(obs["cash_end"]["value"]))
+                        if period == "2025-12-31":
+                            self.assertEqual(int(obs["net_income"]["value"]), 9469000000)
+                            self.assertEqual(int(obs["net_income_consolidated"]["value"]), 10011000000)
+                            self.assertEqual(int(obs["cash_end"]["value"]), 3870000000)
+                            self.assertEqual(int(obs["assets"]["value"]), 70471000000)
+                            self.assertEqual(obs["eps_basic"]["value"], "4.33")
+                        if period == "2023-12-31":
+                            self.assertNotIn("assets", obs)
+                        else:
+                            self.assertEqual(int(obs["liabilities"]["value"]) +
+                                             int(obs["equity_including_noncontrolling"]["value"]),
+                                             int(obs["assets"]["value"]))
+                        self.assertTrue(all(o["source"]["source_page"] in ("129", "132", "133")
+                                            for o in view["observations"]))
                     if cik == "0000313807":
                         obs = {x["metric"]: x for x in view["observations"]}
                         self.assertNotIn("cash_begin", obs)
@@ -163,9 +199,9 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                         self.assertNotIn("capital_expenditure", obs)
                         self.assertEqual(obs["eps_basic"]["scope"], "ordinary_share")
                     views += 1
-            self.assertEqual(total, 583)
-            self.assertEqual(views, 34)
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 583)
+            self.assertEqual(total, 627)
+            self.assertEqual(views, 37)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 627)
             self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
             # Simulate an older candidate's cash scope. Loading the same pinned
             # bytes must fail atomically rather than duplicate an observation.
@@ -175,7 +211,7 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             raw = (root / "0000715153.json").read_bytes()
             with self.assertRaisesRegex(ValueError, "scope contract changed"):
                 load_reviewed_batch(db, raw, "45e29b4de8d9c81be2af6b4995ce97b8939ab36c")
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 583)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 627)
 
 
 
