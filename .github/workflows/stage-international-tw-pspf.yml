@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international-tw-pspf-ranked-equity-20261224-r28-final'
+    if: github.head_ref == 'international-tw-pspf-ranked-equity-20261224-r28-ledger-fix'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,6 +43,21 @@ jobs:
                   except a.StageError: pass
                   else: raise AssertionError('bad date, rows or source data accepted')
           PY
+          PYTHONPATH=scripts python - <<'PY'
+          import pathlib,tempfile,types,json
+          import stage_tw_pspf_ranked_equity as a
+          a.time.sleep=lambda _: None
+          urls=[]
+          def stub(cmd,**kwargs):
+              urls.append(cmd[-1])
+              return types.SimpleNamespace(stdout=('公務人員退休撫卹基金管理局全球資訊網上刊載之所有資料與素材 政府資料開放授權條款-第1版 開發各種產品或服務 應註明出處'.encode() if cmd[-1]==a.LICENSE else b'%PDF-test'))
+          a.subprocess.run=stub
+          with tempfile.TemporaryDirectory() as p:
+              r=pathlib.Path(p); a.acquire(r); a.acquire(r)
+              assert urls==[a.LICENSE,a.PDF]
+              assert len(json.loads((r/'requests.json').read_text()))==3
+              assert json.loads((r/'facts.json').read_text())['request_count']==3
+          PY
       - name: Carry original index checkpoint; verify live license and one official anonymous report download
         run: python scripts/stage_tw_pspf_ranked_equity.py acquire tw-pspf-handoff
       - name: Validate ranked positions and offline checkpoint twice
@@ -65,7 +80,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tw-pspf-ranked-equity-issue75-r28-final
+          name: tw-pspf-ranked-equity-issue75-r28-ledger-fix
           path: tw-pspf-handoff/
           retention-days: 90
           if-no-files-found: error
