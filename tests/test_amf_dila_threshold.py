@@ -292,6 +292,33 @@ class TestAMFDILA(unittest.TestCase):
         self.assertIsNone(p[0]["ultimate_parent_id"])
         p,_,_,q,_=self.parse(z.replace("La société Example Company déclare agir indépendamment","La société Other Company déclare agir indépendamment"))
         self.assertEqual(p,[]);self.assertTrue(q)
+    def test_explicit_supplemented_letter_and_linked_fund_adviser_footnote(self):
+        z=TEXT.replace("15 décembre 2026, la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
+                       "14 décembre 2026, complété par un courrier reçu le 15 décembre, la société Example Adviser, Inc.1 (New York) a déclaré").replace("pour le compte desdits clients\net fonds, ","")
+        z += "\n1 Agissant en qualité d’« investment adviser » pour le compte de fonds. Example Adviser, Inc. agrège notamment les\n positions détenues par Example Fund Manager."
+        a,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertEqual(a[0]["declaration_received_date"],"2026-12-14")
+        self.assertEqual(a[0]["declaration_supplement_received_date"],"2026-12-15")
+        self.assertEqual(a[0]["declaration_supplement_received_date_raw"],"15 décembre")
+        self.assertIn("not beneficial owner",a[0]["reported_fund_adviser_scope_basis"])
+        for k in ("portfolio_as_of_date","latest_position_specific_amendment_date","original_public_filing_date","trade_date","ultimate_parent_id","shares"):
+            self.assertIsNone(a[0][k])
+        for bad in (z.replace("le 15 décembre,","le 15 novembre,"),z.replace("le 15 décembre,","le 16 décembre,"),z.replace("le 15 décembre,","le 13 décembre,")):
+            a,_,_,q,_=self.parse(bad)
+            self.assertFalse(a);self.assertTrue(q)
+        for bad in (z.replace("Inc.1 (New York)","Inc.2 (New York)"),z.replace("Example Adviser, Inc. agrège","Other Adviser Inc. agrège")):
+            a,_,_,q,_=self.parse(bad)
+            self.assertEqual(q,[]);self.assertNotIn("reported_fund_adviser_scope_basis",a[0])
+    def test_indirect_control_scope_requires_both_literal_clauses(self):
+        z=TEXT.replace("le 14 décembre 2026, le seuil","le 14 décembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil").replace("détenir, pour le compte desdits clients\net fonds,","détenir, indirectement,")
+        a,_,_,q,_=self.parse(z)
+        self.assertEqual(q,[])
+        self.assertIn("no ultimate parent",a[0]["reported_indirect_control_scope_basis"])
+        self.assertIsNone(a[0]["ultimate_parent_id"])
+        for t in (z.replace("détenir, indirectement,","détenir"),z.replace("indirectement par l’intermédiaire des sociétés qu’elle contrôle, ","")):
+            a,_,_,q,_=self.parse(t)
+            self.assertEqual(q,[]);self.assertNotIn("reported_indirect_control_scope_basis",a[0])
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
