@@ -6,10 +6,10 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import stage_mnb_amundi_catalogue as a
 def fixture(r):
- return ' '.join([r.fund,a.MANAGER,'2026. augusztus 27.','2025.12.31','2026.06.30','Érték (HUF)','magyar forint',r.unit_isin,*(f'{x:,}'.replace(',',' ') for x in r.nav+r.totals)])+'\nIV.     Az értékpapírállomány összetétele\nISIN 2025.12.31 2026.06.30\nIssuer One - US67066G1040   US67066G1040   100   0    P\nFund unit   HU0000706635   0   250   P\nV.  Elemzés\n'
+ return ' '.join([r.fund,a.MANAGER,'2026. augusztus 27.','2025.12.31','2026.06.30','Érték (HUF)','magyar forint',*(f'„{series}” sorozat ISIN kódja: {isin}' for series,isin in (('A',r.unit_isin),)+r.additional_unit_classes),*(f'{x:,}'.replace(',',' ') for x in r.nav+r.totals)])+'\nIV.     Az értékpapírállomány összetétele\nISIN 2025.12.31 2026.06.30\nIssuer One - US67066G1040   US67066G1040   100   0    P\nFund unit   HU0000706635   0   250   P\nV.  Elemzés\n'
 class Test(unittest.TestCase):
  def setUp(self):
-  self.r=replace(a.REPORTS[1],row_count=2,totals=(100,250),nav=(110,260))
+  self.r=replace(a.REPORTS[1],row_count=2,totals=(100,250),nav=(110,260),type_change_period=None)
  def test_layout_heading_and_duplicate_isin_in_label(self):
   f=a.parse_text(self.r,fixture(self.r));self.assertEqual([x['reported_isin'] for x in f['reported_rows']],['US67066G1040','HU0000706635'])
  def test_fail_closed_wrong_total_or_duplicate(self):
@@ -26,10 +26,24 @@ class Test(unittest.TestCase):
    self.assertTrue(all(x['shares'] is None and x['native_currency'] is None and x['market_value'] is None and x['ultimate_parent_id'] is None for x in rows))
    self.assertEqual(len({x['holder_observation_id'] for x in rows}),1)
  def test_exact_known_missing_label_preserves_identifier_only(self):
-  r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260),strategy_date=None)
+  r=replace(a.PREVIOUS_REPORTS[0],row_count=2,totals=(100,250),nav=(110,260),strategy_date=None)
   f=fixture(r).replace('Fund unit   HU0000706635','                               LU1681041205')
   rows=a.parse_text(r,f)['reported_rows'];self.assertIsNone(rows[1]['reported_security_name']);self.assertEqual(rows[1]['reported_isin'],'LU1681041205')
   with self.assertRaises(ValueError):a.parse_text(r,f.replace('LU1681041205','HU0000706635'))
+ def test_multiple_classes_are_metadata_not_multiple_portfolios(self):
+  r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260))
+  f=a.parse_text(r,fixture(r))
+  self.assertEqual([(c['reported_series'],c['reported_isin']) for c in f['reported_unit_share_classes']],[('A','HU0000715248'),('I','HU0000711296')])
+  self.assertEqual(len(f['reported_rows']),2)
+  with self.assertRaises(ValueError):a.parse_text(r,fixture(r).replace('„I”','„C”'))
+ def test_type_change_period_is_not_a_date(self):
+  r=replace(a.REPORTS[1],row_count=2,totals=(100,250),nav=(110,260))
+  t=fixture(r)+' 2026. I. félév során alapok alapja helyett vegyes értékpapíralap'
+  f=a.parse_text(r,t);self.assertEqual(f['reported_fund_type_change_period'],'2026H1')
+  self.assertIsNone(f['reported_fund_name_strategy_change_effective_date'])
+  with self.assertRaises(ValueError):a.parse_text(r,fixture(r))
  def test_no_reacquire_predecessor(self):
-  with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+a.RECORD+'&id=934807')
+  for i in ('934804','934806','934807'):
+   with self.assertRaises(ValueError):a.get(a.ROOT+'/downloadkozzetetel?did='+a.RECORD+'&id='+i)
+
 if __name__=='__main__':unittest.main()
