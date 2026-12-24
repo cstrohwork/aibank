@@ -1,0 +1,51 @@
+name: Verify Orkney pension fund disclosed top ten (source only)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/stage-international-orkney-pension-top10.yml'
+      - 'scripts/stage_orkney_pension_top10.py'
+      - 'tests/test_orkney_pension_top10.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-orkney-pension-top10-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_orkney_pension_top10.py
+            tests/test_orkney_pension_top10.py
+      - name: Fail closed parser, stage tests
+        run: |
+          command -v pdftotext || (sudo apt-get -q update && sudo apt-get -q install -y poppler-utils)
+          python -m unittest discover -s tests -p 'test_orkney_pension_top10.py' -v
+          python -m py_compile scripts/stage_orkney_pension_top10.py
+      - name: One selected original PDF and offline replay
+        run: |
+          python scripts/stage_orkney_pension_top10.py orkney-handoff
+          python scripts/stage_orkney_pension_top10.py orkney-handoff
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path('orkney-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['source_requests']==1 and r['source_position_rows']==r['quarantine_rows']==10
+          assert r['source_value_total_gbp_millions']=='86.4'
+          assert r['canonical_eligible_rows']==0 and not r['canonical_merge_performed']
+          assert not list(p.rglob('*.pdf'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orkney-source-only-stage
+          path: orkney-handoff
+          retention-days: 90
+          if-no-files-found: error
