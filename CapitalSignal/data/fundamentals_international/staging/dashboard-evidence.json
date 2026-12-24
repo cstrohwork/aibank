@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 23,
-  "staged_reviewed_rows": 1096,
-  "staged_periods": 65,
-  "validated_reconciliations": 483,
+  "staged_issuers": 24,
+  "staged_reviewed_rows": 1135,
+  "staged_periods": 68,
+  "validated_reconciliations": 507,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "Twenty-three selected foreign SEC economic enterprises in thirteen jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "24 selected foreign SEC economic enterprises in 13 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -426,6 +426,23 @@
         "balance": 14,
         "cashflow": 9
       }
+    },
+    {
+      "cik": "0000016868",
+      "country": "CA",
+      "currency": "CAD",
+      "rows": 39,
+      "stage_commit": "4334557b4ee2b0073a8e59d320dbe95ad787d335",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000016868/0000016868-26-000011.json",
+      "blob": "84d084f3b913dd8450befec53a6e0ee5dc16e82c",
+      "source": "https://www.sec.gov/Archives/edgar/data/16868/000001686826000011/cni-20251231.htm",
+      "status": "Quarantined annual 6-K US GAAP pending independent source/digest/overlap and bridge admission",
+      "reconciliations": 24,
+      "group_counts": {
+        "income": 18,
+        "balance": 12,
+        "cashflow": 9
+      }
     }
   ],
   "cache_triage": {
@@ -485,11 +502,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "a39950c07a61809f76768bbe7075572f6d1205df",
-    "blob": "69dfca98a3888d978c0dd2ff6bfb17b9f5e306ff",
+    "stage_commit": "cbd1d20aad67a5319f8207953dc47854a8036128",
+    "blob": "7a9698e1fda25ec4a76c88a4646cce9cead11328",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 22,
+    "prior_receipts_retained": 23,
     "staged_jurisdictions": 13,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
