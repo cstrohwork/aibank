@@ -23,11 +23,12 @@ BATCHES = (
     ("0000901832", "USD", "357b0a30b647f6d4b948e3635a960e1c0511323d", 55),
     ("0001306965", "USD", "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d", 59),
     ("0001121404", "EUR", "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0", 42),
+    ("0000715153", "JPY", "45e29b4de8d9c81be2af6b4995ce97b8939ab36c", 56),
 )
 
 
 class ReviewedActualBatchReplay(unittest.TestCase):
-    def test_exact_six_issuer_replay(self):
+    def test_exact_seven_issuer_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
             self.addCleanup(db.close)
@@ -54,11 +55,33 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                     self.assertEqual(annual_reviewed_view(db, cik, period, prior, currency)["status"], "unavailable")
                     wrong = "EUR" if currency != "EUR" else "USD"
                     self.assertEqual(annual_reviewed_view(db, cik, period, filed, wrong)["status"], "unavailable")
+                    if cik == "0000715153":
+                        obs = {x["metric"]: x for x in view["observations"]}
+                        self.assertEqual(obs["cash_begin"]["scope"], "cashflow_statement_cash")
+                        self.assertEqual(obs["cash_end"]["scope"], "cashflow_statement_cash")
+                        self.assertEqual(obs["cash_fx_effect"]["scope"], "cashflow_statement_fx")
+                        self.assertEqual(obs["cash_change"]["scope"], "cashflow_statement_change_as_filed")
+                        self.assertEqual(obs["cash_change"]["cash_change_basis"], "including_fx")
+                        if period == "2026-03-31":
+                            # Note 5: flow cash includes JPY 51,649m held for sale.
+                            self.assertEqual(int(obs["cash_end"]["value"]), 5118477 * 1000000)
+                            self.assertEqual(int(obs["cash_end"]["value"]) - 5066828 * 1000000,
+                                             51649 * 1000000)
                     views += 1
-            self.assertEqual(total, 306)
-            self.assertEqual(views, 16)
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 306)
+            self.assertEqual(total, 362)
+            self.assertEqual(views, 19)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 362)
             self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
+            # Simulate an older candidate's cash scope. Loading the same pinned
+            # bytes must fail atomically rather than duplicate an observation.
+            db.execute("UPDATE reviewed_filed_line SET scope='consolidated' "
+                       "WHERE cik='0000715153' AND metric='cash_end'")
+            db.commit()
+            raw = (root / "0000715153.json").read_bytes()
+            with self.assertRaisesRegex(ValueError, "scope contract changed"):
+                load_reviewed_batch(db, raw, "45e29b4de8d9c81be2af6b4995ce97b8939ab36c")
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 362)
+
 
 
     def test_candidate_api_pinned_generation_and_legacy_rollback(self):
