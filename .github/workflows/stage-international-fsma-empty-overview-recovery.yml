@@ -33,6 +33,10 @@ jobs:
       - name: Offline recovery and byte-identical prior replay
         run: |
           set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
           command -v pdftotext
           python -m unittest discover -s tests -p test_fsma_shareholding_stage.py -v
           PYTHONPATH=scripts python - <<'PY'
