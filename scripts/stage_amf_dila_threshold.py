@@ -116,7 +116,7 @@ def parser(text: str, row: dict, source_id: str):
     if re.search(r"(?m)^\s*"+re.escape(issuer)+r" SA\s*$", text):
         issuer_alias = issuer+" SA"
         issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
-    amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:("+PCT+r")% )?des droits de vote", re.I)
+    amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:(?:("+PCT+r")% )?des droits de vote|des ("+PCT+r")% droits de vote)", re.I)
     rows, entities = [], {}
     sec_id = stable_id("reported-security",SOURCE,pdf_isin)
     security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
@@ -136,8 +136,12 @@ def parser(text: str, row: dict, source_id: str):
         # The source may specify a legal form before the name ("la société
         # anonyme NAME") or include an explicit LLLP suffix. These are source
         # labels only, not proof of ultimate beneficial owner or identity.
+        sas_form = re.fullmatch(r"par actions simplifiée\s+(.+)", name, re.I)
         prefixed_form = re.fullmatch(r"anonyme\s+(.+)", name, re.I)
-        if prefixed_form:
+        if sas_form:
+            name = sas_form[1].strip()
+            legal_form = "société par actions simplifiée"
+        elif prefixed_form:
             name = prefixed_form[1].strip()
             legal_form = "société anonyme"
         elif re.search(r"(?i)\bLLLP$", name):
@@ -161,14 +165,19 @@ def parser(text: str, row: dict, source_id: str):
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
         shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
-        if a[5] is None and (a[2].lower()!="autant de" or capital!=votes):
+        if a[5] is None and a[6] is None and (a[2].lower()!="autant de" or capital!=votes):
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
             continue
-        cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[4]).replace(",","."))
+        cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
             continue
+        fund_scope = None
+        if sas_form:
+            fund_match = re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",fragment,re.I)
+            if fund_match:
+                fund_scope = fund_match[1].strip()
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -183,6 +192,7 @@ def parser(text: str, row: dict, source_id: str):
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
