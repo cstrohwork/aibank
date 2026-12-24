@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international-fca-na-income-trust-r29'
+    if: github.head_ref == 'international-fca-na-income-trust-r29-retry'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
