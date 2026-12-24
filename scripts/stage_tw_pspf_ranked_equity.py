@@ -62,7 +62,10 @@ def acquire(root):
         return b
     idx=fetch(INDEX,900_000)
     t=plain(idx)
-    if TITLE not in t or '115-08-03' not in t or PDF not in html.unescape(idx.decode('utf-8')).replace('&amp;','&'):
+    idx_html=html.unescape(idx.decode('utf-8'))
+    # PDF hyperlink may percent-encode the same base64 query fields differently.
+    from urllib.parse import unquote
+    if TITLE not in t or '115-08-03' not in t or unquote(PDF).casefold() not in unquote(idx_html).casefold():
         raise StageError('exact report, link or publication date is no longer on source list')
     lic=fetch(LICENSE,900_000)
     lt=plain(lic)
@@ -82,7 +85,8 @@ def acquire(root):
 def parse_page(text,scope):
     page,title,weight_label,expected=SCOPES[scope]
     cp=compact(text)
-    if title not in cp or '115年6月30日' not in cp or weight_label not in cp:
+    basis_verified=(weight_label in cp or page==1 and '占整體股票' in cp and '投資比例(%)' in cp and '占整體債券投資比例(%)' in cp)
+    if title not in cp or '115年6月30日' not in cp or not basis_verified:
         raise StageError('table title, date or weight basis mismatch: '+scope)
     # First table has the bond column pair too; second and third are equity only.
     # A separate lexical count and exact primary-value cross-check prevents
