@@ -2,19 +2,19 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 34,
-  "staged_reviewed_rows": 1658,
-  "staged_periods": 98,
-  "validated_reconciliations": 784,
+  "staged_issuers": 35,
+  "staged_reviewed_rows": 1718,
+  "staged_periods": 101,
+  "validated_reconciliations": 817,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm",
-  "stage_commit": "323fc27a7b40573ca4eb1d29c9e64ae95acfe6ab",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001395064/0001395064-26-000177.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/917851/000129281426001844/valeform20f_2025.htm",
+  "stage_commit": "aa13bc97ee4e5bae48ec9734d2466e128c328446",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000917851/0001292814-26-001844.json",
   "release_owner": "#84",
   "limitations": [
     "31 selected foreign SEC economic enterprises in 16 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
@@ -48,7 +48,8 @@
     "GSK FY2025: 55 native GBP IFRS candidates, 35 exact arithmetic reconciliations. EPS pence scaled 0.01; PPE-only capex payment magnitude; cash net of overdrafts, pre-FX change withheld. Cache gzip decoded and digest verified: 10 DEI shares observations, zero statement overlap in limited normalized cache; no exact submissions capture or independent admission.",
     "UMC: 52 TWD native IFRS annual rows and 29 exact producer reconciliations; convenience USD column excluded, EPS ordinary not ADS; signed expense/capex/liability metrics withheld. Cache search no indexed match; independent overlap and release held.",
     "POSCO: 52 native KRW IFRS annual candidate rows, 29 exact arithmetic reconciliations; unscaled ordinary-share EPS, parent/consolidated distinct, no capex or inclusive cash-change substitution. Comparative 20-F vintage and cache overlap not verified; separate K-IFRS 6-K not mixed. Restored missing UMC batch entry without double-counting its existing 29 checks.",
-    "Arm native USD US GAAP audited 20-F; separate UK IFRS not mixed; FY2025 PPE comparative finance lease ROU reclassification; compressed cache overlap undecoded and independent admission held."
+    "Arm native USD US GAAP audited 20-F; separate UK IFRS not mixed; FY2025 PPE comparative finance lease ROU reclassification; compressed cache overlap undecoded and independent admission held.",
+    "Vale: 60 reported USD IFRS annual candidates, 33 exact producer reconciliations; held-for-sale cash transfers preserved in arithmetic, pre-FX change withheld, EPS common shareholders not adjusted, no combined PPE/intangible capex. Cache exact blob pinned, overlap not decoded; no independent admission."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -620,6 +621,23 @@
         "balance": 20,
         "cashflow": 21
       }
+    },
+    {
+      "cik": "0000917851",
+      "country": "BR",
+      "currency": "USD",
+      "rows": 60,
+      "stage_commit": "aa13bc97ee4e5bae48ec9734d2466e128c328446",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000917851/0001292814-26-001844.json",
+      "blob": "933839d16b87e08afdff3735e2f01299b13c259a",
+      "source": "https://www.sec.gov/Archives/edgar/data/917851/000129281426001844/valeform20f_2025.htm",
+      "status": "Producer reconciled; cache overlap held; independent source/digest/bridge admission pending",
+      "reconciliations": 33,
+      "group_counts": {
+        "income": 24,
+        "balance": 18,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -679,12 +697,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "68ed2c27494aab411ddb44205a7f8bf93349655f",
-    "blob": "71cecb5ee3f914dbad1205af1aa0ce2ce49f9744",
+    "stage_commit": "2b44836ebd3a72588a16d6ba7c24385aa3e39a10",
+    "blob": "e0264e6cdf83e2587668246bb4d27bb094f9f792",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 33,
-    "staged_jurisdictions": 16,
+    "prior_receipts_retained": 34,
+    "staged_jurisdictions": 17,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
