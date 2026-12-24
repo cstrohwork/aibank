@@ -12,7 +12,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from recover_ownership_acceptance import DATA, LEDGER, recover
+from recover_ownership_acceptance import DATA, LEDGER, merge_receipts, read_prior_receipt, recover
 from test_reconcile_ownership_archive_dates import fixture
 
 
@@ -101,6 +101,40 @@ class RecoverAcceptanceTests(unittest.TestCase):
         self.shard.write_bytes(self.shard.read_bytes() + b"changed")
         with self.assertRaisesRegex(ValueError, "do not match the pinned ledger"):
             recover(self.checkout, self.revision, self.period, [self.shard])
+
+
+    def test_merges_disjoint_receipts_without_recounting_an_exact_replay(self):
+        batch = recover(self.checkout, self.revision, self.period, [self.shard])
+        prior = dict(batch, raw_shard_sha256=["a" * 64],
+                     recovered={"0000000467-26-000001": {"accepted_at": "2026-06-18T12:00:00-04:00"}},
+                     held={}, stage_counts=[{"family": "fund", "stage": "verified", "filings": 1}])
+        path = self.root / "prior.json"
+        content = json.dumps(prior).encode()
+        path.write_bytes(content)
+        pinned_prior = read_prior_receipt(path, sha256(content).hexdigest())
+        merged = merge_receipts(batch, [pinned_prior, pinned_prior])
+        self.assertEqual(merged, merge_receipts(pinned_prior, [batch]))
+        self.assertEqual(len(merged["recovered"]), 3)
+        self.assertEqual(merged["held"], batch["held"])
+        self.assertEqual(merged["raw_shard_sha256"], sorted(batch["raw_shard_sha256"] + ["a" * 64]))
+        matched = [row for row in merged["stage_counts"] if (row["family"], row["stage"]) == ("fund", "verified")]
+        self.assertEqual(matched, [{"family": "fund", "stage": "verified", "filings": 2}])
+        path.write_bytes(content + b" ")
+        with self.assertRaisesRegex(ValueError, "receipt digest differs"):
+            read_prior_receipt(path, sha256(content).hexdigest())
+
+    def test_merge_rejects_partial_overlap_conflicting_accessions_and_changed_pins(self):
+        batch = recover(self.checkout, self.revision, self.period, [self.shard])
+        overlap = dict(batch, raw_shard_sha256=batch["raw_shard_sha256"] + ["a" * 64])
+        with self.assertRaisesRegex(ValueError, "overlap raw shards"):
+            merge_receipts(batch, [overlap])
+        repeated_accessions = dict(batch, raw_shard_sha256=["a" * 64])
+        with self.assertRaisesRegex(ValueError, "conflicting accession"):
+            merge_receipts(batch, [repeated_accessions])
+        for field, value in (("source_revision", "b" * 40), ("portfolio_date", "2026-03-31"),
+                             ("normalized_tree", "c" * 40), ("ledger_sha256", "d" * 64)):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "source or portfolio pin differs"):
+                merge_receipts(batch, [dict(batch, **{field: value})])
 
 
 if __name__ == "__main__":

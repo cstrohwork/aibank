@@ -145,14 +145,56 @@ def recover(checkout, revision, period, shard_paths):
     }
 
 
+def merge_receipts(batch, prior_receipts):
+    """Combine disjoint shards at the same pin without double counting a replay."""
+    keys = ("schema_version", "source_revision", "normalized_tree", "ledger_sha256", "portfolio_date")
+    pins = {key: batch[key] for key in keys}
+    accepted_batches, shard_ids, accessions = [], set(), set()
+    counts, recovered, held = Counter(), {}, {}
+    for receipt in [batch, *prior_receipts]:
+        if any(receipt[key] != value for key, value in pins.items()):
+            raise ValueError("acceptance receipt source or portfolio pin differs")
+        if receipt in accepted_batches:
+            continue
+        receipt_shards = set(receipt["raw_shard_sha256"])
+        if shard_ids & receipt_shards:
+            raise ValueError("acceptance receipts overlap raw shards")
+        approved, quarantined = receipt["recovered"], receipt["held"]
+        receipt_accessions = approved.keys() | quarantined.keys()
+        if approved.keys() & quarantined.keys() or accessions & receipt_accessions:
+            raise ValueError("acceptance receipts contain conflicting accession dispositions")
+        for row in receipt["stage_counts"]:
+            counts[row["family"], row["stage"]] += row["filings"]
+        accepted_batches.append(receipt)
+        shard_ids.update(receipt_shards)
+        accessions.update(receipt_accessions)
+        recovered.update(approved)
+        held.update(quarantined)
+    return dict(pins, raw_shard_sha256=sorted(shard_ids), recovered=recovered, held=held,
+                stage_counts=[{"family": lane, "stage": stage, "filings": count}
+                              for (lane, stage), count in sorted(counts.items())])
+
+
+def read_prior_receipt(path, expected_sha256):
+    data = Path(path).read_bytes()
+    if sha256(data).hexdigest() != expected_sha256:
+        raise ValueError(f"acceptance receipt digest differs: {path}")
+    return json.loads(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_checkout", type=Path)
     parser.add_argument("raw_shards", nargs="+", type=Path)
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("--portfolio-date", required=True, type=date.fromisoformat)
+    parser.add_argument("--prior-receipt", action="append", nargs=2, default=[],
+                        metavar=("PATH", "SHA256"), help="merge a verified disjoint batch from the same source pin")
     args = parser.parse_args()
+    prior_receipts = [read_prior_receipt(path, digest) for path, digest in args.prior_receipt]
     result = recover(args.source_checkout, args.source_revision, args.portfolio_date, args.raw_shards)
+    if prior_receipts:
+        result = merge_receipts(result, prior_receipts)
     print(json.dumps(result, sort_keys=True, indent=2))
 
 
