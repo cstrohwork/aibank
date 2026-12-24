@@ -160,7 +160,12 @@ def clean_name(t):
 def parse_page(text,spec):
     page,holder,scope,title,guard=spec
     cp=compact(text)
-    if HOLDERS[holder] not in cp or compact(title) not in cp or '114年12月31日' not in cp or BASIS not in cp or '不含ETF' not in cp or '受益憑證' not in cp:
+    combined=holder=='npif' and scope!='outsourced_domestic_equity'
+    # 2025-H2 NPIF prints a two-row header across equity and bond columns.
+    # Require both denominators separately for those two specific pages.
+    split='占全部股票占全部債券十大個股十大債券投資比率(%)投資比率(%)'
+    basis_ok=(split in cp) if combined else (BASIS in cp or (holder=='npif' and '占全部股票十大個股投資比率(%)' in cp))
+    if HOLDERS[holder] not in cp or compact(title) not in cp or '114年12月31日' not in cp or not basis_ok or '不含ETF' not in cp or '受益憑證' not in cp:
         raise StageError('page/holder/date/weight basis/exclusion mismatch '+str(page)+' '+repr(cp[:350]))
     if scope=='all_reported_equity' and ('自營前十大持有股票' in cp or '自營前十大持股' in cp or '委外投資' in cp):
         raise StageError('wrong total scope')
@@ -169,7 +174,10 @@ def parse_page(text,spec):
         # NPIF prior vintage has adjacent bond columns on first two pages. Capture
         # only the left equity cell; no bond names or weights enter stage.
         if holder=='npif' and scope!='outsourced_domestic_equity':
-            m=re.fullmatch(r'\s*([\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff \t]*?)\s+(\d{1,3}\.\d{2})\s+[^\d\s].*',line)
+            # Exact artifact layout: equity cells begin in column zero,
+            # whereas the right-side bond cells start indented (36 spaces).
+            # Left equity may occupy its own line (p1) or share right-side line (p2).
+            m=re.fullmatch(r'([\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff \t]*?)\s+(\d{1,3}\.\d{2})(?:\s+[^\d\s].*|\s*)',line)
         else:
             m=re.fullmatch(r'\s*([\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff \tA-Za-z().]+?)\s+(\d{1,3}\.\d{2})\s*',line)
         if not m: continue
