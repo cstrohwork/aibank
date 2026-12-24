@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 23,
+    "staged_distinct_issuers": 24,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -23,8 +23,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1096,
-    "issuer_periods": 65,
+    "staged_rows": 1135,
+    "issuer_periods": 68,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -724,6 +724,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
+    },
+    {
+      "cik": "0000016868",
+      "issuer": "CANADIAN NATIONAL RAILWAY CO",
+      "jurisdiction": "CA",
+      "form": "6-K",
+      "accession": "0000016868-26-000011",
+      "filed": "2026-02-04",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "US GAAP",
+      "reporting_currency": "CAD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/16868/000001686826000011/cni-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/16868/000001686826000011/0000016868-26-000011-index.htm",
+      "stage_commit": "4334557b4ee2b0073a8e59d320dbe95ad787d335",
+      "stage_blob": "84d084f3b913dd8450befec53a6e0ee5dc16e82c",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000016868/0000016868-26-000011.json",
+      "staged_rows": 39,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined annual 6-K US GAAP pending independent source/digest/overlap and bridge admission"
     }
   ],
   "sources": [
@@ -740,7 +770,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "20 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "24 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K now explicitly staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
@@ -806,5 +836,14 @@
     "cik": "0000717826",
     "url": "https://data.sec.gov/submissions/CIK0000717826.json",
     "result": "Web tool returned Internal Error: URL not accessible; no exact capture, no reconstructed bytes; continue cache-first."
+  },
+  "sec_context_benchmark": {
+    "source": "https://www.sec.gov/data-research/statistics-data-visualizations/reporting-issuers",
+    "observed": "2026-12-24",
+    "period": "2025 Q4–2026 Q3",
+    "foreign_domiciled_exchange_listed": 1184,
+    "adrs": 369,
+    "all_reporting_issuers": 7787,
+    "limitation": "Official aggregate categories only; not the eligible FPI/CIK roster, not additive for this project, and not a coverage denominator."
   }
 }
