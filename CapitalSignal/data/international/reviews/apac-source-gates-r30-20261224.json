@@ -1,0 +1,157 @@
+{
+  "schema_version": "international-source-lane-review-v1",
+  "as_of": "2026-12-24T11:02:00Z",
+  "baseline_inventory_commit": "ac9b44fcf03027cf119981c88a0fbc1641cc6322",
+  "baseline_inventory_pr": 158,
+  "source_only": true,
+  "canonical_release_verified": false,
+  "marketwide_ownership_denominator": null,
+  "run_totals": {
+    "qualified_source_documents_acquired": 0,
+    "qualified_source_positions_staged": 0,
+    "canonical_eligible": 0,
+    "underlying_payload_bytes_acquired": 0,
+    "manual_source_pdf_open_attempts": 1,
+    "manual_source_pdf_open_denials": 1,
+    "mechanical_source_acquisition_requests": 0,
+    "account_creation": 0
+  },
+  "new_sources": [
+    {
+      "source_id": "au_vision_active_super_option_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "statutory_option_portfolio_holdings",
+      "source_url": "https://www.visionsuper.com.au/investment/phd-downloads",
+      "license_url": "https://www.visionsuper.com.au/investment/phd-downloads",
+      "license_state": "unverified",
+      "license_conditions": "Provider index copyright footer reserves rights; disclaimer supplies product information and no affirmative commercial dataset licence or third-party authorization. Public disclosure is not a reuse grant.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "statutory semiannual (June 30 and December 31, within 90 days); separate voluntary quarterly option view",
+      "acquisition_route": "Metadata-only review; no underlying PDF, Excel or CSV requests.",
+      "constraints": "Option labels repeated in rendered index for responsive layouts, and some displayed document links duplicate. Count only distinct product-group/plan-option combinations, not distinct documents, exposures, or market securities. Vision groups Super and NCAP (10) and retirement pension (10); Active groups Super and TTR (7), retirement pension (4). Four underlying table CSV categories are separate overlapping downloads, not additional option portfolios. Provider mandate, fund/firm and pooled/underlying overlap must be reconciled if authorized.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "displayed_plan_option_combinations",
+          "scope": "Vision and Active Super public PHD index; product/plan-group × option labels",
+          "denominator": 31,
+          "processed": 0,
+          "detail": "Unique 20 Vision and 11 Active plan-option labels; zero underlying documents acquired."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "published_underlying_csv_table_labels",
+          "scope": "four table categories linked in same index (not additional options)",
+          "denominator": 4,
+          "processed": 0,
+          "detail": "No CSV acquired; schema and source dates not verified."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "evidence_urls": [
+        "https://www.visionsuper.com.au/investment/phd-downloads",
+        "https://www.visionsuper.com.au/investment/portfolio-holdings-information"
+      ],
+      "next_action": "Revisit only after source-specific commercial rights are established with existing authorized public access; no outreach, accounts or bypass."
+    },
+    {
+      "source_id": "au_wa_public_bank_account_investment_reports",
+      "jurisdiction": "AU",
+      "source_kind": "issuer_credit_counterparty_purchase_price_aggregates",
+      "source_url": "https://www.wa.gov.au/service/financial-management/financial-investment/public-bank-account-investments",
+      "license_url": null,
+      "license_state": "unverified",
+      "license_conditions": "No holdings-report-specific grant reviewed; no need to access payloads because metadata fails position grain.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "unknown",
+      "acquisition_route": "Metadata-only review; no underlying holdings report downloaded.",
+      "constraints": "Public Bank Account issuer/counterparty amount is aggregated purchase price which may represent multiple investments, not security-class-resolved market value/share quantity. Future Health Research and Innovation Fund is summarized by investment category.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "described_account_report_families",
+          "scope": "WA government public bank account service index",
+          "denominator": 2,
+          "processed": 0,
+          "detail": "Public Bank Account, Future Health Research and Innovation Fund; no qualifying security-position reports acquired."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "evidence_urls": [
+        "https://www.wa.gov.au/service/financial-management/financial-investment/public-bank-account-investments"
+      ],
+      "next_action": "Do not treat purchase-price/credit-counterparty/category sums as equity positions. Revisit only separately licensed source reports with security-specific grain."
+    },
+    {
+      "source_id": "ca_public_accounts_loans_investments_advances",
+      "jurisdiction": "CA",
+      "source_kind": "government_financial_accounting_balances_and_transactions",
+      "source_url": "https://open.canada.ca/data/en/dataset/6c0aa172-47ed-457a-a3f9-ed2eb3cd8d23",
+      "license_url": null,
+      "license_state": "unverified",
+      "license_conditions": "Indexed public open-data metadata exists but exact licence metadata not independently accessible on this run; no data payload acquired. Supporting official schema notes verify accounting scope.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "annual",
+      "acquisition_route": "Metadata and official supporting-document review only.",
+      "constraints": "Government public accounts financial accounting balances/transactions for loans, investments, advances/capital subscriptions, including adjustment/reclassification and Crown corporation balances; documented dimensions include accounting type and amount, not a fund/registered-shareholder position feed. Do not infer shares, a position-specific amendment or trade from an accounting amount/update.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "described_dataset",
+          "scope": "one public accounts catalogue item",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "No data CSV acquired; market position denominator unknown."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "evidence_urls": [
+        "https://open.canada.ca/data/en/dataset/6c0aa172-47ed-457a-a3f9-ed2eb3cd8d23",
+        "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pretplaceavance-loaninvestadvance/soutien-support-eng.html"
+      ],
+      "next_action": "Keep outside core ownership. Any separate accounting data only after exact licence, semantic and #75 classification review."
+    }
+  ],
+  "existing_source_attempts": [
+    {
+      "source_id": "jp_edinet_manual",
+      "source_record_id": "S100WWOW",
+      "source_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100WWOW.pdf",
+      "source_kind": "selected EDINET initial threshold notice indexed as public",
+      "timestamp_utc": "2026-12-24T10:59:12Z",
+      "source_license_url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+      "source_terms_url": "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html",
+      "acquisition_route": "One individually selected public PDF browser opening via indexed signed link; no machine acquisition, no API account",
+      "http_status": 403,
+      "visible_error": "AuthenticationFailed; Signature did not match",
+      "outcome": "access_denied_no_payload",
+      "downloaded_bytes": 0,
+      "normalized_source_facts": 0,
+      "source_positions_staged": 0,
+      "canonical_eligible": 0,
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "distinct_selected_source_documents",
+          "scope": "one individually selected but inaccessible notice; disjoint from prior S100WWO6/S100ZNRA/S100ZOBS/S100XZGY",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Do not count as inspected/staged or change prior verified EDINET 4-document sample."
+        }
+      ],
+      "notes": "Signed query token is not retained, altered or retried; no alternate path, auth workaround or scraped search-index facts staged. Only future lawful selected public manual access or already-authorized API can advance.",
+      "marketwide_ownership_denominator": null,
+      "carry_forward_prior_verified_receipt": "https://github.com/cstrohwork/aibank/pull/275"
+    }
+  ],
+  "handoff": "Metadata-only evidence; no new normalized holdings bundle or artifact; #75 alone owns canonical merge/release. Parent lane inventory owner may incorporate reviewed metadata/denominators, preserving unrelated sources and prior immutable receipts."
+}
