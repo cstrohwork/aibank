@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 try:
     from ownership_store import load_filing, open_store
-    from stage_ownership_acceptance import stage
+    from export_ownership_acceptance_overlay import stage
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
