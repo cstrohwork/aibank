@@ -15,13 +15,19 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=("787f04c3-b35d-4ef2-9e69-03105bde9265",
+IDS=("e81b3711-4808-4634-9f5a-761e6d519c16",
+"fc151403-27da-43ae-a058-a01fed06ad75",
+"99e55f12-2f85-46dc-b55c-9adc9614f8a5",
+"6db3136d-f3a5-44c4-a0ab-f4fc326bcc70",
+"9e825621-adf2-4ab8-a261-c5c3f24cd6a6",
+"fab1c32b-9c61-4249-8e7b-1ae17db756dc",)
+PRIOR_IDS=("787f04c3-b35d-4ef2-9e69-03105bde9265",
 "15f9026d-5d6a-42d6-95c0-6b685d039d8f",
 "4dc010d1-03ea-4482-b84c-5534a1b1d6fd",
 "9ecac2ff-42e2-4b97-9e64-9477a7648cbd",
 "370a7959-10e7-4e65-b3f8-48a975406dbd",
-"d269d12e-cd5a-479a-b1b4-f0335d520a2a",)
-PRIOR_IDS=("0c779b15-46d3-439e-8b4e-ae1bf9e90d81",
+"d269d12e-cd5a-479a-b1b4-f0335d520a2a",
+"0c779b15-46d3-439e-8b4e-ae1bf9e90d81",
 "d8746b01-e837-403a-8218-b016341cb6e8",
 "0ad972da-0d89-4af0-ad9b-0679dad315e9",
 "90d92140-011f-4b81-846e-508d7de7513d",
@@ -100,95 +106,131 @@ PRIOR_IDS=("0c779b15-46d3-439e-8b4e-ae1bf9e90d81",
 "70cf00f0-021a-4cd4-838c-19321756a67d",
 "01ba5711-e82c-4690-9161-22528316b4ca",
 "d4fe7a2c-7829-49e4-8abd-5d044a65cbdf",)
-assert len(set(IDS))==6 and len(set(PRIOR_IDS))==79 and not set(IDS)&set(PRIOR_IDS)
+assert len(set(IDS))==6 and len(set(PRIOR_IDS))==85 and not set(IDS)&set(PRIOR_IDS)
 INDEXED_EXPECTED={
-  "787f04c3-b35d-4ef2-9e69-03105bde9265": [
-    "2439Y",
-    "GB0007958233",
-    "2026-10-06",
-    "2026-10-08",
-    "2026-10-08",
-    "25946451",
-    "6.186297"
+  "e81b3711-4808-4634-9f5a-761e6d519c16": [
+    "8231G",
+    "GB00BYZN9041",
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-10",
+    "5200845",
+    "5.863263"
   ],
-  "15f9026d-5d6a-42d6-95c0-6b685d039d8f": [
-    "1793D",
-    "GB00BVFNZH21",
-    "2026-11-11",
-    "2026-11-13",
-    "2026-11-13",
-    "46959851",
-    "5.746886"
+  "fc151403-27da-43ae-a058-a01fed06ad75": [
+    "8364F",
+    "GB0001859296",
+    "2026-11-30",
+    "2026-12-02",
+    "2026-12-03",
+    "20242962",
+    "6.357612"
   ],
-  "4dc010d1-03ea-4482-b84c-5534a1b1d6fd": [
-    "9790Y",
-    "GB00BNLPYF73",
-    "2026-10-12",
-    "2026-10-14",
-    "2026-10-14",
-    "22070721",
-    "5.479875"
+  "99e55f12-2f85-46dc-b55c-9adc9614f8a5": [
+    "8532B",
+    "GB00BF5H9P87",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-04",
+    "56181064",
+    "13.810000"
   ],
-  "9ecac2ff-42e2-4b97-9e64-9477a7648cbd": [
-    "9630Y",
-    "GB0004536594",
-    "2026-10-09",
-    "2026-10-13",
-    "2026-10-14",
-    "11519416",
-    "5.245538"
-  ],
-  "370a7959-10e7-4e65-b3f8-48a975406dbd": [
-    "4363B",
-    "GB0004657408",
-    "2026-10-28",
+  "6db3136d-f3a5-44c4-a0ab-f4fc326bcc70": [
+    "4614B",
+    "GB00BYN59130",
     "2026-10-30",
     "2026-11-02",
-    "90715561",
-    "6.969052"
+    "2026-11-02",
+    "26104764",
+    "6.770000"
   ],
-  "d269d12e-cd5a-479a-b1b4-f0335d520a2a": [
-    "3743D",
-    "GB0004657408",
-    "2026-11-11",
-    "2026-11-13",
-    "2026-11-16",
-    "97664695",
-    "7.502329"
+  "9e825621-adf2-4ab8-a261-c5c3f24cd6a6": [
+    "4049C",
+    "GB00B2NDK765",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "4152082",
+    "10.980000"
+  ],
+  "fab1c32b-9c61-4249-8e7b-1ae17db756dc": [
+    "2056H",
+    "GB00BQS10J50",
+    "2026-12-10",
+    "2026-12-14",
+    "2026-12-14",
+    "7736889",
+    "8.665379"
   ]
 }
 assert set(INDEXED_EXPECTED)==set(IDS)
+INDEXED_NAMES={
+  "e81b3711-4808-4634-9f5a-761e6d519c16": [
+    "FUTURE PLC",
+    "JPMorgan Chase & Co."
+  ],
+  "fc151403-27da-43ae-a058-a01fed06ad75": [
+    "VISTRY GROUP PLC",
+    "JPMorgan Chase & Co."
+  ],
+  "99e55f12-2f85-46dc-b55c-9adc9614f8a5": [
+    "GREAT PORTLAND ESTATES P L C",
+    "BlackRock, Inc."
+  ],
+  "6db3136d-f3a5-44c4-a0ab-f4fc326bcc70": [
+    "DOMINO'S PIZZA GROUP PLC",
+    "BlackRock, Inc."
+  ],
+  "9e825621-adf2-4ab8-a261-c5c3f24cd6a6": [
+    "YOUNG & CO'S BREWERY PLC",
+    "BlackRock, Inc."
+  ],
+  "fab1c32b-9c61-4249-8e7b-1ae17db756dc": [
+    "GAMMA COMMUNICATIONS PLC",
+    "JPMorgan Chase & Co."
+  ]
+}
+assert set(INDEXED_NAMES)==set(IDS)
 INDEXED_COMPONENTS={
-  "787f04c3-b35d-4ef2-9e69-03105bde9265": {
-    "section7_attached_pct": "5.981298",
-    "section7_instrument_pct": "0.204999"
+  "e81b3711-4808-4634-9f5a-761e6d519c16": {
+    "section7_attached_pct": "2.114250",
+    "section7_instrument_pct": "3.749013",
+    "attached_voting_rights": "1875386",
+    "instrument_b2_rights": "3325459",
+    "instrument_b2_pct": "3.749013"
   },
-  "15f9026d-5d6a-42d6-95c0-6b685d039d8f": {
-    "section7_attached_pct": "0.422168",
-    "section7_instrument_pct": "5.324718"
+  "fc151403-27da-43ae-a058-a01fed06ad75": {
+    "section7_attached_pct": "0.796117",
+    "section7_instrument_pct": "5.561495",
+    "attached_voting_rights": "2534877",
+    "instrument_b2_rights": "17708085",
+    "instrument_b2_pct": "5.561495"
   },
-  "4dc010d1-03ea-4482-b84c-5534a1b1d6fd": {
-    "section7_attached_pct": "0.439434",
-    "section7_instrument_pct": "5.040441"
+  "99e55f12-2f85-46dc-b55c-9adc9614f8a5": {
+    "section7_attached_pct": "11.860000",
+    "section7_instrument_pct": "1.950000",
+    "attached_voting_rights": "48188777",
+    "instrument_b1_rights": "2431434",
+    "instrument_b1_pct": "0.590000",
+    "instrument_b2_rights": "5560853",
+    "instrument_b2_pct": "1.360000"
   },
-  "9ecac2ff-42e2-4b97-9e64-9477a7648cbd": {
-    "section7_attached_pct": "4.324922",
-    "section7_instrument_pct": "0.920616",
-    "attached_voting_rights": "9497710",
-    "instrument_b2_rights": "2021706",
-    "instrument_b2_pct": "0.920616"
+  "6db3136d-f3a5-44c4-a0ab-f4fc326bcc70": {
+    "section7_attached_pct": "4.970000",
+    "section7_instrument_pct": "1.800000",
+    "attached_voting_rights": "19153197",
+    "instrument_b1_rights": "6951567",
+    "instrument_b1_pct": "1.800000"
   },
-  "370a7959-10e7-4e65-b3f8-48a975406dbd": {
-    "section7_attached_pct": "1.763529",
-    "section7_instrument_pct": "5.205523",
-    "attached_voting_rights": "22955724",
-    "instrument_b2_rights": "67759837",
-    "instrument_b2_pct": "5.205523"
+  "9e825621-adf2-4ab8-a261-c5c3f24cd6a6": {
+    "section7_attached_pct": "10.980000",
+    "section7_instrument_pct": "0.000000",
+    "attached_voting_rights": "4152082"
   },
-  "d269d12e-cd5a-479a-b1b4-f0335d520a2a": {
-    "section7_attached_pct": "1.019317",
-    "section7_instrument_pct": "6.483012",
-    "attached_voting_rights": "13269379"
+  "fab1c32b-9c61-4249-8e7b-1ae17db756dc": {
+    "section7_attached_pct": "1.317394",
+    "section7_instrument_pct": "7.347985",
+    "attached_voting_rights": "1176236"
   }
 }
 assert set(INDEXED_COMPONENTS)==set(IDS)
@@ -317,6 +359,8 @@ def validate_indexed_facts(f):
     observed=tuple(f[k] for k in ('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'))
     if observed[:6]!=indexed[:6] or Decimal(observed[6])!=Decimal(indexed[6]):
         raise StageError('public search-index factual cross-check mismatch')
+    if tuple(f[k] for k in ('reported_issuer_name','reported_notifier_name'))!=tuple(INDEXED_NAMES[f['record_id']]):
+        raise StageError('public search-index identity cross-check mismatch')
     for k,v in INDEXED_COMPONENTS[f['record_id']].items():
         if f.get(k) is None or Decimal(f[k])!=Decimal(v):
             raise StageError('public search-index component cross-check mismatch')
@@ -327,7 +371,7 @@ def safe_failure(exc):
     message=str(exc)
     if re.fullmatch(r'missing or ambiguous standalone RNS publication date \(header_tokens=\d+, standalone=\d+, distinct_valid_days=\d+, split_candidates=\d+\)',message):
         return message
-    if message in {'missing or ambiguous bounded RNS header','invalid standalone RNS publication date candidate','public search-index factual cross-check mismatch','public search-index component cross-check mismatch','source shape or budget','ambiguous share-class table','unexpected aggregate column shape','source date chronology error','ambiguous public RNS identifier','document is not a recognizable TR-1 HTML filing','TR-1 HTML issuer/share-class ISIN mismatch','TR-1 HTML requires exactly one identifiable share-class row'}:
+    if message in {'missing or ambiguous bounded RNS header','invalid standalone RNS publication date candidate','public search-index factual cross-check mismatch','public search-index component cross-check mismatch','public search-index identity cross-check mismatch','source shape or budget','ambiguous share-class table','unexpected aggregate column shape','source date chronology error','ambiguous public RNS identifier','document is not a recognizable TR-1 HTML filing','TR-1 HTML issuer/share-class ISIN mismatch','TR-1 HTML requires exactly one identifiable share-class row'}:
         return message
     if message.startswith('unsupported disclosed date:'):
         return 'unparseable disclosed date (value withheld)'
@@ -363,10 +407,10 @@ def acquire(out):
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=safe_failure(e),source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding seventy-nine prior attempted record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding eighty-five prior attempted record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
-           source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),indexed_factual_crosscheck_fields=sum(7+len(INDEXED_COMPONENTS[e['record_id']]) for e in staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
+           source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),indexed_factual_crosscheck_fields=sum(9+len(INDEXED_COMPONENTS[e['record_id']]) for e in staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
            canonical_eligible_rows=0,canonical_merge_performed=False,raw_payload_redistributed=False)
     checkpoint.write_bytes(encode(r))
     return r
