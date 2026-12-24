@@ -82,7 +82,7 @@ def acquire(root):
 def parse_page(text,scope):
     page,title,weight_label,expected=SCOPES[scope]
     cp=compact(text)
-    basis_verified=(weight_label in cp or page==1 and '占整體股票' in cp and '投資比例(%)' in cp and '占整體債券投資比例(%)' in cp)
+    basis_verified=(weight_label in cp or page==1 and '占整體股票' in cp and '投資比例(%)' in cp and '占整體債券' in cp and cp.count('投資比例(%)')>=2 or page in (3,18) and weight_label.split('投資比例')[0] in cp and '投資比例(%)' in cp)
     if title not in cp or '115年6月30日' not in cp or not basis_verified:
         raise StageError('table title, date or weight basis mismatch: '+scope)
     # First table has the bond column pair too; second and third are equity only.
@@ -126,13 +126,13 @@ def stage(root):
     did=stable_id('source',SOURCE,RECORD,h)
     hid=stable_id('reported-entity',SOURCE,'public-service-pension-fund')
     common=dict(source_document_id=did,source=SOURCE,portfolio_as_of_date=ASOF,
-                original_public_filing_date=PUBLISHED,latest_position_specific_amendment_date=None,
+                original_public_filing_date=None,source_document_publication_date=PUBLISHED,latest_position_specific_amendment_date=None,
                 source_vintage_available_from=observed,source_vintage_availability_basis='observed exact PDF byte capture',
                 frequency='semiannual')
     doc=dict(**common,source_url=PDF,source_catalog_url=INDEX,source_catalog_sha256=None,prior_index_http_response_sha256=f['prior_index_http_response_sha256'],source_catalog_verification_basis=f['index_verification_basis'],
              source_record_id=RECORD,source_sha256=h,source_bytes=len(raw),jurisdiction='TW',source_license_url=LICENSE,
              source_license_statement=f['license_statement'],license_page_sha256=f['license_sha256'],attribution=ATTR,
-             retrieval_timestamp=observed,original_public_filing_date_basis='publisher official semiannual report list posting date, not trade or exact byte availability',
+             retrieval_timestamp=observed,source_document_publication_date_basis='publisher official semiannual report list posting date, not trade or exact byte availability',
              coverage_type=COVERAGE,source_row_denominator=30,source_coverage_denominator_basis='three top-ten tables, three overlapping scopes, 10 rows each; nonadditive',
              source_scope_denominators={k:10 for k in groups},marketwide_ownership_denominator=None,
              native_currency=None,source_payload_kind='licensed_original_pdf',
@@ -171,7 +171,7 @@ def stage(root):
         a=m['files'][name]
         if (b/name).read_bytes()!=payload or a['sha256']!=sha256_bytes(payload) or a['bytes']!=len(payload) or a['rows']!=count:
             raise StageError('immutable output digest/count mismatch '+name)
-    receipt=dict(source=SOURCE,source_sha256=h,source_bytes=len(raw),portfolio_as_of_date=ASOF,original_public_filing_date=PUBLISHED,
+    receipt=dict(source=SOURCE,source_sha256=h,source_bytes=len(raw),portfolio_as_of_date=ASOF,original_public_filing_date=None,source_document_publication_date=PUBLISHED,
      latest_position_specific_amendment_date=None,source_vintage_available_from=observed,source_requests=3,source_rows=30,
      source_scope_denominators={k:10 for k in groups},distinct_reported_names=len(set(n for rows in groups.values() for n,_ in rows)),
      source_scope_weight_sum_pct={k:format(sum(Decimal(p) for _,p in rows),'f') for k,rows in groups.items()},
@@ -185,3 +185,4 @@ if __name__=='__main__':
     p.add_argument('mode',choices=('acquire','stage'));p.add_argument('root',type=pathlib.Path)
     a=p.parse_args()
     (acquire if a.mode=='acquire' else stage)(a.root)
+
