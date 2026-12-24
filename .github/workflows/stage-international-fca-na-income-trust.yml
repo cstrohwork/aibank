@@ -1,0 +1,56 @@
+name: Verify one public NSM North American Income Trust portfolio
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-fca-na-income-trust.yml'
+      - 'scripts/stage_fca_na_income_trust.py'
+      - 'tests/test_fca_na_income_trust.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-fca-na-income-trust-r29'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_na_income_trust.py
+            tests/test_fca_na_income_trust.py
+            tests/test_international_ownership_stage.py
+      - name: Preflight PDF tool and exact source adapter tests
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          command -v pdftotext
+          python -m unittest discover -s tests -p 'test_fca_na_income_trust.py' -v
+          python -m unittest discover -s tests -p 'test_international_ownership_stage.py' -v
+          python -m py_compile scripts/stage_fca_na_income_trust.py
+      - name: One source acquisition and no-network immutable checkpoint replay
+        run: |
+          python scripts/stage_fca_na_income_trust.py na-income-handoff
+          python scripts/stage_fca_na_income_trust.py na-income-handoff
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('na-income-handoff');r=json.loads((root/'receipt.json').read_text())
+          assert r['attempted_records']==1 and r['http_status']=='200'
+          assert not r['canonical_merge_performed'] and r['canonical_eligible_rows']==0
+          assert r['staged']['counts']=={'entities':1,'positions':50,'securities':50,'quarantined':50,'source_documents':1}
+          assert not list(root.rglob('*.pdf'))
+          PY
+      - name: Retain factual stage and source receipt only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uk-na-income-trust-source-stage-${{ github.run_id }}
+          path: na-income-handoff
+          if-no-files-found: warn
+          retention-days: 90
