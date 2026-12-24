@@ -7,13 +7,14 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 20,
+    "staged_distinct_issuers": 21,
     "staged_jurisdictions": [
       "AU",
       "CA",
       "CH",
       "DE",
       "DK",
+      "FI",
       "FR",
       "GB",
       "IN",
@@ -22,8 +23,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 974,
-    "issuer_periods": 56,
+    "staged_rows": 1021,
+    "issuer_periods": 59,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -633,6 +634,36 @@
       "cache_blob": "0da9a838302139270045a38b0cbd864dd015559f",
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
+    },
+    {
+      "cik": "0000924613",
+      "issuer": "NOKIA CORP",
+      "jurisdiction": "FI",
+      "form": "20-F",
+      "accession": "0001628280-26-015034",
+      "filed": "2026-03-05",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB and adopted by EU",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/0001628280-26-015034-index.html",
+      "stage_commit": "89a7458bbb01d2da5354b5abe4e63042741db21b",
+      "stage_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000924613/0001628280-26-015034.json",
+      "staged_rows": 47,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending source/digest/cache overlap and bridge review"
     }
   ],
   "sources": [
@@ -710,5 +741,10 @@
     "direct": "ConnectionError NameResolutionError: Failed to resolve data.sec.gov ([Errno -3] Temporary failure in name resolution)",
     "result": "No fabricated or reconstructed capture; reuse exact cached JSON from existing authorized bulk archive when accessible. No new acquisition job."
   },
-  "constraints": "No local normalized rows admitted, no holdings join, no production changes; #84 owns admission/release."
+  "constraints": "No local normalized rows admitted, no holdings join, no production changes; #84 owns admission/release.",
+  "submission_capture_attempt_latest": {
+    "cik": "0000717826",
+    "url": "https://data.sec.gov/submissions/CIK0000717826.json",
+    "result": "Web tool returned Internal Error: URL not accessible; no exact capture, no reconstructed bytes; continue cache-first."
+  }
 }
