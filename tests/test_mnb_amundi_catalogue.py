@@ -121,10 +121,20 @@ class Test(unittest.TestCase):
     with self.assertRaises(ValueError):a.parse_text(q,t.replace('ISIN azonosító','ISIN kódja'))
  def test_final_adjacent_exact_allowlist(self):
   r=replace(a.REPORTS[0],row_count=2,totals=(100,250),nav=(110,260))
-  t=fixture(r).replace('ISIN kódja:', 'Névértéke: 1 (egy),-Ft ISIN azonosító:').replace('Issuer One - US67066G1040   US67066G1040','source labelLU0568582299')
+  t=fixture(r).replace('ISIN kódja:', 'Névértéke: 1 (egy),-Ft ISIN azonosító:').replace('Issuer One - US67066G1040   US67066G1040','source labelDE000A2QP4D2')
   t+=' '+ ' '.join(isin+' '+' '.join(f'{v:,}'.replace(',',' ') for v in vals) for isin,vals in a.UNIT_COUNTS[r.attachment].items())
-  self.assertEqual(a.parse_text(r,t)['reported_rows'][0]['reported_isin'],'LU0568582299')
-  with self.assertRaises(ValueError):a.parse_text(r,t.replace('source labelLU0568582299','source labelUS67066G1040'))
+  self.assertEqual(a.parse_text(r,t)['reported_rows'][0]['reported_isin'],'DE000A2QP4D2')
+  with self.assertRaises(ValueError):a.parse_text(r,t.replace('source labelDE000A2QP4D2','source labelUS67066G1040'))
+ def test_wrapped_exact_value_and_identifier_pairs_fail_closed(self):
+  r=a.REPORTS[0]
+  for line in ('  LU0568582299  0    173 342 502    P','  LU0568582299'):
+   lines=[line] if 'P' in line else [line,'  printed label continuation     0    173 342 502    P']
+   f=a.wrapped_row(r,lines,0)
+   self.assertEqual(f['reported_values'],[0,173342502])
+   self.assertIsNone(f['reported_security_name'])
+  with self.assertRaises(ValueError):a.wrapped_row(r,['LU0568582299','label    0    173 342 503    P'],0)
+  with self.assertRaises(ValueError):a.wrapped_row(r,['LU0568582299','other ID US67066G1040   0    173 342 502'],0)
+  with self.assertRaises(ValueError):a.wrapped_row(r,['0    173 342 502','LU0568582299','0    173 342 502'],1)
  def test_portal_exact_date_and_catalogue_count(self):
   names=[r.filename for r in a.REPORTS]+[f'Amundi_Fund{i}_Feleves_jelentes_20260630'+('_' if i==0 else '')+'.pdf' for i in range(6)]
   raw=(' '.join([a.RECORD,a.REG,'Amundi','2026.I.féléves','hu-HU','Eredeti','Publikálás dátuma : 2026.08.27. 17:59:25',*names,*[r.attachment for r in a.REPORTS]])).encode()

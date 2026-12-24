@@ -74,11 +74,17 @@ UNIT_COUNTS={
 KNOWN_UNIT_LINKS={
  'HU0000706668':dict(source_record_key='K433095/2026:934823',reported_fund_unit_series='I',reported_fund_unit_isin='HU0000706668',basis='prior_original_report_class_metadata_exact_isin',canonical_entity_id=None),
 }
+# Recovery is restricted to both failed originals and exact prior archive digests.
+FAILED_RAW={
+ '934827':'c234b779d3992bad393388ca715f8f987aad4b1dbea165e6615a1545e71cf821',
+ '934828':'016d1f4f31e0ff058a6027052359e5ce332f50c3461b10f13711c9aa2b591d88',
+}
+FAILED_META='06f2180670a731514128707df8cbb7533ae0ae0a95557ad1bb6e4565e332c7c5'
 def get(url):
  if url not in {META,*(r.url for r in REPORTS)}:raise ValueError('URL not allowlisted')
  with tempfile.TemporaryDirectory() as td:
   p=Path(td)/'source'
-  proc=subprocess.run(['curl','--silent','--show-error','--max-time','40','--max-filesize',str(LIMIT),'--retry','1','--retry-delay','2','--retry-max-time','60','--write-out','%{http_code}','--output',str(p),url],capture_output=True,text=True,timeout=100)
+  proc=subprocess.run(['curl','--silent','--show-error','--max-time','40','--max-filesize',str(LIMIT),'--retry','0','--retry-delay','2','--retry-max-time','60','--write-out','%{http_code}','--output',str(p),url],capture_output=True,text=True,timeout=100)
   if proc.returncode or proc.stdout.strip()!='200':raise ValueError('source request failed '+proc.stdout.strip())
   raw=p.read_bytes()
   if not 0<len(raw)<=LIMIT:raise ValueError('source missing/oversized')
@@ -99,6 +105,29 @@ ID=r'[A-Z]{2}[A-Z0-9]{9}[0-9]'
 ROW=re.compile(r'^\s*(.+?)\s+('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
 ROW_ADJACENT=re.compile(r'^\s*(.+?)('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
 ADJACENT_ALLOWLIST={('934825','LU2052290272'),('934829','DE000A0H08J9'),('934827','LU0568582299'),('934827','DE000A2QP4D2'),('934828','XS2849506402')}
+# Exact affected printed identifiers and independently checked cells. A wrapped
+# row may omit the name in extracted layout: retain its ISIN only, never guess.
+WRAPPED_CELLS={
+ '934827':{'LU2052290272':(21617,21267),'LU2052288532':(210588669,0),'LU0568582299':(0,173342502),'LU1452600270':(239510548,241182488),'ES0177542018':(0,75756960),'DE000A0Q4R36':(91857623,0),'IE00BYXYYN70':(140374163,0)},
+ '934828':{'LU2052290272':(549377354,0),'LU2052288532':(439629345,0),'LU1452600270':(509103623,0)},
+}
+def wrapped_row(r,lines,i):
+ line=lines[i]; hits=re.findall(ID,line)
+ if len(hits)!=1:return None
+ isin=hits[0];vals=WRAPPED_CELLS.get(r.attachment,{}).get(isin)
+ if vals is None:return None
+ # Verify the independently read literal value pair on this physical text line
+ # or an immediate adjacent continuation line; reject a different security ID.
+ x,y=(f'{v:,}'.replace(',',' ') for v in vals)
+ pair=re.compile(r'(?<!\d)'+re.escape(x)+r'\s{2,}'+re.escape(y)+r'(?!\d)')
+ candidates=[]
+ for j in range(max(0,i-1),min(len(lines),i+2)):
+  other=lines[j]
+  if any(k!=isin for k in re.findall(ID,other)):continue
+  if pair.search(other):candidates.append(j)
+ if len(candidates)!=1:raise ValueError('wrapped ISIN/value pair absent or ambiguous: '+isin)
+ if not valid_isin(isin):raise ValueError('wrapped source ISIN invalid')
+ return dict(reported_security_name=None,reported_isin=isin,reported_values=list(vals),isin_checksum_valid=True)
 def parse_text(r,txt):
  txt=txt.replace('\u00a0',' ').replace('\u202f',' ')
  flat=' '.join(txt.split())
@@ -125,7 +154,14 @@ def parse_text(r,txt):
  table=re.split(r'V\.\s+Elemzés',sec[1],maxsplit=1)[0]
  if not all(x in table for x in ('ISIN','2025.12.31','2026.06.30')):raise ValueError('table date headings absent')
  rows=[]
- for line in table.splitlines():
+ lines=table.splitlines()
+ for i,line in enumerate(lines):
+  # A wrapped row with an identifier but no same-line amount is permitted
+  # only in the exact two previously failed original reports.
+  if r.attachment in WRAPPED_CELLS and any(isin in line for isin in WRAPPED_CELLS[r.attachment]):
+   wrapped=wrapped_row(r,lines,i)
+   if wrapped is not None:
+    rows.append(wrapped);continue
   if re.search(ID+r'\s+\d',line):
    m=ROW.fullmatch(line)
    if not m:
@@ -223,16 +259,18 @@ def batch(root):
    f=json.loads((root/'staged'/s['bundle']/'source.json').read_text())
    if stage(f,root/'staged')!=s:raise ValueError('offline replay mismatch')
   return receipt
- r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=8,source_requests=0,maximum_network_attempts=2*(len(REPORTS)+1),canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
+ r=dict(source=SOURCE,selected_documents=len(REPORTS),catalogue_report_links=8,source_requests=0,maximum_network_attempts=len(REPORTS)+1,prior_failed_artifact_id=17741782371,expected_raw_pdf_sha256=FAILED_RAW,prior_raw_metadata_sha256=FAILED_META,canonical_eligible=0,canonical_merge_performed=False,raw_payload_redistributed=False,market_denominator=None,license_url=HOME,staged=[],failed=[])
  start=time.monotonic();meta=None
  try:
   r['source_requests']+=1;meta,_=get(META);r.update(raw_metadata_sha256=sha(meta),raw_metadata_bytes=len(meta));parse_meta(meta)
+  if sha(meta)!=FAILED_META:raise ValueError('recovery metadata raw hash changed')
  except Exception as e:r['failed'].append(dict(source='metadata',error=type(e).__name__+': '+str(e)[:200]));meta=None
  if meta is not None:
   for report in REPORTS:
    digests={}
    try:
     time.sleep(1);r['source_requests']+=1;pdf,at=get(report.url);digests.update(raw_pdf_sha256=sha(pdf),raw_pdf_bytes=len(pdf))
+    if sha(pdf)!=FAILED_RAW[report.attachment]:raise ValueError('recovery raw PDF hash changed')
     try:
      f=parsed(report,meta,pdf,at)
      if parsed(report,meta,pdf,at)!=f:raise ValueError('source parse replay mismatch')
