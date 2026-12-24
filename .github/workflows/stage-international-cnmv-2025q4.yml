@@ -1,0 +1,61 @@
+name: Verify CNMV December 2025 source vintage r29
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'scripts/stage_cnmv_2025q4.py'
+      - 'tests/test_stage_cnmv_2025q4.py'
+      - '.github/workflows/stage-international-cnmv-2025q4.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-cnmv-2025q4-r29-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_cnmv_cis.py
+            scripts/fetch_cnmv_vintage.py
+            scripts/stage_cnmv_2025q4.py
+            tests/test_cnmv_cis.py
+            tests/test_fetch_cnmv_vintage.py
+            tests/test_stage_cnmv_2025q4.py
+      - name: Source gate and immutable replay regressions
+        run: |
+          python -m unittest discover -s tests -p 'test_*cnmv*.py' -v
+          python -m py_compile scripts/stage_cnmv_2025q4.py scripts/stage_cnmv_cis.py
+      - name: One bounded source capture and source-to-stage reconciliation
+        run: |
+          set -euo pipefail
+          mkdir cnmv-q4-handoff
+          python scripts/stage_cnmv_2025q4.py cnmv-q4-handoff > "$RUNNER_TEMP/receipt-first.json"
+          python scripts/stage_cnmv_2025q4.py cnmv-q4-handoff > "$RUNNER_TEMP/receipt-replay.json"
+          cmp "$RUNNER_TEMP/receipt-first.json" "$RUNNER_TEMP/receipt-replay.json"
+          python - <<'PY'
+          import pathlib,json,hashlib
+          r=pathlib.Path('cnmv-q4-handoff')
+          q=json.loads((r/'receipt.json').read_text())
+          d=q['source_capture']; assert q['canonical_merge_performed'] is False and q['canonical_eligible_rows']==0
+          assert d['report_month']=='202512' and d['source_requests']==3 and len(d['catalogue_month_labels'])==12
+          if q.get('verified_receipt'):
+              source=r/'capture/source.zip'; raw=r/'staged/es_cnmv_cis_quarterly'/d['source_sha256']/'source.zip'
+              assert hashlib.sha256(source.read_bytes()).hexdigest()==hashlib.sha256(raw.read_bytes()).hexdigest()==d['source_sha256']
+              source.unlink()
+          else:
+              assert q['source_grain_exclusion']=='monthly_registry_nav_metadata_not_positions' and q['position_denominator'] is None
+          PY
+      - name: Retain exact source and evidence for independent #75 review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnmv-2025q4-r29-issue75-${{ github.run_id }}
+          path: cnmv-q4-handoff/
+          retention-days: 90
+          if-no-files-found: warn
