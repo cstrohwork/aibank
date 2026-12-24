@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -26,6 +27,11 @@ DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") a
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
 START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
+# A numeric company-name ending may be merged with a superscript footnote
+# by the layout extraction. Recover it only from independently checked PDF
+# typography, not the generic optional numeric suffix matcher.
+NUMERIC_SAS = re.compile(r"^, la société par actions simplifiée ([^()]{2,180}?\s+\d{2,})\s*\(", re.I)
+NUMERIC_SAS_TEXT = re.compile(r"la société par actions simplifiée [^()]{2,180}?\s+\d{2,}\s*\(", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
 # A source may make an individually crossed threshold declaration without
 # an address. Only the explicit Swiss-law subject + AG suffix + declaration
@@ -65,7 +71,46 @@ def source_url(row: dict) -> str:
 def qty(s): return int(s.replace(" ", ""))
 
 
-def parser(text: str, row: dict, source_id: str):
+def numeric_sas_footnotes(bbox: str, text: str):
+    """Map exact fused numeric names to a geometric superscript proof.
+    Name must follow the explicit SAS phrase on one PDF line, the marker must
+    be a separate raised small digit word adjacent to a full-sized numeric
+    token, the address must immediately follow, and a matching control note
+    must exist once. Do not extract the note's personal names.
+    """
+    proofs = {}
+    duplicates = set()
+    for line in ET.fromstring(bbox).iter():
+        if line.tag.rsplit("}",1)[-1] != "line":
+            continue
+        words = list(line)
+        tokens = [(w.text or "") for w in words]
+        for i in range(len(tokens)-5):
+            if [x.lower() for x in tokens[i:i+5]] != ["la","société","par","actions","simplifiée"]:
+                continue
+            for j in range(i+6,len(tokens)-2):
+                if not (re.fullmatch(r"\d{2,}",tokens[j]) and
+                        re.fullmatch(r"\d{1,2}",tokens[j+1]) and tokens[j+2].startswith("(")):
+                    continue
+                if any("(" in t or ")" in t for t in tokens[i+5:j]):
+                    continue
+                x,m = words[j],words[j+1]
+                get = lambda w,k: float(w.attrib[k])
+                xh=get(x,"yMax")-get(x,"yMin"); mh=get(m,"yMax")-get(m,"yMin")
+                if not (xh>0 and 0.4*xh<=mh<=0.8*xh and get(m,"yMin")<get(x,"yMin")
+                        and get(m,"yMax")<get(x,"yMax") and -0.5<=get(m,"xMin")-get(x,"xMax")<=2):
+                    continue
+                marker=tokens[j+1]
+                if len(re.findall(r"(?m)^\s*"+marker+r"\s+Société contrôlée\b",text))!=1:
+                    continue
+                name=" ".join(tokens[i+5:j+1])
+                fused=name+marker
+                if fused in proofs: duplicates.add(fused)
+                proofs[fused]=name
+    return {k:v for k,v in proofs.items() if k not in duplicates}
+
+
+def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     head = HEADER.search(text)
     if not head:
         raise StageError("unrecognized AMF notice header")
@@ -179,6 +224,13 @@ def parser(text: str, row: dict, source_id: str):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
         name=(swiss or holder or bare or plural_holder)[1].strip()
+        numeric_sas = NUMERIC_SAS.match(fragment)
+        if numeric_sas:
+            proved=(numeric_name_evidence or {}).get(numeric_sas[1])
+            if not proved:
+                reject("numeric_declarant_name_footnote_unresolved", declaration_ordinal=i)
+                continue
+            name="par actions simplifiée "+proved
         legal_form = "AG" if swiss else None
         # The source may specify a legal form before the name ("la société
         # anonyme NAME") or include an explicit LLLP suffix. These are source
@@ -206,6 +258,8 @@ def parser(text: str, row: dict, source_id: str):
         elif sas_form:
             name = sas_form[1].strip()
             legal_form = "société par actions simplifiée"
+            if numeric_sas:
+                legal_basis = "literal numeric name resolved from adjacent raised footnote in PDF word geometry; not a parent identification"
         elif swiss_anonymous:
             name = swiss_anonymous[1].strip()
             legal_form = "société anonyme"
@@ -233,12 +287,21 @@ def parser(text: str, row: dict, source_id: str):
                 legal_basis = "literal LP suffix and linked general-partner footnote; not a canonical parent identification"
         elif re.search(r"(?i)\bCorporation$", name):
             legal_form = "Corporation"
-        if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+        # A suffixless but explicitly addressed legal-company declaration can
+        # report an individual crossing. Require both individual clauses, an
+        # expressly non-crossing separate company and the exact same holder's
+        # four corroborating amounts in the source table. No parent allocation.
+        individual_addressed = bool(holder and not re.search(r"\b(?:concert|et)\b",name,re.I) and re.fullmatch(r"[A-Za-z][A-Za-z0-9,.&'’ -]{1,150}",name)
+            and re.match(r"^, la société "+re.escape(name)+r"\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment,re.I)
+            and "Ce franchissement de seuil" in fragment
+            and re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0],re.I)
+            and re.search(r"[AÀ] cette occasion, la société (?!"+re.escape(name)+r"\b)[^()]{2,180}\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I))
+        if not legal_form and not individual_addressed and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
-        crossing=(INDIVIDUAL_CROSS if swiss else CROSS).search(fragment)
+        crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
         declaration_body=fragment.split("Ce franchissement de seuil",1)[0]
-        if swiss and "Ce franchissement de seuil" not in fragment:
+        if (swiss or individual_addressed) and "Ce franchissement de seuil" not in fragment:
             reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
             continue
         amounts=list(amount.finditer(declaration_body))
@@ -263,6 +326,12 @@ def parser(text: str, row: dict, source_id: str):
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
             continue
         cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
+        if individual_addressed:
+            table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if len(table)!=1 or (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))!=(shares,cp,voting,vp):
+                reject("individual_holder_table_not_corroborated",declaration_ordinal=i)
+                continue
+            legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
@@ -331,6 +400,7 @@ def parser(text: str, row: dict, source_id: str):
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
@@ -372,7 +442,15 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
     source_id=stable_id("source",SOURCE,url,digest)
     txt=subprocess.run(["pdftotext","-layout",str(pdf),"-"],capture_output=True,
         check=True,timeout=30).stdout.decode("utf-8")
-    rows,entities,securities,quarantines,meta=parser(txt,row,source_id)
+    numeric_name_evidence={}
+    if NUMERIC_SAS_TEXT.search(" ".join(txt.split())):
+        try:
+            bbox=subprocess.run(["pdftotext","-bbox-layout",str(pdf),"-"],capture_output=True,check=True,timeout=30).stdout.decode("utf-8")
+            numeric_name_evidence=numeric_sas_footnotes(bbox,txt)
+        except (subprocess.SubprocessError, UnicodeError, ET.ParseError, ValueError, KeyError):
+            # No typography proof: normalize neither the truncated nor fused name.
+            pass
+    rows,entities,securities,quarantines,meta=parser(txt,row,source_id,numeric_name_evidence)
     doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"FR",
         "source_url":url,"source_sha256":digest,"source_record_id":row["uin_idt_uin"],
         "source_index_sha256":index_sha,"source_dataset_url":DATASET,
@@ -385,5 +463,6 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
             "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
             "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
     return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
+
 
 
