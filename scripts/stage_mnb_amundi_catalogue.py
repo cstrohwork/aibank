@@ -32,6 +32,8 @@ class Report:
  strategy_date:str|None=None
  additional_unit_classes:tuple[tuple[str,str],...]=()
  type_change_period:str|None=None
+ inactive_series:tuple[str,...]=()
+ bare_isin_label:bool=False
  @property
  def url(self):return ROOT+'/downloadkozzetetel?did='+RECORD+'&id='+self.attachment
  @property
@@ -39,11 +41,13 @@ class Report:
 PREVIOUS_REPORTS=(
  Report('934804','Amundi_Diszruptiv_Alap_Feleves_jelentes_20260630.pdf','Amundi Diszruptív Vállalatok Vegyes Értékpapíralap','HU0000721949',31,(6077515839,5238068051),(6155607757,5317915216),'2026-01-19'),
  Report('934806','Amundi_Feltorekvo_Piaci_Alap_Feleves_jelentes_20260630.pdf','Amundi Feltörekvő Piaci Vegyes Alapok Alapja','HU0000710348',26,(1449666908,1769145421),(1507533129,1876621142)),
-)
-# The already acquired 934804, 934806 and 934807 are never selected in this batch.
-REPORTS=(
  Report('934805','Amundi_Explorer_Alap_Feleves_jelentes_20260630.pdf','Amundi Explorer Abszolút Hozamú Alap','HU0000715248',74,(7429145647,7894950987),(7723062583,8302747219),additional_unit_classes=(('I','HU0000711296'),)),
  Report('934808','Amundi_Jovo_Infrastrukturaja_Alap_Feleves_jelentes_20260630.pdf','Amundi Jövő Infrastruktúrája Vegyes Értékpapíralap','HU0000717418',61,(3023821818,3639916938),(3043318372,4103403180),type_change_period='2026H1'),
+)
+# Final two disjoint PDF attachments in the pinned seven-report catalogue.
+REPORTS=(
+ Report('934809','Amundi_Klimatudatos_Alap_Feleves_jelentes_20260630.pdf','Amundi Klímatudatos Vegyes Alapok Alapja','HU0000726211',13,(3416959369,2736769560),(3444844962,2826085925),additional_unit_classes=(('I','HU0000726229'),),inactive_series=('I',)),
+ Report('934810','Amundi_Kor_Trend_Alap_Feleves_jelentes_20260630.pdf','Amundi Kor Trend Vegyes Alapok Alapja','HU0000721931',9,(2844512023,2221143391),(2839689543,2266157022),bare_isin_label=True),
 )
 def get(url):
  if url not in {META,*(r.url for r in REPORTS)}:raise ValueError('URL not allowlisted')
@@ -76,7 +80,9 @@ def parse_text(r,txt):
  # Verify explicit series-to-ISIN labels in the fund metadata; these are NOT
  # underlying position identities and do not multiply portfolio observations.
  for series,isin in classes:
-  if not re.search(r'[„“"]'+series+r'[”"“]\s*sorozat\s+ISIN\s+kódja\s*:\s*'+isin+r'\b',flat):
+  inactive=r'\s*\(nem aktív sorozat\)' if series in r.inactive_series else ''
+  label=r'ISIN\s+' if r.bare_isin_label else r'ISIN\s+kódja\s*:\s*'
+  if not re.search(r'[„“"]'+series+r'[”"“]\s*sorozat'+inactive+r'\s+'+label+isin+r'\b',flat):
    raise ValueError('explicit fund-unit class label mismatch')
  if r.type_change_period and not all(x in flat for x in ('2026. I. félév során','alapok alapja helyett vegyes értékpapíralap')):
   raise ValueError('fund type change period evidence missing')
@@ -105,7 +111,7 @@ def parse_text(r,txt):
   if f'{total:,}'.replace(',',' ') not in flat or f'{nav:,}'.replace(',',' ') not in flat:raise ValueError('reported NAV/total absent')
  # Mixed positions, including openly named fund units, not direct common shares by default.
  return dict(reported_fund_name=r.fund,reported_manager_name=MANAGER,manager_registry_id=REG,
-  reported_unit_share_classes=[dict(reported_isin=isin,reported_series=series,active=True) for series,isin in classes],
+  reported_unit_share_classes=[dict(reported_isin=isin,reported_series=series,active=series not in r.inactive_series) for series,isin in classes],
   reported_portfolio_dates=list(DATES),reported_fund_currency='HUF',valuation_currency='HUF',
   reported_security_values=list(r.totals),reported_nav=list(r.nav),reported_rows=rows,
   report_prepared_date='2026-08-27',source_document_publication_date='2026-08-27',
