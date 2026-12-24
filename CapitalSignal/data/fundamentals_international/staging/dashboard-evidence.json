@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 26,
-  "staged_reviewed_rows": 1224,
-  "staged_periods": 74,
-  "validated_reconciliations": 552,
+  "staged_issuers": 27,
+  "staged_reviewed_rows": 1275,
+  "staged_periods": 77,
+  "validated_reconciliations": 578,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -479,6 +479,23 @@
         "balance": 12,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0001639920",
+      "country": "LU",
+      "currency": "EUR",
+      "rows": 51,
+      "stage_commit": "cbdfada8866fb5213147f1fe948a5958c0f703cc",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001639920/0001628280-26-006874.json",
+      "blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "source": "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm",
+      "status": "Producer reviewed; comparative reclassifications, parent equity mapping, independent source/digest/cache overlap and bridge admission pending",
+      "reconciliations": 26,
+      "group_counts": {
+        "income": 21,
+        "balance": 12,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -538,12 +555,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "1daac51556f3dc913a9976f1f1f7c69c5166b4ed",
-    "blob": "a1dafaad8f6c921c7885617b93bc30bfa48c803f",
+    "stage_commit": "1d1bef5a654c6985a077da091e778a178686fcd5",
+    "blob": "2daf130b49d664b9159d857f1c0ccfd5a43a6bc3",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 25,
-    "staged_jurisdictions": 13,
+    "prior_receipts_retained": 26,
+    "staged_jurisdictions": 14,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
