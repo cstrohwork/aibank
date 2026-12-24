@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 31,
+    "staged_distinct_issuers": 32,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -26,8 +26,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1487,
-    "issuer_periods": 89,
+    "staged_rows": 1538,
+    "issuer_periods": 92,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -967,6 +967,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reconciled; independent source/digest/cache overlap and native bridge admission pending"
+    },
+    {
+      "cik": "0001973239",
+      "issuer": "ARM HOLDINGS PLC /UK",
+      "jurisdiction": "GB",
+      "form": "20-F",
+      "accession": "0001973239-26-000097",
+      "filed": "2026-05-26",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "US GAAP",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/0001973239-26-000097-index.htm",
+      "stage_commit": "58ea1606fd3005a53346f3f8c5b603863c778be8",
+      "stage_blob": "7974d8643ddd8f7f086784d4255e312aa3e38b24",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001973239/0001973239-26-000097.json",
+      "staged_rows": 51,
+      "cache_blob": "1fe659d46524d6960bd520891fbc36bc7e20155b",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reconciled US GAAP; exact compressed cache located, decoded overlap and independent source/digest/basis bridge admission pending"
     }
   ],
   "sources": [
@@ -983,7 +1013,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "30 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "32 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
