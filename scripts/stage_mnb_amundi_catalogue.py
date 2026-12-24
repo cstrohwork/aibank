@@ -35,6 +35,7 @@ class Report:
  inactive_series:tuple[str,...]=()
  bare_isin_label:bool=False
  record_id:str='K433089/2026'
+ type_change_effective_date:str|None=None
  @property
  def url(self):return ROOT+'/downloadkozzetetel?did='+self.record_id+'&id='+self.attachment
  @property
@@ -46,13 +47,20 @@ PREVIOUS_REPORTS=(
  Report('934808','Amundi_Jovo_Infrastrukturaja_Alap_Feleves_jelentes_20260630.pdf','Amundi Jövő Infrastruktúrája Vegyes Értékpapíralap','HU0000717418',61,(3023821818,3639916938),(3043318372,4103403180),type_change_period='2026H1'),
  Report('934809','Amundi_Klimatudatos_Alap_Feleves_jelentes_20260630.pdf','Amundi Klímatudatos Vegyes Alapok Alapja','HU0000726211',13,(3416959369,2736769560),(3444844962,2826085925),additional_unit_classes=(('I','HU0000726229'),),inactive_series=('I',)),
  Report('934810','Amundi_Kor_Trend_Alap_Feleves_jelentes_20260630.pdf','Amundi Kor Trend Vegyes Alapok Alapja','HU0000721931',9,(2844512023,2221143391),(2839689543,2266157022),bare_isin_label=True),
-)
-
-# Initial two disjoint attachments in the second eight-report catalogue.
-REPORTS=(
  Report('934823','Amundi_Kozep-Europai_Reszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Közép-Európai Részvény Alap','HU0000701891',39,(23067613600,24034619465),(23665802814,24192589837),additional_unit_classes=(('C','HU0000704143'),('I','HU0000706668')),inactive_series=('C',),record_id=RECORD),
  Report('934830','Amundi_USA_Devizareszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi USA Devizarészvény Alapok Alapja','HU0000701883',28,(16781931121,16069830098),(17326919732,16156331004),additional_unit_classes=(('C','HU0000712641'),('I','HU0000706684')),inactive_series=('C',),record_id=RECORD),
 )
+
+# Next two disjoint originals in the second catalogue, never re-acquire prior attachments.
+REPORTS=(
+ Report('934825','Amundi_Nemzetkozi_Vegyes_Alap_Feleves_jelentes_20260630.pdf','Amundi Nemzetközi Vegyes Értékpapíralap','HU0000706643',89,(31174945488,33441707775),(31942566080,34233072340),additional_unit_classes=(('C','HU0000707682'),('D','HU0000701941'),('I','HU0000706650')),inactive_series=('C','I'),record_id=RECORD,type_change_effective_date='2026-01-19'),
+ Report('934829','Amundi_Selecta_Alap_Feleves_jelentes_20260630.pdf','Amundi Selecta Európai Részvény Alapok Alapja','HU0000702014',39,(4539136628,4288047621),(4664848171,4564207796),additional_unit_classes=(('C','HU0000710686'),('I','HU0000706676')),inactive_series=('C',),record_id=RECORD),
+)
+# Explicit prior source report class metadata; matching exact ISIN is a linkage
+# candidate for #75, not beneficial ownership, look-through or a rollup.
+KNOWN_UNIT_LINKS={
+ 'HU0000706668':dict(source_record_key='K433095/2026:934823',reported_fund_unit_series='I',reported_fund_unit_isin='HU0000706668',basis='prior_original_report_class_metadata_exact_isin',canonical_entity_id=None),
+}
 def get(url):
  if url not in {META,*(r.url for r in REPORTS)}:raise ValueError('URL not allowlisted')
  with tempfile.TemporaryDirectory() as td:
@@ -76,6 +84,8 @@ def parse_meta(raw):
 AMT=r'(?:0|[1-9][0-9]{0,2}(?: [0-9]{3})*|[1-9][0-9]*)'
 ID=r'[A-Z]{2}[A-Z0-9]{9}[0-9]'
 ROW=re.compile(r'^\s*(.+?)\s+('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
+ROW_ADJACENT=re.compile(r'^\s*(.+?)('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
+ADJACENT_ALLOWLIST={('934825','LU2052290272'),('934829','DE000A0H08J9')}
 def parse_text(r,txt):
  txt=txt.replace('\u00a0',' ').replace('\u202f',' ')
  flat=' '.join(txt.split())
@@ -84,12 +94,14 @@ def parse_text(r,txt):
  # Verify explicit series-to-ISIN labels in the fund metadata; these are NOT
  # underlying position identities and do not multiply portfolio observations.
  for series,isin in classes:
-  inactive=r'\s*\(nem aktív sorozat\)' if series in r.inactive_series else ''
+  inactive=r'\s*\([Nn]em aktív sorozat\)' if series in r.inactive_series else ''
   label=r'ISIN\s+' if r.bare_isin_label else r'ISIN\s+kódja\s*:\s*'
   if not re.search(r'[„“"]'+series+r'[”"“]\s*sorozat'+inactive+r'\s+'+label+isin+r'\b',flat):
    raise ValueError('explicit fund-unit class label mismatch')
  if r.type_change_period and not all(x in flat for x in ('2026. I. félév során','alapok alapja helyett vegyes értékpapíralap')):
   raise ValueError('fund type change period evidence missing')
+ if r.type_change_effective_date and not all(x in flat for x in ('2026.01.19-i hatállyal változott az Alap típusa','a korábbi alapok alapja helyett értékpapíralap lett')):
+  raise ValueError('explicit fund type change date evidence missing')
  if r.strategy_date and not all(s in flat for s in ('2026. január 19','megváltozott az Alap elnevezése','befektetési')):raise ValueError('reported strategy/name change evidence missing')
  # Section IV to V, not brittle colon delimiter. Both source reports have a complete single table.
  sec=re.split(r'IV\.\s+Az\s+értékpapírállomány\s+összetétele\s*:?',txt,maxsplit=1)
@@ -98,8 +110,11 @@ def parse_text(r,txt):
  if not all(x in table for x in ('ISIN','2025.12.31','2026.06.30')):raise ValueError('table date headings absent')
  rows=[]
  for line in table.splitlines():
-  if re.search(r'\b'+ID+r'\b',line):
+  if re.search(ID+r'\s+\d',line):
    m=ROW.fullmatch(line)
+   if not m:
+    adj=ROW_ADJACENT.fullmatch(line)
+    if adj and (r.attachment,adj.group(2)) in ADJACENT_ALLOWLIST:m=adj
    if not m:raise ValueError('unrecognized security numeric layout: '+repr(line.strip())[:170])
    name,isin,x,y=m.groups()
    if not any(c.isalpha() for c in name):
@@ -108,7 +123,11 @@ def parse_text(r,txt):
     if name.strip() or not valid_isin(isin):raise ValueError('missing security name or invalid explicit identifier')
     if r.attachment not in ('934805','934808') and (r.attachment!='934804' or isin!='LU1681041205'):raise ValueError('missing security name')
     name=None
-   rows.append(dict(reported_security_name=' '.join(name.split()) if name else None,reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin)))
+   row=dict(reported_security_name=' '.join(name.split()) if name else None,reported_isin=isin,reported_values=[integer(x),integer(y)],isin_checksum_valid=valid_isin(isin))
+   if r.attachment in ('934825','934829') and isin in KNOWN_UNIT_LINKS:
+    if not row['isin_checksum_valid']:raise ValueError('prior source unit class checksum mismatch')
+    row['reported_cross_fund_unit_class_candidate']=KNOWN_UNIT_LINKS[isin]
+   rows.append(row)
  if len(rows)!=r.row_count or len({x['reported_isin'] for x in rows})!=r.row_count:raise ValueError('security table row census/uniqueness mismatch')
  for i,(nav,total) in enumerate(zip(r.nav,r.totals)):
   if sum(x['reported_values'][i] for x in rows)!=total:raise ValueError('security table does not reconcile')
@@ -120,7 +139,8 @@ def parse_text(r,txt):
   reported_security_values=list(r.totals),reported_nav=list(r.nav),reported_rows=rows,
   report_prepared_date='2026-08-27',source_document_publication_date='2026-08-27',
   reported_fund_name_strategy_change_effective_date=r.strategy_date,
-  **({'reported_fund_type_change_period':r.type_change_period} if r.type_change_period else {}))
+  **({'reported_fund_type_change_period':r.type_change_period} if r.type_change_period else {}),
+  **({'reported_fund_type_change_effective_date':r.type_change_effective_date} if r.type_change_effective_date else {}))
 def parsed(r,meta,pdf,at):
  pub=parse_meta(meta)
  return dict(**parse_text(r,pdf_text(pdf)),record_id=RECORD,attachment_id=r.attachment,source_record_key=r.key,
@@ -143,13 +163,14 @@ def stage(f,root):
   original_public_filing_date=None,latest_position_specific_amendment_date=None,source_document_origin=f['document_origin'],
   source_security_row_denominator=len(f['reported_rows']),source_value_cell_denominator=2*len(f['reported_rows']),reported_security_values=f['reported_security_values'],reported_nav=f['reported_nav'],valuation_currency='HUF',
   reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'],
-  **({'reported_fund_type_change_period':f['reported_fund_type_change_period']} if 'reported_fund_type_change_period' in f else {}))
+  **({'reported_fund_type_change_period':f['reported_fund_type_change_period']} if 'reported_fund_type_change_period' in f else {}),
+  **({'reported_fund_type_change_effective_date':f['reported_fund_type_change_effective_date']} if 'reported_fund_type_change_effective_date' in f else {}))
  ents=[dict(entity_id=fund,reported_name=f['reported_fund_name'],entity_type='fund_portfolio_not_share_class',source_document_id=sid,reported_manager_id=manager,reported_unit_share_classes=f['reported_unit_share_classes'],canonical_entity_id=None,ultimate_parent_id=None),
        dict(entity_id=manager,reported_name=MANAGER,reported_manager_registry_id=REG,entity_type='reported_fund_manager_not_owner',source_document_id=sid,canonical_entity_id=None,ultimate_parent_id=None)]
  secs=[];pos=[];hold=[];date_counts={}
  for n,row in enumerate(f['reported_rows'],1):
   sec=stable_id('reported-isin',row['reported_isin']) if row['isin_checksum_valid'] else stable_id('unresolved-reported-security',sid,str(n))
-  secs.append(dict(security_id=sec,reported_name=row['reported_security_name'],reported_isin=row['reported_isin'],isin_checksum_valid=row['isin_checksum_valid'],source_document_id=sid,canonical_security_id=None))
+  secs.append(dict(security_id=sec,reported_name=row['reported_security_name'],reported_isin=row['reported_isin'],isin_checksum_valid=row['isin_checksum_valid'],source_document_id=sid,canonical_security_id=None,**({'reported_cross_fund_unit_class_candidate':row['reported_cross_fund_unit_class_candidate']} if 'reported_cross_fund_unit_class_candidate' in row else {})))
   for date,value in zip(DATES,row['reported_values']):
    c=date_counts.setdefault(date,dict(source_cells=0,positions=0,zero_cells=0,quarantined=0));c['source_cells']+=1;c['quarantined']+=1
    if value==0:
@@ -162,14 +183,15 @@ def stage(f,root):
     source_document_publication_date=f['source_document_publication_date'],source_vintage_available_from=f['source_vintage_available_from'],shares=None,
     reported_value_amount=value,valuation_currency='HUF',market_value=None,native_currency=None,ownership_percentage=None,ownership_denominator_shares=None,
     fund_currency='HUF',reported_fund_nav=f['reported_nav'][DATES.index(date)],frequency='semiannual',coverage_type=cov,ultimate_parent_id=None,
-    aggregation_eligibility='withheld_mixed_security_fund_units_and_manager_overlap_and_value_basis_unverified'))
+    aggregation_eligibility='withheld_mixed_security_fund_units_and_manager_overlap_and_value_basis_unverified',
+    **({'reported_cross_fund_unit_class_candidate':row['reported_cross_fund_unit_class_candidate']} if 'reported_cross_fund_unit_class_candidate' in row else {})))
    c['positions']+=1
-   hold.append(dict(source_document_id=sid,position_id=pid,reason='fund_level_reported_valuation_no_shares_no_parent_no_security_type_or_lookthrough_reconciliation' if row['isin_checksum_valid'] else 'source_reported_isin_checksum_failed_no_inferred_correction'))
+   hold.append(dict(source_document_id=sid,position_id=pid,reason=('exact_reported_prior_fund_unit_class_match_no_lookthrough_or_additive_rollup' if 'reported_cross_fund_unit_class_candidate' in row else 'fund_level_reported_valuation_no_shares_no_parent_no_security_type_or_lookthrough_reconciliation') if row['isin_checksum_valid'] else 'source_reported_isin_checksum_failed_no_inferred_correction'))
  b=finalized_bundle(root,SOURCE,payload,'.json',doc,pos,ents,secs,hold,f['retrieved_at'])
  m=json.loads((b/'manifest.json').read_text())
  for name,raw in {'source.json':payload,'source_documents.jsonl':enc(doc),'positions.jsonl':b''.join(map(enc,pos)),'entities.jsonl':b''.join(map(enc,ents)),'securities.jsonl':b''.join(map(enc,secs)),'quarantine.jsonl':b''.join(map(enc,hold))}.items():
   if (b/name).read_bytes()!=raw or m['files'][name]['sha256']!=sha(raw):raise ValueError('immutable stage mismatch')
- return dict(source_record_key=key,attachment_id=f['attachment_id'],bundle=str(b.relative_to(root)),manifest_sha256=sha((b/'manifest.json').read_bytes()),counts=m['counts'],date_counts=date_counts,valid_isins=sum(x['isin_checksum_valid'] for x in f['reported_rows']),raw_pdf_sha256=f['raw_pdf_sha256'],raw_pdf_bytes=f['raw_pdf_bytes'],raw_metadata_sha256=f['raw_metadata_sha256'],raw_metadata_bytes=f['raw_metadata_bytes'],source_document_publication_date=f['source_document_publication_date'],reported_fund_name=f['reported_fund_name'],unit_isin=f['reported_unit_share_classes'][0]['reported_isin'],reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'])
+ return dict(source_record_key=key,attachment_id=f['attachment_id'],bundle=str(b.relative_to(root)),manifest_sha256=sha((b/'manifest.json').read_bytes()),counts=m['counts'],date_counts=date_counts,valid_isins=sum(x['isin_checksum_valid'] for x in f['reported_rows']),raw_pdf_sha256=f['raw_pdf_sha256'],raw_pdf_bytes=f['raw_pdf_bytes'],raw_metadata_sha256=f['raw_metadata_sha256'],raw_metadata_bytes=f['raw_metadata_bytes'],source_document_publication_date=f['source_document_publication_date'],reported_fund_name=f['reported_fund_name'],unit_isin=f['reported_unit_share_classes'][0]['reported_isin'],reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'],**({'reported_fund_type_change_effective_date':f['reported_fund_type_change_effective_date']} if 'reported_fund_type_change_effective_date' in f else {}))
 def batch(root):
  root.mkdir(parents=True,exist_ok=True);p=root/'receipt.json'
  if p.exists():
