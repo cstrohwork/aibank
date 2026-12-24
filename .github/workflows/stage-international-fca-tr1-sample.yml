@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international-fca-tr1-sample-batch10-20261223'
+    if: github.head_ref == 'international-fca-tr1-sample-batch11-20261224'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -41,7 +41,7 @@ jobs:
           receipt=json.loads((root/'receipt.json').read_text())
           assert 0<receipt['source_position_rows']<=receipt['attempted_records']<=6
           assert receipt['source_position_rows']==receipt['quarantine_rows']
-          assert receipt['prior_notice_exclusion_count']==55
+          assert receipt['prior_notice_exclusion_count']==61
           assert receipt['indexed_factual_crosscheck_fields']>=9*receipt['source_position_rows']
           assert receipt['canonical_eligible_rows']==0 and not receipt['canonical_merge_performed']
           assert not list(root.rglob('*.html'))
