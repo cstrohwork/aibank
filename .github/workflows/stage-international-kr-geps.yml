@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.head_ref == 'international-kr-geps-top10-20261224'
+    if: github.head_ref == 'international-kr-geps-top10-20261224-recovery'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -45,7 +45,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: geps-ranked-equity-issue75
+          name: geps-ranked-equity-issue75-recovery
           path: geps-handoff/
           retention-days: 90
           if-no-files-found: error

@@ -5,6 +5,7 @@ All positions are source-held; no ownership/share-class or trading dates inferre
 """
 from __future__ import annotations
 import argparse, collections, csv, datetime as dt, hashlib, io, json, pathlib, re, time
+import subprocess
 import urllib.request as req
 import urllib.parse as url
 from decimal import Decimal, InvalidOperation
@@ -99,7 +100,26 @@ def acquire(root):
         write_json(root/'requests.json',log)
         time.sleep(1)
         return b,headers
-    raw,_=fetch(CAT,cap=1000000)
+    # First catalog GET timed out before receiving bytes in #254. One isolated
+    # retry of that exact URL with curl (used by prior verified NPS catalog).
+    # No redirects, no further retry, no successful source rerequest.
+    log.append({'url':CAT,'method':'GET','recovery_of_failed_catalog_job':159291812836})
+    write_json(root/'requests.json',log)
+    response=subprocess.run(['curl','--fail','--silent','--show-error','--connect-timeout','15','--max-time','45','--max-filesize','1000000',
+        '-A','CapitalSignal public-data acquisition (bounded)',CAT],capture_output=True,check=True,timeout=50)
+    raw=response.stdout
+    if not 0<len(raw)<=1000000: raise StageError('catalog byte cap')
+    log[-1].update(status=200,bytes=len(raw),sha256=sha256_bytes(raw))
+    write_json(root/'requests.json',log)
+    time.sleep(1)
+    # Preserve exact factual catalogue diagnostics even on schema failure,
+    # not whole HTML nor contact names/phone strings.
+    html=raw.decode('utf-8')
+    ds=[]
+    for m in re.findall(r'<script\s+type="application/ld\+json">\s*(\{.*?\})\s*</script>',html,re.S):
+        c=json.loads(m)
+        ds.append({k:c.get(k) for k in ('identifier','alternateName','url','license','isAccessibleForFree','encodingFormat','dateCreated','dateModified','datePublished','variableMeasured','additionalProperty')})
+    write_json(root/'catalog-diagnostics.json',{'catalog_sha256':sha256_bytes(raw),'catalog_bytes':len(raw),'descriptors':ds,'row_count_labels':re.findall(r'<strong class="key">전체 행</strong>\s*<div class="value">([0-9,]+)</div>',html),'public_button_calls':re.findall(r"fn_fileDataDown\([^)]{1,200}\)",html)})
     fact=parse_catalog(raw); write_json(root/'catalog-facts.json',fact)
     js,_=fetch(HOST+'/js/biz/datset/script_fileDetail.js',cap=800000)
     s=js.decode('utf-8')
