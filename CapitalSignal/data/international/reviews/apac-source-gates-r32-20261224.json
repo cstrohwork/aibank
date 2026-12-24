@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-24",
+  "metadata_review_timestamp_utc": "2026-12-24 12:55:26 UTC",
+  "run": "r32",
+  "source_only": true,
+  "underlying_holdings_source_requests_for_excluded_routes": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "sources": [
+    {
+      "stage_state": "excluded_pending_permission",
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings report download or extraction.",
+      "source_budget": "0 holdings file requests until verified rights",
+      "vintages": [],
+      "source_id": "ca_dalhousie_endowment_listed_equities",
+      "jurisdiction": "CA",
+      "source_kind": "annual_endowment_direct_indirect_listed_security_disclosure",
+      "source_url": "https://www.dal.ca/dept/treasury-investments/reports.html",
+      "license_url": "https://www.dal.ca/terms-of-use.html",
+      "license_state": "permission_unverified",
+      "license_conditions": "Terms reserve copyright and written permission in certain circumstances. No explicit report-specific commercial ingestion, transformation, or redistribution grant located. No blanket assumption from disclosure.",
+      "frequency": "annual",
+      "constraints": "One selected 2026 endowment annual report (not pension trust performance/financial statements); source scope includes direct and indirect positions per earlier indexed report; current underlying table not inspected. No source row count, market denominator, or reported vintage inferred.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_documents",
+          "scope": "One currently listed annual investment holdings report dated Mar31 2026 (123KB)",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Metadata label only; 2026 raw unacquired."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.dal.ca/dept/treasury-investments/reports.html",
+        "https://www.dal.ca/terms-of-use.html"
+      ],
+      "next_action": "No retrieval unless report-specific commercial factual reuse or valid existing authorization verified; distinguish direct and lookthrough."
+    },
+    {
+      "stage_state": "excluded_pending_permission",
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings report download or extraction.",
+      "source_budget": "0 holdings file requests until verified rights",
+      "vintages": [],
+      "source_id": "ca_umanitoba_trust_endowment_reported_weights",
+      "jurisdiction": "CA",
+      "source_kind": "annual_trust_endowment_mixed_direct_pooled_reported_weights",
+      "source_url": "https://umanitoba.ca/treasury-services/treasury-services/responsible-investment",
+      "license_url": "https://www.umanitoba.ca/copyright/website-terms-use",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Official website terms limit content use to personal non-commercial purposes; further reproduction, dissemination, modification or integration needs permission. No exception or grant verified.",
+      "frequency": "annual",
+      "constraints": "One published trust and endowment disclosure table metadata (issuer/fund, classification, weight); direct and pooled investments described, unit/date/grain not independently validated. No holdings data captured or retained.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_scopes",
+          "scope": "One identified trust/endowment issuer or fund weight disclosure table",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "No individual security rows read for stage; precise row denominator unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://umanitoba.ca/treasury-services/treasury-services/responsible-investment",
+        "https://www.umanitoba.ca/copyright/website-terms-use"
+      ],
+      "next_action": "Hold commercial use; verify source-specific permission before any ingestion or redistribution; no lookthrough or parent rollup."
+    },
+    {
+      "stage_state": "excluded_pending_permission",
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Metadata and publisher terms review only; no underlying holdings report download or extraction.",
+      "source_budget": "0 holdings file requests until verified rights",
+      "vintages": [],
+      "source_id": "au_hesta_super_option_portfolio_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "semiannual_superannuation_investment_option_asset_derivatives_disclosures",
+      "source_url": "https://www.hesta.com.au/members/investments/our-portfolio-holdings",
+      "license_url": "https://www.hesta.com.au/awards/awards-terms-and-conditions",
+      "license_state": "rights_uncertain_permission_required",
+      "license_conditions": "Provider awards-site terms explicitly restrict personal use/copy/modification; exact scope over member portfolio disclosures not established. Mobile app terms not relied on as member-site license. No explicit holdings-file commercial grant located; fail closed.",
+      "frequency": "semiannual",
+      "constraints": "Selected Balanced Growth super assets CSV (catalogue 348kB as of June30 2026), other derivatives by kind/class/currency are not individual equity holdings. Option-level not fund-wide; do not double-count options or derivatives. Official source indexed; direct metadata open unavailable through search tool; no CSV GET.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "source_documents",
+          "scope": "One selected indexed Balanced Growth super assets CSV",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Indexed date 2026-06-30 and size 348kB, not original file verification."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.hesta.com.au/members/investments/our-portfolio-holdings",
+        "https://www.hesta.com.au/awards/awards-terms-and-conditions",
+        "https://www.hesta.com.au/content/dam/hesta/Documents/HESTA-AMM-Minutes-26-February-2026.pdf"
+      ],
+      "next_action": "Hold until exact source-specific reuse rights and index verified; no account or outreach."
+    }
+  ],
+  "source_access_failure_receipts": [
+    {
+      "source_id": "jp_edinet_manual",
+      "source_record_id": "S100XI18",
+      "source_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100XI18.pdf",
+      "source_kind": "selected EDINET threshold report indexed as public",
+      "timestamp_utc": "2026-12-24T12:53:01.439664Z",
+      "source_license_url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+      "source_terms_url": "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0030.html",
+      "acquisition_route": "One individually selected public PDF browser opening via indexed signed link; no mechanical acquisition or API account",
+      "http_status": 403,
+      "visible_error": "AuthenticationFailed; Signature did not match",
+      "outcome": "access_denied_no_payload",
+      "downloaded_bytes": 0,
+      "normalized_source_facts": 0,
+      "source_positions_staged": 0,
+      "canonical_eligible": 0,
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "distinct_selected_source_documents",
+          "scope": "one individually selected but inaccessible notice; disjoint from prior S100WWO6/S100ZNRA/S100ZOBS/S100XZGY/S100WWOW",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Not inspected/staged; previous four-document sample unchanged."
+        }
+      ],
+      "notes": "Signed query omitted from receipt; not altered or retried; no alternate path/auth workaround or index facts staging. Two distinct signature-denied notices across runs; stop additional EDINET acquisition pending clearly authorized new route.",
+      "marketwide_ownership_denominator": null
+    }
+  ],
+  "next_action": "Use #75 for adjudication and #21 registry/dashboard independent evidence; no production change or owner permission request."
+}
