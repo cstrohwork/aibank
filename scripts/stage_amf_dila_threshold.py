@@ -151,7 +151,7 @@ def parser(text: str, row: dict, source_id: str):
         # month and year context; other unclear forms remain held.
         supplement_received, supplement_raw = None, None
         if fragment.startswith(", complété"):
-            suppl=re.match(r"^, complété par un courrier reçu le ((?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?: \d{4})?), la société ",fragment,re.I)
+            suppl=re.match(r"^, complété(?: notamment)? par un courrier reçu le ((?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?: \d{4})?), la société ",fragment,re.I)
             if m[1] is None or suppl is None:
                 reject("joint_concert_or_unrecognized_holder",declaration_ordinal=i)
                 continue
@@ -221,6 +221,16 @@ def parser(text: str, row: dict, source_id: str):
             # Explicit source definition as a limited partnership required;
             # an uncorroborated suffix is not sufficient.
             legal_form = "LP"
+        elif re.search(r"(?i)\bLP$", name):
+            # An LP suffix can also be corroborated by the explicit numbered
+            # general-partner footnote attached to this declarant. Never
+            # extract the named individual, infer parent, or add other funds.
+            gp_marker = re.match(r"^, la société "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
+            if gp_marker and len(re.findall(
+                r"(?m)^\s*"+gp_marker[1]+r"\s+Contrôlée par son « general partner »(?:\s|$)",
+                text,re.I))==1:
+                legal_form = "LP"
+                legal_basis = "literal LP suffix and linked general-partner footnote; not a canonical parent identification"
         elif re.search(r"(?i)\bCorporation$", name):
             legal_form = "Corporation"
         if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
