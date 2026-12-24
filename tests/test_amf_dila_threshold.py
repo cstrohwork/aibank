@@ -540,6 +540,55 @@ class TestAMFDILA(unittest.TestCase):
         p,_,_,q,_=self.parse(z.replace("détenir, indirectement,","détenir, directement,"))
         self.assertEqual(q,[]);self.assertNotIn("reported_indirect_control_scope_basis",p[0])
 
+    def test_prior_quantity_mismatch_keeps_identity_only_for_literal_third_crossing(self):
+        z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré", "la société Example Co. (New York) a déclaré").replace("Par courrier reçu","1. Par courrier reçu").replace("6,00% du capital","7,00% du capital")
+        intent="2. Par le même courrier, la déclaration d’intention suivante a été effectuée : le déclarant envisage un investissement."
+        second="3. Par le même courrier, la société Example Co. a déclaré avoir franchi en baisse, le 15 décembre 2026, le seuil de 5% de EXAMPLE et détenir 4 900 000 actions EXAMPLE représentant autant de droits de vote, soit 4,90% du capital et 4,08% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,_,_,q,_=self.parse(z+"\n"+intent+"\n"+second)
+        self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"4900000")
+        self.assertEqual(p[0]["reported_notice_printed_declaration_ordinal"],3)
+        self.assertIn("identity only",p[0]["reported_previous_addressed_quantity_held_basis"])
+        self.assertEqual(len(q),1)
+        self.assertEqual(q[0]["reason"],"denominator_percentage_mismatch")
+        self.assertEqual(q[0]["reported_capital_interest_pct"],"7.00")
+        self.assertEqual(q[0]["reported_threshold_share_equivalent_count"],"6000000")
+        for bad in (second.replace("Example Co.","Other Co."),second.replace("3. ",""),second.replace("3. ","2. "),second.replace("4,90%","4,00%"),second.replace("Example Co.","Example Co. (New York)")):
+            p,_,_,q,_=self.parse(z+"\n"+intent+"\n"+bad)
+            self.assertFalse(p);self.assertTrue(q)
+        p,_,_,q,_=self.parse(z+"\n"+second)
+        self.assertFalse(p);self.assertTrue(q)
+
+    def test_numbered_dated_denominators_sas_repeat_and_later_non_crossing_hold(self):
+        z="""226C2371
+FR0000130452-FS1072
+15 décembre 2026
+1. Par courrier reçu le 13 décembre 2026, complété notamment par un courrier reçu le 15 décembre, la société par actions simplifiée Example Capital1 (Paris) a déclaré, à titre de régularisation, avoir franchi en baisse, le 4 mai 2022, le seuil de 5% du capital et détenir, à cette date, 5 000 000 actions EXAMPLE représentant autant de droits de vote, soit 5,00% du capital et 4,00% des droits de vote de cette société2.
+Ce franchissement de seuil résulte d'une augmentation du capital.
+2. Par le même courrier, la société par actions simplifiée Example Capital1 a déclaré, à titre de régularisation, avoir franchi en hausse, le 28 juillet 2022, le seuil de 5% des droits de vote et détenir, à cette date, 5 000 000 actions EXAMPLE représentant 10 000 000 droits de vote, soit 4,00% du capital et 8,00% des droits de vote de cette société3.
+Ce franchissement de seuil résulte de droits de vote double.
+Le déclarant a précisé détenir, au 12 décembre 2026, 5 000 000 actions EXAMPLE représentant 10 000 000 droits de vote, soit 3,33% du capital et 6,67% des droits de vote de cette société4.
+1 Mention légale.
+2 Sur la base d’un capital composé, à cette date, de 100 000 000 actions représentant 125 000 000 droits de vote.
+3 Sur la base d’un capital composé, à cette date, de 125 000 000 actions représentant 125 000 000 droits de vote.
+4 Sur la base d’un capital composé de 150 000 000 actions représentant 150 000 000 droits de vote.
+"""
+        p,_,_,q,_=self.parse(z)
+        self.assertEqual([x["reported_threshold_position_date"] for x in p],["2022-05-04","2022-07-28"])
+        self.assertEqual([x["reported_position_specific_denominator_footnote"] for x in p],[2,3])
+        self.assertEqual([x["reported_capital_denominator"] for x in p],["100000000","125000000"])
+        self.assertEqual([x["reported_threshold_voting_rights_total"] for x in p],["5000000","10000000"])
+        self.assertTrue(all(x["reported_holder_name"]=="Example Capital" and x["declaration_received_date"]=="2026-12-13" and x["declaration_supplement_received_date"]=="2026-12-15" and x["latest_position_specific_amendment_date"] is None and x["trade_date"] is None and x["shares"] is None for x in p))
+        self.assertEqual(len(q),1)
+        self.assertEqual(q[0]["reason"],"additional_dated_non_crossing_holding_outside_threshold_adapter")
+        self.assertEqual(q[0]["reported_additional_position_dates"],["2026-12-12"])
+        self.assertEqual(q[0]["reported_additional_voting_rights_denominator"],"150000000")
+        for bad in (z.replace("cette société3.", "cette société2."),z.replace("cette société3.", "cette société4."),z.replace("cette société3.", "cette société."),z.replace("Capital1 a déclaré","Other1 a déclaré"),z.replace("Capital1 a déclaré","Capital2 a déclaré"),z.replace("1 Mention légale.","8 Mention légale.")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertLess(len(p),2);self.assertTrue(q)
+        p,_,_,q,_=self.parse(z.replace("3 Sur la base","2 Sur la base"))
+        self.assertFalse(p);self.assertEqual(q[0]["reason"],"missing_or_ambiguous_denominator")
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
