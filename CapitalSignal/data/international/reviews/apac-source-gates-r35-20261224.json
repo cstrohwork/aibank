@@ -1,0 +1,177 @@
+{
+  "schema_version": "international-source-gates-v1",
+  "as_of": "2026-12-24",
+  "metadata_review_timestamp_utc": "2026-12-24 15:59:00 UTC",
+  "run": "r35",
+  "source_only": true,
+  "underlying_holdings_source_requests_for_excluded_routes": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "sources": [
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "ca_bmo_mutual_funds_quarterly_portfolio_disclosure",
+      "jurisdiction": "CA",
+      "source_kind": "mutual_fund_quarterly_portfolio_summaries",
+      "source_url": "https://www.bmo.com/main/personal/investments/mutual-funds/prospectuses-reports/",
+      "license_url": "https://www.bmo.com/home/popups/global/mutual-funds-legal",
+      "license_conditions": "Publisher BMO Mutual Funds legal section G limits copying to personal use and bars republication/reproduction without prior written consent; separate report-specific commercial rights not established.",
+      "frequency": "quarterly summaries and statutory annual/interim financial reports",
+      "constraints": "Three named financial-report categories (financial statements, MRFPs, quarterly portfolio disclosures). Indexed QPD indicates top-25 issuer/NAV summaries and derivative short positions, not complete fund positions or ordinary shares. Fund series, underlying fund, instruments and parent rollups require distinct grain.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_financial_report_categories",
+          "scope": "Three named report categories on BMO regulatory documents page",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Catalogue categories only; no acquired source files, report or position denominator unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.bmo.com/main/personal/investments/mutual-funds/prospectuses-reports/",
+        "https://www.bmo.com/home/popups/global/mutual-funds-legal",
+        "https://www.bmo.com/assets/pdfs/gam/QPD/en/bmo145_qpd-Eng.pdf"
+      ],
+      "next_action": "Require documented commercial factual reuse grant and preserve direct/indirect and instrument scope. No acquisition, accounts or outreach."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "au_brighter_super_mysuper_ranked_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_investment_option_ranked_equity_holdings_and_portfolio_disclosure",
+      "source_url": "https://www.brightersuper.com.au/-/media/public/files/documents/brighter-super-investment-fund-factsheet_mysuper.pdf",
+      "license_url": "https://www.brightersuper.com.au/about-us/governance/reports-and-policies/disclaimer",
+      "license_conditions": "Official disclaimer reserves rights, allows only use expressly permitted by Copyright Act with notices, otherwise prior written consent for use, copy, store or alteration. No report-specific commercial reuse grant.",
+      "frequency": "semiannual ranked scope; separate holdings disclosure",
+      "constraints": "Factsheet June 2026 explicitly reports two asset-class top-ten scopes as of December 31, 2025, domestic and global equities/REITs separately. Weights of respective asset-class totals, not owner share counts; portfolio disclosure link unverified accessible (search tool open failed).",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "ranked_scope_slots",
+          "scope": "Two reported MySuper top-ten company groups, 2025-12-31",
+          "denominator": 20,
+          "processed": 0,
+          "detail": "Document metadata only, 20 rank slots; no holder/security rows retained and no complete option portfolio count."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.brightersuper.com.au/-/media/public/files/documents/brighter-super-investment-fund-factsheet_mysuper.pdf",
+        "https://www.brightersuper.com.au/about-us/governance/reports-and-policies",
+        "https://www.brightersuper.com.au/about-us/governance/reports-and-policies/disclaimer",
+        "https://www.brightersuper.com.au/portfolio-holdings-disclosure"
+      ],
+      "next_action": "Hold until document-specific reuse grant and complete option scope proven; no bypass of failed page or acquisition."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "jp_smtam_monthly_equity_ranked_fund_reports",
+      "jurisdiction": "JP",
+      "source_kind": "monthly_investment_trust_and_etf_ranked_equity_summaries",
+      "source_url": "https://www.smtam.jp/fund/pdf/fundid_700003_20260430_m.pdf",
+      "license_url": "https://www.smtam.jp/static/site_policy/",
+      "license_conditions": "SMTAM policy restricts use including replication, modification, publication or sales beyond personal/legal allowance without permission; individual rights and third-party index rights reserved. No specific report commercial grant.",
+      "frequency": "monthly",
+      "constraints": "Two indexed, distinct reports: domestic equity index e 2025-12-30 top-ten ranked table, stated mother-fund portfolio count 1,645; SMT ETF Japan selected active equity April 30, 2026 top-ten table, reported 47 positions. Fund and mother-fund denominators and weights distinct; not complete documents or acquired securities.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "indexed_distinct_report_documents",
+          "scope": "Two named monthly report examples with ranked equity subsets",
+          "denominator": 2,
+          "processed": 0,
+          "detail": "Two indexed document references only; zero underlying PDF fetch and holdings stage. Portfolio count labels are not acquired rows."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.smtam.jp/fund/pdf/fundid_700003_20260430_m.pdf",
+        "https://www.smtam.jp/fund/pdf/fundid_110055_20251230_m.pdf",
+        "https://www.smtam.jp/static/site_policy/"
+      ],
+      "next_action": "Require report-specific licence; no fund/class/mother-fund conflation or retrieval."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "hk_chinaamc_nasdaq100_etf_ranked_holdings",
+      "jurisdiction": "HK",
+      "source_kind": "etf_ranked_holdings_website_snapshot",
+      "source_url": "https://www.chinaamc.com.hk/detail?fundId=HKN100F",
+      "license_url": "https://www.chinaamc.com.hk/copyright-disclaimer",
+      "license_conditions": "ChinaAMC HK terms target HK residents excluding US persons; third-party ICE Data/Nasdaq/Bloomberg/FactSet data rights explicitly stated. No commercial extraction/redistribution grant or regional access assumption; do not proceed.",
+      "frequency": "website snapshot; portfolio cadence not independently verified",
+      "constraints": "Issuer-indexed holdings module displays ten ranked entries and a reported weighting date 10-12-2026 (retain literal format until validated). Top ten only, separate index and portfolio weights; no shares, parent or full roster asserted.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "ranked_snapshot_slots",
+          "scope": "Ten named rank slots in indexed fund page metadata",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "No holdings values or security records retained; no complete ETF or market denominator."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.chinaamc.com.hk/detail?fundId=HKN100F",
+        "https://www.chinaamc.com.hk/copyright-disclaimer"
+      ],
+      "next_action": "Require documented access and commercial reuse grant; no regional gate bypass."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "sg_eastspring_fund_annual_semiannual_reports",
+      "jurisdiction": "SG",
+      "source_kind": "fund_periodic_annual_interim_report_catalogue",
+      "source_url": "https://www.eastspring.com/sg/funds/fund-announcements",
+      "license_url": "https://www.eastspring.com/sg/important-information",
+      "license_conditions": "Local website directs use only within Singapore and bars distribution outside Singapore; acceptance and jurisdiction conditions. No report-specific commercial ingestion grant, no acceptance of restricted site terms or access.",
+      "frequency": "annual and semiannual",
+      "constraints": "Three dated report notices 2025 semiannual (15 Aug 2025), 2025 annual (13 Mar 2026), 2026 semiannual (14 Aug 2026) observed. Downloads catalogue has fund name/representative share class and annual/interim report columns. Notice dates not original filings, availability or position-specific amendments.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "announced_report_notices",
+          "scope": "Three recent annual/semiannual notices 2025H1–2026H1",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Notices only; no underlying fund-report acquisition or position counts."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.eastspring.com/sg/funds/fund-announcements",
+        "https://www.eastspring.com/sg/funds/downloads",
+        "https://www.eastspring.com/sg/important-information"
+      ],
+      "next_action": "No further access until verified document-specific access/reuse grant; no accounts, outreach or regional bypass."
+    }
+  ]
+}
