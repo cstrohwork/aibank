@@ -44,7 +44,7 @@ Strategic Equity Capital|UK|UK Smaller Companies|1597|1.4
 Pantheon Infrastructure|Alternatives|Infrastructure|1578|1.4
 Mobius Investment Trust|Asia & Emerging Markets|Global Emerging Markets|1555|1.4
 Literacy Capital|Private Equity|Private Equity|1500|1.3
-NB Private Equity Partners|Private Equity|Private Equity|1418|1.3
+NB Private Equity Partners|Private Equity|Private Equity|1418|1.2
 Syncona|Private Equity|Healthcare & Biotechnology|1008|0.9
 ICG Enterprise Trust|Private Equity|Private Equity|919|0.8
 
@@ -87,7 +87,7 @@ PAGE_SUBTOTALS={
  ('Income',0):[(41280,'47.7'),(67251,'77.7')],
  ('Income',1):[(84372,'97.5'),(84840,'98.0'),(1770,'2.0'),(86610,'100.0')],
 }
-TOTALS={'Growth':(110981,'98.2',113027,'98.3'),'Income':(84840,'98.0',86610,'98.0')}
+TOTALS={'Growth':(110981,'98.2',113027,'98.2'),'Income':(84840,'98.0',86610,'98.0')}
 PAIR=re.compile(r'(?<!\S)([\d,]+)\s{2,}(\d+\.\d)\s*$')
 def encode(x):return (json.dumps(x,sort_keys=True,ensure_ascii=False)+'\n').encode()
 def norm(x):
@@ -98,10 +98,13 @@ def parse_layout(layout,raw_sha,raw_size,retrieved):
     if not any(norm(FUND) in norm(p) for p in layout.split('\f')[:5]):raise StageError('issuer identity absent')
     selected=select_pages(layout)
     if len(selected)!=4:raise StageError('required four source table pages absent')
+    return parse_selected(selected,raw_sha,raw_size,retrieved)
+def parse_selected(selected,raw_sha,raw_size,retrieved):
+    if [x[0] for x in selected]!=[9,10,12,13]:raise StageError('exact expected source pages mismatch')
     rows=[]; totals={};page_counts={}
     for offset,(pi,page) in enumerate(selected):
         scope=NAMES[offset//2];part=offset%2
-        if norm(scope+' Portfolio') not in norm(page) or 'grossassets' not in norm(page) or not re.search(r'£\s*[’\'‘]?\s*000',page):raise StageError('scope, gross asset basis or valuation unit absent')
+        if not re.search(r'of\s+'+scope+r'\s*(?:\n|$)',page) or 'portfolio' not in norm(page) or 'grossassets' not in norm(page) or not re.search(r'£\s*[’\'‘]?\s*000',page):raise StageError('scope, gross asset basis or valuation unit absent')
         lines=page.splitlines()
         h=next((i for i,l in enumerate(lines) if 'Manager categorisation' in l and 'AIC sector' in l),None)
         if h is None:raise StageError('column header absent')
@@ -129,7 +132,7 @@ def parse_layout(layout,raw_sha,raw_size,retrieved):
             if cell is None:continue
             name,cat,sector,_,_=cell
             lo=max(h+1,actual[j-1][0]+1 if j else h+1,li-3)
-            hi=min(actual[j+1][0] if j+1<len(actual) else len(lines),li+4)
+            hi=min(actual[j+1][0] if j+1<len(actual) else len(lines),li+12)
             window=lines[lo:hi]
             def check(label,start,end):
                 # Verify within the appropriate column across wrapped lines, allowing
@@ -181,7 +184,7 @@ def stage(f,out):
              frequency='annual_financial_report',coverage_type=cov,coverage_denominator={'disclosed_investment_rows':61,'portfolio_rows':{'Growth':30,'Income':31},'portfolio_totals':f['portfolio_totals'],'target_market_denominator':None},
              reported_valuation_currency='GBP',reported_valuation_unit='thousands',native_currency=None,portfolio_as_of_date=ASOF,
              source_document_publication_date=None,original_public_filing_date=None,latest_position_specific_amendment_date=None,source_vintage_available_from=f['retrieved_at'],retrieved_at=retr,
-             coverage_limitations=['complete two separate disclosed investment valuation tables only; no look-through','weights are percentages of gross assets; not NAV weights','Growth sum of rounded line weights 98.3 vs printed table 98.2; no residual imputed','Income gross asset denominator adds back borrowing','no reported position shares, native denomination or ISIN','distinct reported fund portfolio scopes; never combine across classes or parent/manager','not registrar, beneficial or market census'])
+             coverage_limitations=['complete two separate disclosed investment valuation tables only; no look-through','weights are percentages of gross assets; not NAV weights','Growth and Income displayed line weights reconcile independently to reported investment-weight totals','Income gross asset denominator adds back borrowing','no reported position shares, native denomination or ISIN','distinct reported fund portfolio scopes; never combine across classes or parent/manager','not registrar, beneficial or market census'])
     holders={p+' Portfolio':stable_id('entity-observation',SOURCE,FUND,p) for p in NAMES}
     entities=[dict(entity_observation_id=h,reported_name=FUND,reported_portfolio_scope=p,entity_type='reported_investment_trust_portfolio_scope',canonical_entity_id=None,ultimate_parent_id=None,source_document_id=sid) for p,h in holders.items()]
     positions=[];secs=[];q=[]
@@ -241,7 +244,32 @@ def acquire(out):
                             tables.append({'source_page':pi,'lines':[(i+1,ls[i]) for i in range(max(0,start-3),end+1)],'portfolio_scope':'Growth' if 'Growth Portfolio' in pg else 'Income'})
                     if len(tables)<=4:(out/'factual_table_cells.json').write_bytes(encode({'source_record_id':RECORD,'raw_source_sha256':res['raw_source_sha256'],'tables':tables}))
     receipt.write_bytes(encode(res));return res
+
+def recover_diagnostic(diag,out):
+    from zipfile import ZipFile
+    # Exact actual source acquisition artifact (no public request repeated).
+    raw=diag.read_bytes()
+    if sha256_bytes(raw)!='2833b53dcf7e923c6342e86b15949248e7ec15c7f10d2aa354db80fb0b34e35f':raise StageError('diagnostic ZIP hash failed')
+    with ZipFile(diag) as z:
+        if z.testzip() is not None or sorted(z.namelist())!=['factual_table_cells.json','receipt.json']:raise StageError('diagnostic archive layout or CRC failed')
+        receipt=json.loads(z.read('receipt.json'));data=json.loads(z.read('factual_table_cells.json'))
+    if receipt['http_status']!='200' or receipt['attempted_records']!=1 or receipt['staged'] is not None or receipt['source_record_id']!=RECORD or receipt['raw_source_sha256']!=data['raw_source_sha256'] or receipt['raw_source_sha256']!='9800a18fb921f95d8afd900752f517706bf3d5d1876a19962c86a93f92055838' or receipt['raw_source_bytes']!=1584103 or receipt['source_url']!=URL or data['source_record_id']!=RECORD:raise StageError('acquisition provenance mismatch')
+    selected=[]
+    for table in data['tables']:
+        lines=table['lines']
+        if [x[0] for x in lines]!=list(range(lines[0][0],lines[-1][0]+1)):raise StageError('noncontiguous source line evidence')
+        selected.append((table['source_page'],'\n'.join(['']*(lines[0][0]-1)+[x[1] for x in lines])))
+    # Original parser's select_pages independently required actual 31 May 2026 and exact table headers before diagnostic capture.
+    # Scope and all row/subtotal numbers and names revalidated from the original factual cells.
+    f=parse_selected(selected,receipt['raw_source_sha256'],receipt['raw_source_bytes'],receipt['retrieved_at'])
+    result=stage(f,out/'staged')
+    receipt.update(staged=result,original_acquisition_error=receipt.pop('error'),offline_diagnostic_zip_sha256=sha256_bytes(raw),
+                   offline_recovery_performed=True,additional_source_requests=0,diagnostic_artifact_id=17752149032,original_workflow_run_id=51550792823)
+    p=out/'receipt.json';p.parent.mkdir(parents=True,exist_ok=True)
+    if p.exists() and p.read_bytes()!=encode(receipt):raise StageError('offline recovery changed immutable receipt')
+    p.write_bytes(encode(receipt));return receipt
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('output',type=Path);a=p.parse_args();r=acquire(a.output);print(json.dumps(r,indent=2,sort_keys=True))
+    p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--recover-diagnostic',type=Path);a=p.parse_args();r=recover_diagnostic(a.recover_diagnostic,a.output) if a.recover_diagnostic else acquire(a.output);print(json.dumps(r,indent=2,sort_keys=True))
     if not r['staged']:raise SystemExit('No validated source observations; diagnostic retained')
 if __name__=='__main__':main()

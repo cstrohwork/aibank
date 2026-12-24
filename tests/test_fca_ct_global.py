@@ -5,10 +5,11 @@ class ParserTests(unittest.TestCase):
  def layout(self):
     def line(name,cat,sec,val,weight):
         return f'{name:<115}{cat:<35}{sec:<45}{val:>14,}  {weight:>6}'
-    pages=[FUND]
+    pages=[FUND]+['']*7
     for p in NAMES:
       for part in (0,1):
-        rows=[f'At 31 May 2026   {p} Portfolio - percent of gross assets',
+        if p=='Income' and part==0:pages.append('')
+        rows=[f'At 31 May 2026   {p} Portfolio - percent of gross assets', f'of {p}',
           f'{"Investment":<115}{"Manager categorisation":<35}{"AIC sector":<45}{"Valuation £’000":>14}']
         cells=EXPECTED[p][:20] if part==0 else EXPECTED[p][20:]
         for i,c in enumerate(cells,1):
@@ -27,7 +28,7 @@ class ParserTests(unittest.TestCase):
       a=stage(f,Path(td));self.assertEqual(a,stage(f,Path(td)))
       self.assertEqual(a['counts']['positions'],61)
  def test_missing_share_scope(self):
-    with self.assertRaises(StageError):self.parse(self.layout().replace('Income Portfolio','wrong scope'))
+    with self.assertRaises(StageError):self.parse(self.layout().replace('of Income','wrong scope'))
  def test_amount(self):
     with self.assertRaises(StageError):self.parse(self.layout().replace('9,164','9,163'))
  def test_name(self):
