@@ -72,10 +72,11 @@ class TestFcaSample(unittest.TestCase):
             with self.assertRaises(s.StageError):s.parsed_facts(bad,ID,NOW)
     def test_indexed_facts_mismatch_and_disjoint_selection(self):
         self.assertEqual(len(s.IDS),6)
-        self.assertEqual(len(set(s.PRIOR_IDS)),79)
+        self.assertEqual(len(set(s.PRIOR_IDS)),85)
         self.assertFalse(set(s.IDS)&set(s.PRIOR_IDS))
         f=dict(zip(('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'),s.INDEXED_EXPECTED[ID]))
         f['record_id']=ID
+        f.update(dict(zip(('reported_issuer_name','reported_notifier_name'),s.INDEXED_NAMES[ID])))
         f.update(s.INDEXED_COMPONENTS[ID])
         self.assertTrue(s.validate_indexed_facts(f))
         f['section7_attached_pct']='999'
