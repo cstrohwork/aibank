@@ -10199,16 +10199,16 @@
       "source_url": "https://www.fund.gov.tw/News.aspx?n=660&sms=11736",
       "license_url": "https://www.fund.gov.tw/cp.aspx?n=1820",
       "license_state": "permitted_attributed",
-      "license_conditions": "Official agency copyright declaration public grant permits attribution-based reuse; exact report is agency authored. Third-party materials excluded; report facts only, no raw republication.",
-      "stage_state": "excluded_pending_validated_acquisition",
+      "license_conditions": "Official agency Taiwan Open Government Data License v1.0; live grant verified, attribution and source exceptions preserved, licensed original PDF retained only in restricted acquisition artifact; no public republication.",
+      "stage_state": "bounded_source_stage",
       "frequency": "semiannual",
-      "acquisition_route": "Official public 115 Jan-Jun report index, PDF archive 21422; independent primary source evidence; bounded live transport checks; no paywall/account. Exact source record 21422:2026-H1 raw PDF and publisher license GET verified; normalized manifest requires durable receipt.",
+      "acquisition_route": "Exact official report index and PDF archive 21422, live publisher license and PDF within 3 GET budget; prior raw index semantic link guard failed, independent official listing confirms link/date. Corrected split-header parser and publication/filing distinction offline; no new GET.",
       "constraints": "Report portfolio as-of Jun30 2026, catalogue publication Aug3 2026 separately. Three ranked ten-row scopes (p1 all, p3 internally managed subset, p18 externally managed subset), 16 distinct names; nonadditive reported percentages, no shares/ISIN/ticker/class/native currency, no inferred initial filing/amendment/trade or ownership denominator.",
       "coverage_metrics": [
         {
           "as_of": "2026-06-30",
           "denominator": 10,
-          "processed": 0,
+          "processed": 10,
           "scope": "Entire domestic equity ranked top ten, official report p1",
           "unit": "source_rows",
           "detail": "Independently indexed source row denominator; not complete domestic equity portfolio."
@@ -10216,7 +10216,7 @@
         {
           "as_of": "2026-06-30",
           "denominator": 10,
-          "processed": 0,
+          "processed": 10,
           "scope": "Internally managed domestic equity ranked top ten, p3",
           "unit": "source_rows",
           "detail": "Subset; never add to total scope."
@@ -10224,17 +10224,42 @@
         {
           "as_of": "2026-06-30",
           "denominator": 10,
-          "processed": 0,
+          "processed": 10,
           "scope": "Externally managed domestic equity ranked top ten, p18",
           "unit": "source_rows",
           "detail": "Subset; never add to total scope."
+        },
+        {
+          "as_of": "2026-12-24",
+          "denominator": 1,
+          "processed": 1,
+          "scope": "Selected agency-issued semiannual report 21422:2026-H1",
+          "unit": "source_documents",
+          "detail": "One exact licensed PDF and normalized source handoff; 3 top-ten scopes, not ownership census."
         }
       ],
       "marketwide_ownership_denominator": null,
       "canonical_release_verified": false,
-      "source_budget": "3 total GETs including successful index transport; no repeat successful source acquisition; prior failed preflight source requests zero.",
-      "vintages": [],
-      "next_action": "Exact licensed raw source captured within three-GET budget, no re-acquisition. Offline split-header correction validated locally; persist and verify durable normalized stage before #75 count. Keep issuer identity, weight scope, filing date and canonical holds.",
+      "source_budget": "3 logical GETs total: index transport 1, explicit publisher grant 1, original PDF 1; two zero-source preflight failures and split-header correction offline; no duplicate successful acquisition.",
+      "vintages": [
+        {
+          "portfolio_as_of_date": "2026-06-30",
+          "source_position_observations": 30,
+          "quarantine_entries": 30,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": "2026-08-03",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "valuation_currency": null,
+          "source_vintage_available_from": "2026-12-24T09:07:34.224708+00:00",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8027659926",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51551958179/artifacts/17754515354",
+          "durable_normalized_handoff_url": "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json"
+        }
+      ],
+      "next_action": "Source-only handoff immediately routed #75; no new GET. #53/#75 resolve names and nonadditive three scopes, no owner permission action. Supplemental Taiwan, not priority-market population.",
       "evidence_urls": [
         "https://www.fund.gov.tw/News.aspx?n=660&sms=11736",
         "https://www.fund.gov.tw/cp.aspx?n=1820",
@@ -10242,7 +10267,9 @@
         "https://github.com/cstrohwork/aibank/pull/265",
         "https://github.com/cstrohwork/aibank/pull/267",
         "https://github.com/cstrohwork/aibank/pull/268",
-        "https://github.com/cstrohwork/aibank/actions/runs/51551958179/artifacts/17754515354"
+        "https://github.com/cstrohwork/aibank/actions/runs/51551958179/artifacts/17754515354",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8027659926",
+        "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json"
       ],
       "failed_attempts": [
         {
@@ -10281,13 +10308,68 @@
           "artifact_id": 17754515354,
           "artifact_bytes": 671436,
           "artifact_sha256": "b7ed2caa9d9e8f622a156572f974877733819d90b95d9c86939fd392d967ff6b",
-          "reason": "Live publisher grant and PDF transport successful; split header stage parser failed. Exact downloaded licensed raw PDF preserved; offline local 30 rows replay verified, durable normalized artifact pending; no coverage counted.",
+          "reason": "Live publisher grant/PDF successful; split header stage parser failed; exact raw artifact retained and corrected offline, normalized durable source handoff supersedes failed interpretation.",
           "raw_pdf_bytes": 705107,
           "raw_pdf_sha256": "d40a2e2a60e5ef7599a19a72ce13f38250e2c1b21ad033b950db72e75239245b",
           "license_page_sha256": "5753a29549f2492340832e5c5e92d5e875c2f2defc35d7b60df1075be1350b8a",
           "source_capture_at": "2026-12-24T09:07:34.224708+00:00",
           "local_offline_replay_manifest_sha256": "b91bc26e72a54b4b59203b2e431783c9f6a66de0ed73eea2cdf8a8772f86bc42",
           "local_unreleased_rows": 30
+        }
+      ],
+      "batch_receipts": [
+        {
+          "canonical_eligible_rows": 0,
+          "canonical_merge_performed": false,
+          "counts": {
+            "entities": 1,
+            "positions": 30,
+            "quarantined": 30,
+            "securities": 30,
+            "source_documents": 1
+          },
+          "distinct_reported_names": 16,
+          "latest_position_specific_amendment_date": null,
+          "manifest_path": "tw_pspf_ranked_domestic_equity/d40a2e2a60e5ef7599a19a72ce13f38250e2c1b21ad033b950db72e75239245b/manifest.json",
+          "manifest_sha256": "b91bc26e72a54b4b59203b2e431783c9f6a66de0ed73eea2cdf8a8772f86bc42",
+          "original_public_filing_date": null,
+          "portfolio_as_of_date": "2026-06-30",
+          "source": "tw_pspf_ranked_domestic_equity",
+          "source_bytes": 705107,
+          "source_document_publication_date": "2026-08-03",
+          "source_requests": 3,
+          "source_rows": 30,
+          "source_scope_denominators": {
+            "all_reported_domestic_equities": 10,
+            "direct_managed_domestic_equity": 10,
+            "externally_managed_domestic_equity": 10
+          },
+          "source_scope_weight_sum_pct": {
+            "all_reported_domestic_equities": "69.32",
+            "direct_managed_domestic_equity": "82.81",
+            "externally_managed_domestic_equity": "63.97"
+          },
+          "source_sha256": "d40a2e2a60e5ef7599a19a72ce13f38250e2c1b21ad033b950db72e75239245b",
+          "source_vintage_available_from": "2026-12-24T09:07:34.224708+00:00",
+          "artifact_id": 17754515354,
+          "artifact_sha256": "b7ed2caa9d9e8f622a156572f974877733819d90b95d9c86939fd392d967ff6b",
+          "artifact_bytes": 671436,
+          "workflow_run_id": 51551958179,
+          "job_id": 159325926311,
+          "acquisition_head_sha": "bcca75fc8676ea723e5333bff31551c5b710b8c3",
+          "workflow_conclusion": "failure",
+          "failure_reason": "Actual split header after successful licensed raw PDF acquisition; local correction and durable exact normalized envelope verified without new source access.",
+          "head_sha": "88fbf665d06ac01c32a656652c018db10edc990b",
+          "handoff_blob_sha": "a1d2193d7db71eccdd26ca52db57c109e442f560",
+          "corrected_adapter_commit": "40000f6aeaaad73d2fa4e5fabbc4ad1bf5ddf8ff",
+          "durable_normalized_handoff_url": "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json",
+          "source_documents": 1,
+          "position_observations": 30,
+          "quarantine_entries": 30,
+          "canonical_eligible": 0,
+          "recovery_source_requests": 0,
+          "source_reconciliation": "Downloaded raw artifact SHA+CRC and raw PDF SHA; all 6 manifest payload hashes/bytes exact, 30 rows and 16 distinct source names; offline replay twice identical, durable JSON envelope exact readback. Initial public filing null, publisher posting distinct.",
+          "license_page_sha256": "5753a29549f2492340832e5c5e92d5e875c2f2defc35d7b60df1075be1350b8a"
         }
       ]
     }
