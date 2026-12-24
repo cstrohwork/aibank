@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 32,
+    "staged_distinct_issuers": 33,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -26,8 +26,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1538,
-    "issuer_periods": 92,
+    "staged_rows": 1596,
+    "issuer_periods": 95,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -997,6 +997,36 @@
       "cache_blob": "1fe659d46524d6960bd520891fbc36bc7e20155b",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reconciled US GAAP; exact compressed cache located, decoded overlap and independent source/digest/basis bridge admission pending"
+    },
+    {
+      "cik": "0001648416",
+      "issuer": "Ferrari N.V.",
+      "jurisdiction": "NL",
+      "form": "20-F",
+      "accession": "0001648416-26-000024",
+      "filed": "2026-02-19",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB; also EU-adopted IFRS",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/0001648416-26-000024-index.htm",
+      "stage_commit": "e14a81b37c1f0a84495348a531842dc3e1cc17f7",
+      "stage_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
+      "staged_rows": 58,
+      "cache_blob": "2669d3672b7308ddca9c5e1f461f24f3a6ffcdf5",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; exact limited normalized cache decoded (four historical DEI shares only, no statement overlap); independent source/digest and bridge admission pending"
     }
   ],
   "sources": [
@@ -1013,7 +1043,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "32 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "33 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
