@@ -256,6 +256,23 @@ class TestAMFDILA(unittest.TestCase):
             p,_,_,q,_=self.parse(bad)
             self.assertFalse(p)
             self.assertTrue(q)
+    def test_plural_same_letters_without_address_strict_holder_and_receipt(self):
+        z=TEXT.replace("Par courrier reçu", "Par courriers reçus").replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré", "la société Example Corporation (New York) a déclaré")
+        second="Par les mêmes courriers, la société Example Corporation a déclaré avoir franchi en baisse, le 13 décembre 2026, le seuil de 5% des droits de vote de la société EXAMPLE et détenir 5 000 000 actions EXAMPLE représentant autant de droits de vote, soit 5,00% du capital et 4,17% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        intent="Par les mêmes courriers, la déclaration d’intention suivante a été effectuée : le déclarant vise des acquisitions."
+        p,_,_,q,_=self.parse(z+"\n"+intent+"\n"+second)
+        self.assertEqual(q,[])
+        self.assertEqual([a["reported_threshold_share_equivalent_count"] for a in p],["6000000","5000000"])
+        self.assertEqual([a["declaration_received_date"] for a in p],["2026-12-15","2026-12-15"])
+        self.assertEqual([a["reported_threshold_position_date"] for a in p],["2026-12-14","2026-12-13"])
+        self.assertNotEqual(p[0]["position_id"],p[1]["position_id"])
+        self.assertIn("same-letters",p[1]["declaration_received_date_basis"])
+        self.assertIsNone(p[1]["latest_position_specific_amendment_date"])
+        self.assertIsNone(p[1]["trade_date"])
+        for bad in (z.replace("Par courriers reçus","Par courrier reçu")+"\n"+second, z+"\n"+second.replace("Example Corporation","Another Corporation")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertEqual(len(p),1)
+            self.assertEqual(q[0]["reason"],"same_letter_declaration_without_matching_prior_declarant")
     def test_same_letter_explicit_declaration_and_narrative_intent(self):
         z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré", "la société Example Corporation (New York) a déclaré")
         second="Par le même courrier, la société Example Corporation (New York) a déclaré avoir franchi en baisse, le 13 décembre 2026, le seuil de 5% des droits de vote de la société EXAMPLE et détenir 5 000 000 actions EXAMPLE représentant autant de droits de vote, soit 5,00% du capital et 4,17% des droits de vote. Ce franchissement de seuil résulte d’une cession."
