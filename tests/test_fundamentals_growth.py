@@ -65,3 +65,50 @@ class GrowthTest(unittest.TestCase):
         self.assertIsNone(self.read([a,b], metric="eps_diluted")["yoy"]["value"])
         b["accession"] = "a"
         self.assertEqual(self.read([a,b], metric="eps_diluted")["yoy"]["value"], 1)
+
+    def test_growth_api_read_only_contract(self):
+        import hashlib
+        import json
+        import tempfile
+        from security_fundamentals_api import create_app
+        from security_fundamentals_db import connect, NORMALIZATION_VERSION
+        with tempfile.TemporaryDirectory() as temp:
+            folder = pathlib.Path(temp)
+            path = folder / "test.sqlite"
+            db = connect(path)
+            cik = "0000000001"
+            with db:
+                db.execute("INSERT INTO issuer VALUES (?,?,?,?,?)",
+                           (cik, "Fixture", "https://example.invalid", "2026-02-20", "fixture"))
+                for start, end, value in (("2025-01-01","2025-12-31",200),
+                                          ("2024-01-01","2024-12-31",100)):
+                    db.execute("INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (cik, "revenue", "us-gaap", "Revenues", "USD", start, end,
+                         "2026-02-20", "0000000001-26-000001", "10-K",
+                         2025, "FY", "", value, "https://example.invalid"))
+            db.close()
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            name = f"fundamentals-{digest}.sqlite"
+            path.rename(folder / name)
+            (folder/"current.json").write_text(json.dumps(dict(
+                database=name, sha256=digest, bytes=(folder/name).stat().st_size,
+                normalization_version=NORMALIZATION_VERSION,
+                source_revision="synthetic", published_at="2026-02-20",
+                cache_issuer_denominator=1, counts={"stored_facts":2}, scope="test")))
+            app = create_app(folder)
+            def query(q):
+                status = []
+                payload = b"".join(app(dict(REQUEST_METHOD="GET",
+                    PATH_INFO="/v1/fundamentals/growth", QUERY_STRING=q),
+                    lambda s,h: status.append(s)))
+                return status[0], json.loads(payload)
+            qs = f"cik={cik}&metric=revenue&period_end=2025-12-31"
+            status, result = query(qs+"&asof=2026-02-28")
+            self.assertEqual(status, "200 OK")
+            self.assertEqual(result["data"]["growth"]["yoy"]["value"], 1)
+            status, result = query(qs+"&asof=2026-02-01")
+            self.assertEqual(status, "200 OK")
+            self.assertIsNone(result["data"]["growth"]["yoy"]["value"])
+            self.assertEqual(query(qs+"&asof=2025-01-01")[0], "400 Bad Request")
+            self.assertEqual(query(qs+"&metric=unknown")[0], "400 Bad Request")
+            self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),digest)
