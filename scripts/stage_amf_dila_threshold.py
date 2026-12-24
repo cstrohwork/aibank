@@ -181,6 +181,21 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     if "-" in series:
         reject("compound_threshold_exemption_or_concert_notice_requires_reconciliation")
         return [], [], [], quarantines, meta
+    # A printed notice-number disagreement is distinct from an ISIN conflict.
+    # Do not silently replace literal footer data. Only this independently
+    # reviewed GENFIT header has an AMF catalogue identity witness (226C1673
+    # catalogue belongs to another issuer); all other mismatches fail closed.
+    # The catalogue is a metadata QA reference, not a second holdings source.
+    footer_numbers=set(re.findall(r"(?m)^\s*(\d{3}C\d+)-[A-Z]{2}[A-Z0-9]{9}\d-FS\d+(?:-(?:DER|EX|PA|DIV)\d+)*\s*$",text))
+    footer_notice_conflict=sorted(footer_numbers-{notice_id})
+    if footer_notice_conflict:
+        meta.update(reported_notice_footer_numbers=sorted(footer_numbers),reported_notice_header_number=notice_id)
+        reject("notice_header_footer_number_conflict_requires_lineage_review",
+            reported_notice_header_number=notice_id, reported_notice_footer_numbers=sorted(footer_numbers))
+        if not (notice_id=="226C1573" and pdf_isin=="FR0004163111" and footer_numbers=={"226C1673"} and issuer=="GENFIT"):
+            return [], [], [], quarantines, meta
+        meta["notice_header_identity_metadata_evidence_url"]="https://bdif.amf-france.org/fr/details/226C1573"
+        meta["notice_conflicting_footer_identity_metadata_evidence_url"]="https://bdif.amf-france.org/fr/details/226C1673"
     denom = {(qty(a),qty(a) if b.lower()=="autant de" else qty(b)) for a,b in DENOM.findall(flat)}
     dated_denoms=DATED_DENOM.findall(flat)
     linked_denoms={}
@@ -251,6 +266,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     prior_supplement = (None,None)
     prior_named_fund = None
     prior_client_fund = None
+    prior_german_fund = None
     for i,m in enumerate(starts,1):
         if len(page_starts)==len(starts):
             page_no, footers = page_starts[i-1]
@@ -264,6 +280,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 prior_supplement = (None,None)
                 prior_named_fund = None
                 prior_client_fund = None
+                prior_german_fund = None
                 continue
         if m[1] is not None:
             previous_explicit = None
@@ -352,10 +369,17 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if client_fund_repeat and (prior_client_fund!=(i-1,client_fund_repeat[1]) or m[1] is None or
                 not re.search(r"détenir, (?:à cette date, )?pour le compte desdits clients et fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             client_fund_repeat=None
-        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc):
+        # Separate addressless declaration of the exact prior German GmbH,
+        # repeated numbered source footnote and managed-funds mandate. Never
+        # infer a second holder from a narrative mention or merely match dates.
+        german_repeat=re.match(r"^, la société de droit allemand (DWS Investment GmbH)(\d{1,2}), agissant pour le compte de fonds dont elle assure la gestion, a déclaré avoir franchi en (?:hausse|baisse),",fragment,re.I)
+        if german_repeat and (m[1] is None or prior_german_fund!=(i-1,german_repeat[1],german_repeat[2])
+                or not re.search(r"détenir, (?:à cette date, )?pour le compte desdits fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
+            german_repeat=None
+        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc or german_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat or cdc)[1]).strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -374,7 +398,21 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         swiss_addressed = re.fullmatch(r"de droit suisse (.+ AG)", name, re.I)
         american_company = re.fullmatch(r"de droit américain (.+ Company)", name, re.I)
         legal_basis = None
-        if eu_form:
+        dws_form=re.fullmatch(r"de droit allemand (DWS Investment GmbH)",name,re.I)
+        german_addressed_marker=re.match(r"^, la société de droit allemand (DWS Investment GmbH)(\d{1,2}) \([^)]{3,220}\), agissant pour le compte de fonds dont elle assure la gestion, a déclaré avoir franchi en (?:hausse|baisse),",fragment,re.I)
+        german_fund_name=dws_form[1] if dws_form else german_repeat[1] if german_repeat else None
+        german_marker=german_addressed_marker[2] if german_addressed_marker else german_repeat[2] if german_repeat else None
+        german_verified=bool(german_fund_name and german_marker and len(re.findall(r"(?m)^\s*"+german_marker+r"\s+DWS Investment GmbH agit en qualité d['’]« investment firm »",text,re.I))==1)
+        vega=re.match(r"^, la société (Vega Investment Solutions)(\d{1,2}) \(43 avenue Pierre Mendès France, 75013 Paris\), agissant pour le compte du FCPE (.{1,120}?) dont elle assure la gestion, a déclaré avoir franchi en (?:hausse|baisse),",fragment,re.I)
+        vega_verified=bool(vega and m[1] is not None and len(re.findall(r"(?m)^\s*"+vega[2]+r"\s+Contrôlée par Groupe BPCE\. La société Vega Investment Solutions déclare agir indépendamment", text,re.I))==1 and re.search(r"détenir, (?:à cette date, )?pour le compte dudit FCPE,",fragment.split("Ce franchissement de seuil",1)[0],re.I))
+        if german_repeat and not german_verified:
+            reject("repeated_german_manager_footnote_not_corroborated",declaration_ordinal=i)
+            continue
+        if german_verified:
+            name=german_fund_name
+            legal_form="GmbH"
+            legal_basis="de droit allemand"
+        elif eu_form:
             name = eu_form[1].strip()
             legal_form = "société européenne"
         elif swiss_addressed:
@@ -433,7 +471,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
             fragment,re.I):
             individual_addressed=False
-        if not legal_form and not individual_addressed and not cdc and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+        if not legal_form and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
         crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
@@ -631,6 +669,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                             continue
                     reject("additional_dated_non_crossing_holding_outside_threshold_adapter",declaration_ordinal=i,
                         reported_additional_position_dates=[ep])
+        if german_verified and german_addressed_marker and managed_fund_scope and m[1] is not None:
+            prior_german_fund=(i,name,german_marker)
+        if german_repeat and (not managed_fund_scope or received<=prior_german_received or asof<=prior_german_asof):
+            reject("repeated_german_fund_declaration_not_distinct_date_and_scope",declaration_ordinal=i)
+            continue
+        if german_verified and german_addressed_marker:
+            prior_german_received,prior_german_asof=received,asof
         if m[1] is not None:
             previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_individual))
             if linked_denoms and sas_form and holder:
@@ -638,6 +683,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 if sas_marker and len(re.findall(r"(?m)^\s*"+re.escape(sas_marker[1])+r"\s+[^\n]+$",text))==1:
                     prior_sas_addressed=(name,sas_marker[1])
                     prior_supplement=(supplement_received,supplement_raw)
+        if vega_verified:
+            fund_scope=vega[3].strip()
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -664,6 +711,12 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
+            **({"reported_fund_type_as_printed":"FCPE","reported_manager_legal_identity_evidence_url":"https://annuaire-entreprises.data.gouv.fr/entreprise/353690514",
+                "reported_manager_control_basis":"numbered source note reports BPCE control and expressly independent action; no canonical parent or additive firm holding inferred"} if vega_verified else {}),
+            **({"reported_repeated_managed_fund_declarant_basis":"separate explicit dated crossing; repeated same addressed German GmbH, exact numbered footnote and managed funds scope"} if german_repeat else {}),
+            **({"reported_holder_label_as_printed":"de droit allemand "+name+german_marker} if german_verified else {}),
+            **({"reported_notice_header_number":notice_id,"reported_notice_footer_numbers":sorted(footer_numbers),
+                "reported_notice_number_conflict_basis":"printed footer differs; official catalogue header metadata corroborates notice identity, both source literals retained and lineage remains held"} if footer_notice_conflict else {}),
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
             **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),

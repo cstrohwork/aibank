@@ -641,6 +641,40 @@ Ce franchissement de seuil résulte d’une cession.
                     z.replace("clients et de fonds sous gestion","clients et de fonds non gérés")):
             p,_,_,q,_=self.parse(bad);self.assertEqual(q,[]);self.assertNotIn("reported_notice_client_fund_scope_basis",p[0])
 
+
+    def test_vega_exact_manager_named_fcpe_scope(self):
+        z=TEXT.replace("BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1","Vega Investment Solutions1 (43 avenue Pierre Mendès France, 75013 Paris), agissant pour le compte du FCPE Example Plus dont elle assure la gestion").replace("pour le compte desdits clients\net fonds","pour le compte dudit FCPE")
+        z+="\n1 Contrôlée par Groupe BPCE. La société Vega Investment Solutions déclare agir indépendamment de la société qui la contrôle.\n"
+        p,_,_,q,_=self.parse(z);self.assertEqual(q,[]);self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_notice_fund_scope_name"],"Example Plus")
+        self.assertEqual(p[0]["reported_fund_type_as_printed"],"FCPE")
+        self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("Vega Investment Solutions1","Other Manager1"),z.replace("pour le compte dudit FCPE","pour son propre compte"),z.replace("déclare agir indépendamment","ne déclare pas agir indépendamment")):
+            p,_,_,q,_=self.parse(bad);self.assertFalse(p);self.assertTrue(q)
+
+    def test_german_manager_repeated_fund_crossing_and_number_conflict(self):
+        z="""226C1573
+FR0004163111-FS0818
+18 septembre 2026
+1. Par courriers reçus le 17 septembre 2026, la société de droit allemand DWS Investment GmbH1 (Berlin), agissant pour le compte de fonds dont elle assure la gestion, a déclaré avoir franchi en hausse, le 11 septembre 2026, le seuil de 5% du capital de la société GENFIT et détenir, à cette date, pour le compte desdits fonds, 6 000 000 actions GENFIT2 représentant autant de droits de vote, soit 6,00% du capital et 5,00% des droits de vote.
+Ce franchissement de seuil résulte d’une réception.
+2. Par courrier reçu le 18 septembre 2026, la société de droit allemand DWS Investment GmbH1, agissant pour le compte de fonds dont elle assure la gestion, a déclaré avoir franchi en baisse, le 15 septembre 2026, le seuil de 5% du capital de la société GENFIT et détenir, pour le compte desdits fonds, 4 800 000 actions GENFIT4 représentant autant de droits de vote, soit 4,80% du capital et 4,00% des droits de vote.
+Ce franchissement de seuil résulte d’une restitution.
+1 DWS Investment GmbH agit en qualité d’« investment firm ».
+3 Sur la base d'un capital composé de 100 000 000 actions représentant 120 000 000 droits de vote.
+226C1673-FR0004163111-FS0818
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="GENFIT",identificationsociete_iso_cd_isi="FR0004163111",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,_,_,q,m=self.parse(z,row)
+        self.assertEqual([a["reported_threshold_share_equivalent_count"] for a in p],["6000000","4800000"])
+        self.assertTrue(all(a["reported_holder_name"]=="DWS Investment GmbH" and a["reported_holder_legal_qualifier"]=="de droit allemand" and a["reported_notice_footer_numbers"]==["226C1673"] and a["shares"] is None for a in p))
+        self.assertEqual(q[0]["reason"],"notice_header_footer_number_conflict_requires_lineage_review")
+        self.assertIn("226C1573",m["notice_header_identity_metadata_evidence_url"])
+        for bad in (z.replace("GmbH1, agissant","GmbH2, agissant"),z.replace("18 septembre 2026, la société","17 septembre 2026, la société"),z.replace("15 septembre 2026, le seuil","10 septembre 2026, le seuil"),z.replace("détenir, pour le compte desdits fonds","détenir, pour son propre compte")):
+            p,_,_,q,_=self.parse(bad,row);self.assertEqual(len(p),1);self.assertTrue(q)
+        p,_,_,q,_=self.parse(z.replace("226C1673-FR","226C1663-FR"),row)
+        self.assertFalse(p);self.assertEqual(q[0]["reason"],"notice_header_footer_number_conflict_requires_lineage_review")
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
