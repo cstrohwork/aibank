@@ -15,55 +15,68 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=('b9588d4f-c00f-4252-bae4-ec7405b4e2f1',
-     '7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1',
-     'ed8a7a83-37ca-4e1b-9aff-006c1da35616',
-     'b307cf81-8fe5-4730-b92c-d5aac32fc61d',
-     '06966094-1b20-4527-8415-14488ddb1372',
-     '02b6ebfd-b223-4917-b1dd-19387ae28277')
-PRIOR_IDS=('d53e24ee-aa6f-4d78-b647-3b6e0a844bf6',
-     'e0e9b218-5ede-4f19-b3dc-cfe1aa7c79fa',
-     'e0e5abb6-782b-45cd-8aa4-d34ab5ee4c0a',
-     'bf5c20cd-6e31-4e72-888d-3dee8157272c',
-     'b6e848d8-2cd7-4ee4-b4bd-7114b5fab83a',
-     'f8f1cf44-38f2-42a1-8f64-a077992ae5ab',
-     '0d96ab0c-830f-4b56-a85e-d52b6b640603',
-     '9d2b6e34-9252-4b7c-9d63-125aafb9cf2f',
-     'b7b8b5a1-6d68-4c0b-94f1-baeeb569f332',
-     '573ccdd4-647d-4d12-b3c2-67e0ae862768',
-     '02dbd382-e736-47b6-8dff-c20a224e76dd',
-     'cfab4f73-2cec-4f08-ae11-760d8d7b4a45',
-     'fffaad35-f93f-4784-88b7-3f21131f0178',
-     'd23d5859-2750-4d9f-9358-cc17674f2454',
-     'f60521bc-9014-4893-8236-87b720c9a57f',
-     '9e91301f-6142-4c86-93ff-1762ba7e43e7',
-     'da81960f-a5bc-430a-9ae7-d8180ac42c29',
-     '8259eea2-5406-4aba-9b8c-b29b2ac2ef7f',
-     'e33a21d2-c685-47c2-b0ed-b21350a9d730',
-     '28be70f5-db48-46c4-a4f5-7fdc2c96359c',
-     'd2f73db5-ca30-49ac-b748-1cc9e32dcae5',
-     'a8e9cd41-44f3-4445-a346-2b2452f8b200',
-     'dd4347c2-8d69-4baa-afd7-9ab8d7631368',
-     'f0dc02ab-4794-45b3-8a06-53401ca12f70',
-     'b322fb15-c9bc-4116-9c93-5a9efa9e154f',
-     '3fc073d7-22fe-4fbe-886a-f213df49e086',
-     '173cca06-a504-4655-bc48-a65772e56cd3',
-     '9a0f569b-2121-48e7-908f-5efffdc00354',
-     'c86b822b-4766-4836-8b82-0b8568cfc884',
-     'f30a379f-2873-41b9-a41f-a368dfcad2cf',
-     '50027bfd-ac46-4790-bf2d-870eaf4c5eb0')
-assert len(IDS)==len(set(IDS))==6 and len(PRIOR_IDS)==len(set(PRIOR_IDS))==31 and not set(IDS)&set(PRIOR_IDS)
+IDS=('843eba5b-2cf2-4295-9720-fc5aac58244e', 'fa150298-26e4-419d-a424-0af5de3c6239', '6c4bbd19-97c2-477d-9d60-f85e2508ea09', '70cf00f0-021a-4cd4-838c-19321756a67d', '01ba5711-e82c-4690-9161-22528316b4ca', 'd4fe7a2c-7829-49e4-8abd-5d044a65cbdf',)
+PRIOR_IDS=(
+    'b9588d4f-c00f-4252-bae4-ec7405b4e2f1',
+    '7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1',
+    'ed8a7a83-37ca-4e1b-9aff-006c1da35616',
+    'b307cf81-8fe5-4730-b92c-d5aac32fc61d',
+    '06966094-1b20-4527-8415-14488ddb1372',
+    '02b6ebfd-b223-4917-b1dd-19387ae28277',
+    'd53e24ee-aa6f-4d78-b647-3b6e0a844bf6',
+    'e0e9b218-5ede-4f19-b3dc-cfe1aa7c79fa',
+    'e0e5abb6-782b-45cd-8aa4-d34ab5ee4c0a',
+    'bf5c20cd-6e31-4e72-888d-3dee8157272c',
+    'b6e848d8-2cd7-4ee4-b4bd-7114b5fab83a',
+    'f8f1cf44-38f2-42a1-8f64-a077992ae5ab',
+    '0d96ab0c-830f-4b56-a85e-d52b6b640603',
+    '9d2b6e34-9252-4b7c-9d63-125aafb9cf2f',
+    'b7b8b5a1-6d68-4c0b-94f1-baeeb569f332',
+    '573ccdd4-647d-4d12-b3c2-67e0ae862768',
+    '02dbd382-e736-47b6-8dff-c20a224e76dd',
+    'cfab4f73-2cec-4f08-ae11-760d8d7b4a45',
+    'fffaad35-f93f-4784-88b7-3f21131f0178',
+    'd23d5859-2750-4d9f-9358-cc17674f2454',
+    'f60521bc-9014-4893-8236-87b720c9a57f',
+    '9e91301f-6142-4c86-93ff-1762ba7e43e7',
+    'da81960f-a5bc-430a-9ae7-d8180ac42c29',
+    '8259eea2-5406-4aba-9b8c-b29b2ac2ef7f',
+    'e33a21d2-c685-47c2-b0ed-b21350a9d730',
+    '28be70f5-db48-46c4-a4f5-7fdc2c96359c',
+    'd2f73db5-ca30-49ac-b748-1cc9e32dcae5',
+    'a8e9cd41-44f3-4445-a346-2b2452f8b200',
+    'dd4347c2-8d69-4baa-afd7-9ab8d7631368',
+    'f0dc02ab-4794-45b3-8a06-53401ca12f70',
+    'b322fb15-c9bc-4116-9c93-5a9efa9e154f',
+    '3fc073d7-22fe-4fbe-886a-f213df49e086',
+    '173cca06-a504-4655-bc48-a65772e56cd3',
+    '9a0f569b-2121-48e7-908f-5efffdc00354',
+    'c86b822b-4766-4836-8b82-0b8568cfc884',
+    'f30a379f-2873-41b9-a41f-a368dfcad2cf',
+    '50027bfd-ac46-4790-bf2d-870eaf4c5eb0',
+)
+assert len(IDS)==len(set(IDS))==6 and len(PRIOR_IDS)==len(set(PRIOR_IDS))==37 and not set(IDS)&set(PRIOR_IDS)
 # Independent public search-index cross-check (corporate source factual cells only).
 # These expected source values must not substitute for parsing live HTML.
 INDEXED_EXPECTED={
-    'b9588d4f-c00f-4252-bae4-ec7405b4e2f1':('1062E','GB00B0SWJX34','2026-11-19','2026-11-20','2026-11-20','37550028','7.810000'),
-    '7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1':('3550D','GB00BDR05C01','2026-11-12','2026-11-16','2026-11-16','441610139','8.770000'),
-    'ed8a7a83-37ca-4e1b-9aff-006c1da35616':('4301C','GB00BD0NVK62','2026-11-06','2026-11-09','2026-11-09','8458356','5.070000'),
-    'b307cf81-8fe5-4730-b92c-d5aac32fc61d':('4928B','GB0031743007','2026-10-30','2026-11-02','2026-11-02','18212485','5.000000'),
-    '06966094-1b20-4527-8415-14488ddb1372':('6721B','GB00B1WY2338','2026-11-02','2026-11-03','2026-11-03','35667540','12.970000'),
-    '02b6ebfd-b223-4917-b1dd-19387ae28277':('6538B','GB00B61TVQ02','2026-10-30','2026-11-03','2026-11-03','19914341','5.950000'),
+    '843eba5b-2cf2-4295-9720-fc5aac58244e':('0008Y', 'GB00BYW0PQ60', '2026-10-05', '2026-10-06', '2026-10-07', '87163085', '10.500000',),
+    'fa150298-26e4-419d-a424-0af5de3c6239':('5582Y', 'GB0008782301', '2026-10-08', '2026-10-09', '2026-10-12', '378912871', '10.920000',),
+    '6c4bbd19-97c2-477d-9d60-f85e2508ea09':('5678Z', 'GB0002869419', '2026-10-16', '2026-10-19', '2026-10-19', '13337229', '6.760000',),
+    '70cf00f0-021a-4cd4-838c-19321756a67d':('6901Z', 'GB00BD3VFW73', '2026-10-16', '2026-10-19', '2026-10-20', '103469846', '5.390000',),
+    '01ba5711-e82c-4690-9161-22528316b4ca':('8220A', 'GB00BYN59130', '2026-10-26', '2026-10-27', '2026-10-28', '25569210', '6.640000',),
+    'd4fe7a2c-7829-49e4-8abd-5d044a65cbdf':('1842B', 'GB00B0SWJX34', '2026-10-28', '2026-10-29', '2026-10-30', '36680815', '7.620000',),
 }
 assert set(INDEXED_EXPECTED)==set(IDS)
+# Cross-check additional component cells only where independently indexed.
+INDEXED_COMPONENTS={
+    '843eba5b-2cf2-4295-9720-fc5aac58244e':{"section7_attached_pct":"8.690000","section7_instrument_pct":"1.810000","attached_voting_rights":"72016572","attached_voting_pct":"8.690000","instrument_b1_rights":"9692635","instrument_b1_pct":"1.160000"},
+    'fa150298-26e4-419d-a424-0af5de3c6239':{"section7_attached_pct":"8.190000","section7_instrument_pct":"2.730000"},
+    '6c4bbd19-97c2-477d-9d60-f85e2508ea09':{"section7_attached_pct":"5.190000","section7_instrument_pct":"1.570000","attached_voting_rights":"10227086","attached_voting_pct":"5.190000"},
+    '70cf00f0-021a-4cd4-838c-19321756a67d':{"section7_attached_pct":"5.000000","section7_instrument_pct":"0.390000","attached_voting_rights":"95619577","attached_voting_pct":"5.000000"},
+    '01ba5711-e82c-4690-9161-22528316b4ca':{"section7_attached_pct":"5.010000","section7_instrument_pct":"1.630000"},
+    'd4fe7a2c-7829-49e4-8abd-5d044a65cbdf':{"section7_attached_pct":"5.000000","section7_instrument_pct":"2.620000","attached_voting_rights":"24056292","attached_voting_pct":"5.000000","instrument_b1_rights":"9871283","instrument_b1_pct":"2.050000"},
+}
+assert set(INDEXED_COMPONENTS)==set(IDS)
 class Tables(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.rows=[];self.row=None;self.cell=None
@@ -189,7 +202,22 @@ def validate_indexed_facts(f):
     observed=tuple(f[k] for k in ('rns_number','reported_isin','threshold_crossing_date','issuer_notified_date','source_document_publication_date','total_voting_rights','total_voting_pct'))
     if observed[:6]!=indexed[:6] or Decimal(observed[6])!=Decimal(indexed[6]):
         raise StageError('public search-index factual cross-check mismatch')
+    for k,v in INDEXED_COMPONENTS[f['record_id']].items():
+        if f.get(k) is None or Decimal(f[k])!=Decimal(v):
+            raise StageError('public search-index component cross-check mismatch')
     return True
+
+def safe_failure(exc):
+    """Never emit arbitrary HTML-derived date tokens, text or contact details."""
+    message=str(exc)
+    if re.fullmatch(r'missing or ambiguous standalone RNS publication date \(header_tokens=\d+, standalone=\d+, distinct_valid_days=\d+, split_candidates=\d+\)',message):
+        return message
+    if message in {'missing or ambiguous bounded RNS header','invalid standalone RNS publication date candidate','public search-index factual cross-check mismatch','public search-index component cross-check mismatch','source shape or budget','ambiguous share-class table','unexpected aggregate column shape','source date chronology error','ambiguous public RNS identifier','document is not a recognizable TR-1 HTML filing','TR-1 HTML issuer/share-class ISIN mismatch','TR-1 HTML requires exactly one identifiable share-class row'}:
+        return message
+    if message.startswith('unsupported disclosed date:'):
+        return 'unparseable disclosed date (value withheld)'
+    return 'source parse or validation rejected ('+type(exc).__name__+')'
+
 def acquire(out):
     out.mkdir(parents=True,exist_ok=True)
     checkpoint=out/'receipt.json'
@@ -218,12 +246,12 @@ def acquire(out):
                 validate_indexed_facts(f)
                 staged.append(stage(f,out/'staged'))
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
-                failed.append(dict(record_id=record_id,http_status=status,error=str(e)[:180],source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
+                failed.append(dict(record_id=record_id,http_status=status,error=safe_failure(e),source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding thirty-one prior attempted record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding thirty-seven prior attempted record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
-           source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
+           source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),indexed_factual_crosscheck_fields=sum(7+len(INDEXED_COMPONENTS[e['record_id']]) for e in staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
            canonical_eligible_rows=0,canonical_merge_performed=False,raw_payload_redistributed=False)
     checkpoint.write_bytes(encode(r))
     return r
