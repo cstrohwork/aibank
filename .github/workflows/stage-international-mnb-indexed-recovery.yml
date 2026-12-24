@@ -1,0 +1,38 @@
+name: Verify MNB indexed factual recovery
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-mnb-indexed-recovery.yml'
+      - 'scripts/stage_mnb_amundi_indexed_recovery.py'
+      - 'scripts/international_factual_recovery/mnb-r25-source-cells.json'
+permissions:
+  contents: read
+jobs:
+  factual-replay:
+    if: github.head_ref == 'intl-hu-amundi-catalogue-20261224-r25-indexed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_amundi_h1.py
+            scripts/stage_mnb_amundi_catalogue.py
+            scripts/stage_mnb_amundi_indexed_recovery.py
+            scripts/international_factual_recovery/mnb-r25-source-cells.json
+            tests/test_mnb_amundi_catalogue.py
+      - name: Validate exact indexed cells, existing tests and replay
+        run: |
+          python -m unittest discover -s tests -p test_mnb_amundi_catalogue.py -v
+          python scripts/stage_mnb_amundi_indexed_recovery.py factual-handoff '2026-12-24T06:04:30+00:00'
+          python scripts/stage_mnb_amundi_indexed_recovery.py factual-handoff '2026-12-24T06:04:30+00:00'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mnb-amundi-indexed-factual-recovery
+          path: factual-handoff/
+          retention-days: 90
+          if-no-files-found: error
