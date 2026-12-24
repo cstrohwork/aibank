@@ -1,7 +1,7 @@
 name: Taiwan BLF 2024-H1 same-raw historical batch recovery
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - '.github/workflows/replay-international-tw-blf-2024h1-r36.yml'
 permissions:
@@ -39,16 +39,16 @@ jobs:
           import subprocess
           p=pathlib.Path('original'); out=pathlib.Path('recovered'); twin=pathlib.Path('second')
           h=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-          expected={
+          raw_expected={
             'license.html':('6ec8eb01d0eb20b775641c87e949c598a412814124ff5fd3f3e71863c8d93dd2',109109),
             'retirement.pdf':('a67f104004c37408b493bbfb7c5a8929b9cec58337e00689adaa66501dd33fc7',543663),
             'insurance.pdf':('cf23191a6f6ebeb7d5487a0cbaa289aa2add1acaaa0eea656aef6cb431e34376',368556),
             'npif.pdf':('58c514ce1215a2b72aa5bc35c481cdf6cf78b8f8cb365d2007978dcf421d5090',359172)}
-          for name,(digest,size) in expected.items():
+          for name,(digest,size) in raw_expected.items():
               assert (h(p/name),(p/name).stat().st_size)==(digest,size)
           ledger=json.loads((p/'requests.json').read_text())
           assert len(ledger)==4 and all(r['http_status']==200 and r['curl_exit']==0 for r in ledger)
-          assert {(r['sha256'],r['bytes']) for r in ledger}==set(expected.values())
+          assert {(r['sha256'],r['bytes']) for r in ledger}==set(raw_expected.values())
           for role,specs in TABLES.items():
               for spec in specs:
                   page=spec[0]
