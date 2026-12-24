@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 25,
+    "staged_distinct_issuers": 26,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -23,8 +23,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1170,
-    "issuer_periods": 71,
+    "staged_rows": 1224,
+    "issuer_periods": 74,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -784,6 +784,36 @@
       "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reconciled bank IFRS rows; independent source, cache overlap and bridge admission held"
+    },
+    {
+      "cik": "0001612042",
+      "issuer": "Ascendis Pharma A/S",
+      "jurisdiction": "DK",
+      "form": "20-F",
+      "accession": "0001193125-26-046590",
+      "filed": "2026-02-11",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB and adopted by EU",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/asnd-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/0001193125-26-046590-index.htm",
+      "stage_commit": "4c4d6ab53fb4bc8c5140671cf0f857dcd2d5b948",
+      "stage_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001612042/0001193125-26-046590.json",
+      "staged_rows": 54,
+      "cache_blob": "883ef4fc51cbceb2d0dbc7bab0928df974800ca5",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
     }
   ],
   "sources": [
@@ -800,7 +830,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "25 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "26 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
