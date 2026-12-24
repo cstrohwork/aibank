@@ -46,7 +46,7 @@ function config(env) {
   if (issuer.protocol!=='https:' || issuer.pathname!=='/' || issuer.username || issuer.password || issuer.port || issuer.search || issuer.hash ||
       host.protocol!=='https:' || host.origin!==env.API_ORIGIN || app.protocol!=='https:' || app.origin!==env.APP_ORIGIN ||
       !validId(env.OIDC_AUDIENCE) || !validId(env.OIDC_CLIENT_ID) || env.OIDC_AUDIENCE===env.OIDC_CLIENT_ID ||
-      !env.ENTITLEMENTS_DB || !env.READ_RATE_LIMITER?.limit) throw Error('configuration');
+      !['staging','production'].includes(env.CS13_ENVIRONMENT) || !env.ENTITLEMENTS_DB || !env.READ_RATE_LIMITER?.limit) throw Error('configuration');
   return {issuer:issuer.href, host:host.origin, app:app.origin};
 }
 const keyCache = new Map();
@@ -103,18 +103,20 @@ export async function authenticate(request,env,settings,{fetcher=globalThis.fetc
     const key=await getKey(settings.issuer,hdr.kid,fetcher,now);
     const {payload}=await jwtVerify(compact,key,{algorithms:['RS256'],issuer:settings.issuer,audience:env.OIDC_AUDIENCE,
       currentDate:new Date(now*1000),requiredClaims:['exp','iat','sub','azp','org_id','scope']});
-    return {issuer:payload.iss, subject:payload.sub, organization:payload.org_id};
+    return {issuer:payload.iss, subject:payload.sub, organization:payload.org_id, expiresAt:payload.exp};
   } catch {return null;}
 }
-export async function entitled(db,identity,product,now=Math.floor(Date.now()/1000)) {
+export async function entitled(db,identity,product,now=Math.floor(Date.now()/1000),environment) {
+  if(!['staging','production'].includes(environment))return false;
   const primary=db.withSession('first-primary');
   const result=await primary.prepare(`SELECT 1 AS allowed FROM organizations o
     JOIN memberships m ON m.org_id=o.org_id
     JOIN product_grants g ON g.org_id=o.org_id AND g.product=?
     WHERE o.org_id=? AND o.enabled=1 AND m.issuer=? AND m.subject=? AND m.enabled=1
       AND g.enabled=1 AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?)
-      AND (g.source='manual' OR (g.source='stripe' AND o.stripe_customer_id IS NOT NULL AND o.billing_state='current' AND o.billing_valid_until>?))
-    LIMIT 1`).bind(product,identity.organization,identity.issuer,identity.subject,now,now,now).first();
+      AND EXISTS(SELECT 1 FROM access_environment WHERE singleton=1 AND mode=?)
+      AND (g.source='manual' OR (?='staging' AND g.source='stripe' AND o.stripe_customer_id IS NOT NULL AND o.billing_state='current' AND o.billing_valid_until>?))
+    LIMIT 1`).bind(product,identity.organization,identity.issuer,identity.subject,now,now,environment,environment,now).first();
   return result?.allowed===1;
 }
 export function makeWorker(deps={}) {
@@ -132,17 +134,18 @@ export function makeWorker(deps={}) {
       return new Response(null,{status:204,headers:{...headers,...cors,'Access-Control-Allow-Methods':'GET','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'300'}});
     }
     if(request.method!=='GET')return json({error:'method not allowed'},405,cors);
-    const identity=await authenticate(request,env,settings,deps);
+    const clock=deps.clock??(()=>deps.now??Math.floor(Date.now()/1000));
+    const identity=await authenticate(request,env,settings,{...deps,now:clock()});
     if(!identity)return json({error:'authentication required'},401,{...cors,'WWW-Authenticate':'Bearer'});
     const [product,binding,path,fields]=route;
     const query=checkedQuery(url,product,fields);
     if(query===null)return json({error:'invalid query'},400,cors);
     try{
-      const now=deps.now??Math.floor(Date.now()/1000);
+      const now=clock();
       const limitKey=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([identity.issuer,identity.subject,identity.organization])));
       const {success}=await env.READ_RATE_LIMITER.limit({key:Array.from(new Uint8Array(limitKey),b=>b.toString(16).padStart(2,'0')).join('')});
       if(success!==true)return json({error:'rate limit exceeded'},429,{...cors,'Retry-After':'60'});
-      if(!await entitled(env.ENTITLEMENTS_DB,identity,product,now))return json({error:'subscription or membership required'},403,cors);
+      if(!await entitled(env.ENTITLEMENTS_DB,identity,product,now,env.CS13_ENVIRONMENT))return json({error:'subscription or membership required'},403,cors);
       // Only explicit read operations are forwarded through private Service Bindings.
       // Never forward bearer, cookies, IP, caller headers, or user-supplied destination.
       if(!env[binding]?.fetch)return json({error:'service unavailable'},503,cors);
@@ -154,6 +157,13 @@ export function makeWorker(deps={}) {
       const bytes=await boundedRead(upstream,MAX_DATA_BYTES);
       const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
       if(!body||typeof body!=='object')return json({error:'service unavailable'},503,cors);
+      // Recheck on the primary immediately before returning buffered data: a
+      // membership, grant or token may expire while the private backend runs.
+      // This narrows (but cannot atomically eliminate) the revocation race.
+      const finishedAt=clock();
+      if(identity.expiresAt<=finishedAt)return json({error:'authentication required'},401,{...cors,'WWW-Authenticate':'Bearer'});
+      if(!await entitled(env.ENTITLEMENTS_DB,identity,product,finishedAt,env.CS13_ENVIRONMENT))return json({error:'subscription or membership required'},403,cors);
+      if(identity.expiresAt<=clock())return json({error:'authentication required'},401,{...cors,'WWW-Authenticate':'Bearer'});
       return new Response(bytes,{status:200,headers:{...headers,...cors}});
     }catch{return json({error:'service unavailable'},503,cors);}
   }};

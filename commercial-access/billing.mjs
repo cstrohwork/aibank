@@ -28,6 +28,11 @@ export async function verifyStripe(raw,header,secret,now=nowSeconds()){
   }
   return false;
 }
+async function assertTestDatabase(env) {
+  if(env.CS13_ENVIRONMENT!=='staging'||env.STRIPE_MODE!=='test'||!env.ENTITLEMENTS_DB)throw Error('isolated staging configuration required');
+  const row=await env.ENTITLEMENTS_DB.withSession('first-primary').prepare("SELECT mode FROM access_environment WHERE singleton=?").bind(1).first();
+  if(row?.mode!=='staging')throw Error('isolated staging database required');
+}
 export async function receiveWebhook(request,env,now=nowSeconds()){
   try{
     const url=new URL(request.url);
@@ -35,11 +40,13 @@ export async function receiveWebhook(request,env,now=nowSeconds()){
     if(request.method!=='POST')return response(405);
     // This release candidate is test-only. Live provider configuration requires
     // a distinct reviewed release; no mode switch through environment alone.
-    if(!env.ENTITLEMENTS_DB||env.STRIPE_MODE!=='test'||!env.STRIPE_WEBHOOK_SECRET)return response(503);
+    if(!env.STRIPE_WEBHOOK_SECRET)return response(503);
+    if(env.CS13_ENVIRONMENT!=='staging'||env.STRIPE_MODE!=='test'||!env.ENTITLEMENTS_DB)return response(503);
     let raw;try{raw=await readLimited(request);}catch{return response(400);}
     if(!await verifyStripe(raw,request.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET,now))return response(400);
     let event;try{event=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{return response(400);}
     if(event.object!=='event'||event.livemode!==false)return response(400);
+    await assertTestDatabase(env);
     if(event.type!=='entitlements.active_entitlement_summary.updated')return response(204);
     const id=event.data?.object?.customer;
     if(!customerId(id)||typeof event.id!=='string'||!/^evt_[A-Za-z0-9_]{1,160}$/.test(event.id))return response(400);
@@ -79,6 +86,7 @@ async function fetchActive(env,id,fetcher){
 }
 export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(globalThis),clock=nowSeconds}={}){
   if(env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||!/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('test billing configuration required');
+  await assertTestDatabase(env);
   const db=env.ENTITLEMENTS_DB;
   // Claim a new revision, so concurrent refreshes cannot overwrite newer state.
   // A failure denies paid access until a successful bounded reconciliation.
@@ -106,6 +114,7 @@ export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(global
 export async function reconcileDue(env,clock=nowSeconds){
   const now=clock();
   if(env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||!/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('test billing configuration required');
+  await assertTestDatabase(env);
   // Bounded retention sweep; longer than Stripe's normal webhook resend window.
   await env.ENTITLEMENTS_DB.prepare("DELETE FROM stripe_webhook_events WHERE event_id IN (SELECT event_id FROM stripe_webhook_events WHERE received_at<? ORDER BY received_at LIMIT 1000)").bind(now-35*86400).run();
   const due=await env.ENTITLEMENTS_DB.withSession('first-primary').prepare(

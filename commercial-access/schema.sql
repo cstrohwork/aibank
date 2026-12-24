@@ -1,5 +1,19 @@
 PRAGMA foreign_keys=ON;
 -- Separate private D1 store. No passwords or bearer tokens.
+-- Provision exactly one marker on an EMPTY database under reviewed operator control.
+-- No automatic/default environment: a wrong or uninitialized binding denies access.
+CREATE TABLE IF NOT EXISTS access_environment (
+ singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+ mode TEXT NOT NULL CHECK(mode IN ('staging','production'))
+);
+CREATE TRIGGER IF NOT EXISTS prevent_environment_update
+BEFORE UPDATE ON access_environment BEGIN SELECT RAISE(ABORT,'immutable access environment'); END;
+CREATE TRIGGER IF NOT EXISTS prevent_environment_delete
+BEFORE DELETE ON access_environment BEGIN SELECT RAISE(ABORT,'immutable access environment'); END;
+-- Prevent INSERT OR REPLACE from silently replacing an existing marker.
+CREATE TRIGGER IF NOT EXISTS prevent_environment_reinsert
+BEFORE INSERT ON access_environment WHEN EXISTS(SELECT 1 FROM access_environment)
+BEGIN SELECT RAISE(ABORT,'immutable access environment'); END;
 CREATE TABLE IF NOT EXISTS organizations (
  org_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)),
  stripe_customer_id TEXT UNIQUE, billing_state TEXT NOT NULL DEFAULT 'manual' CHECK(billing_state IN ('manual','pending','current')),

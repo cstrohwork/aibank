@@ -3,6 +3,7 @@
 // never command-line arguments, Git, screenshots, or workflow logs.
 import {decodeJwt} from 'jose';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 
 const readEnv=name=>{const value=process.env[name];if(!value)throw Error(`missing ${name}`);return value;};
 const httpsURL=(value,originOnly=false)=>{
@@ -23,6 +24,15 @@ async function readBytes(response){
   catch(e){await reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}
   return Buffer.concat(parts);
 }
+const denialMessages={400:'invalid query',401:'authentication required',403:'subscription or membership required',404:'not found',405:'method not allowed'};
+export function checkDenial(result,bytes,label,expected) {
+  requireThat((result.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()==='application/json',`${label}: wrong denial response type`);
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  // Exact body, not merely a parsed object: no duplicate fields, trailing
+  // premium content, data-shaped denial, cookies or redirect metadata.
+  requireThat(text===JSON.stringify({error:denialMessages[expected]})&&!result.headers.has('Location'),`${label}: unsafe denial body`);
+}
+
 async function main(){
   const host=httpsURL(readEnv('CS13_API_ORIGIN'),true);
   const issuer=readEnv('CS13_OIDC_ISSUER'),audience=readEnv('CS13_OIDC_AUDIENCE'),client=readEnv('CS13_OIDC_CLIENT_ID');
@@ -43,6 +53,7 @@ async function main(){
     requireThat(result.status===expected,`${label}: unexpected status ${result.status}`);
     requireThat(/\bno-store\b/i.test(result.headers.get('Cache-Control')||'')&&!result.headers.has('Set-Cookie'),`${label}: unsafe response caching/cookies`);
     const bytes=await readBytes(result);
+    if(expected!==200)checkDenial(result,bytes,label,expected);
     if(validate){requireThat((result.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()==='application/json',`${label}: wrong response type`);validate(JSON.parse(bytes));}
     console.log(JSON.stringify({check:label,status:result.status,bytes:bytes.length,sha256:digest(bytes)}));passed++;
   }
@@ -62,6 +73,10 @@ async function main(){
   await probe('caller-selected organization denied',ownership+'?org_id='+encodeURIComponent(claims[1].org_id),own,400);
   await probe('duplicate selection denied','/v1/ownership/positions?ticker=NVDA&ticker=KDP&lane=firm',own,400);
   await probe('admin route not exposed','/admin',own,404);
+  await probe('unlicensed data query denied','/v1/ownership/positions?ticker=NVDA&lane=firm',fund,403);
+  await probe('unlicensed fundamentals data query denied','/v1/fundamentals/summary?cik=0001045810&frequency=annual',own,403);
+  await probe('revoked identity data query denied','/v1/ownership/positions?ticker=NVDA&lane=firm',removed,403);
+  await probe('expired identity data query denied','/v1/fundamentals/summary?cik=0001045810&frequency=annual',expired,401);
   for(const [ticker,cik] of [['NVDA','0001045810'],['AAPL','0000320193'],['KDP','0001418135'],['SPGI','0000064040']]){
     for(const lane of ['firm','fund'])await probe(`ownership ${ticker} ${lane}`,`/v1/ownership/positions?ticker=${ticker}&lane=${lane}&limit=2`,own,200,body=>{
       requireThat(typeof body.release_id==='string'&&Array.isArray(body.positions)&&body.positions.length<=2,'ownership page evidence missing');
@@ -70,16 +85,18 @@ async function main(){
   }
   for(const [i,url] of origins.entries()){
     const res=await request(url,null);
-    await res.body?.cancel();
     requireThat([401,403,404,410].includes(res.status),`direct origin ${i+1}: denial not established (${res.status})`);
-    console.log(JSON.stringify({check:`approved direct origin ${i+1}`,status:res.status}));passed++;
+    const bytes=await readBytes(res);
+    // Status-only direct origin denial is NOT protection evidence. Retain a
+    // body fingerprint for independent comparison to the reviewed deny page.
+    console.log(JSON.stringify({check:`approved direct origin ${i+1}`,status:res.status,bytes:bytes.length,sha256:digest(bytes),scope:'status and body fingerprint; independent deny-body/origin review required'}));passed++;
   }
   // This receipt covers only requested HTTP probes. It does not assert that the
   // origin inventory is complete, login was interactive/MFA, a subscription
   // changed through Stripe, a restore worked, or release regressions passed.
   console.log(JSON.stringify({checkedAt:new Date().toISOString(),passed,scope:'read-only HTTP observations; other release gates require independent evidence'}));
 }
-main().catch(error=>{
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(error=>{
   // Fetch/URL errors can contain confidential URLs; emit only controlled text.
   const message=typeof error?.message==='string'&&/^(missing CS13_|approved |incorrect input |two distinct |fresh permitted|[a-zA-Z -]+(?:NVDA|KDP|AAPL|SPGI)?[a-zA-Z -]*: unexpected status \d{3}|direct origin \d+: denial not established)/.test(error.message)?error.message:'probe failed; review approved configuration and controlled provider logs';
   console.error(message);process.exitCode=1;

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeWorker,authenticate,entitled} from './worker.mjs';
 import {verifyStripe,receiveWebhook,reconcileOne} from './billing.mjs';
+import {checkDenial} from './probe-live.mjs';
 const now=1800000000;
 const issuer='https://identity.example/';
 const envBase={OIDC_ISSUER:issuer,OIDC_AUDIENCE:'https://api.example',OIDC_CLIENT_ID:'browser-client',API_ORIGIN:'https://api.example',APP_ORIGIN:'https://app.example'};
@@ -17,9 +18,10 @@ async function token(changes={},header={}){
   const data=b64({alg:'RS256',kid:'test-key',...header})+'.'+b64(claims);
   return data+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keys.privateKey,Buffer.from(data))).toString('base64url');
 }
-function setup(restored){
+function setup(restored,mode='staging',deps={}){
   const sqlite=restored??new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-  if(!restored)sqlite.exec(`INSERT INTO organizations(org_id,enabled) VALUES('org_One',1),('org_Two',1);
+  if(!restored)sqlite.exec(`INSERT INTO access_environment VALUES(1,'${mode}');
+  INSERT INTO organizations(org_id,enabled) VALUES('org_One',1),('org_Two',1);
   INSERT INTO memberships VALUES('org_One','${issuer}','auth0|one',1),('org_Two','${issuer}','auth0|two',1);
   INSERT INTO product_grants VALUES('org_One','ownership','manual',1,0,NULL),('org_Two','fundamentals','manual',1,0,NULL);`);
   const db={
@@ -32,8 +34,8 @@ function setup(restored){
   };
   let forwarded=[];
   const service={fetch:async r=>{forwarded.push(r);return new Response(JSON.stringify({ok:true}),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=3600','Set-Cookie':'untrusted=1'}})}};
-  const env={...envBase,ENTITLEMENTS_DB:db,READ_RATE_LIMITER:{limit:async()=>({success:true})},OWNERSHIP:service,FUNDAMENTALS:service,STRIPE_MODE:'test',STRIPE_WEBHOOK_SECRET:'whsec_fixture',STRIPE_API_KEY:'rk_test_fixture',BILLING_ORIGIN:'https://billing.example'};
-  const worker=makeWorker({now,fetcher:async()=>Response.json({keys:[jwk]})});
+  const env={...envBase,CS13_ENVIRONMENT:mode,ENTITLEMENTS_DB:db,READ_RATE_LIMITER:{limit:async()=>({success:true})},OWNERSHIP:service,FUNDAMENTALS:service,STRIPE_MODE:'test',STRIPE_WEBHOOK_SECRET:'whsec_fixture',STRIPE_API_KEY:'rk_test_fixture',BILLING_ORIGIN:'https://billing.example'};
+  const worker=makeWorker({now,fetcher:async()=>Response.json({keys:[jwk]}),...deps});
   return {sqlite,env,forwarded,worker,request:async(o={})=>{
     const {jwt=await token(),path='/v1/ownership/positions?ticker=NVDA&lane=firm',...opts}=o;
     return worker.fetch(new Request('https://api.example'+path,{...opts,headers:{...(jwt?{Authorization:'Bearer '+jwt}:{}),...opts.headers}}),env);
@@ -186,7 +188,7 @@ test('billing accepts restricted test credentials only; expired grants and malfo
   await assert.rejects(reconcileOne(s.env,org(),{fetcher,clock:()=>now}));assert.equal(fetchCount,2);
   assert.equal((await s.request()).status,403);
   assert.equal(await reconcileOne(s.env,org(),{fetcher:async()=>Response.json({object:'list',has_more:false,data:[item]}),clock:()=>now}),true);
-  assert.equal(await entitled(s.env.ENTITLEMENTS_DB,{issuer,subject:'auth0|one',organization:'org_One'},'ownership',now+900),false);
+  assert.equal(await entitled(s.env.ENTITLEMENTS_DB,{issuer,subject:'auth0|one',organization:'org_One'},'ownership',now+900,'staging'),false);
 });
 test('local SQLite backup and restore preserve membership, revocation and product separation',async()=>{
   const s=setup(),dir=mkdtempSync(join(tmpdir(),'cs13-fixture-'));let restored;
@@ -200,4 +202,53 @@ test('local SQLite backup and restore preserve membership, revocation and produc
     assert.equal((await restored.request({jwt,path:'/v1/fundamentals/coverage'})).status,200);
     assert.equal((await restored.request({jwt})).status,403);
   }finally{restored?.sqlite.close();s.sqlite.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('environment marker is mandatory, immutable and blocks cross-environment bindings',async()=>{
+  const s=setup();
+  assert.equal((await s.request()).status,200);
+  for(const stmt of ["UPDATE access_environment SET mode='production'","DELETE FROM access_environment","INSERT OR REPLACE INTO access_environment VALUES(1,'production')"])assert.throws(()=>s.sqlite.exec(stmt),/immutable access environment/);
+  s.env.CS13_ENVIRONMENT='production';assert.equal((await s.request()).status,403);
+  delete s.env.CS13_ENVIRONMENT;assert.equal((await s.request()).status,503);
+  s.env.CS13_ENVIRONMENT='staging';assert.equal((await s.request()).status,200);
+  const empty=new DatabaseSync(':memory:');const u=setup(empty);
+  assert.equal((await u.request()).status,403);assert.equal(u.forwarded.length,0);
+});
+test('production manual licenses work but test Stripe state cannot grant production access',async()=>{
+  const s=setup(undefined,'production');
+  assert.equal((await s.request()).status,200);
+  s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'; UPDATE organizations SET billing_state='current',billing_valid_until=1800000900 WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'; INSERT INTO product_grants VALUES('org_One','ownership','stripe',1,0,NULL)");
+  assert.equal((await s.request()).status,403);
+  const before=s.sqlite.prepare("SELECT billing_revision FROM organizations WHERE org_id='org_One'").get().billing_revision;
+  const org=s.sqlite.prepare("SELECT * FROM organizations WHERE org_id='org_One'").get();
+  let fetched=0;const fetcher=async()=>{fetched++;throw Error('unexpected network');};
+  await assert.rejects(reconcileOne(s.env,org,{fetcher,clock:()=>now}),/staging configuration/);
+  s.env.CS13_ENVIRONMENT='staging'; // even a staging worker accidentally pointed at production D1 fails
+  await assert.rejects(reconcileOne(s.env,org,{fetcher,clock:()=>now}),/staging database/);
+  const raw=Buffer.from(JSON.stringify({id:'evt_test_2',object:'event',livemode:false,type:'entitlements.active_entitlement_summary.updated',data:{object:{customer:'cus_A'}}}));
+  assert.equal((await receiveWebhook(new Request('https://billing.example/stripe/events',{method:'POST',body:raw,headers:{'Stripe-Signature':await signature(raw)}}),s.env,now)).status,503);
+  assert.equal(fetched,0);
+  assert.equal(s.sqlite.prepare("SELECT billing_revision FROM organizations WHERE org_id='org_One'").get().billing_revision,before);
+  assert.equal(s.sqlite.prepare('SELECT count(*) AS n FROM stripe_webhook_events').get().n,0);
+});
+test('membership or product revoked during upstream read is denied before sending data',async()=>{
+  for(const stmt of ["UPDATE memberships SET enabled=0 WHERE org_id='org_One'","UPDATE product_grants SET enabled=0 WHERE org_id='org_One'","UPDATE organizations SET enabled=0 WHERE org_id='org_One'"]){
+    const s=setup();s.env.OWNERSHIP={fetch:async()=>{s.sqlite.exec(stmt);return Response.json({premium:'fixture'});}};
+    const r=await s.request();assert.equal(r.status,403);assert.deepEqual(await r.json(),{error:'subscription or membership required'});
+    const jwt=await token({org_id:'org_Two',sub:'auth0|two'});assert.equal((await s.request({jwt,path:'/v1/fundamentals/coverage'})).status,200);
+  }
+});
+test('token expiring during upstream read cannot return buffered premium data',async()=>{
+  let time=now;const s=setup(undefined,'staging',{clock:()=>time});
+  s.env.OWNERSHIP={fetch:async()=>{time=now+120;return Response.json({premium:'fixture'});}};
+  const r=await s.request();assert.equal(r.status,401);assert.deepEqual(await r.json(),{error:'authentication required'});
+});
+
+test('live probe rejects a denial status carrying leaked, duplicated or redirected payloads',()=>{
+  const response=(body,headers={})=>new Response(body,{status:403,headers:{'Content-Type':'application/json',...headers}});
+  const valid='{"error":"subscription or membership required"}';
+  assert.doesNotThrow(()=>checkDenial(response(valid),Buffer.from(valid),'fixture',403));
+  for(const invalid of [valid+' ',valid.slice(0,-1)+',"data":"premium"}','{"error":"wrong","error":"subscription or membership required"}','{"error":"other"}','<html>premium</html>'])assert.throws(()=>checkDenial(response(invalid),Buffer.from(invalid),'fixture',403));
+  assert.throws(()=>checkDenial(response(valid,{'Location':'https://example.invalid'}),Buffer.from(valid),'fixture',403));
+  assert.throws(()=>checkDenial(response(valid,{'Content-Type':'text/html'}),Buffer.from(valid),'fixture',403));
 });
