@@ -1,0 +1,180 @@
+{
+  "schema_version": "international-source-gate-review-v1",
+  "as_of": "2026-12-24",
+  "metadata_review_timestamp_utc": "2026-12-24 17:04:48 UTC",
+  "run": "r36",
+  "source_only": true,
+  "underlying_holdings_source_requests_for_excluded_routes": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "sources": [
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher-indexed catalogue and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying holdings-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "ca_rbc_gam_ranked_fund_portfolio_disclosure",
+      "jurisdiction": "CA",
+      "source_kind": "mutual_fund_ranked_holdings_monthly_and_quarterly_reports",
+      "source_url": "https://www.rbcgam.com/documents/fund-pages/monthly/rbf609_e.pdf",
+      "license_url": "https://www.rbc-gam-prod.dotcms.cloud/en/ca/terms-and-conditions",
+      "license_conditions": "RBC GAM Canada indexed site terms require written consent for reproduction/distribution/publication; institutional public accessibility page confirms restriction. No independent report-specific grant.",
+      "frequency": "monthly portfolio snapshots and quarterly disclosures",
+      "constraints": "Indexed September 30 2026 Canadian Equity Fund report specifies 25 top holdings and includes a separate fund series holding, not a complete portfolio. Quarterly disclosure as of March 31 2026 separately indexed. Fund series and underlying fund units not beneficial shares or manager rollups.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "ranked_snapshot_slots",
+          "scope": "One 25-slot indexed monthly Canadian Equity Fund report",
+          "denominator": 25,
+          "processed": 0,
+          "detail": "Top-rank slots only; no downloaded holdings or market denominator."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.rbcgam.com/documents/fund-pages/monthly/rbf609_e.pdf",
+        "https://funds.rbcgam.com/pdf/fund-pages/qpd/rbf269_e.pdf",
+        "https://www.rbc-gam-prod.dotcms.cloud/en/ca/terms-and-conditions",
+        "https://institutional.rbcgam.com/en/ca/about-us/accessibility"
+      ],
+      "next_action": "Require documented factual-commercial reuse grant including report/series scope; no source GET."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher-indexed catalogue and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying holdings-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "au_mercer_super_option_portfolio_disclosure",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_option_semiannual_portfolio_disclosures",
+      "source_url": "https://www.mercersuper.com.au/investments/how-your-super-is-invested/",
+      "license_url": "https://www.mercersuper.com.au/contact-mercer-super/terms-and-conditions/",
+      "license_conditions": "Mercer Super terms clause 24 states access does not imply a license to reproduce/download/transmit/distribute except as terms permit or in writing. Public statutory disclosure page is not a commercial data license; terms clause 25 notes third-party content.",
+      "frequency": "semiannual, June 30 and December 31",
+      "constraints": "Three divisions explicitly named. Source states nonassociated manager underlying investments not required and not available for all options; option files may include direct/underlying asset exposures. No share/parent inference.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_divisions",
+          "scope": "Three publicly named Mercer Super divisions",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Division count only; eligible options, security lines and market coverage unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.mercersuper.com.au/investments/how-your-super-is-invested/",
+        "https://www.mercersuper.com.au/contact-mercer-super/terms-and-conditions/"
+      ],
+      "next_action": "Require documented permission; keep option, pooled fund, look-through and instrument scopes distinct."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher-indexed catalogue and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying holdings-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "jp_amone_ranked_monthly_domestic_equity_funds",
+      "jurisdiction": "JP",
+      "source_kind": "investment_trust_monthly_ranked_security_weights",
+      "source_url": "https://www.am-one.co.jp/fund/summary/313358/",
+      "license_url": "https://www.am-one.co.jp/company/policy/sitepolicy/",
+      "license_conditions": "Asset Management One Japanese site policy section 2 bars unauthorized diversion/reproduction and distinguishes third-party rights; English terms prohibit public/commercial use without prior approval. No report-specific grant.",
+      "frequency": "monthly, with statutory annual/full management reports separate",
+      "constraints": "September 30 2026 indexed fund report lists 10 ranked names of 38 reported instruments, weights relative to NAV (not ownership). Earlier August as-of report indexed separately; series, funds, share class and firm parent cannot be rolled up without evidence.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "ranked_snapshot_slots",
+          "scope": "September 2026 indexed rank table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Publisher reports 38 total positions but 10 indexed ranked slots; no holdings-file acquisition; universe unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.am-one.co.jp/fund/summary/313358/",
+        "https://www.am-one.co.jp/fund/pdf/313358/313358_mr.pdf",
+        "https://www.am-one.co.jp/company/policy/sitepolicy/",
+        "https://www.am-one.co.jp/english/sitepolicy//"
+      ],
+      "next_action": "Document commercial license and scope of full report and security IDs before ingestion."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher-indexed catalogue and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying holdings-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "hk_blackrock_ishares_all_holdings_downloads",
+      "jurisdiction": "HK",
+      "source_kind": "etf_all_holdings_csv_or_web_snapshot",
+      "source_url": "https://www.blackrock.com/hk/en/products/282238/ishares-100-etf-fund",
+      "license_url": "https://www.blackrock.com/hk/en/terms-and-conditions?switchLocale=Y",
+      "license_conditions": "BlackRock HK prohibited-uses terms restrict automated and manual data-copy methods without permission; commercial reuse permission not shown; HK resident availability clause. Third-party PCF disclosures also reserve index provider rights.",
+      "frequency": "reported holdings snapshot; downloadable holdings cadence not independently verified",
+      "constraints": "Two distinct public fund pages with all-holdings modules and download action. Displayed schema includes ISIN, shares, currencies, valuation and NAV weight; explicitly excludes underlying ETF constituents. No file acquired and no holdings count established from empty indexed table headers.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "indexed_fund_modules",
+          "scope": "Two indexed HK-listed iShares fund all-holdings modules",
+          "denominator": 2,
+          "processed": 0,
+          "detail": "Fund/module count, not security rows or market coverage."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.blackrock.com/hk/en/products/282238/ishares-100-etf-fund",
+        "https://www.blackrock.com/hk/en/products/284479/",
+        "https://www.blackrock.com/hk/en/terms-and-conditions?switchLocale=Y",
+        "https://www.blackrock.com/hk/en/literature/publication/blk-hk-etfs-pcf-disclosure-language-eng.pdf"
+      ],
+      "next_action": "Require lawful access and rights including third-party fields; do not acquire or bypass geographic gates."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher-indexed catalogue and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying holdings-file requests pending rights/grain",
+      "vintages": [],
+      "license_state": "restricted_permission_required",
+      "stage_state": "excluded_pending_permission",
+      "source_id": "sg_fullerton_fund_annual_statement_of_portfolio",
+      "jurisdiction": "SG",
+      "source_kind": "unit_trust_annual_and_semiannual_statement_of_portfolio",
+      "source_url": "https://www.fullertonfund.com/documents/semi-annual-reports/Fullerton_Fund_Annual_Report_30_Sep_2025_%28excl._Heritage_FSTIR_Cash_Funds%29_Final.pdf",
+      "license_url": "https://www.fullertonfund.com/terms-of-use/",
+      "license_conditions": "Fullerton terms limit site to personal use, prohibit systematic retrieval into databases and public/commercial reuse without written permission; no grant for statutory reports established.",
+      "frequency": "annual and interim financial reports",
+      "constraints": "Three distinct indexed September 30 2025 annual report document groups (general, Heritage, cash). Detailed portfolio statements and top ten NAV weights include fund-class units, securities and fixed-income instruments; fund classes and look-through cannot be summed.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "indexed_report_documents",
+          "scope": "Three distinct indexed September 30 2025 annual report document groups",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Document-group count not number of funds/holdings; no PDF acquisition."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.fullertonfund.com/terms-of-use/",
+        "https://www.fullertonfund.com/documents/semi-annual-reports/Fullerton_Fund_Annual_Report_30_Sep_2025_%28excl._Heritage_FSTIR_Cash_Funds%29_Final.pdf",
+        "https://www.fullertonfund.com/documents/semi-annual-reports/Fullerton_Fund_Annual_Report_30_Sep_2025_%28Heritage%29_Final.pdf",
+        "https://www.fullertonfund.com/documents/semi-annual-reports/Fullerton_Fund_Annual_Report_30_Sep_2025_%28FSCF_FUCF_FSLF%29_Final.pdf"
+      ],
+      "next_action": "Require clear commercial document/fact rights and separate fund, unit classes, bonds and shareholder grain; no restricted access."
+    }
+  ]
+}
