@@ -22,11 +22,12 @@ BATCHES = (
     ("0000353278", "DKK", "c035a2f740ebd85c9e08afa90b982b305342f3e3", 54),
     ("0000901832", "USD", "357b0a30b647f6d4b948e3635a960e1c0511323d", 55),
     ("0001306965", "USD", "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d", 59),
+    ("0001121404", "EUR", "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0", 42),
 )
 
 
 class ReviewedActualBatchReplay(unittest.TestCase):
-    def test_exact_five_issuer_replay(self):
+    def test_exact_six_issuer_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
             self.addCleanup(db.close)
@@ -54,9 +55,9 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                     wrong = "EUR" if currency != "EUR" else "USD"
                     self.assertEqual(annual_reviewed_view(db, cik, period, filed, wrong)["status"], "unavailable")
                     views += 1
-            self.assertEqual(total, 264)
-            self.assertEqual(views, 13)
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 264)
+            self.assertEqual(total, 306)
+            self.assertEqual(views, 16)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 306)
             self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
 
 
