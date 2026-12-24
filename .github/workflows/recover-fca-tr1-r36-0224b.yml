@@ -1,0 +1,51 @@
+name: Recover only UK TR1 r36 initial indexed date mismatch
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/recover-fca-tr1-r36-0224b.yml'
+      - 'scripts/recover_fca_tr1_r36_0224b.py'
+      - 'tests/test_fca_tr1_r36_recovery.py'
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.head_ref == 'international-fca-tr1-r36-0224b-recovery-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_tr1_sample.py
+            scripts/stage_fca_tr1_censored.py
+            scripts/stage_fca_tr1_disjoint_r34.py
+            scripts/stage_fca_tr1_disjoint_r35.py
+            scripts/stage_fca_tr1_disjoint_r36.py
+            scripts/recover_fca_tr1_r36_0224b.py
+            tests/test_fca_tr1_r36_recovery.py
+      - name: Exact raw identity and date correction regression
+        run: python -m unittest discover -s tests -p test_fca_tr1_r36_recovery.py -v
+      - name: Single separately budgeted same-hash recovery and offline replay
+        run: |
+          python scripts/recover_fca_tr1_r36_0224b.py recovery-out
+          python scripts/recover_fca_tr1_r36_0224b.py recovery-out
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('recovery-out');r=json.loads((p/'receipt.json').read_text())
+          assert r['raw_source_recovered_exact'] and r['other_five_sources_reacquired']==0
+          assert r['source_position_rows']==r['quarantine_rows']==1 and r['canonical_eligible_rows']==0
+          assert not list(p.rglob('*.html'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-tr1-r36-one-record-recovery-${{ github.run_id }}
+          path: recovery-out/
+          retention-days: 90
+          if-no-files-found: warn
