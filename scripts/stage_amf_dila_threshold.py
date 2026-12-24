@@ -25,6 +25,11 @@ HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(
 DENOM = re.compile(r"Sur la base d['’]un capital composé de ("+NUM+r") actions représentant (autant de|"+NUM+r") droits de vote", re.I)
 START = re.compile(r"Par courrier reçu le ("+DATE+r")", re.I)
 LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
+# A source may make an individually crossed threshold declaration without
+# an address. Only the explicit Swiss-law subject + AG suffix + declaration
+# grammar is accepted. Subsequent parent totals remain outside the threshold.
+SWISS_INDIVIDUAL = re.compile(r"^, la société de droit suisse ([A-Z][A-Za-z0-9,.&'’ -]{0,150} AG) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
+INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,\s*)?le ("+DATE+r"),", re.I)
 
 
@@ -115,6 +120,11 @@ def parser(text: str, row: dict, source_id: str):
     issuer_alias = None
     if re.search(r"(?m)^\s*"+re.escape(issuer)+r" SA\s*$", text):
         issuer_alias = issuer+" SA"
+    elif issuer.endswith(" PUBLIC LIMITED COMPANY"):
+        candidate = issuer.removesuffix(" PUBLIC LIMITED COMPANY")+" PLC"
+        if re.search(r"(?m)^\s*"+re.escape(candidate)+r"\s*$", text):
+            issuer_alias = candidate
+    if issuer_alias:
         issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
     amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:(?:("+PCT+r")% )?des droits de vote|des ("+PCT+r")% droits de vote)", re.I)
     rows, entities = [], {}
@@ -128,11 +138,12 @@ def parser(text: str, row: dict, source_id: str):
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
-        if not holder or fragment.startswith(", complété"):
+        swiss=SWISS_INDIVIDUAL.match(fragment)
+        if not (holder or swiss) or fragment.startswith(", complété"):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=holder[1].strip()
-        legal_form = None
+        name=(swiss or holder)[1].strip()
+        legal_form = "AG" if swiss else None
         # The source may specify a legal form before the name ("la société
         # anonyme NAME") or include an explicit LLLP suffix. These are source
         # labels only, not proof of ultimate beneficial owner or identity.
@@ -153,8 +164,12 @@ def parser(text: str, row: dict, source_id: str):
         if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
-        crossing=CROSS.search(fragment)
-        amounts=list(amount.finditer(fragment.split("Ce franchissement de seuil",1)[0]))
+        crossing=(INDIVIDUAL_CROSS if swiss else CROSS).search(fragment)
+        declaration_body=fragment.split("Ce franchissement de seuil",1)[0]
+        if swiss and "Ce franchissement de seuil" not in fragment:
+            reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
+            continue
+        amounts=list(amount.finditer(declaration_body))
         if not crossing or len(amounts)!=1:
             reject("ambiguous_position_or_crossing",declaration_ordinal=i)
             continue
