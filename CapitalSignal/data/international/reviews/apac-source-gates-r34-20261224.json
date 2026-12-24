@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-24",
+  "metadata_review_timestamp_utc": "2026-12-24 15:08:44 UTC",
+  "run": "r34",
+  "source_only": true,
+  "underlying_holdings_source_requests_for_excluded_routes": 0,
+  "source_positions_staged": 0,
+  "canonical_eligible": 0,
+  "sources": [
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "au_cfs_option_portfolio_holdings",
+      "jurisdiction": "AU",
+      "source_kind": "superannuation_investment_option_asset_disclosures",
+      "source_url": "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings",
+      "license_url": "https://www.cfs.com.au/about-us/terms-and-disclosure",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Publisher terms Copyright section limits reproduction to hard copy personal reference, prohibits modification, requires express permission for copyrighted site material; no report-specific commercial ingestion grant. Index provider rights separately reserved.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual",
+      "constraints": "Four distinct top-level product catalogue groups: FirstChoice Wholesale Personal Super, FirstChoice Wholesale Pension, FirstChoice Employer Super, CFS Edge Super and Pension. User guide says 30 June and 31 December disclosure within 90 days; value and weight of each option and individual holdings when affiliated responsible entity. Edge additionally advertises separately managed account CSV. Pooled options, associated entity and SMA scopes not additive; underlying file/position count unknown.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_product_groups",
+          "scope": "Four named top-level CFS portfolio disclosure product groups",
+          "denominator": 4,
+          "processed": 0,
+          "detail": "Catalogue groups only; not number of portfolios, securities, options or licensed reports; no holdings file accessed."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings",
+        "https://www.cfs.com.au/personal/resources/funds-and-performance/portfolio-holdings/edge-phd",
+        "https://www.cfs.com.au/content/dam/prospects/fs/8/1/fs8176.pdf",
+        "https://www.cfs.com.au/about-us/terms-and-disclosure"
+      ],
+      "next_action": "Await verified report-specific permission; do not download or infer underlying portfolios, no outreach or accounts."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "ca_dynamic_funds_quarterly_portfolio_top25",
+      "jurisdiction": "CA",
+      "source_kind": "fund_periodic_summary_top25_net_asset_weights",
+      "source_url": "https://dynamic.ca/en/regulatory/statutory-documents-applications-and-forms/quarterly-portfolio-disclosures.html",
+      "license_url": "https://dynamic.ca/fr/reglementation/documents-reglementaires-demandes-et-formulaires/avis-juridiques.html",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Official French legal notices permit unmodified personal/noncommercial reproduction with copyright notices; downloading, storing, distributing or copying otherwise requires permission. No commercial factual reuse grant; no underlying report download.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "twice-yearly publication of quarterly portfolio disclosures per publisher",
+      "constraints": "Official catalogue period ended 2026-09-30 and 11 named Canadian Equity category documents (fund/class/ETF distinct catalogue entries only). Indexed Dynamic Equity Income Fund summary illustrates top-25 NAV weights, not full holdings/shares or market ownership; separate fund vs class and underlying fund scope.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_documents",
+          "scope": "Canadian Equity category named documents, period ended 2026-09-30",
+          "denominator": 11,
+          "processed": 0,
+          "detail": "Catalogue links counted only; no PDFs fetched or underlying rows retained; not total provider/market coverage."
+        }
+      ],
+      "evidence_urls": [
+        "https://dynamic.ca/en/regulatory/statutory-documents-applications-and-forms/quarterly-portfolio-disclosures.html",
+        "https://dynamic.ca/fr/reglementation/documents-reglementaires-demandes-et-formulaires/avis-juridiques.html"
+      ],
+      "next_action": "Require exact report-specific permission and retain fund/class, partial weights and indirect exposures separately. No acquisition or outreach."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "jp_daiwa_ifree_etf_reported_ranked_holdings",
+      "jurisdiction": "JP",
+      "source_kind": "etf_monthly_ranked_weights_and_periodic_report_metadata",
+      "source_url": "https://www.daiwa-am.co.jp/etf/fund_details/2624/",
+      "license_url": "https://www.daiwa-am.co.jp/notice/",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Publisher website notice explicit ban on electronic/mechanical reproduction, reference/quotation, reprinting or transmission without permission; English ETF notice similarly prohibits reuse and limits jurisdiction. No affirmative consent or bypass attempted.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "monthly report and period-end statements advertised; snapshot table refresh not independently verified",
+      "constraints": "iFreeETF Nikkei225 2624 example metadata: ranked ten holdings table as of end-April 2026, sector, country, weights, includes futures; index constituent count 225 is not actual holdings denominator. Other product detail endpoints unavailable to search; no repeat or underlying files, no full securities coverage inferred.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-04-30",
+          "unit": "ranked_table_rows",
+          "scope": "One publicly indexed 2624 iFreeETF April 2026 ranked table",
+          "denominator": 10,
+          "processed": 0,
+          "detail": "Ten positions reported in preview; no positional value retained or staged; no full-fund denominator."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.daiwa-am.co.jp/etf/fund_details/2624/",
+        "https://www.daiwa-am.co.jp/etf/faq/",
+        "https://www.daiwa-am.co.jp/notice/",
+        "https://www.daiwa-am.co.jp/english/etfs/note/"
+      ],
+      "next_action": "Require document-specific authorization and direct full-holdings evidence; no derivative lookthrough, permission outreach or acknowledgement-gate bypass."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "hk_csop_etf_annual_investment_portfolios",
+      "jurisdiction": "HK",
+      "source_kind": "etf_annual_fund_investment_portfolio_schedules",
+      "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001103_c.pdf",
+      "license_url": "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "HKEX terms clause 5 personal temporary storage only; derivative databases, programmatic requests and third-party redistribution prohibited absent written consent. No exact CSOP report-specific commercial grant verified; other CSOP publisher pages marked all rights reserved and not used as a bypass.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "annual",
+      "constraints": "Web-indexed provider filings include FTSE East-West Equity Select ETF as of 2025-12-31 investment portfolio schedule (holdings, values, NAV weights), HKD Money Market and FTSE China A50 same report-date filings. Umbrella notes mention 20 sub-funds, including synthetic: not a verified complete filing universe or ownership. Separate synthetic exposure, derivatives, cash and actual direct securities; no source files acquired.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "indexed_subfund_report_documents",
+          "scope": "Three distinct indexed CSOP ETF Series filings with as-of 2025-12-31",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "One identified schedule heading plus other two separate report metadata. Twenty sub-funds stated in umbrella notes, not report count or universe; source positions unknown."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001103_c.pdf",
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001212.pdf",
+        "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043000957_c.pdf",
+        "https://www2.hkexnews.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+        "https://csop.onlineminisite.com/nasdaq100etf/index_en.html"
+      ],
+      "next_action": "No HKEX programmatic access or provider workaround; reopen only exact report rights, preserve each sub-fund and synthetic vs physical grain."
+    },
+    {
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "acquisition_route": "Publisher metadata and terms review only; no underlying holdings-file download, storage or position staging.",
+      "source_budget": "0 underlying source-file requests pending rights/grain",
+      "vintages": [],
+      "source_id": "sg_uobam_etf_semiannual_fund_reports",
+      "jurisdiction": "SG",
+      "source_kind": "etf_semiannual_annual_statutory_reports",
+      "source_url": "https://www.uobam.com.sg/web-resources/uobam/pdf/uobam/common/semi-annual-accounts-and-reports-31-dec-2025.pdf",
+      "license_url": "https://www.uobam.com.sg/important-information.page",
+      "license_state": "permission_unverified",
+      "license_conditions": "UOBAM public Important Information is general-information-only, not commercial decision basis; footer-linked UOB Group terms reserve reproduction/storage/derivative material without written permission; group domain terms not assumed automatically report-specific. No exact UOBAM report commercial grant verified.",
+      "stage_state": "excluded_pending_permission",
+      "frequency": "semiannual/annual",
+      "constraints": "Official 20 February 2026 notice says 31 December 2025 semiannual reports for three named ETF entries (FTSE China A50 Index ETF, APAC Green REIT ETF, Ping An ChiNext ETF) would be posted by end-February 2026 and kept at least 12 months; notice date not exact filing/publication and availability not confirmed. No complete holdings file or row count verified.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-24",
+          "unit": "announced_etf_report_scopes",
+          "scope": "Three named ETFs in 20 Feb 2026 notice of 2025-12-31 semiannual reports",
+          "denominator": 3,
+          "processed": 0,
+          "detail": "Announcement only; no underlying accounts or portfolio positions acquired."
+        }
+      ],
+      "evidence_urls": [
+        "https://www.uobam.com.sg/web-resources/uobam/pdf/uobam/common/semi-annual-accounts-and-reports-31-dec-2025.pdf",
+        "https://www.uobam.com.sg/important-information.page",
+        "https://www.uobam.com.sg/disclaimer.page",
+        "https://www.uobgroup.com/uobgroup/important/index.page"
+      ],
+      "next_action": "Hold pending exact permission and report scope proof; no acquisition, personal account, or outreach."
+    }
+  ]
+}
