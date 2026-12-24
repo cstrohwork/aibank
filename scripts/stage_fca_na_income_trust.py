@@ -178,12 +178,13 @@ def acquire(out):
         return result
     if any(out.iterdir()):raise StageError('incomplete previous batch; do not overwrite')
     res=dict(source=SOURCE,source_url=URL,source_record_id=RECORD,selection_denominator=1,attempted_records=1,
-             raw_payload_redistributed=False,canonical_merge_performed=False,canonical_eligible_rows=0,staged=None)
+             raw_payload_redistributed=False,canonical_merge_performed=False,canonical_eligible_rows=0,staged=None,
+             prior_failed_run_id=51560690661,prior_failure_artifact_id=17757274400,prior_failure_zip_sha256='001a03579d4269a9bae33d4827c4597756db48bb689549aed46d29ff94f19f45',prior_source_requests=1,prior_successful_source_bytes=0,total_source_request_budget=2)
     with tempfile.TemporaryDirectory() as td:
         path=Path(td)/'source.pdf'
         p=subprocess.run(['curl','--silent','--show-error','--max-time','45','--max-filesize',str(MAX_BYTES),'--write-out','%{http_code}','--output',str(path),URL],capture_output=True,text=True,timeout=55)
         raw=path.read_bytes() if path.exists() else b''
-        res.update(http_status=p.stdout.strip(),raw_source_bytes=len(raw),raw_source_sha256=sha256_bytes(raw),retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
+        res.update(curl_exit_code=p.returncode,source_failure_class=('size_cap' if p.returncode==63 else 'timeout' if p.returncode==28 else 'transport' if p.returncode else None),http_status=p.stdout.strip(),raw_source_bytes=len(raw),raw_source_sha256=sha256_bytes(raw),retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
         if p.returncode or p.stdout.strip()!='200' or not raw.startswith(b'%PDF'):res['error']='source request rejected or invalid PDF; no alternate'
         else:
             pages=[]
