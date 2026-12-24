@@ -49,13 +49,21 @@ PREVIOUS_REPORTS=(
  Report('934810','Amundi_Kor_Trend_Alap_Feleves_jelentes_20260630.pdf','Amundi Kor Trend Vegyes Alapok Alapja','HU0000721931',9,(2844512023,2221143391),(2839689543,2266157022),bare_isin_label=True),
  Report('934823','Amundi_Kozep-Europai_Reszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Közép-Európai Részvény Alap','HU0000701891',39,(23067613600,24034619465),(23665802814,24192589837),additional_unit_classes=(('C','HU0000704143'),('I','HU0000706668')),inactive_series=('C',),record_id=RECORD),
  Report('934830','Amundi_USA_Devizareszveny_Alap_Feleves_jelentes_20260630.pdf','Amundi USA Devizarészvény Alapok Alapja','HU0000701883',28,(16781931121,16069830098),(17326919732,16156331004),additional_unit_classes=(('C','HU0000712641'),('I','HU0000706684')),inactive_series=('C',),record_id=RECORD),
-)
 
-# Next two disjoint originals in the second catalogue, never re-acquire prior attachments.
-REPORTS=(
  Report('934825','Amundi_Nemzetkozi_Vegyes_Alap_Feleves_jelentes_20260630.pdf','Amundi Nemzetközi Vegyes Értékpapíralap','HU0000706643',89,(31174945488,33441707775),(31942566080,34233072340),additional_unit_classes=(('C','HU0000707682'),('D','HU0000701941'),('I','HU0000706650')),inactive_series=('C','I'),record_id=RECORD,type_change_effective_date='2026-01-19'),
  Report('934829','Amundi_Selecta_Alap_Feleves_jelentes_20260630.pdf','Amundi Selecta Európai Részvény Alapok Alapja','HU0000702014',39,(4539136628,4288047621),(4664848171,4564207796),additional_unit_classes=(('C','HU0000710686'),('I','HU0000706676')),inactive_series=('C',),record_id=RECORD),
 )
+# Next two disjoint originals (bond and fund-unit valuations, not equity shares).
+REPORTS=(
+ Report('934824','Amundi_Magyar_Kotveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Magyar Kötvény Alap','HU0000701834',46,(9039134385,6730529587),(9182784356,7061672054),additional_unit_classes=(('B','HU0000734868'),('C','HU0000704135'),('I','HU0000706635')),inactive_series=('C',),record_id=RECORD),
+ Report('934826','Amundi_Ovatos_Kotveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Óvatos Kötvény Alap','HU0000701909',46,(73606234616,68968720002),(75696024973,72422978212),additional_unit_classes=(('B','HU0000734850'),('C','HU0000704168'),('I','HU0000706627')),inactive_series=('I',),record_id=RECORD),
+)
+# Exact fund-unit issuance counts reported separately from held security valuations.
+# A stated series status is not inferred from zero outstanding units.
+UNIT_COUNTS={
+ '934824':{'HU0000701834':(942307776,874317092),'HU0000734868':(22300660,47200848),'HU0000706635':(331431780,0)},
+ '934826':{'HU0000701909':(9259503306,7944173060),'HU0000734850':(4170904789,4446505280),'HU0000704168':(432902405,321649887)},
+}
 # Explicit prior source report class metadata; matching exact ISIN is a linkage
 # candidate for #75, not beneficial ownership, look-through or a rollup.
 KNOWN_UNIT_LINKS={
@@ -132,10 +140,17 @@ def parse_text(r,txt):
  for i,(nav,total) in enumerate(zip(r.nav,r.totals)):
   if sum(x['reported_values'][i] for x in rows)!=total:raise ValueError('security table does not reconcile')
   if f'{total:,}'.replace(',',' ') not in flat or f'{nav:,}'.replace(',',' ') not in flat:raise ValueError('reported NAV/total absent')
+ unit_counts=[]
+ if r.attachment in UNIT_COUNTS:
+  for isin,values in UNIT_COUNTS[r.attachment].items():
+   expected=' '.join(f'{v:,}'.replace(',',' ') for v in values)
+   if not re.search(r'\b'+isin+r'\s+'+re.escape(expected)+r'\b',flat):raise ValueError('explicit fund unit issuance counts absent')
+   unit_counts.append(dict(reported_unit_isin=isin,reported_units_outstanding_by_date=dict(zip(DATES,values))))
  # Mixed positions, including openly named fund units, not direct common shares by default.
  return dict(reported_fund_name=r.fund,reported_manager_name=MANAGER,manager_registry_id=REG,
   reported_unit_share_classes=[dict(reported_isin=isin,reported_series=series,active=series not in r.inactive_series) for series,isin in classes],
   reported_portfolio_dates=list(DATES),reported_fund_currency='HUF',valuation_currency='HUF',
+  **({'reported_fund_unit_issuance_counts':unit_counts} if unit_counts else {}),
   reported_security_values=list(r.totals),reported_nav=list(r.nav),reported_rows=rows,
   report_prepared_date='2026-08-27',source_document_publication_date='2026-08-27',
   reported_fund_name_strategy_change_effective_date=r.strategy_date,
@@ -165,7 +180,7 @@ def stage(f,root):
   reported_fund_name_strategy_change_effective_date=f['reported_fund_name_strategy_change_effective_date'],
   **({'reported_fund_type_change_period':f['reported_fund_type_change_period']} if 'reported_fund_type_change_period' in f else {}),
   **({'reported_fund_type_change_effective_date':f['reported_fund_type_change_effective_date']} if 'reported_fund_type_change_effective_date' in f else {}))
- ents=[dict(entity_id=fund,reported_name=f['reported_fund_name'],entity_type='fund_portfolio_not_share_class',source_document_id=sid,reported_manager_id=manager,reported_unit_share_classes=f['reported_unit_share_classes'],canonical_entity_id=None,ultimate_parent_id=None),
+ ents=[dict(entity_id=fund,reported_name=f['reported_fund_name'],entity_type='fund_portfolio_not_share_class',source_document_id=sid,reported_manager_id=manager,reported_unit_share_classes=f['reported_unit_share_classes'],**({'reported_fund_unit_issuance_counts':f['reported_fund_unit_issuance_counts']} if 'reported_fund_unit_issuance_counts' in f else {}),canonical_entity_id=None,ultimate_parent_id=None),
        dict(entity_id=manager,reported_name=MANAGER,reported_manager_registry_id=REG,entity_type='reported_fund_manager_not_owner',source_document_id=sid,canonical_entity_id=None,ultimate_parent_id=None)]
  secs=[];pos=[];hold=[];date_counts={}
  for n,row in enumerate(f['reported_rows'],1):
