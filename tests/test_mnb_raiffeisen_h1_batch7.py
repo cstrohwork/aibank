@@ -14,7 +14,7 @@ def fixture(k):
  r=a.REPORTS[k]
  lines=[r['fund'],r['fund_registry'],a.MANAGER,*[d+' '+v for d,v in r['cutoff_nav_facts'].items()],'2024. március 26-án nullára csökkent','II. Vagyonkimutatás']
  for key,spec in r['tables'].items():
-  lines += ['BEFEKTETÉSI ALAP NETTÓ ESZKÖZÉRTÉKE FORDULÓNAPOT KÖVETŐ ELSŐ KERESKEDÉSI NAPON',spec['printed_date'].replace('-','.')+'.','Instrumentum Devizanem ISIN Névérték Eszköz érték %','Átruházható értékpapírok '+f"{int(spec['total']):,}".replace(',',' ') + (',00' if k=='934468' and key=='2026-01-05' else '')+' '+spec['weight'].replace('.',','),*[rowlayout(x,n) for x,n in zip(spec['rows'],spec['nominals'])],'Banki egyenlegek']
+  lines += [('BEFEKTETÉSI ALAP NETTÓ ESZKÖZÉRTÉKE FORDULÓNAPOT KÖVETŐ ELSŐ KERESKEDÉSI NAPON' if k=='934468' else 'BEFEKTETÉSI ALAP NETTÓ ESZKÖZÉRTÉKE'),spec['printed_date'].replace('-','.')+'.','Instrumentum Devizanem ISIN Névérték Eszköz érték %','Átruházható értékpapírok '+f"{int(spec['total']):,}".replace(',',' ') + (',00' if k=='934468' and key=='2026-01-05' else '')+' '+spec['weight'].replace('.',','),*[rowlayout(x,n) for x,n in zip(spec['rows'],spec['nominals'])],'Banki egyenlegek']
   if k=='934469':lines+=['Ingatlanok']
   for cl,nv in spec['class_navs'].items():
    label=r['fund']+' '+cl+' sorozat'
