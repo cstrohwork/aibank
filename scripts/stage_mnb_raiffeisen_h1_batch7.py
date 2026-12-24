@@ -60,7 +60,8 @@ def parse_table(table,spec):
  return rows,canon(total)
 def parse_text(a,txt):
  r=REPORTS[a];txt=txt.replace('\u00a0',' ').replace('\u202f',' ');flat=compact(txt)
- if not all(x in flat for x in (r['fund'],r['report_title_name'],r['fund_registry'],MANAGER,'2026.06.30','FORDULÓNAPOT KÖVETŐ ELSŐ KERESKEDÉSI NAPON')):raise ValueError('identity or dates/next trading day basis mismatch')
+ if not all(x in flat for x in (r['fund'],r['report_title_name'],r['fund_registry'],MANAGER,'2026.06.30')):raise ValueError('identity or dates mismatch')
+ if a=='934468' and 'FORDULÓNAPOT KÖVETŐ ELSŐ KERESKEDÉSI NAPON' not in flat:raise ValueError('explicit next trading day basis missing')
  for date,fact in r['cutoff_nav_facts'].items():
   if not any(date in compact(line) and fact in compact(line) for line in txt.splitlines()):raise ValueError('cutoff NAV identity missing '+date)
  iv=re.split(r'IV\.\s+A befektetési alap összetétele',txt,maxsplit=1)[1]
@@ -69,7 +70,7 @@ def parse_text(a,txt):
  section=re.split(r'II\.\s+Vagyonkimutatás',txt,maxsplit=1)[1]
  section,iii=re.split(r'(?:III|II)\.\s+A forgalomban',section,maxsplit=1)
  iii=re.split(r'IV\.\s+A befektetési alap összetétele',iii,maxsplit=1)[0]
- heading=r'BEFEKTETÉSI\s+ALAP\s+NETTÓ\s+ESZKÖZÉRTÉKE\s+FORDULÓNAPOT\s+KÖVETŐ\s+ELSŐ\s+KERESKEDÉSI\s+NAPON\*?'
+ heading=r'BEFEKTETÉSI\s+ALAP\s+NETTÓ\s+ESZKÖZÉRTÉKE'+(r'\s+FORDULÓNAPOT\s+KÖVETŐ\s+ELSŐ\s+KERESKEDÉSI\s+NAPON\*?' if a=='934468' else r'(?=\s+2026\.)')
  scopes=re.split(heading,section)[1:]
  if len(scopes)!=2:raise ValueError('exact two Section II headings required')
  tables={};series_tables={k:[] for k in r['classes']}
@@ -91,7 +92,7 @@ def parse_text(a,txt):
    nv=spec['class_navs'][k]
    if not re.search(re.escape(label)+r'\s+Nettó eszközérték\s+'+re.escape(nv)+r'\s+'+v+r'\b',cut):raise ValueError('dated class NAV missing '+k+' '+key)
    series_tables[k].append(dict(table_key=key,printed_date=spec['printed_date'],verified_as_of_date=spec['actual_date'],reported_class_label=label,reported_class_nav=nv,reported_nav_currency=v))
-  tables[key]=dict(rows=rows,printed_date=spec['printed_date'],portfolio_as_of_date=spec['actual_date'],reported_date_basis='first_trading_day_after_cutoff' if spec['actual_date'] else 'printed_date_conflicts_with_section_iii_dated_nav; unresolved',reported_subtotal=spec['total'],reported_weight_pct=spec['weight'],computed_value_sum=total,rounding_residual_reported_subtotal_less_source_rows=canon(Decimal(spec['total'])-Decimal(total)))
+  tables[key]=dict(rows=rows,printed_date=spec['printed_date'],portfolio_as_of_date=spec['actual_date'],reported_date_basis=('first_trading_day_after_cutoff' if a=='934468' else 'explicit_Section_II_dated_NAV_table_not_printed_next_trading_day') if spec['actual_date'] else 'printed_date_conflicts_with_section_iii_dated_nav; unresolved',reported_subtotal=spec['total'],reported_weight_pct=spec['weight'],computed_value_sum=total,rounding_residual_reported_subtotal_less_source_rows=canon(Decimal(spec['total'])-Decimal(total)))
  classes=[dict(reported_series=k,reported_currency=v,reported_isin=None,reported_table_refs=series_tables[k],reported_table_dates=[x['verified_as_of_date'] for x in series_tables[k] if x['verified_as_of_date']]) for k,v in r['classes'].items()]
  date_conflict=None;class_note=None
  # The Section IV printed classifications can repeat the same July 1 lines. Never add them.
