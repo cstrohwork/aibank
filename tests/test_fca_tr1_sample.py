@@ -46,6 +46,22 @@ class TestFcaSample(unittest.TestCase):
         ):
             with self.assertRaises(s.StageError):
                 s.parsed_facts(invalid,ID,NOW)
+    def test_date_failure_diagnostic_contains_counts_not_header_prose(self):
+        date=b'<p>08 December 2026</p>'
+        for altered,diagnostic in (
+            (fixture().replace(date,b'<p>PRIVATE_HEADER_MARKER</p>'),
+             'standalone=0, distinct_valid_days=0, split_candidates=0'),
+            (fixture().replace(date,b'<p><span>08</span><span> December </span><span>2026</span></p>'),
+             'standalone=0, distinct_valid_days=0, split_candidates=1'),
+            (fixture().replace(date,date+date),
+             'standalone=2, distinct_valid_days=1, split_candidates=0'),
+            (fixture().replace(date,date+b'<p>09 December 2026</p>'),
+             'standalone=2, distinct_valid_days=2, split_candidates=0'),
+        ):
+            with self.assertRaises(s.StageError) as caught:
+                s.parsed_facts(altered,ID,NOW)
+            self.assertIn(diagnostic,str(caught.exception))
+            self.assertNotIn('PRIVATE_HEADER_MARKER',str(caught.exception))
     def test_different_totals_preserved_and_mismatch_fails_closed(self):
         f=s.parsed_facts(fixture().replace(b'37577278',b'37577279'),ID,NOW)
         self.assertEqual(f['rights_component_minus_total'],'-1')
