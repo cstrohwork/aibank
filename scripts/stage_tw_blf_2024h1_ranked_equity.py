@@ -5,7 +5,7 @@ security/class identity, ordinary shares, trade date, native currency or market
 ownership inferred. #75 owns canonical storage/release.
 """
 from __future__ import annotations
-import argparse, datetime as dt, html, json, pathlib, re, subprocess, time, unicodedata
+import argparse, datetime as dt, html, json, pathlib, re, subprocess, time, unicodedata, xml.etree.ElementTree as ET
 from decimal import Decimal
 from international_ownership_stage import StageError, finalized_bundle, stable_id, sha256_bytes
 SOURCE='tw_blf_ranked_domestic_equity'
@@ -163,9 +163,10 @@ def parse_page(text,spec,equity_text=None):
     combined=scope!='outsourced_domestic_equity'
     # Preserve entire raw-layout page as evidence. A separate, geometry-limited
     # extraction removes the adjacent bonds column in the 2024H1 edition only.
-    if HOLDERS[holder] not in cp or compact(title) not in cp or '113年6月30日' not in cp or BASIS not in cp or '不含ETF' not in cp or '受益憑證' not in cp:
+    basis_ok = BASIS in cp or (combined and '占全部股票' in cp and '占全部債券' in cp and '十大個股' in cp and '十大債券' in cp and cp.count('投資比率(%)')==2) or (not combined and '占全部股票十大個股投資比率(%)' in cp)
+    if HOLDERS[holder] not in cp or compact(title) not in cp or '113年6月30日' not in cp or not basis_ok or '不含ETF' not in cp or '受益憑證' not in cp:
         raise StageError('page/holder/date/weight basis/exclusion mismatch '+str(page)+' '+repr(cp[:350]))
-    if combined and ('十大債券' not in cp or '占全部債券投資比率(%)' not in cp or equity_text is None):
+    if combined and ('十大債券' not in cp or '占全部債券' not in cp or equity_text is None):
         raise StageError('combined table requires separate verified left column')
     if scope=='all_reported_equity' and ('自營前十大持股' in cp or '委外投資' in cp):
         raise StageError('wrong total scope')
@@ -182,35 +183,49 @@ def parse_page(text,spec,equity_text=None):
     seen=set()
     namechars=r'[\u3400-\u9fff\uf900-\ufaffA-Za-z().]+'
     for i,line in enumerate(lines):
-        m=re.fullmatch('('+namechars+r')(\d{1,3}\.\d{2})',line)
+        m=re.fullmatch('('+namechars+r')?(\d{1,3}\.\d{2})',line)
         if not m:
             # Date note, page titles and header aren't decimal equity rows.
             if re.search(r'\d{1,3}\.\d{2}(?!\d)',line) and '資料時間' not in line:
                 raise StageError('unrecognized numeric equity layout '+repr(line)+' '+str(page))
             continue
-        name,pct=m.groups()
+        name,pct=m.groups(); name=name or ''
         if len(rows)>=10:raise StageError('extra equity row')
         target,_=expected_rows[len(rows)]
         if name!=target:
-            # Support source wrap only at immediate preceding/following line.
-            if i>0 and i-1 not in seen and re.fullmatch(namechars,lines[i-1]) and lines[i-1]+name==target:
-                name=lines[i-1]+name;seen.add(i-1)
-            elif i+1<len(lines) and i+1 not in seen and re.fullmatch(namechars,lines[i+1]) and name+lines[i+1]==target:
-                name+=lines[i+1];seen.add(i+1)
+            # Adjacent fragments only, exact preview literal; both fragments
+            # are observed PDF text rather than a reconstructed identifier.
+            pre=lines[i-1] if i>0 and i-1 not in seen and re.fullmatch(namechars,lines[i-1]) else ''
+            post=lines[i+1] if i+1<len(lines) and i+1 not in seen and re.fullmatch(namechars,lines[i+1]) else ''
+            candidates=[(pre+name,[i-1]),(name+post,[i+1]),(pre+name+post,[i-1,i+1])]
+            matching=[(n,idx) for n,idx in candidates if n==target and all(0<=k<len(lines) for k in idx)]
+            if not matching:raise StageError('unmatched adjacent name '+repr((pre,name,post,pct)))
+            name,idx=matching[0];seen.update(idx)
         if not Decimal(0)<Decimal(pct)<=100:raise StageError('bad reported weight')
         rows.append((name,pct));seen.add(i)
     if rows!=expected_rows:
         raise StageError('independent table preview mismatch '+str(page)+' '+repr(rows))
     return rows
 def extract_equity(pdf,page):
-    # Inspect the actual page dimensions, not an assumed paper size. Left equity
-    # columns occupy the first half of combined four-column source reports.
-    info=subprocess.run(['pdfinfo','-f',str(page),'-l',str(page),str(pdf)],capture_output=True,text=True,check=True,timeout=30).stdout
-    m=re.search(r'Page\s+\d+\s+size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts',info)
-    if not m:raise StageError('page geometry unverified '+str(page))
-    width=int(float(m.group(1))//2)
-    if not 100<=width<=1000:raise StageError('invalid page geometry')
-    return subprocess.run(['pdftotext','-f',str(page),'-l',str(page),'-layout','-r','72','-x','0','-y','0','-W',str(width),'-H',str(int(float(m.group(2))+1)),'-enc','UTF-8',str(pdf),'-'],capture_output=True,text=True,encoding='utf-8',check=True,timeout=30).stdout
+    # Exactly twenty two-decimal words form two value columns. Derive a crop
+    # bound from their PDF coordinates rather than assuming a paper midpoint
+    # (retirement layouts overlap that midpoint; NPIF page 1 exceeds it).
+    xml=subprocess.run(['pdftotext','-f',str(page),'-l',str(page),'-bbox',str(pdf),'-'],capture_output=True,check=True,timeout=30).stdout
+    root=ET.fromstring(xml)
+    ns={'n':'http://www.w3.org/1999/xhtml'}
+    nodes=root.findall('.//n:word',ns)
+    nums=sorted([(w.text,float(w.get('xMin')),float(w.get('xMax')),float(w.get('yMin'))) for w in nodes if re.fullmatch(r'\d{1,3}\.\d{2}',w.text or '')],key=lambda r:r[1])
+    if len(nums)!=20:raise StageError('expected 20 equity and debt value cells')
+    left,right=sorted(nums[:10],key=lambda x:x[3]),sorted(nums[10:],key=lambda x:x[3])
+    if max(x[2] for x in left)+40>=min(x[1] for x in right) or max(x[1] for x in left)-min(x[1] for x in left)>15 or max(x[1] for x in right)-min(x[1] for x in right)>15 or any(abs(l[3]-r[3])>10 for l,r in zip(left,right)):
+        raise StageError('equity/debt coordinate columns unverified')
+    width=int(max(x[2] for x in left)+3)
+    y=int(min(x[3] for x in left)-20)
+    height=int(max(x[3] for x in left)-y+40)
+    if not (100<=width<=1000 and y>=0 and 200<=height<=1000):raise StageError('page geometry out of bound')
+    cropped=subprocess.run(['pdftotext','-f',str(page),'-l',str(page),'-layout','-r','72','-x','0','-y',str(y),'-W',str(width),'-H',str(height),'-enc','UTF-8',str(pdf),'-'],capture_output=True,text=True,encoding='utf-8',check=True,timeout=30).stdout
+    if re.findall(r'(?<!\d)\d{1,3}\.\d{2}(?!\d)',cropped)!=[n[0] for n in left]:raise StageError('crop values differ from actual bounding boxes')
+    return cropped
 def acquire(root):
     root.mkdir(parents=True,exist_ok=True); lp=root/'requests.json'
     if lp.exists():
