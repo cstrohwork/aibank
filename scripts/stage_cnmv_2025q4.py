@@ -3,7 +3,7 @@
 No contact/login/retry of a successful fetch. Monthly metadata is not a position archive.
 """
 from __future__ import annotations
-import argparse, datetime, hashlib, json, pathlib, zipfile, collections
+import argparse, datetime, hashlib, json, pathlib, zipfile, collections, subprocess, time, random
 from decimal import Decimal
 from xml.etree import ElementTree as ET
 import fetch_cnmv_vintage as f
@@ -11,7 +11,14 @@ import stage_cnmv_cis as s
 
 MONTH='202512'
 ASOF='2025-12-31'
-INDEX='https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025&lang=en'
+INDEX='https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025'
+PRIOR_FAILURE=dict(workflow_run_id=51560243514,job_id=159353395772,artifact_id=17758100928,artifact_sha256='89a8a300d7a248057a4d00d803cbc676cf922c8d1654672b295175d70ab6ca85',attempted_url='https://www.cnmv.es/portal/publicaciones/descarga-informacion-individual?ejercicio=2025&lang=en',curl_exit=28,successful_source_bytes=0,attempts=1)
+
+def bounded_fetch(url,p,limit):
+    assert not p.exists()
+    res=subprocess.run(['curl','--fail','--silent','--show-error','--connect-timeout','20','--max-time','55','--max-filesize',str(limit),'--output',str(p),'--write-out','%{http_code}',url],capture_output=True,text=True)
+    if res.returncode!=0:raise s.StageError('curl exit '+str(res.returncode)+' HTTP '+res.stdout[-3:]+' '+res.stderr[-200:])
+    assert res.stdout=='200' and 0<p.stat().st_size<=limit
 LEGAL=f.LEGAL
 FULL={p+n+'_'+MONTH+'.xml' for p in ('FOND','SOC') for n in ('REGISTRO','CART','DERI','PATRIMDISVAR')}
 
@@ -61,8 +68,9 @@ def acquire(root):
     def get(url,p,limit):
         if len(log)>=3:raise s.StageError('request budget')
         ent=dict(url=url,status='attempted',cap_bytes=limit);log.append(ent);writej(ledger,log)
-        f.fetch(url,p,limit)
+        bounded_fetch(url,p,limit)
         ent.update(status=200,bytes=p.stat().st_size,sha256=f.sha(p.read_bytes()));writej(ledger,log)
+    time.sleep(2+random.random())
     get(INDEX,index,f.META_BUDGET)
     links=f.index_urls(index.read_bytes(),'2025')
     assert set(links)=={'January','February','March','April','May','June','July','August','September','October','November','December'}
@@ -74,7 +82,7 @@ def acquire(root):
     d=dict(report_month=MONTH,portfolio_as_of_date=ASOF,retrieved_at=when,source_vintage_available_from=when,captured_at_exact=observed.isoformat(),
            source_url=url,source_index_url=INDEX,source_index_sha256=log[0]['sha256'],license_sha256=log[1]['sha256'],
            source_sha256=log[2]['sha256'],source_bytes=log[2]['bytes'],catalogue_month_labels=list(links),
-           catalogue_quarter_end_labels=[m for m in f.MONTHS.values() if m in links],source_requests=3,maximum_source_requests=3)
+           catalogue_quarter_end_labels=[m for m in f.MONTHS.values() if m in links],source_requests=3,maximum_source_requests=3,prior_failed_attempt=PRIOR_FAILURE,cumulative_transport_attempt_budget=4)
     writej(root/'raw-checkpoint.json',d)
     d['archive_inspection']=inspect(source)
     if d['archive_inspection']['grain']=='quarterly_cash_and_derivative_positions':d['expected_source_counts']=d['archive_inspection']['expected_source_counts']
