@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 28,
-  "staged_reviewed_rows": 1328,
-  "staged_periods": 80,
-  "validated_reconciliations": 603,
+  "staged_issuers": 29,
+  "staged_reviewed_rows": 1383,
+  "staged_periods": 83,
+  "validated_reconciliations": 638,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -17,7 +17,7 @@
   "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
   "release_owner": "#84",
   "limitations": [
-    "26 selected foreign SEC economic enterprises in 13 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "29 selected foreign SEC economic enterprises in 15 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -44,7 +44,8 @@
     "Philips FY2025: 35 native EUR candidates, 25 producer reconciliations with disclosed rounding tolerance up to EUR 1 million. Continuing-only revenue, operating metrics and activity cash flows withheld, as are net capex and impairment-inclusive depreciation. Existing cache search returned no results; overlap unknown; no independent admission.",
     "HSBC 35 native USD IFRS bank rows, 22 exact arithmetic checks; bank operating revenue and ordinary-share EPS scope retained, no industrial margins or ADS substitution; canonical cash balances/change, parent income and capex held. Main filing/FilingSummary inaccessible; official R3/R6/R9 and accession index verified. Cache exact path returned UTF-8-only error; overlap held.",
     "Ascendis Pharma: 54 EUR native IFRS FY2023–25 filed rows; negative income/equity retained; pre-FX cash movement and combined intangibles/PPE capex withheld. Exact compressed cache pinned, overlap not decoded; independent admission held.",
-    "Equinor note 2 comparative restatement and rounded source residuals preserved; cache decompression/overlap and independent release review pending."
+    "Equinor note 2 comparative restatement and rounded source residuals preserved; cache decompression/overlap and independent release review pending.",
+    "GSK FY2025: 55 native GBP IFRS candidates, 35 exact arithmetic reconciliations. EPS pence scaled 0.01; PPE-only capex payment magnitude; cash net of overdrafts, pre-FX change withheld. Cache gzip decoded and digest verified: 10 DEI shares observations, zero statement overlap in limited normalized cache; no exact submissions capture or independent admission."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -514,6 +515,23 @@
         "balance": 14,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0001131399",
+      "country": "GB",
+      "currency": "GBP",
+      "rows": 55,
+      "stage_commit": "8b1b2528356a2e95aa0311b8e8a9a25e8e41342c",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001131399/0001131399-26-000004.json",
+      "blob": "b843ae5d7e009cdde80c578fcf1dc35a71e2eb30",
+      "source": "https://www.sec.gov/Archives/edgar/data/1131399/000113139926000004/gsk-20251231.htm",
+      "status": "Producer reviewed; independent source/digest, EPS scale, cash/capex scope and bridge admission pending",
+      "reconciliations": 35,
+      "group_counts": {
+        "income": 24,
+        "balance": 10,
+        "cashflow": 21
+      }
     }
   ],
   "cache_triage": {
@@ -573,11 +591,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "272d816bdd5e9187a215dd2d8662231b2e4b2667",
-    "blob": "86cc45eede5b509e517597d71f20508b6c29242e",
+    "stage_commit": "334692d546f53fe600b1275d2e3d473c801fd905",
+    "blob": "9a92049a49652b6b404b10a02a6bcef839471a5c",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 27,
+    "prior_receipts_retained": 28,
     "staged_jurisdictions": 15,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
