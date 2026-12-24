@@ -13,6 +13,7 @@ from contextlib import closing
 from urllib.parse import parse_qs
 
 import security_fundamentals_db as sf
+import security_fundamentals_growth as growth
 from ingest_sp1500_fundamentals import TAGS
 
 MAX_QUERY = 1024
@@ -27,6 +28,7 @@ ROUTES = {
     'history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'cash-flow-history': {'cik', 'metric', 'frequency', 'asof', 'limit'},
     'summary': {'cik', 'frequency', 'asof', 'period_end'},
+    'growth': {'cik', 'frequency', 'asof', 'period_end', 'metric'},
     'multiples': {'cik', 'frequency', 'asof', 'price_date'},
 }
 
@@ -154,6 +156,9 @@ def create_app(directory, manifest_name='current.json'):
                                 raise ValueError('ISO date required')
                             reader = sf.statements if route == 'filed' else sf.normalized_statements
                             data = reader(db, cik, frequency, asof, end)
+                        elif route == 'growth':
+                            end = p.get('period_end', '')
+                            data = growth.reported_growth(db, cik, p.get('metric', ''), frequency, end, asof)
                         elif route == 'cash-flow-history':
                             data = sf.cash_flow_history(db, cik, p.get('metric', ''), frequency,
                                                         asof, int(p.get('limit', 8)))
