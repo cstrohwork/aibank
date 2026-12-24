@@ -1,0 +1,104 @@
+name: DILA batch21 exact artifact independent audit
+on:
+  pull_request:
+    types: [opened]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.head_ref == 'international-france-dila-batch21-audit-20261224-r33'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch21-issue75-stage-51600007857
+          run-id: 51600007857
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/amf-batch21
+      - name: Verify exact retained payloads, print privacy-safe source receipt
+        env:
+          STAGE_ROOT: ${{ runner.temp }}/amf-batch21
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          from tempfile import TemporaryDirectory
+          import hashlib,json,os,re,shutil,subprocess
+          from collections import Counter
+          import fetch_amf_dila_threshold as f
+          import stage_amf_dila_threshold as s
+          p=Path(os.environ['STAGE_ROOT']); r=json.loads((p/'receipt.json').read_text()); b=json.loads((p/'budget.json').read_text())
+          names='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth'.split()
+          ids=set(r['anchor']['previous_ids']); assert len(ids)==214
+          assert hashlib.sha256(('\n'.join(sorted(ids))+'\n').encode()).hexdigest()=='7bcaa44e06124a589c63e6de32b2462da012d4ff44adb67b601bff2a2bfa1b26'
+          assert all(x['status']=='staged' for x in r['results'])
+          newids={x['source_record_id'] for x in r['results']}
+          assert len(newids)==len(r['results'])==11 and not newids&ids
+          ids|=newids
+          with TemporaryDirectory() as t:
+              t=Path(t)
+              for x in p.iterdir():
+                  if x.is_file(): shutil.copy2(x,t/x.name)
+              with patch.object(f,'get',side_effect=AssertionError('source refetch forbidden')):
+                  replay=f.batch(t,offset=213,limit=12,prior_index=t/'prior-index.json',earlier_indexes=tuple(t/(n+'-index.json') for n in names))
+              assert replay==r
+              assert all(x.read_bytes()==(t/x.relative_to(p)).read_bytes() for x in (p/'staged').rglob('*') if x.is_file())
+          cnt=Counter(); isins=set(); position_isins=set(); doc_ids=set(); records=[]
+          for x in r['results']:
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']; m=json.loads((d/'manifest.json').read_text())
+              assert hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()==x['manifest_sha256']
+              for n,e in m['files'].items():
+                  data=(d/n).read_bytes()
+                  assert len(data)==e['bytes'] and hashlib.sha256(data).hexdigest()==e['sha256']
+                  if e['rows'] is not None: assert len(data.splitlines())==e['rows']
+              doc=json.loads((d/'source_documents.jsonl').read_text())
+              assert doc['source_record_id']==x['source_record_id'] and doc['source_index_sha256']==r['index_sha256']
+              pdf=(d/'source.pdf').read_bytes()
+              assert hashlib.sha256(pdf).hexdigest()==x['sha256']
+              originals=[z for z in p.glob('*.pdf') if hashlib.sha256(z.read_bytes()).hexdigest()==x['sha256']]
+              assert len(originals)==1 and originals[0].read_bytes()==pdf
+              rows=[json.loads(a) for a in (d/'positions.jsonl').read_text().splitlines()]
+              q=[json.loads(a) for a in (d/'quarantine.jsonl').read_text().splitlines()]
+              assert len(rows)==x['counts']['positions'] and len(q)==x['counts']['quarantined']
+              assert all(a['shares'] is None and a['trade_date'] is None and a['portfolio_as_of_date'] is None and a['original_public_filing_date'] is None and a['latest_position_specific_amendment_date'] is None and a['ultimate_parent_id'] is None and a['native_currency'] is None and a['market_value'] is None and a['reported_share_class'] is None and a['voting_rights'] is None and a['aggregation_eligibility'].startswith('withheld_nonadditive') for a in rows)
+              cnt['positions']+=len(rows); cnt['quarantines']+=len(q); cnt['contributing_documents']+=bool(rows); cnt['held_documents']+=bool(q); cnt['whole_holds']+=bool(q and not rows); cnt['partial_holds']+=bool(q and rows)
+              cnt['entities']+=x['counts']['entities']; cnt['securities']+=x['counts']['securities']; cnt['payloads']+=len(m['files'])
+              isins.add(doc['reported_pdf_isin']); position_isins.update(a['reported_isin'] for a in rows); doc_ids.add(doc['source_document_id'])
+              raw=subprocess.check_output(['pdftotext','-layout',str(d/'source.pdf'),'-']).decode()
+              flat=' '.join(raw.split()); starts=list(s.START.finditer(flat))
+              facts=[]
+              for a in rows:
+                  i=a['source_declaration_ordinal']
+                  assert i<=len(starts)
+                  frag=flat[starts[i-1].end():starts[i].start() if i<len(starts) else len(flat)]
+                  cues={c:bool(re.search(rx,frag,re.I)) for c,rx in {'indirect_control':r'indirectement par l[’\x27]intermédiaire des sociétés qu[’\x27]elle contrôle','client':r'pour le compte de (?:ses |leurs )?clients','fund':r'pour le compte d(?:es |u |e )?fonds','individual':r'individuellement','swap':r'\bswap(?:s)?\b','conflict':r'\bconcert\b'}.items()}
+                  fields=['source_declaration_ordinal','reported_isin','reported_threshold_position_date','declaration_received_date','reported_threshold_share_equivalent_count','reported_threshold_voting_rights_total','reported_capital_interest_pct','reported_voting_rights_pct','reported_threshold_position_date_basis','reported_indirect_control_scope_basis','aggregation_eligibility']
+                  v={k:a.get(k) for k in fields}; v['source_cues']=cues; facts.append(v)
+              # Do not print person names or source personal data. Quarantine reasons and structural cue only.
+              holds=[{k:y.get(k) for k in ('reason','declaration_ordinal','source_pdf_page')} for y in q]
+              held_cues=[]
+              for y in holds:
+                  i=y['declaration_ordinal']
+                  if isinstance(i,int) and 1<=i<=len(starts):
+                      frag=flat[starts[i-1].end():starts[i].start() if i<len(starts) else len(flat)]
+                      held_cues.append({'ordinal':i,'literal_company_prefix':bool(re.match(r'^, la société ',frag,re.I)),'addressed_company_pattern':bool(s.LEGAL.match(frag)),'explicit_corporate_form':bool(re.search(r'\b(?:Limited|LLC|LP|Inc\.?|Corporation|SAS|SA|S\.A\.|AG|GmbH|plc|LLP|LLLP|anonyme|actions simplifiée)\b',frag,re.I)),'individual_or_concert':bool(re.search(r'\b(?:individuellement|concert)\b',frag,re.I)),'crossing_date_pattern':bool(s.CROSS.search(frag)),'supplement_prefix':frag.startswith(', complété'),'raw_declaration_length':len(frag)})
+              records.append({'id':x['source_record_id'],'notice':x['notice_number'],'pdf_sha256':x['sha256'],'manifest_sha256':x['manifest_sha256'],'notice_document_date':doc['amf_notice_document_date'],'technical_sent_at':doc['amf_technical_send_at'],'capture':doc['retrieved_at'],'pdf_isin':doc['reported_pdf_isin'],'positions':facts,'quarantines':holds,'hold_structural_cues':held_cues})
+          assert len(doc_ids)==len(newids)
+          index=(p/'index.json').read_bytes()
+          assert hashlib.sha256(index).hexdigest()==r['index_sha256']
+          last=json.loads(index)['results'][-1]
+          report={'counts':dict(cnt),'unique_document_isins':len(isins),'unique_position_isins':len(position_isins),'prior_ids':214,'total_unique_ids':len(ids),'index_sha256':r['index_sha256'],'index_bytes':len(index),'index_retrieved_at':r['index_retrieved_at'],'denominator':r['source_category_document_denominator'],'next_anchor':last['uin_idt_uin'],'next_anchor_technical_timestamp':last['uin_dat_amf'],'next_offset':224,'next_ids_guard':hashlib.sha256(('\n'.join(sorted(ids))+'\n').encode()).hexdigest(),'budget':b,'replayed_manifests':len(newids),'records':records,'canonical_eligible':0}
+          print('FR33_AUDIT_RECEIPT='+json.dumps(report,ensure_ascii=True,sort_keys=True))
+          PY
