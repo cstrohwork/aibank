@@ -122,6 +122,11 @@ def validate(raw, reviewed_blob_sha):
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
         if cik in BANK_SCOPE_CIKS:
             scope = BANK_SCOPE.get(metric, scope)
+        # Equinor FY2025 20-F separately presents held-for-sale assets and
+        # liabilities outside the reported current subtotals. Preserve native
+        # values without treating the subtotals as a comparable current ratio.
+        if cik == "0001140625" and accession == "0001140625-26-000013" and metric in ("current_assets", "current_liabilities"):
+            scope = "current_excluding_held_for_sale"
         unit = currency+"/shares" if scope == "ordinary_share" else currency
         if row["unit"] != unit:
             raise ValueError("currency/share unit mismatch")
