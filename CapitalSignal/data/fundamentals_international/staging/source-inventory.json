@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 29,
+    "staged_distinct_issuers": 30,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -25,8 +25,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1383,
-    "issuer_periods": 83,
+    "staged_rows": 1435,
+    "issuer_periods": 86,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -906,6 +906,36 @@
       "cache_blob": "2c32daa2202d3062a0fb5e93bab5821a05a2bb0a",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reviewed, zero statement observations in decoded limited normalized cache; independent EPS pence, capex, cash scope and digest/bridge admission pending"
+    },
+    {
+      "cik": "0001033767",
+      "issuer": "United Microelectronics Corporation",
+      "jurisdiction": "TW",
+      "form": "20-F",
+      "accession": "0001193125-26-193757",
+      "filed": "2026-04-30",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "TWD",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/0001193125-26-193757-index.htm",
+      "stage_commit": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
+      "stage_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+      "staged_rows": 52,
+      "cache_blob": null,
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer-reconciled; independent source/digest/cache overlap and native bridge admission pending"
     }
   ],
   "sources": [
@@ -922,7 +952,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "28 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "30 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
