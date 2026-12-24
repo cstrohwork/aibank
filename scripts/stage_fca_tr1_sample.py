@@ -15,12 +15,12 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=('3fc073d7-22fe-4fbe-886a-f213df49e086',
-     '173cca06-a504-4655-bc48-a65772e56cd3',
-     '9a0f569b-2121-48e7-908f-5efffdc00354',
-     'c86b822b-4766-4836-8b82-0b8568cfc884',
-     'f30a379f-2873-41b9-a41f-a368dfcad2cf',
-     '50027bfd-ac46-4790-bf2d-870eaf4c5eb0')
+IDS=('b9588d4f-c00f-4252-bae4-ec7405b4e2f1',
+     '7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1',
+     'ed8a7a83-37ca-4e1b-9aff-006c1da35616',
+     'b307cf81-8fe5-4730-b92c-d5aac32fc61d',
+     '06966094-1b20-4527-8415-14488ddb1372',
+     '02b6ebfd-b223-4917-b1dd-19387ae28277')
 PRIOR_IDS=('d53e24ee-aa6f-4d78-b647-3b6e0a844bf6',
      'e0e9b218-5ede-4f19-b3dc-cfe1aa7c79fa',
      'e0e5abb6-782b-45cd-8aa4-d34ab5ee4c0a',
@@ -45,17 +45,23 @@ PRIOR_IDS=('d53e24ee-aa6f-4d78-b647-3b6e0a844bf6',
      'a8e9cd41-44f3-4445-a346-2b2452f8b200',
      'dd4347c2-8d69-4baa-afd7-9ab8d7631368',
      'f0dc02ab-4794-45b3-8a06-53401ca12f70',
-     'b322fb15-c9bc-4116-9c93-5a9efa9e154f')
-assert len(IDS)==len(set(IDS))==6 and len(PRIOR_IDS)==len(set(PRIOR_IDS))==25 and not set(IDS)&set(PRIOR_IDS)
+     'b322fb15-c9bc-4116-9c93-5a9efa9e154f',
+     '3fc073d7-22fe-4fbe-886a-f213df49e086',
+     '173cca06-a504-4655-bc48-a65772e56cd3',
+     '9a0f569b-2121-48e7-908f-5efffdc00354',
+     'c86b822b-4766-4836-8b82-0b8568cfc884',
+     'f30a379f-2873-41b9-a41f-a368dfcad2cf',
+     '50027bfd-ac46-4790-bf2d-870eaf4c5eb0')
+assert len(IDS)==len(set(IDS))==6 and len(PRIOR_IDS)==len(set(PRIOR_IDS))==31 and not set(IDS)&set(PRIOR_IDS)
 # Independent public search-index cross-check (corporate source factual cells only).
 # These expected source values must not substitute for parsing live HTML.
 INDEXED_EXPECTED={
-    '3fc073d7-22fe-4fbe-886a-f213df49e086':('4281H','GB0008794710','2026-12-14','2026-12-15','2026-12-15','3810712','5.010000'),
-    '173cca06-a504-4655-bc48-a65772e56cd3':('0384F','GB0006870611','2026-11-26','2026-11-27','2026-11-27','11568842','5.040000'),
-    '9a0f569b-2121-48e7-908f-5efffdc00354':('9902E','GB00B019KW72','2026-11-25','2026-11-26','2026-11-27','212241618','9.570000'),
-    'c86b822b-4766-4836-8b82-0b8568cfc884':('6825E','GB00B8C3BL03','2026-11-24','2026-11-25','2026-11-25','99599358','10.970000'),
-    'f30a379f-2873-41b9-a41f-a368dfcad2cf':('6810E','GB00BDR05C01','2026-11-23','2026-11-24','2026-11-25','442629034','8.790000'),
-    '50027bfd-ac46-4790-bf2d-870eaf4c5eb0':('1207E','GB00BN3ZZ526','2026-11-19','2026-11-20','2026-11-20','15149184','7.640000'),
+    'b9588d4f-c00f-4252-bae4-ec7405b4e2f1':('1062E','GB00B0SWJX34','2026-11-19','2026-11-20','2026-11-20','37550028','7.810000'),
+    '7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1':('3550D','GB00BDR05C01','2026-11-12','2026-11-16','2026-11-16','441610139','8.770000'),
+    'ed8a7a83-37ca-4e1b-9aff-006c1da35616':('4301C','GB00BD0NVK62','2026-11-06','2026-11-09','2026-11-09','8458356','5.070000'),
+    'b307cf81-8fe5-4730-b92c-d5aac32fc61d':('4928B','GB0031743007','2026-10-30','2026-11-02','2026-11-02','18212485','5.000000'),
+    '06966094-1b20-4527-8415-14488ddb1372':('6721B','GB00B1WY2338','2026-11-02','2026-11-03','2026-11-03','35667540','12.970000'),
+    '02b6ebfd-b223-4917-b1dd-19387ae28277':('6538B','GB00B61TVQ02','2026-10-30','2026-11-03','2026-11-03','19914341','5.950000'),
 }
 assert set(INDEXED_EXPECTED)==set(IDS)
 class Tables(HTMLParser):
@@ -214,7 +220,7 @@ def acquire(out):
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=str(e)[:180],source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding twenty-five prior record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding thirty-one prior attempted record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
            source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
