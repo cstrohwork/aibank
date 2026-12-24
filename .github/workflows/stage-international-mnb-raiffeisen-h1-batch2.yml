@@ -60,8 +60,10 @@ jobs:
                   assert a.stage(json.loads((b/'source.json').read_text()),Path(td))==s
                   assert all(x.read_bytes()==(Path(td)/s['bundle']/x.name).read_bytes() for x in b.iterdir())
           assert not r['failed'] and len(r['staged'])==2
-          assert sum(s['counts']['positions'] for s in r['staged'])==4
-          assert sum(s['counts']['quarantined'] for s in r['staged'])==68
+          expected=sum(len(table['rows']) for spec in a.REPORTS.values() for table in spec['tables'].values())
+          assert expected==4 and r['selected_table_denominator']==sum(len(spec['tables']) for spec in a.REPORTS.values())
+          assert sum(s['counts']['positions'] for s in r['staged'])==expected
+          assert sum(s['counts']['quarantined'] for s in r['staged'])==expected
           PY
       - name: Store redacted factual stage
         if: always()
