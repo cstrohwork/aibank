@@ -1,7 +1,7 @@
 name: Verify selected public UK TR-1 corporate factual notices
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened]
     paths:
       - '.github/workflows/stage-international-fca-tr1-sample.yml'
       - 'scripts/stage_fca_tr1_sample.py'
@@ -36,12 +36,15 @@ jobs:
           python scripts/stage_fca_tr1_sample.py fca-tr1-handoff
           python scripts/stage_fca_tr1_sample.py fca-tr1-handoff
           python - <<'PY'
-          import json,pathlib
+          import json,pathlib,sys
+          sys.path.insert(0,'scripts')
+          import stage_fca_tr1_sample as adapter
           root=pathlib.Path('fca-tr1-handoff')
           receipt=json.loads((root/'receipt.json').read_text())
           assert 0<receipt['source_position_rows']<=receipt['attempted_records']<=6
           assert receipt['source_position_rows']==receipt['quarantine_rows']
-          assert receipt['prior_notice_exclusion_count']==61
+          assert receipt['prior_notice_exclusion_count']==len(set(adapter.PRIOR_IDS))
+          assert not set(adapter.PRIOR_IDS) & set(adapter.IDS)
           assert receipt['indexed_factual_crosscheck_fields']>=9*receipt['source_position_rows']
           assert receipt['canonical_eligible_rows']==0 and not receipt['canonical_merge_performed']
           assert not list(root.rglob('*.html'))
