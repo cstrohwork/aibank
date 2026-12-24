@@ -135,8 +135,10 @@ def validate(raw, reviewed_blob_sha):
         if not end <= filing_end <= filed or row["fiscal_period"] != "FY":
             raise ValueError("invalid annual vintage")
         if group == "balance":
-            if start != "":
+            if start not in (None, ""):
                 raise ValueError("instant metric with duration")
+            # Canonical SQLite key; retain original pinned row JSON.
+            start = ""
         elif not 300 <= (dt.date.fromisoformat(end)-dt.date.fromisoformat(iso(start))).days <= 400:
             raise ValueError("invalid annual duration")
         if row["observation_role"] != ("current" if end == filing_end else "comparative"):
@@ -308,7 +310,7 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
         # require equivalence review before either can take precedence.
         conflict = db.execute("SELECT 1 FROM fact WHERE cik=? AND metric IN (?,?) AND unit=? "
             "AND start_date=? AND end_date=? AND filed<=? LIMIT 1",
-            (cik,canonical,source["metric"],unit,source["start_date"],period_end,asof)).fetchone()
+            (cik,canonical,source["metric"],unit,source["start_date"] or "",period_end,asof)).fetchone()
         result["observations"].append({"metric":canonical,"scope":scope,"unit":unit,
             "value":None if conflict else value,"candidate_value":value,
             "status":"requires_xbrl_scope_review" if conflict else "reviewed_line_candidate",

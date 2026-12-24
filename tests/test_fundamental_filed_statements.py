@@ -226,6 +226,36 @@ class ReviewedNativeLineTests(unittest.TestCase):
         self.assertEqual(self.view("2026-05-01")["status"],"newer_unreviewed_vintage")
         self.assertEqual(self.view()["status"],"reviewed_native_candidate_not_production")
 
+    def test_null_instant_preserves_source_and_checks_raw_overlap(self):
+        from security_fundamentals_reviewed_lines import git_blob_sha, validate
+        for instant in (None, ""):
+            batch = self.batch()
+            batch["rows"][-1]["start_date"] = instant
+            raw = json.dumps(batch).encode()
+            rows = validate(raw, git_blob_sha(raw))
+            self.assertEqual(rows[-1][6], "")
+            self.assertEqual(json.loads(rows[-1][13])["start_date"], instant)
+        batch = self.batch()
+        batch["rows"][-1]["start_date"] = None
+        self.assertEqual(self.load(batch)["added"], 8)
+        self.assertEqual(self.load(batch)["added"], 0)
+        self.assertEqual(self.db.execute("SELECT start_date FROM reviewed_filed_line "
+                                         "WHERE metric='assets'").fetchone()[0], "")
+        self.db.execute("INSERT INTO fact VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (self.cik,"assets","ifrs-full","Assets","TWD","","2025-12-31",
+             "2026-04-16",self.acc,"20-F",2025,"FY","",120,"https://data.sec.gov/example"))
+        self.db.commit()
+        asset = next(x for x in self.view()["observations"] if x["metric"] == "assets")
+        self.assertIsNone(asset["value"])
+        self.assertEqual(asset["status"], "requires_xbrl_scope_review")
+        self.assertIsNone(asset["source"]["start_date"])
+        for index, invalid in ((-1, "2025-01-01"), (0, None), (0, "")):
+            bad = self.batch()
+            bad["rows"][index]["start_date"] = invalid
+            raw = json.dumps(bad).encode()
+            with self.assertRaises(ValueError):
+                validate(raw, git_blob_sha(raw))
+
     def test_pinned_submissions_blocks_unmapped_amendment(self):
         from security_fundamentals_reviewed_lines import git_blob_sha,load_submission_catalog
         self.load()
