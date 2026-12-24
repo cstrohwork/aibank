@@ -29,6 +29,10 @@ LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
 # an address. Only the explicit Swiss-law subject + AG suffix + declaration
 # grammar is accepted. Subsequent parent totals remain outside the threshold.
 SWISS_INDIVIDUAL = re.compile(r"^, la société de droit suisse ([A-Z][A-Za-z0-9,.&'’ -]{0,150} AG) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
+# A bare corporate declarant is allowed only with explicit Corporation
+# suffix and the full singular declaration formula, never a concert or
+# narrative name. A manager's LP form must be explicitly corroborated below.
+BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?:concert|et)\b)((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} Corporation)\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
 INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,\s*)?le ("+DATE+r"),", re.I)
 
@@ -139,10 +143,11 @@ def parser(text: str, row: dict, source_id: str):
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
-        if not (holder or swiss) or fragment.startswith(", complété"):
+        bare=BARE_CORPORATION.match(fragment)
+        if not (holder or swiss or bare) or fragment.startswith(", complété"):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=(swiss or holder)[1].strip()
+        name=(swiss or holder or bare)[1].strip()
         legal_form = "AG" if swiss else None
         # The source may specify a legal form before the name ("la société
         # anonyme NAME") or include an explicit LLLP suffix. These are source
@@ -159,6 +164,10 @@ def parser(text: str, row: dict, source_id: str):
             legal_form = "LLLP"
         elif re.search(r"(?i)\bLLP$", name):
             legal_form = "LLP"
+        elif re.search(r"(?i)\bLP$", name) and re.search(re.escape(name)+r" est une « limited partnership »", flat, re.I):
+            # Explicit source definition as a limited partnership required;
+            # an uncorroborated suffix is not sufficient.
+            legal_form = "LP"
         elif re.search(r"(?i)\bCorporation$", name):
             legal_form = "Corporation"
         if not legal_form and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
@@ -193,6 +202,11 @@ def parser(text: str, row: dict, source_id: str):
             fund_match = re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",fragment,re.I)
             if fund_match:
                 fund_scope = fund_match[1].strip()
+        client_mandate_scope = (
+            legal_form == "LP" and bool(re.search(
+                r"agissant pour le compte de clients dans le cadre d['’]un mandat de gestion", declaration_body, re.I))
+            and bool(re.search(r"pour le compte desdits clients", declaration_body, re.I))
+        )
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
@@ -208,6 +222,7 @@ def parser(text: str, row: dict, source_id: str):
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
+            **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
