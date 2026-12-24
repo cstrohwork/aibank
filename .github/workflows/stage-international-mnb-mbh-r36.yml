@@ -1,0 +1,63 @@
+name: Verify MBH quarterly report lineage and disjoint monthly snapshot r36
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-mnb-mbh-r36.yml'
+      - 'scripts/stage_mnb_mbh_quarterly_r36.py'
+      - 'tests/test_mnb_mbh_quarterly_r36.py'
+permissions:
+  contents: read
+jobs:
+  source-stage:
+    if: startsWith(github.head_ref, 'international-hungary-mbh-quarterly-r36-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_mbh_monthly.py
+            scripts/stage_mnb_mbh_quarterly_r36.py
+            tests/test_mnb_mbh_monthly.py
+            tests/test_mnb_mbh_quarterly_r36.py
+      - name: Preflight and source-specific regression guards
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p 'test_mnb_mbh*.py' -v
+      - name: Bounded exact 2 report versions and one August monthly original
+        run: python scripts/stage_mnb_mbh_quarterly_r36.py mbh-r36-handoff
+      - name: Verify exact source-free replay and no raw redistribution
+        if: always()
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_mbh_quarterly_r36 as a
+          p=Path('mbh-r36-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['source_requests']<=6 and r['maximum_network_attempts']==12
+          assert not r['canonical_merge_performed'] and not r['raw_payload_redistributed'] and r['canonical_eligible']==0
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          with patch.object(a,'get',side_effect=AssertionError('offline replay attempted network')):
+              assert a.batch(p)==r
+          assert all(x['counts']['positions']==7 and x['counts']['quarantined']>=7 for x in r['staged'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-mbh-r36-issue75-stage-${{ github.run_id }}
+          path: mbh-r36-handoff/
+          retention-days: 90
+          if-no-files-found: error
