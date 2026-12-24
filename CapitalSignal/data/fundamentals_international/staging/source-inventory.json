@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "owner": "CS-INTL-FUNDAMENTALS",
   "scope": "First-release source and issuer inventory seed; not frozen. Only pinned stage batches counted. Local access discovery is not a license or verified ingest.",
   "freeze_target": "2027-01-05",
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 22,
+    "staged_distinct_issuers": 23,
     "staged_jurisdictions": [
       "AU",
       "CA",
@@ -23,8 +23,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1061,
-    "issuer_periods": 62,
+    "staged_rows": 1096,
+    "issuer_periods": 65,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -692,6 +692,36 @@
       "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000835403/0001628280-26-057529.json",
       "staged_rows": 40,
       "cache_blob": "90e05c0e794ac12f6470c0c0cf8f405f6fd79d44",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
+    },
+    {
+      "cik": "0000313216",
+      "issuer": "KONINKLIJKE PHILIPS NV",
+      "jurisdiction": "NL",
+      "form": "20-F",
+      "accession": "0001628280-26-009470",
+      "filed": "2026-02-19",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB and endorsed by EU",
+      "reporting_currency": "EUR",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/phg-20251231.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/0001628280-26-009470-index.html",
+      "stage_commit": "c7197a0f442e861a643966383688c0bfbf22bc55",
+      "stage_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000313216/0001628280-26-009470.json",
+      "staged_rows": 35,
+      "cache_blob": null,
       "submissions_capture_blob": null,
       "independent_release_status": "Quarantined pending independent source/digest/cache overlap and bridge admission"
     }
