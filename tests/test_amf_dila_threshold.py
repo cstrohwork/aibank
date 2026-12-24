@@ -138,6 +138,40 @@ class TestAMFDILA(unittest.TestCase):
         for bad in (numeric_sas_footnotes(geometry.replace('355.50','356.61'),z),numeric_sas_footnotes(geometry.replace('430.39','440.39'),z),numeric_sas_footnotes(geometry,z.replace("1 Société contrôlée","1 Non identifié")),{}):
             p,_,_,q,_=parser(z,ROW,"src",bad)
             self.assertFalse(p);self.assertEqual(q[0]["reason"],"numeric_declarant_name_footnote_unresolved")
+    def test_bare_individual_company_combined_table_and_corporate_scope(self):
+        z=TEXT.replace(
+            "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse",
+            "Example International (London) a déclaré avoir franchi individuellement en hausse").replace(
+            "et détenir, pour le compte desdits clients\net fonds,", "et détenir, individuellement,").replace(
+            "6,00% du capital et 5,00% des droits","6,00% du capital et des droits").replace(
+            "120 000 000 droits de vote","autant de droits de vote")
+        z=z.replace("Ce franchissement de seuil résulte d’une acquisition.",
+            "Ce franchissement de seuil résulte d’une acquisition. À cette occasion, Example Parent Inc. (London) n’a franchi aucun seuil et détient, au 14 décembre 2026, indirectement par l’intermédiaire des sociétés qu’il contrôle, 8 000 000 actions EXAMPLE représentant autant de droits de vote, soit 8,00% du capital et des droits de vote.\n"
+            "                  Actions et droits de vote      % capital et droits de vote\n"
+            "Example International      6 000 000      6,00\n")
+        p,e,_,q,_=self.parse(z)
+        self.assertFalse(q);self.assertEqual(len(p),1);self.assertEqual(len(e),1)
+        self.assertEqual(p[0]["reported_holder_name"],"Example International")
+        self.assertNotIn("reported_holder_legal_form",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"6000000")
+        self.assertNotIn("Example Parent",str(p)+str(e))
+        for bad in (z.replace("individuellement en hausse","en hausse"),
+                    z.replace("n’a franchi aucun seuil","a franchi un seuil"),
+                    z.replace("des sociétés qu’il contrôle","des personnes"),
+                    z.replace("Actions et droits de vote      %","Actions seulement      %"),
+                    z.replace("Example International      6 000 000","Other Name      6 000 000"),
+                    z.replace("6 000 000      6,00","6 000 001      6,00"),
+                    z.replace("autant de droits de vote.\n","120 000 000 droits de vote.\n")):
+            p,_,_,q,_=self.parse(bad)
+            self.assertFalse(p);self.assertTrue(q)
+    def test_exact_unnamed_funds_mandate_not_inferred_managed_scope(self):
+        z=TEXT.replace("clients et de fonds dont elle assure la gestion 1","fonds").replace("desdits clients\net fonds","desdits fonds")
+        p,_,_,q,_=self.parse(z)
+        self.assertFalse(q);self.assertEqual(len(p),1)
+        self.assertIn("management, beneficial ownership",p[0]["reported_notice_unnamed_fund_mandate_scope_basis"])
+        self.assertNotIn("reported_notice_managed_fund_scope_basis",p[0]);self.assertNotIn("reported_notice_fund_scope_name",p[0])
+        for v in (z.replace("agissant pour le compte de fonds","agissant pour son compte"), z.replace("pour le compte desdits fonds","pour son compte")):
+            p,_,_,q,_=self.parse(v);self.assertFalse(q);self.assertNotIn("reported_notice_unnamed_fund_mandate_scope_basis",p[0])
     def test_addressed_suffixless_company_individual_threshold_table(self):
         z=TEXT.replace(
             "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré avoir franchi en hausse",
