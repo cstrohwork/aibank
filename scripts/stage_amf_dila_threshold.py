@@ -22,7 +22,7 @@ MONTHS = {m: i for i, m in enumerate(
 DATE = r"(?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
 NUM = r"\d{1,3}(?: \d{3})+|\d+"
 PCT = r"\d+(?:,\d+)?"
-HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA)\d+)*)\s*\n\s*("+DATE+r")\s*$")
+HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA|DIV)\d+)*)\s*\n\s*("+DATE+r")\s*$")
 DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote", re.I)
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
@@ -149,6 +149,22 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     if not valid_isin(pdf_isin) or pdf_isin != metadata_isin:
         reject("index_pdf_isin_mismatch_or_invalid", pdf_isin=pdf_isin, index_isin=metadata_isin)
         return [], [], [], quarantines, meta
+    printed_rectification=re.findall(r"(?m)^\s*Rectificatif à D&I (\d{3}C\d+) du ("+DATE+r")\s*$",text,re.I)
+    if printed_rectification:
+        # Literal printed prior notice reference is not a verified first public
+        # filing, position-specific amendment or beneficial grouping. The
+        # catalogue may say NEW with no linked unit despite the printed title.
+        if len(printed_rectification)==1:
+            ref_number,ref_date=printed_rectification[0]
+            meta.update(reported_notice_correction_reference_number=ref_number,
+                reported_notice_correction_reference_document_date=french_date(ref_date))
+            reject("notice_amendment_lineage_requires_reconciliation",
+                reported_notice_correction_reference_number=ref_number,
+                reported_notice_correction_reference_document_date=french_date(ref_date),
+                reported_correction_basis="explicit printed correction reference; source catalogue status not sufficient; no position-specific date inferred")
+        else:
+            reject("notice_amendment_lineage_requires_reconciliation")
+        return [], [], [], quarantines, meta
     if status != "NEW" or meta["metadata_linked_information_unit_id"]:
         reject("notice_amendment_lineage_requires_reconciliation")
         return [], [], [], quarantines, meta
@@ -212,7 +228,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # page footer. Align explicit declaration starts to layout pages; never
     # silently carry the first-page ISIN into an inconsistent source page.
     page_starts = []
-    footer_pat = re.compile(r"(?m)^\s*\d{3}C\d+-([A-Z]{2}[A-Z0-9]{9}\d)-FS\d+(?:-(?:DER|EX|PA)\d+)*\s*$")
+    footer_pat = re.compile(r"(?m)^\s*\d{3}C\d+-([A-Z]{2}[A-Z0-9]{9}\d)-FS\d+(?:-(?:DER|EX|PA|DIV)\d+)*\s*$")
     for page_no, page in enumerate(text.split("\f"), 1):
         page_flat = " ".join(page.replace("\u00a0"," ").replace("\u202f"," ").split())
         footers = sorted(set(footer_pat.findall(page)))
