@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   source-stage:
-    if: github.head_ref == 'intl-hu-amundi-catalogue-20261224-r25'
+    if: github.head_ref == 'intl-hu-amundi-catalogue-20261224-r25-recovery'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,7 +32,7 @@ jobs:
             sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
           fi
           python -m unittest discover -s tests -p test_mnb_amundi_catalogue.py -v
-      - name: Acquire two disjoint original reports 934827 and 934828 only
+      - name: Recover only failed original reports 934827 and 934828 only
         run: python scripts/stage_mnb_amundi_catalogue.py catalogue-handoff
       - name: Verify durable immutable offline replay, no raw redistribution
         if: always()
@@ -44,7 +44,7 @@ jobs:
           from unittest.mock import patch
           import stage_mnb_amundi_catalogue as a
           p=Path('catalogue-handoff');r=json.loads((p/'receipt.json').read_text())
-          assert r['source_requests']<=3 and r['maximum_network_attempts']==6
+          assert r['source_requests']<=3 and r['maximum_network_attempts']==3
           assert r['canonical_eligible']==0 and not r['canonical_merge_performed'] and not r['raw_payload_redistributed']
           assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
           with tempfile.TemporaryDirectory() as td,patch.object(a,'get',side_effect=AssertionError('offline replay prohibited source calls')):
