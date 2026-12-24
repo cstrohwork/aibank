@@ -1,0 +1,72 @@
+name: Verify bounded MNB Raiffeisen fund security tables
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-mnb-raiffeisen-h1.yml'
+      - 'scripts/stage_mnb_raiffeisen_h1.py'
+      - 'tests/test_mnb_raiffeisen_h1.py'
+permissions:
+  contents: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'intl-hu-raiffeisen-20261224-r26'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_mnb_amundi_h1.py
+            scripts/stage_mnb_raiffeisen_h1.py
+            tests/test_mnb_raiffeisen_h1.py
+      - name: Source guard and regression tests
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_mnb_raiffeisen_h1.py -v
+      - name: Bounded original reports; one metadata and two documents
+        run: python scripts/stage_mnb_raiffeisen_h1.py raiffeisen-handoff
+      - name: Verify immutable manifests and deterministic replay
+        if: always()
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python - <<'PY'
+          import json,tempfile,hashlib
+          from pathlib import Path
+          from unittest.mock import patch
+          import stage_mnb_raiffeisen_h1 as a
+          p=Path('raiffeisen-handoff');r=json.loads((p/'receipt.json').read_text())
+          assert r['source_requests']<=3 and r['maximum_network_attempts']==6
+          assert r['canonical_eligible']==0 and not r['canonical_merge_performed'] and not r['raw_payload_redistributed']
+          assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
+          with tempfile.TemporaryDirectory() as td,patch.object(a,'get',side_effect=AssertionError('offline prohibited source calls')):
+              assert a.batch(p)==r
+              for s in r['staged']:
+                  b=p/'staged'/s['bundle'];m=b/'manifest.json'
+                  assert hashlib.sha256(m.read_bytes()).hexdigest()==s['manifest_sha256']
+                  for name,entry in json.loads(m.read_text())['files'].items():
+                      raw=(b/name).read_bytes()
+                      assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
+                      if entry['rows'] is not None: assert len(raw.splitlines())==entry['rows']
+                  assert a.stage(json.loads((b/'source.json').read_text()),Path(td))==s
+                  assert all(x.read_bytes()==(Path(td)/s['bundle']/x.name).read_bytes() for x in b.iterdir())
+          assert not r['failed'] and len(r['staged'])==2
+          assert sum(s['counts']['positions'] for s in r['staged'])==68
+          assert sum(s['counts']['quarantined'] for s in r['staged'])==68
+          PY
+      - name: Store redacted factual stage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mnb-raiffeisen-h1-redacted
+          path: raiffeisen-handoff/
+          retention-days: 90
+          if-no-files-found: error
