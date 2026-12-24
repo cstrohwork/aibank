@@ -1,0 +1,170 @@
+name: Verify FSMA next twelve distinct issuer PDFs
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-fsma-batch6.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: startsWith(github.head_ref, 'international-belgium-fsma-batch6-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fsma_shareholding.py
+            scripts/fetch_fsma_shareholding.py
+            tests/test_fsma_shareholding_stage.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-temporal-v2-issue75-stage-51413708398
+          run-id: 51413708398
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-fsma
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-batch4-issue75-stage-51424320174
+          run-id: 51424320174
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/fourth-fsma
+      - uses: actions/download-artifact@v4
+        with:
+          name: fsma-batch5-issue75-stage-51436963050
+          run-id: 51436963050
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/fifth-fsma
+      - name: Verify contract and select disjoint twelve documents on pinned index
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          command -v pdftotext
+          python -m unittest discover -s tests -p test_fsma_shareholding_stage.py -v
+          mkdir fsma-handoff
+          cp "$RUNNER_TEMP/prior-fsma/index.html" fsma-handoff/
+          PYTHONPATH=scripts python - <<'PY'
+          import os,pathlib,hashlib,json
+          from fetch_fsma_shareholding import documents,select_disjoint
+          p=pathlib.Path('fsma-handoff/index.html'); b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='5e8e3918ed460deafaf524ff59861148fed680b408fc0dbd651f0f64b3b9ac32'
+          old=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'prior-fsma/receipt.json').read_text())
+          ids=list(documents(b))
+          assert len(ids)==old['frozen_index_denominator']==107
+          prior={r['issuer_registry_number'] for r in old['results']}
+          fourth=pathlib.Path(os.environ['RUNNER_TEMP'])/'fourth-fsma'
+          assert (fourth/'index.html').read_bytes()==b
+          add=json.loads((fourth/'receipt.json').read_text())
+          assert len(add['selected_ids'])==12 and all(r['status']=='staged' for r in add['results'])
+          assert len(prior)==21 and not prior&set(add['selected_ids'])
+          prior=sorted(prior|set(add['selected_ids']))
+          assert len(prior)==33 and old['canonical_eligible_rows']==0
+          fifth=pathlib.Path(os.environ['RUNNER_TEMP'])/'fifth-fsma'
+          assert (fifth/'index.html').read_bytes()==b
+          fifth_selection=json.loads((fifth/'selection.json').read_text())
+          fifth_receipt=json.loads((fifth/'receipt.json').read_text())
+          assert set(fifth_selection['prior_ids'])==set(prior)
+          assert len(fifth_receipt['selected_ids'])==12 and fifth_receipt['selected_ids']==fifth_selection['selected_ids']
+          assert all(r['status']=='staged' for r in fifth_receipt['results'])
+          assert len(fifth_receipt['results'])==12 and {r['issuer_registry_number'] for r in fifth_receipt['results']}==set(fifth_receipt['selected_ids'])
+          assert not set(prior)&set(fifth_receipt['selected_ids'])
+          for result in fifth_receipt['results']:
+              d=fifth/'staged/fsma_shareholding_structure'/result['sha256']
+              assert hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()==result['manifest_sha256']
+              assert hashlib.sha256((d/'source.pdf').read_bytes()).hexdigest()==result['sha256']
+          prior=sorted(set(prior)|set(fifth_receipt['selected_ids']))
+          assert len(prior)==45
+          selection=select_disjoint(ids,prior,12)
+          assert len(selection)==12 and not set(selection)&set(prior)
+          assert selection==ids[44:56]
+          pathlib.Path('fsma-handoff/selection.json').write_text(json.dumps({'prior_ids':prior,'selected_ids':selection},indent=2)+'\n')
+          PY
+      - name: Acquire at most twelve distinct public PDFs, preserve each immutable receipt
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from unittest.mock import patch
+          import fetch_fsma_shareholding as f
+          p=Path('fsma-handoff')
+          start=time.monotonic()
+          urls=[]; source_get=f.get
+          def counted_get(url):
+              assert url!=f.INDEX and url not in urls and len(urls)<12
+              urls.append(url)
+              return source_get(url)
+          with patch.object(f,'get',side_effect=counted_get):
+              r=f.batch(p,selected_ids=json.loads((p/'selection.json').read_text())['selected_ids'],limit=12)
+          timing={'pdf_url_requests':len(urls),'index_url_requests':0,'acquisition_elapsed_seconds':round(time.monotonic()-start,3),
+                  'source_pdf_bytes':sum(x.stat().st_size for x in p.glob('*.pdf')),'retry_policy':'internal bounded transient retry; actual HTTP attempt count not instrumented'}
+          (p/'acquisition-timing.json').write_text(json.dumps(timing,indent=2,sort_keys=True)+'\n')
+          if any(x['status']!='staged' for x in r['results']):raise SystemExit(2)
+          PY
+      - name: Replay offline and verify all manifest rows
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f fsma-handoff/receipt.json
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib
+          import fetch_fsma_shareholding as f
+          p=Path('fsma-handoff')
+          first=json.loads((p/'receipt.json').read_text())
+          selected=json.loads((p/'selection.json').read_text())
+          assert first['selected_ids']==selected['selected_ids'] and not set(first['selected_ids'])&set(selected['prior_ids'])
+          assert len(first['results'])==12 and len(first['selected_ids'])==12
+          assert first['issuer_document_denominator']==107
+          if all(r['status']=='staged' for r in first['results']):
+              with patch.object(f,'get',side_effect=AssertionError('offline replay prohibited network')):
+                  assert f.batch(p,selected_ids=selected['selected_ids'],limit=12)==first
+          results=[]
+          for r in first['results']:
+              if r['status']!='staged':
+                  results.append(r); continue
+              d=p/'staged/fsma_shareholding_structure'/r['sha256']
+              m=json.loads((d/'manifest.json').read_text())
+              assert hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()==r['manifest_sha256']
+              for name,e in m['files'].items():
+                  b=(d/name).read_bytes()
+                  assert len(b)==e['bytes'] and hashlib.sha256(b).hexdigest()==e['sha256']
+                  if e['rows'] is not None: assert len(b.splitlines())==e['rows']
+              doc=json.loads((d/'source_documents.jsonl').read_text())
+              rows=[json.loads(l) for l in (d/'positions.jsonl').read_text().splitlines()]
+              assert all(x['portfolio_as_of_date'] is None and x['reported_notification_date'] and x['source_vintage_available_from'] > x['public_observed_at'] and x['shares'] is None and x['trade_date'] is None and x['original_public_filing_date'] is None and x['latest_position_specific_amendment_date'] is None and x['ultimate_parent_id'] is None for x in rows)
+              results.append({'issuer_registry_number':r['issuer_registry_number'],'source_sha256':r['sha256'],
+                              'manifest_sha256':r['manifest_sha256'],'snapshot_overview_date':doc['snapshot_overview_date'],
+                              'notification_checks':len(doc['notification_checks']),
+                              'notifications_passed':sum(c['passed'] for c in doc['notification_checks']),
+                              'counts':m['counts'],'attached':sum(x['voting_rights'] is not None for x in rows),
+                              'instruments':sum(x['equivalent_instrument_voting_rights'] is not None for x in rows)})
+          status={'source':'FSMA public current threshold snapshots; source only',
+                  'frozen_index_denominator':107,'prior_document_count':45,'this_batch_selected':12,
+                  'prior_artifacts':[17696173626,17701647605,17705994750],'canonical_eligible':0,'canonical_merge_performed':False,
+                  'license':'CC BY 4.0; attribute FSMA, public-free source notice for paid provision; no personal data onward dissemination',
+                  'source_budget':'no repeat index GET; twelve distinct PDFs serial, <=16MiB per file; one bounded transient retry only',
+                  'date_semantics':'notification date and overview date distinct; exact first public filing/amendment unknown; conservative availability no earlier than observed capture',
+                  'results':results}
+          (p/'fsma-batch6-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - name: Retain bounded public-source staging evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsma-batch6-issue75-stage-${{ github.run_id }}
+          path: fsma-handoff/
+          if-no-files-found: error
+          retention-days: 90

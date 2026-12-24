@@ -53,7 +53,9 @@
       "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
       "native_currency": "GBP",
       "native_currency_basis": "reported_market_value_header",
-      "canonical_handoff_status": "raw source artifact ready; regenerate normalized JSONL with merged adapter before #75 import"
+      "canonical_handoff_status": "Merged #132 correction 8698ff1; raw source artifact remains existing immutable input. Corrected replay 4381 positions, 46 in 23 repeated-security groups aggregation-withheld; canonical import/release unverified.",
+      "aggregation_withheld_rows": 46,
+      "repeated_security_groups": 23
     },
     "fca_nsm_tr1": {
       "adapter": "implemented",
@@ -77,6 +79,25 @@
       "parent_rollups": "unknown_not_inferred",
       "aggregation_eligibility": "withheld_pending_notification_and_share_class_reconciliation",
       "canonical_handoff_status": "artifact ready for issue #75 reconciliation; canonical import and release unverified"
+    },
+    "fsma_shareholding_structure": {
+      "adapter": "candidate_implemented_locally_validated",
+      "jurisdiction": "BE",
+      "coverage_type": "threshold_disclosure_not_full_portfolio",
+      "source_issuer_document_denominator": 107,
+      "local_issuer_documents_staged": 3,
+      "local_quantified_components_validated": 118,
+      "attached_voting_rights_components": 99,
+      "equivalent_instrument_components": 19,
+      "notification_totals_reconciled": 11,
+      "raw_quantified_components": 134,
+      "quarantined_quantified_components": 16,
+      "unquantified_name_layout_quarantine_groups": 9,
+      "quarantine_records": 25,
+      "snapshot_overview_date": "2026-12-22",
+      "source_current_denominator_not_market_coverage": true,
+      "canonical_handoff_status": "candidate PR; Action artifact pending; no canonical promotion",
+      "production_rows": 0
     }
   }
 }
