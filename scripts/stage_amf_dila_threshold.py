@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""Stage DILA open-data AMF threshold notices; not canonical ownership."""
+from __future__ import annotations
+
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import urlparse
+from international_ownership_stage import (
+    StageError, finalized_bundle, iso_timestamp, sha256_bytes, stable_id, valid_isin,
+)
+
+SOURCE = "amf_dila_threshold_notice"
+DATASET = "https://www.data.gouv.fr/datasets/info-financiere"
+TERMS = "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"
+API = "https://www.info-financiere.gouv.fr/api/explore/v2.1/catalog/datasets/flux-amf-new-prod/records"
+MONTHS = {m: i for i, m in enumerate(
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), 1)}
+DATE = r"(?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}"
+NUM = r"\d{1,3}(?: \d{3})+|\d+"
+PCT = r"\d+(?:,\d+)?"
+HEADER = re.compile(r"(?m)^\s*(\d{3}C\d+)\s*\n\s*([A-Z]{2}[A-Z0-9]{9}\d)-FS(\d+(?:-(?:DER|EX|PA)\d+)*)\s*\n\s*("+DATE+r")\s*$")
+DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote", re.I)
+# The exact same-letter declaration grammar is a new observation, not a
+# second filing. Narrative intentions remain outside this declaration matcher.
+START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)", re.I)
+# A numeric company-name ending may be merged with a superscript footnote
+# by the layout extraction. Recover it only from independently checked PDF
+# typography, not the generic optional numeric suffix matcher.
+NUMERIC_SAS = re.compile(r"^, la société par actions simplifiée ([^()]{2,180}?\s+\d{2,})\s*\(", re.I)
+NUMERIC_SAS_TEXT = re.compile(r"la société par actions simplifiée [^()]{2,180}?\s+\d{2,}\s*\(", re.I)
+LEGAL = re.compile(r"^, la société (.{2,180}?)\s*(?:\d{1,2}\s*)?\(", re.I)
+# A source may make an individually crossed threshold declaration without
+# an address. Only the explicit Swiss-law subject + AG suffix + declaration
+# grammar is accepted. Subsequent parent totals remain outside the threshold.
+SWISS_INDIVIDUAL = re.compile(r"^, la société de droit suisse ([A-Z][A-Za-z0-9,.&'’ -]{0,150} AG) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
+# A bare corporate declarant is allowed only with explicit Corporation
+# suffix and the full singular declaration formula, never a concert or
+# narrative name. A manager's LP form must be explicitly corroborated below.
+BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?:concert|et)\b)((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} Corporation)\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
+# Bare suffixless corporate declarant: identity is corroborated only by the
+# explicit controlled-company table and literal individual threshold.
+BARE_INDIVIDUAL_COMPANY = re.compile(r"^, ((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} International)\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
+INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
+CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle,\s*)?le ("+DATE+r"),", re.I)
+
+
+def french_date(s: str) -> str:
+    d, m, y = s.lower().split()
+    return date(int(y), MONTHS[m], 1 if d == "1er" else int(d)).isoformat()
+
+
+def source_url(row: dict) -> str:
+    """Accept only official DILA attachment paths matching portal record IDs."""
+    uid = row.get("uin_idt_uin", "")
+    if not isinstance(uid, str) or not re.fullmatch(r"\d+_\d{8}", uid):
+        raise StageError("invalid information unit ID")
+    path = row.get("fichierdecontenu_inf_fic_nom", "")
+    u = row.get("url_de_recuperation", "")
+    if not isinstance(path, str) or not re.fullmatch(r"[A-Za-z0-9]+/\d{4}/\d{2}/FC[A-Za-z0-9]+_\d{8}\.pdf", path):
+        raise StageError("unrecognized content path")
+    if not path.endswith(uid+".pdf") or u != "https://fr.ftp.opendatasoft.com/datadila/INFOFI/"+path:
+        raise StageError("attachment path/ID does not match DILA record")
+    if urlparse(u).netloc != "fr.ftp.opendatasoft.com":
+        raise StageError("unexpected source host")
+    if row.get("informationdeposee_inf_stp_pri") != "023000":
+        raise StageError("not the threshold category")
+    return u
+
+
+def qty(s): return int(s.replace(" ", ""))
+
+
+def numeric_sas_footnotes(bbox: str, text: str):
+    """Map exact fused numeric names to a geometric superscript proof.
+    Name must follow the explicit SAS phrase on one PDF line, the marker must
+    be a separate raised small digit word adjacent to a full-sized numeric
+    token, the address must immediately follow, and a matching control note
+    must exist once. Do not extract the note's personal names.
+    """
+    proofs = {}
+    duplicates = set()
+    for line in ET.fromstring(bbox).iter():
+        if line.tag.rsplit("}",1)[-1] != "line":
+            continue
+        words = list(line)
+        tokens = [(w.text or "") for w in words]
+        for i in range(len(tokens)-5):
+            if [x.lower() for x in tokens[i:i+5]] != ["la","société","par","actions","simplifiée"]:
+                continue
+            for j in range(i+6,len(tokens)-2):
+                if not (re.fullmatch(r"\d{2,}",tokens[j]) and
+                        re.fullmatch(r"\d{1,2}",tokens[j+1]) and tokens[j+2].startswith("(")):
+                    continue
+                if any("(" in t or ")" in t for t in tokens[i+5:j]):
+                    continue
+                x,m = words[j],words[j+1]
+                get = lambda w,k: float(w.attrib[k])
+                xh=get(x,"yMax")-get(x,"yMin"); mh=get(m,"yMax")-get(m,"yMin")
+                if not (xh>0 and 0.4*xh<=mh<=0.8*xh and get(m,"yMin")<get(x,"yMin")
+                        and get(m,"yMax")<get(x,"yMax") and -0.5<=get(m,"xMin")-get(x,"xMax")<=2):
+                    continue
+                marker=tokens[j+1]
+                if len(re.findall(r"(?m)^\s*"+marker+r"\s+Société contrôlée\b",text))!=1:
+                    continue
+                name=" ".join(tokens[i+5:j+1])
+                fused=name+marker
+                if fused in proofs: duplicates.add(fused)
+                proofs[fused]=name
+    return {k:v for k,v in proofs.items() if k not in duplicates}
+
+
+def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
+    head = HEADER.search(text)
+    if not head:
+        raise StageError("unrecognized AMF notice header")
+    notice_id, pdf_isin, series, notice_date = head.groups()
+    notice_date = french_date(notice_date)
+    flat = " ".join(text.replace("\u00a0", " ").replace("\u202f", " ").split())
+    issuer = row.get("identificationsociete_iso_nom_soc")
+    if not isinstance(issuer, str) or not issuer.strip():
+        raise StageError("missing issuer metadata")
+    metadata_isin = row.get("identificationsociete_iso_cd_isi")
+    status = row.get("informationdeposee_inf_upg_inf_inf_upg_sts")
+    metadata_amf = iso_timestamp(row.get("uin_dat_amf"), field="AMF technical receipt") if row.get("uin_dat_amf") else None
+    metadata_tx = iso_timestamp(row.get("informationdeposee_inf_dat_emt"), field="content transmission") if row.get("informationdeposee_inf_dat_emt") else None
+    raw_market_date = row.get("uin_dat_mar")
+    # OAM metadata formally uses year 8888/9999 sentinel dates. The API may
+    # convert these to the previous year in UTC. Keep raw, never infer public date.
+    market_date = None
+    if raw_market_date and re.match(r"20\d{2}-", raw_market_date):
+        market_date = iso_timestamp(raw_market_date, field="market dissemination timestamp")
+    meta = {"amf_notice_number": notice_id, "amf_notice_series": "FS"+series,
+            "amf_notice_document_date": notice_date, "reported_pdf_isin": pdf_isin,
+            "reported_index_isin": metadata_isin, "reported_issuer_name": issuer,
+            "metadata_status": status, "metadata_linked_information_unit_id": row.get("informationdeposee_inf_upg_inf_inf_upg_rel"),
+            "amf_technical_send_at": metadata_amf, "content_transmitted_at": metadata_tx,
+            "raw_market_dissemination_at": raw_market_date, "market_dissemination_at": market_date}
+    quarantines = []
+    def reject(reason, **extra):
+        quarantines.append({"source_document_id":source_id,"reason":reason,
+                            "reported_notice_number":notice_id,**extra})
+    # No implied class succession; even a matching issuer name cannot resolve
+    # an index versus source notice ISIN discrepancy.
+    if not valid_isin(pdf_isin) or pdf_isin != metadata_isin:
+        reject("index_pdf_isin_mismatch_or_invalid", pdf_isin=pdf_isin, index_isin=metadata_isin)
+        return [], [], [], quarantines, meta
+    if status != "NEW" or meta["metadata_linked_information_unit_id"]:
+        reject("notice_amendment_lineage_requires_reconciliation")
+        return [], [], [], quarantines, meta
+    if not metadata_amf or notice_date > metadata_amf[:10]:
+        reject("invalid_notice_chronology")
+        return [], [], [], quarantines, meta
+    if "-" in series:
+        reject("compound_threshold_exemption_or_concert_notice_requires_reconciliation")
+        return [], [], [], quarantines, meta
+    denom = {(qty(a),qty(a) if b.lower()=="autant de" else qty(b)) for a,b in DENOM.findall(flat)}
+    if len(denom)!=1 or not all(next(iter(denom), (0,0))):
+        reject("missing_or_ambiguous_denominator")
+        return [], [], [], quarantines, meta
+    capital,votes = next(iter(denom))
+    starts = list(START.finditer(flat))
+    if not starts:
+        reject("no_recognized_notice_declaration")
+        return [], [], [], quarantines, meta
+    # Source total only: attached share counts may incorporate deemed holdings,
+    # ADR equivalents, financial derivatives/collateral. Never label plain shares.
+    # Exact PDF header corroboration plus the matched ISIN above permits the
+    # specific literal " SA" suffix, not fuzzy issuer-name matching.
+    issuer_pattern = re.escape(issuer)
+    issuer_alias = None
+    if re.search(r"(?m)^\s*"+re.escape(issuer)+r" SA\s*$", text):
+        issuer_alias = issuer+" SA"
+    elif issuer.endswith(" PUBLIC LIMITED COMPANY"):
+        candidate = issuer.removesuffix(" PUBLIC LIMITED COMPANY")+" PLC"
+        if re.search(r"(?m)^\s*"+re.escape(candidate)+r"\s*$", text):
+            issuer_alias = candidate
+    if issuer_alias:
+        issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
+    amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:(?:("+PCT+r")% )?des droits de vote|des ("+PCT+r")% droits de vote)", re.I)
+    rows, entities = [], {}
+    sec_id = stable_id("reported-security",SOURCE,pdf_isin)
+    security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
+                "reported_issuer_lei":row.get("identificationsociete_iso_cd_lei"),
+                "reported_share_class":None,"canonical_security_id":None,
+                "resolution_status":"matching_index_pdf_isin_unreconciled_share_class",
+                "source_document_id":source_id}
+    # An otherwise matching first-page header/index does not establish the
+    # instrument of an entirely separate declaration on a conflicting later
+    # page footer. Align explicit declaration starts to layout pages; never
+    # silently carry the first-page ISIN into an inconsistent source page.
+    page_starts = []
+    footer_pat = re.compile(r"(?m)^\s*\d{3}C\d+-([A-Z]{2}[A-Z0-9]{9}\d)-FS\d+(?:-(?:DER|EX|PA)\d+)*\s*$")
+    for page_no, page in enumerate(text.split("\f"), 1):
+        page_flat = " ".join(page.replace("\u00a0"," ").replace("\u202f"," ").split())
+        footers = sorted(set(footer_pat.findall(page)))
+        page_starts.extend([(page_no, footers)] * len(list(START.finditer(page_flat))))
+    # An unalignable page with conflicting instrument evidence is not safe.
+    if len(page_starts)!=len(starts) and any(k!=pdf_isin for _,v in page_starts for k in v):
+        reject("declaration_page_isin_conflict_scope_unresolved")
+        return [], [], [], quarantines, meta
+    previous_explicit = None
+    prior_named_fund = None
+    prior_client_fund = None
+    for i,m in enumerate(starts,1):
+        if len(page_starts)==len(starts):
+            page_no, footers = page_starts[i-1]
+            if any(k!=pdf_isin for k in footers):
+                reject("declaration_page_footer_isin_conflicts_with_notice_header",
+                       declaration_ordinal=i, source_pdf_page=page_no,
+                       reported_header_isin=pdf_isin, reported_page_footer_isins=footers)
+                previous_explicit = None
+                prior_named_fund = None
+                prior_client_fund = None
+                continue
+        if m[1] is not None:
+            previous_explicit = None
+        fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
+        # The source may expressly identify a declaration supplemented by a
+        # second received letter. Preserve both receipt dates, never an inferred
+        # public amendment. Accept shortened date only in the explicit same
+        # month and year context; other unclear forms remain held.
+        supplement_received, supplement_raw = None, None
+        if fragment.startswith(", complété"):
+            suppl=re.match(r"^, complété(?: notamment)? par un courrier reçu le ((?:1er|\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?: \d{4})?), la société ",fragment,re.I)
+            if m[1] is None or suppl is None:
+                reject("joint_concert_or_unrecognized_holder",declaration_ordinal=i)
+                continue
+            supplement_raw=suppl[1]
+            parts=supplement_raw.lower().split()
+            if len(parts)==2 and parts[1]!=m[1].lower().split()[1]:
+                reject("ambiguous_supplement_receipt_date",declaration_ordinal=i)
+                continue
+            try:
+                supplement_received=french_date(supplement_raw if len(parts)==3 else supplement_raw+" "+m[1].split()[2])
+            except ValueError:
+                reject("invalid_supplement_receipt_date",declaration_ordinal=i)
+                continue
+            fragment=fragment[suppl.end()-len(", la société "):]
+        # Same plural letters may explicitly repeat the preceding declarant
+        # without an address. Accept only exact matching named legal entity
+        # and only when the preceding declaration also cited plural letters.
+        same_plural = m[1] is None and m[0].lower() == "par les mêmes courriers"
+        plural_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi",fragment,re.I) if same_plural else None
+        # An addressless same-letter crossing is distinct from an intervening
+        # numbered declaration of intention. Require the printed numbered
+        # crossing, exact preceding addressed declarant and explicit receipt.
+        same_singular = m[1] is None and m[0].lower() == "par le même courrier"
+        single_holder = re.match(r"^, la société ([^()]{2,180}?) a déclaré avoir franchi", fragment, re.I) if same_singular else None
+        printed_ordinal = None
+        if single_holder:
+            ordinals = re.findall(r"(?m)^\s*(\d{1,2})\.\s+Par le même courrier,\s+la société "
+                                  +re.escape(single_holder[1])+r"\s+a déclaré avoir franchi",text,re.I)
+            if (len(ordinals)!=1 or previous_explicit is None or previous_explicit[0]!=single_holder[1]
+                    or previous_explicit[2] or not previous_explicit[3]):
+                reject("same_letter_addressless_declaration_requires_numbered_crossing_and_exact_previous_addressed_declarant", declaration_ordinal=i)
+                continue
+            printed_ordinal=int(ordinals[0])
+            if printed_ordinal<i:
+                reject("same_letter_printed_ordinal_conflicts_with_crossing_order",declaration_ordinal=i)
+                continue
+        # Only named legal entity holder explicitly in the declaration.
+        holder=LEGAL.match(fragment)
+        swiss=SWISS_INDIVIDUAL.match(fragment)
+        bare=BARE_CORPORATION.match(fragment)
+        bare_individual=BARE_INDIVIDUAL_COMPANY.match(fragment)
+        # A subsequent separately received declaration may omit the address
+        # while repeating the exact earlier addressed manager AND named fund.
+        # Require the repeated mandate and holding clauses before accepting it.
+        fund_repeat = re.match(
+            r"^, la société ([A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Limited), agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion, a déclaré,? (?:à titre de régularisation, )?avoir franchi en (?:hausse|baisse),",
+            fragment,re.I)
+        if fund_repeat and (prior_named_fund!=(i-1,fund_repeat[1],fund_repeat[2]) or
+                m[1] is None or not re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
+            fund_repeat=None
+        # Separate dated declarations may repeat the exact preceding addressed
+        # client-and-fund manager without address. Require both mandate and
+        # holding wording in this new crossing and the prior validated row;
+        # do not infer separately allocated clients or funds.
+        client_fund_repeat = re.match(
+            r"^, la société ([A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Inc\.), agissant pour le compte de clients et de fonds dont elle assure la gestion\s*\d{0,2}, a déclaré avoir franchi en (?:hausse|baisse),",
+            fragment,re.I)
+        if client_fund_repeat and (prior_client_fund!=(i-1,client_fund_repeat[1]) or m[1] is None or
+                not re.search(r"détenir, (?:à cette date, )?pour le compte desdits clients et fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
+            client_fund_repeat=None
+        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat):
+            reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
+            continue
+        name=(swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat)[1].strip()
+        numeric_sas = NUMERIC_SAS.match(fragment)
+        if numeric_sas:
+            proved=(numeric_name_evidence or {}).get(numeric_sas[1])
+            if not proved:
+                reject("numeric_declarant_name_footnote_unresolved", declaration_ordinal=i)
+                continue
+            name="par actions simplifiée "+proved
+        legal_form = "AG" if swiss else None
+        # The source may specify a legal form before the name ("la société
+        # anonyme NAME") or include an explicit LLLP suffix. These are source
+        # labels only, not proof of ultimate beneficial owner or identity.
+        sas_form = re.fullmatch(r"par actions simplifiée\s+(.+)", name, re.I)
+        prefixed_form = re.fullmatch(r"anonyme\s+(.+)", name, re.I)
+        swiss_anonymous = re.fullmatch(r"anonyme de droit suisse\s+(.+)", name, re.I)
+        eu_form = re.fullmatch(r"européenne\s+(.+)", name, re.I)
+        swiss_addressed = re.fullmatch(r"de droit suisse (.+ AG)", name, re.I)
+        american_company = re.fullmatch(r"de droit américain (.+ Company)", name, re.I)
+        legal_basis = None
+        if eu_form:
+            name = eu_form[1].strip()
+            legal_form = "société européenne"
+        elif swiss_addressed:
+            name = swiss_addressed[1].strip()
+            legal_form = "AG"
+            legal_basis = "de droit suisse"
+        elif american_company and re.search(r"La société "+re.escape(american_company[1])+r" déclare agir indépendamment",flat,re.I):
+            # Source explicitly identifies the company by this unqualified
+            # legal name in its explanatory note. No inferred parent or form.
+            name = american_company[1].strip()
+            legal_form = "Company"
+            legal_basis = "de droit américain"
+        elif sas_form:
+            name = sas_form[1].strip()
+            legal_form = "société par actions simplifiée"
+            if numeric_sas:
+                legal_basis = "literal numeric name resolved from adjacent raised footnote in PDF word geometry; not a parent identification"
+        elif swiss_anonymous:
+            name = swiss_anonymous[1].strip()
+            legal_form = "société anonyme"
+            legal_basis = "de droit suisse"
+        elif prefixed_form:
+            name = prefixed_form[1].strip()
+            legal_form = "société anonyme"
+        elif re.search(r"(?i)\bLLLP$", name):
+            legal_form = "LLLP"
+        elif re.search(r"(?i)\bLLP$", name):
+            legal_form = "LLP"
+        elif re.search(r"(?i)\bLP$", name) and re.search(re.escape(name)+r" est une « limited partnership »", flat, re.I):
+            # Explicit source definition as a limited partnership required;
+            # an uncorroborated suffix is not sufficient.
+            legal_form = "LP"
+        elif re.search(r"(?i)\bLP$", name):
+            # An LP suffix can also be corroborated by the explicit numbered
+            # general-partner footnote attached to this declarant. Never
+            # extract the named individual, infer parent, or add other funds.
+            gp_marker = re.match(r"^, la société "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
+            if gp_marker and len(re.findall(
+                r"(?m)^\s*"+gp_marker[1]+r"\s+Contrôlée par son « general partner »(?:\s|$)",
+                text,re.I))==1:
+                legal_form = "LP"
+                legal_basis = "literal LP suffix and linked general-partner footnote; not a canonical parent identification"
+        elif re.search(r"(?i)\bCorporation$", name):
+            legal_form = "Corporation"
+        # A suffixless but explicitly addressed legal-company declaration can
+        # report an individual crossing. Require both individual clauses, an
+        # expressly non-crossing separate company and the exact same holder's
+        # four corroborating amounts in the source table. No parent allocation.
+        individual_addressed = bool((holder or bare_individual) and not re.search(r"\b(?:concert|et)\b",name,re.I) and re.fullmatch(r"[A-Za-z][A-Za-z0-9,.&'’ -]{1,150}",name)
+            and re.match(r"^, "+(r"la société " if holder else "")+re.escape(name)+r"\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment,re.I)
+            and "Ce franchissement de seuil" in fragment
+            and re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0],re.I)
+            and (re.search(r"[AÀ] cette occasion, la société (?!"+re.escape(name)+r"\b)[^()]{2,180}\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I)
+                or (bare_individual and re.search(r"[AÀ] cette occasion, (?!"+re.escape(name)+r"\b)[A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Inc\.\s*\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I))))
+        if bare_individual and not re.search(
+            r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
+            fragment,re.I):
+            individual_addressed=False
+        if not legal_form and not individual_addressed and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+            reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
+            continue
+        crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
+        declaration_body=fragment.split("Ce franchissement de seuil",1)[0]
+        if (swiss or individual_addressed) and "Ce franchissement de seuil" not in fragment:
+            reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
+            continue
+        amounts=list(amount.finditer(declaration_body))
+        if not crossing or len(amounts)!=1:
+            reject("ambiguous_position_or_crossing",declaration_ordinal=i)
+            continue
+        a=amounts[0]
+        amount_issuer = issuer_alias if issuer_alias and re.search(r"actions "+re.escape(issuer_alias)+r"(?:\s*\d{1,2})? représentant",a[0], re.I) else None
+        if m[1] is None:
+            if previous_explicit is None or previous_explicit[0] != name or previous_explicit[2] != same_plural:
+                reject("same_letter_declaration_without_matching_prior_declarant",declaration_ordinal=i)
+                continue
+            received=previous_explicit[1]
+        else:
+            received=french_date(m[1])
+        asof=french_date(crossing[2])
+        if not asof <= received <= notice_date or (supplement_received is not None and not received <= supplement_received <= notice_date):
+            reject("invalid_declaration_chronology",declaration_ordinal=i)
+            continue
+        shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
+        if a[5] is None and a[6] is None and (a[2].lower()!="autant de" or capital!=votes):
+            reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
+            continue
+        cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
+        if individual_addressed:
+            table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            four_match=(len(table)==1 and
+                        (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))==(shares,cp,voting,vp))
+            # Two-column combined table is separately supported only with the
+            # exact header and identical shares/votes and capital/vote ratios.
+            combined = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            combined_match=(not table and shares==voting and cp==vp and
+                capital==votes and len(combined)==1 and
+                bool(re.search(r"(?m)^\s*Actions et droits de vote\s{2,}% capital et droits de vote\s*$",text)) and
+                (qty(combined[0][0]),Decimal(combined[0][1].replace(",",".")))==(shares,cp))
+            if not (four_match or combined_match):
+                reject("individual_holder_table_not_corroborated",declaration_ordinal=i)
+                continue
+            legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
+        if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
+            abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
+            reject("denominator_percentage_mismatch",declaration_ordinal=i)
+            continue
+        fund_scope = None
+        if sas_form:
+            fund_match = re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",fragment,re.I)
+            if fund_match:
+                fund_scope = fund_match[1].strip()
+        elif re.search(r"\bLimited$",name,re.I) and (holder or fund_repeat):
+            # Exact named-fund mandate AND the actual holding on behalf of
+            # that fund: retain source scope, not a manager-level holding.
+            fund_match=re.search(r"agissant pour le compte du fonds (.{1,180}?) dont elle assure la gestion",declaration_body,re.I)
+            if fund_match and re.search(r"détenir, (?:à cette date, )?pour le compte dudit fonds,",declaration_body,re.I):
+                fund_scope=fund_match[1].strip()
+                if holder:
+                    prior_named_fund=(i,name,fund_scope)
+                elif fund_repeat:
+                    # Explicit additional dated holding is not the crossing.
+                    # Keep raw evidence and a distinct review marker; do not
+                    # silently merge it with either threshold event.
+                    extra=[]
+                    for x in re.finditer(r"Le déclarant,? a précisé détenir, au ("+DATE+r"),\s*",fragment,re.I):
+                        y=amount.match(fragment,x.end())
+                        # Included derivative components do not carry the
+                        # aggregate's vote and percentage grammar.
+                        if y:
+                            extra.append(french_date(x[1]))
+                    if extra:
+                        reject("additional_dated_non_crossing_holding_outside_threshold_adapter",
+                               declaration_ordinal=i, reported_additional_position_dates=extra)
+        client_mandate_scope = (
+            legal_form == "LP" and bool(re.search(
+                r"agissant pour le compte de clients dans le cadre d['’]un mandat de gestion", declaration_body, re.I))
+            and bool(re.search(r"pour le compte desdits clients", declaration_body, re.I))
+        )
+        # A manager that explicitly acts for both unidentified clients and
+        # managed funds reports their combined threshold total, not its own
+        # beneficial holding. Require both clauses in the declaration itself,
+        # rather than interpreting an intention or footnote as holder evidence.
+        client_fund_scope = (
+            (bool(re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion", declaration_body, re.I))
+             and bool(re.search(r"pour le compte desdits clients et fonds", declaration_body, re.I)))
+            # Source explicitly reverses funds/clients and may repeat the
+            # article 'des' before 'desdits'; accept only this paired wording.
+            or (bool(re.search(r"agissant pour le compte de fonds et de clients dont elle assure la gestion",declaration_body,re.I))
+                and bool(re.search(r"pour le compte (?:des )?desdits fonds et clients",declaration_body,re.I)))
+        )
+        if client_fund_scope and holder and m[1] is not None and not client_fund_repeat:
+            prior_client_fund=(i,name)
+        # Source may explicitly report the combined holdings of managed funds,
+        # distinct from a single named fund or client-and-fund aggregate.
+        # Both mandate and holding clauses are needed: never infer allocation.
+        managed_fund_scope = (
+            bool(re.search(r"agissant pour le compte de fonds dont elle assure la gestion", declaration_body, re.I))
+            and bool(re.search(r"pour le compte desdits fonds", declaration_body, re.I))
+        )
+        # A narrower fund mandate does not prove that this entity manages
+        # those funds. Both literal clauses are required; no named fund or
+        # ownership allocation is inferred.
+        unnamed_fund_mandate_scope=(
+            bool(re.search(r"agissant pour le compte de fonds, a déclaré", declaration_body,re.I)) and
+            bool(re.search(r"détenir, pour le compte desdits fonds,", declaration_body,re.I))
+        )
+        # Exact numbered source footnote tied to the declarant: an adviser
+        # acting for funds and explicitly aggregating positions is not the
+        # beneficial holder or a source of separately additive fund holdings.
+        adviser_marker=re.match(r", la société "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
+        fund_adviser_scope=bool(adviser_marker and re.search(
+            r"(?m)^\s*"+adviser_marker[1]+r"\s+Agissant en qualité d['’]« investment adviser » pour le compte de fonds\.\s*"
+            +re.escape(name)+r" agrège notamment les\s+positions détenues par\b",text,re.I))
+        # Require the explicit controlled-entity crossing and holding clauses;
+        # this is a reported scope, not an inferred ultimate parent or split.
+        indirect_scope=(
+            bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle",declaration_body[:a.start()],re.I))
+            and bool(re.search(r"détenir,? (?:à cette date,? )?indirectement,?",declaration_body[:a.start()],re.I)))
+        # Only a literal, source-identified, cash-settled equity swap count that
+        # exactly equals the aggregate and explicitly belongs to the first
+        # paragraph is retained as a qualifier. Never subtract, infer direct
+        # shares or add the exposure as another position.
+        cash_swap = list(re.finditer(
+            r"a précisé détenir ("+NUM+r") actions "+issuer_pattern+
+            r" \(prises en compte dans la détention visée au 1er alinéa\) au titre de contrats « equity swap » à dénouement en espèces",
+            fragment, re.I))
+        cash_swap_total = bool(len(cash_swap)==1 and qty(cash_swap[0][1])==shares)
+        if m[1] is not None:
+            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_individual))
+        notice=stable_id("reported-notification",SOURCE,notice_id,i)
+        holder_id=stable_id("reported-holder",source_id,notice,name)
+        entities[holder_id]={"entity_id":holder_id,"reported_name":name,
+            **({"reported_legal_form": legal_form} if legal_form else {}),
+            **({"reported_legal_qualifier": legal_basis} if legal_basis else {}),
+            "entity_type":"reported_legal_entity_declarant","canonical_entity_id":None,
+            "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
+        rows.append({"position_id":stable_id("position-observation",source_id,notice),
+            "notification_group_id":notice,"source_document_id":source_id,
+            "source_record_id":notice_id+":"+str(i),"source_declaration_ordinal":i,
+            **({"reported_notice_printed_declaration_ordinal":printed_ordinal,
+                "reported_same_letter_declarant_basis":"literal numbered crossing; exact preceding addressed declarant; narrative intention not a holding"} if printed_ordinal is not None else {}),
+            **({"reported_repeated_client_fund_declarant_basis":"separate explicit receipt and exact previous addressed declarant with same client/fund mandate; no inferred beneficial identity"} if client_fund_repeat else {}),
+            "holder_observation_id":holder_id,"reported_holder_name":name,
+            **({"reported_holder_legal_form": legal_form} if legal_form else {}),
+            **({"reported_holder_legal_qualifier": legal_basis} if legal_basis else {}),
+            "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
+            **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
+            "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
+            **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
+            **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
+            **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
+            **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),
+            **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
+            **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
+            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope else {}),
+            **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
+                "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
+            "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
+            "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
+            "declaration_received_date":received,"amf_notice_document_date":notice_date,
+            **({"declaration_supplement_received_date":supplement_received,
+                "declaration_supplement_received_date_raw":supplement_raw,
+                "declaration_supplement_received_date_basis":"explicit supplementary letter receipt; abbreviated date resolved only within stated same-month/year context; not established position-specific amendment or first public filing"} if supplement_received else {}),
+            **({"declaration_received_date_basis":"explicit same-letters declaration with matching preceding plural-letter declarant" if same_plural else "explicit same-letter declaration with matching preceding declarant"} if m[1] is None else {}),
+            "original_public_filing_date":None,"latest_position_specific_amendment_date":None,
+            "trade_date":None,"reported_crossing_direction":crossing[1].lower(),
+            "shares":None,"reported_threshold_share_equivalent_count":str(shares),
+            "reported_threshold_voting_rights_total":str(voting),"voting_rights":None,
+            "reported_capital_interest_pct":str(cp),"reported_voting_rights_pct":str(vp),
+            "reported_capital_denominator":str(capital),"voting_rights_denominator":str(votes),
+            "market_value":None,"native_currency":None,"native_currency_basis":"not_reported_position_value",
+            "coverage_type":"threshold_disclosure_not_full_portfolio",
+            "aggregation_eligibility":"withheld_nonadditive_reported_total_includes_potential_instruments",
+            "confidence":"reported_unreconciled_threshold_total",
+            "component_policy":"source aggregate only; underlying manager, instrument, ADR, client-excluded and concert rows not separately staged"})
+    return rows,list(entities.values()),[security] if rows else [],quarantines,meta
+
+
+def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str):
+    url=source_url(row)
+    raw=pdf.read_bytes()
+    if not raw.startswith(b"%PDF-") or len(raw)>16*1024*1024:
+        raise StageError("invalid/budget-exceeding PDF")
+    retrieved=iso_timestamp(retrieved_at,field="retrieved_at")
+    if not re.fullmatch(r"[a-f0-9]{64}",index_sha):
+        raise StageError("missing immutable metadata index digest")
+    digest=sha256_bytes(raw)
+    source_id=stable_id("source",SOURCE,url,digest)
+    txt=subprocess.run(["pdftotext","-layout",str(pdf),"-"],capture_output=True,
+        check=True,timeout=30).stdout.decode("utf-8")
+    numeric_name_evidence={}
+    if NUMERIC_SAS_TEXT.search(" ".join(txt.split())):
+        try:
+            bbox=subprocess.run(["pdftotext","-bbox-layout",str(pdf),"-"],capture_output=True,check=True,timeout=30).stdout.decode("utf-8")
+            numeric_name_evidence=numeric_sas_footnotes(bbox,txt)
+        except (subprocess.SubprocessError, UnicodeError, ET.ParseError, ValueError, KeyError):
+            # No typography proof: normalize neither the truncated nor fused name.
+            pass
+    rows,entities,securities,quarantines,meta=parser(txt,row,source_id,numeric_name_evidence)
+    doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"FR",
+        "source_url":url,"source_sha256":digest,"source_record_id":row["uin_idt_uin"],
+        "source_index_sha256":index_sha,"source_dataset_url":DATASET,
+        "license_status":"DILA INFO-FINANCIERE dataset Open Licence; release review for third-party/privacy and correction duties",
+        "license_url":TERMS,"attribution":"Direction de l’information légale et administrative (DILA), AMF notice via INFO-FINANCIERE",
+        "retrieved_at":retrieved,"portfolio_as_of_date":None,"original_public_filing_date":None,
+        "latest_position_specific_amendment_date":None,"frequency":"event-driven notice feed, publication lag",
+        "coverage_type":"threshold_disclosure_not_full_portfolio",
+        "limitations":["AMF notice document date and technical transmission dates are not proved first public filing dates.",
+            "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
+            "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
+    return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
+
+
+

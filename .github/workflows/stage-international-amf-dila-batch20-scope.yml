@@ -1,0 +1,132 @@
+name: DILA batch20 same-raw individual-company and unnamed-fund scope correction
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch20-scope.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-france-dila-batch20-scope-20261224-r32'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch20-issue75-stage-51589126491
+          run-id: 51589126491
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/raw-batch20
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch19-scope-issue75-stage-51581562804
+          run-id: 51581562804
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prev-batch19
+      - name: Exact same-vintage stage verification and replay
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          from tempfile import TemporaryDirectory
+          import hashlib,json,os,shutil
+          import fetch_amf_dila_threshold as f
+          base=Path(os.environ['RUNNER_TEMP']); p=base/'raw-batch20'; old=base/'prev-batch19'; out=Path('recovery');out.mkdir()
+          h=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()
+          r=json.loads((p/'receipt.json').read_text())
+          assert h(p/'index.json')==r['index_sha256']=='0b126ea97a8c858e440abc471b379e8abbc8b46755df663ae13f867a611bcaeb'
+          assert len(r['anchor']['previous_ids'])==203 and r['anchor']['excluded_anchor_id']=='653200_20261103'
+          assert hashlib.sha256(('\n'.join(sorted(r['anchor']['previous_ids']))+'\n').encode()).hexdigest()=='5efa73fadd055f2a29f4a76fe89a5b52aed0596806e93e283f7e6574b3b81966'
+          assert len(r['results'])==11 and not {x['source_record_id'] for x in r['results']}&set(r['anchor']['previous_ids'])
+          names='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth'.split()
+          def validate_receipt(src,receipt):
+              for x in receipt['results']:
+                  assert x['status']=='staged'
+                  raw=src/(x['source_record_id']+'-'+x['sha256']+'.pdf'); d=src/'staged/amf_dila_threshold_notice'/x['sha256']
+                  assert h(raw)==x['sha256'] and h(d/'manifest.json')==x['manifest_sha256'] and raw.read_bytes()==(d/'source.pdf').read_bytes()
+                  for n,e in json.loads((d/'manifest.json').read_text())['files'].items():
+                      assert h(d/n)==e['sha256'] and (d/n).stat().st_size==e['bytes']
+                      if e['rows'] is not None: assert len((d/n).read_bytes().splitlines())==e['rows']
+          def replay(src,dst,offset,earlier):
+              for z in src.iterdir():
+                  if z.is_file(): shutil.copy2(z,dst/z.name)
+              with patch.object(f,'get',side_effect=AssertionError('source network forbidden')):
+                  return f.batch(dst,offset=offset,limit=12,prior_index=dst/'prior-index.json',earlier_indexes=tuple(dst/(n+'-index.json') for n in earlier))
+          validate_receipt(p,r)
+          corrected=replay(p,out,202,names)
+          (out/'prior-receipt.json').write_bytes((p/'receipt.json').read_bytes())
+          assert corrected['anchor']==r['anchor'] and corrected['index_sha256']==r['index_sha256']
+          validate_receipt(out,corrected)
+          with TemporaryDirectory() as td:
+              target=Path(td); prev=json.loads((old/'receipt.json').read_text())
+              assert h(old/'index.json')==prev['index_sha256']=='77d6712d122e7f67d345ad90e39ffafab8fe2d92e790536d5cbbf3f56f124d3a'
+              validate_receipt(old,prev)
+              t=replay(old,target,191,names[:-1]);assert t==prev
+              prior_files=[x for x in (old/'staged').rglob('*') if x.is_file()]
+              assert len(prior_files)==77 and all(x.read_bytes()==(target/x.relative_to(old)).read_bytes() for x in prior_files)
+          changed=[]; unchanged=obs=contrib=qcount=whole=partial=0;isins=set()
+          for x,y in zip(r['results'],corrected['results']):
+              rid=x['source_record_id']; assert all(x[k]==y[k] for k in x if k not in ('manifest_sha256','counts'))
+              a=p/'staged/amf_dila_threshold_notice'/x['sha256']; b=out/'staged/amf_dila_threshold_notice'/y['sha256']
+              assert (a/'source.pdf').read_bytes()==(b/'source.pdf').read_bytes()
+              delta={z.name for z in a.iterdir() if z.read_bytes()!=(b/z.name).read_bytes()}
+              arr=[json.loads(z) for z in (b/'positions.jsonl').read_text().splitlines()]
+              q=[json.loads(z) for z in (b/'quarantine.jsonl').read_text().splitlines()]
+              if rid=='650752_20261016':
+                  assert delta=={'manifest.json','quarantine.jsonl','positions.jsonl','entities.jsonl','securities.jsonl'}
+                  assert len(arr)==1 and not q
+                  z=arr[0]; assert z['reported_holder_name']=='Goldman Sachs International' and z['reported_isin']=='FR0010220475'
+                  assert z['reported_threshold_share_equivalent_count']==z['reported_threshold_voting_rights_total']=='23067093'
+                  assert z['reported_capital_interest_pct']==z['reported_voting_rights_pct']=='4.99'
+                  assert z['reported_capital_denominator']==z['voting_rights_denominator']=='462616024'
+                  assert z['reported_threshold_position_date']=='2026-09-30' and z['declaration_received_date']=='2026-10-06'
+                  assert 'non-crossing aggregate not staged' in z['reported_individual_threshold_scope_basis']
+                  changed.append(rid)
+              elif rid=='650749_20261016':
+                  assert delta=={'manifest.json','positions.jsonl'} and len(arr)==1 and not q
+                  z=arr[0];oldrow=json.loads((a/'positions.jsonl').read_text())
+                  assert z['reported_holder_name']=='MPM BioImpact LLC' and z['reported_threshold_share_equivalent_count']=='15223295'
+                  assert {k:v for k,v in z.items() if k!='reported_notice_unnamed_fund_mandate_scope_basis'}==oldrow
+                  assert 'management, beneficial ownership' in z['reported_notice_unnamed_fund_mandate_scope_basis']
+                  changed.append(rid)
+              else:
+                  assert not delta and x['counts']==y['counts'];unchanged+=1
+              obs+=len(arr);contrib+=bool(arr);qcount+=len(q);whole+=bool(q and not arr);partial+=bool(q and arr)
+              for z in arr:
+                  isins.add(z['reported_isin'])
+                  assert z['aggregation_eligibility'].startswith('withheld_nonadditive')
+                  assert all(z[k] is None for k in ('shares','voting_rights','native_currency','market_value','reported_share_class','portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','ultimate_parent_id'))
+          assert set(changed)=={'650752_20261016','650749_20261016'} and unchanged==9 and obs==9 and contrib==8 and len(isins)==7 and qcount==3 and whole==3 and partial==0
+          with TemporaryDirectory() as td:
+              target=Path(td); rr=replay(out,target,202,names); assert rr==corrected
+              stagefiles=[z for z in (out/'staged').rglob('*') if z.is_file()]
+              assert len(stagefiles)==77 and all(z.read_bytes()==(target/z.relative_to(out)).read_bytes() for z in stagefiles)
+          status={'prior_artifact_id':17769017101,'prior_artifact_sha256':'fe20af50feea49a5a8f1d86c70722a0da91a38be4391c41033a42f009193846c','source_index_sha256':r['index_sha256'],'stage_documents':11,'source_position_rows':obs,'contributing_documents':contrib,'issuer_isins':len(isins),'quarantine_records':qcount,'quarantined_documents':whole+partial,'wholly_held_documents':whole,'partially_held_documents':partial,'prior_manifests_byte_identical':unchanged,'prior_batch_77_files_byte_identical':True,'fresh_stage_77_files_byte_identical':True,'reinterpreted_record_ids':sorted(changed),'recovered_observations':1,'source_requests':0,'new_source_documents':0,'canonical_eligible':0,'canonical_merge_performed':False,'raw_vintage_unchanged':True}
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch20-scope-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
