@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international-tw-pspf-ranked-equity-20261224-r28-recovery'
+    if: github.head_ref == 'international-tw-pspf-ranked-equity-20261224-r28-final'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p tw-pspf-handoff
-          printf '%s\n' 'Recovery of pre-acquisition job 159322947012: pdftotext was absent; no prior source requests.' > tw-pspf-handoff/recovery.txt
+          printf '%s\n' 'Recovery of #263 pre-acquisition and #265 index guard failure; prior one index transport GET carried forward; two further GETs maximum.' > tw-pspf-handoff/recovery.txt
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; fi
           command -v pdftotext
           PYTHONPATH=scripts python - <<'PY'
@@ -43,7 +43,7 @@ jobs:
                   except a.StageError: pass
                   else: raise AssertionError('bad date, rows or source data accepted')
           PY
-      - name: Verify source list, license and one official anonymous report download
+      - name: Carry original index checkpoint; verify live license and one official anonymous report download
         run: python scripts/stage_tw_pspf_ranked_equity.py acquire tw-pspf-handoff
       - name: Validate ranked positions and offline checkpoint twice
         run: |
@@ -65,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tw-pspf-ranked-equity-issue75-r28-recovery
+          name: tw-pspf-ranked-equity-issue75-r28-final
           path: tw-pspf-handoff/
           retention-days: 90
           if-no-files-found: error
