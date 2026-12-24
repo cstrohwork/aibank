@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   source-stage:
-    if: github.head_ref == 'intl-hu-amundi-catalogue-recovery-20261223-r19'
+    if: github.head_ref == 'intl-hu-amundi-catalogue-20261223-r20'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,15 +32,8 @@ jobs:
             sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
           fi
           python -m unittest discover -s tests -p test_mnb_amundi_catalogue.py -v
-      - name: Recover only the failed 934804 original report; previously verified 934806 excluded
-        run: |
-          PYTHONPATH=scripts python - <<'PY'
-          from pathlib import Path
-          import stage_mnb_amundi_catalogue as a
-          a.REPORTS=(a.REPORTS[0],)
-          r=a.batch(Path('catalogue-handoff'))
-          assert not r['failed'] and len(r['staged'])==1
-          PY
+      - name: Acquire two disjoint original reports 934805 and 934808 only
+        run: python scripts/stage_mnb_amundi_catalogue.py catalogue-handoff
       - name: Verify durable immutable offline replay, no raw redistribution
         if: always()
         run: |
@@ -51,7 +44,7 @@ jobs:
           from unittest.mock import patch
           import stage_mnb_amundi_catalogue as a
           p=Path('catalogue-handoff');r=json.loads((p/'receipt.json').read_text())
-          assert r['source_requests']<=2 and r['maximum_network_attempts']==4
+          assert r['source_requests']<=3 and r['maximum_network_attempts']==6
           assert r['canonical_eligible']==0 and not r['canonical_merge_performed'] and not r['raw_payload_redistributed']
           assert not list(p.rglob('*.pdf')) and not list(p.rglob('*.html'))
           with tempfile.TemporaryDirectory() as td,patch.object(a,'get',side_effect=AssertionError('offline replay prohibited source calls')):
@@ -65,8 +58,8 @@ jobs:
                       if entry['rows'] is not None:assert len(raw.splitlines())==entry['rows']
                   f=json.loads((b/'source.json').read_text()); assert a.stage(f,Path(td))==s
                   assert all(x.read_bytes()==(Path(td)/s['bundle']/x.name).read_bytes() for x in b.iterdir())
-          assert not r['failed'] and len(r['staged'])==1
-          assert sum(s['counts']['positions'] for s in r['staged'])==37 and sum(s['counts']['quarantined'] for s in r['staged'])==62
+          assert not r['failed'] and len(r['staged'])==2
+          assert sum(s['counts']['positions'] for s in r['staged'])==178 and sum(s['counts']['quarantined'] for s in r['staged'])==270
           PY
       - name: Store factual redacted stage
         if: always()
