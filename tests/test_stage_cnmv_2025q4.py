@@ -1,5 +1,6 @@
 import pathlib, sys, tempfile, unittest, zipfile, json
 from unittest.mock import patch
+from functools import wraps
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'scripts'))
 import stage_cnmv_2025q4 as a
 import test_cnmv_cis as fixture
@@ -8,11 +9,12 @@ INDEX=('<table id="ctl_ContentPrincipal_grdDescargas"><caption>Individual inform
 LEGAL=b'<p>Faithfully without manipulating or altering content. Free of charge; before paying any subscription or price. Used to carry out calculations. Separate window.</p>'
 URL='https://www.cnmv.es/webservices/verdocumento/ver?e=December'
 
+@patch.object(a.time,'sleep',lambda _:None)
 class TestQ4(unittest.TestCase):
     def capture(self,root,body):
         def fetch(url,p,limit):
             b={a.INDEX:INDEX,a.LEGAL:LEGAL,URL:body}[url];self.assertLessEqual(len(b),limit);p.write_bytes(b)
-        return patch.object(a.f,'fetch',side_effect=fetch)
+        return patch.object(a,'bounded_fetch',side_effect=fetch)
     def test_portfolio_and_replay(self):
         with tempfile.TemporaryDirectory() as td:
             root=pathlib.Path(td);orig,_=fixture.CNMVTest().fixture(root)
@@ -26,7 +28,7 @@ class TestQ4(unittest.TestCase):
             self.assertEqual(r['verified_receipt']['portfolio_as_of_date'],'2025-12-31')
             b=root/'run'/'staged'/a.s.SOURCE/r['source_capture']['source_sha256']
             self.assertEqual(json.loads((b/'source_documents.jsonl').read_text())['source_index_url'],a.INDEX)
-            with patch.object(a.f,'fetch',side_effect=AssertionError('unexpected transport')):
+            with patch.object(a,'bounded_fetch',side_effect=AssertionError('unexpected transport')):
                 self.assertEqual(a.run(root/'run'),r)
                 (root/'run'/'capture'/'source.zip').write_bytes(b'corrupt')
                 with self.assertRaises(AssertionError):a.run(root/'run')
@@ -50,6 +52,6 @@ class TestQ4(unittest.TestCase):
                 with self.assertRaises(a.s.StageError):a.run(root/'run')
                 self.assertEqual(call.call_count,3)
             self.assertTrue((root/'run'/'capture'/'raw-checkpoint.json').exists())
-            with patch.object(a.f,'fetch',side_effect=AssertionError('must not access source')):
+            with patch.object(a,'bounded_fetch',side_effect=AssertionError('must not access source')):
                 with self.assertRaises(a.s.StageError):a.run(root/'run')
 if __name__=='__main__':unittest.main()
