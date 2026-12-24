@@ -1,4 +1,4 @@
-name: Stage bounded FCA Schroder UK Mid Cap half-year trust
+name: Stage bounded FCA Chrysalis half-year fund
 on:
   pull_request:
     types: [opened]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   acquisition:
-    if: github.head_ref == 'international-fca-schroder-uk-midcap-r30'
+    if: github.head_ref == 'international-fca-chrysalis-r31'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,14 +31,14 @@ jobs:
           python - <<'PY'
           import pathlib,json
           p=pathlib.Path('out');r=json.loads((p/'receipt.json').read_text())
-          assert r['staged']['counts']=={'entities':1,'positions':55,'securities':55,'quarantined':55,'source_documents':1}
+          assert r['staged']['counts']=={'entities':1,'positions':9,'securities':9,'quarantined':9,'source_documents':1}
           assert not r['canonical_merge_performed'] and r['canonical_eligible_rows']==0 and not list(p.rglob('*.html'))
           PY
       - name: Archive factual evidence and receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: international-fca-schroder-uk-midcap-r30
+          name: international-fca-chrysalis-r31
           path: out/
           retention-days: 90
           if-no-files-found: error
