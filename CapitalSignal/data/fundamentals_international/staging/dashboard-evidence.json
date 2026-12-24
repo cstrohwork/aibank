@@ -2,10 +2,10 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-24",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 27,
-  "staged_reviewed_rows": 1275,
-  "staged_periods": 77,
-  "validated_reconciliations": 578,
+  "staged_issuers": 28,
+  "staged_reviewed_rows": 1328,
+  "staged_periods": 80,
+  "validated_reconciliations": 603,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
@@ -43,7 +43,8 @@
     "Diageo FY2026: 40 native USD IFRS annual candidate rows, 30 exact producer arithmetic checks; gross-of-excise sales vs net sales ambiguity, signed liabilities, net-overdraft cash scope, combined capex and impairment-inclusive depreciation withheld. Existing cache blob pinned, overlap not reconciled. No independent admission.",
     "Philips FY2025: 35 native EUR candidates, 25 producer reconciliations with disclosed rounding tolerance up to EUR 1 million. Continuing-only revenue, operating metrics and activity cash flows withheld, as are net capex and impairment-inclusive depreciation. Existing cache search returned no results; overlap unknown; no independent admission.",
     "HSBC 35 native USD IFRS bank rows, 22 exact arithmetic checks; bank operating revenue and ordinary-share EPS scope retained, no industrial margins or ADS substitution; canonical cash balances/change, parent income and capex held. Main filing/FilingSummary inaccessible; official R3/R6/R9 and accession index verified. Cache exact path returned UTF-8-only error; overlap held.",
-    "Ascendis Pharma: 54 EUR native IFRS FY2023–25 filed rows; negative income/equity retained; pre-FX cash movement and combined intangibles/PPE capex withheld. Exact compressed cache pinned, overlap not decoded; independent admission held."
+    "Ascendis Pharma: 54 EUR native IFRS FY2023–25 filed rows; negative income/equity retained; pre-FX cash movement and combined intangibles/PPE capex withheld. Exact compressed cache pinned, overlap not decoded; independent admission held.",
+    "Equinor note 2 comparative restatement and rounded source residuals preserved; cache decompression/overlap and independent release review pending."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -496,6 +497,23 @@
         "balance": 12,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0001140625",
+      "country": "NO",
+      "currency": "USD",
+      "rows": 53,
+      "stage_commit": "0a427c9302b0ad474cd9fd042d497a334a7f3f0d",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001140625/0001140625-26-000013.json",
+      "blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "source": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm",
+      "status": "Producer reviewed; disclosed retrospective collateral reclassification, rounding residuals and independent source/digest/cache overlap/bridge admission pending",
+      "reconciliations": 25,
+      "group_counts": {
+        "income": 21,
+        "balance": 14,
+        "cashflow": 18
+      }
     }
   ],
   "cache_triage": {
@@ -555,12 +573,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "1d1bef5a654c6985a077da091e778a178686fcd5",
-    "blob": "2daf130b49d664b9159d857f1c0ccfd5a43a6bc3",
+    "stage_commit": "272d816bdd5e9187a215dd2d8662231b2e4b2667",
+    "blob": "86cc45eede5b509e517597d71f20508b6c29242e",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 26,
-    "staged_jurisdictions": 14,
+    "prior_receipts_retained": 27,
+    "staged_jurisdictions": 15,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
