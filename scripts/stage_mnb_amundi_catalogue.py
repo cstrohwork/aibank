@@ -52,17 +52,22 @@ PREVIOUS_REPORTS=(
 
  Report('934825','Amundi_Nemzetkozi_Vegyes_Alap_Feleves_jelentes_20260630.pdf','Amundi Nemzetközi Vegyes Értékpapíralap','HU0000706643',89,(31174945488,33441707775),(31942566080,34233072340),additional_unit_classes=(('C','HU0000707682'),('D','HU0000701941'),('I','HU0000706650')),inactive_series=('C','I'),record_id=RECORD,type_change_effective_date='2026-01-19'),
  Report('934829','Amundi_Selecta_Alap_Feleves_jelentes_20260630.pdf','Amundi Selecta Európai Részvény Alapok Alapja','HU0000702014',39,(4539136628,4288047621),(4664848171,4564207796),additional_unit_classes=(('C','HU0000710686'),('I','HU0000706676')),inactive_series=('C',),record_id=RECORD),
-)
-# Next two disjoint originals (bond and fund-unit valuations, not equity shares).
-REPORTS=(
+
  Report('934824','Amundi_Magyar_Kotveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Magyar Kötvény Alap','HU0000701834',46,(9039134385,6730529587),(9182784356,7061672054),additional_unit_classes=(('B','HU0000734868'),('C','HU0000704135'),('I','HU0000706635')),inactive_series=('C',),record_id=RECORD),
  Report('934826','Amundi_Ovatos_Kotveny_Alap_Feleves_jelentes_20260630.pdf','Amundi Óvatos Kötvény Alap','HU0000701909',46,(73606234616,68968720002),(75696024973,72422978212),additional_unit_classes=(('B','HU0000734850'),('C','HU0000704168'),('I','HU0000706627')),inactive_series=('I',),record_id=RECORD),
+)
+# Final two disjoint originals of K433095/2026; mixed security valuations, not share quantities.
+REPORTS=(
+ Report('934827','Amundi_Regatta_Plusz_Alap_Feleves_jelentes_20260630.pdf','Amundi Regatta Plusz Abszolút Hozamú Alap','HU0000711353',112,(3811837163,7057142688),(4027786833,7652859507),additional_unit_classes=(('C','HU0000712666'),('I','HU0000712674')),inactive_series=('I',),record_id=RECORD),
+ Report('934828','Amundi_Rugalmas_Kotveny_Alap_Feleves_jelentes_20260630_.pdf','Amundi Rugalmas Kötvény Alap','HU0000722673',56,(10338287577,9618400892),(10523303334,9634179398),additional_unit_classes=(('B','HU0000734876'),('I','HU0000722459'),('Z','HU0000722681')),inactive_series=('I',),record_id=RECORD),
 )
 # Exact fund-unit issuance counts reported separately from held security valuations.
 # A stated series status is not inferred from zero outstanding units.
 UNIT_COUNTS={
  '934824':{'HU0000701834':(942307776,874317092),'HU0000734868':(22300660,47200848),'HU0000706635':(331431780,0)},
  '934826':{'HU0000701909':(9259503306,7944173060),'HU0000734850':(4170904789,4446505280),'HU0000704168':(432902405,321649887)},
+ '934827':{'HU0000711353':(942879792,905166740),'HU0000712666':(1427292580,3200966688)},
+ '934828':{'HU0000722673':(3534757653,3201979774),'HU0000734876':(1030998487,1386988552),'HU0000722681':(2968832842,1871130920)},
 }
 # Explicit prior source report class metadata; matching exact ISIN is a linkage
 # candidate for #75, not beneficial ownership, look-through or a rollup.
@@ -93,7 +98,7 @@ AMT=r'(?:0|[1-9][0-9]{0,2}(?: [0-9]{3})*|[1-9][0-9]*)'
 ID=r'[A-Z]{2}[A-Z0-9]{9}[0-9]'
 ROW=re.compile(r'^\s*(.+?)\s+('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
 ROW_ADJACENT=re.compile(r'^\s*(.+?)('+ID+r')\s+('+AMT+r')\s{2,}('+AMT+r')(?:\s{2,}.*)?\s*$')
-ADJACENT_ALLOWLIST={('934825','LU2052290272'),('934829','DE000A0H08J9')}
+ADJACENT_ALLOWLIST={('934825','LU2052290272'),('934829','DE000A0H08J9'),('934827','LU0568582299'),('934827','DE000A2QP4D2'),('934828','XS2849506402')}
 def parse_text(r,txt):
  txt=txt.replace('\u00a0',' ').replace('\u202f',' ')
  flat=' '.join(txt.split())
@@ -104,6 +109,9 @@ def parse_text(r,txt):
  for series,isin in classes:
   inactive=r'\s*\([Nn]em aktív sorozat\)' if series in r.inactive_series else ''
   label=r'ISIN\s+' if r.bare_isin_label else r'ISIN\s+kódja\s*:\s*'
+  if r.attachment=='934827':
+   # This source prints nominal amount first and labels ISIN as identifier.
+   label=r'Névértéke\s*:\s*1\s*\(egy\),\s*-\s*Ft\s+ISIN\s+azonosító\s*:\s*'
   if not re.search(r'[„“"]'+series+r'[”"“]\s*sorozat'+inactive+r'\s+'+label+isin+r'\b',flat):
    raise ValueError('explicit fund-unit class label mismatch')
  if r.type_change_period and not all(x in flat for x in ('2026. I. félév során','alapok alapja helyett vegyes értékpapíralap')):
