@@ -45,6 +45,12 @@ SPECIAL = {
     "equity_including_noncontrolling": ("equity_including_noncontrolling", "including_noncontrolling"),
     "eps_basic": ("eps_basic", "ordinary_share"),
     "eps_diluted": ("eps_diluted", "ordinary_share"),
+    # These are cash-flow statement observations, never balance-sheet cash.
+    # A net change is explicitly as filed; FX inclusion is separately reconciled.
+    "cash_begin": ("cash_begin", "cashflow_statement_cash"),
+    "cash_end": ("cash_end", "cashflow_statement_cash"),
+    "cash_change": ("cash_change", "cashflow_statement_change_as_filed"),
+    "cash_fx_effect": ("cash_fx_effect", "cashflow_statement_fx"),
 }
 GROUPS = {
     "income": set("revenue cost_of_revenue gross_profit research_and_development operating_income pretax_income income_tax_expense net_income_consolidated net_income_attributable_to_parent eps_basic eps_diluted".split()),
@@ -153,6 +159,13 @@ def load_reviewed_batch(db, raw, reviewed_blob_sha):
     added = 0
     with db:
         for row in rows:
+            # Older candidate contracts keyed cash-flow cash under consolidated.
+            # Fail closed rather than silently duplicate an immutable vintage.
+            if db.execute("SELECT 1 FROM reviewed_filed_line WHERE cik=? AND metric=? "
+                          "AND unit=? AND start_date=? AND end_date=? AND filed=? "
+                          "AND accession=? AND scope<>? LIMIT 1",
+                          (row[0],row[1],row[4],row[6],row[7],row[8],row[9],row[3])).fetchone():
+                raise ValueError("reviewed scope contract changed; rebuild candidate from pinned inputs")
             old = db.execute("SELECT batch_blob_sha,row_json FROM reviewed_filed_line "
                 "WHERE cik=? AND metric=? AND scope=? AND unit=? AND start_date=? "
                 "AND end_date=? AND filed=? AND accession=?",
@@ -278,6 +291,21 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
             "status":"requires_xbrl_scope_review" if conflict else "reviewed_line_candidate",
             "source":source})
     result["status"]="reviewed_native_candidate_not_production"
+    # Explicit cash roll-forward basis from same-vintage visible inputs only.
+    # Never identify cash-flow closing cash with the balance-sheet cash line.
+    cash = {o["metric"]:o for o in result["observations"] if o["unit"]==currency and o["value"] is not None}
+    needed = ("cash_begin","cash_end","cash_change","cash_fx_effect",
+              "operating_cash_flow","investing_cash_flow","financing_cash_flow")
+    if all(k in cash for k in needed):
+        v = {k:Decimal(cash[k]["value"]) for k in needed}
+        subtotal = sum(v[k] for k in needed[4:])
+        delta = v["cash_end"] - v["cash_begin"]
+        includes_fx = delta == v["cash_change"] == subtotal + v["cash_fx_effect"]
+        excludes_fx = v["cash_change"] == subtotal and delta == subtotal + v["cash_fx_effect"]
+        basis = ("including_fx" if includes_fx and not excludes_fx else
+                 "excluding_fx" if excludes_fx and not includes_fx else
+                 "ambiguous_or_unreconciled")
+        cash["cash_change"]["cash_change_basis"] = basis
     index={o["metric"]:o for o in result["observations"]
            if o["scope"]=="consolidated" and o["unit"]==currency and o["value"] is not None}
     for name, a,b,method in (
