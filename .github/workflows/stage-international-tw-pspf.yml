@@ -1,0 +1,68 @@
+name: Stage one public Taiwan PSPF semiannual report
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-tw-pspf.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-tw-pspf-ranked-equity-20261224-r28'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_tw_pspf_ranked_equity.py
+      - name: Test three table shapes and negative cases offline
+        run: |
+          set -euo pipefail
+          command -v pdftotext
+          PYTHONPATH=scripts python - <<'PY'
+          import stage_tw_pspf_ranked_equity as a
+          for scope,(page,title,label,expected) in a.SCOPES.items():
+              rows=[((f'{n:2}    ' if page==18 else '')+f'{name}    {v}'+('    債券名    7.21' if page==1 else '')) for n,(name,v) in enumerate(expected,1)]
+              text=title+'\n115 年 6 月 30 日\n'+label+'\n'+'\n'.join(rows)
+              assert a.parse_page(text,scope)==expected
+              for invalid in [text.replace('115 年','114 年'),text+'\n額外名稱 1.99',text.replace(expected[0][1],'99.99',1)]:
+                  # On page 1 extra row needs bond cols to be a position.
+                  if invalid.endswith('額外名稱 1.99'):
+                      invalid+=(' 債券名 2.00' if page==1 else '')
+                      if page==18: invalid=invalid.replace('額外名稱','11 額外名稱')
+                  try: a.parse_page(invalid,scope)
+                  except a.StageError: pass
+                  else: raise AssertionError('bad date, rows or source data accepted')
+          PY
+      - name: Verify source list, license and one official anonymous report download
+        run: python scripts/stage_tw_pspf_ranked_equity.py acquire tw-pspf-handoff
+      - name: Validate ranked positions and offline checkpoint twice
+        run: |
+          set -euo pipefail
+          python scripts/stage_tw_pspf_ranked_equity.py stage tw-pspf-handoff
+          cp tw-pspf-handoff/receipt.json "$RUNNER_TEMP/receipt.json"
+          python scripts/stage_tw_pspf_ranked_equity.py stage tw-pspf-handoff
+          cmp "$RUNNER_TEMP/receipt.json" tw-pspf-handoff/receipt.json
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('tw-pspf-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['source_rows']==30 and r['counts']==dict(source_documents=1,entities=1,securities=30,positions=30,quarantined=30)
+          assert r['distinct_reported_names']==16 and set(r['source_scope_denominators'].values())=={10}
+          assert r['canonical_eligible_rows']==0 and not r['canonical_merge_performed']
+          assert len(json.loads((p/'requests.json').read_text()))==3
+          PY
+      - name: Retain raw attributed report and canonical staging bundle or failure checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tw-pspf-ranked-equity-issue75-r28
+          path: tw-pspf-handoff/
+          retention-days: 90
+          if-no-files-found: error
