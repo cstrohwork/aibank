@@ -15,13 +15,19 @@ TERMS='https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf'
 AUP='https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf'
 HOME='https://data.fca.org.uk/#/nsm/nationalstoragemechanism'
 MAX_BYTES=2*1024*1024
-IDS=("d807371d-edf1-4681-8ad4-bf837a5fde40",
+IDS=("02042fcb-035a-456a-83a7-f112939be31d",
+"44d7b91c-761d-4769-8fe9-c9fb438222db",
+"3f588b4b-8701-4905-bba5-9fab111bc985",
+"2e137df0-99fb-416e-85da-89ebb3e51112",
+"45df91e0-b750-4dd9-9c1e-c2ac84e219cf",
+"10c79c60-bac5-49a9-b3a8-7da14543ad5f",)
+PRIOR_IDS=("d807371d-edf1-4681-8ad4-bf837a5fde40",
 "f638596b-aa33-424f-b131-1b9fdda3f089",
 "d638da67-a06c-4f84-bb2f-cd4aed220ebc",
 "54be8a67-913b-431e-b6bc-41c1f971c47c",
 "a4681f6f-abf5-4609-a9a5-77e9029ff248",
-"5dc8afd4-4c0f-4851-81f8-55f7d6883eaf",)
-PRIOR_IDS=("e81b3711-4808-4634-9f5a-761e6d519c16",
+"5dc8afd4-4c0f-4851-81f8-55f7d6883eaf",
+"e81b3711-4808-4634-9f5a-761e6d519c16",
 "fc151403-27da-43ae-a058-a01fed06ad75",
 "99e55f12-2f85-46dc-b55c-9adc9614f8a5",
 "6db3136d-f3a5-44c4-a0ab-f4fc326bcc70",
@@ -112,133 +118,133 @@ PRIOR_IDS=("e81b3711-4808-4634-9f5a-761e6d519c16",
 "70cf00f0-021a-4cd4-838c-19321756a67d",
 "01ba5711-e82c-4690-9161-22528316b4ca",
 "d4fe7a2c-7829-49e4-8abd-5d044a65cbdf",)
-assert len(set(IDS))==6 and len(set(PRIOR_IDS))==91 and not set(IDS)&set(PRIOR_IDS)
+assert len(set(IDS))==6 and len(set(PRIOR_IDS))==97 and not set(IDS)&set(PRIOR_IDS)
 INDEXED_EXPECTED={
-  "d807371d-edf1-4681-8ad4-bf837a5fde40": [
-    "4748F",
-    "GB0031638363",
-    "2026-11-27",
-    "2026-12-01",
-    "2026-12-01",
-    "11952796",
-    "7.764994"
-  ],
-  "f638596b-aa33-424f-b131-1b9fdda3f089": [
-    "3881G",
-    "GB0004536594",
-    "2026-12-03",
-    "2026-12-07",
-    "2026-12-08",
-    "11546673",
-    "5.221682"
-  ],
-  "d638da67-a06c-4f84-bb2f-cd4aed220ebc": [
-    "8167F",
-    "JE00BF50RG45",
-    "2026-11-30",
-    "2026-12-02",
-    "2026-12-03",
-    "16410744",
-    "6.530466"
-  ],
-  "54be8a67-913b-431e-b6bc-41c1f971c47c": [
-    "2043H",
+  "02042fcb-035a-456a-83a7-f112939be31d": [
+    "4250G",
     "GB0001859296",
-    "2026-12-10",
-    "2026-12-14",
-    "2026-12-14",
-    "20080532",
-    "6.306604"
-  ],
-  "a4681f6f-abf5-4609-a9a5-77e9029ff248": [
-    "7749F",
-    "GB00BP92CJ43",
-    "2026-11-30",
-    "2026-12-02",
-    "2026-12-03",
-    "22878412",
-    "5.136021"
-  ],
-  "5dc8afd4-4c0f-4851-81f8-55f7d6883eaf": [
-    "9590G",
-    "GB0004657408",
+    "2026-12-04",
     "2026-12-08",
-    "2026-12-10",
-    "2026-12-11",
-    "112461865",
-    "8.638361"
+    "2026-12-08",
+    "21455597",
+    "6.738467"
+  ],
+  "44d7b91c-761d-4769-8fe9-c9fb438222db": [
+    "4220E",
+    "GB00BYZN9041",
+    "2026-11-19",
+    "2026-11-23",
+    "2026-11-24",
+    "5266074",
+    "5.936802"
+  ],
+  "3f588b4b-8701-4905-bba5-9fab111bc985": [
+    "7493C",
+    "GB00BNLPYF73",
+    "2026-11-06",
+    "2026-11-10",
+    "2026-11-11",
+    "20160695",
+    "5.005641"
+  ],
+  "2e137df0-99fb-416e-85da-89ebb3e51112": [
+    "8051E",
+    "GB00BQS10J50",
+    "2026-11-23",
+    "2026-11-25",
+    "2026-11-26",
+    "8839232",
+    "9.893640"
+  ],
+  "45df91e0-b750-4dd9-9c1e-c2ac84e219cf": [
+    "5093E",
+    "GB0031638363",
+    "2026-11-20",
+    "2026-11-24",
+    "2026-11-24",
+    "11865338",
+    "7.708125"
+  ],
+  "10c79c60-bac5-49a9-b3a8-7da14543ad5f": [
+    "2447E",
+    "GB00BKDTK925",
+    "2026-11-18",
+    "2026-11-20",
+    "2026-11-23",
+    "17274386",
+    "5.016782"
   ]
 }
 assert set(INDEXED_EXPECTED)==set(IDS)
 INDEXED_NAMES={
-  "d807371d-edf1-4681-8ad4-bf837a5fde40": [
-    "INTERTEK GROUP PLC",
-    "JPMorgan Chase & Co."
-  ],
-  "f638596b-aa33-424f-b131-1b9fdda3f089": [
-    "ADVANCED MEDICAL SOLUTIONS GROUP PLC",
-    "JPMorgan Chase & Co."
-  ],
-  "d638da67-a06c-4f84-bb2f-cd4aed220ebc": [
-    "YELLOW CAKE PLC",
-    "JPMorgan Chase & Co."
-  ],
-  "54be8a67-913b-431e-b6bc-41c1f971c47c": [
+  "02042fcb-035a-456a-83a7-f112939be31d": [
     "VISTRY GROUP PLC",
     "JPMorgan Chase & Co."
   ],
-  "a4681f6f-abf5-4609-a9a5-77e9029ff248": [
-    "TATE & LYLE PUBLIC LIMITED COMPANY",
+  "44d7b91c-761d-4769-8fe9-c9fb438222db": [
+    "FUTURE PLC",
     "JPMorgan Chase & Co."
   ],
-  "5dc8afd4-4c0f-4851-81f8-55f7d6883eaf": [
-    "MITIE GROUP PLC",
+  "3f588b4b-8701-4905-bba5-9fab111bc985": [
+    "SPIRE HEALTHCARE GROUP PLC",
+    "JPMorgan Chase & Co."
+  ],
+  "2e137df0-99fb-416e-85da-89ebb3e51112": [
+    "GAMMA COMMUNICATIONS PLC",
+    "JPMorgan Chase & Co."
+  ],
+  "45df91e0-b750-4dd9-9c1e-c2ac84e219cf": [
+    "INTERTEK GROUP PLC",
+    "JPMorgan Chase & Co."
+  ],
+  "10c79c60-bac5-49a9-b3a8-7da14543ad5f": [
+    "TRAINLINE PLC",
     "JPMorgan Chase & Co."
   ]
 }
 assert set(INDEXED_NAMES)==set(IDS)
 INDEXED_COMPONENTS={
-  "d807371d-edf1-4681-8ad4-bf837a5fde40": {
-    "section7_attached_pct": "0.596033",
-    "section7_instrument_pct": "7.168961",
-    "attached_voting_rights": "917484",
-    "instrument_b2_rights": "11035312",
-    "instrument_b2_pct": "7.168961"
+  "02042fcb-035a-456a-83a7-f112939be31d": {
+    "section7_attached_pct": "1.897115",
+    "section7_instrument_pct": "4.841352",
+    "attached_voting_rights": "6040509",
+    "instrument_b2_rights": "15415088",
+    "instrument_b2_pct": "4.841352"
   },
-  "f638596b-aa33-424f-b131-1b9fdda3f089": {
-    "section7_attached_pct": "4.430638",
-    "section7_instrument_pct": "0.791044",
-    "attached_voting_rights": "9797439",
-    "instrument_b2_rights": "1749234",
-    "instrument_b2_pct": "0.791044"
+  "44d7b91c-761d-4769-8fe9-c9fb438222db": {
+    "section7_attached_pct": "3.239142",
+    "section7_instrument_pct": "2.697660",
+    "attached_voting_rights": "2873190",
+    "instrument_b2_rights": "2392884",
+    "instrument_b2_pct": "2.697660"
   },
-  "d638da67-a06c-4f84-bb2f-cd4aed220ebc": {
-    "section7_attached_pct": "1.817243",
-    "section7_instrument_pct": "4.713223",
-    "attached_voting_rights": "4566645",
-    "instrument_b2_rights": "11844099",
-    "instrument_b2_pct": "4.713223"
+  "3f588b4b-8701-4905-bba5-9fab111bc985": {
+    "section7_attached_pct": "0.018820",
+    "section7_instrument_pct": "4.986821",
+    "attached_voting_rights": "75799",
+    "instrument_b2_rights": "20084896",
+    "instrument_b2_pct": "4.986821"
   },
-  "54be8a67-913b-431e-b6bc-41c1f971c47c": {
-    "section7_attached_pct": "2.149451",
-    "section7_instrument_pct": "4.157153",
-    "attached_voting_rights": "6843961",
-    "instrument_b2_rights": "13236571",
-    "instrument_b2_pct": "4.157153"
+  "2e137df0-99fb-416e-85da-89ebb3e51112": {
+    "section7_attached_pct": "1.049045",
+    "section7_instrument_pct": "8.844595",
+    "attached_voting_rights": "937244",
+    "instrument_b2_rights": "7901988",
+    "instrument_b2_pct": "8.844595"
   },
-  "a4681f6f-abf5-4609-a9a5-77e9029ff248": {
-    "section7_attached_pct": "0.923233",
-    "section7_instrument_pct": "4.212788",
-    "attached_voting_rights": "4112540",
-    "instrument_b2_rights": "18765872",
-    "instrument_b2_pct": "4.212788"
+  "45df91e0-b750-4dd9-9c1e-c2ac84e219cf": {
+    "section7_attached_pct": "1.742301",
+    "section7_instrument_pct": "5.965824",
+    "attached_voting_rights": "2681956",
+    "instrument_b2_rights": "9183382",
+    "instrument_b2_pct": "5.965824"
   },
-  "5dc8afd4-4c0f-4851-81f8-55f7d6883eaf": {
-    "section7_attached_pct": "1.640213",
-    "section7_instrument_pct": "6.998148",
-    "attached_voting_rights": "21354052",
-    "instrument_b2_rights": "91107813",
-    "instrument_b2_pct": "6.998148"
+  "10c79c60-bac5-49a9-b3a8-7da14543ad5f": {
+    "section7_attached_pct": "0.006556",
+    "section7_instrument_pct": "5.010226",
+    "attached_voting_rights": "22573",
+    "instrument_b2_rights": "17251813",
+    "instrument_b2_pct": "5.010226"
   }
 }
 assert set(INDEXED_COMPONENTS)==set(IDS)
@@ -415,7 +421,7 @@ def acquire(out):
             except (StageError,ValueError,StopIteration,AssertionError,UnicodeError) as e:
                 failed.append(dict(record_id=record_id,http_status=status,error=safe_failure(e),source_sha256=sha256_bytes(raw),source_bytes=len(raw)))
         time.sleep(1)
-    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding ninety-one prior attempted record IDs; not NSM census',
+    r=dict(source=FCA_SOURCE,scope='six new predetermined public corporate TR-1 HTML notices from search discovery, excluding ninety-seven prior attempted record IDs; not NSM census',
            license_url=TERMS,acceptable_use_policy_url=AUP,public_source_home=HOME,selected_records=len(IDS),attempted_records=attempts,
            started_at=started.isoformat(),completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),staged=staged,failed=failed,
            source_position_rows=len(staged),indexed_factual_crosscheck_rows=len(staged),indexed_factual_crosscheck_fields=sum(9+len(INDEXED_COMPONENTS[e['record_id']]) for e in staged),prior_notice_exclusion_count=len(PRIOR_IDS),quarantine_rows=len(staged),selection_denominator=len(IDS),market_denominator=None,
