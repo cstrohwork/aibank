@@ -3113,7 +3113,7 @@
           "processed": 280,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "280/1117 disjoint originals; 226 nonadditive observations, 210 contributors, 78 artifact held (70 whole,8 partial) plus one flagged partial 646626 pending offline correction; 79 effective held. Not market universe."
+          "detail": "280/1117 disjoint originals; 227 nonadditive observations, 210 contributors, 78 held (70 whole,8 partial). Mutable catalogue, not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -3313,7 +3313,7 @@
           "scope": "Twenty-sixth anchored selection; 269 prior excluded",
           "denominator": 11,
           "processed": 11,
-          "detail": "5 verified observations, 6 whole document holds and one independently flagged partial (UBISOFT second explicit crossing); no canonical."
+          "detail": "6 verified nonadditive observations from 5 contributors after same-raw second Ubisoft crossing recovery; 6 whole document holds. 0 canonical."
         }
       ],
       "evidence_urls": [
@@ -3400,7 +3400,9 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8041982763",
         "https://github.com/cstrohwork/aibank/pull/347",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078523383",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078549318"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078549318",
+        "https://github.com/cstrohwork/aibank/pull/351",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078621473"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -3408,7 +3410,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "280 prior IDs; anchor 646612_20260921 2026-09-21T09:23:49Z offset279 guard 529ffbc253d23dc123c8c124acf3daff0d24790c24bf41d2ac133fb0c36ca90f; no repeat. Same-raw correction only for UBISOFT second crossing; retain 6 whole holds separately.",
+      "next_action": "280 prior IDs; anchor 646612_20260921 2026-09-21T09:23:49Z offset279 guard 529ffbc253d23dc123c8c124acf3daff0d24790c24bf41d2ac133fb0c36ca90f; no repeats. Same-raw review six whole holds: Teleperformance Morgan Stanley 646629/646622, Soitec 646620, FDJ 646615; Quadient 646627 lacks explicit holding/crossing date, Michelin 646612 literal/index ISIN conflict. No forced resolution.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -4969,20 +4971,20 @@
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078523383"
         },
         {
-          "artifact_id": 17878076365,
-          "artifact_sha256": "04439b0f2aed5e25f0af6478185e8aca22b05bcc2fbd5f28a85e43cdc8edfa98",
-          "artifact_bytes": 2524536,
-          "artifact_expires_at": "2027-03-25T22:59:44Z",
-          "workflow_run_id": 51861005132,
-          "job_id": 160335774798,
-          "head_sha": "1c4c77f73a5dd9816e391aa71bf10d57110a8e4d",
+          "artifact_id": 17877323236,
+          "artifact_sha256": "e4bc612d5d9f05a0f298d705697a8b9f1ab37c4826e16078d690a3e6d15e3dc5",
+          "artifact_bytes": 2526835,
+          "artifact_expires_at": "2027-03-25T23:05:09Z",
+          "workflow_run_id": 51861654435,
+          "job_id": 160337808686,
+          "head_sha": "0640e4b7094c4603c3744c6e5fdf78d88a6fd81a",
           "workflow_conclusion": "success",
-          "receipt_sha256": "c4dc8a3d7d225930790778cda124e5c8d40584ad7caa4159b173f4e2eb521475",
-          "status_sha256": "1faee2fdec935a02a385ad825485e1eed0fc2689dc1a9fa6a6158ac4547ef0ec",
+          "receipt_sha256": "9abe1173559a76c9336f166b6b0888e193241d071aa0686262a05b73cd263d38",
+          "status_sha256": "103d0474c411d4bb68ec908a41aacb8235557def3010c43a093e2aace2eb9c06",
           "budget_sha256": "60825af62aabfe1d29140772ab8ffdce421c13a268d9c0af8766dbc4d1d337a1",
           "selected_documents": 11,
           "staged_documents": 11,
-          "nonadditive_threshold_rows": 5,
+          "nonadditive_threshold_rows": 6,
           "contributing_documents": 5,
           "quarantined_documents": 6,
           "wholly_quarantined_documents": 6,
@@ -5014,11 +5016,33 @@
           "recovery_source_requests": 0,
           "unique_issuer_isins": 5,
           "next_guard_sha256": "529ffbc253d23dc123c8c124acf3daff0d24790c24bf41d2ac133fb0c36ca90f",
-          "source_reconciliation": "Exact ZIP CRC, 11 PDFs and all manifests verified; all five source rows spot checked. Additional second explicit UBISOFT crossing outside parser grammar: manual partial hold, not represented in artifact quarantine. No release; same-raw correction queued.",
-          "manual_partial_holds": [
-            "646626_20260921"
-          ],
-          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078549318"
+          "source_reconciliation": "Same raw correction added explicit second separately dated Ubisoft crossing 646626; first row byte-identical, 10 other original manifests unchanged, 51 tests, 11 offline bundle replay, zero source GET. Six whole holds remain (distinct name/date/class arithmetic and issuer ISIN conflicts); no canonical.",
+          "manual_partial_holds": [],
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078621473",
+          "superseded_interpretation": {
+            "artifact_id": 17878076365,
+            "artifact_sha256": "04439b0f2aed5e25f0af6478185e8aca22b05bcc2fbd5f28a85e43cdc8edfa98",
+            "artifact_bytes": 2524536,
+            "artifact_expires_at": "2027-03-25T22:59:44Z",
+            "workflow_run_id": 51861005132,
+            "job_id": 160335774798,
+            "head_sha": "1c4c77f73a5dd9816e391aa71bf10d57110a8e4d",
+            "receipt_sha256": "c4dc8a3d7d225930790778cda124e5c8d40584ad7caa4159b173f4e2eb521475",
+            "status_sha256": "1faee2fdec935a02a385ad825485e1eed0fc2689dc1a9fa6a6158ac4547ef0ec",
+            "nonadditive_threshold_rows": 5,
+            "contributing_documents": 5,
+            "quarantined_documents": 6,
+            "wholly_quarantined_documents": 6,
+            "quarantine_entries": 6,
+            "manual_partial_holds": [
+              "646626_20260921"
+            ]
+          },
+          "recovery_preflight": {
+            "pr": 350,
+            "source_requests": 0,
+            "reason": "pdftotext unavailable before parsing; corrected via isolated #351 prerequisites only"
+          }
         }
       ]
     },
@@ -11176,6 +11200,231 @@
       }
     },
     {
+      "jurisdiction": "HU",
+      "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+      "license_state": "conditional",
+      "license_conditions": "MNB OAM source-specific factual reuse pursuant to accuracy, attribution, transformation disclosure, no framing and third-party rights caveat. No raw third-party PDF or portal HTML redistributed.",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "source_budget": "Shared bounded 4 selected packages / 8 logical GETs, max 16 attempts; actual 8 logical GETs in 20.833s; zero GET prereq failure; no additional source requests.",
+      "source_id": "hu_mnb_mbh_annual_reported_shareholders",
+      "source_kind": "issuer_annual_reported_named_legal_shareholder_table",
+      "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K180315/2026",
+      "acquisition_route": "Exact public MNB annual financial report original and modified source documents, raw PDF page table parser validated, identical bytes; redacted factual stage only.",
+      "frequency": "annual financial report",
+      "stage_state": "bounded_source_stage",
+      "constraints": "Seven named direct legal holder rows per document, free float and reported two institutional indirect relationships kept separately; not beneficial population, no natural-person holdings, no parent rollup, no market value. Issuer security class/ISIN unresolved; separate source timestamps, position-specific dates null. Across document versions and monthly same date, nonadditive.",
+      "next_action": "No source reacquisition. #53 candidate identity/class resolution and #75 review exact overlapping document vintages, legal/beneficial distinction and nonadditivity. Capital reference parser failures separate.",
+      "evidence_urls": [
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K180315/2026",
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K210489/2026",
+        "https://github.com/cstrohwork/aibank/pull/349",
+        "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_capital_r38_receipt.json",
+        "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_r38_overlap.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078616127"
+      ],
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-25",
+          "unit": "selected_source_documents",
+          "scope": "Two selected original and modified annual financial reports",
+          "denominator": 2,
+          "processed": 2,
+          "detail": "Identical PDF SHA, separate publication dates, 14 source-version observations across seven same-date groups, 20 quarantine entries."
+        },
+        {
+          "as_of": "2025-12-31",
+          "unit": "reported_named_legal_holder_rows",
+          "scope": "Seven reported direct institutional legal name tuples per nonadditive source version",
+          "denominator": 7,
+          "processed": 7,
+          "detail": "Named rows only, excluding free float and indirect relationships; 7 same-date groups, no new unique named holder over monthly source; no market census."
+        }
+      ],
+      "vintages": [
+        {
+          "portfolio_as_of_date": "2025-12-31",
+          "source_position_observations": 14,
+          "quarantine_entries": 20,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": null,
+          "original_report_publication_date": "2026-04-02",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "reported_nominal_currency": "HUF",
+          "ownership_denominator_shares": 322529625,
+          "document_version_count": 2,
+          "nonadditive_same_tuple_groups": 7,
+          "document_versions": [
+            {
+              "portfolio_as_of_date": "2025-12-31",
+              "source_document_publication_date": "2026-04-02",
+              "original_report_publication_date": "2026-04-02",
+              "source_vintage_available_from": "2026-12-25T23:03:55.162755+00:00",
+              "source_position_observations": 7,
+              "quarantine_entries": 10,
+              "canonical_eligible_rows": 0,
+              "source_record_id": "K180315/2026",
+              "original_public_filing_date": null,
+              "latest_position_specific_amendment_date": null,
+              "trade_date": null,
+              "native_currency": null,
+              "reported_nominal_currency": "HUF",
+              "ownership_denominator_shares": 322529625,
+              "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078616127",
+              "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51861452514/artifacts/17877043793",
+              "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d"
+            },
+            {
+              "portfolio_as_of_date": "2025-12-31",
+              "source_document_publication_date": "2026-04-21",
+              "original_report_publication_date": "2026-04-02",
+              "source_vintage_available_from": "2026-12-25T23:04:01.459545+00:00",
+              "source_position_observations": 7,
+              "quarantine_entries": 10,
+              "canonical_eligible_rows": 0,
+              "source_record_id": "K210489/2026",
+              "original_public_filing_date": null,
+              "latest_position_specific_amendment_date": null,
+              "trade_date": null,
+              "native_currency": null,
+              "reported_nominal_currency": "HUF",
+              "ownership_denominator_shares": 322529625,
+              "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078616127",
+              "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51861452514/artifacts/17877043793",
+              "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d"
+            }
+          ],
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078616127",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51861452514/artifacts/17877043793"
+        }
+      ],
+      "batch_receipts": [
+        {
+          "schema": "hu_mbh_annual_capital_r38_v1",
+          "pr": 349,
+          "head_sha": "c985ce73898a12d26374469654d80a9d9ad6d096",
+          "workflow_run_id": 51861452514,
+          "job_id": 160337164325,
+          "workflow_conclusion": "failure",
+          "artifact_id": 17877043793,
+          "artifact_bytes": 17985,
+          "artifact_sha256": "24c4d9ec4d99d2bfe4c6ba027ffe194f2a23bef8f891a0e1dfaccc136bc6cbe3",
+          "artifact_expires_at": "2027-03-25T23:03:26Z",
+          "receipt_sha256": "7b568114226ce8b7505267e7ccd8faad1917e166c9de776d8d6b2df2abb05889",
+          "original_preflight": {
+            "pr": 345,
+            "run_id": 51860816438,
+            "job_id": 160335143059,
+            "source_requests": 0,
+            "source_stage_skipped": true
+          },
+          "canonical_eligible": 0,
+          "canonical_merge_performed": false,
+          "elapsed_seconds": 20.833,
+          "failed": [
+            {
+              "error": "ValueError: capital share class absent/ambiguous",
+              "raw_metadata_bytes": 22172,
+              "raw_metadata_sha256": "fd1e4a3be8586ed8fc94f9e341e16434d1e46cb933efd226614e7e6995ecff01",
+              "raw_pdf_bytes": 238379,
+              "raw_pdf_sha256": "b234463d0b5d5004e8b570f66624105f9a1c8f8041216b1c5f4b2645deba19cf",
+              "record_id": "K176952/2026"
+            },
+            {
+              "error": "ValueError: capital share class absent/ambiguous",
+              "raw_metadata_bytes": 22172,
+              "raw_metadata_sha256": "36f7f0307c9de3fc7260001c6c5fb201a36243a6edda56d4ac000d23a47e9081",
+              "raw_pdf_bytes": 284912,
+              "raw_pdf_sha256": "21fa8e08dc00d7869edb2b154358354656c58961a7b940dd6aa95d88a704edbf",
+              "record_id": "K330407/2026"
+            }
+          ],
+          "market_denominator": null,
+          "maximum_network_attempts": 16,
+          "raw_payload_redistributed": false,
+          "selected_documents": 4,
+          "source_requests": 8,
+          "staged": [
+            {
+              "actual_as_of_date": "2025-12-31",
+              "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K180315/2026&id=906065",
+              "bundle": "mnb_mbh_annual_issuer_ownership/7019e9d90a5011220ffe8ca6b5ecf93864dbc80181a32ed8f943d2519e84c460",
+              "counts": {
+                "entities": 7,
+                "positions": 7,
+                "quarantined": 10,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "178c2cadb6112c40962628401dd20d69190a04b8c24ee4005a33c21d70b5acca",
+              "origin": "Eredeti",
+              "raw_metadata_bytes": 25970,
+              "raw_metadata_sha256": "47a7960ff0666e9467fd921ecf9aac83ca7c43b5fd5ed9525a9934d9aa822a76",
+              "raw_pdf_bytes": 3116770,
+              "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d",
+              "record_id": "K180315/2026",
+              "related_document_id": "K210489/2026",
+              "source_document_publication_date": "2026-04-02",
+              "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K180315/2026",
+              "source_vintage_available_from": "2026-12-25T23:03:55.162755+00:00"
+            },
+            {
+              "actual_as_of_date": "2025-12-31",
+              "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K210489/2026&id=909449",
+              "bundle": "mnb_mbh_annual_issuer_ownership/e2c7323b436ae493cf61cb97896aa9d0da65816ccfa412f8e739d7baf4082b93",
+              "counts": {
+                "entities": 7,
+                "positions": 7,
+                "quarantined": 10,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "75ab114ca41ff6d305613c287986200ecbc37cfe61b77731d6d393c95b537d83",
+              "origin": "Módosított",
+              "raw_metadata_bytes": 29569,
+              "raw_metadata_sha256": "0436101b0a629dd8c018455e56a02035bc2567bb4f7dbe22c5c63dceda0f2523",
+              "raw_pdf_bytes": 3116770,
+              "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d",
+              "record_id": "K210489/2026",
+              "related_document_id": "K180315/2026",
+              "source_document_publication_date": "2026-04-21",
+              "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K210489/2026",
+              "source_vintage_available_from": "2026-12-25T23:04:01.459545+00:00"
+            }
+          ],
+          "verified_source_documents": 2,
+          "source_position_observations": 14,
+          "unique_same_asof_reported_name_groups": 7,
+          "quarantine_entries": 20,
+          "capital_reference_documents_staged": 0,
+          "zip_crc_verified": true,
+          "replayed_exact_bundles": 2,
+          "all_payload_hash_checks": 12,
+          "prior_cross_archive_manifest_count": 9,
+          "prior_cross_archive_payload_hash_checks": 54,
+          "source_only": true,
+          "source_raw_pdf_redistributed": false,
+          "limitations": "Two document vintages, identical original/modified PDF bytes; 7 same-date legal holder groups, no incremental unique names over monthly, no position-specific amendment or inferred trade date. Annual nominal HUF is not market value. Capital two documents parser failed closed; no source reacquisition.",
+          "position_observations": 14,
+          "source_reconciliation": "Exact two raw-parser annual document versions, identical PDF SHA, independent exact replay/CRC and 12 manifest checks; 12 literal plus 2 alias pairs matching monthly percentages across two versions, 2 free float tuple matches. 9 manifests and 54 hashes across all compared prior artifacts; no canonical or extra unique named holder.",
+          "document_lineage_review": {
+            "same_pdf_sha256": true,
+            "same_position_observation_overlap_groups": 7,
+            "incremental_unique_named_holder_groups_vs_monthly": 0,
+            "annual_nominal_value_not_market_value": true,
+            "latest_position_specific_amendment_date": null
+          },
+          "receipt_url": "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_capital_r38_receipt.json",
+          "overlap_url": "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_r38_overlap.json",
+          "receipt_blob_sha": "8191bc80f5a9845083de381568664e2332473ba4",
+          "overlap_blob_sha": "62caf8f0c6ea5d4a9358a0804e07f4e997deb674"
+        }
+      ]
+    },
+    {
       "source_id": "hu_mnb_mbh_monthly_issuer_snapshot",
       "jurisdiction": "HU",
       "source_kind": "issuer_monthly_reported_shareholder_structure",
@@ -11497,6 +11746,71 @@
           "workflow_total_source_requests": 5,
           "workflow_total_elapsed_seconds": 16.198,
           "source_reconciliation": "Successful disjoint August source despite two quarterly report failures. Exact ZIP, 6 payload checks, 7 named plus free float independent source facts, 11 tests."
+        }
+      ]
+    },
+    {
+      "jurisdiction": "HU",
+      "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+      "license_state": "conditional",
+      "license_conditions": "MNB OAM source-specific factual reuse pursuant to accuracy, attribution, transformation disclosure, no framing and third-party rights caveat. No raw third-party PDF or portal HTML redistributed.",
+      "canonical_release_verified": false,
+      "marketwide_ownership_denominator": null,
+      "source_budget": "Shared bounded 4 selected packages / 8 logical GETs, max 16 attempts; actual 8 logical GETs in 20.833s; zero GET prereq failure; no additional source requests.",
+      "source_id": "hu_mnb_mbh_monthly_share_capital_reference",
+      "source_kind": "issuer_reported_share_capital_voting_rights_reference_not_holder_positions",
+      "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K176952/2026",
+      "acquisition_route": "Two exact public issuer share-capital packages, raw hashes captured but class parser rejected; no normalized capital denominator/holdings.",
+      "frequency": "monthly share capital reference",
+      "stage_state": "excluded_wrong_grain",
+      "constraints": "Reference only, never count as holdings. No normalized denominator or share class until verified; initial and translation source dates must remain distinct from portfolio position events.",
+      "next_action": "Review exact source layout and source-specific rights on next bounded run; no blind repeat. Preserve both captured raw hashes and error; no capital inferred from percentages.",
+      "evidence_urls": [
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K176952/2026",
+        "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K330407/2026",
+        "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_capital_r38_receipt.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078616127"
+      ],
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-25",
+          "unit": "selected_capital_reference_documents",
+          "scope": "Two selected actual 2026-03-31 and 2026-06-30 public capital references",
+          "denominator": 2,
+          "processed": 0,
+          "detail": "Both metadata and PDF SHA captured; class parser failed closed. 0 normalized denominator documents, 0 position observations."
+        }
+      ],
+      "vintages": [],
+      "failure_receipts": [
+        {
+          "artifact_id": 17877043793,
+          "artifact_sha256": "24c4d9ec4d99d2bfe4c6ba027ffe194f2a23bef8f891a0e1dfaccc136bc6cbe3",
+          "receipt_sha256": "7b568114226ce8b7505267e7ccd8faad1917e166c9de776d8d6b2df2abb05889",
+          "workflow_run_id": 51861452514,
+          "job_id": 160337164325,
+          "source_requests": 4,
+          "failed_documents": [
+            {
+              "error": "ValueError: capital share class absent/ambiguous",
+              "raw_metadata_bytes": 22172,
+              "raw_metadata_sha256": "fd1e4a3be8586ed8fc94f9e341e16434d1e46cb933efd226614e7e6995ecff01",
+              "raw_pdf_bytes": 238379,
+              "raw_pdf_sha256": "b234463d0b5d5004e8b570f66624105f9a1c8f8041216b1c5f4b2645deba19cf",
+              "record_id": "K176952/2026"
+            },
+            {
+              "error": "ValueError: capital share class absent/ambiguous",
+              "raw_metadata_bytes": 22172,
+              "raw_metadata_sha256": "36f7f0307c9de3fc7260001c6c5fb201a36243a6edda56d4ac000d23a47e9081",
+              "raw_pdf_bytes": 284912,
+              "raw_pdf_sha256": "21fa8e08dc00d7869edb2b154358354656c58961a7b940dd6aa95d88a704edbf",
+              "record_id": "K330407/2026"
+            }
+          ],
+          "source_position_observations": 0,
+          "normalized_denominator_documents": 0,
+          "receipt_url": "https://github.com/cstrohwork/aibank/blob/e25c0e9013174bf26ad5fbb9a133b1908ee5263b/CapitalSignal/source-handoffs/hu_mbh_annual_capital_r38_receipt.json"
         }
       ]
     },
