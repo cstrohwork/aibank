@@ -133,7 +133,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(d['supersedes_interpretation_artifact_id'],17705004693)
         self.assertIn(b['excluded_anchor_id'],a['record_ids'])
         self.assertNotIn(b['excluded_anchor_id'],b['record_ids'])
-        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,q,w,z,y,x,v,aa,ab,ac)),226)
+        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,q,w,z,y,x,v,aa,ab,ac)),227)
         self.assertEqual(sum(r['quarantined_documents'] for r in (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,q,w,z,y,x,v,aa,ab,ac)),78)
         self.assertEqual(b['supersedes_interpretation_artifact_id'],17696521419)
         self.assertEqual(b['recovery_source_requests'],0)
@@ -934,9 +934,9 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(len(self.doc['eu_reviewed_members']),27)
         self.assertEqual(len(self.doc['eu_members_not_individually_reviewed']),0)
         self.assertFalse(set(self.doc['eu_reviewed_members']) & set(self.doc['eu_members_not_individually_reviewed']))
-        self.assertEqual(len(self.entries),165)
+        self.assertEqual(len(self.entries),167)
         self.assertEqual(self.by['gb_cheshire_pf_holdings']['stage_state'],'excluded_pending_rights')
-        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),22)
+        self.assertEqual(sum(s['stage_state']=='bounded_source_stage' for s in self.entries),23)
         for key in ('de_company_register_voting','it_consob_major_holdings','eu_esap_future','ie_amundi_icav_reports','ca_harvest_etf_reports','jp_mufg_investment_trust_reports','au_asx_substantial_notice','gb_lg_fund_reports','gb_nottspf_holdings'):
             self.assertNotEqual(self.by[key]['stage_state'],'bounded_source_stage')
             self.assertIsNone(self.by[key]['coverage_metrics'][0]['denominator'])
@@ -1282,8 +1282,10 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(len(u['staged_records']),6)
         self.assertTrue(set(u['record_ids']).isdisjoint(x for b in self.by['gb_fca_tr1']['batch_receipts'][:-1] for x in b.get('record_ids',[])))
         q=self.by['fr_dila_oam']['batch_receipts'][-1]
-        self.assertEqual((q['artifact_id'],q['staged_documents'],q['nonadditive_threshold_rows'],q['wholly_quarantined_documents']),(17878076365,11,5,6))
-        self.assertEqual(q['manual_partial_holds'],['646626_20260921'])
+        self.assertEqual((q['artifact_id'],q['staged_documents'],q['nonadditive_threshold_rows'],q['wholly_quarantined_documents']),(17877323236,11,6,6))
+        self.assertEqual(q['manual_partial_holds'],[])
+        self.assertEqual(q['superseded_interpretation']['artifact_id'],17878076365)
+        self.assertEqual(q['superseded_interpretation']['manual_partial_holds'],['646626_20260921'])
         self.assertEqual(q['prior_chain_count'],269)
         self.assertEqual(q['canonical_eligible'],0)
         self.assertTrue(set(q['record_ids']).isdisjoint(x for b in self.by['fr_dila_oam']['batch_receipts'][:-1] for x in b['record_ids']))
@@ -1297,5 +1299,24 @@ class TestInventoryCandidate(unittest.TestCase):
             self.assertEqual(r['license_state'],'restricted_permission_required')
             self.assertNotEqual(r['stage_state'],'bounded_source_stage')
             self.assertTrue(all(m['processed']==0 for m in r['coverage_metrics']))
+
+    def test_r38_hu_annual_report_nonadditive_and_capital_failure(self):
+        s=self.by['hu_mnb_mbh_annual_reported_shareholders']
+        self.assertEqual(s['license_state'],'conditional')
+        v=s['vintages'][0]
+        self.assertEqual((v['portfolio_as_of_date'],v['source_position_observations'],v['nonadditive_same_tuple_groups'],v['quarantine_entries']),('2025-12-31',14,7,20))
+        self.assertEqual(v['ownership_denominator_shares'],322529625)
+        self.assertEqual({x['source_document_publication_date'] for x in v['document_versions']},{'2026-04-02','2026-04-21'})
+        self.assertEqual(len({x['raw_pdf_sha256'] for x in v['document_versions']}),1)
+        self.assertTrue(all(x['original_public_filing_date'] is None and x['latest_position_specific_amendment_date'] is None and x['trade_date'] is None for x in v['document_versions']))
+        r=s['batch_receipts'][0]
+        self.assertEqual((r['artifact_id'],r['source_requests'],r['replayed_exact_bundles'],r['prior_cross_archive_payload_hash_checks']),(17877043793,8,2,54))
+        self.assertEqual(r['document_lineage_review']['incremental_unique_named_holder_groups_vs_monthly'],0)
+        self.assertEqual(r['canonical_eligible'],0)
+        c=self.by['hu_mnb_mbh_monthly_share_capital_reference']
+        self.assertEqual(c['stage_state'],'excluded_wrong_grain')
+        self.assertEqual(c['coverage_metrics'][0]['processed'],0)
+        self.assertEqual(len(c['failure_receipts'][0]['failed_documents']),2)
+        self.assertEqual(c['failure_receipts'][0]['normalized_denominator_documents'],0)
 
 if __name__=='__main__': unittest.main()
