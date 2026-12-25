@@ -9,7 +9,7 @@ permissions:
   actions: read
 jobs:
   recover:
-    if: github.head_ref == 'international-france-dila-batch26-restatement-20261225-r38'
+    if: github.head_ref == 'international-france-dila-batch26-restatement-20261225-r38-poppler'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,7 +38,10 @@ jobs:
           echo '1faee2fdec935a02a385ad825485e1eed0fc2689dc1a9fa6a6158ac4547ef0ec  '"$RUNNER_TEMP"'/prior-dila/amf-batch26-status.json' | sha256sum -c -
           echo 'dbe0532f7cf2df42cebe3a40ea7d88d3e21265549547520660d7b08e8309ba17  '"$RUNNER_TEMP"'/prior-dila/index.json' | sha256sum -c -
           echo '60825af62aabfe1d29140772ab8ffdce421c13a268d9c0af8766dbc4d1d337a1  '"$RUNNER_TEMP"'/prior-dila/budget.json' | sha256sum -c -
-          command -v pdftotext
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
           python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
           PYTHONPATH=scripts python - <<'PY'
           import hashlib,json,os,shutil
