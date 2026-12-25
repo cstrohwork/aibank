@@ -340,6 +340,27 @@ class TestAMFDILA(unittest.TestCase):
         for bad in (z.replace("LP 8 (","LP 7 ("), z.replace("Contrôlée par son « general partner »","Client de son « general partner »"), z.replace("le 15 décembre,","le 15 novembre,"), z.replace("le 15 décembre,","le 16 décembre,")):
             a,_,_,q,_=self.parse(bad)
             self.assertFalse(a);self.assertTrue(q)
+    def test_bare_indirect_group_keeps_two_explicit_nonadditive_crossings(self):
+        z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré","The Goldman Sachs Group, Inc. (New York City) a déclaré").replace("le 14 décembre 2026, le seuil","le 14 décembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil").replace("pour le compte desdits clients\net fonds,","indirectement,")
+        second="Par courrier reçu le 15 décembre 2026, The Goldman Sachs Group, Inc. (New York City) a déclaré avoir franchi en baisse, le 15 décembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil de 5% du capital de la société EXAMPLE et détenir, indirectement, 4 000 000 actions EXAMPLE représentant autant de droits de vote, soit 4,00% du capital et 3,33% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,e,_,q,_=self.parse(z+"\n"+second)
+        self.assertFalse(q);self.assertEqual(len(p),2);self.assertEqual(len(e),2)
+        self.assertEqual([x["reported_threshold_share_equivalent_count"] for x in p],["6000000","4000000"])
+        for x in p:
+            self.assertIn("no ultimate parent",x["reported_indirect_control_scope_basis"])
+            self.assertIsNone(x["shares"]);self.assertIsNone(x["trade_date"])
+        for bad in (z.replace("détenir, indirectement,","détenir, directement,"),z.replace("The Goldman Sachs Group, Inc.","Another Group, Inc."),z.replace("indirectement par l’intermédiaire des sociétés qu’elle contrôle,","")):
+            p,_,_,q,_=self.parse(bad);self.assertFalse(p);self.assertTrue(q)
+    def test_attached_actions_marker_requires_independent_explicit_exclusion_note(self):
+        z=TEXT.replace("actions EXAMPLE 2 représentant","actions2 EXAMPLE représentant").replace("2 Dont 1 000 000 actions assimilées.","2 Le déclarant a précisé détenir par ailleurs 2 000 000 actions EXAMPLE pour le compte de clients (non prises en compte dans la\ndétention visée au 1er alinéa) pour lesquelles ceux-ci ont conservé l’exercice des droits de vote.")
+        p,_,_,q,_=self.parse(z)
+        self.assertFalse(q);self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"6000000")
+        self.assertEqual(p[0]["reported_excluded_client_share_equivalent_count"],"2000000")
+        self.assertEqual(p[0]["reported_excluded_client_amount_footnote"],2)
+        self.assertIsNone(p[0]["shares"]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("actions2 EXAMPLE","actions4 EXAMPLE"), z.replace("non prises en compte","prises en compte"),z.replace("pour le compte desdits clients\net fonds","pour son propre compte")):
+            p,_,_,q,_=self.parse(bad);self.assertFalse(p);self.assertTrue(q)
     def test_bare_corporation_requires_explicit_singular_declaration(self):
         z=TEXT.replace(
             "la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré",
