@@ -55,7 +55,7 @@
     "SG"
   ],
   "schema_version": "international-source-inventory-freeze-candidate-v1",
-  "snapshot_as_of": "2026-12-24",
+  "snapshot_as_of": "2026-12-25",
   "source_only": true,
   "sources": [
     {
@@ -3106,12 +3106,12 @@
       "constraints": "Source technical send time not market dissemination or filing date; totals nonadditive.",
       "coverage_metrics": [
         {
-          "as_of": "2026-12-24",
+          "as_of": "2026-12-25",
           "denominator": 1117,
-          "processed": 258,
+          "processed": 269,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "258/1117 disjoint originals; 210 nonadditive observations, 195 contributors, 71 held (63 whole,8 partial). Mutable category catalogue, not market universe."
+          "detail": "269/1117 disjoint originals; 218 nonadditive observations, 203 contributors, 74 held (66 whole,8 partial). Mutable category catalogue, not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -3296,6 +3296,14 @@
           "denominator": 11,
           "processed": 11,
           "detail": "12 held source observations/10 contributors; 2 held documents incl one partial, 8 position ISINs. No canonical."
+        },
+        {
+          "as_of": "2026-12-24",
+          "unit": "catalogue_documents",
+          "scope": "Twenty-fifth anchored selection 258 prior excluded",
+          "denominator": 11,
+          "processed": 11,
+          "detail": "8 source observations from 8 contributing originals; 3 wholly held documents (5 quarantine records), 8 issuer ISINs; 0 canonical."
         }
       ],
       "evidence_urls": [
@@ -3378,7 +3386,8 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038853579",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040383039",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040426177",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040579583"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040579583",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8041982763"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -3386,7 +3395,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "258 prior IDs; anchor646725_20260921 2026-09-21T13:09:15Z offset257 guard e4c1f4feeb538cd5579e8106bc03d4cae9967b37f925fad0c6cc976e39fec769; no repeat; residual GENFIT header/footer conflict and ANTIN lineage held.",
+      "next_action": "269 prior IDs; anchor646631_20260921 2026-09-21T09:45:11Z offset268 guard 283a6c25ededeab92928f27a3f87ab786edba9fd399c0eea029c51a9a90d1003; no repeat; verify residual whole-document holds with same raw source only; GENFIT header/footer conflict and ANTIN lineage held.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -4877,6 +4886,57 @@
             "wholly_quarantined_documents": 2,
             "partial_quarantine_documents": 1
           }
+        },
+        {
+          "artifact_id": 17790166897,
+          "artifact_sha256": "17f58e9807d1ea8caea3f964688d3e09c9df73e190b8f91ad06a4b025e9b9986",
+          "artifact_bytes": 2474644,
+          "artifact_expires_at": "2027-03-24T18:02:46Z",
+          "workflow_run_id": 51639902498,
+          "job_id": 159619725570,
+          "head_sha": "5e3c9859c31117ad532e150858d5e8eb72c51d7f",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "e0249509e626928de1e3cdf43176d01851c61eaba6997073ecddcf3d0aaeb456",
+          "status_sha256": "24e3a7d83ac406780fcd33913a9b4767fa4d925f4543bb4a3f2a0eb917bee067",
+          "budget_sha256": "015e6a915f17aad62e09161a1fca5f7a97a7d68dd1a2d27375f2032fb463b1d0",
+          "selected_documents": 11,
+          "staged_documents": 11,
+          "nonadditive_threshold_rows": 8,
+          "contributing_documents": 8,
+          "quarantined_documents": 3,
+          "wholly_quarantined_documents": 3,
+          "partial_quarantine_documents": 0,
+          "quarantine_entries": 5,
+          "failed_documents": 0,
+          "canonical_eligible": 0,
+          "record_ids": [
+            "646724_20260921",
+            "646723_20260921",
+            "646644_20260921",
+            "646642_20260921",
+            "646640_20260921",
+            "646637_20260921",
+            "646635_20260921",
+            "646634_20260921",
+            "646633_20260921",
+            "646632_20260921",
+            "646631_20260921"
+          ],
+          "excluded_anchor_id": "646725_20260921",
+          "prior_chain_count": 258,
+          "source_requests": 12,
+          "maximum_network_attempts": 24,
+          "raw_source_bytes": 1283180,
+          "metadata_bytes": 24861,
+          "acquisition_elapsed_seconds": 20.417,
+          "index_sha256": "ca9917bc7c85bd412f8ac4a778cdc19c026a27229c93406932b48cc4d83e5108",
+          "index_captured_at": "2026-12-24T18:03:06+00:00",
+          "capture_start": "2026-12-24T18:03:08+00:00",
+          "capture_end": "2026-12-24T18:03:26+00:00",
+          "recovery_source_requests": 0,
+          "unique_issuer_isins": 8,
+          "next_guard_sha256": "283a6c25ededeab92928f27a3f87ab786edba9fd399c0eea029c51a9a90d1003",
+          "source_reconciliation": "r37 exact prior lane 48 tests and 77-file fresh replay; r38 independent ZIP SHA/CRC, 11 raw PDF hashes, manifests and 66 payload hashes/sizes/rows, disjoint ID scope and null date/ownership fields verified. Three whole holds; no recovery GET."
         }
       ]
     },
