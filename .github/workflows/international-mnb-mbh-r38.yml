@@ -8,15 +8,19 @@ permissions:
   contents: read
 jobs:
   source-stage:
-    if: github.head_ref == 'international-hungary-mbh-annual-capital-r38-20261225'
+    if: github.head_ref == 'international-hungary-mbh-annual-capital-r38-recovery-20261225'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
       - name: Prerequisite and focused tests
         run: |
+          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
           command -v pdftotext
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_mnb_mbh_annual_capital_r38.py
       - name: Bounded source acquisition and immutable replay
