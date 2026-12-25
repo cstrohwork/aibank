@@ -575,8 +575,8 @@
       "source_kind": "superannuation_option_holdings",
       "source_url": "https://www.gesb.wa.gov.au/members/investment-and-performance/investing-with-us/what-we-invest-in",
       "license_url": "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions",
-      "license_state": "unverified",
-      "license_conditions": "Prohibits automated and manual equivalent collection, separate storage/reuse absent consent.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Expressly prohibits automated/similar manual copying, separate storage and adaptation/distribution absent consent.",
       "stage_state": "excluded_pending_permission",
       "frequency": "semiannual",
       "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
@@ -599,7 +599,8 @@
       "evidence_urls": [
         "https://www.gesb.wa.gov.au/members/investment-and-performance/investing-with-us/what-we-invest-in",
         "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions",
-        "https://www.gesb.wa.gov.au/members/learn-and-support/help-and-support/faqs/responsible-investing-esg/do-you-disclose-your-portfolio-holdings"
+        "https://www.gesb.wa.gov.au/members/learn-and-support/help-and-support/faqs/responsible-investing-esg/do-you-disclose-your-portfolio-holdings",
+        "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions"
       ]
     },
     {
@@ -792,8 +793,8 @@
       "source_kind": "scheme_option_disclosed_asset_holdings",
       "source_url": "https://www.supersa.sa.gov.au/investments/portfolio-holdings-disclosure",
       "license_url": "https://www.funds.sa.gov.au/website-terms-and-conditions/",
-      "license_state": "unverified",
-      "license_conditions": "Super SA source-specific affirmative licence not established; Funds SA own website Jan2026 terms personal/noncommercial and written approval for distribution; this is a separate Super SA-published directory, not assumed governed by same domain terms. No document acquisition.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Section 4 personal/noncommercial reuse only; prior written approval for distribution.",
       "stage_state": "excluded_pending_rights",
       "frequency": "semiannual",
       "acquisition_route": "No acquisition; official public directory/evidence metadata only",
@@ -816,7 +817,8 @@
       "evidence_urls": [
         "https://www.supersa.sa.gov.au/investments/portfolio-holdings-disclosure",
         "https://www.funds.sa.gov.au/website-terms-and-conditions/",
-        "https://www.supersa.sa.gov.au/disclaimer"
+        "https://www.supersa.sa.gov.au/disclaimer",
+        "https://www.funds.sa.gov.au/website-terms-and-conditions/"
       ]
     },
     {
@@ -3108,10 +3110,10 @@
         {
           "as_of": "2026-12-25",
           "denominator": 1117,
-          "processed": 269,
+          "processed": 280,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "269/1117 disjoint originals; 218 nonadditive observations, 203 contributors, 74 held (66 whole,8 partial). Mutable category catalogue, not market universe."
+          "detail": "280/1117 disjoint originals; 226 nonadditive observations, 210 contributors, 78 artifact held (70 whole,8 partial) plus one flagged partial 646626 pending offline correction; 79 effective held. Not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -3298,12 +3300,20 @@
           "detail": "12 held source observations/10 contributors; 2 held documents incl one partial, 8 position ISINs. No canonical."
         },
         {
-          "as_of": "2026-12-24",
+          "as_of": "2026-12-25",
           "unit": "catalogue_documents",
           "scope": "Twenty-fifth anchored selection 258 prior excluded",
           "denominator": 11,
           "processed": 11,
-          "detail": "8 source observations from 8 contributing originals; 3 wholly held documents (5 quarantine records), 8 issuer ISINs; 0 canonical."
+          "detail": "Same-raw correction: 11 nonadditive observations from 10 contributing originals; 1 wholly held document, 2 quarantine records, 10 issuer ISINs; zero canonical."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "catalogue_documents",
+          "scope": "Twenty-sixth anchored selection; 269 prior excluded",
+          "denominator": 11,
+          "processed": 11,
+          "detail": "5 verified observations, 6 whole document holds and one independently flagged partial (UBISOFT second explicit crossing); no canonical."
         }
       ],
       "evidence_urls": [
@@ -3387,7 +3397,10 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040383039",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040426177",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040579583",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8041982763"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8041982763",
+        "https://github.com/cstrohwork/aibank/pull/347",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078523383",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078549318"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -3395,7 +3408,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "269 prior IDs; anchor646631_20260921 2026-09-21T09:45:11Z offset268 guard 283a6c25ededeab92928f27a3f87ab786edba9fd399c0eea029c51a9a90d1003; no repeat; verify residual whole-document holds with same raw source only; GENFIT header/footer conflict and ANTIN lineage held.",
+      "next_action": "280 prior IDs; anchor 646612_20260921 2026-09-21T09:23:49Z offset279 guard 529ffbc253d23dc123c8c124acf3daff0d24790c24bf41d2ac133fb0c36ca90f; no repeat. Same-raw correction only for UBISOFT second crossing; retain 6 whole holds separately.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -4888,25 +4901,25 @@
           }
         },
         {
-          "artifact_id": 17790166897,
-          "artifact_sha256": "17f58e9807d1ea8caea3f964688d3e09c9df73e190b8f91ad06a4b025e9b9986",
-          "artifact_bytes": 2474644,
-          "artifact_expires_at": "2027-03-24T18:02:46Z",
-          "workflow_run_id": 51639902498,
-          "job_id": 159619725570,
-          "head_sha": "5e3c9859c31117ad532e150858d5e8eb72c51d7f",
+          "artifact_id": 17878101787,
+          "artifact_sha256": "d2f0e5a6ce95861294fd4c15d5049ce358f31bc716a9b74c12c100faff9c645e",
+          "artifact_bytes": 2479937,
+          "artifact_expires_at": "2027-03-25T22:59:44Z",
+          "workflow_run_id": 51861005132,
+          "job_id": 160335774798,
+          "head_sha": "1c4c77f73a5dd9816e391aa71bf10d57110a8e4d",
           "workflow_conclusion": "success",
-          "receipt_sha256": "e0249509e626928de1e3cdf43176d01851c61eaba6997073ecddcf3d0aaeb456",
-          "status_sha256": "24e3a7d83ac406780fcd33913a9b4767fa4d925f4543bb4a3f2a0eb917bee067",
+          "receipt_sha256": "e5a25ca99906fc875156f64920d7d7d4bfdbe7442154ef7e87127d26bf01b9e0",
+          "status_sha256": "19939227e47800f71a4d73a3766e79129fa9ad5de7d5d485e8b6fdf00c0e7e1f",
           "budget_sha256": "015e6a915f17aad62e09161a1fca5f7a97a7d68dd1a2d27375f2032fb463b1d0",
           "selected_documents": 11,
           "staged_documents": 11,
-          "nonadditive_threshold_rows": 8,
-          "contributing_documents": 8,
-          "quarantined_documents": 3,
-          "wholly_quarantined_documents": 3,
+          "nonadditive_threshold_rows": 11,
+          "contributing_documents": 10,
+          "quarantined_documents": 1,
+          "wholly_quarantined_documents": 1,
           "partial_quarantine_documents": 0,
-          "quarantine_entries": 5,
+          "quarantine_entries": 2,
           "failed_documents": 0,
           "canonical_eligible": 0,
           "record_ids": [
@@ -4934,9 +4947,78 @@
           "capture_start": "2026-12-24T18:03:08+00:00",
           "capture_end": "2026-12-24T18:03:26+00:00",
           "recovery_source_requests": 0,
-          "unique_issuer_isins": 8,
+          "unique_issuer_isins": 10,
           "next_guard_sha256": "283a6c25ededeab92928f27a3f87ab786edba9fd399c0eea029c51a9a90d1003",
-          "source_reconciliation": "r37 exact prior lane 48 tests and 77-file fresh replay; r38 independent ZIP SHA/CRC, 11 raw PDF hashes, manifests and 66 payload hashes/sizes/rows, disjoint ID scope and null date/ownership fields verified. Three whole holds; no recovery GET."
+          "source_reconciliation": "Same exact 11 original PDFs, zero source reacquisition; resolved two whole holds 646642 (two independently dated thresholds) and 646640 (one aggregate); DBV 646723 arithmetic hold retained. 50 regressions, 11 manifest validation, second replay; only two manifests changed. No canonical.",
+          "superseded_interpretation": {
+            "artifact_id": 17790166897,
+            "artifact_sha256": "17f58e9807d1ea8caea3f964688d3e09c9df73e190b8f91ad06a4b025e9b9986",
+            "artifact_bytes": 2474644,
+            "artifact_expires_at": "2027-03-24T18:02:46Z",
+            "workflow_run_id": 51639902498,
+            "job_id": 159619725570,
+            "head_sha": "5e3c9859c31117ad532e150858d5e8eb72c51d7f",
+            "receipt_sha256": "e0249509e626928de1e3cdf43176d01851c61eaba6997073ecddcf3d0aaeb456",
+            "status_sha256": "24e3a7d83ac406780fcd33913a9b4767fa4d925f4543bb4a3f2a0eb917bee067",
+            "nonadditive_threshold_rows": 8,
+            "contributing_documents": 8,
+            "quarantined_documents": 3,
+            "wholly_quarantined_documents": 3,
+            "quarantine_entries": 5
+          },
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078523383"
+        },
+        {
+          "artifact_id": 17878076365,
+          "artifact_sha256": "04439b0f2aed5e25f0af6478185e8aca22b05bcc2fbd5f28a85e43cdc8edfa98",
+          "artifact_bytes": 2524536,
+          "artifact_expires_at": "2027-03-25T22:59:44Z",
+          "workflow_run_id": 51861005132,
+          "job_id": 160335774798,
+          "head_sha": "1c4c77f73a5dd9816e391aa71bf10d57110a8e4d",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "c4dc8a3d7d225930790778cda124e5c8d40584ad7caa4159b173f4e2eb521475",
+          "status_sha256": "1faee2fdec935a02a385ad825485e1eed0fc2689dc1a9fa6a6158ac4547ef0ec",
+          "budget_sha256": "60825af62aabfe1d29140772ab8ffdce421c13a268d9c0af8766dbc4d1d337a1",
+          "selected_documents": 11,
+          "staged_documents": 11,
+          "nonadditive_threshold_rows": 5,
+          "contributing_documents": 5,
+          "quarantined_documents": 6,
+          "wholly_quarantined_documents": 6,
+          "partial_quarantine_documents": 0,
+          "quarantine_entries": 6,
+          "failed_documents": 0,
+          "canonical_eligible": 0,
+          "record_ids": [
+            "646629_20260921",
+            "646628_20260921",
+            "646627_20260921",
+            "646626_20260921",
+            "646625_20260921",
+            "646624_20260921",
+            "646623_20260921",
+            "646622_20260921",
+            "646620_20260921",
+            "646615_20260921",
+            "646612_20260921"
+          ],
+          "excluded_anchor_id": "646631_20260921",
+          "prior_chain_count": 269,
+          "source_requests": 12,
+          "maximum_network_attempts": 24,
+          "raw_source_bytes": 1314335,
+          "acquisition_elapsed_seconds": 21.281,
+          "index_sha256": "dbe0532f7cf2df42cebe3a40ea7d88d3e21265549547520660d7b08e8309ba17",
+          "index_captured_at": "2026-12-25T23:00:10+00:00",
+          "recovery_source_requests": 0,
+          "unique_issuer_isins": 5,
+          "next_guard_sha256": "529ffbc253d23dc123c8c124acf3daff0d24790c24bf41d2ac133fb0c36ca90f",
+          "source_reconciliation": "Exact ZIP CRC, 11 PDFs and all manifests verified; all five source rows spot checked. Additional second explicit UBISOFT crossing outside parser grammar: manual partial hold, not represented in artifact quarantine. No release; same-raw correction queued.",
+          "manual_partial_holds": [
+            "646626_20260921"
+          ],
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078549318"
         }
       ]
     },
@@ -6163,11 +6245,11 @@
       "coverage_metrics": [
         {
           "unit": "documents",
-          "scope": "120 verified distinct notices, 124 attempts; discovery population unknown",
+          "scope": "126 verified distinct notices, 130 attempts; discovery population unknown",
           "denominator": null,
-          "processed": 120,
-          "as_of": "2026-12-24",
-          "detail": "115 numeric, 5 censored; 4 failures. One bounded r36 retry changed raw hash, not staged. Not market/beneficial census."
+          "processed": 126,
+          "as_of": "2026-12-25",
+          "detail": "120 numeric, 6 censored; 4 failures. One bounded r36 retry changed raw hash, not staged. Not market/beneficial census."
         },
         {
           "unit": "documents",
@@ -6336,6 +6418,14 @@
           "denominator": 6,
           "processed": 5,
           "detail": "5 held quantitative source events; 1 original failed date validation and retry raw digest changed. Retain both hashes, no repeat."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "documents",
+          "scope": "Six r38 disjoint public corporate TR-1 notices #343",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "5 numeric, 1 censored; six threshold events and holds, 46 indexed facts, no canonical."
         }
       ],
       "evidence_urls": [
@@ -6389,7 +6479,9 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8037307641",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038713618",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040448014",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040539946"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040539946",
+        "https://github.com/cstrohwork/aibank/pull/343",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078492259"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
@@ -7711,6 +7803,128 @@
             "receipt_sha256": null,
             "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040539946"
           }
+        },
+        {
+          "artifact_id": 17877582511,
+          "artifact_sha256": "1a3b548b2cfeb2c510b7b3eab8adca99a57c41994f3904f64ca718dcc98b95c4",
+          "artifact_bytes": 36104,
+          "artifact_expires_at": "2027-03-25T22:57:46Z",
+          "workflow_run_id": 51860801324,
+          "job_id": 160335093134,
+          "head_sha": "1eba06b465774b7dc5a3afc1bdbaf5a7819b7911",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "ed26e500c4d99ab50b71e3b6ec353884460a393d47e9057baac5b7bc7998190d",
+          "selected_documents": 6,
+          "source_position_rows": 6,
+          "quarantined_rows": 6,
+          "canonical_eligible": 0,
+          "raw_payload_redistributed": false,
+          "failed_documents": 0,
+          "source_requests": 6,
+          "previous_attempted_ids_excluded": 124,
+          "censored_current_observations": 1,
+          "run_receipt_started_at": "2026-12-25T22:58:14.295610+00:00",
+          "run_receipt_completed_at": "2026-12-25T22:58:23.316562+00:00",
+          "indexed_factual_crosscheck_rows": 6,
+          "independent_source_fields_checked": 46,
+          "offline_replay_files": 43,
+          "record_ids": [
+            "9f11a658-53ad-42ec-bd18-4abe3e37750a",
+            "87e116d6-39cd-449f-9a2d-f33329fb95f9",
+            "a07f6d94-4473-46db-8bff-3ec60f0debf9",
+            "2a0366e7-67a8-4367-bfce-cb4d4e368780",
+            "0f117c19-6c94-4cda-8de2-e12aadcc920c",
+            "6371325f-d836-4627-86a7-ce4523a10d92"
+          ],
+          "staged_records": [
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/56bc857de950f5c977cdd8c59be9dccdf4c91fbd09a65e21ce9633be27df6db7/manifest.json",
+              "manifest_sha256": "d636fd78f2b052353218d422696f0f38773441678c2cf651997fe6df962e4b98",
+              "raw_source_sha256": "03fd4a86ba8519738d6238a360c8f164629d29e1c19433dcab47a1156f0bdf09",
+              "record_id": "9f11a658-53ad-42ec-bd18-4abe3e37750a",
+              "source_payload_sha256": "56bc857de950f5c977cdd8c59be9dccdf4c91fbd09a65e21ce9633be27df6db7"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/c9c54aebf2c366fd7a639bc7aa85b552dc7a0a6277fb9ccd66f6a8755456d203/manifest.json",
+              "manifest_sha256": "1559c43a3f8ceed125f726eb0912b41a833feb2d38266d0592e00d0d350a86ab",
+              "raw_source_sha256": "a2d71079b40f3348afd59e84836ba0a0ab9be58f0d8bd3d837b4f03221cf8d54",
+              "record_id": "87e116d6-39cd-449f-9a2d-f33329fb95f9",
+              "source_payload_sha256": "c9c54aebf2c366fd7a639bc7aa85b552dc7a0a6277fb9ccd66f6a8755456d203"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/329d98a9993a537c73387609e945fde7a8c95cf9142aa7df2d28ce5f877a5a23/manifest.json",
+              "manifest_sha256": "cf1dc05c0348a9b7b63e622e9201f915f6710d859cb29dce81f64c7c30762a59",
+              "raw_source_sha256": "9d642ad0529ecfe80ffa265be50483bcf7645a92abaaa491c0fed5f9b4ed78dd",
+              "record_id": "a07f6d94-4473-46db-8bff-3ec60f0debf9",
+              "source_payload_sha256": "329d98a9993a537c73387609e945fde7a8c95cf9142aa7df2d28ce5f877a5a23"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/6d89f06f7dc24f38a993ff14657640b82e91fa27f591996055a7ec0b05ebe669/manifest.json",
+              "manifest_sha256": "7906732cebf9a1bb2c47ada4154dd95488a89f16a894c9a6c67ed036d6947404",
+              "raw_source_sha256": "0b30905f2101e13da86b1101a8c809fca0905f7138df2040c55d2cd45d25f9bb",
+              "record_id": "2a0366e7-67a8-4367-bfce-cb4d4e368780",
+              "source_payload_sha256": "6d89f06f7dc24f38a993ff14657640b82e91fa27f591996055a7ec0b05ebe669"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/fcda403d1d23fccf6030a99d4cddce93dfdc97fff3e54c5baa1cfc7a149daad8/manifest.json",
+              "manifest_sha256": "0af521be007b1fd377296105e568ab67a85c4ca02df017e9e9073d98257c9d91",
+              "raw_source_sha256": "ff88352b18269543dad5edf91c381d2f73bab9357ded95994cb931dda34ede5e",
+              "record_id": "0f117c19-6c94-4cda-8de2-e12aadcc920c",
+              "source_payload_sha256": "fcda403d1d23fccf6030a99d4cddce93dfdc97fff3e54c5baa1cfc7a149daad8"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/0ce554ab5c02503d4098ee6cd26c1e66bb86d8e543fb63f3457ce073a12d48da/manifest.json",
+              "manifest_sha256": "4e99142631544209ac71886ba51d0571005e424371eb4d8ba71f1cad50831473",
+              "raw_source_sha256": "f49aa6eebb1fe0e5cbebef7b3b5468998a04e2bf0e7f337245c78e0114d81e3e",
+              "record_id": "6371325f-d836-4627-86a7-ce4523a10d92",
+              "source_payload_sha256": "0ce554ab5c02503d4098ee6cd26c1e66bb86d8e543fb63f3457ce073a12d48da"
+            }
+          ],
+          "failed": [],
+          "source_reconciliation": "5 numeric observations and one censored; six source event rows held. 46 independently indexed fields, exact manifest hashes/bytes/rows/links and ZIP CRC checked; 25 tests and CI replay. No inferred dates or beneficial identities.",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078492259"
         }
       ],
       "pending_censored_threshold_source_records": [],
@@ -8607,8 +8821,8 @@
       "source_kind": "public_trustee_constituent_fund_fact_sheets_and_annual_reports",
       "source_url": "https://www.mpfa.org.hk/en/info-centre/public-registers/registered-mpf-schemes",
       "license_url": "https://www.mpfa.org.hk/en/copyright-notice",
-      "license_state": "unverified",
-      "license_conditions": "MPFA copyright notice revised Nov6 2026 restricts dissemination/reproduction to nonprofit with attribution; other adaptation/reuse needs prior written authorization. Dec23 registered-scheme list expressly restricts information use to consideration of scheme participation and trustee documents are reference-only. No commercial authorization or bypass.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Attributed reproduction limited to nonprofit purposes only.",
       "stage_state": "excluded_pending_permission",
       "frequency": "fact sheets at least semiannual; annual consolidated reports",
       "acquisition_route": "No acquisition; official public directory metadata only",
@@ -8632,7 +8846,8 @@
         "https://www.mpfa.org.hk/en/info-centre/public-registers/registered-mpf-schemes",
         "https://www.mpfa.org.hk/en/copyright-notice",
         "https://www.mpfa.org.hk/en/mpf-investment/investment-regulations-and-disclosure/repository-of-scheme-documents",
-        "https://www.mpfa.org.hk/en/info-centre/faq/mpf-investment/mpf-investment"
+        "https://www.mpfa.org.hk/en/info-centre/faq/mpf-investment/mpf-investment",
+        "https://www.mpfa.org.hk/en/copyright-notice"
       ]
     },
     {
@@ -8713,8 +8928,8 @@
       "source_kind": "daily_monthly_etf_full_holdings",
       "source_url": "https://www.trahk.com.hk/en-hk/trahk-fund/fund-information/?FundClass=B&FundUnit=NA",
       "license_url": "https://www.trahk.com.hk/en-hk/trahk-fund/termsandconditions/",
-      "license_state": "unverified",
-      "license_conditions": "Terms prohibit storage/reuse/commercial/public use absent prior written consent; HSBC-attributed assets; no acquisition.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Manager prior written consent required for commercial/public storage, reuse and derivatives.",
       "stage_state": "excluded_pending_permission",
       "frequency": "daily/monthly",
       "acquisition_route": "Public metadata/source-heading review only; no licensed portfolio acquired or staged",
@@ -8736,6 +8951,7 @@
       "next_action": "No acquisition, outreach, accounts, or workarounds; reconsider only with verified source-specific authorization and grain.",
       "evidence_urls": [
         "https://www.trahk.com.hk/en-hk/trahk-fund/fund-information/?FundClass=B&FundUnit=NA",
+        "https://www.trahk.com.hk/en-hk/trahk-fund/termsandconditions/",
         "https://www.trahk.com.hk/en-hk/trahk-fund/termsandconditions/"
       ]
     },
@@ -14860,8 +15076,8 @@
       "source_kind": "pension_fund_disclosed_positions",
       "source_url": "https://www.chikyoren.or.jp/sikin/joukyo/",
       "license_url": "https://www.chikyoren.or.jp/sosiki/aboutsite.html",
-      "license_state": "unverified",
-      "license_conditions": "Unauthorized reuse/reproduction prohibited; no acquisition.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Section 1 prohibits unauthorized use/reposting; no commercial acquisition permission. No outreach.",
       "stage_state": "excluded_pending_permission",
       "frequency": "annual",
       "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
@@ -14883,6 +15099,7 @@
       "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
       "evidence_urls": [
         "https://www.chikyoren.or.jp/sikin/joukyo/",
+        "https://www.chikyoren.or.jp/sosiki/aboutsite.html",
         "https://www.chikyoren.or.jp/sosiki/aboutsite.html"
       ]
     },
@@ -15226,8 +15443,8 @@
       "source_kind": "pension_fund_disclosed_positions",
       "source_url": "https://www.kkr.or.jp/shikin/operation/",
       "license_url": "https://www.kkr.or.jp/siteriyo.html",
-      "license_state": "unverified",
-      "license_conditions": "Commercial copying requires prior PR contact; no outreach.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Section 3 permits attributed reproduction generally but commercial reproduction requires prior contact; specific restrictions prevail. No commercial reuse permission obtained; no outreach.",
       "stage_state": "excluded_pending_permission",
       "frequency": "annual",
       "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
@@ -15249,6 +15466,7 @@
       "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
       "evidence_urls": [
         "https://www.kkr.or.jp/shikin/operation/",
+        "https://www.kkr.or.jp/siteriyo.html",
         "https://www.kkr.or.jp/siteriyo.html"
       ]
     },
@@ -15410,7 +15628,7 @@
       "source_url": "https://www.pmac.shigaku.go.jp/annai/joho/shisan/index.html",
       "license_url": "https://www.pmac.shigaku.go.jp/about/index.html",
       "license_state": "unverified",
-      "license_conditions": "PMAC terms prohibit unauthorized modification of files/content; parent organization website terms restrict reproduction/reuse beyond private uses absent authorization. Public lists not licence, no source docs acquired.",
+      "license_conditions": "Official terms prohibit unauthorized alteration and do not affirm commercial reuse; no source-specific authorization.",
       "stage_state": "excluded_pending_permission",
       "frequency": "annual; quarterly aggregate performance",
       "acquisition_route": "No acquisition; official public directory/evidence metadata only",
@@ -15433,7 +15651,8 @@
       "evidence_urls": [
         "https://www.pmac.shigaku.go.jp/annai/joho/shisan/index.html",
         "https://www.pmac.shigaku.go.jp/about/index.html",
-        "https://www.shigaku.go.jp/g_konosaito.htm"
+        "https://www.shigaku.go.jp/g_konosaito.htm",
+        "https://www.pmac.shigaku.go.jp/about/index.html"
       ]
     },
     {
@@ -16804,8 +17023,8 @@
       "source_kind": "major_investment_selected_table",
       "source_url": "https://www.temasekreview.com.sg/performance-and-portfolio.html",
       "license_url": "https://www.temasek.com.sg/en/site-services/terms",
-      "license_state": "unverified",
-      "license_conditions": "Terms include Review and prohibit copying/reproduction/distribution without permission.",
+      "license_state": "restricted_permission_required",
+      "license_conditions": "Automated/manual search-monitor-copy prohibited without written permission unless law permits; selected entries only.",
       "stage_state": "excluded_pending_permission",
       "frequency": "annual",
       "acquisition_route": "Metadata-only public discovery; no acquisition authorized or verified",
@@ -16827,6 +17046,7 @@
       "next_action": "Revisit only with applicable permission and lawful public access; no outreach or bypass.",
       "evidence_urls": [
         "https://www.temasekreview.com.sg/performance-and-portfolio.html",
+        "https://www.temasek.com.sg/en/site-services/terms",
         "https://www.temasek.com.sg/en/site-services/terms"
       ]
     },
@@ -18497,6 +18717,14 @@
           "scope": "Selected agency-issued semiannual report 21422:2026-H1",
           "unit": "source_documents",
           "detail": "One exact licensed PDF and normalized source handoff; 3 top-ten scopes, not ownership census."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "source_documents",
+          "scope": "Selected official PSPF 2025 H2 report; TLS blocked",
+          "denominator": 1,
+          "processed": 0,
+          "detail": "Two failed logical official endpoint requests (license and PDF), zero bytes; no +30 count."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -18520,7 +18748,7 @@
           "durable_normalized_handoff_url": "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json"
         }
       ],
-      "next_action": "Source-only handoff immediately routed #75; no new GET. #53/#75 resolve names and nonadditive three scopes, no owner permission action. Supplemental Taiwan, not priority-market population.",
+      "next_action": "R38 2025-12-31 report selected, TLS source failures exhausted this run's bounded two-request budget. No rows added, preserve prior 30 held June 2026; future run reconsider authorized availability without bypass. #53/#75 resolve names and nonadditive scopes.",
       "evidence_urls": [
         "https://www.fund.gov.tw/News.aspx?n=660&sms=11736",
         "https://www.fund.gov.tw/cp.aspx?n=1820",
@@ -18530,7 +18758,9 @@
         "https://github.com/cstrohwork/aibank/pull/268",
         "https://github.com/cstrohwork/aibank/actions/runs/51551958179/artifacts/17754515354",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8027659926",
-        "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json"
+        "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json",
+        "https://github.com/cstrohwork/aibank/blob/552d45ddb8404c90531bda9650e1628b68228af5/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2025H2_r38_failure.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078559952"
       ],
       "failed_attempts": [
         {
@@ -18631,6 +18861,42 @@
           "recovery_source_requests": 0,
           "source_reconciliation": "Downloaded raw artifact SHA+CRC and raw PDF SHA; all 6 manifest payload hashes/bytes exact, 30 rows and 16 distinct source names; offline replay twice identical, durable JSON envelope exact readback. Initial public filing null, publisher posting distinct.",
           "license_page_sha256": "5753a29549f2492340832e5c5e92d5e875c2f2defc35d7b60df1075be1350b8a"
+        }
+      ],
+      "failure_receipts": [
+        {
+          "selected_portfolio_as_of_date": "2025-12-31",
+          "draft_prs": [
+            344,
+            346,
+            348
+          ],
+          "logical_source_requests": 2,
+          "successful_source_requests": 0,
+          "source_bytes": 0,
+          "failed_source_requests": 2,
+          "new_positions": 0,
+          "new_documents": 0,
+          "reason": "TLS curl35 on official license endpoint and alternate official PDF host. No certificate bypass; budget exhausted; no retries.",
+          "preflight_zero_get": true,
+          "license_get": {
+            "artifact_id": 17877808035,
+            "artifact_sha256": "0cb59286464e2e35131fb859e8b7e40e510620cdc5a0381f934c32d0db12b38c",
+            "artifact_bytes": 446,
+            "workflow_run_id": 51860935406,
+            "job_id": 160335541837
+          },
+          "pdf_get": {
+            "artifact_id": 17878151937,
+            "artifact_sha256": "a644802067d8cac049b90960d5d360a3e62ca19826d98c54673cc9796987f32f",
+            "artifact_bytes": 776,
+            "workflow_run_id": 51861132558,
+            "job_id": 160336152038,
+            "head_sha": "77b8d98a6e3d6b145de527f7f1a9818010336f45"
+          },
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/552d45ddb8404c90531bda9650e1628b68228af5/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2025H2_r38_failure.json",
+          "durable_receipt_blob_sha": "5aa7a160de33c72284f9db735f644d5390e1e6c0",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078559952"
         }
       ]
     }
