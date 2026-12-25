@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   stage:
-    if: github.head_ref == 'international/tw-pspf-2025h2-r38-recovery'
+    if: github.head_ref == 'international/tw-pspf-2025h2-r38-pdf'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p tw-pspf-handoff
-          printf '%s\n' 'Recovery of #344 run 51860807991 preflight missing pdftotext; 0 source requests previously; two anonymous GETs maximum.' > tw-pspf-handoff/recovery.txt
+          printf '%s\n' 'Recovery #346 run 51860935406 license TLS failure; one failed request carried, no license retry; independently confirmed current official grant and previous raw digest. One remaining PDF GET.' > tw-pspf-handoff/recovery.txt
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; fi
           command -v pdftotext
           PYTHONPATH=scripts python - <<'PY'
@@ -54,11 +54,11 @@ jobs:
           a.subprocess.run=stub
           with tempfile.TemporaryDirectory() as p:
               r=pathlib.Path(p); a.acquire(r); a.acquire(r)
-              assert urls==[a.LICENSE,a.PDF]
+              assert urls==[a.PDF]
               assert len(json.loads((r/'requests.json').read_text()))==2
               assert json.loads((r/'facts.json').read_text())['request_count']==2
           PY
-      - name: Verify live license and one official anonymous report download
+      - name: Carry failed license checkpoint and acquire one official anonymous report
         run: python scripts/stage_tw_pspf_ranked_equity_2025h2.py acquire tw-pspf-handoff
       - name: Validate ranked positions and offline checkpoint twice
         run: |
