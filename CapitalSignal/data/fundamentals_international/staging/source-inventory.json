@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "owner": "CS-INTL-FUNDAMENTALS",
   "scope": "First-release source and issuer inventory seed; not frozen. Only pinned stage batches counted. Local access discovery is not a license or verified ingest.",
   "freeze_target": "2027-01-05",
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 35,
+    "staged_distinct_issuers": 36,
     "staged_jurisdictions": [
       "AU",
       "BR",
@@ -27,8 +27,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1718,
-    "issuer_periods": 101,
+    "staged_rows": 1762,
+    "issuer_periods": 103,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1088,6 +1088,35 @@
       "cache_blob": "a20f06d4206516d0b3ecb943c2e3814c97d5a09d",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer-reconciled; existing cache pinned but overlap not decoded; independent source/digest and bridge admission pending"
+    },
+    {
+      "cik": "0000756894",
+      "issuer": "Barrick Mining Corporation",
+      "jurisdiction": "CA",
+      "form": "40-F",
+      "accession": "0001193125-26-079253",
+      "filed": "2026-02-27",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS as issued by IASB",
+      "reporting_currency": "USD",
+      "period_ends": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/0001193125-26-079253-index.htm",
+      "stage_commit": "e5cef4dc920ea00d9b451a236b1498c9bc54f033",
+      "stage_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
+      "staged_rows": 44,
+      "cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; later revised 2025 balances flagged; independent 40-F exhibit, source/digest/cache overlap and bridge admission pending."
     }
   ],
   "sources": [
@@ -1104,7 +1133,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "35 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "36 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
