@@ -1,23 +1,23 @@
 {
   "assignment": "CS-INTL-FUNDAMENTALS",
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 35,
-  "staged_reviewed_rows": 1718,
-  "staged_periods": 101,
-  "validated_reconciliations": 817,
+  "staged_issuers": 36,
+  "staged_reviewed_rows": 1762,
+  "staged_periods": 103,
+  "validated_reconciliations": 844,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/917851/000129281426001844/valeform20f_2025.htm",
-  "stage_commit": "aa13bc97ee4e5bae48ec9734d2466e128c328446",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000917851/0001292814-26-001844.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm",
+  "stage_commit": "e5cef4dc920ea00d9b451a236b1498c9bc54f033",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
   "release_owner": "#84",
   "limitations": [
-    "31 selected foreign SEC economic enterprises in 16 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "36 selected foreign SEC economic enterprises in 17 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -49,7 +49,8 @@
     "UMC: 52 TWD native IFRS annual rows and 29 exact producer reconciliations; convenience USD column excluded, EPS ordinary not ADS; signed expense/capex/liability metrics withheld. Cache search no indexed match; independent overlap and release held.",
     "POSCO: 52 native KRW IFRS annual candidate rows, 29 exact arithmetic reconciliations; unscaled ordinary-share EPS, parent/consolidated distinct, no capex or inclusive cash-change substitution. Comparative 20-F vintage and cache overlap not verified; separate K-IFRS 6-K not mixed. Restored missing UMC batch entry without double-counting its existing 29 checks.",
     "Arm native USD US GAAP audited 20-F; separate UK IFRS not mixed; FY2025 PPE comparative finance lease ROU reclassification; compressed cache overlap undecoded and independent admission held.",
-    "Vale: 60 reported USD IFRS annual candidates, 33 exact producer reconciliations; held-for-sale cash transfers preserved in arithmetic, pre-FX change withheld, EPS common shareholders not adjusted, no combined PPE/intangible capex. Cache exact blob pinned, overlap not decoded; no independent admission."
+    "Vale: 60 reported USD IFRS annual candidates, 33 exact producer reconciliations; held-for-sale cash transfers preserved in arithmetic, pre-FX change withheld, EPS common shareholders not adjusted, no combined PPE/intangible capex. Cache exact blob pinned, overlap not decoded; no independent admission.",
+    "Barrick: 44 native reporting USD IFRS audited 40-F exhibit observations, 27 exact arithmetic checks; preserve annual vintage because later 2026 6-K revised 2025 balance figures. Current inventory only; no EBIT, signed expenses or capex/debt substitutions. Exact normalized cache pinned only. Independent source/digest/cache and bridge admission pending."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -638,6 +639,23 @@
         "balance": 18,
         "cashflow": 18
       }
+    },
+    {
+      "cik": "0000756894",
+      "country": "CA",
+      "currency": "USD",
+      "rows": 44,
+      "stage_commit": "e5cef4dc920ea00d9b451a236b1498c9bc54f033",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
+      "blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "source": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm",
+      "status": "Producer reconciled; later revised 2025 balances flagged; independent 40-F exhibit, source/digest/cache overlap and bridge admission pending.",
+      "reconciliations": 27,
+      "group_counts": {
+        "income": 12,
+        "balance": 20,
+        "cashflow": 12
+      }
     }
   ],
   "cache_triage": {
@@ -697,11 +715,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "2b44836ebd3a72588a16d6ba7c24385aa3e39a10",
-    "blob": "e0264e6cdf83e2587668246bb4d27bb094f9f792",
+    "stage_commit": "372066f74df8b925aa3160dd71ce53578e2f6248",
+    "blob": "b18aa470942c6dec8e2687a148b339b6e077514f",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 34,
+    "prior_receipts_retained": 35,
     "staged_jurisdictions": 17,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
