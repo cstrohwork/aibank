@@ -51,6 +51,10 @@ BARE_CORPORATION = re.compile(r"^, (?!(?:le|la|les|un|une)\s)(?![^()]{0,160}\b(?
 # corroborating layout table before admitting a single nonadditive total.
 CDC_DECLARANT = re.compile(r"^, la (Caisse des dépôts et consignations) \(CDC\) \([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse),", re.I)
 CDC_CONTROL = re.compile(r"indirectement par l['’]intermédiaire des sociétés CDC Croissance1 et CDC Tech Premium2 qu['’]elle contrôle,", re.I)
+# Explicitly reviewed bare-name indirect group formula. The singular legal
+# declarant, controlled-company wording, and separately corroborated source
+# amount are necessary; the related individual crossing stays unstaged.
+BARE_INDIRECT_INC = re.compile(r"^, (The Goldman Sachs Group, Inc\.)\s*\([^)]{3,220}\) a déclaré avoir franchi en (?:hausse|baisse), le "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,", re.I)
 BARE_INDIVIDUAL_COMPANY = re.compile(r"^, ((?-i:[A-Z])[A-Za-z0-9,.&'’ -]{1,150} International)\s*\([^)]{3,220}\) a déclaré avoir franchi individuellement en (?:hausse|baisse),", re.I)
 INDIVIDUAL_CROSS = re.compile(r"franchi individuellement en (hausse|baisse),\s*le ("+DATE+r"),", re.I)
 CROSS = re.compile(r"franchi (?:directement |indirectement )?en (hausse|baisse),\s*(?:indirectement par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle,\s*)?le ("+DATE+r"),", re.I)
@@ -238,6 +242,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     if issuer_alias:
         issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
     amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:(?:("+PCT+r")% )?des droits de vote|des ("+PCT+r")% droits de vote)", re.I)
+    # An attached source exclusion footnote can follow the word "actions".
+    # It is handled separately, only with explicit matching mandate and note.
+    amount_noted = re.compile(amount.pattern.replace(r"\s*actions ", r"\s*actions\d{1,2} "), re.I)
     rows, entities = [], {}
     sec_id = stable_id("reported-security",SOURCE,pdf_isin)
     security = {"security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
@@ -348,6 +355,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
+        bare_indirect=BARE_INDIRECT_INC.match(fragment)
         bare_individual=BARE_INDIVIDUAL_COMPANY.match(fragment)
         cdc=CDC_DECLARANT.match(fragment) if m[1] is not None and len(starts)==1 else None
         # A subsequent separately received declaration may omit the address
@@ -376,10 +384,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if german_repeat and (m[1] is None or prior_german_fund!=(i-1,german_repeat[1],german_repeat[2])
                 or not re.search(r"détenir, (?:à cette date, )?pour le compte desdits fonds,",fragment.split("Ce franchissement de seuil",1)[0],re.I)):
             german_repeat=None
-        if not (holder or swiss or bare or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc or german_repeat):
+        if not (holder or swiss or bare or bare_indirect or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc or german_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_indirect or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -480,6 +488,21 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
             continue
         amounts=list(amount.finditer(declaration_body))
+        exclusion_footnote = None
+        noted_amounts = list(amount_noted.finditer(declaration_body))
+        if noted_amounts:
+            if len(noted_amounts)!=1 or amounts or not holder:
+                reject("ambiguous_attached_amount_footnote",declaration_ordinal=i)
+                continue
+            noted=noted_amounts[0]
+            mark=re.search(r"actions(\d{1,2}) ",noted[0])
+            exclusions=re.findall(r"(?m)^\s*"+mark[1]+r"\s+Le déclarant a précisé détenir par ailleurs ("+NUM+r") actions "+issuer_pattern+r" pour le compte de clients \(non prises en compte dans la\s+détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text,re.I) if mark else []
+            if (len(exclusions)!=1 or not re.search(r"agissant pour le compte de clients et de fonds dont elle assure la gestion",declaration_body,re.I)
+                    or not re.search(r"détenir, pour le compte desdits clients et fonds,",declaration_body[:noted.start()],re.I)):
+                reject("attached_amount_footnote_exclusion_not_corroborated",declaration_ordinal=i)
+                continue
+            exclusion_footnote=(int(mark[1]),str(qty(exclusions[0])))
+            amounts=noted_amounts
         if not crossing or len(amounts)!=1:
             reject("ambiguous_position_or_crossing",declaration_ordinal=i)
             continue
@@ -639,6 +662,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         indirect_scope=(
             bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle",declaration_body[:a.start()],re.I))
             and bool(re.search(r"détenir,? (?:à cette date,? )?indirectement,?",declaration_body[:a.start()],re.I)))
+        if bare_indirect and not indirect_scope:
+            reject("bare_indirect_corporate_holding_scope_not_corroborated",declaration_ordinal=i)
+            continue
         # Only a literal, source-identified, cash-settled equity swap count that
         # exactly equals the aggregate and explicitly belongs to the first
         # paragraph is retained as a qualifier. Never subtract, infer direct
@@ -677,7 +703,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if german_verified and german_addressed_marker:
             prior_german_received,prior_german_asof=received,asof
         if m[1] is not None:
-            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_individual))
+            previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_indirect or bare_individual))
             if linked_denoms and sas_form and holder:
                 sas_marker=re.match(r"^, la société par actions simplifiée "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
                 if sas_marker and len(re.findall(r"(?m)^\s*"+re.escape(sas_marker[1])+r"\s+[^\n]+$",text))==1:
@@ -722,6 +748,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
             **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
+            **({"reported_excluded_client_amount_footnote":exclusion_footnote[0],
+                "reported_excluded_client_share_equivalent_count":exclusion_footnote[1],
+                "reported_excluded_client_amount_basis":"literal attached source footnote reports separate client amount excluded from threshold aggregate; clients retained voting rights; not staged or added"} if exclusion_footnote else {}),
             **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope or cdc_components else {}),
             **({"reported_control_scope_components_nonadditive":cdc_components,
                 "reported_public_institution_identity_evidence_url":"https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019300481",
