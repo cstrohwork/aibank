@@ -340,6 +340,19 @@ class TestAMFDILA(unittest.TestCase):
         for bad in (z.replace("LP 8 (","LP 7 ("), z.replace("Contrôlée par son « general partner »","Client de son « general partner »"), z.replace("le 15 décembre,","le 15 novembre,"), z.replace("le 15 décembre,","le 16 décembre,")):
             a,_,_,q,_=self.parse(bad)
             self.assertFalse(a);self.assertTrue(q)
+    def test_numbered_second_received_letter_is_separate_observation(self):
+        z=TEXT.replace("Par courrier reçu","1. Par courrier reçu")
+        second="2. Par un second courrier reçu le 15 décembre 2026, la société BlackRock, Inc. (New York) a déclaré avoir franchi en baisse, le 15 décembre 2026, le seuil de 5% du capital de la société EXAMPLE et détenir 4 000 000 actions EXAMPLE représentant autant de droits de vote, soit 4,00% du capital et 3,33% des droits de vote. Ce franchissement de seuil résulte d’une cession."
+        p,_,_,q,_=self.parse(z+"\n"+second+"\n3. Par le même courrier, la déclaration d’intention suivante a été effectuée : le déclarant vise des acquisitions.")
+        self.assertEqual(q,[]);self.assertEqual(len(p),2)
+        self.assertEqual([x["reported_threshold_position_date"] for x in p],["2026-12-14","2026-12-15"])
+        self.assertEqual([x["declaration_received_date"] for x in p],["2026-12-15","2026-12-15"])
+        self.assertNotEqual(p[0]["position_id"],p[1]["position_id"])
+        self.assertIn("not a public filing/amendment",p[1]["reported_distinct_second_received_letter_basis"])
+        self.assertIsNone(p[1]["latest_position_specific_amendment_date"]);self.assertIsNone(p[1]["trade_date"])
+        for bad in (second.replace("2.","3."),second.replace("BlackRock, Inc.","Another Corp."),second.replace("franchi en baisse, le 15","franchi en baisse, le 13")):
+            p,_,_,q,_=self.parse(z+"\n"+bad)
+            self.assertEqual(len(p),1);self.assertEqual(q[0]["reason"],"second_received_letter_identity_ordinal_or_dates_unresolved")
     def test_bare_indirect_group_keeps_two_explicit_nonadditive_crossings(self):
         z=TEXT.replace("la société BlackRock, Inc. (New York), agissant pour le compte de clients et de fonds dont elle assure la gestion 1, a déclaré","The Goldman Sachs Group, Inc. (New York City) a déclaré").replace("le 14 décembre 2026, le seuil","le 14 décembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil").replace("pour le compte desdits clients\net fonds,","indirectement,")
         second="Par courrier reçu le 15 décembre 2026, The Goldman Sachs Group, Inc. (New York City) a déclaré avoir franchi en baisse, le 15 décembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil de 5% du capital de la société EXAMPLE et détenir, indirectement, 4 000 000 actions EXAMPLE représentant autant de droits de vote, soit 4,00% du capital et 3,33% des droits de vote. Ce franchissement de seuil résulte d’une cession."
