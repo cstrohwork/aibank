@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 36,
+    "staged_distinct_issuers": 37,
     "staged_jurisdictions": [
       "AU",
       "BR",
@@ -21,14 +21,15 @@
       "IN",
       "JP",
       "KR",
+      "KY",
       "LU",
       "NL",
       "NO",
       "SE",
       "TW"
     ],
-    "staged_rows": 1762,
-    "issuer_periods": 103,
+    "staged_rows": 1807,
+    "issuer_periods": 106,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1117,6 +1118,36 @@
       "cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reconciled; later revised 2025 balances flagged; independent 40-F exhibit, source/digest/cache overlap and bridge admission pending."
+    },
+    {
+      "cik": "0001577552",
+      "issuer": "Alibaba Group Holding Limited",
+      "jurisdiction": "KY",
+      "form": "20-F",
+      "accession": "0001193125-26-231755",
+      "filed": "2026-05-20",
+      "filing_period_end": "2026-03-31",
+      "accounting_standard": "US GAAP",
+      "reporting_currency": "CNY",
+      "period_ends": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/0001193125-26-231755-index.htm",
+      "stage_commit": "4c2a29b485446d2e252e8c069005479a157de362",
+      "stage_blob": "b382da5dc9edc8885e9a7513969720f966ebe5f7",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001577552/0001193125-26-231755.json",
+      "staged_rows": 45,
+      "cache_blob": "95cd11703fe8aeebe1cd42656beac1ab2e147221",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; Cayman incorporation, Hong Kong principal executive offices; CNY US GAAP, separate mezzanine equity and restricted-cash basis, ordinary EPS only. Existing normalized cache pinned, overlap not decoded; independent source/digest and bridge admission pending."
     }
   ],
   "sources": [
@@ -1133,7 +1164,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "36 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "37 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
