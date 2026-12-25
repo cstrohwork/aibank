@@ -27,7 +27,7 @@ DENOM = re.compile(r"Sur la base d['’]un capital (?:composé )?de ("+NUM+r") a
 # The exact same-letter declaration grammar is a new observation, not a
 # second filing. Narrative intentions remain outside this declaration matcher.
 DATED_DENOM = re.compile(r"Sur la base d['’]un capital composé, à cette date, de ("+NUM+r") actions représentant (autant de|"+NUM+r")(?:(?<=\d) de)? droits de vote",re.I)
-START = re.compile(r"Par (?:courrier reçu|courriers reçus) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par le même courrier(?=, la société par actions simplifiée [^()]{2,180} a déclaré, à titre de régularisation, avoir franchi)", re.I)
+START = re.compile(r"Par (?:courrier reçu|courriers reçus|un second courrier reçu) le ("+DATE+r")|Par le même courrier(?=, la société [^()]{2,180}\([^)]{3,220}\) a déclaré avoir franchi)|Par le même courrier(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par les mêmes courriers(?=, la société [^()]{2,180} a déclaré avoir franchi)|Par le même courrier(?=, la société par actions simplifiée [^()]{2,180} a déclaré, à titre de régularisation, avoir franchi)", re.I)
 # A numeric company-name ending may be merged with a superscript footnote
 # by the layout extraction. Recover it only from independently checked PDF
 # typography, not the generic optional numeric suffix matcher.
@@ -274,6 +274,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     prior_named_fund = None
     prior_client_fund = None
     prior_german_fund = None
+    prior_validated_separate = None
     for i,m in enumerate(starts,1):
         if len(page_starts)==len(starts):
             page_no, footers = page_starts[i-1]
@@ -519,6 +520,18 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if not asof <= received <= notice_date or (supplement_received is not None and not received <= supplement_received <= notice_date):
             reject("invalid_declaration_chronology",declaration_ordinal=i)
             continue
+        # A second independently received letter is an additional observation,
+        # not an amendment or the subsequent declaration of intention. Accept
+        # only the literal numbered crossing, same explicit addressed holder,
+        # and separate dates corroborated by the prior validated declaration.
+        second_letter=m[0].lower().startswith("par un second courrier reçu le ")
+        if second_letter:
+            second_ordinals=re.findall(r"(?m)^\s*(\d{1,2})\.\s+Par un second courrier reçu le "+re.escape(m[1])+r",\s+la société "+re.escape(name)+r"\s*\(",text,re.I)
+            if (i!=2 or second_ordinals!=["2"] or not holder or prior_validated_separate is None
+                    or prior_validated_separate[0]!=name or received<prior_validated_separate[1]
+                    or asof<=prior_validated_separate[2]):
+                reject("second_received_letter_identity_ordinal_or_dates_unresolved",declaration_ordinal=i)
+                continue
         denom_marker=None
         if linked_denoms:
             marker = re.match(r"\s+de cette société\s*(\d{1,2})\.",declaration_body[a.end():],re.I)
@@ -703,6 +716,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if german_verified and german_addressed_marker:
             prior_german_received,prior_german_asof=received,asof
         if m[1] is not None:
+            prior_validated_separate=(name,received,asof)
             previous_explicit=(name,received,m[0].lower().startswith("par courriers reçus"),bool(holder or bare or bare_indirect or bare_individual))
             if linked_denoms and sas_form and holder:
                 sas_marker=re.match(r"^, la société par actions simplifiée "+re.escape(name)+r"\s*(\d{1,2})\s*\(",fragment,re.I)
@@ -725,6 +739,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 "reported_same_letter_declarant_basis":"literal numbered crossing; exact preceding addressed declarant; narrative intention not a holding"} if printed_ordinal is not None and not same_sas else {}),
             **({"reported_notice_printed_declaration_ordinal":printed_ordinal,
                 "reported_same_letter_declarant_basis":"literal numbered regularisation crossing; exact earlier addressed SAS name and holder footnote; common correspondence"} if same_sas else {}),
+            **({"reported_distinct_second_received_letter_basis":"literal numbered second received letter with same addressed legal declarant and later crossing; not a public filing/amendment or trade date"} if second_letter else {}),
             **({"reported_previous_addressed_quantity_held_basis":"preceding expressly addressed same legal declarant and receipt used for identity only; prior printed quantity fails denominator check and remains held"} if prior_addressed_quantity_held else {}),
             **({"reported_position_specific_denominator_footnote":denom_marker,
                 "reported_position_specific_denominator_basis":"explicit numbered date-specific capital/vote denominator footnote; not selected by arithmetic fit"} if denom_marker is not None else {}),
