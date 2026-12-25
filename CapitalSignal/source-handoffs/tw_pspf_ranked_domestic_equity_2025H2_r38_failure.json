@@ -1,0 +1,129 @@
+{
+  "schema_version": "international_source_acquisition_blocker_v1",
+  "source_id": "tw_pspf_ranked_domestic_equity",
+  "jurisdiction": "TW",
+  "record_id": "21059:2025-H2",
+  "catalog_url": "https://www.fund.gov.tw/News.aspx?n=660&sms=11736",
+  "source_url": "https://ws.fund.gov.tw/Download.ashx?icon=.pdf&n=MTE05bm0Ny0xMuaciOWfuumHkemBi%2BeUqOaDheW9oi5wZGY%3D&u=LzAwMS9VcGxvYWQvOC9yZWxmaWxlLzExNzM2LzIxMDU5L2NmNDFiMjQ4LTRmZDEtNDg0Yi04MTgzLTUyM2FkN2Q4MmZkMi5wZGY%3D",
+  "source_title": "114年7-12月基金運用情形",
+  "portfolio_as_of_date": "2025-12-31",
+  "source_document_publication_date": "2026-02-02",
+  "original_public_filing_date": null,
+  "latest_position_specific_amendment_date": null,
+  "trade_date": null,
+  "source_vintage_available_from": null,
+  "source_sha256": null,
+  "source_bytes": null,
+  "native_currency": null,
+  "frequency": "semiannual",
+  "source_license_url": "https://www.fund.gov.tw/cp.aspx?n=1820",
+  "license_state": "permitted_attributed_source_transport_unavailable",
+  "license_basis": "Official agency website independently opened 2026-12-25 confirms Open Government Data License v1.0 commercial derivative products/services with attribution and source exceptions; prior 2026H1 successful raw license page digest 5753a29549f2492340832e5c5e92d5e875c2f2defc35d7b60df1075be1350b8a. Current raw license GET TLS failed; no current byte digest.",
+  "indexed_preview_scope_rows": {
+    "all_reported_domestic_equities": 10,
+    "direct_managed_domestic_equity": 10,
+    "externally_managed_domestic_equity": 10
+  },
+  "indexed_preview_distinct_reported_names": 18,
+  "indexed_preview_rows_are_not_acquired_or_staged": true,
+  "marketwide_ownership_denominator": null,
+  "coverage_type": "ranked_top_ten_domestic_equity_weights_not_full_portfolio; three overlapping nonadditive scopes",
+  "source_budget_max": 2,
+  "source_logical_get_attempts": 2,
+  "successful_source_gets": 0,
+  "requests_retried": 0,
+  "acquired_documents": 0,
+  "source_position_observations": 0,
+  "quarantine_entries": 0,
+  "canonical_eligible_rows": 0,
+  "canonical_merge_performed": false,
+  "canonical_release_verified": false,
+  "offline_tests": "scope shape/rank/date/value/extra-row rejection; mocked acquisition idempotence and source budget tests passed on #346 and #348",
+  "attempts": [
+    {
+      "pr_number": 344,
+      "head_sha": "2b2ac45b6e26d6dc0bd7a29fb571045885fa89fc",
+      "run_id": 51860807991,
+      "job_id": 160335115592,
+      "source_gets": 0,
+      "artifact_id": 17877573714,
+      "artifact_bytes": 232,
+      "artifact_sha256": "73dc7802c62d71358765b4ceda39c25476955b9ee46af06395fb64eba46a4028",
+      "failure": "Preflight Poppler absent; no source step."
+    },
+    {
+      "pr_number": 346,
+      "head_sha": "b0e478820f58ed3c7f303c503a7e25334074d5d5",
+      "run_id": 51860935406,
+      "job_id": 160335541837,
+      "source_gets": 1,
+      "artifact_id": 17877808035,
+      "artifact_bytes": 446,
+      "artifact_sha256": "0cb59286464e2e35131fb859e8b7e40e510620cdc5a0381f934c32d0db12b38c",
+      "failure": "Offline tests passed. License URL curl exit 35, TLS handshake failure; no response bytes retained, no PDF attempt."
+    },
+    {
+      "pr_number": 348,
+      "head_sha": "77b8d98a6e3d6b145de527f7f1a9818010336f45",
+      "run_id": 51861132558,
+      "job_id": 160336152038,
+      "source_gets": 1,
+      "artifact_id": 17878151937,
+      "artifact_bytes": 776,
+      "artifact_sha256": "a644802067d8cac049b90960d5d360a3e62ca19826d98c54673cc9796987f32f",
+      "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51861132558/artifacts/17878151937",
+      "artifact_download_sha_crc_verified": true,
+      "failure": "Offline tests passed. Independent official license check; remaining exact PDF distinct host curl exit 35. No source bytes, stage skipped. Budget exhausted, no further request."
+    }
+  ],
+  "source_hold_reason": "Transport TLS unavailable after bounded budget exhausted. Do not weaken TLS, bypass, reconstruct from indexed preview, or count as acquired. Reassess sanctioned public transport in a later run consistent with source budget/backoff; no owner-only action or outreach required.",
+  "prior_successful_vintage_unmodified": {
+    "as_of": "2026-06-30",
+    "source_rows": 30,
+    "durable_normalized_handoff_url": "https://github.com/cstrohwork/aibank/blob/88fbf665d06ac01c32a656652c018db10edc990b/CapitalSignal/source-handoffs/tw_pspf_ranked_domestic_equity_2026H1_r28.json"
+  },
+  "new_priority_license_evidence": [
+    {
+      "source_id": "jp_kkr_pension_holdings",
+      "url": "https://www.kkr.or.jp/siteriyo.html",
+      "proposed_state": "restricted_permission_required",
+      "basis": "§3 attributed reproduction generally allowed, commercial reproduction requires prior contact. Specific restrictions prevail."
+    },
+    {
+      "source_id": "jp_chikyoren_pension_holdings",
+      "url": "https://www.chikyoren.or.jp/sosiki/aboutsite.html",
+      "proposed_state": "restricted_permission_required",
+      "basis": "§1 unauthorized use/republication prohibited."
+    },
+    {
+      "source_id": "au_supersa_funds_sa_options",
+      "url": "https://www.funds.sa.gov.au/website-terms-and-conditions/",
+      "proposed_state": "restricted_permission_required",
+      "basis": "§4 personal/noncommercial use only; distribution requires written approval."
+    },
+    {
+      "source_id": "au_gesb",
+      "url": "https://www.gesb.wa.gov.au/members/footer-content-pages/website-terms-and-conditions",
+      "proposed_state": "restricted_permission_required",
+      "basis": "Automatic or comparable manual copy/storage prohibited and adaptation/distribution requires specific consent."
+    },
+    {
+      "source_id": "hk_mpfa_scheme_reports",
+      "url": "https://www.mpfa.org.hk/en/copyright-notice",
+      "proposed_state": "restricted",
+      "basis": "Attribution and nonprofit-only reuse."
+    },
+    {
+      "source_id": "hk_trahk_daily_monthly_full_holdings",
+      "url": "https://www.trahk.com.hk/en-hk/trahk-fund/termsandconditions/",
+      "proposed_state": "restricted_permission_required",
+      "basis": "Commercial/public storage/reuse/derivatives require prior manager written consent."
+    },
+    {
+      "source_id": "sg_temasek_major_investments",
+      "url": "https://www.temasek.com.sg/en/site-services/terms",
+      "proposed_state": "restricted_permission_required",
+      "basis": "Automated/manual search-monitor-copy requires prior written permission except legally permitted."
+    }
+  ]
+}
