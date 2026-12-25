@@ -131,6 +131,18 @@ def validate(raw, reviewed_blob_sha):
             and currency == "EUR" and row["source_scale"] == 1000
             and extra.get((group, metric)) == (row["source_label"], row["source_page"])
         )
+        # Exact independently reviewed Takeda annual audited rows, JPY millions.
+        takeda_extra = {
+            ("balance", "inventory"): ("Inventories", "F-7"),
+            ("balance", "goodwill"): ("Goodwill", "F-7"),
+            ("balance", "cash_and_equivalents"): ("Cash and cash equivalents", "F-7"),
+            ("cashflow", "depreciation_amortization"): ("Depreciation and amortization", "F-12"),
+        }
+        extra_match = extra_match or (
+            cik == "0001395064" and accession == "0001395064-26-000177"
+            and currency == "JPY" and row["source_scale"] == 1000000
+            and takeda_extra.get((group, metric)) == (row["source_label"], row["source_page"])
+        )
         if (metric not in GROUPS.get(group, set()) and not extra_match) or not re.fullmatch(r"[A-Z]{3}", currency):
             raise ValueError("unsupported metric or currency")
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))

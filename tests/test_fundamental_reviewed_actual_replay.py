@@ -37,11 +37,12 @@ BATCHES = (
     ("0001033767", "TWD", "926d091ec46e47dad37c05828441b72128f7a8da", 52),
     ("0000889132", "KRW", "be0722ee9c131be649a0b3ad4b8dd1329fddc284", 52),
     ("0001648416", "EUR", "2b9c25fa73548788893e13365d19378953a7f221", 58),
+    ("0001395064", "JPY", "f7d3eee13ce00586afeee86700a1f77c2f64010c", 62),
 )
 
 
 class ReviewedActualBatchReplay(unittest.TestCase):
-    def test_exact_twenty_issuer_replay(self):
+    def test_exact_twenty_one_issuer_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = connect(pathlib.Path(tmp) / "reviewed.sqlite")
             self.addCleanup(db.close)
@@ -386,10 +387,38 @@ class ReviewedActualBatchReplay(unittest.TestCase):
                             self.assertNotIn("assets", obs)
                             self.assertNotIn("inventory", obs)
                             self.assertNotIn("cash_and_equivalents", obs)
+                    if cik == "0001395064":
+                        obs = {x["metric"]: x for x in view["observations"]}
+                        self.assertEqual(obs["eps_basic"]["unit"], "JPY/shares")
+                        self.assertEqual(obs["net_income"]["scope"], "parent_attributable")
+                        self.assertEqual(obs["net_income_consolidated"]["scope"], "including_noncontrolling")
+                        for metric in ("capital_expenditure", "cash_change", "income_tax_expense"):
+                            self.assertNotIn(metric, obs)
+                        self.assertNotIn("free_cash_flow", view["derived"])
+                        # Note 2: source figures rounded to JPY millions.
+                        delta = int(obs["cash_end"]["value"]) - int(obs["cash_begin"]["value"])
+                        flows = sum(int(obs[k]["value"]) for k in
+                                    ("operating_cash_flow", "investing_cash_flow",
+                                     "financing_cash_flow", "cash_fx_effect"))
+                        self.assertLessEqual(abs(delta - flows), 1000000)
+                        if period == "2026-03-31":
+                            expected = {"revenue": "4505720000000", "net_income": "-152390000000",
+                                        "net_income_consolidated": "-152125000000",
+                                        "assets": "15511506000000", "inventory": "1396620000000",
+                                        "goodwill": "5809010000000", "cash_end": "595054000000",
+                                        "depreciation_amortization": "721127000000", "eps_basic": "-96.75"}
+                            for metric, value in expected.items():
+                                self.assertEqual(obs[metric]["value"], value)
+                            self.assertEqual(obs["cash_and_equivalents"]["value"], obs["cash_end"]["value"])
+                            self.assertNotEqual(obs["cash_and_equivalents"]["scope"], obs["cash_end"]["scope"])
+                            self.assertIn("current_ratio", view["derived"])
+                        if period == "2024-03-31":
+                            self.assertNotIn("assets", obs)
+                            self.assertNotIn("inventory", obs)
                     views += 1
-            self.assertEqual(total, 982)
-            self.assertEqual(views, 58)
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 982)
+            self.assertEqual(total, 1044)
+            self.assertEqual(views, 61)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 1044)
             self.assertEqual(db.execute("SELECT count(*) FROM fact").fetchone()[0], 0)
             # Simulate an older candidate's cash scope. Loading the same pinned
             # bytes must fail atomically rather than duplicate an observation.
@@ -399,7 +428,7 @@ class ReviewedActualBatchReplay(unittest.TestCase):
             raw = (root / "0000715153.json").read_bytes()
             with self.assertRaisesRegex(ValueError, "scope contract changed"):
                 load_reviewed_batch(db, raw, "45e29b4de8d9c81be2af6b4995ce97b8939ab36c")
-            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 982)
+            self.assertEqual(db.execute("SELECT count(*) FROM reviewed_filed_line").fetchone()[0], 1044)
 
 
 
