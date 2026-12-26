@@ -1,0 +1,35 @@
+name: Bounded MNB Q3 OTP and Q1 SPP issuer scope
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'scripts/stage_mnb_issuer_quarterly_scopes.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'intl-owner-mnb-otp-spp-r43-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Fixture tests
+        run: python -m unittest discover -s tests -p test_mnb_issuer_quarterly_scopes.py -v
+      - name: Install public PDF reader
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Acquisition and exact replay
+        run: |
+          command -v pdftotext
+          python scripts/stage_mnb_issuer_quarterly_scopes.py /tmp/mnb-r43
+          python scripts/stage_mnb_issuer_quarterly_scopes.py /tmp/mnb-r43
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-issuer-quarterly-r43
+          path: /tmp/mnb-r43
+          if-no-files-found: error
+          retention-days: 90
