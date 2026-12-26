@@ -1,0 +1,37 @@
+name: Verify annual Strategic Equity Capital FCA public report
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'scripts/stage_trust_strategic_equity_r45.py'
+      - 'tests/test_trust_strategic_equity_r45.py'
+      - '.github/workflows/stage-international-trust-strategic-equity-r45.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-trust-strategic-equity-r45-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_tr1_sample.py
+            scripts/stage_trust_strategic_equity_r45.py
+            tests/test_trust_strategic_equity_r45.py
+      - name: Bound tests and source GET with immutable replay
+        run: |
+          python -m unittest discover -s tests -p 'test_trust_strategic_equity_r45.py' -v
+          python scripts/stage_trust_strategic_equity_r45.py trust-stage
+          python scripts/stage_trust_strategic_equity_r45.py trust-stage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strategic-equity-r45-stage-${{ github.run_id }}
+          path: trust-stage
+          retention-days: 90

@@ -1,0 +1,268 @@
+{
+  "archive_crc_verified": true,
+  "artifact_bytes": 9849,
+  "artifact_expires_at": "2027-03-26",
+  "artifact_id": 17897273301,
+  "artifact_sha256": "a1783132a0f48880c4867143e389fb2d6aceaec8eeee97789e2828dd5b47ed9a",
+  "canonical_eligible_rows": 0,
+  "cumulative_raw_complete_scopes": 15,
+  "cumulative_raw_documents": 14,
+  "cumulative_raw_plus_indexed_security_rows": 812,
+  "cumulative_raw_security_rows": 758,
+  "cumulative_valuation_date_count": 9,
+  "head_sha": "e5d85091b6244ee4b77dd2fef7587160921e0ad7",
+  "independent_exact_replay_files": 7,
+  "independent_manifest_payload_checks": 6,
+  "independent_quoted_equity_tuples": 16,
+  "indexed_distinct_murray_rows": 54,
+  "job_id": 160498601116,
+  "manifest": {
+    "canonical_merge_performed": false,
+    "counts": {
+      "entities": 1,
+      "positions": 16,
+      "quarantined": 16,
+      "securities": 16,
+      "source_documents": 1
+    },
+    "files": {
+      "entities.jsonl": {
+        "bytes": 225,
+        "rows": 1,
+        "sha256": "a994120105718147d5f45480deb3421bbb14d5f9d129726c05fb83f957669d96"
+      },
+      "positions.jsonl": {
+        "bytes": 22143,
+        "rows": 16,
+        "sha256": "438947805afed01c2ea276cb50c6519a00afc5e489e38d94fcfe29e1f1ed82d7"
+      },
+      "quarantine.jsonl": {
+        "bytes": 4624,
+        "rows": 16,
+        "sha256": "c4c8799f8904ffddde83e121e4de29ee9ddf6f4a2788b2f242e16d546338fa99"
+      },
+      "securities.jsonl": {
+        "bytes": 3935,
+        "rows": 16,
+        "sha256": "2b6d9991c1d80b00d1cd6cf42f30cf0f388a0eac8420e59db106b0ff6ca55d6e"
+      },
+      "source.json": {
+        "bytes": 5295,
+        "rows": null,
+        "sha256": "cbd1117529d0960104a3b3c9dcd951680d50c6d946f01afa7fa01bee2e916a94"
+      },
+      "source_documents.jsonl": {
+        "bytes": 1218,
+        "rows": 1,
+        "sha256": "446d1958fec36162cd6852625c49d0fce1fa47040a5af1435b93635e9081f79e"
+      }
+    },
+    "handoff_owner": "issue-75-centralized-ownership",
+    "retrieved_at": "2026-12-26T06:52:46.134715+00:00",
+    "schema_version": "international-ownership-stage-v1",
+    "source": "fca_nsm_investment_trust",
+    "source_sha256": "cbd1117529d0960104a3b3c9dcd951680d50c6d946f01afa7fa01bee2e916a94"
+  },
+  "pr_number": 408,
+  "prior_get_count": 0,
+  "prior_pr": 407,
+  "prior_run_id": 51906058993,
+  "receipt": {
+    "attempted_records": 1,
+    "canonical_eligible_rows": 0,
+    "canonical_merge_performed": false,
+    "http_status": "200",
+    "position_observations": 16,
+    "quarantine_rows": 16,
+    "raw_payload_redistributed": false,
+    "raw_source_bytes": 616309,
+    "raw_source_sha256": "c6f52037f1352c54a5f12fe36f37065e048ff2d7cc8ec3b9c71188726212e2dc",
+    "reported_nav_gbp_thousands": 128941,
+    "reported_value_gbp_thousands": 121864,
+    "selection_denominator": 1,
+    "source": "fca_nsm_investment_trust",
+    "source_document_publication_date": null,
+    "source_elapsed_seconds": 1.0676588000000038,
+    "source_get_count": 1,
+    "source_record_id": "3917916e-d100-40ee-855b-682ec7489fce",
+    "source_url": "https://data.fca.org.uk/artefacts/NSM/PRN/3917916e-d100-40ee-855b-682ec7489fce.html",
+    "staged": {
+      "counts": {
+        "entities": 1,
+        "positions": 16,
+        "quarantined": 16,
+        "securities": 16,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_investment_trust/cbd1117529d0960104a3b3c9dcd951680d50c6d946f01afa7fa01bee2e916a94/manifest.json",
+      "manifest_sha256": "7cce1eaf98d6534047ab149f5811ddb0174ae7e62e2b43c988af33e6d543a99e",
+      "source_payload_sha256": "cbd1117529d0960104a3b3c9dcd951680d50c6d946f01afa7fa01bee2e916a94"
+    }
+  },
+  "receipt_bytes": 1250,
+  "receipt_sha256": "54988328495862a6efccaad975a9732f7f0b5704815acfa99856259bb41f2818",
+  "run_id": 51911810937,
+  "source_facts": {
+    "board_approval_date": "2026-09-22",
+    "fund": "Strategic Equity Capital plc",
+    "investment_total_gbp_thousands": 121864,
+    "latest_position_specific_amendment_date": null,
+    "nav_gbp_thousands": 128941,
+    "original_public_filing_date": null,
+    "portfolio_as_of_date": "2026-06-30",
+    "raw_source_sha256": "c6f52037f1352c54a5f12fe36f37065e048ff2d7cc8ec3b9c71188726212e2dc",
+    "retrieved_at": "2026-12-26T06:52:46.134715+00:00",
+    "rows": [
+      {
+        "cost_gbp_thousands": 7805,
+        "first_investment_month_reported": "Jul 2023",
+        "name": "TruFin",
+        "sector": "Technology",
+        "value_gbp_thousands": 16562,
+        "weight_invested_portfolio_pct": "13.6",
+        "weight_nav_pct": "12.9"
+      },
+      {
+        "cost_gbp_thousands": 11284,
+        "first_investment_month_reported": "Mar 2023",
+        "name": "Netcall",
+        "sector": "Technology",
+        "value_gbp_thousands": 13002,
+        "weight_invested_portfolio_pct": "10.7",
+        "weight_nav_pct": "10.1"
+      },
+      {
+        "cost_gbp_thousands": 10482,
+        "first_investment_month_reported": "Sep 2024",
+        "name": "Diaceutics",
+        "sector": "Healthcare",
+        "value_gbp_thousands": 11534,
+        "weight_invested_portfolio_pct": "9.5",
+        "weight_nav_pct": "8.9"
+      },
+      {
+        "cost_gbp_thousands": 16341,
+        "first_investment_month_reported": "Jun 2016",
+        "name": "Brooks Macdonald",
+        "sector": "Financial Services",
+        "value_gbp_thousands": 11050,
+        "weight_invested_portfolio_pct": "9.1",
+        "weight_nav_pct": "8.6"
+      },
+      {
+        "cost_gbp_thousands": 4037,
+        "first_investment_month_reported": "Jun 2024",
+        "name": "Costain Group",
+        "sector": "Industrial Goods & Services",
+        "value_gbp_thousands": 9065,
+        "weight_invested_portfolio_pct": "7.4",
+        "weight_nav_pct": "7.0"
+      },
+      {
+        "cost_gbp_thousands": 6274,
+        "first_investment_month_reported": "Jul 2025",
+        "name": "ActiveOps",
+        "sector": "Business Services",
+        "value_gbp_thousands": 9001,
+        "weight_invested_portfolio_pct": "7.4",
+        "weight_nav_pct": "7.0"
+      },
+      {
+        "cost_gbp_thousands": 8481,
+        "first_investment_month_reported": "Dec 2023",
+        "name": "Everplay Group",
+        "sector": "Technology",
+        "value_gbp_thousands": 8952,
+        "weight_invested_portfolio_pct": "7.3",
+        "weight_nav_pct": "6.9"
+      },
+      {
+        "cost_gbp_thousands": 9617,
+        "first_investment_month_reported": "Dec 2014",
+        "name": "Tribal Group",
+        "sector": "Technology",
+        "value_gbp_thousands": 8361,
+        "weight_invested_portfolio_pct": "6.9",
+        "weight_nav_pct": "6.5"
+      },
+      {
+        "cost_gbp_thousands": 7716,
+        "first_investment_month_reported": "Oct 2020",
+        "name": "Fintel",
+        "sector": "Business Services",
+        "value_gbp_thousands": 7157,
+        "weight_invested_portfolio_pct": "5.9",
+        "weight_nav_pct": "5.6"
+      },
+      {
+        "cost_gbp_thousands": 3030,
+        "first_investment_month_reported": "Jul 2019",
+        "name": "XPS Pensions Group",
+        "sector": "Business Services",
+        "value_gbp_thousands": 6508,
+        "weight_invested_portfolio_pct": "5.3",
+        "weight_nav_pct": "5.0"
+      },
+      {
+        "cost_gbp_thousands": 8218,
+        "first_investment_month_reported": "Oct 2024",
+        "name": "Next 15 Group",
+        "sector": "Business Services",
+        "value_gbp_thousands": 6284,
+        "weight_invested_portfolio_pct": "5.2",
+        "weight_nav_pct": "4.9"
+      },
+      {
+        "cost_gbp_thousands": 6034,
+        "first_investment_month_reported": "Aug 2025",
+        "name": "Watkin Jones",
+        "sector": "Business Services",
+        "value_gbp_thousands": 3920,
+        "weight_invested_portfolio_pct": "3.2",
+        "weight_nav_pct": "3.0"
+      },
+      {
+        "cost_gbp_thousands": 26451,
+        "first_investment_month_reported": "Mar 2022",
+        "name": "Iomart Group",
+        "sector": "Technology",
+        "value_gbp_thousands": 3509,
+        "weight_invested_portfolio_pct": "2.9",
+        "weight_nav_pct": "2.7"
+      },
+      {
+        "cost_gbp_thousands": 3528,
+        "first_investment_month_reported": "Apr 2026",
+        "name": "Elixirr International",
+        "sector": "Business Services",
+        "value_gbp_thousands": 3203,
+        "weight_invested_portfolio_pct": "2.6",
+        "weight_nav_pct": "2.5"
+      },
+      {
+        "cost_gbp_thousands": 2297,
+        "first_investment_month_reported": "Apr 2026",
+        "name": "Eagle Eye Solutions",
+        "sector": "Technology",
+        "value_gbp_thousands": 2486,
+        "weight_invested_portfolio_pct": "2.0",
+        "weight_nav_pct": "1.9"
+      },
+      {
+        "cost_gbp_thousands": 1292,
+        "first_investment_month_reported": "May 2026",
+        "name": "Ten Lifestyle Group",
+        "sector": "Business Services",
+        "value_gbp_thousands": 1270,
+        "weight_invested_portfolio_pct": "1.0",
+        "weight_nav_pct": "1.0"
+      }
+    ],
+    "scope": "complete named quoted-equity investments schedule; cash and liquidity excluded; no portfolio lookthrough",
+    "source_document_publication_date": null,
+    "source_frequency": "annual_financial_report",
+    "source_html_bytes": 616309,
+    "source_record_id": "3917916e-d100-40ee-855b-682ec7489fce",
+    "source_url": "https://data.fca.org.uk/artefacts/NSM/PRN/3917916e-d100-40ee-855b-682ec7489fce.html"
+  }
+}
