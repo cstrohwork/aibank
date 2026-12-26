@@ -83,7 +83,7 @@ async function projectionManifest(){
   if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>12000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
   const seen=new Set();
   for(const e of m.issuers){
-    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!e.name.trim()||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
+    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
     seen.add(e.cik);
   }
   return m;
@@ -125,10 +125,11 @@ function coverage(m){
   if(!m)return;
   const n=v=>Number.isFinite(v)?v.toLocaleString("en-US"):"—", c=m.generation?.counts||{};
   $("publishedIssuers").textContent=n(m.selected_issuer_count);
+  const unnamed=m.issuers.filter(e=>!e.name.trim()), unnamedEmpty=unnamed.filter(e=>!(e.coverage?.annual?.available>0)&&!(e.coverage?.quarterly?.available>0)).length;
   $("publishedFacts").textContent=n(c.stored_facts);
   for(const f of ["annual","quarterly"])$(f+"Coverage").textContent=n(m.issuers.filter(e=>e.coverage?.[f]?.available>0).length);
   $("generationBadge").textContent="Published";
-  $("projectionStatus").textContent="Generation "+m.generation.sha256.slice(0,12)+" · data cutoff "+m.as_of+" · "+n(c.stored_statements)+" source-rendered statement tables · "+n(c.stored_market_inputs)+" dated market inputs. Annual and quarterly coverage indicate at least one normalized metric, not a complete statement.";
+  $("projectionStatus").textContent="Generation "+m.generation.sha256.slice(0,12)+" · data cutoff "+m.as_of+" · "+n(c.stored_statements)+" source-rendered statement tables · "+n(c.stored_market_inputs)+" dated market inputs. Annual and quarterly coverage indicate at least one normalized metric, not a complete statement."+(unnamed.length?" "+n(unnamed.length)+" catalog entries lack reported issuer names; "+n(unnamedEmpty)+" of these have no supported normalized annual or quarterly observations. Missing names are explicitly marked; index membership does not establish financial coverage.":"");
   const release=m.database_release; if(release){try{const u=new URL(release.url);if(u.protocol==="https:"&&u.hostname==="github.com"&&u.pathname.startsWith("/cstrohwork/aibank/releases/tag/")&&shaPattern.test(release.sha256)){const a=node("a","Download normalized SQLite database and release manifest");a.href=u.href;a.target="_blank";a.rel="noopener";$("projectionStatus").append(node("br"),a,node("span"," · "+n(release.part_count)+" compressed parts, "+n(release.bytes)+" uncompressed bytes. Website displays issuer read views; the release is the full normalized SQL generation."));}}catch{}}
   const market=m.listed_coverage;
   if(market){
@@ -314,6 +315,8 @@ function search(reset=true){const q=$("issuerSearch").value.trim().toUpperCase()
  if(searchOffset+24<rows.length){const next=node("button","More results");next.onclick=()=>{searchOffset+=24;search(false)};box.append(next)}
  if(!rows.length)box.append(node("span","No matching issuers"))
 }
+// Missing issuer names are not evidence of identity; retain the pinned CIK and label the absence.
+function projectedIssuer(e){return {cik:e.cik,ticker:e.ticker,name:e.name.trim()||"Issuer name unavailable (CIK "+e.cik+")",published:true}}
 async function initialize(){
   const legacy=async()=>{const r=await fetch("../data/fundamentals/model_data.json");if(!r.ok)throw Error("Legacy index unavailable");const d=await r.json();if(!Array.isArray(d.securities))throw Error("Invalid legacy index");return d.securities};
   const [p,l]=await Promise.allSettled([projectionManifest(),legacy()]);
@@ -322,7 +325,7 @@ async function initialize(){
   if(l.status!=="fulfilled"&&!projected.length)throw Error("Issuer index unavailable"+(p.status==="rejected"?": "+p.reason.message:""));
   activeManifest=p.status==="fulfilled"?p.value:null;if(activeManifest)coverage(activeManifest);else{$("generationBadge").textContent="Unavailable";$("projectionStatus").textContent="Published normalized generation unavailable; legacy coverage is not equivalent."}
   const known=new Set(projected.map(e=>e.cik)), unique=new Map();for(const e of rows)if(e.cik&&!known.has(e.cik)&&!unique.has(e.cik))unique.set(e.cik,e);
-  data={securities:[...projected.map(e=>({cik:e.cik,ticker:e.ticker,name:e.name,published:true})),...unique.values()]};searchScope=" · "+projected.length.toLocaleString()+" published issuer views";
+  data={securities:[...projected.map(projectedIssuer),...unique.values()]};searchScope=" · "+projected.length.toLocaleString()+" published issuer views";
   if(l.status!=="fulfilled")searchScope=p.value?.production_scope?" · Search among "+projected.length+" published cached issuers; legacy universe unavailable.":" · Search limited to "+projected.length+" staged issuers; legacy universe unavailable.";
   $("issuerSearch").disabled=false;$("issuerSearch").addEventListener("input",()=>search());search();
   const a=data.securities.find(s=>s.ticker==="AAPL")||data.securities[0];if(a)await select(a);

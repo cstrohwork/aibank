@@ -26,7 +26,8 @@ BLOCKED_OUTCOMES = {
 CSV_FIELDS = (
     "manifest_sha256", "lane", "reporter_id", "security_id", "portfolio_date", "view", "cutoff_date",
     "excluded_missing_acceptance", "event_filing_date", "knowledge_date", "status", "lineage_limits",
-    "first_public_filing_date", "last_position_update_filing_date", "latest_source_filing_date",
+    "initial_public_filing_date", "initial_public_filing_accession", "first_public_filing_date",
+    "last_position_update_filing_date", "latest_source_filing_date",
     "transaction_date", "source_accession", "source_row", "source_revision", "source_public_filing_date",
     "accepted_at", "shares", "value_usd", "source_url", "normalized_sha256", "event_filings",
 )
@@ -66,6 +67,14 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
               AND (? IS NULL OR {event_date} <= ?)
         ORDER BY filing_date, accepted_at NULLS LAST, accession
     """, [lane, reporter_id, portfolio_date, cutoff, cutoff]).fetchall()
+    undated_count = 0
+    first_undated_filing = None
+    if knowledge:
+        undated_count, first_undated_filing = db.execute("""
+            SELECT count(*), min(filing_date) FROM filings
+            WHERE family = ? AND reporter_id = ? AND report_date = ?
+                  AND filing_date <= ? AND accepted_at IS NULL
+        """, [lane, reporter_id, portfolio_date, known_through]).fetchone()
     filings_by_date = {}
     for row in filings:
         filings_by_date.setdefault(row[6], []).append(row[0])
@@ -90,6 +99,8 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     identity_changes = {}
     first = last_update = previous = None
     uncertain = False
+    initial_source = initial_instrument = None
+    initial_gap = False
     visible = set()
     for day, same_day in sorted(filings_by_date.items()):
         visible.update(same_day)
@@ -163,6 +174,19 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
                 status = "unchanged_amounts"
             previous = instrument, amounts, row[6]
 
+        unresolved = status in {"unresolved", "lineage_unresolved"}
+        if initial_source is None:
+            # A prior unresolved state could already contain this position.
+            if unresolved or len(same_day) > 1 or (first_undated_filing and first_undated_filing <= day):
+                initial_gap = True
+            if status == "first_disclosed" and not initial_gap and all(instrument):
+                initial_source, initial_instrument = sources[0], instrument
+            elif sources:
+                initial_gap = True
+        elif len(sources) == 1 and not unresolved and instrument != initial_instrument:
+            initial_gap = True
+        initial = None if unresolved or initial_gap else initial_source
+
         if sources and not starts_with_original:
             blocked.append("missing_original_filing")
         if len(same_day) > 1:
@@ -174,6 +198,8 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
             "filing_accessions": same_day,
             "status": status,
             "lineage_limits": blocked,
+            "initial_public_filing_date": initial["public_filing_date"] if initial else None,
+            "initial_public_filing_accession": initial["accession"] if initial else None,
             "first_public_filing_date": first,
             "last_position_update_filing_date": last_update,
             "latest_source_filing_date": sources[0]["public_filing_date"] if len(sources) == 1 else None,
@@ -196,11 +222,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     }
     if knowledge:
         result["known_through"] = known_through
-        result["excluded_missing_acceptance"] = db.execute("""
-            SELECT count(*) FROM filings
-            WHERE family = ? AND reporter_id = ? AND report_date = ?
-                  AND filing_date <= ? AND accepted_at IS NULL
-        """, [lane, reporter_id, portfolio_date, known_through]).fetchone()[0]
+        result["excluded_missing_acceptance"] = undated_count
     return result
 
 
@@ -225,7 +247,8 @@ def write_history_csv(result, manifest_sha256, output):
         event_filings = [by_accession[accession] for accession in event.get("filing_accessions", [])]
         metadata = {
             **context,
-            **{key: event.get(key) for key in ("knowledge_date", "status", "first_public_filing_date",
+            **{key: event.get(key) for key in ("knowledge_date", "status", "initial_public_filing_date",
+                                               "initial_public_filing_accession", "first_public_filing_date",
                                                "last_position_update_filing_date", "latest_source_filing_date",
                                                "transaction_date")},
             "event_filing_date": event.get("filing_date"),

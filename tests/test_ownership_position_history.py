@@ -79,6 +79,9 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertEqual(update["source_accession"], "0000000001-26-000002")
         self.assertEqual(removed["status"], "no_position_in_effective_filing")
         self.assertEqual(removed["shares"], "")
+        self.assertEqual(removed["initial_public_filing_date"], "2026-11-10")
+        self.assertEqual(removed["initial_public_filing_accession"], "0000000001-26-000001")
+        self.assertEqual(removed["first_public_filing_date"], "")
         self.assertEqual(removed["source_accession"], "")
         trigger, = json.loads(removed["event_filings"])
         self.assertEqual(trigger["accession"], "0000000001-26-000003")
@@ -256,6 +259,29 @@ class PositionHistoryTests(unittest.TestCase):
         record = self.read()["latest"]
         self.assertEqual(record["first_public_filing_date"], date(2026, 11, 25))
         self.assertIsNone(record["last_position_update_filing_date"])
+        self.assertEqual(record["initial_public_filing_date"], date(2026, 11, 10))
+        self.assertEqual(record["initial_public_filing_accession"], "0000000001-26-000001")
+
+    def test_reappearance_with_changed_class_cannot_inherit_initial_disclosure(self):
+        self.load(1, "2026-11-10", [(KDP, "3", "90")])
+        self.load(2, "2026-11-20", [(NVDA, "10", "200")], revision="RESTATEMENT")
+        self.load(3, "2026-11-25", [(KDP, "4", "99")], revision="RESTATEMENT",
+                  share_class="PREFERRED")
+        self.assertEqual(self.read(cutoff="2026-11-20")["latest"]["initial_public_filing_date"],
+                         date(2026, 11, 10))
+        result = self.read()["latest"]
+        self.assertIsNone(result["initial_public_filing_date"])
+        self.assertIsNone(result["initial_public_filing_accession"])
+
+    def test_knowledge_replay_holds_initial_if_an_earlier_filing_has_no_acceptance(self):
+        self.load(1, "2026-11-10", [(KDP, "3", "90")], lane="fund")
+        self.load(2, "2026-11-12", [(KDP, "4", "99")], lane="fund",
+                  accepted_at="2026-11-12T17:00:00+00:00")
+        result = self.read(lane="fund", known="2026-11-12")
+        self.assertEqual(result["excluded_missing_acceptance"], 1)
+        self.assertEqual(result["latest"]["first_public_filing_date"], date(2026, 11, 12))
+        self.assertIsNone(result["latest"]["initial_public_filing_date"])
+        self.assertIsNone(result["latest"]["initial_public_filing_accession"])
 
 
 if __name__ == "__main__":

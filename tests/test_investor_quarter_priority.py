@@ -1,13 +1,22 @@
 """Current investor intake must complete before June-quarter and older backfill."""
+import datetime as dt
 import pathlib
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from sec_history import investor_intake_window, select_download_queue
 
 
 class InvestorQuarterPriorityTests(unittest.TestCase):
+    def setUp(self):
+        # Intake windows are filing dates; pin the quarter so this test remains
+        # deterministic across CI dates and does not imply portfolio coverage.
+        clock = patch('sec_history.dt.datetime', wraps=dt.datetime)
+        self.addCleanup(clock.stop)
+        clock.start().now.return_value = dt.datetime(2026, 12, 22, 23, tzinfo=dt.timezone.utc)
+
     def rows(self):
         return [
             dict(accession='current', form='13F-HR', filing_date='2026-11-12'),
@@ -61,7 +70,7 @@ class InvestorQuarterPriorityTests(unittest.TestCase):
                             ('2026-07-01', '2026-06-30'), ('2026-06-30', '2026-03-31')]:
             self.assertEqual(investor_intake_window({'filing_date': day}), period)
 
-    def test_older_2025_window_yields_to_requested_2026_and_december_baseline(self):
+    def test_owner_backfill_order_after_completed_june(self):
         rows = self.rows() + [
             dict(accession='sep25', form='13F-HR', filing_date='2025-11-14'),
             dict(accession='dec25', form='13F-HR', filing_date='2026-02-13')]
@@ -69,6 +78,7 @@ class InvestorQuarterPriorityTests(unittest.TestCase):
         for accession, period in [('old', '2026-03-31'), ('dec25', '2025-12-31'), ('sep25', '2025-09-30')]:
             available = [row for row in rows if row['accession'] not in state]
             queue, plan = select_download_queue(rows, state, available, 10)
+            self.assertEqual(plan['priority_order'], ['2026-09-30', '2026-06-30', '2026-03-31', '2025-12-31', '2025-09-30', 'historical'])
             self.assertEqual(plan['active_target_report_date'], period)
             self.assertEqual(queue[0]['accession'], accession)
             state[accession] = {'status': 'archived'}

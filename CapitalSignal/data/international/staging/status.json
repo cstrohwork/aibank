@@ -1,0 +1,82 @@
+{
+  "as_of": "2026-12-23T01:47:00-05:00",
+  "canonical_merge": {
+    "owner": "issue-75-centralized-ownership",
+    "performed": false,
+    "released": false
+  },
+  "coverage": {
+    "fca_tr1_market_denominator": null,
+    "fca_tr1_records_staged": 1,
+    "fund_provider_sources_selected": 1,
+    "fund_provider_staged_records": 4381,
+    "jurisdictions_with_production_records": 0,
+    "priority_jurisdictions_planned": 7,
+    "jurisdictions_with_staging_records": 2,
+    "afm_2026_disclosure_components_staged": 80492,
+    "afm_2026_notification_groups": 3515
+  },
+  "latest_batch": {
+    "source": "afm_substantial_holdings_register",
+    "source_record_id": "afm-full-export-51268510939",
+    "source_url": "https://www.afm.nl/export.aspx?format=csv&type=1331d46f-3fb6-4a36-b903-9584972675af",
+    "source_sha256": "9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202",
+    "source_last_update_date": "2026-12-23",
+    "selection_since": "2026-01-01",
+    "original_public_filing_date": null,
+    "latest_position_specific_amendment_date": null,
+    "trade_date": null,
+    "native_currency": null,
+    "native_currency_basis": "not_reported",
+    "positions": 80492,
+    "notification_groups": 3515,
+    "entities": 208,
+    "securities": 451,
+    "quarantined": 4,
+    "canonical_merge_performed": false,
+    "workflow_run": "https://github.com/cstrohwork/aibank/actions/runs/51268510939",
+    "handoff_artifact": "https://github.com/cstrohwork/aibank/actions/runs/51268510939/artifacts/17635034590",
+    "artifact_manifest_digests_verified": true
+  },
+  "schema_version": "international-ownership-stage-status-v1",
+  "sources": {
+    "environment_agency_pension_fund": {
+      "adapter": "implemented_and_validated",
+      "coverage_type": "full_disclosed_fund_holdings",
+      "latest_listed_portfolio_date": "2026-06-30",
+      "license": "Open Government Licence v3.0",
+      "production_rows": 0,
+      "retrieval_status": "retrieved_valid_xlsx",
+      "staged_verified_rows": 4381,
+      "staged_security_observations": 4358,
+      "quarantined_rows": 490,
+      "source_sha256": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
+      "native_currency": "GBP",
+      "native_currency_basis": "reported_market_value_header",
+      "canonical_handoff_status": "raw source artifact ready; regenerate normalized JSONL with merged adapter before #75 import"
+    },
+    "fca_nsm_tr1": {
+      "adapter": "implemented",
+      "coverage_type": "threshold_disclosure_not_full_portfolio",
+      "production_rows": 0,
+      "staged_verified_rows": 1
+    },
+    "afm_substantial_holdings_register": {
+      "adapter": "implemented_and_validated",
+      "jurisdiction": "NL",
+      "coverage_type": "threshold_disclosure_not_full_portfolio",
+      "source_last_update_date": "2026-12-23",
+      "selection_since": "2026-01-01",
+      "production_rows": 0,
+      "staged_verified_rows": 80492,
+      "staged_notification_groups": 3515,
+      "staged_entity_observations": 208,
+      "staged_security_observations": 451,
+      "quarantined_rows": 4,
+      "source_sha256": "9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202",
+      "parent_rollups": "unknown_not_inferred",
+      "aggregation_eligibility": "withheld_pending_notification_and_share_class_reconciliation",
+      "canonical_handoff_status": "artifact ready for issue #75 reconciliation; canonical import and release unverified"
+    }
+  }
+}
