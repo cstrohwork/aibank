@@ -7,6 +7,7 @@ import pathlib
 import re
 import subprocess
 import tempfile
+import zlib
 
 PART_BYTES=512*1024*1024
 def run(*args):
@@ -16,6 +17,42 @@ def sha(path):
         return hashlib.file_digest(stream,"sha256").hexdigest()
 def metadata(path):
     return {"name":path.name,"bytes":path.stat().st_size,"sha256":sha(path)}
+
+def verify_package(parts, snapshot):
+    """Restore the single gzip stream in bounded memory and verify SQL identity."""
+    expected_size = snapshot["bytes"]
+    expected_digest = snapshot["sha256"]
+    if type(expected_size) is not int or expected_size < 1 or not parts:
+        raise ValueError("invalid SQL restoration bounds")
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    digest = hashlib.sha256()
+    size = 0
+    block = 1024 * 1024
+    for i, part in enumerate(parts):
+        if (part.name != f"fundamentals.sqlite.gz.part-{i:03d}"
+                or part.is_symlink() or not part.is_file()
+                or not 1 <= part.stat().st_size <= PART_BYTES):
+            raise ValueError("invalid SQL part sequence")
+        with part.open("rb") as stream:
+            while chunk := stream.read(block):
+                while chunk:
+                    if decoder.eof:
+                        raise ValueError("trailing compressed SQL bytes")
+                    try:
+                        restored = decoder.decompress(chunk, block)
+                    except zlib.error as exc:
+                        raise ValueError("invalid compressed SQL stream") from exc
+                    size += len(restored)
+                    if size > expected_size:
+                        raise ValueError("restored SQL exceeds pinned size")
+                    digest.update(restored)
+                    if decoder.unused_data:
+                        raise ValueError("trailing compressed SQL bytes")
+                    chunk = decoder.unconsumed_tail
+    if not decoder.eof or size != expected_size or digest.hexdigest() != expected_digest:
+        raise ValueError("restored SQL differs from pinned snapshot")
+    return {"bytes": size, "sha256": digest.hexdigest()}
+
 
 def package(db_dir, output, pin):
     snapshot=json.loads((db_dir/"current.json").read_text())
@@ -34,6 +71,8 @@ def package(db_dir, output, pin):
     parts=sorted(output.glob("fundamentals.sqlite.gz.part-*"))
     if not parts or any(p.stat().st_size<1 or p.stat().st_size>PART_BYTES for p in parts):
         raise RuntimeError("invalid database release part inventory")
+    # Verify the actual compressed parts, not only the input database or part hashes.
+    verify_package(parts, snapshot)
     tag="fundamentals-sql-"+digest[:24]
     identity={k:v for k,v in snapshot.items() if k not in ("published_at","previous_database")}
     manifest={"schema_version":1,"tag":tag,"database":identity,"source_input_fingerprint":pin,

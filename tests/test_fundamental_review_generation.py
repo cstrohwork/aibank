@@ -197,5 +197,81 @@ class ReviewGenerationTests(unittest.TestCase):
         self.assertIn("steps.review.outputs.ready == 'true'", uploads[0])
 
 
+class SQLPackageRestorationTests(unittest.TestCase):
+    def test_actual_sql_package_and_multichunk_restoration(self):
+        import gzip
+        import sqlite3
+        from publish_fundamentals_database import package, verify_package
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db_dir, output, split_dir = (root / n for n in ("db", "output", "split"))
+            for path in (db_dir, output, split_dir):
+                path.mkdir()
+            sqlite = db_dir / "fixture.sqlite"
+            with sqlite3.connect(sqlite) as connection:
+                connection.execute("CREATE TABLE facts(value BLOB)")
+                connection.execute("INSERT INTO facts VALUES (?)", (b"x" * 4_000_000,))
+            connection.close()
+            raw = sqlite.read_bytes()
+            snapshot = {"bytes": len(raw), "sha256": transport.sha(raw),
+                        "source_revision": "b" * 40}
+            snapshot["database"] = "fundamentals-" + snapshot["sha256"] + ".sqlite"
+            sqlite.rename(db_dir / snapshot["database"])
+            (db_dir / "current.json").write_text(json.dumps(snapshot))
+            manifest = package(db_dir, output, "d" * 64)
+            actual = [output / row["name"] for row in manifest["parts"]]
+            expected = {k: snapshot[k] for k in ("bytes", "sha256")}
+            self.assertEqual(verify_package(actual, snapshot), expected)
+            packed = gzip.compress(raw, mtime=0)
+            paths = [split_dir / f"fundamentals.sqlite.gz.part-{i:03d}" for i in range(3)]
+
+            def split(blob):
+                for path, data in zip(paths, (blob[:3], blob[3:-4], blob[-4:])):
+                    path.write_bytes(data)
+
+            split(packed)
+            self.assertEqual(verify_package(paths, snapshot), expected)
+            adverse = [
+                ("wrong bytes", gzip.compress(b"y" * len(raw)), snapshot, paths),
+                ("truncated", packed[:-2], snapshot, paths),
+                ("trailing", packed + b"x", snapshot, paths),
+                ("second member", packed + gzip.compress(b""), snapshot, paths),
+                ("too large", packed, dict(snapshot, bytes=len(raw)-1), paths),
+                ("reordered", packed, snapshot, paths[::-1]),
+                ("missing", packed, snapshot, paths[:2]),
+            ]
+            for label, blob, pin, order in adverse:
+                with self.subTest(label=label):
+                    split(blob)
+                    with self.assertRaises(ValueError):
+                        verify_package(order, pin)
+            split(packed)
+            self.assertEqual(verify_package(paths, snapshot), expected)
+
+    def test_package_cannot_emit_manifest_after_restoration_failure(self):
+        import sqlite3
+        from publish_fundamentals_database import package
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db_dir, output = root / "db", root / "output"
+            db_dir.mkdir()
+            output.mkdir()
+            sqlite = db_dir / "fixture.sqlite"
+            with sqlite3.connect(sqlite) as connection:
+                connection.execute("CREATE TABLE facts(value INTEGER)")
+            connection.close()
+            raw = sqlite.read_bytes()
+            snapshot = {"bytes": len(raw), "sha256": transport.sha(raw),
+                        "source_revision": "b" * 40}
+            snapshot["database"] = "fundamentals-" + snapshot["sha256"] + ".sqlite"
+            sqlite.rename(db_dir / snapshot["database"])
+            (db_dir / "current.json").write_text(json.dumps(snapshot))
+            with patch("publish_fundamentals_database.verify_package",
+                       side_effect=ValueError("restored SQL differs")):
+                with self.assertRaisesRegex(ValueError, "restored SQL differs"):
+                    package(db_dir, output, "d" * 64)
+            self.assertFalse((output / "database-manifest.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
