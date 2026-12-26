@@ -1,30 +1,33 @@
 """Workspace integration: raw rollback and explicit gzip transport, no network."""
 import pathlib
 import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import security_fundamentals_transport_probe as producer
 
 
 class ProjectionTransportWorkspaceTests(unittest.TestCase):
     def test_exact_transport_and_raw_rollback(self):
         script = r"""
 const fs = require("node:fs"), vm = require("node:vm"), assert = require("node:assert/strict");
-const {pathToFileURL} = require("node:url"), {createHash,webcrypto} = require("node:crypto");
-const {gzipSync} = require("node:zlib");
+const {pathToFileURL} = require("node:url"), {webcrypto} = require("node:crypto");
 const source = fs.readFileSync(process.argv[1], "utf8");
 const cut = source.indexOf('for(const t of ["Financial Summary","Income Statement"');
 assert(cut > 0);
-const cik = "0000320193", as_of = "2026-12-26";
-const generation = {sha256:"a".repeat(64),source_revision:"b".repeat(40)};
-const view = frequency => ({normalized:{cik,period_type:frequency,as_of},summary:{cik},filed:[]});
-const value = {schema_version:1,issuer:{cik},as_of,generation,views:{annual:view("annual"),quarterly:view("quarterly")}};
-const hash = bytes => createHash("sha256").update(bytes).digest("hex");
-const raw = Buffer.from(JSON.stringify(value)), packed = gzipSync(raw);
-const entry = {cik,name:"Apple",ticker:"AAPL",sha256:hash(raw),bytes:raw.length,file:cik+"-"+hash(raw)+".json"};
-const transport = {transport_file:entry.file+".gz",transport_bytes:packed.length,transport_sha256:hash(packed),transport_encoding:"gzip"};
-const base = {schema_version:1,generation,as_of,selected_issuer_count:1,issuers:[entry]};
-const compressed = {...base,transport_schema_version:1,transport_status:"verified_gzip",issuers:[{...entry,...transport}]};
+// Consume actual bytes and indexes emitted by the Python review producer.
+const path = require("node:path"), rawDir = process.argv[3], reviewDir = process.argv[4];
+const base = JSON.parse(fs.readFileSync(path.join(rawDir,"manifest.json")));
+const compressed = JSON.parse(fs.readFileSync(path.join(reviewDir,"manifest.json")));
+const entry = base.issuers[0], transport = compressed.issuers[0], cik = entry.cik;
+const raw = fs.readFileSync(path.join(rawDir,entry.file));
+const packed = fs.readFileSync(path.join(reviewDir,transport.transport_file));
+const value = JSON.parse(raw);
+assert.equal(compressed.transport_status,"verified_gzip");
+assert.deepEqual(compressed.generation,base.generation);
 let fixture = base, payload = packed, headers = {}, requests = [];
 const elements = new Map();
 const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)}};
@@ -80,10 +83,42 @@ async function verify(){
 }
 verify().catch(e=>{console.error(e);process.exitCode=1});
 """
-        subprocess.run(["node","--experimental-vm-modules","-e",script,
-                        str(ROOT / "CapitalSignal/fundamentals/workspace.js"),
-                        str(ROOT / "CapitalSignal/fundamentals/projection-transport.mjs")],
-                       check=True,timeout=25)
+        # Synthetic statement-shaped payloads, not source-backed financial data.
+        # Each independent issuer fixture exercises producer -> actual decoder
+        # -> workspace, including failures and the unchanged raw rollback.
+        for cik, ticker in (("0001045810", "NVDA"), ("0000320193", "AAPL"),
+                            ("0001418135", "KDP"), ("0000064040", "SPGI")):
+            with self.subTest(ticker=ticker), tempfile.TemporaryDirectory() as tmp:
+                raw_dir = pathlib.Path(tmp) / "raw"
+                raw_dir.mkdir()
+                review = pathlib.Path(tmp) / "review"
+                generation = {"sha256": "a" * 64, "source_revision": "b" * 40}
+                as_of = "2026-12-26"
+                views = {frequency: {"normalized": {"cik": cik,
+                          "period_type": frequency, "as_of": as_of},
+                          "summary": {"cik": cik}, "filed": []}
+                         for frequency in ("annual", "quarterly")}
+                raw = producer.encoded({"schema_version": 1, "issuer": {"cik": cik},
+                    "as_of": as_of, "generation": generation, "views": views})
+                digest = producer.sha(raw)
+                name = cik + "-" + digest + ".json"
+                (raw_dir / name).write_bytes(raw)
+                index = producer.encoded({"schema_version": 1, "generation": generation,
+                    "as_of": as_of, "selected_issuer_count": 1,
+                    "issuers": [{"cik": cik, "ticker": ticker, "name": ticker,
+                                 "file": name, "sha256": digest, "bytes": len(raw)}]})
+                (raw_dir / "manifest.json").write_bytes(index)
+                result = producer.materialize_review_generation(raw_dir, review,
+                    expected_generation=generation["sha256"],
+                    expected_raw_manifest_sha256=producer.sha(index))
+                self.assertFalse(result["publication_allowed"])
+                self.assertEqual(result["verified_roundtrips"], 1)
+                subprocess.run(["node", "--experimental-vm-modules", "-e", script,
+                    str(ROOT / "CapitalSignal/fundamentals/workspace.js"),
+                    str(ROOT / "CapitalSignal/fundamentals/projection-transport.mjs"),
+                    str(raw_dir), str(review)], check=True, timeout=25)
+                self.assertEqual((raw_dir / "manifest.json").read_bytes(), index)
+                self.assertEqual((raw_dir / name).read_bytes(), raw)
 
 
 if __name__ == "__main__":
