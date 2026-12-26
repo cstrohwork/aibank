@@ -234,12 +234,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Narrow, independently reviewed source grammars. Preserve all previously
     # interpreted source notices: the exact printed notice + issuer + ISIN gates
     # together with literal clauses and arithmetic below control this recovery.
-    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324","226C1271") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
     reviewed_artisan = (notice_id=="226C1395" and issuer=="SODEXO" and pdf_isin=="FR0000121220")
     reviewed_ubs = notice_id in ("226C1502","226C1454","226C1357") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
     reviewed_trowe = notice_id=="226C1474" and issuer=="NEXITY" and pdf_isin=="FR0010112524"
     reviewed_fdj = notice_id=="226C1501" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"
+    # Four exact single-declaration GSI notices; the cited parent did not
+    # cross, so only the individual crossing can be emitted.
+    reviewed_gsi_single = ((notice_id in ("226C1278","226C1270") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+        or (notice_id in ("226C1277","226C1269") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
     start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj else START
     starts = list(start_pat.finditer(flat))
     if not starts:
@@ -260,6 +264,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     if issuer_alias:
         issuer_pattern = "(?:"+re.escape(issuer_alias)+"|"+issuer_pattern+")"
     amount = re.compile(r"("+NUM+r")\s*actions "+issuer_pattern+r"(?:\s*\d{1,2})? représentant (autant de|("+NUM+r")) droits de vote, soit ("+PCT+r")% du capital et (?:(?:("+PCT+r")% )?des droits de vote|des ("+PCT+r")% droits de vote)", re.I)
+    if reviewed_gsi_single:
+        # One source's layout shows the literal spacing "5,16 %".
+        amount = re.compile(amount.pattern.replace("%", r"\s?%"),amount.flags)
     # An attached source exclusion footnote can follow the word "actions".
     # It is handled separately, only with explicit matching mandate and note.
     amount_noted = re.compile(amount.pattern.replace(r"\s*actions ", r"\s*actions\d{1,2} "), re.I)
@@ -533,6 +540,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if fdj:
             individual_addressed=bool(re.search(r"détenir, (?:à cette date, )?individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
                 and re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
+        if reviewed_gsi_single:
+            individual_addressed=bool(len(starts)==1 and name=="Goldman Sachs International"
+                and re.match(r"^, la société Goldman Sachs International \(Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment)
+                and re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
+                and re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
+            if not individual_addressed:
+                reject("reviewed_single_individual_non_crossing_scope_not_corroborated",declaration_ordinal=i)
+                continue
         if not legal_form and not ms and not ubs and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
@@ -687,6 +702,22 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                            reported_narrative_equivalent_count=str(par_num),reported_narrative_voting_rights_total=str(par_vote),
                            reported_table_equivalent_count=str(qty(parent_table[0][0])),reported_table_voting_rights_total=str(qty(parent_table[0][2])),
                            reported_scope_policy="non-crossing aggregate not staged, independent individual crossing separately tested")
+            if reviewed_gsi_single:
+                parent_match=re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au ("+DATE+r"), indirectement",fragment)
+                parent_label="Total Goldman Sachs Group, Inc." if issuer=="FDJ UNITED" else "Total The Goldman Sachs Group, Inc."
+                parent_table=re.findall(r"(?m)^\s*"+re.escape(parent_label)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+                parent_amounts=list(amount.finditer(fragment[parent_match.start():].split("Au titre de l’article",1)[0])) if parent_match else []
+                if (not parent_match or french_date(parent_match[1])!=asof or len(parent_table)!=1
+                        or len(parent_amounts)!=1 or not re.search(r"(?m)^\s*Actions\s{2,}% capital\s{2,}Droits de vote\s{2,}% droits de vote\s*$",text)):
+                    reject("reviewed_single_non_crossing_parent_table_or_date_not_corroborated",declaration_ordinal=i)
+                    continue
+                par=parent_amounts[0]
+                par_num=qty(par[1]);par_vote=par_num if par[2].lower()=="autant de" else qty(par[3])
+                par_pct=(Decimal(par[4].replace(",",".")),Decimal((par[5] or par[6] or par[4]).replace(",",".")))
+                parent_values=(qty(parent_table[0][0]),Decimal(parent_table[0][1].replace(",",".")),qty(parent_table[0][2]),Decimal(parent_table[0][3].replace(",",".")))
+                if parent_values!=(par_num,par_pct[0],par_vote,par_pct[1]) or par_num<shares or par_vote<voting:
+                    reject("reviewed_single_non_crossing_parent_mismatched_source_literals",declaration_ordinal=i)
+                    continue
             four_match=(len(table)==1 and
                         (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))==(shares,cp,voting,vp))
             # Two-column combined table is separately supported only with the
