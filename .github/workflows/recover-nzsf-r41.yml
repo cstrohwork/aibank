@@ -1,0 +1,38 @@
+name: NZSF r41 same factual source recovery
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'scripts/recover_nzsf_r41.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-nzsf-r41-recovery-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Focused guards
+        run: python -m unittest discover -s tests -p test_nzsf_r41.py -v
+      - name: Retrieve exact same-run factual checkpoint, no source requests
+        uses: actions/download-artifact@v4
+        with:
+          name: nzsf-r41-source-issue75-51881033457
+          run-id: 51881033457
+          github-token: ${{ github.token }}
+          path: /tmp/nzsf-original
+      - name: Verify pins, reconcile all rows, replay
+        run: python scripts/recover_nzsf_r41.py /tmp/nzsf-original /tmp/nzsf-r41-recovery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nzsf-r41-recovered-issue75-${{ github.run_id }}
+          path: /tmp/nzsf-r41-recovery
+          if-no-files-found: error
+          retention-days: 90
