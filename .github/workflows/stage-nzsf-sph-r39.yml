@@ -1,0 +1,32 @@
+name: NZ Super Fund SPH bounded source r39
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - scripts/stage_nzsf_sph_r39.py
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-nzsf-sph-r39-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Offline preflight
+        run: python -m unittest discover -s tests -p test_stage_nzsf_sph_r39.py -v
+      - name: Bound source acquisition and exact local replay
+        run: python scripts/stage_nzsf_sph_r39.py --output /tmp/nzsf-r39
+      - name: Upload factual stage or explicit failure receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nzsf-sph-r39-source-stage-issue75-${{ github.run_id }}
+          path: /tmp/nzsf-r39
+          retention-days: 90
+          if-no-files-found: warn
