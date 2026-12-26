@@ -1,0 +1,72 @@
+{
+  "as_of": "2026-12-26",
+  "owner": "Global Fundamentals Worker",
+  "issues": [
+    57,
+    84,
+    21,
+    124
+  ],
+  "status": "corrected source stage; bridge-shaped review subset only",
+  "source_stage": {
+    "commit": "2a6d1eacd1e7ee682e24f6d5edc630a0898a1172",
+    "blob": "0b551cb4b7c15528ade89589135768d3cab20add",
+    "observations": 186,
+    "original_candidate_mappings": 54,
+    "held_cash_component_instant_corrections": 4
+  },
+  "review_subset": {
+    "commit": "f6131f63e1c098b896aac476b6d10cb72f768610",
+    "blob": "8b42e20d048b60f002e8cfb3c2a31298ee6933fa",
+    "path": "CapitalSignal/data/fundamentals_international/staging/0001009001/0001193125-26-116229-bridge-review.json",
+    "rows": 36,
+    "held": 150,
+    "statement_counts": {
+      "income": 20,
+      "balance": 10,
+      "cashflow": 6
+    },
+    "validator_commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+    "test": "Static mirrored contract preflight and exact Git readback; actual Python execution not performed",
+    "production_admitted": 0
+  },
+  "earlier_filing": {
+    "accession": "0001193125-26-049832",
+    "form": "6-K",
+    "filed": "2026-02-13",
+    "accepted_at": "2026-02-13 07:20:01",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526049832/d34107dex992.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526049832/0001193125-26-049832-index.htm",
+    "matched_candidate_amounts": 54,
+    "independent_review": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8095692477",
+    "source_page": null,
+    "raw_digest": null,
+    "production_admitted": false
+  },
+  "coverage": {
+    "prior_producer_candidate_vintages": 2418,
+    "issuer_periods": 127,
+    "producer_checks": 1142,
+    "sec_enterprises": 42,
+    "unresolved_local_lei": 3,
+    "incremental_economic_coverage": 0,
+    "denominator": null,
+    "denominator_target": "2027-01-05"
+  },
+  "source_budget": {
+    "new_companyfacts_requests": 0,
+    "new_exhibit_requests": 0,
+    "canonical_index_read": 1
+  },
+  "gates": [
+    "Actual #124 validator replay with exact reviewed digest and existing shared CIK",
+    "Resolve earlier 6-K as-of lineage and raw exhibit digest; no duplicated economic rows",
+    "Resolve 18 held candidate shapes without fabricating durations",
+    "Full accessible source census, Jan5",
+    "Hosted native acceptance and rollback Jan26; joint Jan31"
+  ],
+  "core_dec24": "miss remains; no production acceptance",
+  "production_changed": false,
+  "owner_blocker": false,
+  "supervisor_handoff": "Consolidate in shared registry/dashboard; avoid concurrent writes."
+}
