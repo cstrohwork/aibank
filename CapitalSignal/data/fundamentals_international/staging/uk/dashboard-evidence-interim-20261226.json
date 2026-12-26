@@ -1,0 +1,118 @@
+{
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-26",
+  "prior_checkpoint": "320033c3b98e7e7c99ec14b2cd504cc257221dc7",
+  "new_batch": {
+    "issuer": "Greggs plc",
+    "lei": "213800I71QMUFJ64IW20",
+    "source": "https://data.fca.org.uk/artefacts/NSM/RNS/3e7f0e73-9ba0-4e11-b975-a204320ce549.html",
+    "publication_date": "2026-07-29",
+    "commit": "89311a1b297ebc75f44c872830691f6c088169db",
+    "blob": "b2c8a07c0e578548596f519aa1b943e224b335db",
+    "rows": 136,
+    "statement_counts": {
+      "income": 39,
+      "balance": 40,
+      "cashflow": 57
+    },
+    "additional_distinct_issuer_periods": 2,
+    "additional_filing_vintage_periods": 3,
+    "checks": 45,
+    "max_residual_gbp": 0,
+    "canonical_admissions": 0,
+    "restatement_crosscheck": {
+      "prior_commit": "3a1e458b5ac723a0e9b1656c87c7e361c653fc56",
+      "same_metric_key_compared": 42,
+      "unchanged": 36,
+      "changed": [
+        {
+          "statement": "balance",
+          "metric": "receivables",
+          "prior": 69400000,
+          "current": 82900000,
+          "delta": 13500000
+        },
+        {
+          "statement": "balance",
+          "metric": "cash_and_equivalents",
+          "prior": 70800000,
+          "current": 57300000,
+          "delta": -13500000
+        },
+        {
+          "statement": "cashflow",
+          "metric": "cash_generated_operations",
+          "prior": 383700000,
+          "current": 378500000,
+          "delta": -5200000
+        },
+        {
+          "statement": "cashflow",
+          "metric": "operating_cash_flow",
+          "prior": 337000000,
+          "current": 331800000,
+          "delta": -5200000
+        },
+        {
+          "statement": "cashflow",
+          "metric": "cash_change",
+          "prior": -54500000,
+          "current": -59700000,
+          "delta": -5200000
+        },
+        {
+          "statement": "cashflow",
+          "metric": "cash_closing",
+          "prior": 70800000,
+          "current": 57300000,
+          "delta": -13500000
+        }
+      ],
+      "unmatched_metrics": [
+        "borrowing_proceeds_cash",
+        "borrowing_repayment_cash",
+        "cash_opening"
+      ],
+      "reason": "Issuer interim announcement applies IAS 8 retrospective change in cash classification for unsettled card receipts; comparative balance/cash flow restated. FY2025 13.5m GBP cash to receivables; H1 2025 10.3m GBP; cash generated from operations falls 5.2m and 2.0m respectively. Do not attribute all other changes without original intermediate vintage.",
+      "reason_source": "https://www.investormeetcompany.com/companies/greggs-plc/rns/4807309/view"
+    }
+  },
+  "combined_candidate_observations": 2283,
+  "combined_distinct_issuer_periods": 120,
+  "combined_producer_arithmetic_checks": 1049,
+  "sec": {
+    "rows": 1875,
+    "enterprises": 39,
+    "jurisdictions": 18
+  },
+  "local": {
+    "rows": 408,
+    "distinct_issuer_periods": 9,
+    "source_lei_count": 3,
+    "countries": [
+      "BE",
+      "GB"
+    ],
+    "producer_arithmetic_checks": 131,
+    "canonical_admissions": 0
+  },
+  "coverage_denominator": null,
+  "production_integrated_rows": null,
+  "source_budget": {
+    "additional_sec_requests": 0,
+    "repeat_esef_index_requests": 0,
+    "new_interim_source_documents": 1,
+    "raw_document_digests": 0
+  },
+  "limits": [
+    "Direct FCA retrieval and issuer FY2025 full PDF still unavailable; FCA indexed statement tables only, restatement reason corroborated by issuer RNS syndication, no raw digest or admission.",
+    "FY2025 annual publication verified Apr13 via FCA notice; actual full document not captured. Prior H1 2025 original missing. Counts are filing-vintage observations; no full market denominator or hosted acceptance."
+  ],
+  "targets": {
+    "inventory": "2027-01-05",
+    "production": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "release_owner": "#84",
+  "dashboard_owner": "#21"
+}
