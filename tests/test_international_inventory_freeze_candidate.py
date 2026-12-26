@@ -507,7 +507,7 @@ class TestInventoryCandidate(unittest.TestCase):
 
     def test_uk_incremental_and_candidate_scope(self):
         uk=self.by['gb_fca_tr1']
-        self.assertEqual(uk['coverage_metrics'][0]['processed'],208)
+        self.assertEqual(uk['coverage_metrics'][0]['processed'],214)
         self.assertEqual(uk['coverage_metrics'][2]['processed'],6)
         self.assertEqual(uk['coverage_metrics'][3]['processed'],6)
         self.assertEqual(uk['coverage_metrics'][4]['processed'],6)
@@ -1244,7 +1244,7 @@ class TestInventoryCandidate(unittest.TestCase):
 
     def test_r36_verified_source_only(self):
         uk=self.by['gb_fca_tr1']
-        self.assertEqual(uk['coverage_metrics'][0]['processed'],208)
+        self.assertEqual(uk['coverage_metrics'][0]['processed'],214)
         trust=self.by['gb_fca_nsm_investment_trust_annual_portfolio']
         self.assertEqual(trust['batch_receipts'][8]['position_observations'],36)
         self.assertEqual(trust['coverage_metrics'][-1]['processed'],964)
@@ -1328,7 +1328,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(r['independent_source_fields_checked'],58)
         self.assertEqual(len(r['staged_records']),6)
         self.assertTrue(set(r['record_ids']).isdisjoint(x for b in s['batch_receipts'][:s['batch_receipts'].index(r)] for x in b.get('record_ids',[])))
-        self.assertEqual(s['coverage_metrics'][0]['processed'],208)
+        self.assertEqual(s['coverage_metrics'][0]['processed'],214)
         self.assertIsNone(s['marketwide_ownership_denominator'])
 
     def test_r39_fr_HU_reference_EAPF_coverage(self):
