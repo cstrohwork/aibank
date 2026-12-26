@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 38,
+    "staged_distinct_issuers": 39,
     "staged_jurisdictions": [
       "AU",
       "BR",
@@ -28,8 +28,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1843,
-    "issuer_periods": 109,
+    "staged_rows": 1875,
+    "issuer_periods": 111,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1178,6 +1178,35 @@
       "cache_blob": "c77e1fda8c25eec50dfa521c2878297ff23cd471",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reconciled; CNY US GAAP, Cayman incorporation and Ireland business address, ordinary-share EPS only, restricted cash and equity-method basis held; cache overlap and independent source/digest/bridge admission pending."
+    },
+    {
+      "cik": "0000718940",
+      "issuer": "BCE Inc.",
+      "jurisdiction": "CA",
+      "form": "40-F",
+      "accession": "0001193125-26-095004",
+      "filed": "2026-03-06",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "IFRS",
+      "reporting_currency": "CAD",
+      "period_ends": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/0001193125-26-095004-index.htm",
+      "stage_commit": "d2013e60adc0b69ef10f44fc9544d5ce56ff6ec1",
+      "stage_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000718940/0001193125-26-095004.json",
+      "staged_rows": 32,
+      "cache_blob": "2bf11039d34bb38f1ea7426eb7910e144393fee4",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; CAD IFRS FY2024–25, re-presented comparative captions preserved, separate cash/equivalents and parent/common/preferred/NCI scope; cache overlap and independent source/digest/bridge admission pending."
     }
   ],
   "sources": [
@@ -1194,7 +1223,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "38 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "39 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
