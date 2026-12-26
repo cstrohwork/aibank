@@ -1,0 +1,171 @@
+{
+  "acquisition": {
+    "catalog_artifact_id": 17668454265,
+    "initial_catalog_run": 51350673604,
+    "initial_download_attempt_run": 51351172947,
+    "initial_download_failure": "404 on incorrect file route; no access restriction bypassed",
+    "recovered_artifact_id": 17671445043,
+    "recovered_artifact_sha256": "6d27f650592cfeea3ff54ef105e8a75be3781dfbdaa827e673fa0e3af2076d48",
+    "recovered_run": 51351672690,
+    "source_bytes": 163395,
+    "source_files": 2,
+    "source_requests_recovery": "one public button JS, two metadata POSTs, two anonymous CSV GETs, one related disclosure GET; no credentials"
+  },
+  "as_of": "2025-12-31",
+  "canonical_merge_performed": false,
+  "canonical_release_performed": false,
+  "coverage_denominators": {
+    "domestic_named_rows": 1206,
+    "foreign_named_rows_above_or_equal_1bn_krw": 3470,
+    "full_fund_denominator": null,
+    "total_disclosed_rows": 4676,
+    "whole_market_denominator": null
+  },
+  "coverage_notes": [
+    "Foreign portfolio excludes named positions below KRW 1bn. Domestic includes 40 rows with rounded zero reported valuation; not evidence of active positions or disposals.",
+    "No identifier or quantity supplied. 154 source rows share 77 reported names; no cross-scope exact names, but no claim of reconciled cross-scope identity. All 4676 candidate observations are held from canonical aggregation."
+  ],
+  "data_catalog_urls": [
+    "https://www.data.go.kr/data/3070507/fileData.do",
+    "https://www.data.go.kr/data/3070517/fileData.do"
+  ],
+  "frequency": "annual",
+  "inventory_status": "verified_licensed_source_files_and_local_immutable_stage_pending_ci",
+  "issue_ids": [
+    20,
+    75,
+    21
+  ],
+  "jurisdiction": "KR",
+  "license": {
+    "attribution": "National Pension Service / Korea Public Data Portal",
+    "source": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
+    "statement": "이용허락범위 제한 없음"
+  },
+  "next": "Freeze source inventory and explicit row/market denominators by Jan 5. Prioritize remaining authorized CA/AU/HK/SG sources; identity and canonical acceptance owned by #75.",
+  "owner": "#75",
+  "priority_exclusions": [
+    {
+      "market": "CA",
+      "reason": "personal/noncommercial terms; no acquisition",
+      "source": "BCI",
+      "url": "https://www.bci.ca/terms-of-use/"
+    },
+    {
+      "market": "CA",
+      "reason": "database/use restrictions, subscription or unresolved reuse; no bulk acquisition",
+      "source": "SEDAR+ / SEDI"
+    },
+    {
+      "market": "HK",
+      "reason": "official aggregate data are not named fund security positions; no holdings staged",
+      "source": "MPFA Open Data"
+    },
+    {
+      "market": "AU",
+      "reason": "commercial reproduction/third-party rights unresolved; no acquisition",
+      "source": "AustralianSuper and other provider documents"
+    },
+    {
+      "market": "SG",
+      "reason": "no permitted comprehensive named portfolio data verified; no acquisition",
+      "source": "GIC/Temasek"
+    }
+  ],
+  "registry_and_dashboard_integration": "Source-specific evidence receipt; supervisor to consolidate without concurrent shared registry/dashboard overwrite.",
+  "source": "kr_nps_annual_equities",
+  "verified_local_receipt": {
+    "canonical_merge_performed": false,
+    "overlapping_exact_reported_names": [],
+    "results": [
+      {
+        "canonical_eligible_rows": 0,
+        "counts": {
+          "entities": 1,
+          "positions": 1206,
+          "quarantined": 1206,
+          "securities": 1206,
+          "source_documents": 1
+        },
+        "dataset_id": "3070507",
+        "manifest_path": "kr_nps_annual_equities/c1eb25c55c9b8c4e494541bfd3a9ac71f6c4e5cd2596a75bfb379ccbbdc7c723/manifest.json",
+        "manifest_sha256": "976ea05f86afcaece7a316913e6a3aa3580693a1fb167f839b1ef5f84a04e1c1",
+        "market_value_krw_sum": "261635400000000",
+        "quarantine_reasons": {
+          "missing_security_identifiers_share_class_unresolved": 1206
+        },
+        "scope": "domestic",
+        "source_first_row": {
+          "asset_class_weight_pct": "21.06",
+          "line": 2,
+          "name": "삼성전자",
+          "ownership_pct": "7.76",
+          "ownership_raw": "7.76",
+          "raw_value": "551095",
+          "seq": 1,
+          "value_krw": "55109500000000",
+          "weight_raw": "21.06"
+        },
+        "source_last_row": {
+          "asset_class_weight_pct": "0",
+          "line": 1207,
+          "name": "MTRON",
+          "ownership_pct": "0",
+          "ownership_raw": "0",
+          "raw_value": "0",
+          "seq": 1206,
+          "value_krw": "0",
+          "weight_raw": "0"
+        },
+        "source_rows": 1206,
+        "source_sha256": "c1eb25c55c9b8c4e494541bfd3a9ac71f6c4e5cd2596a75bfb379ccbbdc7c723",
+        "zero_reported_value_rows": 40
+      },
+      {
+        "canonical_eligible_rows": 0,
+        "counts": {
+          "entities": 1,
+          "positions": 3470,
+          "quarantined": 3470,
+          "securities": 3470,
+          "source_documents": 1
+        },
+        "dataset_id": "3070517",
+        "manifest_path": "kr_nps_annual_equities/f2ebc7e71478c4be9dce21ae3dbded7ddb6373472fffbd9086fcf5147d17eaf2/manifest.json",
+        "manifest_sha256": "c7c0d9a31a3832b985c2b61916133e538de5f54dae3cc229d49f7c5a2194e469",
+        "market_value_krw_sum": "527509154000000.00",
+        "quarantine_reasons": {
+          "missing_security_identifiers_share_class_unresolved": 3316,
+          "same_name_multiple_rows": 154
+        },
+        "scope": "foreign",
+        "source_first_row": {
+          "asset_class_weight_pct": "4.79",
+          "line": 2,
+          "name": "NVIDIA CORP",
+          "ownership_pct": "0.41",
+          "ownership_raw": "0.41",
+          "raw_value": "263400",
+          "seq": 1,
+          "value_krw": "26340000000000",
+          "weight_raw": "4.79"
+        },
+        "source_last_row": {
+          "asset_class_weight_pct": "0",
+          "line": 3471,
+          "name": "PTC THERAPEUTICS INC",
+          "ownership_pct": "0.01",
+          "ownership_raw": "0.01",
+          "raw_value": "10",
+          "seq": 3470,
+          "value_krw": "1000000000",
+          "weight_raw": "0"
+        },
+        "source_rows": 3470,
+        "source_sha256": "f2ebc7e71478c4be9dce21ae3dbded7ddb6373472fffbd9086fcf5147d17eaf2",
+        "zero_reported_value_rows": 0
+      }
+    ],
+    "source": "kr_nps_annual_equities"
+  }
+}

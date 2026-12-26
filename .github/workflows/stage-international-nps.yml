@@ -1,0 +1,66 @@
+name: Verify NPS annual disclosed holdings fixed vintage
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_nps_holdings.py'
+      - 'tests/test_nps_holdings.py'
+      - 'CapitalSignal/data/international/staging/nps-*.json'
+      - '.github/workflows/stage-international-nps.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-nps-holdings-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_nps_holdings.py
+            tests/test_nps_holdings.py
+            CapitalSignal/data/international/staging/nps-20251231-descriptors.json
+            CapitalSignal/data/international/staging/nps-status.json
+      - name: Verify parsing, exact identity isolation and immutable replay
+        run: |
+          python -m unittest discover -s tests -p test_nps_holdings.py -v
+          python -m py_compile scripts/stage_nps_holdings.py
+      - name: Re-fetch two exact public CSV files and stage source records
+        run: |
+          set -euo pipefail
+          mkdir nps-handoff "$RUNNER_TEMP/nps-input"
+          desc=CapitalSignal/data/international/staging/nps-20251231-descriptors.json
+          status=CapitalSignal/data/international/staging/nps-status.json
+          cp "$desc" "$status" nps-handoff/
+          python - <<'PY'
+          import os,json,pathlib,subprocess,time
+          desc=pathlib.Path('nps-handoff/nps-20251231-descriptors.json')
+          for d in json.loads(desc.read_text()):
+              assert d['download_url'].startswith('https://www.data.go.kr/cmm/cmm/fileDownload.do?')
+              dest=pathlib.Path(os.environ['RUNNER_TEMP'])/'nps-input'/(d['dataset_id']+'.csv')
+              subprocess.run(['curl','--fail','--silent','--show-error','--max-time','45','--max-filesize','3145728',d['download_url'],'-o',str(dest)],check=True)
+              time.sleep(2)
+          PY
+          python scripts/stage_nps_holdings.py "$RUNNER_TEMP/nps-input" "$desc" nps-handoff/staged nps-handoff/receipt.json
+          python scripts/stage_nps_holdings.py "$RUNNER_TEMP/nps-input" "$desc" nps-handoff/staged "$RUNNER_TEMP/replay.json"
+          cmp nps-handoff/receipt.json "$RUNNER_TEMP/replay.json"
+          python - <<'PY'
+          import pathlib,json
+          root=pathlib.Path('nps-handoff')
+          r=json.loads((root/'receipt.json').read_text())
+          s=json.loads((root/'nps-status.json').read_text())
+          assert r==s['verified_local_receipt']
+          assert [d['source_rows'] for d in r['results']]==[1206,3470]
+          assert all(d['canonical_eligible_rows']==0 for d in r['results'])
+          assert sum(d['counts']['quarantined'] for d in r['results'])==4676
+          PY
+      - name: Retain #75 staging handoff with exact licensed source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nps-issue75-stage-${{ github.run_id }}
+          path: nps-handoff/
+          if-no-files-found: error
+          retention-days: 90

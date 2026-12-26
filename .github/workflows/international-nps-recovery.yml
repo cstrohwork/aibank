@@ -1,0 +1,85 @@
+name: Recover public NPS file-button download
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/international-nps-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: startsWith(github.head_ref, 'international-nps-holdings-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch only public file-button metadata and two CSVs
+        run: |
+          set -euo pipefail
+          mkdir nps-download
+          python - <<'PY'
+          import urllib.request as req, urllib.parse as url, json, pathlib, time, hashlib, datetime, re
+          root=pathlib.Path('nps-download')
+          host='https://www.data.go.kr'
+          class SameHost(req.HTTPRedirectHandler):
+            def redirect_request(self,request,fp,code,msg,headers,newurl):
+              if url.urlsplit(newurl).netloc != url.urlsplit(request.full_url).netloc or not newurl.startswith('https://'):
+                raise RuntimeError('unexpected redirect; stop')
+              return super().redirect_request(request,fp,code,msg,headers,newurl)
+          opener=req.build_opener(SameHost())
+          def fetch(uri, data=None, cap=3145728, referer=None):
+            h={'User-Agent':'CapitalSignal public-data acquisition (bounded)'}
+            if referer: h.update({'Referer':referer,'X-Requested-With':'XMLHttpRequest'})
+            request=req.Request(uri,data=data,headers=h)
+            with opener.open(request,timeout=35) as r:
+              b=r.read(cap+1)
+              if len(b)>cap: raise RuntimeError('response byte cap')
+              return b,{'content_type':r.headers.get('Content-Type'),'content_disposition':r.headers.get('Content-Disposition'),'final_url':r.geturl(),'status':r.status}
+          js,_=fetch(host+'/js/biz/datset/script_fileDetail.js',cap=800000)
+          s=js.decode('utf-8')
+          fragment=s[s.index('fn_fileDataDown: function'):s.index('fn_fileDataDownCb: function')]
+          print(fragment)
+          if '/tcs/dss/selectFileDataDownload.do' not in fragment: raise RuntimeError('official download button route changed')
+          for key,uuid in [('3070507','b32185ed-8e1a-4468-9222-892713bab04a'),('3070517','6e733c49-e590-4174-8cba-ee53fdf6c041')]:
+            page=host+'/data/'+key+'/fileData.do'
+            params={'publicDataPk':key,'publicDataDetailPk':'uddi:'+uuid,'atchFileId':'','fileDetailSn':'1','publicDataHistSn':'1','publicDataTyCode':'PR0051'}
+            uri=host+'/tcs/dss/selectFileDataDownload.do'
+            meta,_=fetch(uri,url.urlencode(params).encode(),cap=1000000,referer=page)
+            j=json.loads(meta)
+            print('metadata root keys',list(j))
+            obj=j.get('fileDataRegistVO',j)
+            if 'data' in j and isinstance(j['data'],str): obj=json.loads(j['data'])
+            if isinstance(obj,str):obj=json.loads(obj)
+            if 'fileDataRegistVO' in obj:obj=obj['fileDataRegistVO']
+            if not isinstance(obj,dict):raise RuntimeError('unexpected public-file metadata')
+            aid=obj.get('atchFileId')
+            serial=obj.get('fileDetailSn')
+            di=obj.get('dataSetFileDetailInfo') or {}
+            name=di.get('dataNm') or di.get('publicDataSj') or obj.get('dataNm')
+            if not isinstance(aid,str) or not re.fullmatch(r'FILE_[0-9]+',aid) or str(serial)!='1' or not isinstance(name,str) or '20251231' not in name:
+              print('safe metadata key names:',list(obj),'nested keys',list(di))
+              raise RuntimeError('file metadata does not establish exact dated vintage')
+            download=host+'/cmm/cmm/fileDownload.do?'+url.urlencode({'atchFileId':aid,'fileDetailSn':serial,'dataNm':name})
+            raw,headers=fetch(download,referer=page)
+            if 'text/html' in (headers['content_type'] or '').lower() or not headers['content_disposition']:
+              raise RuntimeError('not a downloadable CSV; do not bypass')
+            (root/(key+'.csv')).write_bytes(raw)
+            facts={'dataset_id':key,'catalog_url':page,'public_data_detail_pk':'uddi:'+uuid,'official_button_metadata_url':uri,'source_url':download,'download_name':name,'source_sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),**headers}
+            (root/(key+'.facts.json')).write_text(json.dumps(facts,ensure_ascii=False,indent=2))
+            time.sleep(2)
+          domestic='https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0006M0.do?tmpltdataSn=5931'
+          try:
+            b,_=fetch(domestic,cap=2000000)
+            s=b.decode('utf-8')
+            m=re.search(r'등록일</span>\s*<span class="data">([0-9/]+)',s)
+            facts={'title_observed':'국내주식 종목별 투자 현황(2025년 말)' in s,'date':m.group(1) if m else None,'page_sha256':hashlib.sha256(b).hexdigest(),'url':domestic}
+            (root/'domestic-disclosure-facts.json').write_text(json.dumps(facts))
+          except Exception as e: print('related disclosure date pending',type(e).__name__)
+          PY
+      - name: Retain licensed CSVs and factual receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nps-public-csv-recovery
+          path: nps-download/
+          retention-days: 90
+          if-no-files-found: error
