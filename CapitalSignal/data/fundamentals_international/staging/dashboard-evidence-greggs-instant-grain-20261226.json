@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "workstream": "CS-INTL-FUNDAMENTALS",
+  "issues": [
+    57,
+    84,
+    21
+  ],
+  "date": "2026-12-26",
+  "status": "candidate_grain_recovery_held",
+  "source_requests_this_run": 0,
+  "new_source_rows_this_run": 0,
+  "stage_commit": "6b15696743451c36c878aa87094852975aa724d8",
+  "stage_blob": "b2f8e53870d2b4b4a9a7cca56f1b721cbe48a027",
+  "supersedes_blob": "b2c8a07c0e578548596f519aa1b943e224b335db",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/uk/GREGGS-2026-interim-vintage.json",
+  "previous_dashboard_checkpoint": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8089172102",
+  "prior_later_producer_receipt": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8089146696",
+  "producer_cumulative_prior_reported": {
+    "source_vintage_observations": 2332,
+    "issuer_periods": 123,
+    "producer_arithmetic_checks": 1074,
+    "sec_enterprises": 40,
+    "unresolved_local_leis": 3,
+    "basis": "prior CNQ producer receipt, not independently recounted in this run; no count increment"
+  },
+  "recovery": {
+    "source_observations": 136,
+    "changed_metadata_rows": 46,
+    "corrected_cash_instant_rows": 6,
+    "explicit_balance_instant_rows": 40,
+    "unchanged_value_and_source_fields": 136,
+    "distinct_statement_fact_keys": 135,
+    "duplicate_fact_groups": 1,
+    "opening_closing_reconciliations": [
+      {
+        "period_end": "2026-06-27",
+        "opening": 57300000,
+        "change": -26400000,
+        "closing": 30900000,
+        "balance": 30900000,
+        "residual": 0
+      },
+      {
+        "period_end": "2025-06-28",
+        "opening": 117000000,
+        "change": -94800000,
+        "closing": 22200000,
+        "balance": 22200000,
+        "residual": 0
+      },
+      {
+        "period_end": "2025-12-27",
+        "opening": 117000000,
+        "change": -59700000,
+        "closing": 57300000,
+        "balance": 57300000,
+        "residual": 0
+      }
+    ],
+    "strict_comparisons": 43,
+    "changed_comparisons": [
+      {
+        "metric": "receivables",
+        "statement": "balance",
+        "start_date": null,
+        "end_date": "2025-12-27",
+        "prior": 69400000,
+        "current": 82900000
+      },
+      {
+        "metric": "cash_and_equivalents",
+        "statement": "balance",
+        "start_date": null,
+        "end_date": "2025-12-27",
+        "prior": 70800000,
+        "current": 57300000
+      },
+      {
+        "metric": "cash_generated_operations",
+        "statement": "cashflow",
+        "start_date": "2024-12-29",
+        "end_date": "2025-12-27",
+        "prior": 383700000,
+        "current": 378500000
+      },
+      {
+        "metric": "operating_cash_flow",
+        "statement": "cashflow",
+        "start_date": "2024-12-29",
+        "end_date": "2025-12-27",
+        "prior": 337000000,
+        "current": 331800000
+      },
+      {
+        "metric": "cash_change",
+        "statement": "cashflow",
+        "start_date": "2024-12-29",
+        "end_date": "2025-12-27",
+        "prior": -54500000,
+        "current": -59700000
+      },
+      {
+        "metric": "cash_opening",
+        "statement": "cashflow",
+        "start_date": null,
+        "end_date": "2024-12-28",
+        "prior": 125300000,
+        "current": 117000000
+      },
+      {
+        "metric": "cash_closing",
+        "statement": "cashflow",
+        "start_date": null,
+        "end_date": "2025-12-27",
+        "prior": 70800000,
+        "current": 57300000
+      }
+    ],
+    "owner_lane": "#84 standalone fundamentals integration",
+    "admission_rule": "Coalesce only the equal same-filing instant fact while retaining both original column observations; fail closed on conflicting facts. Preserve cross-filing vintages. No local canonical crosswalk or raw source digest."
+  },
+  "source_freeze_target": "2027-01-05",
+  "production_integration_target": "2027-01-26",
+  "joint_target": "2027-01-31",
+  "production_admitted_this_run": 0,
+  "production_query_verified": false,
+  "owner_only_blocker": false,
+  "dashboard_action": "#21 owner reconcile receipt into shared dashboard/registry; no shared production writes."
+}
