@@ -1,0 +1,532 @@
+{
+  "all_repeated_ISIN_stage_valid_groups": 23,
+  "artifact_id": 17716485677,
+  "artifact_sha256": "a7d25f860fc33a3877a8ed9d56cbc0275c26db20382c0b066eb670f72443d7ea",
+  "attribution": "\u00a9 Environment Agency copyright and/or database right 2022",
+  "canonical_admission_count": 0,
+  "cross_bucket_fixed_income_other_groups": 23,
+  "duplicate_drop_or_crossbucket_sum_supported": false,
+  "duplicate_exact_quantity_value_weight_groups": 0,
+  "empty_identifier_rows": 304,
+  "exact_decimal_equivalent_not_literal_fields": 9,
+  "initial_public_filing_date": null,
+  "latest_position_specific_amendment_date": null,
+  "license_scope": "OGL v3 factual holdings; third-party GICS/ICB omitted",
+  "license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "limitations": [
+    "Source group labels are allocation buckets, not verified managers or security classes.",
+    "No manager/subfund key on source lookthrough rows; summary holdings nonadditive.",
+    "Same reported ISIN/name/country does not establish same economic or legal exposure; quantities, values and fractions differ for every pair.",
+    "Retain both source rows, not a duplicate drop or canonical sum. No registrar, holder parent or beneficial ownership inference.",
+    "Redacted factual source reverified, original raw workbook digest prior lineage only; proprietary classifications not included.",
+    "Source denominator is one EAPF workbook, not the UK market. All rows remain held."
+  ],
+  "manifest_sha256": "2d17d2788da217fe78e112725a4b0fcb8669657662cd16f0731ab7c5c383578e",
+  "native_currency": null,
+  "new_acquired_rows": 0,
+  "new_source_requests": 0,
+  "nonadditive_summary_rows": 30,
+  "observed_retrieval_timestamp": "2026-12-23T06:07:13+00:00",
+  "original_workbook_sha256_prior_lineage_not_redownloaded": "17d8547179983d184eac83a40e26d3bf665775616c625ebf5531856eb9bd9224",
+  "portfolio_as_of_date": "2026-06-30",
+  "redacted_source_sha256": "a77b7cc262589258439d31520a45264e0ffc8bd68dc4d80302145a9c76a5308c",
+  "repeat_groups": 23,
+  "repeat_hold_pointers": [
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:01f92ad0365c657069860155634c968ab8cb2cd452524698f9b9f2fb7be1ad2c",
+          "security_id": "reported-security:01f92ad0365c657069860155634c968ab8cb2cd452524698f9b9f2fb7be1ad2c",
+          "source_group": "Fixed income",
+          "source_row": 1306
+        },
+        {
+          "position_id": "position:0470bfbfd8d68514e79631e6eb3b3096add40374f29c92132f20bac6842be213",
+          "security_id": "reported-security:0470bfbfd8d68514e79631e6eb3b3096add40374f29c92132f20bac6842be213",
+          "source_group": "Other",
+          "source_row": 4155
+        }
+      ],
+      "source_identifier_sha256": "9afef077f012e6f96796188ad1f982e824df7ca0b3a68c6e29f0429156654805"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:73931dab9fb5ceb1d16129e36018f6c35a1665cf18f5dfe0b9ad3699fe26ba50",
+          "security_id": "reported-security:73931dab9fb5ceb1d16129e36018f6c35a1665cf18f5dfe0b9ad3699fe26ba50",
+          "source_group": "Fixed income",
+          "source_row": 1317
+        },
+        {
+          "position_id": "position:54d1725e410d3ffc3b0dd7ffab58cf8039c299ea189fe8aacc6e4dd9fb129192",
+          "security_id": "reported-security:54d1725e410d3ffc3b0dd7ffab58cf8039c299ea189fe8aacc6e4dd9fb129192",
+          "source_group": "Other",
+          "source_row": 4260
+        }
+      ],
+      "source_identifier_sha256": "8a096032505e4c1cf9ebf87efc9754f200ca55786f0d53c79e5e05b6db69a2c4"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:7815d8b5a3af30ad49bcfff3862e83c9a56e83c5bd6bc93605d5370770f6adde",
+          "security_id": "reported-security:7815d8b5a3af30ad49bcfff3862e83c9a56e83c5bd6bc93605d5370770f6adde",
+          "source_group": "Fixed income",
+          "source_row": 1336
+        },
+        {
+          "position_id": "position:02e2a7ddf3dded1115896304b1727ed12bc483b498828f697560be6120fbea59",
+          "security_id": "reported-security:02e2a7ddf3dded1115896304b1727ed12bc483b498828f697560be6120fbea59",
+          "source_group": "Other",
+          "source_row": 4546
+        }
+      ],
+      "source_identifier_sha256": "662890ba265ba32208a279481199a677506f58b771dd4772c4d6bcb3261f9292"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:fa0414495dc5dfa6f7eead93227c9bbbc2d3fb3285f5bd69e11b0117da45383b",
+          "security_id": "reported-security:fa0414495dc5dfa6f7eead93227c9bbbc2d3fb3285f5bd69e11b0117da45383b",
+          "source_group": "Fixed income",
+          "source_row": 1347
+        },
+        {
+          "position_id": "position:b38a1b1e4cbf7ac7ca3ce97ea326cd276ed52b08dd2c676e8b9d8f23e14ac898",
+          "security_id": "reported-security:b38a1b1e4cbf7ac7ca3ce97ea326cd276ed52b08dd2c676e8b9d8f23e14ac898",
+          "source_group": "Other",
+          "source_row": 4581
+        }
+      ],
+      "source_identifier_sha256": "97a01c3115e4bc16dbd338adb61d8e0d73569a2c1416bd7b3eb5d26a9cf0456a"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:6326466044724b85351f0a3eb766e30cb348b47cd8f619d58f85a7e24fac6256",
+          "security_id": "reported-security:6326466044724b85351f0a3eb766e30cb348b47cd8f619d58f85a7e24fac6256",
+          "source_group": "Fixed income",
+          "source_row": 1358
+        },
+        {
+          "position_id": "position:fed382c6a97768869e4d8ba21a8e806441a0f868b79c4ebd3d2594ad05a61d96",
+          "security_id": "reported-security:fed382c6a97768869e4d8ba21a8e806441a0f868b79c4ebd3d2594ad05a61d96",
+          "source_group": "Other",
+          "source_row": 4511
+        }
+      ],
+      "source_identifier_sha256": "5571f3ce8ea431b41a752fc653d8ffeeaa50e2fd13daa28a4dcd19dc633da931"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:b2b26f4aa3053f71ea60c73b2826d6b3cda80a3744c8e9e3e057d6a3dec1f1b2",
+          "security_id": "reported-security:b2b26f4aa3053f71ea60c73b2826d6b3cda80a3744c8e9e3e057d6a3dec1f1b2",
+          "source_group": "Fixed income",
+          "source_row": 1359
+        },
+        {
+          "position_id": "position:6f5555e03708078a9489f0a64e378499449f98eacf92e0a849b223292497bdbe",
+          "security_id": "reported-security:6f5555e03708078a9489f0a64e378499449f98eacf92e0a849b223292497bdbe",
+          "source_group": "Other",
+          "source_row": 4271
+        }
+      ],
+      "source_identifier_sha256": "85ece6e23cab4fabf1f0a75d60875e26b1ac51869589034955bec60b72dcc99d"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:c94c17589999fa7999f92e5c13b060dd50d6dabb03c558ddf4f89aa3da9702b6",
+          "security_id": "reported-security:c94c17589999fa7999f92e5c13b060dd50d6dabb03c558ddf4f89aa3da9702b6",
+          "source_group": "Fixed income",
+          "source_row": 1412
+        },
+        {
+          "position_id": "position:e5ee763bc6c4301fce8c4c7c52382114108512ba4ed0a78c26429d4b9ccfaade",
+          "security_id": "reported-security:e5ee763bc6c4301fce8c4c7c52382114108512ba4ed0a78c26429d4b9ccfaade",
+          "source_group": "Other",
+          "source_row": 4073
+        }
+      ],
+      "source_identifier_sha256": "bddb257bb621c8508c57246d79deb5c75f36e7f90c5698b577f3fe7a00660cae"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:f0ac8bfc8d6b0d88f07b993c30c398841e44630e2458733796db655e8e219af0",
+          "security_id": "reported-security:f0ac8bfc8d6b0d88f07b993c30c398841e44630e2458733796db655e8e219af0",
+          "source_group": "Fixed income",
+          "source_row": 1418
+        },
+        {
+          "position_id": "position:38139bdbbc658a5c6887cb1fa64c38add608fbdf30e212ec77c8ab1612bcabfd",
+          "security_id": "reported-security:38139bdbbc658a5c6887cb1fa64c38add608fbdf30e212ec77c8ab1612bcabfd",
+          "source_group": "Other",
+          "source_row": 4486
+        }
+      ],
+      "source_identifier_sha256": "9891f57504504784a106892aa833e7551245463008084bf8fc76c377a19ce147"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:1117cf7078e3b2b74a717cc93f1eb614d3fb704e537372255c2fbd252bdbfdcc",
+          "security_id": "reported-security:1117cf7078e3b2b74a717cc93f1eb614d3fb704e537372255c2fbd252bdbfdcc",
+          "source_group": "Fixed income",
+          "source_row": 1424
+        },
+        {
+          "position_id": "position:1627327ef2e5bc21eca4502978c2c38d3ac60f7d9343ea6d129c571931211e37",
+          "security_id": "reported-security:1627327ef2e5bc21eca4502978c2c38d3ac60f7d9343ea6d129c571931211e37",
+          "source_group": "Other",
+          "source_row": 4290
+        }
+      ],
+      "source_identifier_sha256": "f33cce29b3bab6e89f3d39c52f592bdc6ecfabcdabe2ecc6d20da9f8b358a918"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:d577ee07c954e0d428b0161e9adedb9c57b9f93ffcc8bc03961a9a0a8b2274a3",
+          "security_id": "reported-security:d577ee07c954e0d428b0161e9adedb9c57b9f93ffcc8bc03961a9a0a8b2274a3",
+          "source_group": "Fixed income",
+          "source_row": 1433
+        },
+        {
+          "position_id": "position:0375fc14bd1d6bb56012baf5a5369f1c05224c5b30ee3d858c2f707e5c73fef4",
+          "security_id": "reported-security:0375fc14bd1d6bb56012baf5a5369f1c05224c5b30ee3d858c2f707e5c73fef4",
+          "source_group": "Other",
+          "source_row": 4437
+        }
+      ],
+      "source_identifier_sha256": "d2cee5b558ea27b4efa74822c5945aedcc1f71cfde2cb7200cc0384c0114659b"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:acb91e02208203d90a059f2769a4970c053824c6dec686ae9931379625351701",
+          "security_id": "reported-security:acb91e02208203d90a059f2769a4970c053824c6dec686ae9931379625351701",
+          "source_group": "Fixed income",
+          "source_row": 1443
+        },
+        {
+          "position_id": "position:7dff1da1a64e9e01956c5999c7e8fcfbc2c7e6f256ba8b6f227e887e22d96b10",
+          "security_id": "reported-security:7dff1da1a64e9e01956c5999c7e8fcfbc2c7e6f256ba8b6f227e887e22d96b10",
+          "source_group": "Other",
+          "source_row": 4429
+        }
+      ],
+      "source_identifier_sha256": "dee56806df9872127ec4efccd77469a007d7a977b30b4e242f4d81c9db0717cb"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:25b8c639a1622a0c2379a2dcd785b7ba2d8871ce696b80c4ab521e4676e5db1e",
+          "security_id": "reported-security:25b8c639a1622a0c2379a2dcd785b7ba2d8871ce696b80c4ab521e4676e5db1e",
+          "source_group": "Fixed income",
+          "source_row": 1480
+        },
+        {
+          "position_id": "position:a4383c47657652beace22d5f7f62407085e4130387ba57ed33354272705045d5",
+          "security_id": "reported-security:a4383c47657652beace22d5f7f62407085e4130387ba57ed33354272705045d5",
+          "source_group": "Other",
+          "source_row": 4372
+        }
+      ],
+      "source_identifier_sha256": "7b2c56103815a717adbd9b7c09592b17278236be5f253ac8528e55ee9d2610a2"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:1a350623413f025abfa9cf2dc6375f1b1ebb9d772a37e8b8d3beff0e63c500a1",
+          "security_id": "reported-security:1a350623413f025abfa9cf2dc6375f1b1ebb9d772a37e8b8d3beff0e63c500a1",
+          "source_group": "Fixed income",
+          "source_row": 1487
+        },
+        {
+          "position_id": "position:6564f3db35bd2a027d24b6c54570ee9dce47bfcdfe3a8a8fc2f26b68e5aad7af",
+          "security_id": "reported-security:6564f3db35bd2a027d24b6c54570ee9dce47bfcdfe3a8a8fc2f26b68e5aad7af",
+          "source_group": "Other",
+          "source_row": 4036
+        }
+      ],
+      "source_identifier_sha256": "35f93598fd494f47d849a6bbf8934e11f0b74bde0792367b021fce6797cffe95"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:63e74df3225929f04f9197a1fb088a57bf1f8ee95408df76bb59dbc25f11f5ac",
+          "security_id": "reported-security:63e74df3225929f04f9197a1fb088a57bf1f8ee95408df76bb59dbc25f11f5ac",
+          "source_group": "Fixed income",
+          "source_row": 1513
+        },
+        {
+          "position_id": "position:0b096b3b408dc8ea07ff6691e161e16ccd1b64c023ff282ea6cb01edbb382ca2",
+          "security_id": "reported-security:0b096b3b408dc8ea07ff6691e161e16ccd1b64c023ff282ea6cb01edbb382ca2",
+          "source_group": "Other",
+          "source_row": 4442
+        }
+      ],
+      "source_identifier_sha256": "e9cc81139c6fde6e65cfba5bd0187a42d29a340adc1db685647152e3e600f664"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:a7bbe9d1bf7ee5f570f02e940f098e5debdaf26f710108624f44043104e630ef",
+          "security_id": "reported-security:a7bbe9d1bf7ee5f570f02e940f098e5debdaf26f710108624f44043104e630ef",
+          "source_group": "Fixed income",
+          "source_row": 1519
+        },
+        {
+          "position_id": "position:79589015a8d129034eb14c2355eae2865d79817d38912d07d837c91442245f6f",
+          "security_id": "reported-security:79589015a8d129034eb14c2355eae2865d79817d38912d07d837c91442245f6f",
+          "source_group": "Other",
+          "source_row": 4237
+        }
+      ],
+      "source_identifier_sha256": "a0891d9461b5d557059a3d86842fe7cf693b03e6c67a4c285ebf8e2fda2d8580"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:9c0478c3fbc93f06663947ae7939ce35e55883edafdb7590a076411e9315276d",
+          "security_id": "reported-security:9c0478c3fbc93f06663947ae7939ce35e55883edafdb7590a076411e9315276d",
+          "source_group": "Fixed income",
+          "source_row": 1585
+        },
+        {
+          "position_id": "position:8300d45643072a92f1923d95531da3a62c51cadae535885aac695afbfe8afb44",
+          "security_id": "reported-security:8300d45643072a92f1923d95531da3a62c51cadae535885aac695afbfe8afb44",
+          "source_group": "Other",
+          "source_row": 4110
+        }
+      ],
+      "source_identifier_sha256": "a46b6a1ad5e27a8d1764baa3e892897ce29e21cc120018bbeadf8bd6ca4dfbb1"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:490b034d9bc9c7d02e3ad630b4c3a866891d4b960130bbf45afb828034702645",
+          "security_id": "reported-security:490b034d9bc9c7d02e3ad630b4c3a866891d4b960130bbf45afb828034702645",
+          "source_group": "Fixed income",
+          "source_row": 1607
+        },
+        {
+          "position_id": "position:a061bf6ead598d7e990f4b3911cc85a351ebb916408e87c6dc6a768ab031e9c2",
+          "security_id": "reported-security:a061bf6ead598d7e990f4b3911cc85a351ebb916408e87c6dc6a768ab031e9c2",
+          "source_group": "Other",
+          "source_row": 4509
+        }
+      ],
+      "source_identifier_sha256": "74b9ff18542d79ebcf1946a5cd7adb7573f0cef5332a8beb3723ba8e9bfb574b"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:c027ea681bf8e9980fe918ea2124ba907a8f6529b081374f9ba40190abb13771",
+          "security_id": "reported-security:c027ea681bf8e9980fe918ea2124ba907a8f6529b081374f9ba40190abb13771",
+          "source_group": "Fixed income",
+          "source_row": 1609
+        },
+        {
+          "position_id": "position:c9382bc650b8f063c38b1b2dfa06604ace3fe57dd57d5d620d4af49b19c5d673",
+          "security_id": "reported-security:c9382bc650b8f063c38b1b2dfa06604ace3fe57dd57d5d620d4af49b19c5d673",
+          "source_group": "Other",
+          "source_row": 4243
+        }
+      ],
+      "source_identifier_sha256": "846659f4e59678235f8cd0d7035194889743c38bc3df6497849085f492d6be9d"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:c9abae1755baed899ae87d5ed2cd9f8dbcd703110e1887f24f6ee0ca5b799f24",
+          "security_id": "reported-security:c9abae1755baed899ae87d5ed2cd9f8dbcd703110e1887f24f6ee0ca5b799f24",
+          "source_group": "Fixed income",
+          "source_row": 1646
+        },
+        {
+          "position_id": "position:27d1459f77e09ba3e56f61d70f9a6d1f5f0d2ffc157194e21c45ecd7488dd767",
+          "security_id": "reported-security:27d1459f77e09ba3e56f61d70f9a6d1f5f0d2ffc157194e21c45ecd7488dd767",
+          "source_group": "Other",
+          "source_row": 4485
+        }
+      ],
+      "source_identifier_sha256": "3b470a00d7fda153b4d754a16c1aa9547d975da85ff92bd6373563e6b4867739"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:4fbe72b7ed8839550dd33c3e2bfdad78b5f905cc33f2a184dc48c8c7e24c0861",
+          "security_id": "reported-security:4fbe72b7ed8839550dd33c3e2bfdad78b5f905cc33f2a184dc48c8c7e24c0861",
+          "source_group": "Fixed income",
+          "source_row": 1649
+        },
+        {
+          "position_id": "position:19d98ab755fea0d3f271bf526844d37c66c64516232cd830a3265d416f382d10",
+          "security_id": "reported-security:19d98ab755fea0d3f271bf526844d37c66c64516232cd830a3265d416f382d10",
+          "source_group": "Other",
+          "source_row": 4117
+        }
+      ],
+      "source_identifier_sha256": "36d478a010b29ba0a209cb8aba0376ceca541a99d8449fa5519fb53916a79352"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:4b6224863e6a9002b4870c432f71ed8a74af4aa386e78ae73fcfdb4caec9429a",
+          "security_id": "reported-security:4b6224863e6a9002b4870c432f71ed8a74af4aa386e78ae73fcfdb4caec9429a",
+          "source_group": "Fixed income",
+          "source_row": 1655
+        },
+        {
+          "position_id": "position:e98d1f9017e99fb51d7424a5d4c2eed5f85285fa46ee7934e0b96dd11f394f71",
+          "security_id": "reported-security:e98d1f9017e99fb51d7424a5d4c2eed5f85285fa46ee7934e0b96dd11f394f71",
+          "source_group": "Other",
+          "source_row": 4324
+        }
+      ],
+      "source_identifier_sha256": "b61c6f0444e3d096023c150666c7d94e9d130d2d20c3155e23c9944e1012c964"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:b9245c6db10eac911631fc393916000b4d26917f91eed6a82ec10ee6784f0d89",
+          "security_id": "reported-security:b9245c6db10eac911631fc393916000b4d26917f91eed6a82ec10ee6784f0d89",
+          "source_group": "Fixed income",
+          "source_row": 1688
+        },
+        {
+          "position_id": "position:fb8ad28bb42f6a7ca2d57755120b2503521fc9fecf977b461c45224b5e54b54e",
+          "security_id": "reported-security:fb8ad28bb42f6a7ca2d57755120b2503521fc9fecf977b461c45224b5e54b54e",
+          "source_group": "Other",
+          "source_row": 4382
+        }
+      ],
+      "source_identifier_sha256": "d44e6877b8601039c8bbd797a3f55eabcb60d6e5608bd11f6aa78db34f839477"
+    },
+    {
+      "dedup_or_sum_authorized": false,
+      "disposition": "hold_both_nonidentical_cross_source_bucket_exposures",
+      "manager_or_share_class_source_evidence": null,
+      "row_pointers": [
+        {
+          "position_id": "position:8368f9d559e575af3be744c9c92bfd737bfb1a9b6d12a821560b15d328cf44fa",
+          "security_id": "reported-security:8368f9d559e575af3be744c9c92bfd737bfb1a9b6d12a821560b15d328cf44fa",
+          "source_group": "Fixed income",
+          "source_row": 1708
+        },
+        {
+          "position_id": "position:38762dadcfcb2346a970e83718b0de48e31bc3c8a39b7941b3ee470be55f4d83",
+          "security_id": "reported-security:38762dadcfcb2346a970e83718b0de48e31bc3c8a39b7941b3ee470be55f4d83",
+          "source_group": "Other",
+          "source_row": 4321
+        }
+      ],
+      "source_identifier_sha256": "5ded6d1980f5d6efca56c1f64e025901d6e2642adb913987c664ab6b40575faa"
+    }
+  ],
+  "repeat_observations": 46,
+  "reported_lookthrough_grand_total_gbp": "5276220845.5148802",
+  "reported_scope": "LPPI mixed lookthrough",
+  "reported_valuation_currency": "GBP",
+  "run_id": 51459029496,
+  "same_source_bucket_repeat_groups": 0,
+  "smoke_source_pointers": {
+    "AAPL": {
+      "canonical_eligible": false,
+      "repeat_hold": false,
+      "source_row": 8
+    },
+    "KDP": {
+      "canonical_eligible": false,
+      "repeat_hold": false,
+      "source_row": 648
+    },
+    "NVDA": {
+      "canonical_eligible": false,
+      "repeat_hold": false,
+      "source_row": 10
+    }
+  },
+  "source": "environment_agency_pension_fund",
+  "source_document_id": "source:2ebb4387d4966f6e37dc0c9c4baa9ac13212ae981df7faec2397f4158863ead0",
+  "source_group_counts": {
+    "Equities": 1281,
+    "Fixed income": 2735,
+    "Other": 846,
+    "Private markets  (incl. property)": 9
+  },
+  "source_labels_consistent_groups": 23,
+  "source_row_field_checks": 38968,
+  "source_rows": 4871,
+  "trade_date": null,
+  "unique_nonempty_reported_identifier_strings": 4544
+}
