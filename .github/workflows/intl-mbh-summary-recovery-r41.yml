@@ -1,0 +1,31 @@
+name: International MBH issuer summary exact recovery r41
+on:
+  pull_request:
+    types: [opened]
+    paths: [scripts/recover_mnb_mbh_summary_r41.py]
+permissions:
+  contents: read
+jobs:
+  bounded:
+    if: github.head_ref == 'intl-owner-mbh-summary-recovery-r41-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+      - run: |
+          python -m unittest discover -s tests -p test_mnb_mbh_lineage_r40.py
+          python -m unittest discover -s tests -p test_mnb_mbh_summary_recovery_r41.py
+      - run: python scripts/recover_mnb_mbh_summary_r41.py /tmp/mbh-r41
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbh-summary-r41-source-stage-issue75-${{ github.run_id }}
+          path: /tmp/mbh-r41
+          if-no-files-found: error
+          retention-days: 90
