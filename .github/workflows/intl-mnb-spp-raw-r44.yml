@@ -1,0 +1,35 @@
+name: Bounded MNB SPP exact prior PDF parser recovery
+on:
+  pull_request:
+    types: [opened]
+    paths: ['scripts/verify_mnb_spp_exact_raw_r44.py']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.head_ref == 'intl-owner-mnb-spp-raw-replay-r44-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests
+            CapitalSignal/source-handoffs/spp_q1_oam_r43_manual_indexed_receipt.json
+          sparse-checkout-cone-mode: false
+      - name: Regression fixtures
+        run: python -m unittest discover -s tests -p test_mnb_issuer_quarterly_scopes.py -v
+      - name: PDF reader
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
+      - name: Exact raw source recovery
+        run: |
+          python scripts/verify_mnb_spp_exact_raw_r44.py /tmp/mnb-spp-raw-r44
+          python scripts/verify_mnb_spp_exact_raw_r44.py /tmp/mnb-spp-raw-r44
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnb-spp-exact-raw-r44
+          path: /tmp/mnb-spp-raw-r44
+          if-no-files-found: error
+          retention-days: 90
