@@ -55,7 +55,7 @@
     "SG"
   ],
   "schema_version": "international-source-inventory-freeze-candidate-v1",
-  "snapshot_as_of": "2026-12-25",
+  "snapshot_as_of": "2026-12-26",
   "source_only": true,
   "sources": [
     {
@@ -2293,6 +2293,50 @@
       ]
     },
     {
+      "source_id": "ca_psp_investments_capital_markets",
+      "jurisdiction": "CA",
+      "source_kind": "asset_class_aggregate_and_strategy",
+      "source_url": "https://www.investpsp.com/en/investors/capital-markets/",
+      "license_url": "https://www.investpsp.com/en/footer/terms-use/",
+      "license_state": "restricted",
+      "license_conditions": "Site personal/non-commercial only, ungranted rights reserved. No verified commercial reuse; no acquisition beyond metadata screening.",
+      "stage_state": "excluded_wrong_grain",
+      "frequency": "annual",
+      "acquisition_route": "Metadata-only public discovery; aggregate capital markets and strategy no acquisition or verified security-level portfolio.",
+      "constraints": "Combined public equities and fixed income asset class treatment, narrative case examples, not full security holdings, shares, dates or ownership disclosure.",
+      "coverage_metrics": [
+        {
+          "as_of": "2026-12-26",
+          "denominator": null,
+          "processed": 0,
+          "scope": "No source-level holdings population established",
+          "unit": "security_position_rows",
+          "detail": "Metadata-screen only; no actual securities acquired; wrong grain plus commercial rights exclusion."
+        }
+      ],
+      "marketwide_ownership_denominator": null,
+      "canonical_release_verified": false,
+      "source_budget": null,
+      "vintages": [],
+      "next_action": "Preserve exclusion; source-specific permission and actual position source both needed; no outreach/account/paywall.",
+      "evidence_urls": [
+        "https://www.investpsp.com/en/investors/capital-markets/",
+        "https://www.investpsp.com/en/footer/terms-use/",
+        "https://github.com/cstrohwork/aibank/issues/20#issuecomment-8086002414"
+      ],
+      "metadata_gate_r45": {
+        "source_id": "ca_psp_investments_capital_markets",
+        "stage_state": "excluded_wrong_grain",
+        "license_state": "restricted",
+        "source_url": "https://www.investpsp.com/en/investors/capital-markets/",
+        "license_url": "https://www.investpsp.com/en/footer/terms-use/",
+        "source_retrieval_count": 0,
+        "source_position_observations": 0,
+        "source_position_denominator": null,
+        "source_note": "Capital Markets page describes aggregate equity/fixed-income amounts and strategy, not a security portfolio; terms effective Apr10 2013 specify personal non-commercial use, all ungranted rights reserved. Metadata-only review; no holdings acquired, no substitute for Canada source coverage."
+      }
+    },
+    {
       "source_id": "ca_public_accounts_loans_investments_advances",
       "jurisdiction": "CA",
       "source_kind": "government_financial_accounting_balances_and_transactions",
@@ -3195,12 +3239,12 @@
       "constraints": "Source technical send time not market dissemination or filing date; totals nonadditive.",
       "coverage_metrics": [
         {
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-26",
           "denominator": 1117,
-          "processed": 346,
+          "processed": 357,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "346/1117 disjoint original docs, 290 nonadditive observations, 267 contributing docs, 91 held (79 whole,12 partial); category catalogue not market universe."
+          "detail": "357/1117 disjoint category docs, 301 nonadditive observations, 278 contributor docs, 91 held (79 whole,12 partial); not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -3449,6 +3493,14 @@
           "denominator": 11,
           "processed": 11,
           "detail": "Effective #400 exact-raw restatement: 12 nonadditive observations, 10 contributors, 2 held (1 whole,1 partial); 77 integrity checks, 60 tests, zero recovery GET."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "catalogue_documents",
+          "scope": "R45 11 new disjoint original documents exact same raw restatement #405",
+          "denominator": 11,
+          "processed": 11,
+          "detail": "11 nonadditive verified observations, 11 contributors, zero holds in new batch; five recovered with exact raw replay; 61 tests,88 checks, zero recovery GET."
         }
       ],
       "evidence_urls": [
@@ -3564,7 +3616,8 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51893440431/artifacts/17890482046",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8083999472",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084958471",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085012867"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085012867",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086036730"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -3572,7 +3625,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Continue anchored category after 642615_20260817 at offset 345, guard 6594cb724dbecd94e85ec9e1ffc0ed2bb69fc232a8b73d16c247537686189301. Jefferies denominator disagreement and separate FMR non-crossing aggregate remain held. Not marketwide.",
+      "next_action": "Continue anchored category after 642602_20260817 offset 356, timestamp 2026-08-17T11:18:05+00:00, guard 2b8b5c3790c9228e517974ca6490ec1843b19cf1764b7aa337a48478ca27d550; 91 prior hold docs unchanged. Not marketwide.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -10105,6 +10158,991 @@
           "workflow_conclusion": "success",
           "workflow_run_id": 51899641326,
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51899641326/artifacts/17892739507"
+        },
+        {
+          "acquisition_elapsed_seconds": 18.33,
+          "artifact_bytes": 2571822,
+          "artifact_sha256": "80e938764ed0e7fcf0e5f91b90264cb448671f3aec297fbc59f4fb3ea858c1d0",
+          "budget_sha256": "bc5e36e6e45e95e14737ce2dd29603d152808ffd561c0027820e1cc092989c3c",
+          "canonical_eligible": 0,
+          "capture_end": "2026-12-26T05:52:43+00:00",
+          "capture_start": "2026-12-26T05:52:27+00:00",
+          "contributing_documents": 11,
+          "cumulative": {
+            "contributing_documents": 278,
+            "documents": 357,
+            "nonadditive_threshold_rows": 301,
+            "partial_quarantine_documents": 12,
+            "quarantined_documents": 91,
+            "wholly_quarantined_documents": 79
+          },
+          "excluded_anchor_id": "642615_20260817",
+          "failed_documents": 0,
+          "independent_manifest_payload_checks": 88,
+          "independent_offline_replay": true,
+          "index_captured_at": "2026-12-26T05:52:26+00:00",
+          "index_sha256": "9c07a2a4118bf06a0e311dd7f1240cd56cd2d22de05595f313770bd82386b9f2",
+          "local_fixture_tests_passed": 61,
+          "logical_budget": {
+            "catalogue_queries": 1,
+            "document_requests": 11,
+            "duration_seconds": 18.33,
+            "logical_requests": 12,
+            "max_bytes_each": 16777216,
+            "max_source_attempts": 24,
+            "raw_pdf_bytes": 1328748
+          },
+          "maximum_network_attempts": 24,
+          "metadata_bytes": 24864,
+          "new_anchor": "642602_20260817",
+          "new_anchor_offset": 356,
+          "new_anchor_timestamp": "2026-08-17T11:18:05+00:00",
+          "next_guard_sha256": "2b8b5c3790c9228e517974ca6490ec1843b19cf1764b7aa337a48478ca27d550",
+          "nonadditive_threshold_rows": 11,
+          "original_artifact_id": 17895427603,
+          "original_receipt_sha256": "15975ba2bdf5da3d8a8276070d5825cc69e5289226db5d2ee89821d459583399",
+          "partial_quarantine_documents": 0,
+          "prior_chain_count": 346,
+          "prior_inventory_head": "efc23b5f764acaba652677b810fb772d3ce23471",
+          "prior_review": {
+            "canonical_merge_performed": false,
+            "logical_source_requests": 0,
+            "prior_artifact_id": 17892739507,
+            "prior_documents_replayed": 11,
+            "prior_partial_hold_retained": 1,
+            "prior_positions_unchanged": 12,
+            "prior_receipt_sha256": "bc85ded2aa533a2081e98e84958de47deeea59899970a0cc307af25a32ff69fc",
+            "prior_whole_holds_retained": 1,
+            "reviewed_holds": [
+              {
+                "basis": "later separate reported FMR aggregate, not crossing; no addition",
+                "decision": "retain partial hold",
+                "held_reasons": [
+                  "additional_dated_non_crossing_holding_outside_threshold_adapter"
+                ],
+                "manifest_sha256": "15b31b212655b24138f37a91219adbfb4514e21e6eeb37fc8dcd67440aa48672",
+                "raw_pdf_sha256": "35b3e716af42388ce1a48ca012f76bd635208265e5e9572f80163ec34ebe9c1d",
+                "reason": "additional_dated_non_crossing_holding_outside_threshold_adapter",
+                "source_record_id": "642621_20260817"
+              },
+              {
+                "basis": "initial reported 4,375,111 / 5.61% and 5.18% do not reconcile to the printed shared capital/vote denominator; later factual aggregate is not a crossing",
+                "decision": "retain whole hold",
+                "held_reasons": [
+                  "missing_or_ambiguous_denominator"
+                ],
+                "manifest_sha256": "4a6c9ddb4d0869561db2c139558ef2d5e5f9a7868c805b77995b4bcd8d88e493",
+                "raw_pdf_sha256": "4507d4e1c86c34cf839a8005202eae4d85a619730ef299e79f9b735e2eceeb23",
+                "reason": "missing_or_ambiguous_denominator",
+                "source_record_id": "642619_20260817"
+              }
+            ]
+          },
+          "prior_review_sha256": "e9db27f9364faef24822bd3ad2ec2fc72aefe2d5552b7b6c0171df0ae78bdcf2",
+          "quarantine_entries": 0,
+          "quarantined_documents": 0,
+          "raw_source_bytes": 1328748,
+          "receipt_sha256": "2aa1274d2a912e1ef20d5697b28fb3dc79ab56b39e65225c571a9a681d0f76d7",
+          "record_ids": [
+            "642613_20260817",
+            "642612_20260817",
+            "642611_20260817",
+            "642610_20260817",
+            "642609_20260817",
+            "642608_20260817",
+            "642607_20260817",
+            "642606_20260817",
+            "642604_20260817",
+            "642603_20260817",
+            "642602_20260817"
+          ],
+          "recovery_source_requests": 0,
+          "recovery_status_sha256": "eda1493ffdfd1f9979ae02092f215e71347768c6d3a2b5e3616bad1760cc860b",
+          "remaining_held_sources": [],
+          "results": [
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "b88772b2c1fcff237e6b5bdf4579fa9e47e7a968efccaaaf2b19341c0a1b0f4d",
+              "notice_document_date": "2026-08-13",
+              "notice_number": "226C1279",
+              "retrieved_at": "2026-12-26T05:52:27+00:00",
+              "sha256": "b4db98660739a0e472049933c8760f439acba543a874ac3ef84ccc7c77890a91",
+              "source_record_id": "642613_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642613_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "4f825ab0c35a8b02f78ca321e24a56890f466736a15b98b2b722ce246e26d7fc",
+              "notice_document_date": "2026-08-13",
+              "notice_number": "226C1278",
+              "retrieved_at": "2026-12-26T05:52:29+00:00",
+              "sha256": "f2fc1a216b26283751dc6597983c52f2f24047bbfcbacaf972783799e52ba85b",
+              "source_record_id": "642612_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642612_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "b0ff1dc9e9a2f9738ca4eafbcf821091b3d9706338c070ae339daeaed404c096",
+              "notice_document_date": "2026-08-13",
+              "notice_number": "226C1277",
+              "retrieved_at": "2026-12-26T05:52:31+00:00",
+              "sha256": "58f85ec1f0928a1115f11b01d9cd5ef313a049a33c9936da7a683b821d79c214",
+              "source_record_id": "642611_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642611_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "6b03333372ece3f6ff7e765938cba5bcd57b2ebc3259789a9a767a492db63e0f",
+              "notice_document_date": "2026-08-13",
+              "notice_number": "226C1276",
+              "retrieved_at": "2026-12-26T05:52:32+00:00",
+              "sha256": "59d4e967b30b03cc1fb0efa9dfb97a0363253534ed9c59cfe6a9e21013644692",
+              "source_record_id": "642610_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642610_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "678644a3762d63855aa77adc4d89bda1c35bf6ae4fbe04574a0bfe7d20dcb222",
+              "notice_document_date": "2026-08-13",
+              "notice_number": "226C1275",
+              "retrieved_at": "2026-12-26T05:52:34+00:00",
+              "sha256": "b9629c7cd29931c472a9c7348f72c72e23677b22ebe2d5bb74dc799f91b5a12c",
+              "source_record_id": "642609_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642609_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "a052afdc6fc3203e2ba7a63c79aa0cc6d47f28b9024803c4b8f3587081789b4b",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1274",
+              "retrieved_at": "2026-12-26T05:52:35+00:00",
+              "sha256": "bc0788243919337f4bb34527c070167c9816a975b4f59ca183d0daa99b7d3b44",
+              "source_record_id": "642608_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642608_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "8111b9014670a1a4d72b78adc7e3404aade49b798936f849d2f8ee2b46da1578",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1273",
+              "retrieved_at": "2026-12-26T05:52:37+00:00",
+              "sha256": "f07ec2e7a02064885fbbf38fea7fe4df4ed9d61c27a6c57cbda436c64559f314",
+              "source_record_id": "642607_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642607_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "7d596527e5eb34973ebb39e47466d134e24c3fd10c84b5bf6ebf0822336d37d4",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1272",
+              "retrieved_at": "2026-12-26T05:52:39+00:00",
+              "sha256": "5e378e027c2b72100adca74080d4ad18647f1e164167dcdf8cea3b73e91cb1e7",
+              "source_record_id": "642606_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642606_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "a304a9a438d2fd5f9ab9889df3b0b3f8b47c27fda5e441a871c63d93397c10ee",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1271",
+              "retrieved_at": "2026-12-26T05:52:40+00:00",
+              "sha256": "e5d0c1815c0348ee06da32c66e820ed1be638fd1fa7d2da5edf23f1239d3e1f1",
+              "source_record_id": "642604_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642604_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "1834c55310cb432e887ce9bb2dcf8a68948e2e4b46b7d37158bbd9a5a641f83b",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1270",
+              "retrieved_at": "2026-12-26T05:52:42+00:00",
+              "sha256": "336403402c45b76268344e1cc4003216817b269a7247aef1500c8a86906670a5",
+              "source_record_id": "642603_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642603_20260817.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "be403881473c5033c7f0856aa44291e6be36cd54de6de297925c934b9acb9540",
+              "notice_document_date": "2026-08-11",
+              "notice_number": "226C1269",
+              "retrieved_at": "2026-12-26T05:52:43+00:00",
+              "sha256": "4edcc99fc62283d8d64bf286e86a74b731ee6b363868a0f7afb1128ca8d70232",
+              "source_record_id": "642602_20260817",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642602_20260817.pdf",
+              "status": "staged"
+            }
+          ],
+          "selected_documents": 11,
+          "source_category_document_denominator": 1117,
+          "source_requests": 12,
+          "source_review": [
+            {
+              "holds": [],
+              "notice": "226C1279",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "10.55",
+                  "reported_holder_name": "The Goldman Sachs Group, Inc.",
+                  "reported_isin": "FR0000054470",
+                  "reported_threshold_position_date": "2026-08-05",
+                  "reported_threshold_share_equivalent_count": "14338687",
+                  "reported_threshold_voting_rights_total": "14338687",
+                  "reported_voting_rights_pct": "9.73"
+                }
+              ],
+              "source_record_id": "642613_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1278",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "4.95",
+                  "reported_holder_name": "Goldman Sachs International",
+                  "reported_isin": "FR0000051807",
+                  "reported_threshold_position_date": "2026-08-05",
+                  "reported_threshold_share_equivalent_count": "2965426",
+                  "reported_threshold_voting_rights_total": "2965426",
+                  "reported_voting_rights_pct": "4.82"
+                }
+              ],
+              "source_record_id": "642612_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1277",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "7.44",
+                  "reported_holder_name": "Goldman Sachs International",
+                  "reported_isin": "FR0013451333",
+                  "reported_threshold_position_date": "2026-08-06",
+                  "reported_threshold_share_equivalent_count": "13784162",
+                  "reported_threshold_voting_rights_total": "13784162",
+                  "reported_voting_rights_pct": "5.16"
+                }
+              ],
+              "source_record_id": "642611_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1276",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-12",
+                  "reported_capital_interest_pct": "6.27",
+                  "reported_holder_name": "BlackRock, Inc.",
+                  "reported_isin": "FR0006174348",
+                  "reported_threshold_position_date": "2026-08-11",
+                  "reported_threshold_share_equivalent_count": "28446451",
+                  "reported_threshold_voting_rights_total": "28446451",
+                  "reported_voting_rights_pct": "4.91"
+                }
+              ],
+              "source_record_id": "642610_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1275",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "6.93",
+                  "reported_holder_name": "Brandes Investment Partners, LP",
+                  "reported_isin": "FR0000120966",
+                  "reported_threshold_position_date": "2026-08-07",
+                  "reported_threshold_share_equivalent_count": "2831955",
+                  "reported_threshold_voting_rights_total": "2831955",
+                  "reported_voting_rights_pct": "4.92"
+                }
+              ],
+              "source_record_id": "642609_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1274",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "6.15",
+                  "reported_holder_name": "BlackRock, Inc.",
+                  "reported_isin": "FR0000130452",
+                  "reported_threshold_position_date": "2026-08-10",
+                  "reported_threshold_share_equivalent_count": "6030669",
+                  "reported_threshold_voting_rights_total": "6030669",
+                  "reported_voting_rights_pct": "5.02"
+                }
+              ],
+              "source_record_id": "642608_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1273",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "6.50",
+                  "reported_holder_name": "BlackRock, Inc.",
+                  "reported_isin": "FR0006174348",
+                  "reported_threshold_position_date": "2026-08-10",
+                  "reported_threshold_share_equivalent_count": "29504962",
+                  "reported_threshold_voting_rights_total": "29504962",
+                  "reported_voting_rights_pct": "5.09"
+                }
+              ],
+              "source_record_id": "642607_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1272",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "15.02",
+                  "reported_holder_name": "Parvus Asset Management Jersey Limited",
+                  "reported_isin": "FR0000120404",
+                  "reported_threshold_position_date": "2026-08-05",
+                  "reported_threshold_share_equivalent_count": "34734769",
+                  "reported_threshold_voting_rights_total": "34734769",
+                  "reported_voting_rights_pct": "12.79"
+                }
+              ],
+              "source_record_id": "642606_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1271",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-07",
+                  "reported_capital_interest_pct": "5.17",
+                  "reported_holder_name": "Morgan Stanley",
+                  "reported_isin": "FR0000051807",
+                  "reported_threshold_position_date": "2026-08-03",
+                  "reported_threshold_share_equivalent_count": "3094234",
+                  "reported_threshold_voting_rights_total": "3094234",
+                  "reported_voting_rights_pct": "5.03"
+                }
+              ],
+              "source_record_id": "642604_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1270",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-10",
+                  "reported_capital_interest_pct": "5.05",
+                  "reported_holder_name": "Goldman Sachs International",
+                  "reported_isin": "FR0000051807",
+                  "reported_threshold_position_date": "2026-08-04",
+                  "reported_threshold_share_equivalent_count": "3024933",
+                  "reported_threshold_voting_rights_total": "3024933",
+                  "reported_voting_rights_pct": "4.92"
+                }
+              ],
+              "source_record_id": "642603_20260817"
+            },
+            {
+              "holds": [],
+              "notice": "226C1269",
+              "positions": [
+                {
+                  "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                  "declaration_received_date": "2026-08-11",
+                  "reported_capital_interest_pct": "7.17",
+                  "reported_holder_name": "Goldman Sachs International",
+                  "reported_isin": "FR0013451333",
+                  "reported_threshold_position_date": "2026-08-05",
+                  "reported_threshold_share_equivalent_count": "13282697",
+                  "reported_threshold_voting_rights_total": "13282697",
+                  "reported_voting_rights_pct": "4.97"
+                }
+              ],
+              "source_record_id": "642602_20260817"
+            }
+          ],
+          "staged_documents": 11,
+          "status_sha256": "99c7f876d33dba28228071fad0c294107271cb81b9c53694923ebed941e96e16",
+          "unique_issuer_isins": 7,
+          "wholly_quarantined_documents": 0,
+          "artifact_id": 17896060232,
+          "artifact_expires_at": "2027-03-26T05:56:03Z",
+          "artifact_expiry": "2027-03-26T05:56:03Z",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905865347/artifacts/17896060232",
+          "head": "ef1472e10325a94867953b764950c44839aef827",
+          "head_sha": "ef1472e10325a94867953b764950c44839aef827",
+          "job_id": 160479694377,
+          "pr": 405,
+          "workflow_conclusion": "success",
+          "workflow_run_id": 51905865347,
+          "superseded_interpretation": {
+            "acquisition_elapsed_seconds": 18.33,
+            "artifact_bytes": 2561233,
+            "artifact_sha256": "8bd8d953e61145ad1acc492ae9de7aee2d9d97768489ef943c35a511fd1b5919",
+            "budget_sha256": "bc5e36e6e45e95e14737ce2dd29603d152808ffd561c0027820e1cc092989c3c",
+            "canonical_eligible": 0,
+            "capture_end": "2026-12-26T05:52:43+00:00",
+            "capture_start": "2026-12-26T05:52:27+00:00",
+            "contributing_documents": 6,
+            "cumulative": {
+              "contributing_documents": 273,
+              "documents": 357,
+              "nonadditive_threshold_rows": 296,
+              "partial_quarantine_documents": 12,
+              "quarantined_documents": 96,
+              "wholly_quarantined_documents": 84
+            },
+            "excluded_anchor_id": "642615_20260817",
+            "failed_documents": 0,
+            "independent_manifest_payload_checks": 88,
+            "independent_offline_replay": true,
+            "index_captured_at": "2026-12-26T05:52:26+00:00",
+            "index_sha256": "9c07a2a4118bf06a0e311dd7f1240cd56cd2d22de05595f313770bd82386b9f2",
+            "local_fixture_tests_passed": 60,
+            "logical_budget": {
+              "catalogue_queries": 1,
+              "document_requests": 11,
+              "duration_seconds": 18.33,
+              "logical_requests": 12,
+              "max_bytes_each": 16777216,
+              "max_source_attempts": 24,
+              "raw_pdf_bytes": 1328748
+            },
+            "maximum_network_attempts": 24,
+            "metadata_bytes": 24864,
+            "new_anchor": "642602_20260817",
+            "new_anchor_offset": 356,
+            "new_anchor_timestamp": "2026-08-17T11:18:05+00:00",
+            "next_guard_sha256": "2b8b5c3790c9228e517974ca6490ec1843b19cf1764b7aa337a48478ca27d550",
+            "nonadditive_threshold_rows": 6,
+            "partial_quarantine_documents": 0,
+            "prior_chain_count": 346,
+            "prior_inventory_head": "efc23b5f764acaba652677b810fb772d3ce23471",
+            "prior_review": {
+              "canonical_merge_performed": false,
+              "logical_source_requests": 0,
+              "prior_artifact_id": 17892739507,
+              "prior_documents_replayed": 11,
+              "prior_partial_hold_retained": 1,
+              "prior_positions_unchanged": 12,
+              "prior_receipt_sha256": "bc85ded2aa533a2081e98e84958de47deeea59899970a0cc307af25a32ff69fc",
+              "prior_whole_holds_retained": 1,
+              "reviewed_holds": [
+                {
+                  "basis": "later separate reported FMR aggregate, not crossing; no addition",
+                  "decision": "retain partial hold",
+                  "held_reasons": [
+                    "additional_dated_non_crossing_holding_outside_threshold_adapter"
+                  ],
+                  "manifest_sha256": "15b31b212655b24138f37a91219adbfb4514e21e6eeb37fc8dcd67440aa48672",
+                  "raw_pdf_sha256": "35b3e716af42388ce1a48ca012f76bd635208265e5e9572f80163ec34ebe9c1d",
+                  "reason": "additional_dated_non_crossing_holding_outside_threshold_adapter",
+                  "source_record_id": "642621_20260817"
+                },
+                {
+                  "basis": "initial reported 4,375,111 / 5.61% and 5.18% do not reconcile to the printed shared capital/vote denominator; later factual aggregate is not a crossing",
+                  "decision": "retain whole hold",
+                  "held_reasons": [
+                    "missing_or_ambiguous_denominator"
+                  ],
+                  "manifest_sha256": "4a6c9ddb4d0869561db2c139558ef2d5e5f9a7868c805b77995b4bcd8d88e493",
+                  "raw_pdf_sha256": "4507d4e1c86c34cf839a8005202eae4d85a619730ef299e79f9b735e2eceeb23",
+                  "reason": "missing_or_ambiguous_denominator",
+                  "source_record_id": "642619_20260817"
+                }
+              ]
+            },
+            "prior_review_sha256": "e9db27f9364faef24822bd3ad2ec2fc72aefe2d5552b7b6c0171df0ae78bdcf2",
+            "quarantine_entries": 5,
+            "quarantined_documents": 5,
+            "raw_source_bytes": 1328748,
+            "receipt_sha256": "15975ba2bdf5da3d8a8276070d5825cc69e5289226db5d2ee89821d459583399",
+            "record_ids": [
+              "642613_20260817",
+              "642612_20260817",
+              "642611_20260817",
+              "642610_20260817",
+              "642609_20260817",
+              "642608_20260817",
+              "642607_20260817",
+              "642606_20260817",
+              "642604_20260817",
+              "642603_20260817",
+              "642602_20260817"
+            ],
+            "results": [
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "b88772b2c1fcff237e6b5bdf4579fa9e47e7a968efccaaaf2b19341c0a1b0f4d",
+                "notice_document_date": "2026-08-13",
+                "notice_number": "226C1279",
+                "retrieved_at": "2026-12-26T05:52:27+00:00",
+                "sha256": "b4db98660739a0e472049933c8760f439acba543a874ac3ef84ccc7c77890a91",
+                "source_record_id": "642613_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642613_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "74f17d1b453b26475ce07cbfbed9449089e7ccc9586c3737d4de0f938633063f",
+                "notice_document_date": "2026-08-13",
+                "notice_number": "226C1278",
+                "retrieved_at": "2026-12-26T05:52:29+00:00",
+                "sha256": "f2fc1a216b26283751dc6597983c52f2f24047bbfcbacaf972783799e52ba85b",
+                "source_record_id": "642612_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642612_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "060802e9873d9a91d303aa27545ebeea63be07e64d53c315cd41d94edb657269",
+                "notice_document_date": "2026-08-13",
+                "notice_number": "226C1277",
+                "retrieved_at": "2026-12-26T05:52:31+00:00",
+                "sha256": "58f85ec1f0928a1115f11b01d9cd5ef313a049a33c9936da7a683b821d79c214",
+                "source_record_id": "642611_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642611_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "6b03333372ece3f6ff7e765938cba5bcd57b2ebc3259789a9a767a492db63e0f",
+                "notice_document_date": "2026-08-13",
+                "notice_number": "226C1276",
+                "retrieved_at": "2026-12-26T05:52:32+00:00",
+                "sha256": "59d4e967b30b03cc1fb0efa9dfb97a0363253534ed9c59cfe6a9e21013644692",
+                "source_record_id": "642610_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642610_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "678644a3762d63855aa77adc4d89bda1c35bf6ae4fbe04574a0bfe7d20dcb222",
+                "notice_document_date": "2026-08-13",
+                "notice_number": "226C1275",
+                "retrieved_at": "2026-12-26T05:52:34+00:00",
+                "sha256": "b9629c7cd29931c472a9c7348f72c72e23677b22ebe2d5bb74dc799f91b5a12c",
+                "source_record_id": "642609_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642609_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "a052afdc6fc3203e2ba7a63c79aa0cc6d47f28b9024803c4b8f3587081789b4b",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1274",
+                "retrieved_at": "2026-12-26T05:52:35+00:00",
+                "sha256": "bc0788243919337f4bb34527c070167c9816a975b4f59ca183d0daa99b7d3b44",
+                "source_record_id": "642608_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642608_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "8111b9014670a1a4d72b78adc7e3404aade49b798936f849d2f8ee2b46da1578",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1273",
+                "retrieved_at": "2026-12-26T05:52:37+00:00",
+                "sha256": "f07ec2e7a02064885fbbf38fea7fe4df4ed9d61c27a6c57cbda436c64559f314",
+                "source_record_id": "642607_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642607_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "7d596527e5eb34973ebb39e47466d134e24c3fd10c84b5bf6ebf0822336d37d4",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1272",
+                "retrieved_at": "2026-12-26T05:52:39+00:00",
+                "sha256": "5e378e027c2b72100adca74080d4ad18647f1e164167dcdf8cea3b73e91cb1e7",
+                "source_record_id": "642606_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642606_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "a06099001fbba4c5897b76816fef267211199f39e5c0d4a5153c8478bdb875fc",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1271",
+                "retrieved_at": "2026-12-26T05:52:40+00:00",
+                "sha256": "e5d0c1815c0348ee06da32c66e820ed1be638fd1fa7d2da5edf23f1239d3e1f1",
+                "source_record_id": "642604_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642604_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "dafbd8815bfffaeb4439ad92e4dc11813a201f3c69f9b92de3a506d294229941",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1270",
+                "retrieved_at": "2026-12-26T05:52:42+00:00",
+                "sha256": "336403402c45b76268344e1cc4003216817b269a7247aef1500c8a86906670a5",
+                "source_record_id": "642603_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642603_20260817.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "3a310a0a0fea39f20fe71075267089eb3ffd682c5e501d4e29246148f154aa83",
+                "notice_document_date": "2026-08-11",
+                "notice_number": "226C1269",
+                "retrieved_at": "2026-12-26T05:52:43+00:00",
+                "sha256": "4edcc99fc62283d8d64bf286e86a74b731ee6b363868a0f7afb1128ca8d70232",
+                "source_record_id": "642602_20260817",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307642602_20260817.pdf",
+                "status": "staged"
+              }
+            ],
+            "selected_documents": 11,
+            "source_category_document_denominator": 1117,
+            "source_requests": 12,
+            "source_review": [
+              {
+                "holds": [],
+                "notice": "226C1279",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-11",
+                    "reported_capital_interest_pct": "10.55",
+                    "reported_holder_name": "The Goldman Sachs Group, Inc.",
+                    "reported_isin": "FR0000054470",
+                    "reported_threshold_position_date": "2026-08-05",
+                    "reported_threshold_share_equivalent_count": "14338687",
+                    "reported_threshold_voting_rights_total": "14338687",
+                    "reported_voting_rights_pct": "9.73"
+                  }
+                ],
+                "source_record_id": "642613_20260817"
+              },
+              {
+                "holds": [
+                  {
+                    "declaration_ordinal": 1,
+                    "reason": "holder_legal_entity_not_explicit",
+                    "reported_notice_number": "226C1278",
+                    "source_document_id": "source:dcfa4fc40e003f09c15051b0f786aa4455e1e2a953faa86e0f576480f8eb7635"
+                  }
+                ],
+                "notice": "226C1278",
+                "positions": [],
+                "source_record_id": "642612_20260817"
+              },
+              {
+                "holds": [
+                  {
+                    "declaration_ordinal": 1,
+                    "reason": "holder_legal_entity_not_explicit",
+                    "reported_notice_number": "226C1277",
+                    "source_document_id": "source:bac0372a892c015ac6d23c41c1f3321812ced3fb64a8d3f5e116bddd13c590d1"
+                  }
+                ],
+                "notice": "226C1277",
+                "positions": [],
+                "source_record_id": "642611_20260817"
+              },
+              {
+                "holds": [],
+                "notice": "226C1276",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-12",
+                    "reported_capital_interest_pct": "6.27",
+                    "reported_holder_name": "BlackRock, Inc.",
+                    "reported_isin": "FR0006174348",
+                    "reported_threshold_position_date": "2026-08-11",
+                    "reported_threshold_share_equivalent_count": "28446451",
+                    "reported_threshold_voting_rights_total": "28446451",
+                    "reported_voting_rights_pct": "4.91"
+                  }
+                ],
+                "source_record_id": "642610_20260817"
+              },
+              {
+                "holds": [],
+                "notice": "226C1275",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-11",
+                    "reported_capital_interest_pct": "6.93",
+                    "reported_holder_name": "Brandes Investment Partners, LP",
+                    "reported_isin": "FR0000120966",
+                    "reported_threshold_position_date": "2026-08-07",
+                    "reported_threshold_share_equivalent_count": "2831955",
+                    "reported_threshold_voting_rights_total": "2831955",
+                    "reported_voting_rights_pct": "4.92"
+                  }
+                ],
+                "source_record_id": "642609_20260817"
+              },
+              {
+                "holds": [],
+                "notice": "226C1274",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-11",
+                    "reported_capital_interest_pct": "6.15",
+                    "reported_holder_name": "BlackRock, Inc.",
+                    "reported_isin": "FR0000130452",
+                    "reported_threshold_position_date": "2026-08-10",
+                    "reported_threshold_share_equivalent_count": "6030669",
+                    "reported_threshold_voting_rights_total": "6030669",
+                    "reported_voting_rights_pct": "5.02"
+                  }
+                ],
+                "source_record_id": "642608_20260817"
+              },
+              {
+                "holds": [],
+                "notice": "226C1273",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-11",
+                    "reported_capital_interest_pct": "6.50",
+                    "reported_holder_name": "BlackRock, Inc.",
+                    "reported_isin": "FR0006174348",
+                    "reported_threshold_position_date": "2026-08-10",
+                    "reported_threshold_share_equivalent_count": "29504962",
+                    "reported_threshold_voting_rights_total": "29504962",
+                    "reported_voting_rights_pct": "5.09"
+                  }
+                ],
+                "source_record_id": "642607_20260817"
+              },
+              {
+                "holds": [],
+                "notice": "226C1272",
+                "positions": [
+                  {
+                    "aggregation_eligibility": "withheld_nonadditive_reported_total_includes_potential_instruments",
+                    "declaration_received_date": "2026-08-11",
+                    "reported_capital_interest_pct": "15.02",
+                    "reported_holder_name": "Parvus Asset Management Jersey Limited",
+                    "reported_isin": "FR0000120404",
+                    "reported_threshold_position_date": "2026-08-05",
+                    "reported_threshold_share_equivalent_count": "34734769",
+                    "reported_threshold_voting_rights_total": "34734769",
+                    "reported_voting_rights_pct": "12.79"
+                  }
+                ],
+                "source_record_id": "642606_20260817"
+              },
+              {
+                "holds": [
+                  {
+                    "reason": "no_recognized_notice_declaration",
+                    "reported_notice_number": "226C1271",
+                    "source_document_id": "source:c0ef630e06d2be3cc7c6c478a6729faf3cf2d431db8d59c2b7c0f58dae378aef"
+                  }
+                ],
+                "notice": "226C1271",
+                "positions": [],
+                "source_record_id": "642604_20260817"
+              },
+              {
+                "holds": [
+                  {
+                    "declaration_ordinal": 1,
+                    "reason": "holder_legal_entity_not_explicit",
+                    "reported_notice_number": "226C1270",
+                    "source_document_id": "source:6dd00d29bc7dda9e0c6ebe1d44bcabaa4561eb8245b1bf66f5892dfaa16c3cc4"
+                  }
+                ],
+                "notice": "226C1270",
+                "positions": [],
+                "source_record_id": "642603_20260817"
+              },
+              {
+                "holds": [
+                  {
+                    "declaration_ordinal": 1,
+                    "reason": "holder_legal_entity_not_explicit",
+                    "reported_notice_number": "226C1269",
+                    "source_document_id": "source:f8a8717aad24b7e1c00636f2487ca5dcef5b50658078fa00e221faabb67cd404"
+                  }
+                ],
+                "notice": "226C1269",
+                "positions": [],
+                "source_record_id": "642602_20260817"
+              }
+            ],
+            "staged_documents": 11,
+            "status_sha256": "99c7f876d33dba28228071fad0c294107271cb81b9c53694923ebed941e96e16",
+            "unique_issuer_isins": 5,
+            "wholly_quarantined_documents": 5,
+            "artifact_id": 17895427603,
+            "artifact_expires_at": "2027-03-26T05:52:04Z",
+            "artifact_expiry": "2027-03-26T05:52:04Z",
+            "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905461144/artifacts/17895427603",
+            "head": "22a47d62054b54ab0fc11c8177fded2d1ba052ac",
+            "head_sha": "22a47d62054b54ab0fc11c8177fded2d1ba052ac",
+            "job_id": 160478408059,
+            "pr": 401,
+            "workflow_conclusion": "success",
+            "workflow_run_id": 51905461144,
+            "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085974706"
+          },
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086036730"
         }
       ]
     },
@@ -10514,12 +11552,12 @@
       "constraints": "Aberdeen as-of Sep30 2026, 73 complete disclosed investment rows (67 equity GBP379,691k +6 preference/fixed GBP15,467k = GBP395,158k; weight 100%). Chelverton as-of Apr30 2026, 70 disclosed investment rows (68 positive/2 explicit nil write-downs; GBP31,660k printed vs GBP31,659k row sum; 1k residual preserved, reported weights 100.00%). Same Chelverton report iXBRL NI-000149457 not additive; related RNS June29 separately not proven source PDF publication. All 143 held. Shares/ISIN/native security currency, initial lineage/amendment/trade dates null; GBP report valuation not native currency, no full NAV, population, or rollup inferred. CT as-of 2026-05-31, Growth 30 and Income 31 separate scopes, GBP values/gross assets only. Three reports 204 held; original PDF publication null. No cross-scope sums or inferred security currencies.",
       "coverage_metrics": [
         {
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-26",
           "denominator": null,
-          "processed": 12,
-          "scope": "Qualifying complete authorized fund portfolio report universe",
+          "processed": 13,
+          "scope": "Distinct raw-parser-verified source portfolio report documents; full authorized universe unknown",
           "unit": "source_documents",
-          "detail": "Twelve distinct report documents/thirteen bounded portfolio scopes; nine distinct actual dates. Smithson second interim distinct fund source; authorized universe unknown."
+          "detail": "13 distinct raw documents / 14 bounded raw portfolio scopes / 9 actual dates. 14 distinct docs / 15 scopes manual-inclusive; 54 historical manual indexed rows separately held; 742 raw and 796 inclusive. No market denominator."
         },
         {
           "as_of": "2026-12-24",
@@ -11233,7 +12271,8 @@
         "https://github.com/cstrohwork/aibank/pull/392",
         "https://github.com/cstrohwork/aibank/actions/runs/51899486372/artifacts/17892624757",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085033460",
-        "https://github.com/cstrohwork/aibank/blob/e7f78915871834731c188697648fdc90276639b2/CapitalSignal/source-handoffs/murray_historical_r44_manual_indexed_receipt.json"
+        "https://github.com/cstrohwork/aibank/blob/e7f78915871834731c188697648fdc90276639b2/CapitalSignal/source-handoffs/murray_historical_r44_manual_indexed_receipt.json",
+        "https://github.com/cstrohwork/aibank/pull/407"
       ],
       "batch_receipts": [
         {
@@ -13189,7 +14228,18 @@
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085033460",
           "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/e7f78915871834731c188697648fdc90276639b2/CapitalSignal/source-handoffs/murray_historical_r44_manual_indexed_receipt.json"
         }
-      ]
+      ],
+      "pending_r45_candidate": {
+        "source_record_id": "3917916e-d100-40ee-855b-682ec7489fce",
+        "reported_fund_name": "Strategic Equity Capital",
+        "portfolio_as_of_date": "2026-06-30",
+        "indexed_witness_row_count": 16,
+        "raw_source_stage_verified": false,
+        "verified_new_source_positions": 0,
+        "pr_url": "https://github.com/cstrohwork/aibank/pull/407",
+        "initial_head": "09b5e8526eebcdadeaad65b2b993a16fca0beed6",
+        "detail": "Candidate not counted pending source acquisition/verification at checkpoint."
+      }
     },
     {
       "acquisition_route": "Free NSM search/CSV and bounded document retrieval; no bulk API assumed",
@@ -13198,11 +14248,11 @@
       "coverage_metrics": [
         {
           "unit": "documents",
-          "scope": "161 verified distinct notices, 166 attempted distinct source IDs; discovery population unknown",
+          "scope": "167 verified distinct notices, 172 attempted distinct source IDs; discovery population unknown",
           "denominator": null,
-          "processed": 161,
-          "as_of": "2026-12-25",
-          "detail": "149 numeric, 12 censored; 5 unresolved prior failures; not market or beneficial census."
+          "processed": 167,
+          "as_of": "2026-12-26",
+          "detail": "154 numeric,13 censored,5 unresolved prior failures; not market or beneficial census."
         },
         {
           "unit": "documents",
@@ -13427,6 +14477,14 @@
           "denominator": 6,
           "processed": 6,
           "detail": "Six numeric titular rights observations, 5 issuers, 66 indexed checks, 570797 HTML bytes/10.411 s; all held; zero canonical."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "documents",
+          "scope": "Six r45 disjoint corporate public TR-1 records #403",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "Five numeric, one censored; 63 indexed facts, 508431 raw bytes/10.218 s; all held, zero canonical."
         }
       ],
       "evidence_urls": [
@@ -13498,7 +14556,9 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51893160921/artifacts/17890493199",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8083969528",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084987323",
-        "https://github.com/cstrohwork/aibank/blob/0483b60d8f0077f5239d73fb3e3f8942d94f54f3/CapitalSignal/source-handoffs/fca_tr1_r44_receipt.json"
+        "https://github.com/cstrohwork/aibank/blob/0483b60d8f0077f5239d73fb3e3f8942d94f54f3/CapitalSignal/source-handoffs/fca_tr1_r44_receipt.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086008689",
+        "https://github.com/cstrohwork/aibank/blob/019d0a5a19062f5359eab2e1c96cf19afa5a4629/CapitalSignal/source-handoffs/fca_tr1_r45_receipt.json"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
@@ -13506,7 +14566,7 @@
       "license_state": "conditional",
       "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Continue disjoint permitted corporate notices; exclude all 166 attempted source IDs. Five prior failures, only immutable source-based recovery.",
+      "next_action": "Continue disjoint permitted corporate notices; exclude all 172 attempted source IDs; five prior failures unresolved, no blind retries.",
       "source_budget": "12 documents per run, serial and bounded backoff",
       "source_id": "gb_fca_tr1",
       "source_kind": "threshold_notifications",
@@ -15901,6 +16961,340 @@
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084987323",
           "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/0483b60d8f0077f5239d73fb3e3f8942d94f54f3/CapitalSignal/source-handoffs/fca_tr1_r44_receipt.json",
           "durable_receipt_blob_sha": "9aefb68c17bfa3f9b3590e95d7694a42ad29ba1c"
+        },
+        {
+          "artifact_id": 17894902940,
+          "artifact_sha256": "1f9dcff13a9413c98dd680e68c15dfadf6f8a6e8ea9ad82d0b41ccb5a0c52d13",
+          "artifact_bytes": 35689,
+          "artifact_expires_at": "2027-03-26",
+          "workflow_run_id": 51905579718,
+          "job_id": 160478788642,
+          "head_sha": "1a5feefd0e7e5e2aab7a245962e945e68f3ae499",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "bf658e72fc90c0bf1eba79a9e6ea0c5c4fb5f3224301a786d8dbbd24fe52aab1",
+          "receipt_bytes": 4455,
+          "selected_documents": 6,
+          "source_position_rows": 6,
+          "quarantined_rows": 6,
+          "canonical_eligible": 0,
+          "raw_payload_redistributed": false,
+          "failed_documents": 0,
+          "source_requests": 6,
+          "raw_source_bytes": 508431,
+          "elapsed_seconds": 10.217738,
+          "previous_attempted_ids_excluded": 166,
+          "censored_current_observations": 1,
+          "run_receipt_started_at": "2026-12-26T05:53:27.313457+00:00",
+          "run_receipt_completed_at": "2026-12-26T05:53:37.531195+00:00",
+          "indexed_factual_crosscheck_rows": 6,
+          "independent_source_fields_checked": 63,
+          "record_ids": [
+            "a915590d-3333-4a7e-bd3d-9e91d66b2b5a",
+            "68dd0f2f-88c9-4fd5-9b2b-1a0c7009a507",
+            "b1e355f5-00ba-45b4-8a61-3b34a1f1e808",
+            "38a9977d-73df-4340-84bc-a944c3e13783",
+            "e8a4c299-9fdb-4a45-a44e-19e158f7b603",
+            "0eb22bd3-06cd-42a2-b201-ac2b5fe76f4e"
+          ],
+          "attempted_ids": [
+            "a915590d-3333-4a7e-bd3d-9e91d66b2b5a",
+            "68dd0f2f-88c9-4fd5-9b2b-1a0c7009a507",
+            "b1e355f5-00ba-45b4-8a61-3b34a1f1e808",
+            "38a9977d-73df-4340-84bc-a944c3e13783",
+            "e8a4c299-9fdb-4a45-a44e-19e158f7b603",
+            "0eb22bd3-06cd-42a2-b201-ac2b5fe76f4e"
+          ],
+          "staged_records": [
+            {
+              "attached_voting_pct": "8.310000",
+              "attached_voting_rights": "288213851",
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 11,
+              "indirect_voting_pct": "8.310000",
+              "indirect_voting_rights": "288213851",
+              "instrument_b1_pct": "2.170000",
+              "instrument_b1_rights": "75521795",
+              "instrument_b2_pct": "0.900000",
+              "instrument_b2_rights": "31325265",
+              "instrument_pct_component_minus_section7": "0.000000",
+              "issuer_notified_date": "2026-09-29",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "quarantine_reasons": [
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent"
+              ],
+              "record_id": "a915590d-3333-4a7e-bd3d-9e91d66b2b5a",
+              "reported_isin": "GB0008782301",
+              "reported_issuer_name": "TAYLOR WIMPEY PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:28.037778+00:00",
+              "rights_component_minus_total": "0",
+              "rights_component_sum": "395060911",
+              "rns_number": "8456W",
+              "section7_attached_pct": "8.310000",
+              "section7_attached_plus_instrument_minus_total_pct": "0.000000",
+              "section7_instrument_pct": "3.070000",
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-09-29",
+              "source_html_bytes": 99144,
+              "source_html_sha256": "ece12a31dfe9941643d3ef9d52d8b9c095bc8a97fd22241c77234c50c18101a3",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/a915590d-3333-4a7e-bd3d-9e91d66b2b5a.html",
+              "threshold_crossing_date": "2026-09-28",
+              "total_voting_pct": "11.380000",
+              "total_voting_rights": "395060911",
+              "trade_date": null
+            },
+            {
+              "attached_voting_pct": "4.790000",
+              "attached_voting_rights": "24634250",
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 11,
+              "indirect_voting_pct": "4.790000",
+              "indirect_voting_rights": "24634250",
+              "instrument_b1_pct": "1.470000",
+              "instrument_b1_rights": "7597009",
+              "instrument_b2_pct": "0.100000",
+              "instrument_b2_rights": "543772",
+              "instrument_pct_component_minus_section7": "0.000000",
+              "issuer_notified_date": "2026-07-29",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "quarantine_reasons": [
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent"
+              ],
+              "record_id": "68dd0f2f-88c9-4fd5-9b2b-1a0c7009a507",
+              "reported_isin": "GB0006928617",
+              "reported_issuer_name": "THE UNITE GROUP PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:29.857273+00:00",
+              "rights_component_minus_total": "0",
+              "rights_component_sum": "32775031",
+              "rns_number": "5418O",
+              "section7_attached_pct": "4.790000",
+              "section7_attached_plus_instrument_minus_total_pct": "0.000000",
+              "section7_instrument_pct": "1.570000",
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-07-30",
+              "source_html_bytes": 83512,
+              "source_html_sha256": "9f312a96d504aea919e45b9d881222888e5acc6c531649657b35478ea304e23f",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/68dd0f2f-88c9-4fd5-9b2b-1a0c7009a507.html",
+              "threshold_crossing_date": "2026-07-28",
+              "total_voting_pct": "6.360000",
+              "total_voting_rights": "32775031",
+              "trade_date": null
+            },
+            {
+              "attached_voting_pct": "4.200000",
+              "attached_voting_rights": "159395642",
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 11,
+              "indirect_voting_pct": "4.200000",
+              "indirect_voting_rights": "159395642",
+              "instrument_b1_pct": "0.120000",
+              "instrument_b1_rights": "4925964",
+              "instrument_b2_pct": "0.690000",
+              "instrument_b2_rights": "26180100",
+              "instrument_pct_component_minus_section7": "0.000000",
+              "issuer_notified_date": "2026-03-05",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "quarantine_reasons": [
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent"
+              ],
+              "record_id": "b1e355f5-00ba-45b4-8a61-3b34a1f1e808",
+              "reported_isin": "GB0033986497",
+              "reported_issuer_name": "ITV PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:31.174954+00:00",
+              "rights_component_minus_total": "0",
+              "rights_component_sum": "190501706",
+              "rns_number": "5774V",
+              "section7_attached_pct": "4.200000",
+              "section7_attached_plus_instrument_minus_total_pct": "0.000000",
+              "section7_instrument_pct": "0.810000",
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-03-06",
+              "source_html_bytes": 65179,
+              "source_html_sha256": "790e8da7d40c1ef176e22952d8457feaa4f054dcb3ca6a6646782e9c49ed1ae3",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/b1e355f5-00ba-45b4-8a61-3b34a1f1e808.html",
+              "threshold_crossing_date": "2026-03-04",
+              "total_voting_pct": "5.010000",
+              "total_voting_rights": "190501706",
+              "trade_date": null
+            },
+            {
+              "attached_voting_pct": "4.770000",
+              "attached_voting_rights": "25216639",
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 11,
+              "indirect_voting_pct": "4.770000",
+              "indirect_voting_rights": "25216639",
+              "instrument_b1_pct": "1.780000",
+              "instrument_b1_rights": "9402852",
+              "instrument_b2_pct": "0.060000",
+              "instrument_b2_rights": "361316",
+              "instrument_pct_component_minus_section7": "0.000000",
+              "issuer_notified_date": "2026-05-04",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "quarantine_reasons": [
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent"
+              ],
+              "record_id": "38a9977d-73df-4340-84bc-a944c3e13783",
+              "reported_isin": "GB0006928617",
+              "reported_issuer_name": "THE UNITE GROUP PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:32.957915+00:00",
+              "rights_component_minus_total": "0",
+              "rights_component_sum": "34980807",
+              "rns_number": "0696D",
+              "section7_attached_pct": "4.770000",
+              "section7_attached_plus_instrument_minus_total_pct": "0.000000",
+              "section7_instrument_pct": "1.840000",
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-05-05",
+              "source_html_bytes": 70132,
+              "source_html_sha256": "e5a5334fe786c69114c84f2f9a3293e2d7136b4308dc3b27ecf168f1b2be0111",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/38a9977d-73df-4340-84bc-a944c3e13783.html",
+              "threshold_crossing_date": "2026-05-01",
+              "total_voting_pct": "6.610000",
+              "total_voting_rights": "34980807",
+              "trade_date": null
+            },
+            {
+              "attached_voting_pct": "8.280000",
+              "attached_voting_rights": "288975271",
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 11,
+              "indirect_voting_pct": "8.280000",
+              "indirect_voting_rights": "288975271",
+              "instrument_b1_pct": "2.700000",
+              "instrument_b1_rights": "94724519",
+              "instrument_b2_pct": "0.960000",
+              "instrument_b2_rights": "33826601",
+              "instrument_pct_component_minus_section7": "0.000000",
+              "issuer_notified_date": "2026-07-13",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "quarantine_reasons": [
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent"
+              ],
+              "record_id": "e8a4c299-9fdb-4a45-a44e-19e158f7b603",
+              "reported_isin": "GB0008782301",
+              "reported_issuer_name": "TAYLOR WIMPEY PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:34.700725+00:00",
+              "rights_component_minus_total": "0",
+              "rights_component_sum": "417526391",
+              "rns_number": "1429M",
+              "section7_attached_pct": "8.280000",
+              "section7_attached_plus_instrument_minus_total_pct": "0.000000",
+              "section7_instrument_pct": "3.660000",
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-07-13",
+              "source_html_bytes": 104824,
+              "source_html_sha256": "421f76ae20e9c8362477823ffd3c6a2ebde9f6d13e9dd9345d5bb7a08c901f4c",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/e8a4c299-9fdb-4a45-a44e-19e158f7b603.html",
+              "threshold_crossing_date": "2026-07-10",
+              "total_voting_pct": "11.940000",
+              "total_voting_rights": "417526391",
+              "trade_date": null
+            },
+            {
+              "attached_voting_pct": null,
+              "attached_voting_rights": null,
+              "current_blank_fields": [
+                "direct_voting_rights",
+                "direct_voting_pct"
+              ],
+              "current_censor_status": {
+                "attached_voting_pct": "Below 5%",
+                "attached_voting_rights": "Below 5%",
+                "indirect_voting_pct": "Below 5%",
+                "indirect_voting_rights": "Below 5%",
+                "instrument_b1_pct": "Below 5%",
+                "instrument_b1_rights": "Below 5%",
+                "instrument_b2_pct": "Below 5%",
+                "instrument_b2_rights": "Below 5%",
+                "section7_attached_pct": "Below 5%",
+                "section7_instrument_pct": "Below 5%",
+                "total_voting_pct": "Below 5%",
+                "total_voting_rights": "Below 5%"
+              },
+              "direct_voting_pct": null,
+              "direct_voting_rights": null,
+              "independent_indexed_field_count": 8,
+              "indirect_voting_pct": null,
+              "indirect_voting_rights": null,
+              "instrument_b1_pct": null,
+              "instrument_b1_rights": null,
+              "instrument_b2_pct": null,
+              "instrument_b2_rights": null,
+              "instrument_pct_component_minus_section7": null,
+              "issuer_notified_date": "2026-07-17",
+              "latest_position_specific_amendment_date": null,
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": null,
+              "previous_notification_attached_pct": "4.790000",
+              "previous_notification_censor_status": {},
+              "previous_notification_date": null,
+              "previous_notification_instrument_pct": "2.110000",
+              "previous_notification_total_pct": "6.900000",
+              "previous_notification_total_rights": null,
+              "quarantine_reasons": [
+                "current_values_below_threshold_censored_not_zero",
+                "threshold_rights_not_verified_ordinary_shares",
+                "original_and_amendment_lineage_unverified",
+                "corporate_notifier_not_verified_ultimate_parent",
+                "previous_notification_date_unverified",
+                "independent_indexed_aggregate_not_available"
+              ],
+              "record_id": "0eb22bd3-06cd-42a2-b201-ac2b5fe76f4e",
+              "reported_isin": "GB00B1KJJ408",
+              "reported_issuer_name": "WHITBREAD PLC",
+              "reported_notifier_name": "BlackRock, Inc.",
+              "retrieved_at": "2026-12-26T05:53:36.507043+00:00",
+              "rights_component_minus_total": null,
+              "rights_component_sum": null,
+              "rns_number": "8768M",
+              "section7_attached_pct": null,
+              "section7_attached_plus_instrument_minus_total_pct": null,
+              "section7_instrument_pct": null,
+              "source_crosscheck_basis": "indexed_notifier_available_facts_plus_original_tables",
+              "source_document_publication_date": "2026-07-17",
+              "source_html_bytes": 85640,
+              "source_html_sha256": "985845b24697c1db85f61d89a5bcf76625b2767e15a1b4f021bf958d77251eac",
+              "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/0eb22bd3-06cd-42a2-b201-ac2b5fe76f4e.html",
+              "threshold_crossing_date": "2026-07-16",
+              "total_voting_pct": null,
+              "total_voting_rights": null,
+              "trade_date": null
+            }
+          ],
+          "failed": [],
+          "source_reconciliation": "Six disjoint corporate threshold rights observations 5 numeric +1 censored; 63 indexed checks/6 manifest/36 payload and 42 fresh exact files. All held, no beneficial rollup.",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086008689",
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/019d0a5a19062f5359eab2e1c96cf19afa5a4629/CapitalSignal/source-handoffs/fca_tr1_r45_receipt.json"
         }
       ],
       "pending_censored_threshold_source_records": [],
@@ -20514,6 +21908,38 @@
           "denominator": 4,
           "processed": 4,
           "detail": "20 document-row observations, 15 nonadditive source-date groups across three dates, 9 corporate legal-name/date groups, 24 holds; no canonical."
+        },
+        {
+          "as_of": "2025-09-30",
+          "unit": "source_rows",
+          "scope": "Original OTP 2025Q3 named major-holder source rows",
+          "denominator": 4,
+          "processed": 4,
+          "detail": "4 literal rows, 3 corporate date names, parent aggregate, separate treasury context and employee joint-vote footnote; 6 holds, not beneficial positions."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "selected_source_documents",
+          "scope": "Five raw-verified OTP reports over four actual dates, one additional manual source",
+          "denominator": 5,
+          "processed": 5,
+          "detail": "24 raw document rows, 19 nonadditive groups, 12 corporate date groups, 30 holds. Q4 raw parser failed and maintained separate manual indexed source."
+        },
+        {
+          "as_of": "2025-12-31",
+          "unit": "source_rows",
+          "scope": "Manual indexed independent official source OTP Q4 2025",
+          "denominator": 5,
+          "processed": 5,
+          "detail": "Exactly crosschecked MNB and BSE indexed source facts; no raw parser recovery, 5 holds + joint vote-only footnote."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "selected_source_documents",
+          "scope": "Six source reports inclusive of separately held manual indexed Q4",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "29 document rows/24 nonadditive date-source groups/15 corporate-date groups/36 held entries over five actual dates."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -20627,6 +22053,30 @@
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51899387898/artifacts/17893170994",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084977345",
           "raw_pdf_sha256": "58b679f4d17baedd8499395ffe811fa047baaacf5cc95fc8fbe6127a07b32103"
+        },
+        {
+          "portfolio_as_of_date": "2025-09-30",
+          "source_position_observations": 4,
+          "quarantine_entries": 6,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": "2025-11-07",
+          "original_public_filing_date": "2025-11-07",
+          "original_public_filing_scope": "this_report_not_first_position_disclosure",
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "ownership_denominator_shares": 280000010,
+          "source_vintage_available_from": "2026-12-26T05:54:20.676982+00:00",
+          "source_record_id": "K535565/2025",
+          "publication_display_local": "2025.11.07. 0:03:49",
+          "publication_display_timezone": null,
+          "document_origin": "Eredeti",
+          "distinct_corporate_holder_asof_groups": 3,
+          "nonadditive_same_tuple_groups": 4,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905590846/artifacts/17895626654",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086004806",
+          "raw_pdf_sha256": "0b29aa31d8dbe3e9b170ce5c3a5bf715ac48c5022cf8a32bbddca9b6d89f6146",
+          "treasury_context_only_shares": 12405462
         }
       ],
       "batch_receipts": [
@@ -21199,9 +22649,171 @@
           "durable_receipt_blob_sha": "de930eb7161f53554a7541205cc8d6ce0037720b",
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51899387898/artifacts/17893170994",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084977345"
+        },
+        {
+          "artifact_bytes": 8471,
+          "artifact_expires_at": "2027-03-26T05:53:21Z",
+          "artifact_id": 17895626654,
+          "artifact_sha256": "31c7138ac8d9a4a313ddd5328324f3432f9e5d6ac605c88f28ff6f185af102e2",
+          "canonical_eligible": 0,
+          "crc_verified": true,
+          "distinct_corporate_holder_asof_groups": 3,
+          "distinct_source_row_groups": 4,
+          "head_sha": "f2a5b8af34479440dabe7beba36b219fb305a4c3",
+          "independent_manifest_payload_checks": 6,
+          "independent_offline_replay": true,
+          "job_id": 160478822340,
+          "position_observations": 4,
+          "pr_number": 404,
+          "quarantine_entries": 6,
+          "raw_parser_scope": "only successfully staged K535565/2025; K127413/2026 failed joint footnote guard",
+          "raw_text_parser_verified": true,
+          "receipt": {
+            "canonical_eligible": 0,
+            "canonical_merge_performed": false,
+            "elapsed_seconds": 16.754,
+            "failed": [
+              {
+                "error": "ValueError: joint vote-only footnote missing",
+                "metadata_bytes": 21944,
+                "metadata_sha256": "61844f5769f05255c694572ead2697d50fa0f5947d97c80ad23fa77054cb4bf6",
+                "pdf_bytes": 2871584,
+                "pdf_sha256": "ab5e0199f329a09ce357346b35a77d5b7c52ffdb6380f889d959bed7084a7fc5",
+                "record_id": "K127413/2026"
+              }
+            ],
+            "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+            "market_denominator": null,
+            "maximum_network_attempts": 8,
+            "raw_payload_redistributed": false,
+            "selected_documents": 2,
+            "source_requests": 4,
+            "staged": [
+              {
+                "bundle": "hu_mnb_otp_quarterly_reported_shareholders/ac0243695cbf38e129b6447d75b8bb8237686453cd6b39d093e6cbb3f0b5c872",
+                "counts": {
+                  "entities": 4,
+                  "positions": 4,
+                  "quarantined": 6,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "distinct_holder_scope_groups": 4,
+                "manifest_sha256": "b173203574f4ba81c9940be81b9f989da0ad71f87b6575d2f2556d4e4a95a12c",
+                "portfolio_as_of_date": "2025-09-30",
+                "publication_display_local": "2025.11.07. 0:03:49",
+                "raw_metadata_bytes": 21956,
+                "raw_metadata_sha256": "b0e5e81ca04eec732a7145ae6fdc1f845392801f0cb06fe84c235ed211c7e3b8",
+                "raw_pdf_bytes": 2809471,
+                "raw_pdf_sha256": "0b29aa31d8dbe3e9b170ce5c3a5bf715ac48c5022cf8a32bbddca9b6d89f6146",
+                "record_id": "K535565/2025",
+                "source": "hu_mnb_otp_quarterly_reported_shareholders",
+                "source_document_publication_date": "2025-11-07",
+                "source_scope_row_denominators": {
+                  "gross_capital_reported": 4
+                }
+              }
+            ]
+          },
+          "receipt_bytes": 1486,
+          "receipt_sha256": "5637468d635421c4fa287bcf44c22e29de6d508fb75131c2dfa5262f74749544",
+          "source_documents": 1,
+          "source_facts": [
+            {
+              "attachment_id": "885429",
+              "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K535565/2025&id=885429",
+              "document_origin": "Eredeti",
+              "frequency": "quarterly_issuer_report",
+              "issuer_registry_id": "10537914",
+              "joint_employee_scheme_current_shares": null,
+              "joint_employee_scheme_vote_influence_pct": "5.11",
+              "original_public_filing_date": "2025-11-07",
+              "portfolio_as_of_date": "2025-09-30",
+              "publication_display_local": "2025.11.07. 0:03:49",
+              "publication_display_timezone": null,
+              "raw_metadata_bytes": 21956,
+              "raw_metadata_sha256": "b0e5e81ca04eec732a7145ae6fdc1f845392801f0cb06fe84c235ed211c7e3b8",
+              "raw_pdf_bytes": 2809471,
+              "raw_pdf_sha256": "0b29aa31d8dbe3e9b170ce5c3a5bf715ac48c5022cf8a32bbddca9b6d89f6146",
+              "record_id": "K535565/2025",
+              "related_source_record_id": null,
+              "reported_gross_capital_shares": 280000010,
+              "reported_issuer_name": "OTP Bank Nyrt.",
+              "reported_rows": [
+                {
+                  "ownership_denominator_shares": 280000010,
+                  "ownership_percentage": "8.57",
+                  "reported_activity_code": "T",
+                  "reported_holder_name": "MOL Magyar Olaj- és Gázipari Nyrt.",
+                  "reported_nationality_code": "B",
+                  "reported_share_class": null,
+                  "reported_voting_pct": "8.97",
+                  "shares": 24000000,
+                  "source_role": "reported_corporate_holder",
+                  "source_scope": "gross_capital_reported",
+                  "source_vote_denominator": null
+                },
+                {
+                  "ownership_denominator_shares": 280000010,
+                  "ownership_percentage": "5.10",
+                  "reported_activity_code": "T",
+                  "reported_holder_name": "Groupama cégcsoport",
+                  "reported_nationality_code": "K/B",
+                  "reported_share_class": null,
+                  "reported_voting_pct": "5.33",
+                  "shares": 14269102,
+                  "source_role": "source_reported_group_aggregate",
+                  "source_scope": "gross_capital_reported",
+                  "source_vote_denominator": null
+                },
+                {
+                  "ownership_denominator_shares": 280000010,
+                  "ownership_percentage": "5.05",
+                  "reported_activity_code": "T",
+                  "reported_holder_name": "Groupama Gan Vie SA",
+                  "reported_nationality_code": "K",
+                  "reported_share_class": null,
+                  "reported_voting_pct": "5.28",
+                  "shares": 14140000,
+                  "source_role": "reported_corporate_holder_group_component",
+                  "source_scope": "gross_capital_reported",
+                  "source_vote_denominator": null
+                },
+                {
+                  "ownership_denominator_shares": 280000010,
+                  "ownership_percentage": "0.05",
+                  "reported_activity_code": "T",
+                  "reported_holder_name": "Groupama Biztosító Zrt.",
+                  "reported_nationality_code": "B",
+                  "reported_share_class": null,
+                  "reported_voting_pct": "0.05",
+                  "shares": 129102,
+                  "source_role": "reported_corporate_holder_group_component",
+                  "source_scope": "gross_capital_reported",
+                  "source_vote_denominator": null
+                }
+              ],
+              "retrieved_at": "2026-12-26T05:54:20.676982+00:00",
+              "scope_row_denominators": {
+                "gross_capital_reported": 4
+              },
+              "source": "hu_mnb_otp_quarterly_reported_shareholders",
+              "source_document_publication_date": "2025-11-07",
+              "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K535565/2025",
+              "treasury_context_only_shares": 12405462
+            }
+          ],
+          "source_requests": 4,
+          "source_rows": 4,
+          "workflow_conclusion": "failure",
+          "workflow_run_id": 51905590846,
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/37db3feeb6a2039801bc944e4eee1dc90875f268/CapitalSignal/source-handoffs/otp_q3_2025_oam_r45_receipt.json",
+          "durable_receipt_blob_sha": "d0f454e99a86e1bd7f371b5f282309fe5ffdb4af",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905590846/artifacts/17895626654",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086004806"
         }
       ],
-      "next_action": "Four source report docs across three dates verified; reconcile aliases, scope and share-class/parent identity under #75; no aggregation beyond source evidence.",
+      "next_action": "5 raw verified report docs/24 named rows over 4 actual dates, 1 separately crosschecked indexed Q4/5 held historical rows and 5th date; manual inclusive 29 rows/6 docs. Q4 raw guard unresolved, no blind retry. Reconcile alias/group/class and canonical per #75.",
       "evidence_urls": [
         "https://github.com/cstrohwork/aibank/actions/runs/51887942298/artifacts/17888298670",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8083132567",
@@ -21214,7 +22826,212 @@
         "https://github.com/cstrohwork/aibank/blob/d6ab4e2360616fddfb0da4f2ce7e6447f03d6d8e/CapitalSignal/source-handoffs/otp_q3_oam_r43_receipt.json",
         "https://github.com/cstrohwork/aibank/pull/389",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084977345",
-        "https://github.com/cstrohwork/aibank/blob/e0a3ebcb3d900a0e5e41b333808d710970aeefed/CapitalSignal/source-handoffs/otp_q1_oam_r44_receipt.json"
+        "https://github.com/cstrohwork/aibank/blob/e0a3ebcb3d900a0e5e41b333808d710970aeefed/CapitalSignal/source-handoffs/otp_q1_oam_r44_receipt.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086004806",
+        "https://github.com/cstrohwork/aibank/blob/37db3feeb6a2039801bc944e4eee1dc90875f268/CapitalSignal/source-handoffs/otp_q3_2025_oam_r45_receipt.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086026089",
+        "https://github.com/cstrohwork/aibank/blob/34471a7ea9ffb760c5154dc81e919c2c103a3276/CapitalSignal/source-handoffs/otp_q4_2025_r45_manual_indexed_receipt.json"
+      ],
+      "failure_receipts": [
+        {
+          "error": "ValueError: joint vote-only footnote missing",
+          "metadata_bytes": 21944,
+          "metadata_sha256": "61844f5769f05255c694572ead2697d50fa0f5947d97c80ad23fa77054cb4bf6",
+          "pdf_bytes": 2871584,
+          "pdf_sha256": "ab5e0199f329a09ce357346b35a77d5b7c52ffdb6380f889d959bed7084a7fc5",
+          "record_id": "K127413/2026",
+          "artifact_id": 17895626654,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905590846/artifacts/17895626654",
+          "source_position_observations": 0,
+          "raw_parser_recovered": false,
+          "source_requests_scope": "shared batch, do not add to 4 logical GET",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086004806",
+          "manual_indexed_separate_evidence": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086026089"
+        }
+      ],
+      "manual_indexed_batch_receipts": [
+        {
+          "canonical_eligible": 0,
+          "canonical_merge_performed": false,
+          "distinct_corporate_holder_asof_groups": 3,
+          "distinct_source_row_groups": 5,
+          "independent_exact_replay_files": 7,
+          "independent_manifest_payload_checks": 6,
+          "independent_offline_replay": true,
+          "local_fixture_tests_passed": 2,
+          "position_observations": 5,
+          "prior_failed_artifact_id": 17895626654,
+          "prior_failed_artifact_sha256": "31c7138ac8d9a4a313ddd5328324f3432f9e5d6ac605c88f28ff6f185af102e2",
+          "quarantine_entries": 6,
+          "raw_parser_recovered": false,
+          "raw_text_parser_verified": false,
+          "recovery_source_requests": 0,
+          "source": "hu_mnb_otp_quarterly_reported_shareholders",
+          "source_documents": 1,
+          "source_fact_capsule": {
+            "attachment_id": "901572",
+            "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K127413/2026&id=901572",
+            "document_origin": null,
+            "exchange_report_release_date": "2026-03-06",
+            "exchange_report_release_display": "2026. Mar 06. 00:01",
+            "exchange_report_release_timezone": null,
+            "exchange_report_release_url": "https://www.bse.hu/site/newkib/en/2026.03./Summary_of_the_full-year_2025_results_129412037",
+            "frequency": "annual_results_report",
+            "indexed_witness_urls": [
+              "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K127413%2F2026&id=901572#page=52",
+              "https://bse.hu/newkibdata/129412037/OTP_20254Q_e_final.pdf#page=52",
+              "https://www.bse.hu/site/newkib/en/2026.03./Summary_of_the_full-year_2025_results_129412037"
+            ],
+            "issuer_registry_id": "10537914",
+            "joint_employee_scheme_current_shares": null,
+            "joint_employee_scheme_vote_influence_pct": "5.15",
+            "original_public_filing_date": "2026-03-06",
+            "portfolio_as_of_date": "2025-12-31",
+            "prior_failed_artifact_id": 17895626654,
+            "publication_display_local": null,
+            "publication_display_timezone": null,
+            "raw_hash_scope": "prior_successful_transport_only_raw_footnote_parser_failed_no_raw_recovery",
+            "raw_metadata_bytes": 21944,
+            "raw_metadata_sha256": "61844f5769f05255c694572ead2697d50fa0f5947d97c80ad23fa77054cb4bf6",
+            "raw_pdf_bytes": 2871584,
+            "raw_pdf_sha256": "ab5e0199f329a09ce357346b35a77d5b7c52ffdb6380f889d959bed7084a7fc5",
+            "raw_text_parser_verified": false,
+            "record_id": "K127413/2026",
+            "related_source_record_id": null,
+            "report_cover_date": "2026-03-06",
+            "reported_gross_capital_shares": 280000010,
+            "reported_issuer_name": "OTP Bank Nyrt.",
+            "reported_rows": [
+              {
+                "ownership_denominator_shares": 280000010,
+                "ownership_percentage": "8.57",
+                "reported_activity_code": "C",
+                "reported_holder_name": "MOL (Hungarian Oil and Gas Company Plc.)",
+                "reported_nationality_code": "D",
+                "reported_share_class": null,
+                "reported_voting_pct": "9.04",
+                "shares": 24000000,
+                "source_role": "reported_corporate_holder",
+                "source_scope": "gross_capital_reported",
+                "source_vote_denominator": null
+              },
+              {
+                "ownership_denominator_shares": 280000010,
+                "ownership_percentage": "5.10",
+                "reported_activity_code": "C",
+                "reported_holder_name": "Groupama Group",
+                "reported_nationality_code": "F/D",
+                "reported_share_class": null,
+                "reported_voting_pct": "5.37",
+                "shares": 14268600,
+                "source_role": "source_reported_group_aggregate",
+                "source_scope": "gross_capital_reported",
+                "source_vote_denominator": null
+              },
+              {
+                "ownership_denominator_shares": 280000010,
+                "ownership_percentage": "5.05",
+                "reported_activity_code": "C",
+                "reported_holder_name": "Groupama Gan Vie SA",
+                "reported_nationality_code": "F",
+                "reported_share_class": null,
+                "reported_voting_pct": "5.32",
+                "shares": 14140000,
+                "source_role": "reported_corporate_holder_group_component",
+                "source_scope": "gross_capital_reported",
+                "source_vote_denominator": null
+              },
+              {
+                "ownership_denominator_shares": 280000010,
+                "ownership_percentage": "0.05",
+                "reported_activity_code": "C",
+                "reported_holder_name": "Groupama Biztosító Ltd.",
+                "reported_nationality_code": "D",
+                "reported_share_class": null,
+                "reported_voting_pct": "0.05",
+                "shares": 128600,
+                "source_role": "reported_corporate_holder_group_component",
+                "source_scope": "gross_capital_reported",
+                "source_vote_denominator": null
+              },
+              {
+                "ownership_denominator_shares": 280000010,
+                "ownership_percentage": "5.15",
+                "reported_activity_code": "C",
+                "reported_holder_name": "OTP Bank Plc.",
+                "reported_nationality_code": "D",
+                "reported_share_class": null,
+                "reported_voting_pct": "0.00",
+                "shares": 14416678,
+                "source_role": "issuer_treasury",
+                "source_scope": "gross_capital_reported",
+                "source_vote_denominator": null
+              }
+            ],
+            "retrieved_at": "2026-12-26T05:56:22Z",
+            "scope_row_denominators": {
+              "gross_capital_reported": 5
+            },
+            "source": "hu_mnb_otp_quarterly_reported_shareholders",
+            "source_document_publication_date": null,
+            "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K127413/2026",
+            "source_validation_method": "manual_exact_fact_crosscheck_MNB_and_BSE_indexed_same_report",
+            "treasury_context_only_shares": null
+          },
+          "source_position_observations": 5,
+          "source_record_id": "K127413/2026",
+          "source_validation_method": "manual_exact_fact_crosscheck_MNB_and_BSE_indexed_same_report",
+          "source_validation_note": "Independent official MNB and BSE indexed report tuples match, BSE notice exact publication date; MNB metadata date not retained in prior failure receipt; no claim raw parser recovered.",
+          "staged": {
+            "bundle": "hu_mnb_otp_quarterly_reported_shareholders/f8ccacfe1012d7764468ef7d8b3be1cab968a4a55322eb44b2a5fbdb367a88e2",
+            "counts": {
+              "entities": 5,
+              "positions": 5,
+              "quarantined": 6,
+              "securities": 1,
+              "source_documents": 1
+            },
+            "distinct_holder_scope_groups": 5,
+            "manifest_sha256": "d1b68029a8543ab0374deb512e2505a537083d26d2dfbdf7e1b76174a104797a",
+            "portfolio_as_of_date": "2025-12-31",
+            "publication_display_local": null,
+            "raw_metadata_bytes": 21944,
+            "raw_metadata_sha256": "61844f5769f05255c694572ead2697d50fa0f5947d97c80ad23fa77054cb4bf6",
+            "raw_pdf_bytes": 2871584,
+            "raw_pdf_sha256": "ab5e0199f329a09ce357346b35a77d5b7c52ffdb6380f889d959bed7084a7fc5",
+            "record_id": "K127413/2026",
+            "source": "hu_mnb_otp_quarterly_reported_shareholders",
+            "source_document_publication_date": null,
+            "source_scope_row_denominators": {
+              "gross_capital_reported": 5
+            }
+          },
+          "source_adapter_head": "25644ee9e6b2620ed8585dac4a12e42ae57d6886",
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/34471a7ea9ffb760c5154dc81e919c2c103a3276/CapitalSignal/source-handoffs/otp_q4_2025_r45_manual_indexed_receipt.json",
+          "durable_receipt_blob_sha": "4cd87eb96a49d6f3d1615fe92cf8b30c05145058",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086026089"
+        }
+      ],
+      "manual_indexed_vintages": [
+        {
+          "portfolio_as_of_date": "2025-12-31",
+          "source_position_observations": 5,
+          "quarantine_entries": 6,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": null,
+          "original_public_filing_date": "2026-03-06",
+          "original_public_filing_scope": "verified_BSE_report_public_release_not_MNB_timestamp_or_first_position_disclosure",
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "ownership_denominator_shares": 280000010,
+          "source_vintage_available_from": "2026-12-26T05:56:22Z",
+          "source_record_id": "K127413/2026",
+          "exchange_report_release_date": "2026-03-06",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086026089",
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/34471a7ea9ffb760c5154dc81e919c2c103a3276/CapitalSignal/source-handoffs/otp_q4_2025_r45_manual_indexed_receipt.json",
+          "raw_text_parser_verified": false
+        }
       ]
     },
     {
@@ -27975,7 +29792,7 @@
           "processed": 15,
           "scope": "Fifteen official reports across five actual half-year vintages",
           "unit": "source_documents",
-          "detail": "Three official PDFs per vintage; 600 held, 60 nonadditive scopes."
+          "detail": "Original selected historical+target five half-year dates (2024H1,2024H2,2025H1,2025H2,2026H1); 15 documents/600 held/60 nonadditive scopes; NOT target-window denominator."
         },
         {
           "as_of": "2026-06-30",
@@ -28567,7 +30384,7 @@
           "scope": "Additional earlier historical retirement and NPIF 2023H2 official reports",
           "denominator": 2,
           "processed": 2,
-          "detail": "90 held, 80 actual date and 10 unresolved date conflicts. Cumulative 720 held/18 docs/6 nominal dates; 710 actually dated, target 600/15 separate."
+          "detail": "90 held, 80 actual date and 10 unresolved date conflicts. Cumulative 720 held/18 docs/6 nominal dates; 710 actually dated, original five-date selected historical+target series 600/15 separate."
         },
         {
           "as_of": "2023-06-30",
@@ -28623,7 +30440,87 @@
           "scope": "Additional historical 2023H1 retirement official report",
           "denominator": 1,
           "processed": 1,
-          "detail": "60 actually dated rows held; exact original raw replay verified after split header correction; cumulative 780/19, 770 dated plus 10 unresolved; target 600/15 unchanged."
+          "detail": "60 actually dated rows held; exact original raw replay verified after split header correction; cumulative 780/19, 770 dated plus 10 unresolved; original selected five-date series 600/15 unchanged."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "source_documents",
+          "scope": "Six selected BLF reports at actual target semiannual dates 2025-12-31 and 2026-06-30 only",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "Two actual priority dates, three reports each, 240 held ranked observations. Three other quarter dates 2025-09-30/2026-03-31/2026-09-30 are not source publication dates by semiannual design; do not claim 5-date coverage or target 15 documents."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "ranked_source_rows",
+          "scope": "Distinct target BLF ranked allocation observations at two actual target dates",
+          "denominator": 240,
+          "processed": 240,
+          "detail": "Selected actual source row denominator, not all equities or marketwide; separate PSPF 30 target rows, not additive ownership."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:all_reported_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 71.64%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:direct_managed_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 75.86%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "insurance:outsourced_domestic_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 42.13%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "npif:all_reported_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 63.01%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "npif:direct_managed_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 72.20%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2023-06-30",
+          "unit": "source_rows",
+          "scope": "npif:outsourced_domestic_equity (historical supplemental 2023H1)",
+          "denominator": 10,
+          "processed": 10,
+          "detail": "Reported indexed allocation weights 36.54%; actual date; source rank non-additive, not ownership percentage."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "ranked_source_rows",
+          "scope": "Earlier actual-dated BLF ranked source observations, excluding ten date-conflicted ones",
+          "denominator": 590,
+          "processed": 590,
+          "detail": "360 earlier original five-date observations, 110 actually dated 2023H2 and 120 actual 2023H1, nonadditive. 10 conflicting 2023H2 rows remain undated."
+        },
+        {
+          "as_of": "2026-12-26",
+          "unit": "ranked_source_rows",
+          "scope": "Supplemental selected BLF 2023H1 labour insurance and national pension reports (new historical, not priority)",
+          "denominator": 60,
+          "processed": 60,
+          "detail": "Two new official PDFs, 6 scopes each 10; 60 held actual 2023-06-30. Cumulative source-only 840 held/21 documents/7 nominal report dates; actual 830 plus 10 conflicted."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -28792,8 +30689,8 @@
         },
         {
           "portfolio_as_of_date": "2023-06-30",
-          "source_position_observations": 60,
-          "quarantine_entries": 60,
+          "source_position_observations": 120,
+          "quarantine_entries": 120,
           "canonical_eligible_rows": 0,
           "source_document_publication_date": "2023-08-01",
           "original_public_filing_date": null,
@@ -28804,7 +30701,9 @@
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51899300876/artifacts/17893360822",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084979077",
           "source_vintage_available_from_by_document": {
-            "clrl3fql:2023-H1": "2026-12-26T04:53:17.205012+00:00"
+            "clrl3fql:2023-H1": "2026-12-26T04:53:17.205012+00:00",
+            "bw4hap5t:2023-H1": "2026-12-26T05:53:26.055852+00:00",
+            "tiljwp3w:2023-H1": "2026-12-26T05:53:28.356197+00:00"
           },
           "source_scope_denominators": {
             "new:all_reported_equity": 10,
@@ -28812,7 +30711,13 @@
             "new:outsourced_domestic_equity": 10,
             "old:all_reported_equity": 10,
             "old:direct_managed_equity": 10,
-            "old:outsourced_domestic_equity": 10
+            "old:outsourced_domestic_equity": 10,
+            "insurance:all_reported_equity": 10,
+            "insurance:direct_managed_equity": 10,
+            "insurance:outsourced_domestic_equity": 10,
+            "npif:all_reported_equity": 10,
+            "npif:direct_managed_equity": 10,
+            "npif:outsourced_domestic_equity": 10
           },
           "source_scope_weight_sum_pct": {
             "new:all_reported_equity": "52.05",
@@ -28820,12 +30725,26 @@
             "new:outsourced_domestic_equity": "39.89",
             "old:all_reported_equity": "60.09",
             "old:direct_managed_equity": "74.05",
-            "old:outsourced_domestic_equity": "43.57"
+            "old:outsourced_domestic_equity": "43.57",
+            "insurance:all_reported_equity": "71.64",
+            "insurance:direct_managed_equity": "75.86",
+            "insurance:outsourced_domestic_equity": "42.13",
+            "npif:all_reported_equity": "63.01",
+            "npif:direct_managed_equity": "72.20",
+            "npif:outsourced_domestic_equity": "36.54"
           },
-          "coverage_scope": "2023H1 supplemental retirement report; rank-only source scopes all 60 actual dated rows, not full portfolio."
+          "coverage_scope": "Historical 2023H1 supplemental three PDFs, 120 actually dated ranked allocation rows; all held, non-additive, not priority target.",
+          "artifact_urls": [
+            "https://github.com/cstrohwork/aibank/actions/runs/51899300876/artifacts/17893360822",
+            "https://github.com/cstrohwork/aibank/actions/runs/51905559926/artifacts/17895222168"
+          ],
+          "evidence_urls": [
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084979077",
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086002230"
+          ]
         }
       ],
-      "next_action": "Target 600 held/15 reports unaffected; supplemental cumulative 780 held/19 reports/7 nominal dates; 770 actually dated+10 unresolved. No market denominator or additive ranks. Prioritize permitted target dates.",
+      "next_action": "Corrected target BLF 240 held/6 selected reports in two actual priority dates, 590 prior actual dated, 10 date conflict; 840 total/21 docs/7 nominal dates, 830 dated. Original selected 600/15 is not target. Separate PSPF30; market denominator null.",
       "evidence_urls": [
         "https://www.blf.gov.tw/49200/49255/49261/49269/49275/lpsimplelist",
         "https://www.blf.gov.tw/49200/49255/49281/49285/49291/lpsimplelist",
@@ -28865,7 +30784,10 @@
         "https://github.com/cstrohwork/aibank/blob/c8efc07456b784f4494566e4dbc87937752b36b4/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2023H2_r43.json",
         "https://github.com/cstrohwork/aibank/blob/bc10ae6235db5e1db163b2b945447c6499b628fe/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2023H2_r43.json",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8084979077",
-        "https://github.com/cstrohwork/aibank/blob/1139f242ce12b3315356bb8c7455d4eecae5bef1/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2023H1_r44.json"
+        "https://github.com/cstrohwork/aibank/blob/1139f242ce12b3315356bb8c7455d4eecae5bef1/CapitalSignal/source-handoffs/tw_blf_retirement_ranked_domestic_equity_2023H1_r44.json",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086002230",
+        "https://github.com/cstrohwork/aibank/blob/684e2172643c9d37c393396a1ac0e603ad6f011b/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2023H1_r45.json",
+        "https://github.com/cstrohwork/aibank/blob/4ccfee3c4b1c4b2cf9c6a5efd83fb333585f2732/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2023H1_r45.json"
       ],
       "batch_receipts": [
         {
@@ -30232,6 +32154,313 @@
               "https://github.com/cstrohwork/aibank/issues/20#issuecomment-8084979265"
             ]
           }
+        },
+        {
+          "actual_dated_rows": 60,
+          "artifact_bytes": 1318028,
+          "artifact_expires_at": "2027-03-26T05:53:02Z",
+          "artifact_id": 17895222168,
+          "artifact_sha256": "7b7b857c54140af75c8ee7b942be3b0650375625255b78b391f25e727d83f5ef",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51905559926/artifacts/17895222168",
+          "canonical_eligible": 0,
+          "canonical_merge_performed": false,
+          "cumulative": {
+            "actual_dated_rows": 830,
+            "nominal_report_dates": 7,
+            "original_five_selected_held_positions": 600,
+            "original_five_selected_report_dates": 5,
+            "original_five_selected_reports": 15,
+            "other_target_quarter_dates_no_semiannual_report": [
+              "2025-09-30",
+              "2026-03-31",
+              "2026-09-30"
+            ],
+            "position_date_conflict_rows": 10,
+            "position_observations": 840,
+            "prior_actual_dated_rows": 590,
+            "source_documents": 21,
+            "target_held_positions": 240,
+            "target_market_denominator": null,
+            "target_pspf_held_positions": 30,
+            "target_report_dates": [
+              "2025-12-31",
+              "2026-06-30"
+            ],
+            "target_reports": 6,
+            "target_tw_combined_held_positions": 270
+          },
+          "head_sha": "ae818b39c2246c082db4afe0200efa5640f3bbda",
+          "independent_exact_replay_files": 31,
+          "independent_manifest_payload_checks": 12,
+          "independent_same_root_replay_exact": true,
+          "job_id": 160478724726,
+          "local_fixture_tests_passed": 4,
+          "position_date_conflict_rows": 0,
+          "position_observations": 60,
+          "pr_number": 402,
+          "quarantine_entries": 60,
+          "records": [
+            {
+              "canonical_eligible_rows": 0,
+              "counts": {
+                "entities": 1,
+                "positions": 30,
+                "quarantined": 30,
+                "securities": 30,
+                "source_documents": 1
+              },
+              "distinct_reported_names": 16,
+              "latest_position_specific_amendment_date": null,
+              "manifest_path": "staged/tw_blf_ranked_domestic_equity/79a95c89a9e2bc4c206ce1bfc45f32aa368e897369766fb176a4f6e6be769a9c/manifest.json",
+              "manifest_sha256": "7f780734b915c74b259c26378eec90bcc6309ba5254be812d59143f2736c79df",
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": "2023-06-30",
+              "position_date_conflict_rows": 0,
+              "report_heading_asof": "2023-06-30",
+              "source": "tw_blf_ranked_domestic_equity",
+              "source_bytes": 365753,
+              "source_document_publication_date": "2023-08-01",
+              "source_record_id": "bw4hap5t:2023-H1",
+              "source_scope_denominators": {
+                "insurance:all_reported_equity": 10,
+                "insurance:direct_managed_equity": 10,
+                "insurance:outsourced_domestic_equity": 10
+              },
+              "source_scope_weight_sum_pct": {
+                "insurance:all_reported_equity": "71.64",
+                "insurance:direct_managed_equity": "75.86",
+                "insurance:outsourced_domestic_equity": "42.13"
+              },
+              "source_sha256": "79a95c89a9e2bc4c206ce1bfc45f32aa368e897369766fb176a4f6e6be769a9c",
+              "source_url": "https://www.blf.gov.tw/media/bw4hap5t/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+              "source_vintage_available_from": "2026-12-26T05:53:26.055852+00:00"
+            },
+            {
+              "canonical_eligible_rows": 0,
+              "counts": {
+                "entities": 1,
+                "positions": 30,
+                "quarantined": 30,
+                "securities": 30,
+                "source_documents": 1
+              },
+              "distinct_reported_names": 15,
+              "latest_position_specific_amendment_date": null,
+              "manifest_path": "staged/tw_blf_ranked_domestic_equity/72838438d20a06989b13603ccfba9c9bc03496947b132fa18b2c778712f81c56/manifest.json",
+              "manifest_sha256": "f56a022411e01fa91326c119b27f11020bc64535bf9ff0eca7fe14fba7e95f19",
+              "original_public_filing_date": null,
+              "portfolio_as_of_date": "2023-06-30",
+              "position_date_conflict_rows": 0,
+              "report_heading_asof": "2023-06-30",
+              "source": "tw_blf_ranked_domestic_equity",
+              "source_bytes": 304566,
+              "source_document_publication_date": "2023-08-01",
+              "source_record_id": "tiljwp3w:2023-H1",
+              "source_scope_denominators": {
+                "npif:all_reported_equity": 10,
+                "npif:direct_managed_equity": 10,
+                "npif:outsourced_domestic_equity": 10
+              },
+              "source_scope_weight_sum_pct": {
+                "npif:all_reported_equity": "63.01",
+                "npif:direct_managed_equity": "72.20",
+                "npif:outsourced_domestic_equity": "36.54"
+              },
+              "source_sha256": "72838438d20a06989b13603ccfba9c9bc03496947b132fa18b2c778712f81c56",
+              "source_url": "https://www.blf.gov.tw/media/tiljwp3w/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+              "source_vintage_available_from": "2026-12-26T05:53:28.356197+00:00"
+            }
+          ],
+          "recovery_source_requests": 0,
+          "requests": [
+            {
+              "bytes": 109109,
+              "curl_exit": 0,
+              "http_status": 200,
+              "method": "GET",
+              "sha256": "87e6236ace8b0ca094803412019b3133e2109c5e304868d3f47f5307ccc406f1",
+              "url": "https://www.blf.gov.tw/49487/49491/89561/post"
+            },
+            {
+              "bytes": 365753,
+              "curl_exit": 0,
+              "http_status": 200,
+              "method": "GET",
+              "sha256": "79a95c89a9e2bc4c206ce1bfc45f32aa368e897369766fb176a4f6e6be769a9c",
+              "url": "https://www.blf.gov.tw/media/bw4hap5t/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true"
+            },
+            {
+              "bytes": 304566,
+              "curl_exit": 0,
+              "http_status": 200,
+              "method": "GET",
+              "sha256": "72838438d20a06989b13603ccfba9c9bc03496947b132fa18b2c778712f81c56",
+              "url": "https://www.blf.gov.tw/media/tiljwp3w/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true"
+            }
+          ],
+          "source_documents": 2,
+          "source_id": "tw_blf_ranked_domestic_equity",
+          "source_license_sha256": "87e6236ace8b0ca094803412019b3133e2109c5e304868d3f47f5307ccc406f1",
+          "source_receipt": {
+            "canonical_eligible_rows": 0,
+            "canonical_merge_performed": false,
+            "position_date_conflict_rows": 0,
+            "quarantine_entries": 60,
+            "source": "tw_blf_ranked_domestic_equity",
+            "source_documents": [
+              {
+                "canonical_eligible_rows": 0,
+                "counts": {
+                  "entities": 1,
+                  "positions": 30,
+                  "quarantined": 30,
+                  "securities": 30,
+                  "source_documents": 1
+                },
+                "distinct_reported_names": 16,
+                "latest_position_specific_amendment_date": null,
+                "manifest_path": "staged/tw_blf_ranked_domestic_equity/79a95c89a9e2bc4c206ce1bfc45f32aa368e897369766fb176a4f6e6be769a9c/manifest.json",
+                "manifest_sha256": "7f780734b915c74b259c26378eec90bcc6309ba5254be812d59143f2736c79df",
+                "original_public_filing_date": null,
+                "portfolio_as_of_date": "2023-06-30",
+                "position_date_conflict_rows": 0,
+                "report_heading_asof": "2023-06-30",
+                "source": "tw_blf_ranked_domestic_equity",
+                "source_bytes": 365753,
+                "source_document_publication_date": "2023-08-01",
+                "source_record_id": "bw4hap5t:2023-H1",
+                "source_scope_denominators": {
+                  "insurance:all_reported_equity": 10,
+                  "insurance:direct_managed_equity": 10,
+                  "insurance:outsourced_domestic_equity": 10
+                },
+                "source_scope_weight_sum_pct": {
+                  "insurance:all_reported_equity": "71.64",
+                  "insurance:direct_managed_equity": "75.86",
+                  "insurance:outsourced_domestic_equity": "42.13"
+                },
+                "source_sha256": "79a95c89a9e2bc4c206ce1bfc45f32aa368e897369766fb176a4f6e6be769a9c",
+                "source_url": "https://www.blf.gov.tw/media/bw4hap5t/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%8B%9E%E5%B7%A5%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+                "source_vintage_available_from": "2026-12-26T05:53:26.055852+00:00"
+              },
+              {
+                "canonical_eligible_rows": 0,
+                "counts": {
+                  "entities": 1,
+                  "positions": 30,
+                  "quarantined": 30,
+                  "securities": 30,
+                  "source_documents": 1
+                },
+                "distinct_reported_names": 15,
+                "latest_position_specific_amendment_date": null,
+                "manifest_path": "staged/tw_blf_ranked_domestic_equity/72838438d20a06989b13603ccfba9c9bc03496947b132fa18b2c778712f81c56/manifest.json",
+                "manifest_sha256": "f56a022411e01fa91326c119b27f11020bc64535bf9ff0eca7fe14fba7e95f19",
+                "original_public_filing_date": null,
+                "portfolio_as_of_date": "2023-06-30",
+                "position_date_conflict_rows": 0,
+                "report_heading_asof": "2023-06-30",
+                "source": "tw_blf_ranked_domestic_equity",
+                "source_bytes": 304566,
+                "source_document_publication_date": "2023-08-01",
+                "source_record_id": "tiljwp3w:2023-H1",
+                "source_scope_denominators": {
+                  "npif:all_reported_equity": 10,
+                  "npif:direct_managed_equity": 10,
+                  "npif:outsourced_domestic_equity": 10
+                },
+                "source_scope_weight_sum_pct": {
+                  "npif:all_reported_equity": "63.01",
+                  "npif:direct_managed_equity": "72.20",
+                  "npif:outsourced_domestic_equity": "36.54"
+                },
+                "source_sha256": "72838438d20a06989b13603ccfba9c9bc03496947b132fa18b2c778712f81c56",
+                "source_url": "https://www.blf.gov.tw/media/tiljwp3w/112%E4%B8%8A%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+                "source_vintage_available_from": "2026-12-26T05:53:28.356197+00:00"
+              }
+            ],
+            "source_requests": 3,
+            "source_rows": 60
+          },
+          "source_reconciliation": "Six nonadditive scopes, ten rows each; 16 insurance and 15 NPIF reported names, 2 distinct disclosed fund names. Source heading as-of 2023-06-30, no separate position-level data date or verified first public filing, posting 2023-08-01 separately; no native amounts/currency, shares, trade date, class, ownership percentages, parents or canonical results.",
+          "source_request_bytes": 779428,
+          "source_requests": 3,
+          "source_stage_status": "independent_exact_raw_and_fresh_replay_verified",
+          "workflow_conclusion": "success",
+          "workflow_run_id": 51905559926,
+          "zip_crc_verified": true,
+          "zip_member_count": 31,
+          "durable_handoffs": [
+            {
+              "commit_sha": "684e2172643c9d37c393396a1ac0e603ad6f011b",
+              "blob_sha": "73df4f9c82468e6720db6ed96489d46335c1ffc2",
+              "path": "CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2023H1_r45.json",
+              "positions": 30,
+              "role": "insurance",
+              "exact_readback_verified": true,
+              "url": "https://github.com/cstrohwork/aibank/blob/684e2172643c9d37c393396a1ac0e603ad6f011b/CapitalSignal/source-handoffs/tw_blf_insurance_ranked_domestic_equity_2023H1_r45.json"
+            },
+            {
+              "commit_sha": "4ccfee3c4b1c4b2cf9c6a5efd83fb333585f2732",
+              "blob_sha": "83c95d02ea80e19746af3ca4927a7fb6da046d70",
+              "path": "CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2023H1_r45.json",
+              "positions": 30,
+              "role": "npif",
+              "exact_readback_verified": true,
+              "url": "https://github.com/cstrohwork/aibank/blob/4ccfee3c4b1c4b2cf9c6a5efd83fb333585f2732/CapitalSignal/source-handoffs/tw_blf_npif_ranked_domestic_equity_2023H1_r45.json"
+            }
+          ],
+          "exact_readback_verified": true,
+          "acquisition_head_sha": "ae818b39c2246c082db4afe0200efa5640f3bbda",
+          "durable_handoff_head_sha": "4ccfee3c4b1c4b2cf9c6a5efd83fb333585f2732",
+          "ca_psp_metadata_gate": {
+            "source_id": "ca_psp_investments_capital_markets",
+            "stage_state": "excluded_wrong_grain",
+            "license_state": "restricted",
+            "source_url": "https://www.investpsp.com/en/investors/capital-markets/",
+            "license_url": "https://www.investpsp.com/en/footer/terms-use/",
+            "source_retrieval_count": 0,
+            "source_position_observations": 0,
+            "source_position_denominator": null,
+            "source_note": "Capital Markets page describes aggregate equity/fixed-income amounts and strategy, not a security portfolio; terms effective Apr10 2013 specify personal non-commercial use, all ungranted rights reserved. Metadata-only review; no holdings acquired, no substitute for Canada source coverage."
+          },
+          "corrected_coverage_metrics": [
+            {
+              "as_of": "2026-12-26",
+              "unit": "source_documents",
+              "scope": "Original five selected actual half-year dates (2024H1–2026H1 inclusive), including three prior dates; not priority target",
+              "denominator": 15,
+              "processed": 15,
+              "detail": "15 exact reports, 600 held ranked observations across 60 overlapping nonadditive scopes: 240 in actual priority portfolio dates and 360 earlier actual dates."
+            },
+            {
+              "as_of": "2026-12-26",
+              "unit": "source_documents",
+              "scope": "Selected BLF semiannual reports within actual priority portfolio dates (2025-12-31, 2026-06-30 only)",
+              "denominator": 6,
+              "processed": 6,
+              "detail": "Three distinct reports on each of two target dates, 240 held ranked observations. No 2025-09-30, 2026-03-31 or 2026-09-30 report in semiannual route; not quarterly or market coverage."
+            },
+            {
+              "as_of": "2026-12-26",
+              "unit": "source_rows",
+              "scope": "Earlier actual-dated BLF ranked source observations, excluding ten date-conflicted ones",
+              "denominator": 590,
+              "processed": 590,
+              "detail": "360 earlier original five-date observations, 110 actually dated 2023H2 and 120 actual 2023H1, nonadditive. 10 conflicting 2023H2 rows remain undated."
+            },
+            {
+              "as_of": "2026-12-26",
+              "unit": "source_rows",
+              "scope": "Supplemental selected BLF 2023H1 labour insurance and national pension reports (new historical, not priority)",
+              "denominator": 60,
+              "processed": 60,
+              "detail": "Two new official PDFs, 6 scopes each 10; 60 held actual 2023-06-30. Cumulative source-only 840 held/21 documents/7 nominal report dates; actual 830 plus 10 conflicted."
+            }
+          ],
+          "issue75_comment_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086002230",
+          "issue20_comment_url": "https://github.com/cstrohwork/aibank/issues/20#issuecomment-8086002414",
+          "issue21_comment_url": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8086002587"
         }
       ],
       "overlap_audit_r35": {
@@ -30262,7 +32491,38 @@
           "trade_date": null,
           "native_currency": null
         }
-      ]
+      ],
+      "coverage_classification_r45": {
+        "prior_label_superseded": "600/15 target was incorrect; selected five-date source series includes three historical dates. Receipts immutable; correct interpretation here.",
+        "selected_priority_dates": [
+          "2025-09-30",
+          "2025-12-31",
+          "2026-03-31",
+          "2026-06-30",
+          "2026-09-30"
+        ],
+        "actual_source_target_dates": [
+          "2025-12-31",
+          "2026-06-30"
+        ],
+        "source_unsupported_target_quarters": [
+          "2025-09-30",
+          "2026-03-31",
+          "2026-09-30"
+        ],
+        "selected_target_documents": 6,
+        "verified_target_documents": 6,
+        "verified_target_rank_rows": 240,
+        "verified_prior_actual_rank_rows": 590,
+        "unresolved_actual_date_rows": 10,
+        "all_held_rank_rows": 840,
+        "pspf_separate_verified_target_rank_rows": 30,
+        "combined_target_source_observations_nonadditive": 270,
+        "marketwide_denominator": null,
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8086002230",
+        "all_documents": 21,
+        "verified_actual_dated_rank_rows": 830
+      }
     },
     {
       "source_id": "tw_pspf_ranked_domestic_equity",
@@ -30489,7 +32749,17 @@
           "durable_receipt_blob_sha": "5aa7a160de33c72284f9db735f644d5390e1e6c0",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8078559952"
         }
-      ]
+      ],
+      "coverage_classification_r45": {
+        "actual_verified_target_dates": [
+          "2026-06-30"
+        ],
+        "verified_target_rank_rows": 30,
+        "selected_other_target_date": "2025-12-31",
+        "other_target_verified_rows": 0,
+        "marketwide_denominator": null,
+        "detail": "Separate fund scopes from BLF; combined source-row coverage only, never additive ownership."
+      }
     }
   ],
   "supplemental_markets": [
