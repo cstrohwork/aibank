@@ -1,0 +1,53 @@
+name: FR DILA batch29 bounded source stage
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch29.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-france-dila-batch29-20261225-r41'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            scripts/stage_amf_dila_batch28.py
+            scripts/stage_amf_dila_batch29.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch28-restatement-issue75-stage-51874858390
+          run-id: 51874858390
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Prior exact held-source review, bounded stage and replay
+        run: PYTHONPATH=scripts python scripts/stage_amf_dila_batch29.py "$RUNNER_TEMP/prior-dila" amf-handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch29-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: warn
+          retention-days: 90
