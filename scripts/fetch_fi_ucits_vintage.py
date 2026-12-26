@@ -137,10 +137,46 @@ def census(path,asof,quarter):
             if total>MAX_ROWS:raise ValueError("instrument count budget")
     return members,total
 
+def member_diagnostics(path):
+    """Bounded central-directory facts only; never extract or parse rejected members."""
+    result={"member_count":None,"uncompressed_bytes":None,"rejected_member_count":None,"rejected_examples":[]}
+    try:
+        with zipfile.ZipFile(path) as z:
+            items=z.infolist()
+            result.update(member_count=len(items),uncompressed_bytes=sum(x.file_size for x in items),
+                          duplicate_member_count=len(items)-len({x.filename for x in items}))
+            if len(items)>MAX_MEMBERS:
+                result["member_count_budget_exceeded"]=True
+                return result
+            failures=[]
+            for item in items:
+                n=item.filename
+                reasons=[]
+                if not n.endswith(".xml"):reasons.append("unexpected_suffix")
+                if "/" in n:reasons.append("slash_in_member")
+                if ".." in n:reasons.append("dotdot_in_member")
+                if not 0<item.file_size<=MAX_XML:reasons.append("member_size_out_of_bound")
+                if item.flag_bits & 1:reasons.append("encrypted_member")
+                if reasons:
+                    failures.append({"member_name_sha256":sha(n.encode("utf-8")),"member_size":item.file_size,
+                                     "directory_entry":item.is_dir(),"reasons":reasons})
+            result["rejected_member_count"]=len(failures)
+            result["rejected_examples"]=failures[:20]
+    except (OSError,ValueError,zipfile.BadZipFile) as exc:
+        result["diagnostic_error_type"]=type(exc).__name__
+    return result
+
 def acquire(quarter,out):
     # Existing checkpoint is immutable, including captured license/index bytes.
     # Fail closed on partial/corrupted directory, never replace its files.
     if out.exists():
+        if (out/"failure.json").is_file():
+            f=json.loads((out/"failure.json").read_text())
+            if (f["quarter"]!=quarter or sha((out/"source.zip").read_bytes())!=f["source_sha256"]
+                or sha((out/"index.html").read_bytes())!=f["source_index_sha256"]
+                or sha((out/"license.html").read_bytes())!=f["license_sha256"]):
+                raise ValueError("immutable failure checkpoint differs; no refetch")
+            raise ValueError("retained rejected FI source checkpoint; review exact bytes offline, no refetch")
         d=json.loads((out/"descriptor.json").read_text())
         index=(out/"index.html").read_bytes();license=(out/"license.html").read_bytes()
         raw=(out/"source.zip").read_bytes()
@@ -161,11 +197,23 @@ def acquire(quarter,out):
         raw=fetch(url,MAX_ZIP)
         retrieved=dt.datetime.now(dt.timezone.utc).isoformat()
         path=temp/"source.zip";path.write_bytes(raw)
-        count,rows=census(path,asof,quarter)
         d={"source_url":url,"source_index_url":INDEX,"source_index_sha256":sha(index),"license_sha256":sha(license),
            "quarter":quarter,"portfolio_as_of_date":asof,"retrieved_at":retrieved,"archive_latest_report_timestamp_text":reported_ts,
-           "source_sha256":sha(raw),"source_bytes":len(raw),"expected_fund_files":count,"expected_instrument_rows":rows}
+           "source_sha256":sha(raw),"source_bytes":len(raw)}
         (temp/"index.html").write_bytes(index);(temp/"license.html").write_bytes(license)
+        try:
+            count,rows=census(path,asof,quarter)
+        except (ValueError,zipfile.BadZipFile,ET.ParseError,RuntimeError,NotImplementedError,OSError) as exc:
+            # FI public/open reuse was confirmed before the single archive GET.
+            # Preserve the exact rejected bytes and known source metadata for
+            # subsequent offline diagnosis; this is NOT a stage descriptor.
+            failure={**d,"state":"rejected_source_no_rows_verified","error_type":type(exc).__name__,
+                     "error_text":str(exc)[:200],"canonical_merge_performed":False,
+                     "verified_position_observations":0,"member_diagnostics":member_diagnostics(path)}
+            (temp/"failure.json").write_text(json.dumps(failure,indent=2,sort_keys=True)+"\n")
+            temp.rename(out)
+            raise
+        d.update(expected_fund_files=count,expected_instrument_rows=rows)
         (temp/"descriptor.json").write_text(json.dumps(d,indent=2,sort_keys=True)+"\n")
         temp.rename(out)
     except Exception:
