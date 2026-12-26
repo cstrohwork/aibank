@@ -2,19 +2,19 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-25",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 37,
-  "staged_reviewed_rows": 1807,
-  "staged_periods": 106,
-  "validated_reconciliations": 873,
+  "staged_issuers": 38,
+  "staged_reviewed_rows": 1843,
+  "staged_periods": 109,
+  "validated_reconciliations": 898,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm",
-  "stage_commit": "4c2a29b485446d2e252e8c069005479a157de362",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001577552/0001193125-26-231755.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/1737806/000110465926050727/pdd-20251231x20f.htm",
+  "stage_commit": "1d336ecd1f81c5e4fd372a25de46fc29ccdff5ba",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001737806/0001104659-26-050727.json",
   "release_owner": "#84",
   "limitations": [
     "37 selected foreign SEC economic enterprises in 18 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
@@ -674,6 +674,23 @@
         "balance": 18,
         "cashflow": 9
       }
+    },
+    {
+      "cik": "0001737806",
+      "country": "KY",
+      "currency": "CNY",
+      "rows": 36,
+      "stage_commit": "1d336ecd1f81c5e4fd372a25de46fc29ccdff5ba",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001737806/0001104659-26-050727.json",
+      "blob": "7f7fa008839741fcaee64a58990e2eb6a74d28e0",
+      "source": "https://www.sec.gov/Archives/edgar/data/1737806/000110465926050727/pdd-20251231x20f.htm",
+      "status": "Producer reconciled; CNY US GAAP, Cayman incorporation and Ireland business address, ordinary-share EPS only, restricted cash and equity-method basis held; cache overlap and independent source/digest/bridge admission pending.",
+      "reconciliations": 25,
+      "group_counts": {
+        "income": 15,
+        "balance": 12,
+        "cashflow": 9
+      }
     }
   ],
   "cache_triage": {
@@ -733,12 +750,12 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "372066f74df8b925aa3160dd71ce53578e2f6248",
-    "blob": "b18aa470942c6dec8e2687a148b339b6e077514f",
+    "stage_commit": "118f6a029774dd810173c8852e0b2bea5f462619",
+    "blob": "1a9570f889ff48c54e8856323d796abda2706ae4",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 35,
-    "staged_jurisdictions": 17,
+    "prior_receipts_retained": 37,
+    "staged_jurisdictions": 18,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
     "freeze_status": "open",
