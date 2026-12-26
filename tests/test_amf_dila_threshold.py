@@ -928,6 +928,8 @@ Ce franchissement de seuils résulte d’une augmentation.
 
     def test_r45_gsi_single_individual_and_separate_non_crossing_parent(self):
         cases=(
+            ("226C1258","FR0000051807","TELEPERFORMANCE","baisse","3","2 984 137","4,98","4,85","3 810 060","6,36","6,19","59 874 365","61 507 515","Total The Goldman Sachs Group, Inc."),
+            ("226C1255","FR0013451333","FDJ UNITED","hausse","4","13 397 450","7,23","5,01","13 767 520","7,43","5,15","185 270 000","267 384 783","Total Goldman Sachs Group, Inc."),
             ("226C1278","FR0000051807","TELEPERFORMANCE","baisse","5","2 965 426","4,95","4,82","3 748 547","6,26","6,09","59 874 365","61 507 515","Total The Goldman Sachs Group, Inc."),
             ("226C1270","FR0000051807","TELEPERFORMANCE","hausse","4","3 024 933","5,05","4,92","3 865 628","6,46","6,28","59 874 365","61 507 515","Total The Goldman Sachs Group, Inc."),
             ("226C1277","FR0013451333","FDJ UNITED","hausse","6","13 784 162","7,44","5,16","14 152 931","7,64","5,29","185 270 000","267 384 783","Total Goldman Sachs Group, Inc."),
@@ -955,6 +957,48 @@ Au titre de l’article L. 233-9 I, 6° du code de commerce.
             self.assertIsNone(p[0]['ultimate_parent_id']);self.assertIsNone(p[0]['shares'])
             for bad in (t.replace("n’avoir franchi aucun seuil","avoir franchi le même seuil"),t.replace(f"détient, au {day} août","détient, au 7 août"),t.replace(f"{label}   {pn}",f"{label}   99 999"),t.replace(f"Goldman Sachs International   {n}","Goldman Sachs International   1 999"),t.replace(notice,"226C9999")):
                 p,e,s,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+
+    def test_r47_named_fund_scope_not_manager(self):
+        z='''226C1260
+FR0000125486-FS0717
+10 août 2026
+Par courrier reçu le 7 août 2026, la société Amundi Asset Management1 (91-93 boulevard Pasteur, 75015 Paris) agissant pour le compte du FCPE Castor VINCI dont elle assure la gestion, a déclaré avoir franchi en baisse, le 4 août 2026, les seuils de 10% du capital et des droits de vote de la société VINCI et détenir, 58 587 494 actions VINCI représentant autant de droits de vote, soit 9,98% du capital et des droits de vote de cette société2.
+Ce franchissement de seuils résulte d’une cession d’actions.
+1 Amundi est une société anonyme détenue à 70% par le groupe Crédit Agricole. Amundi Asset Management est contrôlée par
+Amundi et agit en toute indépendance vis-à-vis du groupe Crédit Agricole.
+2 Sur la base d’un capital composé de 587 033 654 actions représentant autant de droits de vote.
+'''
+        row=dict(ROW,identificationsociete_iso_nom_soc='VINCI',identificationsociete_iso_cd_isi='FR0000125486',uin_dat_amf='2026-08-17T11:00:00+00:00')
+        a,e,_,q,_=self.parse(z,row);self.assertEqual((len(a),len(q)),(1,0))
+        self.assertEqual(a[0]['reported_holder_name'],'FCPE Castor VINCI')
+        self.assertEqual(a[0]['reported_fund_declaration_manager_name'],'Amundi Asset Management')
+        self.assertEqual(e[0]['reported_name'],'FCPE Castor VINCI')
+        self.assertIsNone(a[0]['ultimate_parent_id']);self.assertIsNone(a[0]['shares'])
+        for bad in (z.replace('FCPE Castor VINCI','FCPE Example'),z.replace('agissant pour le compte du','agissant pour son propre compte du'),z.replace('en toute indépendance','sans indépendance'),z.replace('226C1260','226C9999')):
+            a,e,_,q,_=self.parse(bad,row);self.assertFalse(a);self.assertTrue(q)
+
+    def test_r47_cooperative_exact_control_table(self):
+        z='''226C1257
+FR0011027135-FS0714
+10 août 2026
+Par courrier reçu le 7 août 2026, la société coopérative Caisse Régionale de Crédit Agricole Mutuel de Centre France (CRCAM) (1, avenue de la Libération, 63000 Clermont Ferrand) a déclaré avoir franchi en hausse, le 5 août 2026, indirectement par l’intermédiaire de la société CACF Investissements Fonciers qu’elle contrôle, le seuil de 5% des droits de vote de la société PATRIMOINE ET COMMERCE et détenir indirectement, 869 565 actions PATRIMOINE ET COMMERCE représentant 1 739 130 droits de vote, soit 5,34% du capital et 6,16% des droits de vote de cette société1, répartis comme suit :
+ Actions   % capital   Droits de vote   % droits de vote
+ SAS CACF
+ 869 565   5,34   1 739 130   6,16
+ Investissements Fonciers
+ Total CRCAM   869 565   5,34   1 739 130   6,16
+Ce franchissement de seuil résulte d’une attribution de droits de vote double.
+1 Sur la base d’un capital composé de 16 284 789 actions représentant 28 227 063 droits de vote.
+'''
+        row=dict(ROW,identificationsociete_iso_nom_soc='PATRIMOINE ET COMMERCE',identificationsociete_iso_cd_isi='FR0011027135',uin_dat_amf='2026-08-17T11:00:00+00:00')
+        a,e,_,q,_=self.parse(z,row);self.assertEqual((len(a),len(q)),(1,0))
+        self.assertEqual(a[0]['reported_holder_legal_form'],'société coopérative')
+        self.assertEqual(a[0]['reported_threshold_voting_rights_total'],'1739130')
+        self.assertEqual(a[0]['reported_cooperative_controlled_scope_label'],'SAS CACF Investissements Fonciers')
+        self.assertIsNone(a[0]['ultimate_parent_id']);self.assertIsNone(a[0]['shares'])
+        for bad in (z.replace('qu’elle contrôle','qu’elle ne contrôle pas'),z.replace('Total CRCAM   869 565','Total CRCAM   869 566'),z.replace(' SAS CACF',' SAS Example'),z.replace('226C1257','226C9999')):
+            a,e,_,q,_=self.parse(bad,row);self.assertFalse(a);self.assertTrue(q)
 
 if __name__=="__main__":unittest.main()
 
