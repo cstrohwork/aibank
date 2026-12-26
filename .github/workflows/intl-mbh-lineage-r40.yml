@@ -1,0 +1,31 @@
+name: International MBH lineage r40 source staging
+on:
+  pull_request:
+    types: [opened]
+    paths: [scripts/stage_mnb_mbh_lineage_r40.py]
+permissions:
+  contents: read
+jobs:
+  bounded:
+    if: github.head_ref == 'intl-owner-mbh-lineage-r40-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+      - run: |
+          python -m unittest discover -s tests -p test_mnb_mbh_monthly.py
+          python -m unittest discover -s tests -p test_mnb_mbh_lineage_r40.py
+      - run: python scripts/stage_mnb_mbh_lineage_r40.py /tmp/mbh-r40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbh-lineage-r40-source-stage-issue75-${{ github.run_id }}
+          path: /tmp/mbh-r40
+          if-no-files-found: error
+          retention-days: 90
