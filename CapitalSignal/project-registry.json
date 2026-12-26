@@ -958,9 +958,9 @@
         "description": "Capture and reconcile 13F, N-PORT and amendments; continuously refresh.",
         "initiated": "2026-11-07",
         "expected_end": "Ongoing",
-        "status": "22,234 current-quarter position filings parsed; 31,656/31,656 catalogued investor filings archived; normalization held",
+        "status": "22,234 current-quarter position filings parsed; 31,656/31,656 tracked investor filings archived; 1 normalization exception",
         "owner": "GitHub Actions / ChatGPT",
-        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8030496981"
+        "evidence": "https://github.com/cstrohwork/aibank/commit/cb9b49322b05b5c680200b61dbcc83b024f15312"
       },
       {
         "rank": 6,
@@ -969,8 +969,8 @@
         "initiative": "Centralized ownership database",
         "description": "Canonical firm/fund positions, identity, revisions, scalable live queries.",
         "initiated": "2026-12-10",
-        "expected_end": "Dec 24, 2026 core target (conditional)",
-        "status": "51,851 four-date private vintages (lane); 46,877 timestamp-backed; Dec 24 conditional target held",
+        "expected_end": "Dec 24, 2026 core target MISSED; full ETA TBD",
+        "status": "51,851 four-date private vintages (lane); 46,877 timestamp-backed; full production acceptance missed",
         "owner": "Centralized Database Engineering",
         "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8082915283"
       },
@@ -979,12 +979,12 @@
         "priority": "P0 / P4",
         "phase": "Core data",
         "initiative": "Standalone US fundamentals database",
-        "description": "Separate financial statements, metrics, multiples, US coverage and read API.",
+        "description": "Separate financial statements, historical growth, estimates, trailing/forward multiples, US coverage and read API (#227).",
         "initiated": "2026-12-19",
-        "expected_end": "Dec 24, 2026 core objective (conditional); full ETA TBD",
-        "status": "5,889 published views retained; corrected gzip pilot 44/44 tests; full size guard held",
+        "expected_end": "Dec 24, 2026 core objective MISSED; full ETA TBD",
+        "status": "5,889 published views retained; full cache failed size guard (661.9 MB / 600 MB); growth/forward release pending",
         "owner": "Security Fundamentals Database",
-        "evidence": "https://github.com/cstrohwork/aibank/pull/155#issuecomment-8006757089"
+        "evidence": "https://github.com/cstrohwork/aibank/issues/227"
       },
       {
         "rank": 8,
@@ -1006,9 +1006,9 @@
         "description": "Four quarter-end firm/fund portfolios from Dec 31, 2025; retain as-of, first filing and latest update separately.",
         "initiated": "2026-11-07",
         "expected_end": "Jan 15, 2027",
-        "status": "188,567 archived; 51,851 four-date private vintages (lane); canonical production held",
+        "status": "188,613 archived SEC filings (+46 at Dec 25 22:10 ET); 51,851 four-date private vintages (lane); canonical production held",
         "owner": "Centralized Database Engineering",
-        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8082915283"
+        "evidence": "https://github.com/cstrohwork/aibank/commit/cb9b49322b05b5c680200b61dbcc83b024f15312"
       },
       {
         "rank": 10,
