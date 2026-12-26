@@ -97,7 +97,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
 
     def test_parses_current_fca_rns_html_without_inventing_direct_split(self):
         fixture = b"""<html><body>
-<p>London Stock Exchange Group PLC</p><p>08 December 2026</p>
+<p>RNS Number : 1234G</p><p>London Stock Exchange Group PLC</p><p>08 December 2026</p>
 <h1>TR-1: Standard form for notification of major holdings</h1>
 <p>1. Issuer Details</p><p>ISIN</p><p>GB00B0SWJX34</p>
 <p>Issuer Name</p><p>LONDON STOCK EXCHANGE GROUP PLC</p>
