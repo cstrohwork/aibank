@@ -38,13 +38,23 @@ def candidate_digest(db):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def revision_query(*, filed_through=False, family="firm"):
+def knowledge_date_sql(prefix=""):
+    """Conservative SEC calendar day supported by both filing and acceptance evidence."""
+    return f"""CASE WHEN {prefix}accepted_at IS NOT NULL THEN
+        greatest({prefix}filing_date, CAST(timezone('America/New_York', {prefix}accepted_at) AS DATE))
+        END"""
+
+
+def revision_query(*, filed_through=False, known_through=False, family="firm"):
     query = Path(__file__).with_name("ownership_revision.sql").read_text()
     clause = ""
-    if filed_through:
+    if filed_through and known_through:
+        raise ValueError("choose either filing date or knowledge date")
+    if filed_through or known_through:
         if family not in {"firm", "fund"}:
             raise ValueError("expected a firm or fund filing family")
-        clause = f"""WHERE family = '{family}' AND filing_date <= ?
+        cutoff_date = knowledge_date_sql() if known_through else "filing_date"
+        clause = f"""WHERE family = '{family}' AND {cutoff_date} <= ?
                     AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
     return query.replace("/* filing cutoff */", clause)
 
