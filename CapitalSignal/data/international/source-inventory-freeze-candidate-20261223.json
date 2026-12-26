@@ -19289,8 +19289,8 @@
         },
         {
           "portfolio_as_of_date": "2026-04-30",
-          "source_position_observations": 106,
-          "quarantine_entries": 106,
+          "source_position_observations": 203,
+          "quarantine_entries": 203,
           "canonical_eligible_rows": 0,
           "source_document_publication_date": null,
           "related_rns_publication_date": "2026-06-29",
@@ -19302,8 +19302,8 @@
           "reported_value_scale": 1000,
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8025993315",
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51541882806/artifacts/17749509569",
-          "distinct_source_scope_count": 2,
-          "scope_note": "Two different funds at same date; count observations only, no additive economic exposure",
+          "distinct_source_scope_count": 3,
+          "scope_note": "Three distinct funds at same date; observations only, no additive economic exposure",
           "source_scope_vintages": [
             {
               "portfolio_as_of_date": "2026-04-30",
@@ -19336,16 +19336,43 @@
               "source_record_id": "20a8cf47-aecd-4398-bfe1-6f660696e270",
               "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51630427389/artifacts/17785552877",
               "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040476056"
+            },
+            {
+              "portfolio_as_of_date": "2026-04-30",
+              "source_position_observations": 97,
+              "quarantine_entries": 97,
+              "canonical_eligible_rows": 0,
+              "source_document_publication_date": "2026-07-10",
+              "source_board_approval_date": "2026-07-09",
+              "original_public_filing_date": null,
+              "latest_position_specific_amendment_date": null,
+              "trade_date": null,
+              "native_currency": null,
+              "valuation_currency": "GBP",
+              "reported_value_scale": "thousands",
+              "holder_scopes": [
+                "Polar Capital Technology Trust PLC"
+              ],
+              "source_document_frequency": "annual_financial_report",
+              "source_record_id": "8f77657b-dc1e-4c86-b62e-958de750244e",
+              "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51944238492/artifacts/17910895601",
+              "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8092424260",
+              "reported_investments_gbp_thousands": 6846646,
+              "reported_nav_gbp_thousands": 7324872,
+              "reported_numeric_rows": 96,
+              "reported_explicit_dash_rows": 1
             }
           ],
           "artifact_urls": [
             "https://github.com/cstrohwork/aibank/actions/runs/51541882806/artifacts/17749509569",
-            "https://github.com/cstrohwork/aibank/actions/runs/51630427389/artifacts/17785552877"
+            "https://github.com/cstrohwork/aibank/actions/runs/51630427389/artifacts/17785552877",
+            "https://github.com/cstrohwork/aibank/actions/runs/51944238492/artifacts/17910895601"
           ],
           "evidence_urls": [
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8025993315",
             "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040476056",
-            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040567185"
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8040567185",
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8092424260"
           ]
         },
         {
@@ -19704,31 +19731,6 @@
           "reported_value_basis": "complete named securities valuation schedule, no shares or ownership",
           "reported_investments_gbp_thousands": 485893,
           "reported_total_assets_gbp_thousands": 494721
-        },
-        {
-          "portfolio_as_of_date": "2026-04-30",
-          "source_position_observations": 97,
-          "quarantine_entries": 97,
-          "canonical_eligible_rows": 0,
-          "source_document_publication_date": "2026-07-10",
-          "source_board_approval_date": "2026-07-09",
-          "original_public_filing_date": null,
-          "latest_position_specific_amendment_date": null,
-          "trade_date": null,
-          "native_currency": null,
-          "valuation_currency": "GBP",
-          "reported_value_scale": "thousands",
-          "holder_scopes": [
-            "Polar Capital Technology Trust PLC"
-          ],
-          "source_document_frequency": "annual_financial_report",
-          "source_record_id": "8f77657b-dc1e-4c86-b62e-958de750244e",
-          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51944238492/artifacts/17910895601",
-          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8092424260",
-          "reported_investments_gbp_thousands": 6846646,
-          "reported_nav_gbp_thousands": 7324872,
-          "reported_numeric_rows": 96,
-          "reported_explicit_dash_rows": 1
         }
       ],
       "next_action": "Polar 97 rows independently verified and handed off; 16 raw docs/903 held +54 separate manual indexed; next disjoint licensed source report, no beneficial rollup.",
