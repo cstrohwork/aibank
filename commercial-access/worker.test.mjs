@@ -252,3 +252,72 @@ test('live probe rejects a denial status carrying leaked, duplicated or redirect
   assert.throws(()=>checkDenial(response(valid,{'Location':'https://example.invalid'}),Buffer.from(valid),'fixture',403));
   assert.throws(()=>checkDenial(response(valid,{'Content-Type':'text/html'}),Buffer.from(valid),'fixture',403));
 });
+
+test('binding deadline rejects nonresponsive headers, cancels late body and recovers next request',{timeout:2000},async()=>{
+  const s=setup(undefined,'staging',{backendTimeoutMs:40});
+  let resolveResponse,signal,canceled=0;
+  s.env.OWNERSHIP={fetch:r=>{signal=r.signal;return new Promise(resolve=>{resolveResponse=resolve;});}};
+  const result=await s.request();assert.equal(result.status,503);assert.deepEqual(await result.json(),{error:'service unavailable'});
+  assert.equal(signal.aborted,true);
+  resolveResponse(new Response(new ReadableStream({cancel(){canceled++;}}),{headers:{'Content-Type':'application/json'}}));
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(canceled,1);
+  s.env.OWNERSHIP={fetch:async()=>Response.json({ok:true})};
+  assert.equal((await s.request()).status,200);
+});
+test('stalled binding body and rejected responses cancel without waiting on cancel hook',{timeout:2000},async()=>{
+  const s=setup(undefined,'staging',{backendTimeoutMs:40});
+  let canceled=0;
+  const stalled=()=>new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('{"premium":'));},cancel(){canceled++;return new Promise(()=>{});}});
+  for(const [status,headers,expected] of [
+    [200,{'Content-Type':'application/json'},503],
+    [302,{'Content-Type':'application/json'},503],
+    [404,{'Content-Type':'application/json'},404],
+    [200,{'Content-Type':'text/html'},503],
+    [200,{'Content-Type':'application/json','Content-Length':'2097153'},503]
+  ]){
+    s.env.OWNERSHIP={fetch:async()=>new Response(stalled(),{status,headers})};
+    const result=await s.request();assert.equal(result.status,expected);assert.ok(!(await result.text()).includes('premium'));
+  }
+  assert.equal(canceled,5);
+});
+test('expired identity after rate-limit wait never reaches private service',{timeout:2000},async()=>{
+  let time=now;const s=setup(undefined,'staging',{clock:()=>time});
+  s.env.READ_RATE_LIMITER.limit=async()=>{time=now+120;return {success:true};};
+  assert.equal((await s.request()).status,401);assert.equal(s.forwarded.length,0);
+});
+test('JWKS body timeout rejects concurrent requests, cancels and recovers after negative cache',{timeout:2000},async()=>{
+  const freshIssuer='https://stalled-identity.example/';const jwt=await token({iss:freshIssuer});
+  const env={...envBase,OIDC_ISSUER:freshIssuer};const settings={issuer:freshIssuer};let requests=0,canceled=0;
+  const req=()=>new Request('https://api.example/',{headers:{Authorization:'Bearer '+jwt}});
+  const fetcher=async()=>{requests++;return new Response(new ReadableStream({cancel(){canceled++;return new Promise(()=>{});}}));};
+  const results=await Promise.all(Array.from({length:4},()=>authenticate(req(),env,settings,{now,fetcher,jwksTimeoutMs:40})));
+  assert.deepEqual(results,[null,null,null,null]);assert.equal(requests,1);assert.equal(canceled,1);
+  const good=async()=>{requests++;return Response.json({keys:[jwk]});};
+  assert.equal(await authenticate(req(),env,settings,{now:now+1,fetcher:good}),null);
+  assert.equal(requests,1);
+  assert.equal((await authenticate(req(),env,settings,{now:now+6,fetcher:good}))?.organization,'org_One');
+  assert.equal(requests,2);
+});
+test('Stripe partial pagination with stalled second body never grants; retry and other organization remain intact',{timeout:2000},async()=>{
+  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'; DELETE FROM product_grants WHERE org_id='org_One'");
+  const org=()=>s.sqlite.prepare("SELECT * FROM organizations WHERE org_id='org_One'").get();
+  const item={id:'ent_test_1',object:'entitlements.active_entitlement',lookup_key:'capital-signal-ownership',livemode:false};
+  let calls=0,canceled=0;
+  const fetcher=async(url)=>{calls++;if(calls===1)return Response.json({object:'list',has_more:true,data:[item]});
+    assert.equal(url.searchParams.get('starting_after'),item.id);return new Response(new ReadableStream({cancel(){canceled++;return new Promise(()=>{});}}));};
+  await assert.rejects(reconcileOne(s.env,org(),{fetcher,clock:()=>now,providerTimeoutMs:40}),/deadline exceeded/);
+  assert.equal(calls,2);assert.equal(canceled,1);assert.equal(org().billing_state,'pending');assert.equal(org().billing_failures,1);assert.ok(org().billing_retry_at>now);
+  assert.equal((await s.request()).status,403);
+  const jwt=await token({org_id:'org_Two',sub:'auth0|two'});assert.equal((await s.request({jwt,path:'/v1/fundamentals/coverage'})).status,200);
+  assert.equal(await reconcileOne(s.env,org(),{fetcher:async()=>Response.json({object:'list',has_more:false,data:[item]}),clock:()=>now+61}),true);
+  assert.equal(org().billing_failures,0);assert.equal(await entitled(s.env.ENTITLEMENTS_DB,{issuer,subject:'auth0|one',organization:'org_One'},'ownership',now+61,'staging'),true);
+});
+test('uncompleted webhook body cannot make entitlement mutations',{timeout:2000},async()=>{
+  const s=setup();s.sqlite.exec("UPDATE organizations SET stripe_customer_id='cus_A' WHERE org_id='org_One'");
+  const before=s.sqlite.prepare("SELECT billing_revision FROM organizations WHERE org_id='org_One'").get().billing_revision;
+  let canceled=0;
+  const request=new Request('https://billing.example/stripe/events',{method:'POST',duplex:'half',body:new ReadableStream({cancel(){canceled++;return new Promise(()=>{});}})});
+  assert.equal((await receiveWebhook(request,s.env,now,{bodyTimeoutMs:40})).status,400);assert.equal(canceled,1);
+  assert.equal(s.sqlite.prepare("SELECT billing_revision FROM organizations WHERE org_id='org_One'").get().billing_revision,before);
+  assert.equal(s.sqlite.prepare("SELECT count(*) AS n FROM stripe_webhook_events").get().n,0);
+});

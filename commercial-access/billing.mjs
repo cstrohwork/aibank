@@ -1,19 +1,11 @@
 // Isolated billing reconciler; no customer creation or charging. The webhook only
 // invalidates stale grants. A fresh Stripe API read is authoritative, not event order.
+import {deadline,discardBody,readBounded} from './bounded-io.mjs';
 const products=new Map([['capital-signal-ownership','ownership'],['capital-signal-fundamentals','fundamentals']]);
 const customerId=id=>typeof id==='string'&&/^cus_[A-Za-z0-9]{1,128}$/.test(id);
 const encode=new TextEncoder();
 const nowSeconds=()=>Math.floor(Date.now()/1000);
 const response=(status)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
-async function readLimited(request,max=262144){
-  if(!request.body)throw Error('body');
-  const chunks=[];let size=0;const reader=request.body.getReader();
-  try{
-    for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;
-      if(size>max)throw Error('size');chunks.push(value);}
-  }catch(e){await reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}
-  const raw=new Uint8Array(size);let i=0;for(const part of chunks){raw.set(part,i);i+=part.length;}return raw;
-}
 export async function verifyStripe(raw,header,secret,now=nowSeconds()){
   if(!Number.isSafeInteger(now)||typeof secret!=='string'||!secret.startsWith('whsec_')||!header||header.length>4096)return false;
   const fields=header.split(',').map(x=>x.split('='));
@@ -33,7 +25,7 @@ async function assertTestDatabase(env) {
   const row=await env.ENTITLEMENTS_DB.withSession('first-primary').prepare("SELECT mode FROM access_environment WHERE singleton=?").bind(1).first();
   if(row?.mode!=='staging')throw Error('isolated staging database required');
 }
-export async function receiveWebhook(request,env,now=nowSeconds()){
+export async function receiveWebhook(request,env,now=nowSeconds(),{bodyTimeoutMs=5000}={}){
   try{
     const url=new URL(request.url);
     if(url.origin!==env.BILLING_ORIGIN||url.protocol!=='https:'||url.pathname!=='/stripe/events'||url.search)return response(404);
@@ -42,7 +34,8 @@ export async function receiveWebhook(request,env,now=nowSeconds()){
     // a distinct reviewed release; no mode switch through environment alone.
     if(!env.STRIPE_WEBHOOK_SECRET)return response(503);
     if(env.CS13_ENVIRONMENT!=='staging'||env.STRIPE_MODE!=='test'||!env.ENTITLEMENTS_DB)return response(503);
-    let raw;try{raw=await readLimited(request);}catch{return response(400);}
+    const limit=deadline(bodyTimeoutMs);let raw;
+    try{raw=await readBounded(request,262144,limit);}catch{return response(400);}finally{discardBody(request);limit.close();}
     if(!await verifyStripe(raw,request.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET,now))return response(400);
     let event;try{event=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{return response(400);}
     if(event.object!=='event'||event.livemode!==false)return response(400);
@@ -62,29 +55,37 @@ export async function receiveWebhook(request,env,now=nowSeconds()){
     return response(204);
   }catch{return response(503);}
 }
-async function fetchActive(env,id,fetcher){
+async function fetchActive(env,id,fetcher,providerTimeoutMs){
   if(!customerId(id)||env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||
     !/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('configuration');
-  const result=new Set();const seen=new Set();let cursor;
-  for(let page=0;page<10;page++){
-    const url=new URL('https://api.stripe.com/v1/entitlements/active_entitlements');
-    url.searchParams.set('customer',id);url.searchParams.set('limit','100');
-    if(cursor)url.searchParams.set('starting_after',cursor);
-    const res=await fetcher(url,{headers:{Authorization:'Bearer '+env.STRIPE_API_KEY,'Stripe-Version':'2026-12-16.endive'},redirect:'manual',signal:AbortSignal.timeout(10000)});
-    if(!res.ok)throw Error('stripe');
-    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readLimited(res,1048576)));
-    if(data.object!=='list'||!Array.isArray(data.data)||typeof data.has_more!=='boolean'||data.data.length>100)throw Error('stripe result');
-    for(const item of data.data){
-      if(item.object!=='entitlements.active_entitlement'||typeof item.id!=='string'||!/^ent_[A-Za-z0-9_]{1,160}$/.test(item.id)||seen.has(item.id)||item.livemode!==false||typeof item.lookup_key!=='string')throw Error('stripe result');
-      seen.add(item.id); if(products.has(item.lookup_key))result.add(products.get(item.lookup_key));
+  const result=new Set(),seen=new Set();let cursor;
+  // One deadline for the entire paginated customer read. Never extend grant
+  // validity from a partial or slow list; a failed refresh stays pending.
+  const limit=deadline(providerTimeoutMs);
+  try{
+    for(let page=0;page<10;page++){
+      const url=new URL('https://api.stripe.com/v1/entitlements/active_entitlements');
+      url.searchParams.set('customer',id);url.searchParams.set('limit','100');
+      if(cursor)url.searchParams.set('starting_after',cursor);
+      let res,data;
+      try{
+        res=await limit.fetchResponse(signal=>fetcher(url,{headers:{Authorization:'Bearer '+env.STRIPE_API_KEY,'Stripe-Version':'2026-12-16.endive'},redirect:'manual',signal}));
+        if(res.status!==200)throw Error('stripe');
+        data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBounded(res,1048576,limit)));
+      }finally{discardBody(res);}
+      if(data.object!=='list'||!Array.isArray(data.data)||typeof data.has_more!=='boolean'||data.data.length>100)throw Error('stripe result');
+      for(const item of data.data){
+        if(item.object!=='entitlements.active_entitlement'||typeof item.id!=='string'||!/^ent_[A-Za-z0-9_]{1,160}$/.test(item.id)||seen.has(item.id)||item.livemode!==false||typeof item.lookup_key!=='string')throw Error('stripe result');
+        seen.add(item.id); if(products.has(item.lookup_key))result.add(products.get(item.lookup_key));
+      }
+      if(!data.has_more)return result;
+      if(!data.data.length)throw Error('pagination');
+      cursor=data.data.at(-1).id;
     }
-    if(!data.has_more)return result;
-    if(!data.data.length)throw Error('pagination');
-    cursor=data.data.at(-1).id;
-  }
-  throw Error('pagination limit');
+    throw Error('pagination limit');
+  }finally{limit.close();}
 }
-export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(globalThis),clock=nowSeconds}={}){
+export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(globalThis),clock=nowSeconds,providerTimeoutMs=12000}={}){
   if(env.STRIPE_MODE!=='test'||typeof env.STRIPE_API_KEY!=='string'||!/^rk_test_/.test(env.STRIPE_API_KEY))throw Error('test billing configuration required');
   await assertTestDatabase(env);
   const db=env.ENTITLEMENTS_DB;
@@ -94,7 +95,7 @@ export async function reconcileOne(env,org,{fetcher=globalThis.fetch.bind(global
   if(!claim)return false;
   const version=claim.billing_revision;
   let active;
-  try{active=await fetchActive(env,org.stripe_customer_id,fetcher);}
+  try{active=await fetchActive(env,org.stripe_customer_id,fetcher,providerTimeoutMs);}
   catch(e){
     const backoff=Math.min(3600,60*2**Math.min(6,org.billing_failures||0));
     await db.prepare("UPDATE organizations SET billing_failures=billing_failures+1,billing_retry_at=? WHERE org_id=? AND stripe_customer_id=? AND billing_revision=?").bind(clock()+backoff,org.org_id,org.stripe_customer_id,version).run();

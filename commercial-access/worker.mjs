@@ -1,5 +1,6 @@
 // Isolated customer API gateway. Never deploy before private backend and provider review.
 import {decodeJwt,decodeProtectedHeader,jwtVerify} from 'jose';
+import {deadline,discardBody,readBounded} from './bounded-io.mjs';
 const routes = new Map([
   // The current checked-in D1 ownership and SQLite fundamentals read contracts.
   // These are shared licensed research datasets, never tenant-specific records.
@@ -18,17 +19,6 @@ const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control
 const json = (data,status=200,extra={}) => new Response(JSON.stringify(data),{status,headers:{...headers,...extra}});
 const validId = s => typeof s==='string' && s.length>0 && s.length<=256 && !/[\u0000-\u0020\u007f]/.test(s);
 const MAX_DATA_BYTES=2*1024*1024;
-async function boundedRead(response,max) {
-  const length=response.headers.get('Content-Length');
-  if(length!==null && (!/^\d+$/.test(length)||Number(length)>max))throw Error('size');
-  if(!response.body)throw Error('body');
-  const reader=response.body.getReader(), chunks=[];let total=0;
-  try{for(;;){const {done,value}=await reader.read();if(done)break;
-    total+=value.length;if(total>max)throw Error('size');chunks.push(value);}}
-  catch(e){await reader.cancel().catch(()=>{});throw e;} finally{reader.releaseLock();}
-  const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
-  return bytes;
-}
 function checkedQuery(url,product,fields){
   if(url.search.length>(product==='fundamentals'?1025:2048)||/%(?![0-9a-fA-F]{2})/.test(url.search))return null;
   const seen=new Set();
@@ -51,7 +41,7 @@ function config(env) {
 }
 const keyCache = new Map();
 const keyLoads = new Map();
-async function getKey(issuer,kid,fetcher,now) {
+async function getKey(issuer,kid,fetcher,now,timeoutMs) {
   // Only a pinned operator-configured issuer is fetched. Ignore attacker URLs and headers.
   // No arbitrary-kid refreshes: unknown IDs fail closed until a bounded cache expires.
   let cached = keyCache.get(issuer);
@@ -59,11 +49,14 @@ async function getKey(issuer,kid,fetcher,now) {
     let pending=keyLoads.get(issuer);
     if(!pending){
       pending=(async()=>{
-        const res=await fetcher(new URL('.well-known/jwks.json',issuer),{redirect:'manual',signal:AbortSignal.timeout(5000)});
-        if(res.status!==200)throw Error('jwks');
-        const payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await boundedRead(res,262144)));
-        if(!Array.isArray(payload.keys)||payload.keys.length>64)throw Error('jwks');
-        const fresh={keys:payload.keys,until:now+60};keyCache.set(issuer,fresh);return fresh;
+        const limit=deadline(timeoutMs);let res;
+        try{
+          res=await limit.fetchResponse(signal=>fetcher(new URL('.well-known/jwks.json',issuer),{redirect:'manual',signal}));
+          if(res.status!==200)throw Error('jwks');
+          const payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBounded(res,262144,limit)));
+          if(!Array.isArray(payload.keys)||payload.keys.length>64)throw Error('jwks');
+          const fresh={keys:payload.keys,until:now+60};keyCache.set(issuer,fresh);return fresh;
+        }finally{discardBody(res);limit.close();}
       })().catch(error=>{
         // Short negative cache prevents a failing issuer from being hammered
         // by subsequent requests; do not serve stale keys during failure.
@@ -80,7 +73,7 @@ async function getKey(issuer,kid,fetcher,now) {
   if (key.algorithm.modulusLength<2048) throw Error('short key');
   return key;
 }
-export async function authenticate(request,env,settings,{fetcher=globalThis.fetch.bind(globalThis),now=Math.floor(Date.now()/1000)}={}) {
+export async function authenticate(request,env,settings,{fetcher=globalThis.fetch.bind(globalThis),now=Math.floor(Date.now()/1000),jwksTimeoutMs=5000}={}) {
   const header=request.headers.get('Authorization')||'';
   const match=/^Bearer ([A-Za-z0-9_.-]+)$/.exec(header);
   if (!match || match[1].length>16384) return null;
@@ -100,7 +93,7 @@ export async function authenticate(request,env,settings,{fetcher=globalThis.fetc
       claims.exp<=claims.iat || claims.exp-claims.iat>900 ||
       (claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||claims.nbf>now))) return null;
     if(typeof claims.scope!=='string'|| !claims.scope.split(' ').includes('read:capital-signal')) return null;
-    const key=await getKey(settings.issuer,hdr.kid,fetcher,now);
+    const key=await getKey(settings.issuer,hdr.kid,fetcher,now,jwksTimeoutMs);
     const {payload}=await jwtVerify(compact,key,{algorithms:['RS256'],issuer:settings.issuer,audience:env.OIDC_AUDIENCE,
       currentDate:new Date(now*1000),requiredClaims:['exp','iat','sub','azp','org_id','scope']});
     return {issuer:payload.iss, subject:payload.sub, organization:payload.org_id, expiresAt:payload.exp};
@@ -141,22 +134,26 @@ export function makeWorker(deps={}) {
     const query=checkedQuery(url,product,fields);
     if(query===null)return json({error:'invalid query'},400,cors);
     try{
-      const now=clock();
       const limitKey=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([identity.issuer,identity.subject,identity.organization])));
       const {success}=await env.READ_RATE_LIMITER.limit({key:Array.from(new Uint8Array(limitKey),b=>b.toString(16).padStart(2,'0')).join('')});
       if(success!==true)return json({error:'rate limit exceeded'},429,{...cors,'Retry-After':'60'});
-      if(!await entitled(env.ENTITLEMENTS_DB,identity,product,now,env.CS13_ENVIRONMENT))return json({error:'subscription or membership required'},403,cors);
+      const authorizedAt=clock();
+      if(identity.expiresAt<=authorizedAt)return json({error:'authentication required'},401,{...cors,'WWW-Authenticate':'Bearer'});
+      if(!await entitled(env.ENTITLEMENTS_DB,identity,product,authorizedAt,env.CS13_ENVIRONMENT))return json({error:'subscription or membership required'},403,cors);
+      if(identity.expiresAt<=clock())return json({error:'authentication required'},401,{...cors,'WWW-Authenticate':'Bearer'});
       // Only explicit read operations are forwarded through private Service Bindings.
       // Never forward bearer, cookies, IP, caller headers, or user-supplied destination.
       if(!env[binding]?.fetch)return json({error:'service unavailable'},503,cors);
-      const upstream=await env[binding].fetch(new Request('https://internal.invalid'+path+query,{method:'GET',redirect:'manual'}));
-      // Never forward a backend redirect, error body, cookie, cache metadata or Location.
-      // Preserve safe contractual statuses so clients can restart stale paging and show missing data.
-      if(upstream.status!==200)return json({error:'data unavailable'},[400,404,409,413].includes(upstream.status)?upstream.status:503,cors);
-      if((upstream.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return json({error:'service unavailable'},503,cors);
-      const bytes=await boundedRead(upstream,MAX_DATA_BYTES);
-      const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-      if(!body||typeof body!=='object')return json({error:'service unavailable'},503,cors);
+      const limit=deadline(deps.backendTimeoutMs??8000);let upstream,bytes;
+      try{
+        upstream=await limit.fetchResponse(signal=>env[binding].fetch(new Request('https://internal.invalid'+path+query,{method:'GET',redirect:'manual',signal})));
+        // Do not forward a redirect, error body, cookie, cache metadata or Location.
+        if(upstream.status!==200)return json({error:'data unavailable'},[400,404,409,413].includes(upstream.status)?upstream.status:503,cors);
+        if((upstream.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return json({error:'service unavailable'},503,cors);
+        bytes=await readBounded(upstream,MAX_DATA_BYTES,limit);
+        const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+        if(!body||typeof body!=='object')return json({error:'service unavailable'},503,cors);
+      }finally{discardBody(upstream);limit.close();}
       // Recheck on the primary immediately before returning buffered data: a
       // membership, grant or token may expire while the private backend runs.
       // This narrows (but cannot atomically eliminate) the revocation race.

@@ -8,6 +8,11 @@
 - Ownership and fundamentals routes are mapped from repository read contracts; backend adapters and storage migration are separate rollout steps. Additional products require explicit route, permission and contract review.
 - No internal admin endpoints or raw premium release files are exposed by this gateway.
 
+## Bounded dependency reads
+- The gateway bounds JWKS fetch plus body to 5 seconds and each private service-binding response (headers plus body) to 8 seconds. It rejects and discards late, oversized or otherwise invalid bodies and checks token expiry again after rate limiting and before dispatch.
+- Stripe test reconciliation bounds the entire paginated read to 12 seconds per customer; incomplete pagination never extends a grant. Signed webhook bodies have a 5-second read limit and existing byte limits.
+- Local timeout/recovery tests deliberately use nonresponsive headers, stalled bodies and a nonresponsive cancellation hook. These limits protect the caller from returning premium data after a stalled dependency; actual Workers cancellation, database/rate-limiter latency, concurrent JWKS behavior and provider refresh capacity require independent staging verification. A client-side deadline does not prove that a remote operation stopped.
+
 ## Test
 From repo root (Node 24): `npm ci --prefix commercial-access --ignore-scripts --no-audit --no-fund`, `node --test commercial-access/worker.test.mjs`, `npm ci --prefix commercial-access/portal --ignore-scripts --no-audit --no-fund`, `npm --prefix commercial-access/portal run build`. The isolated static build emits HTML, CSS and bundled JS only; no configuration or data are included. Tests use generated RSA keys, in-memory SQLite, a temporary fixture backup/restore and local mock provider and binding responses; they do not verify deployed Cloudflare, Auth0, Stripe, customer records or actual holdings data. Independent review, real provider tokens, key rotation, failure handling and WAF load are mandatory before production. Production configuration fails closed until provider, rate-limiter and entitlement binding exist.
 
