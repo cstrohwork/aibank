@@ -1,0 +1,164 @@
+{
+  "receipt": {
+    "canonical_eligible": 0,
+    "canonical_merge_performed": false,
+    "elapsed_seconds": 10.899,
+    "failed": [
+      {
+        "error": "ValueError: ambiguous scoped holder listed_series",
+        "metadata_bytes": 22601,
+        "metadata_sha256": "bd3fc04e7e6590c265beff569ad5f3b18d247b130b653d9377b2c6bbbb8d5123",
+        "pdf_bytes": 1472108,
+        "pdf_sha256": "4bab21a4443dba2ac229cb7b59ec0891dfb94b3db567087ebcc7068c9ac62abc",
+        "record_id": "K248616/2026"
+      }
+    ],
+    "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
+    "market_denominator": null,
+    "maximum_network_attempts": 8,
+    "raw_payload_redistributed": false,
+    "selected_documents": 2,
+    "source_requests": 4,
+    "staged": [
+      {
+        "bundle": "hu_mnb_otp_quarterly_reported_shareholders/3027274b254efe5872d2d3f58d4195e2e0e5b0efafecaa3595639b440149bb3e",
+        "counts": {
+          "entities": 5,
+          "positions": 5,
+          "quarantined": 6,
+          "securities": 1,
+          "source_documents": 1
+        },
+        "distinct_holder_scope_groups": 5,
+        "manifest_sha256": "d6ae689bed038f12a27b27fc4509b4d1f6655c87e70d5dcaa0dc07e0e6b13321",
+        "portfolio_as_of_date": "2026-09-30",
+        "publication_display_local": "2026.11.11. 0:03:59",
+        "raw_metadata_bytes": 22078,
+        "raw_metadata_sha256": "0f6cd7e0eeef834836bba153943afb33d41b61ded216a33ca1f7eaa083931cca",
+        "raw_pdf_bytes": 1918934,
+        "raw_pdf_sha256": "1f4d30abbcbc3482736c1da8c371b0b9df5d37088d8a21beb14ab6af3ae36e69",
+        "record_id": "K556021/2026",
+        "source": "hu_mnb_otp_quarterly_reported_shareholders",
+        "source_document_publication_date": "2026-11-11",
+        "source_scope_row_denominators": {
+          "gross_capital_reported": 5
+        }
+      }
+    ]
+  },
+  "receipt_sha256": "d067de5ca06a64689850ccb1e9f7f87aececedefc596209f4cd7e03d63288fa1",
+  "receipt_bytes": 1491,
+  "artifact_sha256": "212d0f1b9671883206c606884e5682e7fac939c5fd1420de96468f058627c97f",
+  "artifact_bytes": 8716,
+  "crc_verified": true,
+  "independent_manifest_payload_checks": 6,
+  "independent_offline_replay": true,
+  "source_facts": [
+    {
+      "attachment_id": "945485",
+      "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K556021/2026&id=945485",
+      "document_origin": "Eredeti",
+      "issuer_registry_id": "10537914",
+      "joint_employee_scheme_current_shares": null,
+      "joint_employee_scheme_vote_influence_pct": "5.18",
+      "portfolio_as_of_date": "2026-09-30",
+      "publication_display_local": "2026.11.11. 0:03:59",
+      "publication_display_timezone": null,
+      "raw_metadata_bytes": 22078,
+      "raw_metadata_sha256": "0f6cd7e0eeef834836bba153943afb33d41b61ded216a33ca1f7eaa083931cca",
+      "raw_pdf_bytes": 1918934,
+      "raw_pdf_sha256": "1f4d30abbcbc3482736c1da8c371b0b9df5d37088d8a21beb14ab6af3ae36e69",
+      "record_id": "K556021/2026",
+      "related_source_record_id": null,
+      "reported_gross_capital_shares": 280000010,
+      "reported_issuer_name": "OTP Bank Nyrt.",
+      "reported_rows": [
+        {
+          "ownership_denominator_shares": 280000010,
+          "ownership_percentage": "8.57",
+          "reported_activity_code": "T",
+          "reported_holder_name": "MOL Magyar Olaj- és Gázipari Nyrt.",
+          "reported_nationality_code": "B",
+          "reported_share_class": null,
+          "reported_voting_pct": "9.10",
+          "shares": 24000000,
+          "source_role": "reported_corporate_holder",
+          "source_scope": "gross_capital_reported",
+          "source_vote_denominator": null
+        },
+        {
+          "ownership_denominator_shares": 280000010,
+          "ownership_percentage": "5.10",
+          "reported_activity_code": "T",
+          "reported_holder_name": "Groupama cégcsoport",
+          "reported_nationality_code": "K/B",
+          "reported_share_class": null,
+          "reported_voting_pct": "5.41",
+          "shares": 14277174,
+          "source_role": "source_reported_group_aggregate",
+          "source_scope": "gross_capital_reported",
+          "source_vote_denominator": null
+        },
+        {
+          "ownership_denominator_shares": 280000010,
+          "ownership_percentage": "5.05",
+          "reported_activity_code": "T",
+          "reported_holder_name": "Groupama Gan Vie SA",
+          "reported_nationality_code": "K",
+          "reported_share_class": null,
+          "reported_voting_pct": "5.36",
+          "shares": 14140000,
+          "source_role": "reported_corporate_holder_group_component",
+          "source_scope": "gross_capital_reported",
+          "source_vote_denominator": null
+        },
+        {
+          "ownership_denominator_shares": 280000010,
+          "ownership_percentage": "0.05",
+          "reported_activity_code": "T",
+          "reported_holder_name": "Groupama Biztosító Zrt.",
+          "reported_nationality_code": "B",
+          "reported_share_class": null,
+          "reported_voting_pct": "0.05",
+          "shares": 137174,
+          "source_role": "reported_corporate_holder_group_component",
+          "source_scope": "gross_capital_reported",
+          "source_vote_denominator": null
+        },
+        {
+          "ownership_denominator_shares": 280000010,
+          "ownership_percentage": "5.77",
+          "reported_activity_code": "T",
+          "reported_holder_name": "OTP Bank Nyrt.",
+          "reported_nationality_code": "B",
+          "reported_share_class": null,
+          "reported_voting_pct": "0.00",
+          "shares": 16157536,
+          "source_role": "issuer_treasury",
+          "source_scope": "gross_capital_reported",
+          "source_vote_denominator": null
+        }
+      ],
+      "retrieved_at": "2026-12-26T03:56:05.427295+00:00",
+      "scope_row_denominators": {
+        "gross_capital_reported": 5
+      },
+      "source": "hu_mnb_otp_quarterly_reported_shareholders",
+      "source_document_publication_date": "2026-11-11",
+      "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K556021/2026"
+    }
+  ],
+  "source_rows": 5,
+  "canonical_eligible": 0,
+  "distinct_source_row_groups": 5,
+  "distinct_corporate_holder_asof_groups": 3,
+  "quarantine_entries": 6,
+  "source_documents": 1,
+  "artifact_id": 17891050933,
+  "artifact_expires_at": "2027-03-26T03:55:43Z",
+  "workflow_run_id": 51893327936,
+  "job_id": 160439614877,
+  "head_sha": "4069b785734085a0f153bb9d8f56922ddc49d205",
+  "pr_number": 389,
+  "workflow_conclusion": "failure_partial_verified"
+}
