@@ -226,7 +226,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Narrow, independently reviewed source grammars. Preserve all previously
     # interpreted source notices: the exact printed notice + issuer + ISIN gates
     # together with literal clauses and arithmetic below control this recovery.
-    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_artisan = (notice_id=="226C1395" and issuer=="SODEXO" and pdf_isin=="FR0000121220")
     reviewed_ubs = notice_id in ("226C1502","226C1454") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
     reviewed_trowe = notice_id=="226C1474" and issuer=="NEXITY" and pdf_isin=="FR0010112524"
@@ -427,6 +428,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         swiss_addressed = re.fullmatch(r"de droit suisse (.+ AG)", name, re.I)
         american_company = re.fullmatch(r"de droit américain (.+ Company)", name, re.I)
         legal_basis = None
+        artisan = re.match(r"^, la société de droit de l’Etat du Delaware (Artisan Partners Limited Partnership) 1 \(1209 Orange Street, Corporate Trust Center, c/o The Corporation Trust Company, Wilmington, Delaware 19801, Etats-Unis\), agissant pour le compte de fonds et de clients dont elle assure la gestion, a déclaré avoir franchi en baisse,",fragment) if reviewed_artisan else None
+        if reviewed_artisan and not (artisan and m[1] and len(starts)==1 and re.search(r"(?m)^\s*1 Contrôlée par la société Artisan Investments GP LLC \(agissant en qualité de « general partner »\)",text) and re.search(r"détenir, pour le compte desdits fonds et clients,",fragment.split("Ce franchissement de seuil",1)[0])):
+            reject("reviewed_legal_entity_mandate_not_corroborated",declaration_ordinal=i)
+            continue
         dws_form=re.fullmatch(r"de droit allemand (DWS Investment GmbH)",name,re.I)
         german_addressed_marker=re.match(r"^, la société de droit allemand (DWS Investment GmbH)(\d{1,2}) \([^)]{3,220}\), agissant pour le compte de fonds dont elle assure la gestion, a déclaré avoir franchi en (?:hausse|baisse),",fragment,re.I)
         german_fund_name=dws_form[1] if dws_form else german_repeat[1] if german_repeat else None
@@ -437,7 +442,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if german_repeat and not german_verified:
             reject("repeated_german_manager_footnote_not_corroborated",declaration_ordinal=i)
             continue
-        if german_verified:
+        if artisan:
+            name=artisan[1]
+            legal_form="Limited Partnership"
+            legal_basis="explicit Delaware limited partnership, source numbered general-partner footnote and client/fund mandate; no canonical parent"
+        elif german_verified:
             name=german_fund_name
             legal_form="GmbH"
             legal_basis="de droit allemand"
