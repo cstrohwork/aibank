@@ -390,7 +390,7 @@
       "priority": "P0",
       "component": "Commercial product access and release security",
       "agent": "ChatGPT / Executive Supervisor",
-      "status": "21/21 isolated candidate tests and exact-head CI passed; provider/private-infrastructure acceptance incomplete",
+      "status": "27/27 isolated candidate tests and PR-head-associated sparse CI passed; provider/private-infrastructure acceptance incomplete",
       "initiated_at": "2026-12-22",
       "started_at": "2026-12-22",
       "verified_completion_pct": null,
@@ -409,7 +409,11 @@
         "https://github.com/cstrohwork/aibank/commit/386accee33ef7c5f2713bbdf46a16796e0cde0ff",
         "https://github.com/cstrohwork/aibank/actions/runs/51494550898",
         "https://github.com/cstrohwork/aibank/issues/108#issuecomment-8018117817",
-        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8018118107"
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8018118107",
+        "https://github.com/cstrohwork/aibank/commit/5cd74ddbfa7fe7571ec8fdedcde9033e03af81bf",
+        "https://github.com/cstrohwork/aibank/actions/runs/51885970726/job/160416109694",
+        "https://github.com/cstrohwork/aibank/issues/108#issuecomment-8082792285",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8082792474"
       ],
       "dependencies": [
         "Authorized identity/billing provider configuration",
@@ -417,12 +421,12 @@
       ],
       "blockers": [
         "Approved customer API origin and authorized existing provider access/test identities not configured; live probe exits before network (missing CS13_API_ORIGIN). Existing Auth0 tenant / organization-required SPA and Stripe test sandbox operator access are necessary; no new accounts authorized.",
-        "Independent release review, actual hosted login/organization/MFA/session revalidation, real Stripe test subscription lifecycle, private service/storage/origin inventory including denial-body evidence, positive/negative production tenant tests, backup/restore with revocation reconciliation and reviewed live deployment remain unverified.",
+        "Independent release review, actual hosted login/organization/MFA/session revalidation, real Stripe test subscription lifecycle, actual Workers dependency cancellation/concurrency and D1/rate-limiter latency, private service/storage/origin inventory including denial-body evidence, positive/negative production tenant tests, backup/restore with revocation reconciliation, reviewed live deployment and signed-in admin/ingestion/publication functional regressions remain unverified.",
         "DNS, repository visibility and live billing changes remain owner-reserved."
       ],
       "next_action": "Obtain authorized existing Auth0 staging tenant/app/API and existing organization test identities, approved Stripe test sandbox access and private serving configuration; stage/review real provider tests, verify direct-origin inventory and deny bodies, restore into quarantine and reconcile grants, then reviewed deploy/regression. No production or admin policy changes until independently reviewed. #118 owns private parity.",
-      "last_verified_at": "2026-12-23T21:48:00-05:00",
-      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI passed after sparse checkout, verified all job steps; no provider/live commercial acceptance. Dec23 ET: exact successor 386accee, all 18/18 branch blobs matched, 16/16 baseline and 21/21 successor tests, five new regressions (explicit immutable staging/production DB boundary, test Stripe denied production, revoked membership/product/org or expired bearer during upstream read, strict negative-body verification). Locked installs, syntax and three-file/no-config portal build; sparse CI 51494550898/job 159138213198 actual log 21 tests/0 failed. Six production public pages returned HTTP 200/title; admin anonymous 302 Access (signed-in admin unavailable in current browser session). #115 reviewed publisher 51235536612/job 158261195645 and current public Q2 6,129/35,459, 34 ranked rows, ownership and fundamentals cards verified; #118 owns private parity. No production deploy or provider acceptance.",
+      "last_verified_at": "2026-12-25T21:47:00-05:00",
+      "last_measurable_progress": "18/18 candidate blobs read back; 16/16 isolated tests (versus 9/9), temporary fixture backup/restore, locked dependency installation, zero reported npm advisory findings, three-file portal build. Six public page HTTP 200/title checks, admin anonymous 302; no authenticated admin or live commercial acceptance. Exact-head CI passed after sparse checkout, verified all job steps; no provider/live commercial acceptance. Dec23 ET: exact successor 386accee, all 18/18 branch blobs matched, 16/16 baseline and 21/21 successor tests, five new regressions (explicit immutable staging/production DB boundary, test Stripe denied production, revoked membership/product/org or expired bearer during upstream read, strict negative-body verification). Locked installs, syntax and three-file/no-config portal build; sparse CI 51494550898/job 159138213198 actual log 21 tests/0 failed. Six production public pages returned HTTP 200/title; admin anonymous 302 Access (signed-in admin unavailable in current browser session). #115 reviewed publisher 51235536612/job 158261195645 and current public Q2 6,129/35,459, 34 ranked rows, ownership and fundamentals cards verified; #118 owns private parity. No production deploy or provider acceptance. Dec25 ET: prior 21/21 baseline and successor 27/27 local tests; 19/19 exact candidate files read back. Five paths isolated to draft #109; bounded JWKS headers/body 5s, binding headers/body 8s, webhook read 5s, full paginated Stripe test reconciliation 12s/customer; cancel late/rejected bodies without blocking, expire bearer before dispatch, partial refresh remains pending and another org intact. Six new stalled dependency/expiry/isolation regressions; locked portal build, syntax, sparse PR-head-associated CI 51885970726/job 160416109694 actual log 27 passed/0 failed (all 13 steps, PR merge checkout). Six production public HTTP 200/title checks and anonymous private dashboard HTTP 302 Access redirect. No actual signed-in admin, provider, production private origin, live deployment or restore verification. No production changes or new owner request.",
       "owner_dependency": {
         "first_identified": "2026-12-22",
         "access_path_verified": "2026-12-23",
