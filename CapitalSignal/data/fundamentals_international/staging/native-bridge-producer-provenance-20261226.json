@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "purpose": "Priority original producer stage Git object provenance; four zero-supported-cache issuers, not original SEC byte digest",
+  "pins": {
+    "main": "ef1ed31f4a6caa44feaa2e950f522c4e1a38f5e3",
+    "bridge": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+    "roster": "728eabc1991a6f2f521e924be86b6c852fcbc1ef",
+    "structural_receipt": "00338b246d960e5a4a43dacbf46e1322119f400d"
+  },
+  "summary": {
+    "priority_issuers": 4,
+    "matching_stage_objects": 4,
+    "rows_in_matching_objects": 208,
+    "cohort_rows": 1120,
+    "cohort_issuers": 23,
+    "elapsed_ms": 452,
+    "canonical_admissions": 0,
+    "new_upstream_requests": 0
+  },
+  "limitations": [
+    "Original producer Git object equals exact bridge fixture pin, not original filing digest or full submissions chronology.",
+    "No new economics or production admissions. Remaining 19 source objects not checked in this receipt; prior structural/cache checks unchanged.",
+    "#84 must independently establish source authenticity, vintage/overlap, actual SQL admission and hosted rollback."
+  ],
+  "details": [
+    {
+      "cik": "0000313807",
+      "accession": "0000313807-26-000006",
+      "producer_commit": "bf0c07888a9b5d5d6852429bab5da3278217b62a",
+      "producer_path": "CapitalSignal/data/fundamentals_international/staging/0000313807/0000313807-26-000006.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8016593799",
+      "producer_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "bridge_fixture_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "match": true,
+      "expected_candidate_rows": 50,
+      "observed_rows": 50,
+      "top_level_keys": [
+        "schema_version",
+        "stage",
+        "source_inventory",
+        "checkpoint",
+        "qa",
+        "integration",
+        "rows"
+      ],
+      "source_metadata": null
+    },
+    {
+      "cik": "0000353278",
+      "accession": "0000353278-26-000012",
+      "producer_commit": "22d08fab25efa9ac72da4b9122b8b32363dba423",
+      "producer_path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-7983020196",
+      "producer_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "bridge_fixture_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "match": true,
+      "expected_candidate_rows": 54,
+      "observed_rows": 54,
+      "top_level_keys": [
+        "schema_version",
+        "stage",
+        "source_inventory",
+        "checkpoint",
+        "qa",
+        "integration",
+        "rows"
+      ],
+      "source_metadata": null
+    },
+    {
+      "cik": "0000717826",
+      "accession": "0001193125-26-104149",
+      "producer_commit": "1d729c6059db502f458291bd91e80a42d5aed53a",
+      "producer_path": "CapitalSignal/data/fundamentals_international/staging/0000717826/0001193125-26-104149.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8018140242",
+      "producer_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "bridge_fixture_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "match": true,
+      "expected_candidate_rows": 49,
+      "observed_rows": 49,
+      "top_level_keys": [
+        "schema_version",
+        "stage",
+        "source_inventory",
+        "checkpoint",
+        "qa",
+        "integration",
+        "rows"
+      ],
+      "source_metadata": null
+    },
+    {
+      "cik": "0000901832",
+      "accession": "0001104659-26-019130",
+      "producer_commit": "7fd07523b0afe6210fefe7157c0e83eaa1009487",
+      "producer_path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-7984481066",
+      "producer_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "bridge_fixture_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "match": true,
+      "expected_candidate_rows": 55,
+      "observed_rows": 55,
+      "top_level_keys": [
+        "schema_version",
+        "stage",
+        "source_inventory",
+        "checkpoint",
+        "qa",
+        "integration",
+        "rows"
+      ],
+      "source_metadata": null
+    }
+  ]
+}
