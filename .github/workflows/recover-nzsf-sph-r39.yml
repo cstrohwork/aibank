@@ -1,0 +1,32 @@
+name: NZ Super Fund exact-raw SPH recovery r39
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - scripts/recover_nzsf_sph_r39.py
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-nzsf-sph-recovery-r39-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Offline preflight
+        run: python -m unittest discover -s tests -p '*nzsf_sph_r39.py' -v
+      - name: Exact raw parser recovery single GET
+        run: python scripts/recover_nzsf_sph_r39.py --output /tmp/nzsf-recovery
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nzsf-exact-raw-recovery-r39-${{ github.run_id }}
+          path: /tmp/nzsf-recovery
+          retention-days: 90
+          if-no-files-found: warn
