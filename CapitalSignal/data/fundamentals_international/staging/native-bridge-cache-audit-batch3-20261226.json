@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "stage": "retained_normalized_cache_scope_audit_not_production",
+  "issues": [
+    57,
+    84,
+    21,
+    124
+  ],
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "main_cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+  "prior_receipt": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+  "summary": {
+    "checked": 4,
+    "rows": 186,
+    "periods": 12,
+    "observations": 0,
+    "non_dei": 0,
+    "overlap_matches": 0,
+    "held": [],
+    "errors": []
+  },
+  "denominator": {
+    "bridge_pins": 23,
+    "bridge_rows": 1120,
+    "previously_checked": 11,
+    "previously_checked_rows": 517,
+    "checked_this_batch": 4,
+    "global_accessible_denominator": null,
+    "freeze_target": "2027-01-05"
+  },
+  "limitations": [
+    "Connector exact Git blob IDs matched reviewed test fixture pins; gzip CRC/size independently checked, no raw exhibit digest or full submissions completeness claimed. Earlier 11 reviewed at different cache pin. No economic rows or production admission.",
+    "Raw overlap only covers retained normalized fields, not actual SQLite or SEC raw universe. #84 owns admission and production; #21 sole shared registry/dashboard writer. No source acquisition."
+  ],
+  "details": [
+    {
+      "cik": "0000313807",
+      "issuer": "BP PLC",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0000313807-26-000006",
+      "filed": "2026-03-06",
+      "fixture_sha": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "rows": 50,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "stage_cache_sha": "c32a04919d62de3565819934eb7c5814f291e20c",
+      "current_cache_sha": "b8c7461c64d4358be99824e40b3550388ab9c98c",
+      "cache_keys": [
+        "cik",
+        "entity_name",
+        "source_url",
+        "retrieved_at",
+        "concept_catalog_version",
+        "fields",
+        "source_sha256"
+      ],
+      "cache_source_sha256": "e1c8c5ef577166a92b10cf9300ffdd428a02bf60e11f1028088235089591ad8e",
+      "compressed_bytes": 619,
+      "inflated_bytes": 1316,
+      "gzip_crc_size_verified": true,
+      "observations": 0,
+      "non_dei": 0,
+      "sample": null,
+      "overlap_matches": [],
+      "later_annual_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0000717826",
+      "issuer": "ERICSSON LM TELEPHONE CO",
+      "country": "SE",
+      "currency": "SEK",
+      "form": "20-F",
+      "accession": "0001193125-26-104149",
+      "filed": "2026-03-12",
+      "fixture_sha": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "rows": 49,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "stage_cache_sha": "0da9a838302139270045a38b0cbd864dd015559f",
+      "current_cache_sha": "329c4cfe19ed51ee232a663f6b7b39a08aae59e1",
+      "cache_keys": [
+        "cik",
+        "entity_name",
+        "source_url",
+        "retrieved_at",
+        "concept_catalog_version",
+        "fields",
+        "source_sha256"
+      ],
+      "cache_source_sha256": "59bc854dfe44c8e1767dae799cef7bd581eb9db3514f48d9ebc2140dc6d22456",
+      "compressed_bytes": 641,
+      "inflated_bytes": 1334,
+      "gzip_crc_size_verified": true,
+      "observations": 0,
+      "non_dei": 0,
+      "sample": null,
+      "overlap_matches": [],
+      "later_annual_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0000924613",
+      "issuer": "NOKIA CORP",
+      "country": "FI",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-015034",
+      "filed": "2026-03-05",
+      "fixture_sha": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "rows": 47,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm"
+      ],
+      "stage_cache_sha": null,
+      "current_cache_sha": "c7a98366cd81906367225100fa15fca7e0f99456",
+      "cache_keys": [
+        "cik",
+        "entity_name",
+        "source_url",
+        "retrieved_at",
+        "concept_catalog_version",
+        "fields",
+        "source_sha256"
+      ],
+      "cache_source_sha256": "22bdf3a1b8f17fd35747f8c58d402e65ff09b4aaacf2830f2aa663d53ce482eb",
+      "compressed_bytes": 1014,
+      "inflated_bytes": 3297,
+      "gzip_crc_size_verified": true,
+      "observations": 0,
+      "non_dei": 0,
+      "sample": null,
+      "overlap_matches": [],
+      "later_annual_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0000835403",
+      "issuer": "DIAGEO plc",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001628280-26-057529",
+      "filed": "2026-08-18",
+      "fixture_sha": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "rows": 40,
+      "periods": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R8.htm"
+      ],
+      "stage_cache_sha": "90e05c0e794ac12f6470c0c0cf8f405f6fd79d44",
+      "current_cache_sha": "500f277eb44a58d3aefdec5d47201267f9ca0e68",
+      "cache_keys": [
+        "cik",
+        "entity_name",
+        "source_url",
+        "retrieved_at",
+        "concept_catalog_version",
+        "fields",
+        "source_sha256"
+      ],
+      "cache_source_sha256": "ff1d402a93fc2109ed066f35a801e5c06b0b83e7eafc6cabeef514f4db4dd007",
+      "compressed_bytes": 1011,
+      "inflated_bytes": 3292,
+      "gzip_crc_size_verified": true,
+      "observations": 0,
+      "non_dei": 0,
+      "sample": null,
+      "overlap_matches": [],
+      "later_annual_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    }
+  ]
+}
