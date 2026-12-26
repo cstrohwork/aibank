@@ -111,15 +111,27 @@ def latest(db, *, cik, metric, period_start, period_end, source_type, source_id,
     return {"status":"available","estimate":json.loads(rows[0][1])}
 
 
-def forward_pe(price, estimate, *, price_currency, share_basis_matches):
-    """Only a point EPS estimate, positive input, matched currency/share basis.
-    Guidance ranges stay ranges; no inferred midpoint or consensus label.
+def forward_pe(price, estimate, *, price_currency, share_basis_matches, price_date=None):
+    """Dated price / full fiscal-year point EPS, not NTM or annualized quarterly EPS.
+
+    Date-only guidance is conservatively usable from the next calendar day.
+    Reject expired forecasts, unmatched share basis and missing price dates.
     """
-    if not estimate or estimate["metric"]!="eps_diluted" or not share_basis_matches:
+    if not estimate or share_basis_matches is not True:
         return None
-    eps=estimate["value"]
-    if (estimate["currency"]!=price_currency or eps is None or eps<=0 or
-        not isinstance(price,(int,float)) or not math.isfinite(price) or price<=0):
+    try:
+        e = validate(estimate)
+        start, end, published, priced = map(date, (
+            e["period_start"], e["period_end"], e["published_date"], price_date))
+    except (TypeError, ValueError, KeyError, OverflowError):
         return None
-    ratio=price/eps
+    if (e["metric"] != "eps_diluted" or not 350 <= (end-start).days+1 <= 380
+            or not published < priced <= end):
+        return None
+    eps = e["value"]
+    if (e["currency"] != price_currency or eps is None or eps <= 0
+            or isinstance(price, bool) or not isinstance(price, (int, float))
+            or not math.isfinite(price) or price <= 0):
+        return None
+    ratio = price / eps
     return ratio if math.isfinite(ratio) else None
