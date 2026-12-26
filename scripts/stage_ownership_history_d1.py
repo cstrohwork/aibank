@@ -2,13 +2,13 @@
 """Prepare immutable provenance for an audited historical D1 release without enabling it."""
 
 import argparse
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 import json
 
 from materialize_ownership_d1 import publish_stage, sql_literal, stage_chunks
 from ownership_store import knowledge_date_sql
-from query_ownership_position_history import position_history
+from query_ownership_position_history import UTC_EPOCH, position_history
 from verify_ownership_d1_readback import audit_pages, read_audit, verify_audit_coverage
 from verify_ownership_snapshot import open_snapshot_reader
 
@@ -23,15 +23,12 @@ def history_rows(db, audit, cutoff):
     period = date.fromisoformat(audit["period"])
     filings = {accession: (accepted, revision, digest, filed, source, knowledge)
                for accession, accepted, revision, digest, filed, source, knowledge in db.execute(f"""
-        SELECT f.accession, f.accepted_at, revision, normalized_sha256, filing_date, source_url,
+        SELECT f.accession, epoch_us(f.accepted_at), revision, normalized_sha256, filing_date, source_url,
                {knowledge_date_sql('f.')}
         FROM filings f
         WHERE report_date=? AND f.accession IN (SELECT unnest(?))
     """, [period, list(audit["accepted_at_epoch_us"])]).fetchall()}
-    instants = dict(db.execute("""
-        SELECT accession,epoch_us(accepted_at) FROM filings
-        WHERE report_date=? AND accession IN (SELECT unnest(?))
-    """, [period, list(audit["accepted_at_epoch_us"])]).fetchall())
+    instants = {accession: filing[0] for accession, filing in filings.items()}
     if instants != audit["accepted_at_epoch_us"]:
         raise ValueError("staged acceptance instants differ from pinned source")
     histories = {}
@@ -48,7 +45,8 @@ def history_rows(db, audit, cutoff):
                 row["accession"] == accession and row["source_row"] == ordinal
                 and row["shares"] == shares and row["value_usd"] == value for row in event["positions"]):
             raise ValueError(f"staged position does not match pinned history for {accession}/{ordinal}")
-        yield (lane, accession, ordinal, accepted.isoformat(), knowledge, revision, digest,
+        accepted_at = UTC_EPOCH + timedelta(microseconds=accepted)
+        yield (lane, accession, ordinal, accepted_at.isoformat(), knowledge, revision, digest,
                event["initial_public_filing_date"], event["initial_public_filing_accession"],
                event["last_position_update_filing_date"])
 

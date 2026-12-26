@@ -28,7 +28,7 @@ class HistorySidecarTests(unittest.TestCase):
         self.snapshot = self.root / "snapshot"
         with open_store(":memory:") as db:
             for day, acceptance, form, suffix, value in (
-                ("2026-05-27", "2026-05-27T20:30:00+00:00", "13F-HR", "000001", "64"),
+                ("2026-05-27", "2026-05-27T20:30:00.123456+00:00", "13F-HR", "000001", "64"),
                 ("2026-08-05", "2026-08-05T13:02:00+00:00", "13F-HR/A", "000002", "72"),
             ):
                 accession = "0000000123-26-" + suffix
@@ -77,12 +77,12 @@ class HistorySidecarTests(unittest.TestCase):
                     db.executescript(path.read_text())
             self.assertEqual(db.execute("SELECT SUM(enabled) FROM ownership_history_releases").fetchone(), (0,))
             rows = db.execute("""
-                SELECT knowledge_date,initial_public_filing_date,last_position_update_filing_date,source_revision
+                SELECT knowledge_date,initial_public_filing_date,last_position_update_filing_date,source_revision,accepted_at
                 FROM ownership_history_source_dates ORDER BY knowledge_date
             """).fetchall()
             self.assertEqual(rows, [
-                ("2026-05-27", "2026-05-27", None, "original"),
-                ("2026-08-05", "2026-05-27", "2026-08-05", "replace"),
+                ("2026-05-27", "2026-05-27", None, "original", "2026-05-27T20:30:00.123456+00:00"),
+                ("2026-08-05", "2026-05-27", "2026-08-05", "replace", "2026-08-05T13:02:00+00:00"),
             ])
             self.assertEqual(db.execute("SELECT COUNT(*) FROM ownership_releases WHERE status='active'").fetchone(),
                              (0,))
