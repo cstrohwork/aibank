@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-25",
+  "source_terms": "https://filings.xbrl.org/docs/about",
+  "source_api": "https://filings.xbrl.org/docs/api",
+  "collection_authorities": "https://filings.xbrl.org/source",
+  "methodology": "https://github.com/European-Securities-Markets-Authority/esef_toolkit",
+  "index_url": "https://filings.xbrl.org/indexes/filings-2025.json",
+  "index_capture_status": "web index and bounded API read inaccessible; public entity page search extracts verified; full bytes unavailable",
+  "source_budget": {
+    "index_requests": 1,
+    "bounded_api_requests": 1,
+    "additional_sec_requests": 0,
+    "preferred_index_refresh": "conditional If-Modified-Since, one per year, shared cache, no duplicate fetch",
+    "max_index_rows": 50000,
+    "max_index_bytes": 67108864
+  },
+  "coverage": {
+    "source_metadata_receipts": 14,
+    "distinct_lei": 11,
+    "distinct_lei_periods": 11,
+    "receipts_by_source_country": {
+      "FR": 12,
+      "BE": 2
+    },
+    "full_index_captured": false,
+    "financial_rows": 0,
+    "canonical_admissions": 0
+  },
+  "prior_sec_stage": {
+    "commit": "fa8f567cdea5acd45dbbbabadf2b57364e85ce57",
+    "financial_candidates": 1875,
+    "enterprises": 39,
+    "periods": 111,
+    "producer_checks": 918
+  },
+  "gates": {
+    "freeze": "2027-01-05",
+    "production": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "limitations": [
+    "Search-discovered receipts only; hash prefixes not full digests; no inferred publication dates, domicile, CIK or restatement status.",
+    "Same LEI/period can have language variants or revisions; retain each receipt and do not sum or select latest until original publication lineage reviewed.",
+    "Repository terms allow use; original OAM/source and issuer crosswalk require verification before #84 admission; Germany/Ireland missing from provider.",
+    "No local or global coverage denominator frozen; no new financial facts or live release."
+  ],
+  "records": [
+    {
+      "lei": "969500FCVQ5SLAAUJV59",
+      "entity_name": "VIRIDIEN",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "e33e7964",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/969500FCVQ5SLAAUJV59",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "5493008FE9JCTSEEPD19",
+      "entity_name": "TINC",
+      "country": "BE",
+      "language": "Dutch",
+      "collection_authority": "FSMA",
+      "display_hash_prefix": "4b1c2c2e",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/5493008FE9JCTSEEPD19",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "5493008FE9JCTSEEPD19",
+      "entity_name": "TINC",
+      "country": "BE",
+      "language": "English",
+      "collection_authority": "FSMA",
+      "display_hash_prefix": "e1d0f0a1",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/5493008FE9JCTSEEPD19",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "LAXUQCHT4FH58LRZDY46",
+      "entity_name": "ENGIE",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "ad603b6f",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/LAXUQCHT4FH58LRZDY46",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "549300CJMQNCA0U4TS33",
+      "entity_name": "WORLDLINE",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "711829a2",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/549300CJMQNCA0U4TS33",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "549300CJMQNCA0U4TS33",
+      "entity_name": "WORLDLINE",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "e998db05",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/549300CJMQNCA0U4TS33",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "969500Y8FMHV2BHC0C87",
+      "entity_name": "EKINOPS",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "9664b35d",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/969500Y8FMHV2BHC0C87",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "969500HIUWVGY6NZSM05",
+      "entity_name": "OSE IMMUNOTHERAPEUTICS",
+      "country": "FR",
+      "language": "English",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "c3319d5c",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/969500HIUWVGY6NZSM05",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "969500ZPQQLG72TQND21",
+      "entity_name": "COMPAGNIE CHARGEURS INVEST",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "5a2f1129",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/969500ZPQQLG72TQND21",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "O2RNE8IBXP4R0TD8PU41",
+      "entity_name": "SOCIETE GENERALE",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "4f08ed7a",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/O2RNE8IBXP4R0TD8PU41",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "F5WCUMTUM4RKZ1MAIE39",
+      "entity_name": "AXA",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "5ac1d298",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/F5WCUMTUM4RKZ1MAIE39",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "R0MUWSFPU8MPRO8K5P83",
+      "entity_name": "BNP PARIBAS",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "cb9d1a94",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/R0MUWSFPU8MPRO8K5P83",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "R0MUWSFPU8MPRO8K5P83",
+      "entity_name": "BNP PARIBAS",
+      "country": "FR",
+      "language": "English",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "ed1d9dc9",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/R0MUWSFPU8MPRO8K5P83",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    },
+    {
+      "lei": "969500CRQJCR86DNNC50",
+      "entity_name": "IMMOBILIERE DASSAULT SA",
+      "country": "FR",
+      "language": "French",
+      "collection_authority": "Info-financiere.fr",
+      "display_hash_prefix": "de4a5cf8",
+      "period_end": "2025-12-31",
+      "source_url": "https://filings.xbrl.org/entity/969500CRQJCR86DNNC50",
+      "published": null,
+      "full_sha256": null,
+      "canonical_issuer_id": null
+    }
+  ]
+}
