@@ -991,7 +991,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(q['stage_state'],'bounded_source_stage')
         self.assertEqual(q['license_state'],'permitted_attributed')
         self.assertEqual(q['coverage_metrics'][0]['processed'],15)
-        self.assertEqual(len(q['coverage_metrics']),107)
+        self.assertEqual(len(q['coverage_metrics']),114)
         self.assertTrue(all(x['denominator']==x['processed']==10 for x in q['coverage_metrics'][1:] if x['unit']=='source_rows'))
         r=q['batch_receipts'][0]
         self.assertEqual(r['artifact_id'],17764949201)
