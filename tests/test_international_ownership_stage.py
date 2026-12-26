@@ -85,6 +85,72 @@ def write_minimal_xlsx(path: Path, extra_rows=None):
 
 
 class InternationalOwnershipStageTests(unittest.TestCase):
+    def replay_fixture(self, tmp):
+        workbook = Path(tmp) / "holdings.xlsx"
+        write_minimal_xlsx(workbook)
+        return argparse.Namespace(
+            input_xlsx=str(workbook), output_root=str(Path(tmp) / "out"),
+            source_url="https://example.gov.uk/holdings.xlsx",
+            source_record_id="test-2026-06-30", as_of="2026-06-30",
+            publication_date="2026-09-18", retrieved_at="2026-12-22T23:00:00Z",
+        )
+
+    def test_replay_preserves_first_retrieval_and_all_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            first = {p.name: p.read_bytes() for p in d.iterdir()}
+            args.retrieved_at = "2026-12-23T00:00:00Z"
+            self.assertEqual(MODULE.stage_eapf(args), d)
+            self.assertEqual(first, {p.name: p.read_bytes() for p in d.iterdir()})
+
+    def test_replay_holds_same_length_modified_payload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            p = d / "positions.jsonl"
+            changed = p.read_bytes().replace(b"1250.50", b"2250.50")
+            self.assertNotEqual(changed, p.read_bytes())
+            p.write_bytes(changed)
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertEqual(p.read_bytes(), changed)
+
+    def test_replay_holds_missing_payload_without_recreating_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            (d / "entities.jsonl").unlink()
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertFalse((d / "entities.jsonl").exists())
+
+    def test_replay_holds_changed_reported_portfolio_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            original = (d / "positions.jsonl").read_bytes()
+            args.as_of = "2026-09-30"
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertEqual((d / "positions.jsonl").read_bytes(), original)
+
+    def test_replay_holds_rehashed_payload_even_if_manifest_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            p = d / "positions.jsonl"
+            data = p.read_bytes().replace(b"1250.50", b"2250.50")
+            self.assertNotEqual(data, p.read_bytes())
+            p.write_bytes(data)
+            m = d / "manifest.json"
+            doc = json.loads(m.read_text())
+            doc["files"]["positions.jsonl"]["sha256"] = MODULE.sha256_bytes(data)
+            m.write_text(json.dumps(doc))
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertEqual(p.read_bytes(), data)
+
     def test_parses_real_fca_tr1_shape_without_inferred_dates(self):
         row = MODULE.parse_fca_tr1_text(TR1_TEXT)
         self.assertEqual(row["issuer_name"], "UPLAND RESOURCES LIMITED")

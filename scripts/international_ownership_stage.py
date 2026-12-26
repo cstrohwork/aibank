@@ -154,6 +154,78 @@ def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
     return count, digest.hexdigest()
 
 
+def verify_existing_vintage(
+    destination: Path, source_name: str, source_bytes: bytes, source_extension: str,
+    source_document: dict, positions: list[dict], entities: list[dict],
+    securities: list[dict], quarantines: list[dict],
+) -> None:
+    """Fail closed on damaged or semantically conflicting same-byte replays.
+
+    The first actual retrieval time is immutable. A later successful replay may
+    differ only in retrieval time; revised metadata or parser output needs a
+    separately reviewed derived vintage, never an overwrite or false success.
+    """
+    try:
+        manifest_path = destination / "manifest.json"
+        if destination.is_symlink() or manifest_path.is_symlink():
+            raise StageError("existing vintage must not use a symlink")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if (
+            manifest.get("schema_version") != SCHEMA_VERSION
+            or manifest.get("source") != source_name
+            or manifest.get("source_sha256") != sha256_bytes(source_bytes)
+            or manifest.get("handoff_owner") != "issue-75-centralized-ownership"
+            or manifest.get("canonical_merge_performed") is not False
+        ):
+            raise StageError("existing vintage manifest identity mismatch")
+
+        original_retrieval = manifest.get("retrieved_at")
+        if not original_retrieval or iso_timestamp(original_retrieval, field="retrieved_at") != original_retrieval:
+            raise StageError("existing vintage retrieval timestamp invalid")
+        replay_document = dict(source_document)
+        if "retrieved_at" in replay_document:
+            replay_document["retrieved_at"] = original_retrieval
+        rows_by_file = {
+            "source_documents.jsonl": [replay_document],
+            "entities.jsonl": entities,
+            "securities.jsonl": securities,
+            "positions.jsonl": positions,
+            "quarantine.jsonl": quarantines,
+        }
+        raw_name = f"source{source_extension}"
+        expected_files = {raw_name: {"rows": None, "sha256": sha256_bytes(source_bytes), "bytes": len(source_bytes)}}
+        for name, rows in rows_by_file.items():
+            digest = hashlib.sha256()
+            length = 0
+            for row in rows:
+                line = (json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+                digest.update(line)
+                length += len(line)
+            expected_files[name] = {"rows": len(rows), "sha256": digest.hexdigest(), "bytes": length}
+        expected_counts = {
+            "source_documents": 1, "positions": len(positions), "entities": len(entities),
+            "securities": len(securities), "quarantined": len(quarantines),
+        }
+        if manifest.get("files") != expected_files or manifest.get("counts") != expected_counts:
+            raise StageError("existing vintage manifest or replay payload differs; immutable vintage held")
+        for name, meta in expected_files.items():
+            path = destination / name
+            if path.is_symlink() or not path.is_file():
+                raise StageError(f"existing vintage payload missing or unsafe: {name}")
+            digest = hashlib.sha256()
+            length = lines = 0
+            with path.open("rb") as handle:
+                for block in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(block)
+                    length += len(block)
+                    lines += block.count(b"\n")
+            if (digest.hexdigest() != meta["sha256"] or length != meta["bytes"]
+                    or (meta["rows"] is not None and lines != meta["rows"])):
+                raise StageError(f"existing vintage payload integrity mismatch: {name}")
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        raise StageError(f"existing vintage invalid: {destination}") from exc
+
+
 def finalized_bundle(
     output_root: Path,
     source_name: str,
@@ -169,12 +241,10 @@ def finalized_bundle(
     source_sha = sha256_bytes(source_bytes)
     destination = output_root / source_name / source_sha
     if destination.exists():
-        manifest_path = destination / "manifest.json"
-        if not manifest_path.is_file():
-            raise StageError(f"existing vintage is incomplete: {destination}")
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("source_sha256") != source_sha:
-            raise StageError(f"existing vintage checksum mismatch: {destination}")
+        verify_existing_vintage(
+            destination, source_name, source_bytes, source_extension, source_document,
+            positions, entities, securities, quarantines,
+        )
         return destination
 
     output_root.mkdir(parents=True, exist_ok=True)
