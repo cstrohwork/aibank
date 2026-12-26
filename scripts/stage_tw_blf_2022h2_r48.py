@@ -210,12 +210,12 @@ def stage(root):
                 source_row=len(pos)+1
                 secs.append(dict(security_id=sid,source_document_id=did,reported_security_name=name,reported_issuer_name=name,reported_isin=None,reported_ticker=None,reported_share_class=None,canonical_security_id=None,resolution_status=reason))
                 row_common=dict(common)
-                row_common.update(reported_portfolio_as_of_date=ASOF,source_reported_data_date=ASOF,position_date_conflict=False)
+                row_common.update(reported_portfolio_as_of_date=ASOF,source_reported_data_date=None,position_date_conflict=False)
                 pos.append(dict(**row_common,position_id=pid,source_record_id=d['record']+':'+str(page)+':'+str(rank),source_row=source_row,
                     source_pdf_page=page,source_rank=rank,reported_holder_name=HOLDERS[holder],holder_observation_id=hid,security_id=sid,
                     reported_security_name=name,reported_issuer_name=name,reported_isin=None,reported_ticker=None,reported_share_class=None,
                     portfolio_scope=scope,portfolio_scope_id=stable_id('scope',SOURCE,holder,scope),reported_scope_exclusions=exclusion,
-                    reported_weight_denominator=BASIS,reported_asset_class_weight_pct=pct,reported_holding_pct=None,pct_portfolio=None,
+                    reported_weight_denominator='占全部股票投資比率' if holder=='npif' and page==1 else BASIS,reported_asset_class_weight_pct=pct,reported_holding_pct=None,pct_portfolio=None,
                     reported_manager_observation_id=None,ultimate_parent_id=None,parent_rollup_status='unknown_not_inferred',shares=None,market_value=None,
                     market_value_currency=None,native_currency=None,native_currency_basis='not reported in weight tables',ownership_denominator_shares=None,
                     trade_date=None,effective_or_transaction_date=None,coverage_type=COVERAGE,aggregation_eligibility='withheld_pending_identity_scope_and_cross_source_reconciliation'))
@@ -229,7 +229,7 @@ def stage(root):
             coverage_type=COVERAGE,source_row_denominator=len(pos),source_scope_denominators=counts,marketwide_ownership_denominator=None,native_currency=None,
             source_payload_kind='licensed_original_pdf',limitations=['Ranked top ten per fund/scope only; ETF and beneficiary certificates excluded. All/direct/outsourced overlap and cannot be added.',
             'Distinct fund names not firm rollup. Names only, no class/security identifiers, shares, trade dates, money or ownership percentages.',
-            'Combined equity/bond pages use only left equity columns; Selected retirement pages 1–6 only, new and old funds separately. Printed report-heading and explicit data date both 2022-12-31. Bond rows excluded. Other report pages incl bonds, trading fees, disposed stocks not staged; not 0 holdings or complete market census.'])
+            'Combined equity/bond pages use only left equity columns; Selected national pension insurance pages 1, 2 and 7 only. Report-heading date 2022-12-31; no separate data-date field printed. Page 1 equity denominator omits percent sign; ratio uses the same report percentage scale (pages 2 and 7 expressly state percent). Page 1 literal denominator is preserved without percent sign. Bond rows excluded. Other report pages incl bonds, trading fees, disposed stocks not staged; not 0 holdings or complete market census.'])
         b=finalized_bundle(out,SOURCE,raw,'.pdf',doc,pos,list(entities.values()),secs,holds,observed)
         m=json.loads((b/'manifest.json').read_text())
         payload={'source.pdf':(raw,None)}
