@@ -109,7 +109,12 @@ def parse_tables(records, as_of):
         if risk=="Grand Total":
             if pending or grand is not None or name or shares or not value:
                 raise StageError("ambiguous grand total")
-            grand={"row":row,"raw_value":value,"value_nzd":text_money(money(value))}
+            # Exact June-2025 aggregate has a binary summation tail;
+            # position values still require original tighter precision.
+            total=decimal(value,"NZD grand total").quantize(CENTS,rounding=ROUND_HALF_UP)
+            if abs(total-decimal(value,"NZD grand total"))>Decimal("0.0002"):
+                raise StageError("unexpected precision in NZD grand total")
+            grand={"row":row,"raw_value":value,"value_nzd":text_money(total)}
             continue
         if grand is not None:
             if risk.startswith(("* Russian equities have been valued at nil","**Subsequently excluded")) and not any(v[2:5]):
@@ -154,12 +159,12 @@ def parse_tables(records, as_of):
             if shares or pct or not value:raise StageError("invalid NZ subtotal")
             nz_total={"row":row,"raw_value":value,"value_nzd":text_money(money(value))}
             continue
-        if not name or not shares or not value or not pct:raise StageError("invalid NZ position row")
-        frac=decimal(pct,"NZ holding percentage fraction")
-        if frac>1:raise StageError("invalid ownership fraction")
+        if not name or not shares or not value:raise StageError("invalid NZ position row")
+        frac=decimal(pct,"NZ holding percentage fraction") if pct else None
+        if frac is not None and frac>1:raise StageError("invalid ownership fraction")
         nz_holding.append({"row":row,"reported_name":name,"reported_shares_raw":shares,
                            "shares":quantity(shares),"reported_value_raw":value,"value_nzd":text_money(money(value)),
-                           "reported_ownership_fraction_raw":pct,"reported_ownership_pct":format(frac*100,"f")})
+                           "reported_ownership_fraction_raw":pct if pct else None,"reported_ownership_pct":format(frac*100,"f") if frac is not None else None})
     if not nz_total or not nz_holding:
         raise StageError("missing domestic percentage subtotal")
     if sum(Decimal(p["value_nzd"]) for p in nz_holding)!=Decimal(nz_total["value_nzd"]):
@@ -193,6 +198,12 @@ def stage(path, output, descriptor):
     raw,modified=check_workbook(path)
     if sha256_bytes(raw)!=descriptor["original_workbook_sha256"] or len(raw)!=descriptor["original_workbook_bytes"]:
         raise StageError("source workbook changed: retain different raw vintage and review before staging")
+    return stage_from_capture(read_xlsx_rows(path),modified,output,descriptor)
+
+def stage_from_capture(records,modified,output,descriptor):
+    """Normalize captured factual cells; caller verifies exact capture/source proof.
+    Never treats a redacted cell envelope as the original workbook.
+    """
     as_of=date.fromisoformat(descriptor["portfolio_as_of_date"]).isoformat()
     source_url=descriptor["source_url"]
     if not source_url.startswith("https://www.nzsuperfund.nz/assets/") or not source_url.endswith(".xlsx"):
@@ -200,7 +211,7 @@ def stage(path, output, descriptor):
     if not re.fullmatch(r"[a-f0-9]{64}",descriptor["source_index_sha256"]):
         raise StageError("missing index digest")
     retrieved=iso_timestamp(descriptor["retrieved_at"],field="retrieval timestamp")
-    tables=parse_tables(read_xlsx_rows(path),as_of)
+    tables=parse_tables(records,as_of)
     for field in ("global_rows","nz_subset_rows"):
         if len(tables[field])!=descriptor["expected_"+field]:
             raise StageError("unexpected source row count")
@@ -216,7 +227,7 @@ def stage(path, output, descriptor):
     source_id=stable_id("source",SOURCE,source_url,descriptor["original_workbook_sha256"],digest)
     doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"NZ","source_url":source_url,
          "source_record_id":as_of,"source_sha256":digest,"original_workbook_sha256":descriptor["original_workbook_sha256"],
-         "original_workbook_bytes":len(raw),"source_payload_kind":"redacted_factual_extract_not_original_xlsx",
+         "original_workbook_bytes":descriptor["original_workbook_bytes"],"source_payload_kind":"redacted_factual_extract_not_original_xlsx",
          "source_index_url":INDEX,"source_index_sha256":descriptor["source_index_sha256"],
          "source_license_sha256":descriptor.get("source_license_sha256"),"valuation_currency":"NZD","native_currency":None,
          "source_vintage_available_from":retrieved,
@@ -270,7 +281,7 @@ def stage(path, output, descriptor):
                           "valuation_currency":"NZD","valuation_currency_basis":"reported GAAP Value NZD",
                           "source_vintage_available_from":retrieved,
                           "reported_holding_pct":nz["reported_ownership_pct"] if nz else None,
-                          "reported_holding_pct_basis":"source NZ percentage of issued holding; no denominator shares inferred" if nz else None,
+                          "reported_holding_pct_basis":"source NZ percentage of issued holding; no denominator shares inferred" if nz and nz["reported_ownership_pct"] is not None else None,
                           "reported_ownership_fraction_raw":nz["reported_ownership_fraction_raw"] if nz else None,
                           "ownership_denominator_shares":None,"pct_portfolio":None,
                           "source_sheet":"Global Equities","source_row":p["row"],
