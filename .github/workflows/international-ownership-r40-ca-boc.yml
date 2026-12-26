@@ -1,0 +1,33 @@
+name: International ownership r40 Bank of Canada bounded par snapshot
+on:
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  bounded-source:
+    if: github.head_ref == 'ownership-intl-r40-ca-boc-par-holdings'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/international_ownership_boc_r40.py
+            tests/test_international_ownership_boc_r40.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Synthetic guardrails
+        run: python3 -m unittest discover -s tests -p test_international_ownership_boc_r40.py -v
+      - name: Two-request public terms and source snapshot validation
+        run: python3 scripts/international_ownership_boc_r40.py --output boc-stage
+      - name: Immutable factual extraction handoff or bounded transport ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ca-boc-r40-handoff
+          path: boc-stage/
+          if-no-files-found: warn
+          retention-days: 14
