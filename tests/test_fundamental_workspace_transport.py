@@ -86,7 +86,82 @@ async function verify(){
   assert.equal(JSON.stringify(await context.testLoad(cik)),JSON.stringify(value));
   assert(requests.at(-1).endsWith(entry.file));
 }
-verify().catch(e=>{console.error(e);process.exitCode=1});
+// A real loopback HTTP origin exercises Fetch's automatic Content-Encoding
+// behavior and raw gzip MIME delivery, not just constructed Response objects.
+// Run only on the actual four-cache generation; no external host or SEC calls.
+async function verifyHttp(){
+  if(!process.argv[5])return;
+  const http=require("node:http"), {performance}=require("node:perf_hooks");
+  let current=compressed, body=packed, encoding=null, requests=[];
+  const server=http.createServer((req,res)=>{
+    requests.push(req.url);
+    if(req.url.endsWith("/manifest.json")){
+      res.setHeader("Content-Type","application/json");
+      return res.end(JSON.stringify(current));
+    }
+    if(req.url.endsWith("/"+entry.file)){
+      res.setHeader("Content-Type","application/json");
+      return res.end(raw);
+    }
+    if(req.url.endsWith("/"+transport.transport_file)){
+      res.setHeader("Content-Type","application/gzip");
+      if(encoding)res.setHeader("Content-Encoding",encoding);
+      return res.end(body);
+    }
+    res.statusCode=404;res.end();
+  });
+  await new Promise((resolve,reject)=>{
+    server.once("error",reject);server.listen(0,"127.0.0.1",resolve);
+  });
+  const origin="http://127.0.0.1:"+server.address().port+"/";
+  const times={raw:[],gzip:[]};
+  let responseHeaders;
+  context.fetch=async (url,opts)=>{
+    const result=await fetch(new URL(url,origin),{...opts,redirect:"error"});
+    if(url.endsWith(".gz"))responseHeaders={
+      type:result.headers.get("content-type"),encoding:result.headers.get("content-encoding")
+    };
+    return result;
+  };
+  try {
+    for(const [format,manifest] of [["raw",base],["gzip",compressed]]){
+      current=manifest;
+      for(let i=0;i<3;i++){
+        requests=[];const start=performance.now();
+        assert.equal(JSON.stringify(await context.testLoad(cik)),JSON.stringify(value));
+        times[format].push(performance.now()-start);
+        assert.equal(requests.length,2);
+        assert(requests[1].endsWith(format==="gzip"?transport.transport_file:entry.file));
+        if(format==="gzip")assert.deepEqual(responseHeaders,{type:"application/gzip",encoding:null});
+      }
+    }
+    // With HTTP Content-Encoding, Fetch automatically decodes the body.
+    // The workspace must reject that representation, not retry legacy JSON.
+    current=compressed;encoding="gzip";requests=[];
+    await assert.rejects(context.testLoad(cik),/Raw gzip HTTP response required/);
+    assert.equal(requests.length,2);
+    assert(requests[1].endsWith(transport.transport_file));
+    encoding=null;
+    for(const invalid of [packed.subarray(0,packed.length-1),Buffer.concat([packed,Buffer.from([0])])]){
+      body=invalid;requests=[];
+      await assert.rejects(context.testLoad(cik),/Transport length/);
+      assert.equal(requests.length,2);
+      assert(requests[1].endsWith(transport.transport_file));
+    }
+    // Independently select the retained raw manifest after failures.
+    current=base;requests=[];
+    assert.equal(JSON.stringify(await context.testLoad(cik)),JSON.stringify(value));
+    assert.equal(requests.length,2);assert(requests[1].endsWith(entry.file));
+    console.log("FUNDAMENTALS_LOOPBACK_HTTP_TRANSPORT "+JSON.stringify({
+      cik,raw_ms:times.raw,gzip_ms:times.gzip,raw_bytes:raw.length,gzip_bytes:packed.length,
+      publication_allowed:false,scope:"loopback HTTP workspace reads; not hosted production"
+    }));
+  }finally{
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
+}
+verify().then(verifyHttp).catch(e=>{console.error(e);process.exitCode=1});
 """
         # Synthetic statement-shaped payloads, not source-backed financial data.
         # Each independent issuer fixture exercises producer -> actual decoder
