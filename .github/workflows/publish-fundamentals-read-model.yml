@@ -74,7 +74,7 @@ jobs:
             exit 0
           fi
           PYTHONPATH=scripts python - <<'PY'
-          import hashlib, json, os, pathlib, re, shutil, subprocess
+          import gzip, hashlib, io, json, os, pathlib, re, shutil, subprocess
           from publish_fundamentals_database import package
           root = pathlib.Path(os.environ['RUNNER_TEMP'])
           review = root / 'fundamentals-rejected-review'
@@ -110,22 +110,49 @@ jobs:
                   snapshot['cache_issuer_denominator'] == snapshot['counts']['issuers'],
                   'review coverage differs')
           transport_keys = {'transport_file','transport_bytes','transport_sha256','transport_encoding'}
+          # The retained manifest may add exactly the transport declaration
+          # and per-issuer transport fields, but may not rewrite raw metadata.
+          require({k:v for k,v in candidate.items()
+                   if k not in {'transport_schema_version','transport_status','issuers'}}
+                  == {k:v for k,v in original.items() if k != 'issuers'},
+                  'review manifest metadata differs')
           require([{k:v for k,v in row.items() if k not in transport_keys} for row in rows]
                   == original['issuers'], 'raw issuer references differ')
           expected = {'manifest.json'}
+          raw_expected = {'manifest.json'}
+          seen = set()
           for row in rows:
               name = row['file'] + '.gz'
-              require(row['transport_file'] == name and
-                      re.fullmatch(r'[0-9]{10}-[0-9a-f]{64}\.json\.gz', name),
-                      'invalid transport path')
+              require(row['transport_file'] == name and row['transport_encoding'] == 'gzip' and
+                      re.fullmatch(r'[0-9]{10}-[0-9a-f]{64}\.json\.gz', name) and
+                      row['file'] == row['cik'] + '-' + row['sha256'] + '.json' and
+                      row['cik'] not in seen, 'invalid or duplicate transport reference')
+              seen.add(row['cik'])
               expected.add(name)
+              raw_expected.add(row['file'])
+              require(type(row['bytes']) is int and 0 < row['bytes'] <= 4*1024**2 and
+                      type(row['transport_bytes']) is int and
+                      0 < row['transport_bytes'] <= 4*1024**2, 'invalid bundle length')
               p = review / name
+              source = raw.parent / row['file']
               require(p.is_file() and not p.is_symlink() and
                       p.stat().st_size == row['transport_bytes'] and
-                      0 < row['transport_bytes'] <= 4*1024**2 and
-                      sha(p.read_bytes()) == row['transport_sha256'], 'transport readback differs')
+                      source.is_file() and not source.is_symlink() and
+                      source.stat().st_size == row['bytes'], 'transport or raw file differs')
+              packed = p.read_bytes()
+              require(len(packed) == row['transport_bytes'] and
+                      sha(packed) == row['transport_sha256'], 'transport readback differs')
+              # Bounded independent inflation defeats a rehashed compressed
+              # object that no longer reconstructs the pinned original bytes.
+              with gzip.GzipFile(fileobj=io.BytesIO(packed), mode='rb') as stream:
+                  restored = stream.read(row['bytes'] + 1)
+              raw_payload = source.read_bytes()
+              require(len(restored) == row['bytes'] and sha(restored) == row['sha256'] and
+                      restored == raw_payload, 'inflated transport differs from pinned raw bundle')
           require(len(expected) == len(rows)+1 and
-                  {p.name for p in review.iterdir()} == expected, 'review inventory differs')
+                  {p.name for p in review.iterdir()} == expected and
+                  {p.name for p in raw.parent.iterdir()} == raw_expected,
+                  'review or raw inventory differs')
           review_total = sum(p.stat().st_size for p in review.iterdir())
           require(review_total <= 600_000_000, 'review exceeds unchanged public budget')
           # Previous retained SQL compressed size was ~687 MB. Keep a hard
