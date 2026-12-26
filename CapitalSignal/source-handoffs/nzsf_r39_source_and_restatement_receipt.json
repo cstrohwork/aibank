@@ -1,0 +1,374 @@
+{
+  "as_of": "2026-12-25",
+  "source_only": true,
+  "canonical_release_verified": false,
+  "source_route": {
+    "source_id": "nz_super_substantial_product_holdings",
+    "source_kind": "publisher_selected_filing_date_relevant_interest_observations",
+    "jurisdiction": "NZ",
+    "source_url": "https://www.nzsuperfund.nz/publications/disclosures/substantial-product-holdings/",
+    "license_url": "https://www.nzsuperfund.nz/copyright/",
+    "license_state": "permitted_attributed",
+    "license_conditions": "Publisher permits accurate, non-misleading, attributed reproduction of own material; third-party copyright/branding excluded. No original exchange notice obtained.",
+    "stage_state": "excluded_source_validation",
+    "frequency": "event_driven_publisher_summary",
+    "source_budget": "Three logical source requests: publisher terms + original source table + one exact-raw parser recovery; no further source GET.",
+    "acquisition_route": "Publisher HTML failed strict table grammar; exact recovery same length but different SHA; no source positions admitted.",
+    "constraints": "19 independently indexed selected filing-date rows; not full portfolio, market census or original confirmed filing. Raw difference cause unknown, no evidence economic positions changed. Initial dates/position amendment/class/parent unresolved.",
+    "coverage_metrics": [
+      {
+        "as_of": "2026-12-25",
+        "denominator": 19,
+        "processed": 0,
+        "scope": "19 indexed publisher SPH summary rows; no verified raw parser positions",
+        "unit": "selected_source_rows",
+        "detail": "Published table date and issuer only; source validation failed closed."
+      }
+    ],
+    "marketwide_ownership_denominator": null,
+    "canonical_release_verified": false,
+    "vintages": [],
+    "failure_receipts": [
+      {
+        "artifact_sha256": "9c672c7493bb533c7604c8db120dfcb2293469ed25670dc351ff95d0319a8d8f",
+        "artifact_bytes": 562,
+        "receipt_sha256": "38bf87f438317bc6a4b1237f498ef519e0e72c4605b7406d46d9b339aed906d7",
+        "receipt": {
+          "canonical_eligible": 0,
+          "ledger": [
+            {
+              "bytes": 126208,
+              "curl_exit": 0,
+              "elapsed_seconds": 0.993,
+              "http_status": "200",
+              "sha256": "4d3facd3a9e1be4c9c51fd40ebea2866874842d944fa8f75fe4d291515252c56",
+              "start": "2026-12-26T00:03:16.388126+00:00",
+              "url": "https://www.nzsuperfund.nz/copyright/"
+            },
+            {
+              "bytes": 158472,
+              "curl_exit": 0,
+              "elapsed_seconds": 1.087,
+              "http_status": "200",
+              "sha256": "3960a313edab6452483e05a8a3d69499c8e4c612c570a1377f6153ccc0e371df",
+              "start": "2026-12-26T00:03:17.388291+00:00",
+              "url": "https://www.nzsuperfund.nz/publications/disclosures/substantial-product-holdings/"
+            }
+          ],
+          "reason": "expected exactly one SPH table",
+          "source_positions_verified": 0,
+          "source_requests": 2,
+          "status": "failed_closed"
+        },
+        "artifact_id": 17880915385,
+        "workflow_run_id": 51868105545,
+        "job_id": 160358453883,
+        "head_sha": "9e1b80dd8b10924ee5c245389255366d1ab63fa1",
+        "artifact_expires_at": "2027-03-26T00:03:02Z"
+      },
+      {
+        "artifact_sha256": "352f666721b1fc9ca34cff0742fffc270ff8c9fdfe0c78eb68042a156535cb20",
+        "artifact_bytes": 523,
+        "receipt_sha256": "628a62c0bebea9845eec091b010e097c4354f45730ff5bf66a2c1b0c184f5bd1",
+        "receipt": {
+          "canonical_eligible": 0,
+          "ledger": [
+            {
+              "bytes": 158472,
+              "curl_exit": 0,
+              "elapsed_seconds": 1.538,
+              "http_status": "200",
+              "sha256": "6ab8a9c31f15ca084d1aae11151012cfcb7e5c15393d02988bdf96fe60af9039",
+              "start": "2026-12-26T00:05:50.162090+00:00",
+              "url": "https://www.nzsuperfund.nz/publications/disclosures/substantial-product-holdings/"
+            }
+          ],
+          "prior_artifact": 17880915385,
+          "prior_requests": 2,
+          "reason": "raw bytes changed; no reinterpretation of failed initial vintage",
+          "recovery_requests": 1,
+          "source_positions_verified": 0,
+          "status": "failed_closed"
+        },
+        "artifact_id": 17879954225,
+        "workflow_run_id": 51868396919,
+        "job_id": 160359396715,
+        "head_sha": "061e40eeec213036a171a0b33f680cbce1193751",
+        "artifact_expires_at": "2027-03-26T00:05:37Z"
+      }
+    ],
+    "next_action": "Source budget exhausted; future run only review source layout and preserve new exact vintage if permitted. Do not bypass linked notice rights or infer date/share class.",
+    "evidence_urls": [
+      "https://www.nzsuperfund.nz/publications/disclosures/substantial-product-holdings/",
+      "https://www.nzsuperfund.nz/copyright/",
+      "https://github.com/cstrohwork/aibank/pull/354",
+      "https://github.com/cstrohwork/aibank/pull/357",
+      "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079752017"
+    ]
+  },
+  "nz_super_direct_restatement": {
+    "artifact_sha256": "d455fce6e0bb428b036c7b19b07f1b2e10dd10c9968df7fde533a905b690ba18",
+    "artifact_bytes": 674970,
+    "receipt_sha256": "9738161824a1300cd7910b957689bec918e68d198e5b3afaf43509735bbcec7a",
+    "receipt": {
+      "canonical_eligible": 0,
+      "canonical_merge_performed": false,
+      "issuer_coverage_checks": {
+        "AAPL": {
+          "2025-12-31": {
+            "matches": [
+              {
+                "market_value": "2127686843.75",
+                "native_currency": null,
+                "position_id": "position:da04b23ea68313887d6e8aabc19e27d8cb6f74451fc478f19b533b457800e0e6",
+                "reported_isin": null,
+                "reported_issuer_name": "Apple Inc",
+                "reported_share_class": null,
+                "reported_ticker": null,
+                "shares": "4500575",
+                "valuation_currency": "NZD"
+              }
+            ],
+            "status": "literal_name_only_held"
+          },
+          "2026-06-30": {
+            "matches": [
+              {
+                "market_value": "2319952002.38",
+                "native_currency": null,
+                "position_id": "position:7c5637da91c28e552bc61f130753d0d29905e400a7d8c10ea2231cbb72fa742b",
+                "reported_isin": null,
+                "reported_issuer_name": "Apple Inc",
+                "reported_share_class": null,
+                "reported_ticker": null,
+                "shares": "4560771",
+                "valuation_currency": "NZD"
+              }
+            ],
+            "status": "literal_name_only_held"
+          }
+        },
+        "KDP": {
+          "2025-12-31": {
+            "matches": [],
+            "status": "unavailable_not_zero"
+          },
+          "2026-06-30": {
+            "matches": [],
+            "status": "unavailable_not_zero"
+          }
+        },
+        "NVDA": {
+          "2025-12-31": {
+            "matches": [
+              {
+                "market_value": "3053794880.44",
+                "native_currency": null,
+                "position_id": "position:f9e25b7c50680b7d227e3e3f975486cf28e5306d572bf91601a3f3f0eedc6354",
+                "reported_isin": null,
+                "reported_issuer_name": "NVIDIA Corp",
+                "reported_share_class": null,
+                "reported_ticker": null,
+                "shares": "9416004",
+                "valuation_currency": "NZD"
+              }
+            ],
+            "status": "literal_name_only_held"
+          },
+          "2026-06-30": {
+            "matches": [
+              {
+                "market_value": "3362779336.33",
+                "native_currency": null,
+                "position_id": "position:9247ca498411fa44852304a5fb8cae27c7c7c92b10d996666320cd96f0b4b824",
+                "reported_isin": null,
+                "reported_issuer_name": "NVIDIA Corp",
+                "reported_share_class": null,
+                "reported_ticker": null,
+                "shares": "9560283",
+                "valuation_currency": "NZD"
+              }
+            ],
+            "status": "literal_name_only_held"
+          }
+        }
+      },
+      "limitations": "No source data or IDs added; prior source bytes and direct values unchanged. Direct valuations NZD, native instrument currency unknown. SPH names from independent publisher index; no source-record admission or cross-date position reconciliation.",
+      "marketwide_ownership_denominator": null,
+      "new_source_documents": 0,
+      "new_source_positions": 0,
+      "position_observations_reinterpreted": 2082,
+      "prior_artifact_id": 17655367220,
+      "prior_verified_manifest_payloads": 12,
+      "prior_zip_sha256": "c3a17b81c6a915ad800cb7e7384a5c6847e699e04266bc1e3aa70dd3d7cdb5e6",
+      "publisher_sph_overlap_name_only_candidates": [
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:b8318e80b9b5d3972422e18a4592636aeb4cd0b347c511949774aee7a158ad17",
+          "direct_reported_name": "KMD Brands Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "KMD Brands",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:72f5b7957a4e03770d939724aea8d09b09454c4588e46496d1a2e146567740ad",
+          "direct_reported_name": "NEW Zealand King Salmon Investments Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "New Zealand King Salmon",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:7b21b1a10d0e7edb05b496906bcbe9788f6ed6587d29f830a63ec24258cf7bd3",
+          "direct_reported_name": "SKY Network Television Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "SKY Network Television",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:44c865925fdb6a25104fd82b6fc95c32daa6226c3939774587d42a2237287312",
+          "direct_reported_name": "SKYCITY Entertainment Group Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Skycity Entertainment Group",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:ff79d826f14670e3510b4fb745bc50cc2b73650a389d6435033b5dbe2bcac78c",
+          "direct_reported_name": "Summerset Group Holdings Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Summerset Group Holdings",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:d9ff3d54df163fd71c34380f56f9e3f97e6239461708e285eb8684e043dc9a13",
+          "direct_reported_name": "Vista Group International Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Vista Group International",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2026-06-30",
+          "direct_position_id": "position:5f452ad01197a8ee7546918a9065ccf856f109f35eafa44d7f03a463a848e018",
+          "direct_reported_name": "Cloudberry Clean Energy ASA",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Cloudberry Clean Energy ASA",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:56336ce7e6d06f865eaf9899ff7d338351468dba68ba398aaf406cfe59da0484",
+          "direct_reported_name": "KMD Brands Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "KMD Brands",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:d01d0fb36b6d37af9a57aec3f5186756302c9fa48dea37e0bc7cbe7bab6dbcdf",
+          "direct_reported_name": "NEW Zealand King Salmon Investments Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "New Zealand King Salmon",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:c3711ef71c2fd1d3177cf57c9fe3e8cbe8c6175d4bba460ad6078d68f528679d",
+          "direct_reported_name": "SKY Network Television Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "SKY Network Television",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:f86247b51691a19711f92bd73106932ce393428f1ae5262d35f99e0d3babfcfa",
+          "direct_reported_name": "SKYCITY Entertainment Group Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Skycity Entertainment Group",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:0fb39417cf98a3af6f2ef757aee121ec8ea46e856231e310e8358d0c87f25507",
+          "direct_reported_name": "Summerset Group Holdings Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Summerset Group Holdings",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:54755e13dd686e0a7afd5d432416a56dabc2397bf0a38ecccc75a5cf18be99c7",
+          "direct_reported_name": "Vista Group International Ltd",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Vista Group International",
+          "relation": "name_only_review_candidate_not_identity_link"
+        },
+        {
+          "direct_as_of_date": "2025-12-31",
+          "direct_position_id": "position:6ba5125a6fc1abbf9104bdd0934979267f42486be5c6596aa0fc30af7383c615",
+          "direct_reported_name": "Cloudberry Clean Energy ASA",
+          "nonadditive": true,
+          "publisher_sph_issuer_name_candidate": "Cloudberry Clean Energy ASA",
+          "relation": "name_only_review_candidate_not_identity_link"
+        }
+      ],
+      "quarantine_entries": 2082,
+      "revision": "nzsf-direct-valuation-not-native-v2",
+      "source_requests": 0,
+      "source_vintages": {
+        "2025-12-31": {
+          "corrected_manifest_sha256": "9ad35f032a337e7d0a79adafd869b6b2fdf6b2051a3ca53547e0894977046d3b",
+          "holds": 1080,
+          "original_workbook_sha256": "9ae5185740da5ac81aaa12109b84d54943d23ab628dcaead61ff43809bf101af",
+          "positions": 1080,
+          "prior_manifest_sha256": "01beaa722b1e86c30fd756994950769a3a718a1bc9efb4f7ede574c8bd90c502",
+          "source_document_id": "source:daebaa4d7ea88115aea93f90ad864117d66de894bbb3516206dd29043e6dfa3a",
+          "source_grand_total_nzd": "50559882814.96",
+          "source_position_ids_unchanged": true,
+          "source_vintage_available_from": "2026-12-23T11:02:41+00:00",
+          "sum_reported_line_values_nzd": "50559882814.96",
+          "unchanged_payloads": [
+            "entities.jsonl",
+            "quarantine.jsonl",
+            "securities.jsonl",
+            "source.json"
+          ]
+        },
+        "2026-06-30": {
+          "corrected_manifest_sha256": "176b9d925a4d6decd8c9ec875b2f5710581b1ef4068dedd5a66d44f0ee5cebbc",
+          "holds": 1002,
+          "original_workbook_sha256": "d3367ea19e4f2aff0ed43ac7b7dfad26cf9aac5a1a7de0eb81c8cb8bece0aaf0",
+          "positions": 1002,
+          "prior_manifest_sha256": "f04d29517463a753806a3f9849bb564bf435005f96f155dd4f8b6ce77f10e9ca",
+          "source_document_id": "source:c18b67fd6855266be58c5616fccefe2bd150447e139667e4d91f57ced790f8ca",
+          "source_grand_total_nzd": "53064196353.43",
+          "source_position_ids_unchanged": true,
+          "source_vintage_available_from": "2026-12-23T11:02:36+00:00",
+          "sum_reported_line_values_nzd": "53064196353.43",
+          "unchanged_payloads": [
+            "entities.jsonl",
+            "quarantine.jsonl",
+            "securities.jsonl",
+            "source.json"
+          ]
+        }
+      },
+      "status": "verified_zero_source_get_interpretation_restage"
+    },
+    "artifact_id": 17880955508,
+    "workflow_run_id": 51868515794,
+    "job_id": 160359786525,
+    "head_sha": "93350ce053200acb2db9a208ff80b291b181ff28",
+    "artifact_expires_at": "2027-03-26T00:06:41Z",
+    "independent_exact_replay_files": 15,
+    "manifest_payload_checks": 12
+  },
+  "issue_comments": {
+    "75": 8079752017,
+    "20": 8079752216,
+    "21": 8079751797
+  }
+}
