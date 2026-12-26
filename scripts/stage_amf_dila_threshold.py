@@ -234,7 +234,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Narrow, independently reviewed source grammars. Preserve all previously
     # interpreted source notices: the exact printed notice + issuer + ISIN gates
     # together with literal clauses and arithmetic below control this recovery.
-    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324","226C1271") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324","226C1271","226C1232") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
     reviewed_artisan = (notice_id=="226C1395" and issuer=="SODEXO" and pdf_isin=="FR0000121220")
     reviewed_ubs = notice_id in ("226C1502","226C1454","226C1357") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
@@ -243,10 +243,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Four exact single-declaration GSI notices; the cited parent did not
     # cross, so only the individual crossing can be emitted.
     reviewed_gsi_single = ((notice_id in ("226C1278","226C1270","226C1258") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
-        or (notice_id in ("226C1277","226C1269","226C1255") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
+        or (notice_id in ("226C1277","226C1269","226C1255","226C1230") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
     reviewed_crcam=(notice_id=="226C1257" and issuer=="PATRIMOINE ET COMMERCE" and pdf_isin=="FR0011027135")
     reviewed_castor=(notice_id=="226C1260" and issuer=="VINCI" and pdf_isin=="FR0000125486")
-    start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj else START
+    reviewed_valeo = (notice_id=="226C1207" and issuer=="VALEO" and pdf_isin=="FR0013176526")
+    reviewed_eiffage = (notice_id=="226C1229" and issuer=="EIFFAGE" and pdf_isin=="FR0000130452")
+    reviewed_fdj_conflict = (notice_id=="226C1230" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333")
+    start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj or reviewed_valeo or reviewed_fdj_conflict else START
     starts = list(start_pat.finditer(flat))
     if not starts:
         reject("no_recognized_notice_declaration")
@@ -323,6 +326,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             prior_sas_addressed = None
             prior_supplement = (None,None)
         fragment=flat[m.end(): starts[i].start() if i<len(starts) else len(flat)]
+        # Exact reviewed source omits punctuation, not a second scope.
+        if reviewed_eiffage and fragment.startswith(" la société BlackRock, Inc. (50 Hudson Yards, New York, 10001, Etats-Unis), agissant"):
+            fragment=","+fragment
         # The source may expressly identify a declaration supplemented by a
         # second received letter. Preserve both receipt dates, never an inferred
         # public amendment. Accept shortened date only in the explicit same
@@ -582,6 +588,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             continue
         amounts=list(amount.finditer(declaration_body))
         exclusion_footnote = None
+        if reviewed_eiffage:
+            ex=re.findall(r"(?m)^\s*2 Dont \(i\) 1 275 ADR EIFFAGE \(représentant 255 actions EIFFAGE\),[\s\S]*?Le déclarant a précisé détenir par ailleurs 640 712 actions EIFFAGE pour le compte\s+de clients \(non prises en compte dans la détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de\s+vote\.",text)
+            if (len(ex)!=1 or not holder or name!="BlackRock, Inc." or len(amounts)!=1 or
+                    "actions EIFFAGE2 représentant" not in amounts[0][0] or
+                    "agissant pour le compte de clients et de fonds dont elle assure la gestion" not in declaration_body or
+                    "détenir, pour le compte desdits clients et fonds," not in declaration_body):
+                reject("reviewed_exclusion_footnote_or_mandate_not_corroborated",declaration_ordinal=i)
+                continue
+            exclusion_footnote=(2,"640712")
         noted_amounts = list(amount_noted.finditer(declaration_body))
         if noted_amounts:
             if len(noted_amounts)!=1 or amounts or not holder:
@@ -749,8 +764,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 par_pct=(Decimal(par[4].replace(",",".")),Decimal((par[5] or par[6] or par[4]).replace(",",".")))
                 parent_values=(qty(parent_table[0][0]),Decimal(parent_table[0][1].replace(",",".")),qty(parent_table[0][2]),Decimal(parent_table[0][3].replace(",",".")))
                 if parent_values!=(par_num,par_pct[0],par_vote,par_pct[1]) or par_num<shares or par_vote<voting:
-                    reject("reviewed_single_non_crossing_parent_mismatched_source_literals",declaration_ordinal=i)
-                    continue
+                    if not (reviewed_fdj_conflict and par_num==par_vote==13589052 and
+                            par_pct==(Decimal("7.33"),Decimal("5.08")) and
+                            parent_values==(3589052,Decimal("7.33"),3589052,Decimal("5.08"))):
+                        reject("reviewed_single_non_crossing_parent_mismatched_source_literals",declaration_ordinal=i)
+                        continue
+                    reject("non_crossing_scope_narrative_table_amount_conflict",declaration_ordinal=i,
+                        reported_non_crossing_scope_name="The Goldman Sachs Group, Inc.",
+                        reported_narrative_equivalent_count=str(par_num),reported_narrative_voting_rights_total=str(par_vote),
+                        reported_table_equivalent_count=str(parent_values[0]),reported_table_voting_rights_total=str(parent_values[2]),
+                        reported_scope_policy="non-crossing aggregate not staged, independent individually crossed scope separately tested")
             four_match=(len(table)==1 and
                         (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))==(shares,cp,voting,vp))
             # Two-column combined table is separately supported only with the
@@ -765,6 +788,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 continue
             legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
             if parvus:legal_basis="source expressly names and addresses the self-declaring master fund; table corroborates individual threshold; exact legal form unknown"
+        if reviewed_valeo:
+            # Exact nonadditive parent disclosure, corroborated independently by table total.
+            tab=re.findall(r"(?m)^\s*Total Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if (name!="The Goldman Sachs Group, Inc" or len(tab)!=1 or
+                    not re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body) or
+                    not re.search(r"détenir, indirectement,",declaration_body) or
+                    (qty(tab[0][0]),Decimal(tab[0][1].replace(",",".")),qty(tab[0][2]),Decimal(tab[0][3].replace(",",".")))!=(shares,cp,voting,vp)):
+                reject("reviewed_indirect_group_table_not_corroborated",declaration_ordinal=i)
+                continue
         if reviewed_fmr_shared:
             tab=re.findall(r"(?m)^\s*Total FMR LLC\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
             extra=re.search(r"Le déclarant a précisé détenir, au ("+DATE+r"),\s*",fragment)
