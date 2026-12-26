@@ -1,0 +1,61 @@
+name: Verify offline EDINET manual factual stage
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_edinet_manual_threshold.py'
+      - 'tests/test_edinet_manual_threshold.py'
+      - 'CapitalSignal/data/international/staging/edinet-manual-*.json'
+      - '.github/workflows/stage-international-edinet-manual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: international-edinet-manual-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-edinet-manual-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_edinet_manual_threshold.py
+            tests/test_edinet_manual_threshold.py
+            CapitalSignal/data/international/staging/edinet-manual-facts-2026-12-23.json
+            CapitalSignal/data/international/staging/edinet-manual-status.json
+      - name: Test offline source contract
+        run: python -m unittest discover -s tests -p test_edinet_manual_threshold.py -v
+      - name: Stage pinned redacted facts, no external acquisition
+        run: |
+          set -euo pipefail
+          mkdir -p edinet-handoff
+          facts=CapitalSignal/data/international/staging/edinet-manual-facts-2026-12-23.json
+          status=CapitalSignal/data/international/staging/edinet-manual-status.json
+          cp "$facts" "$status" edinet-handoff/
+          python scripts/stage_edinet_manual_threshold.py stage "$facts" edinet-handoff/staged
+          python scripts/stage_edinet_manual_threshold.py stage "$facts" edinet-handoff/staged
+          python scripts/stage_edinet_manual_threshold.py stage "$facts" "$RUNNER_TEMP/edinet-replay"
+          diff -r edinet-handoff/staged "$RUNNER_TEMP/edinet-replay"
+          python - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('edinet-handoff')
+          r=json.loads((root/'edinet-manual-status.json').read_text())
+          assert hashlib.sha256((root/'edinet-manual-facts-2026-12-23.json').read_bytes()).hexdigest()==r['facts_sha256']
+          for m in r['manifests']:
+              p=root/'staged'/m['path']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==m['sha256']
+              assert json.loads(p.read_text())['counts']==m['counts']
+          assert not list(root.rglob('*.pdf'))
+          PY
+      - name: Retain factual evidence for issue 75, no raw personal/third-party PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: edinet-manual-issue-75-stage-${{ github.run_id }}
+          path: edinet-handoff/
+          if-no-files-found: error
+          retention-days: 90
