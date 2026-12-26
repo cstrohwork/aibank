@@ -111,6 +111,70 @@ class ReviewGenerationTests(unittest.TestCase):
                     "b" * 40, "d" * 64, self.target)
             self.assertFalse(self.target.exists())
 
+    def test_retention_gate_rejects_rehashed_wrong_inflated_bytes(self):
+        # Exercise the exact retention verification block from the workflow;
+        # no upload, network, SQL packaging, or release approval.
+        import gzip
+        import io
+        import re
+        import textwrap
+        self.build()
+        workflow = (pathlib.Path(__file__).resolve().parents[1] /
+                    ".github/workflows/publish-fundamentals-read-model.yml").read_text()
+        start = workflow.index("          transport_keys = ")
+        end = workflow.index("          review_total = ", start)
+        gate = compile(textwrap.dedent(workflow[start:end]), "<retention gate>", "exec")
+        raw = self.source / "manifest.json"
+        review = self.target
+        original = json.loads(raw.read_bytes())
+        pristine = (review / "manifest.json").read_bytes()
+
+        def require(condition, message):
+            if not condition:
+                raise RuntimeError(message)
+
+        def verify():
+            candidate = json.loads((review / "manifest.json").read_bytes())
+            exec(gate, dict(gzip=gzip, io=io, re=re, original=original,
+                            candidate=candidate, rows=candidate["issuers"],
+                            raw=raw, review=review, require=require,
+                            sha=transport.sha))
+
+        verify()
+        candidate = json.loads(pristine)
+        row = candidate["issuers"][0]
+        path = review / row["transport_file"]
+        packed = path.read_bytes()
+        wrong = gzip.compress(b"x" * row["bytes"], mtime=0)
+        path.write_bytes(wrong)
+        row.update(transport_bytes=len(wrong), transport_sha256=transport.sha(wrong))
+        (review / "manifest.json").write_bytes(transport.encoded(candidate))
+        with self.assertRaisesRegex(RuntimeError, "inflated transport differs"):
+            verify()
+        # The output bound also fails closed for a rehashed oversized expansion.
+        wrong = gzip.compress(b"x" * (row["bytes"] + 1), mtime=0)
+        path.write_bytes(wrong)
+        row.update(transport_bytes=len(wrong), transport_sha256=transport.sha(wrong))
+        (review / "manifest.json").write_bytes(transport.encoded(candidate))
+        with self.assertRaisesRegex(RuntimeError, "inflated transport differs"):
+            verify()
+        path.write_bytes(packed)
+        candidate = json.loads(pristine)
+        candidate["as_of"] = "2026-12-25"
+        (review / "manifest.json").write_bytes(transport.encoded(candidate))
+        with self.assertRaisesRegex(RuntimeError, "manifest metadata differs"):
+            verify()
+        candidate = json.loads(pristine)
+        candidate["issuers"][0]["transport_encoding"] = "identity"
+        (review / "manifest.json").write_bytes(transport.encoded(candidate))
+        with self.assertRaisesRegex(RuntimeError, "invalid or duplicate transport"):
+            verify()
+        (review / "manifest.json").write_bytes(pristine)
+        source = self.source / candidate["issuers"][0]["file"]
+        source.write_bytes(b"x" * source.stat().st_size)
+        with self.assertRaisesRegex(RuntimeError, "inflated transport differs"):
+            verify()
+
 
 if __name__ == "__main__":
     unittest.main()
