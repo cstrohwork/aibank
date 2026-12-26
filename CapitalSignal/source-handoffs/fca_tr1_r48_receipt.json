@@ -1,0 +1,131 @@
+{
+  "acceptable_use_policy_url": "https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf",
+  "artifact_expiry": "2027-03-26T08:55:00Z",
+  "artifact_id": 17903007916,
+  "artifact_name": "uk-tr1-r48-source-only-stage-51924649570",
+  "artifact_sha256": "3dd53a0243b0ca6b910bca6495d0a4489faf43fe803ba9d9d0276a16dc8b58bb",
+  "artifact_size_bytes": 29918,
+  "attempted_ids": [
+    "a8ce6ece-8682-4626-9afc-e6ad60a6cdd6",
+    "cab6f1f8-9ef6-4f45-b3ed-1090b170b1a8",
+    "ba787a39-23c7-45e5-886e-10c7b9117eed",
+    "5e8959cb-f06d-4d9e-80ba-a9fc127f5077",
+    "09c0f3e7-73bb-4364-8f26-12133e860941",
+    "7b79da63-cdd7-4186-b683-3f73792a729f"
+  ],
+  "attempted_records": 6,
+  "canonical_eligible_rows": 0,
+  "canonical_merge_performed": false,
+  "censored_current_observations": 0,
+  "completed_at": "2026-12-26T08:55:21.466023+00:00",
+  "cumulative_attempted": 190,
+  "cumulative_censored": 13,
+  "cumulative_numeric": 171,
+  "cumulative_unresolved": 6,
+  "cumulative_verified": 184,
+  "downloaded_zip_crc_verified": true,
+  "elapsed_seconds": 10.495968,
+  "failed": [
+    {
+      "error": "missing or ambiguous standalone RNS publication date (header_tokens=9, standalone=2, distinct_valid_days=1, split_candidates=0)",
+      "http_status": "200",
+      "record_id": "a8ce6ece-8682-4626-9afc-e6ad60a6cdd6",
+      "source_bytes": 74150,
+      "source_sha256": "46b0c8c7b509b36d95728748909db0682f548ceea89c65a4a3635585f8fe82cf"
+    }
+  ],
+  "head_sha": "9e12705a8f4a507ee3e74856b90060f0b5bd1795",
+  "independent_byte_identical_replay": true,
+  "indexed_factual_crosscheck_fields": 55,
+  "indexed_factual_crosscheck_rows": 5,
+  "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
+  "local_smoke_tests_passed": 4,
+  "manifest_count": 5,
+  "manifest_files_independently_verified": 30,
+  "market_denominator": null,
+  "pr_number": 422,
+  "prior_notice_exclusion_count": 184,
+  "public_source_home": "https://data.fca.org.uk/#/nsm/nationalstoragemechanism",
+  "quarantine_rows": 5,
+  "raw_payload_redistributed": false,
+  "scope": "six disjoint independently indexed public corporate TR-1 notices; indexed available fields (all with RNS and date evidence); 184 prior attempts excluded; not NSM census",
+  "selected_records": 6,
+  "selection_denominator": 6,
+  "source": "fca_nsm_tr1",
+  "source_position_rows": 5,
+  "source_response_bytes": 498397,
+  "staged": [
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_tr1/64699cf84efeb93bbda6beab38e15aa74a2f0ed22e3cea05439132c024fa028b/manifest.json",
+      "manifest_sha256": "5a045d5a778507c9beeaacc90c17b8e87c63ab55a800bbf5297e91e8c654f42d",
+      "raw_source_sha256": "011ce2dfb68bf4caefb28bf5ec51ae7483a3bcf988c2d4876cb999dc87fe0669",
+      "record_id": "cab6f1f8-9ef6-4f45-b3ed-1090b170b1a8",
+      "source_payload_sha256": "64699cf84efeb93bbda6beab38e15aa74a2f0ed22e3cea05439132c024fa028b"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_tr1/648f888b027753c44ff2211004e5a015778eff186a698034ee0494d0ef389144/manifest.json",
+      "manifest_sha256": "a258aa8a8090e8d207dafad6162eaf8108ec5cd439c7cbd2646de694e6a94ddf",
+      "raw_source_sha256": "c7db893f07c03eddae2f5168207df7c49b4f99dda5bac1b710821062339a42c2",
+      "record_id": "ba787a39-23c7-45e5-886e-10c7b9117eed",
+      "source_payload_sha256": "648f888b027753c44ff2211004e5a015778eff186a698034ee0494d0ef389144"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_tr1/bf5b6b126cf5a8d61097b56416419c8d3660fb344185119abd6e398a5f0580b6/manifest.json",
+      "manifest_sha256": "d9b7f5bff1372175579ea7ed6203a546d359120a35089acb490b7b0647c77d68",
+      "raw_source_sha256": "611dce6957ae9119e25836d398850929fbd6399f7178a75634e625456d3d5bcf",
+      "record_id": "5e8959cb-f06d-4d9e-80ba-a9fc127f5077",
+      "source_payload_sha256": "bf5b6b126cf5a8d61097b56416419c8d3660fb344185119abd6e398a5f0580b6"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_tr1/357d54f1904d4ae5e6ceb8cdf24b95fbd5f9c021f354b77e830bcd6b656af5e5/manifest.json",
+      "manifest_sha256": "a5e27a2de6b27e2dc59f2bbb5ba0396328e446d69ef4cd1c57b7731c6925b0a5",
+      "raw_source_sha256": "5bf456db20c1aa5ca746fe981a880c9d2fa05b9f14a6ff919adce0ed4082507f",
+      "record_id": "09c0f3e7-73bb-4364-8f26-12133e860941",
+      "source_payload_sha256": "357d54f1904d4ae5e6ceb8cdf24b95fbd5f9c021f354b77e830bcd6b656af5e5"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_path": "fca_nsm_tr1/39d656f0e03e273ddf78b11b6b2fbca2a71fa4ca5be6b4030bd57127ea9bb726/manifest.json",
+      "manifest_sha256": "913da68b212d5164639624265902a91d8b9a5107640fe7fc33e7feae5b1cd30d",
+      "raw_source_sha256": "408fcd62aab9dc166cb7cfc0fe8b8cf9738419036806bbc2168fdca5d43ed89f",
+      "record_id": "7b79da63-cdd7-4186-b683-3f73792a729f",
+      "source_payload_sha256": "39d656f0e03e273ddf78b11b6b2fbca2a71fa4ca5be6b4030bd57127ea9bb726"
+    }
+  ],
+  "started_at": "2026-12-26T08:55:10.970055+00:00",
+  "workflow_run_id": 51924649570
+}
