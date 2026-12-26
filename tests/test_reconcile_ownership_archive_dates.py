@@ -49,6 +49,32 @@ class ArchivePortfolioDateTests(unittest.TestCase):
         self.assertEqual(actual["portfolio_date_header"], "2026-03-31")
         self.assertEqual(actual["portfolio_dates_xml"], ["2026-06-30"])
 
+    def test_conflicting_primary_xml_dates_are_held(self):
+        for alias in ("repPdDate", "reportingPeriod"):
+            with self.subTest(alias=alias):
+                record, raw, _ = fixture("0000000123-26-000001", "NPORT-P", "20260331")
+                raw = raw.replace(b"</filing>", f"<{alias}>2026-04-30</{alias}></filing>".encode())
+                record.update(raw_bytes=len(raw), sha256=sha256(raw).hexdigest(), release_asset_sha256="example")
+                actual = inspect_original(record, raw)
+                self.assertIsNone(actual["portfolio_date"])
+                self.assertEqual(actual["portfolio_dates_xml"], ["2026-03-31", "2026-04-30"])
+                self.assertEqual(actual["normalized_state"], "pointer_absent")
+
+    def test_matching_namespace_alias_keeps_verified_portfolio_date(self):
+        record, raw, _ = fixture("0000000123-26-000001", "NPORT-P/A", "20260331")
+        raw = raw.replace(b"</filing>", b'<sec:reportDate xmlns:sec="urn:test">03-31-2026</sec:reportDate></filing>')
+        record.update(raw_bytes=len(raw), sha256=sha256(raw).hexdigest(), release_asset_sha256="example")
+        self.assertEqual(inspect_original(record, raw)["portfolio_date"], "2026-03-31")
+
+    def test_impossible_header_calendar_date_does_not_abort_original_review(self):
+        record, raw, _ = fixture("0000000123-26-000001", "13F-HR", "20260331")
+        raw = raw.replace(b"20260331", b"20260230")
+        record.update(raw_bytes=len(raw), sha256=sha256(raw).hexdigest(), release_asset_sha256="example")
+        actual = inspect_original(record, raw)
+        self.assertIsNone(actual["portfolio_date"])
+        self.assertEqual(actual["portfolio_dates_xml"], ["2026-03-31"])
+        self.assertEqual(actual["accepted_at"], "2026-06-15T18:00:00-04:00")
+
     def test_reconciliation_keeps_in_scope_missing_pointer_distinct_from_older_source(self):
         cases = [
             fixture("0000000123-26-000001", "13F-HR", "20251231"),
