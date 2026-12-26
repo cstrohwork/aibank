@@ -1,6 +1,6 @@
-import json,pathlib,sys,tempfile,unittest
+import gzip,json,pathlib,sys,tempfile,unittest
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'scripts'))
-from reconcile_ownership import aggregate, build
+from reconcile_ownership import aggregate, build, load_groups, group_records
 
 
 class ReconciliationTests(unittest.TestCase):
@@ -30,3 +30,52 @@ class ReconciliationTests(unittest.TestCase):
             historical=build(root,'2025-12-01')
             self.assertEqual(historical['counts']['fund_periods'],0)
             self.assertEqual(historical['counts']['manager_periods'],1)
+
+    def test_group_index_retains_paths_not_original_holdings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            normalized=root/'history/normalized/13f'
+            normalized.mkdir(parents=True)
+            (root/'13f').mkdir()
+            row={'accession':'a','manager_cik':'1','report_date':'2026-03-31',
+                 'filing_date':'2026-05-01','holdings':[{'cusip':'123456789','value_usd':10}]}
+            original=normalized/'a.json.gz'
+            original.write_bytes(gzip.compress(json.dumps(row).encode()))
+            (root/'13f'/'cache.json').write_text(json.dumps(row))
+            (root/'13f'/'index.json').write_text(json.dumps({'managers':[{'file':'cache.json'}]}))
+            groups=load_groups(root,'13f')
+            self.assertEqual(groups,{('1','2026-03-31'):[(original,None)]})
+            self.assertEqual(list(group_records(groups[('1','2026-03-31')],'13f')),[row])
+
+    def test_repeated_manager_overlap_and_unmatched_periods(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            for kind in ('13f','funds'):
+                (root/kind).mkdir()
+                (root/kind/'index.json').write_text(json.dumps({'managers' if kind=='13f' else 'funds':[]}))
+                (root/'history/normalized'/kind).mkdir(parents=True)
+            def add(kind, accession, entity, registrant, period, cusips):
+                row={'accession':accession,'form':'13F-HR' if kind=='13f' else 'NPORT-P',
+                     'report_date':period,'filing_date':'2026-09-01'}
+                if kind=='13f':
+                    row.update(manager_cik=entity,manager_name=entity,holdings=[
+                        {'cusip':c,'value_usd':v,'shares':1} for c,v in cusips])
+                else:
+                    row.update(fund_id=entity,registrant_cik=registrant,fund_name=entity,holdings=[
+                        {'cusip':c,'reported_value_usd':v,'asset_category':'EC','balance':1,'balance_units':'NS'} for c,v in cusips])
+                (root/'history/normalized'/kind/(accession+'.json.gz')).write_bytes(gzip.compress(json.dumps(row).encode()))
+            a,b='123456789','987654321'
+            add('13f','m1','1',None,'2026-03-31',[(a,1)])
+            add('13f','m2','2',None,'2026-03-31',[(b,1)])
+            add('funds','f1','F1','1','2026-03-31',[(a,12),(b,15)])
+            add('funds','f2','F2','2','2026-03-31',[(a,12),(b,15)])
+            add('funds','f3','F3','1','2026-03-31',[(a,7)])
+            add('funds','f4','F4','1','2026-06-30',[(a,8)])
+            result=build(root)
+            self.assertEqual([(x['fund_id'],x['common_security_count'],x['fund_common_security_value_usd']) for x in result['potential_overlaps']],
+                             [('F1',1,12),('F2',1,15),('F3',1,7)])
+            self.assertEqual([x['fund_id'] for x in result['unresolved_fund_manager_mappings']],['F4'])
+            self.assertIsNone(result['combined_ownership_value_usd'])
+            second=build(root)
+            result.pop('updated_at');second.pop('updated_at')
+            self.assertEqual(result,second)
