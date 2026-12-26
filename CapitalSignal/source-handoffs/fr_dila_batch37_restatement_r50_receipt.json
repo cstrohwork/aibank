@@ -1,0 +1,451 @@
+{
+  "checkpoint": "R50 2026-12-26",
+  "pr": 441,
+  "executed_head": "1c8461f9fc31215090c2552fe8cf6f947a8ddfbe",
+  "run_id": 51938496983,
+  "job_id": 160583423122,
+  "artifact_id": 17908422782,
+  "artifact_expiry": "2027-03-26T11:03:38Z",
+  "artifact_zip_bytes": 2582824,
+  "artifact_zip_sha256": "803ac714f77cbdd5d2b2d697355976d67a35bb817ca9e7aa2b7cc950df40285a",
+  "receipt_sha256": "a70b61e5728e543fa637c9c4f195add1a6f7ec5b51da31b96da440fe0397538d",
+  "recovery_sha256": "3294a087f4f5397a64e613f64ba54e41f9fb8ebcefc8fba21385e8558cd1572f",
+  "independent_verification": "Prior CI artifact ZIP SHA and CRC checked; exact CI artifact ZIP and CRC verified, every file byte identical local vs CI, 63 regression tests plus 11 exact source PDF manifests and no-GET replay. Six source records manually reconciled, both existing threshold rows unchanged except excluded-client qualifiers. No canonical merge.",
+  "delta": {
+    "fresh_docs": 0,
+    "new_observations": 4,
+    "new_contributing_docs": 4,
+    "whole_holds_resolved": 4,
+    "new_partial_holds": 2,
+    "scope_only_existing_qualifiers": 2,
+    "quarantine_rows_reduced": 2
+  },
+  "cumulative": {
+    "catalogue_denominator": 1117,
+    "scope_documents": 401,
+    "threshold_source_observations": 339,
+    "contributing_documents": 312,
+    "held_documents": 105,
+    "whole_held": 89,
+    "partial_held": 16,
+    "canonical_eligible": 0
+  },
+  "next_anchor": {
+    "id": "639433_20260728",
+    "offset": 400,
+    "timestamp": "2026-07-28T07:36:04+00:00",
+    "guard": "0bfde9bfd3fd3d165188c3d8f1b3b34cd22be2362078c81edfd17b8648270929"
+  },
+  "canonical_eligible": 0,
+  "canonical_merge_performed": false,
+  "changed_documents": {
+    "640493_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "672d2b11ccdc13b17187abee450f8d5aa8dae1b9a31de4d493716f415f39b7e1",
+      "old_counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "a10506725475101256c04a9d3e309662b129c84373f27cc9e2cf8a6d21adafa4",
+      "same_raw_sha256": "9776a6d21e4b5a2a7173ebbdb8f4724311a7a58eecbdb7882c38855322dcedbf",
+      "source_quantities_and_dates": [
+        "Avantage",
+        "FR0004045847",
+        "2026-07-24",
+        "2026-07-24",
+        "2026-07-28",
+        "3880015",
+        "6673827",
+        "86.44",
+        "90.52",
+        "4488700",
+        "7372949"
+      ]
+    },
+    "640495_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "f8fc797a6aef562a9e7044fcdce0b8915ef16dd779320ddd8c8ba847c6887238",
+      "old_counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "0cc64a3d02eb110cf719738b15547863d764eb43f1a4455482a6884405bda327",
+      "same_raw_sha256": "6582913c7dda2e2d97a25ab93109e8e5c37e33ed51013da922915eeb22424650",
+      "source_quantities_and_dates": [
+        "Rock Investment",
+        "FR0010908533",
+        "2026-07-28",
+        "2026-07-30",
+        "2026-07-30",
+        "18957967",
+        "18957967",
+        "8.00",
+        "7.89",
+        "236974583",
+        "240319564"
+      ]
+    },
+    "640497_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "56f634cbde472b16c4eb047bb5f52a82d433c0e206ff3042958eedc2dfb95764",
+      "old_counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "0e498c0b27ce994762dd3c6c7c0da084eac725838a33e5d30c9066942c008aaf",
+      "same_raw_sha256": "64612cb4dd8f4ec6e1eff0eb7e1b808a72338e3fcaea618c4053d3e84ba1e3f3",
+      "source_quantities_and_dates": [
+        "The Goldman Sachs Group, Inc.",
+        "FR0000120693",
+        "2026-07-23",
+        "2026-07-28",
+        "2026-07-30",
+        "12643094",
+        "12643094",
+        "5.01",
+        "4.17",
+        "252269195",
+        "303015860"
+      ]
+    },
+    "640500_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "bc4b22247c5cf25f79325c9e96179f0664d85ade4fc07e707dc3f9972e2c283e",
+      "old_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "a5ede5edcc150831355a3d9f4223ec40e62dbdbd296cc5c6a73ff8d8ef1065d6",
+      "same_raw_sha256": "25493db378044b62464c3a5408782b36576140b2cd130e2a94cb4c64050c7863",
+      "source_quantities_and_dates": [
+        "Janus Henderson Investors UK Limited",
+        "FR0000120560",
+        "2026-07-23",
+        "2026-07-28",
+        "2026-07-30",
+        "1741870",
+        "1741870",
+        "5.05",
+        "5.05",
+        "34468912",
+        "34468912"
+      ]
+    },
+    "640507_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "ff98d61866765848b4f007bbcca4926ee3fdf9b030597d31205e5992c2af9ab6",
+      "old_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "27082ace0fac581da983e55e29dc54f70a4988aa49522e9e3fcfb7b781c10338",
+      "same_raw_sha256": "d064c2bfd89f24b81d45faa2e7d619867acfc2ee7211f9767f74418a95f5723c",
+      "source_quantities_and_dates": [
+        "BlackRock Inc.",
+        "FR0013176526",
+        "2026-07-29",
+        "2026-07-30",
+        "2026-07-30",
+        "12304391",
+        "12304391",
+        "5.01",
+        "4.44",
+        "245607624",
+        "276898916"
+      ]
+    },
+    "640510_20260731": {
+      "new_counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "new_manifest_sha256": "82db7a63e27d82499abb4ee4379102d8ad925eac5974ea36d8cdca8424c2c791",
+      "old_counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "old_manifest_sha256": "2166bcf6e96bfe80faecb0e921c2073934c7a9369d78dff537609c87687b2496",
+      "same_raw_sha256": "c4ded14aad6d3a45c29ec4546f08e89eca40e12d2bcea90fb76078b59f7c26c3",
+      "source_quantities_and_dates": [
+        "The Goldman Sachs Group, Inc",
+        "FR0013176526",
+        "2026-07-24",
+        "2026-07-29",
+        "2026-07-30",
+        "13741059",
+        "13741059",
+        "5.59",
+        "4.96",
+        "245607624",
+        "276898916"
+      ]
+    }
+  },
+  "license": "DILA Open Licence; attribution, correction and privacy duties",
+  "logical_source_requests": 0,
+  "new_positions": 4,
+  "offline_replayed_manifests": 11,
+  "original_artifact_id": 17906010613,
+  "original_receipt_sha256": "05a28a32dacc2e8eafc962c95d0eb29bdb586e451c1b0c09c602eade2bc554c3",
+  "original_run_id": 51931604492,
+  "quarantine_rows": 3,
+  "remaining_held_sources": [
+    "639433_20260728",
+    "640493_20260731",
+    "640510_20260731"
+  ],
+  "remaining_partial_held_sources": [
+    "640510_20260731",
+    "640493_20260731"
+  ],
+  "remaining_partial_holds": 2,
+  "remaining_whole_holds": 1,
+  "remaining_wholly_held_sources": [
+    "639433_20260728"
+  ],
+  "resolved_whole_holds": 4,
+  "restated_receipt_sha256": "a70b61e5728e543fa637c9c4f195add1a6f7ec5b51da31b96da440fe0397538d",
+  "results": [
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "82db7a63e27d82499abb4ee4379102d8ad925eac5974ea36d8cdca8424c2c791",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1176",
+      "retrieved_at": "2026-12-26T10:00:28+00:00",
+      "sha256": "c4ded14aad6d3a45c29ec4546f08e89eca40e12d2bcea90fb76078b59f7c26c3",
+      "source_record_id": "640510_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640510_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "ff98d61866765848b4f007bbcca4926ee3fdf9b030597d31205e5992c2af9ab6",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1175",
+      "retrieved_at": "2026-12-26T10:00:30+00:00",
+      "sha256": "d064c2bfd89f24b81d45faa2e7d619867acfc2ee7211f9767f74418a95f5723c",
+      "source_record_id": "640507_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640507_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 2,
+        "positions": 2,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "221d2f474601789f2741b6f4348f21e180d61c490eddca4b1be0dd0509cad629",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1174",
+      "retrieved_at": "2026-12-26T10:00:31+00:00",
+      "sha256": "26ff87de3070f60498854e0d598621b64c9fe73a961da55a2f44db110767fdd4",
+      "source_record_id": "640505_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640505_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 2,
+        "positions": 2,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "92b33ee85b645393229c7648b35cc4323d68904888148c10912cd108656e1747",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1173",
+      "retrieved_at": "2026-12-26T10:00:33+00:00",
+      "sha256": "0614ca67c8daf434cf5ff1e692e2d9aabff728870d6bbb4db294b3d5375d7142",
+      "source_record_id": "640502_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640502_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "bc4b22247c5cf25f79325c9e96179f0664d85ade4fc07e707dc3f9972e2c283e",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1172",
+      "retrieved_at": "2026-12-26T10:00:35+00:00",
+      "sha256": "25493db378044b62464c3a5408782b36576140b2cd130e2a94cb4c64050c7863",
+      "source_record_id": "640500_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640500_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "56f634cbde472b16c4eb047bb5f52a82d433c0e206ff3042958eedc2dfb95764",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1171",
+      "retrieved_at": "2026-12-26T10:00:37+00:00",
+      "sha256": "64612cb4dd8f4ec6e1eff0eb7e1b808a72338e3fcaea618c4053d3e84ba1e3f3",
+      "source_record_id": "640497_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640497_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "f8fc797a6aef562a9e7044fcdce0b8915ef16dd779320ddd8c8ba847c6887238",
+      "notice_document_date": "2026-07-30",
+      "notice_number": "226C1170",
+      "retrieved_at": "2026-12-26T10:00:39+00:00",
+      "sha256": "6582913c7dda2e2d97a25ab93109e8e5c37e33ed51013da922915eeb22424650",
+      "source_record_id": "640495_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640495_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 1,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "672d2b11ccdc13b17187abee450f8d5aa8dae1b9a31de4d493716f415f39b7e1",
+      "notice_document_date": "2026-07-28",
+      "notice_number": "226C1156",
+      "retrieved_at": "2026-12-26T10:00:40+00:00",
+      "sha256": "9776a6d21e4b5a2a7173ebbdb8f4724311a7a58eecbdb7882c38855322dcedbf",
+      "source_record_id": "640493_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640493_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "9428da76b4d6993b89cb16b39aec985fc45d5d2a3b99818dae3c2b693bfd52f9",
+      "notice_document_date": "2026-07-28",
+      "notice_number": "226C1155",
+      "retrieved_at": "2026-12-26T10:00:42+00:00",
+      "sha256": "9acf1166af6c16b67b182c35ff99c590690bb7ecac1f7518d61c58965ce275fc",
+      "source_record_id": "640491_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640491_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 1,
+        "positions": 1,
+        "quarantined": 0,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "ed76dc6c9f4c70babc8fd3aabd31dd99e6b5b7a781705ea1bb470eed434fc039",
+      "notice_document_date": "2026-07-28",
+      "notice_number": "226C1154",
+      "retrieved_at": "2026-12-26T10:00:44+00:00",
+      "sha256": "6ae701c3ba852f00dd6991cb855dc3214ad59a9aeca2435d84dcb84bb36ae33e",
+      "source_record_id": "640489_20260731",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307640489_20260731.pdf",
+      "status": "staged"
+    },
+    {
+      "counts": {
+        "entities": 0,
+        "positions": 0,
+        "quarantined": 1,
+        "securities": 0,
+        "source_documents": 1
+      },
+      "manifest_sha256": "5303946fb12a404e4e0d67bdc24c18fd8198e8b90228e616ed3c71191ab0364b",
+      "notice_document_date": "2026-07-27",
+      "notice_number": "226C1148",
+      "retrieved_at": "2026-12-26T10:00:46+00:00",
+      "sha256": "2522566e3cca4eb68b808a48e5fc99e625ed287ed79cfe00d1be4af1085c9794",
+      "source_record_id": "639433_20260728",
+      "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307639433_20260728.pdf",
+      "status": "staged"
+    }
+  ],
+  "retained_original_source_documents": 11,
+  "source": "DILA/AMF public threshold notices",
+  "source_scope_policy": "BlackRock and Janus excluded retained-vote clients not added; separate VALEO July 23 table/narrative conflict remains held, July 24 exact total retained; Rock calls are cash-default optional physical equivalents not shares; Avantage legal individual only, separate noncrossing private concert held; no personal names staged."
+}
