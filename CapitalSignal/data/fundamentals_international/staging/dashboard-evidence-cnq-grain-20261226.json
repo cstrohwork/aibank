@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-12-26",
+  "workstream": "CS-INTL-FUNDAMENTALS",
+  "scope": "CNQ isolated staging temporal grain correction; no production",
+  "source_accession": "0001017413-26-000018",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1017413/000101741326000018/cnq-20251231.htm",
+  "stage_commit": "2b7b26065c31cf72e1ae39efb57ce949dd662993",
+  "stage_blob": "860241a9479148bf4baceee4c774c549b7afeb33",
+  "supersedes_blob": "e61a238151596761f44b2c3ec20761b7a6f54bf6",
+  "qa": {
+    "bridge_observations": 49,
+    "held_unmapped": 4,
+    "cash_instant_rows_fixed": 6,
+    "balance_instant_rows": 16,
+    "held_balance_instant_rows": 4,
+    "unchanged_non_grain_fields": true,
+    "unique_bridge_keys": 49,
+    "cash_reconciliation_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "max_abs_residual_CAD": 0,
+    "adjacent_cash_instants_equal": true,
+    "exact_git_readback": true
+  },
+  "new_source_requests": 0,
+  "new_candidate_observations": 0,
+  "prior_producer_totals": {
+    "observations": 2366,
+    "issuer_periods": 125,
+    "checks": 1099,
+    "SEC_enterprises": 41,
+    "unresolved_local_LEIs": 3,
+    "source": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8091196354",
+    "independent_full_recount": false
+  },
+  "global_denominator": null,
+  "canonical_admission_verified": false,
+  "production_verified": false,
+  "targets": {
+    "inventory": "2027-01-05",
+    "integration": "2027-01-26",
+    "acceptance": "2027-01-31"
+  },
+  "handoff": "84 owns bridge, cache overlap/digest and release; coalesce equal same-date cash facts with presentation links, reject conflicts. 21 supervisor consolidates shared registry/dashboard; no shared writes. No owner-only blocker."
+}
