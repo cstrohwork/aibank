@@ -82,6 +82,35 @@ class ReviewGenerationTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.target.exists())
 
+    def test_rejected_release_retains_review_without_authorizing_publication(self):
+        import security_fundamentals_release as release
+        total = sum(map(len, self.before.values()))
+        evidence = release.rejected_transport(
+            self.source, total, self.ciks, self.generation,
+            "b" * 40, "d" * 64, self.target)
+        self.assertFalse(evidence["publication_allowed"])
+        self.assertEqual(evidence["raw_total_bytes"], total)
+        self.assertEqual(evidence["verified_roundtrips"], 4)
+        self.assertEqual(evidence["source_input_fingerprint"], "d" * 64)
+        self.assertEqual(evidence["review_manifest_sha256"],
+                         transport.sha((self.target / "manifest.json").read_bytes()))
+        self.assertEqual(self.before, {p.name: p.read_bytes() for p in self.source.iterdir()})
+        default = release.rejected_transport(
+            self.source, total, self.ciks, self.generation, "b" * 40, "d" * 64)
+        self.assertFalse(default["publication_allowed"])
+        self.assertNotIn("review_manifest_sha256", default)
+
+    def test_rejected_release_rejects_mismatched_diagnostic(self):
+        import security_fundamentals_release as release
+        total = sum(map(len, self.before.values()))
+        for size, ciks in ((1, self.ciks), (total, self.ciks[:3]),
+                           (total, self.ciks[:3] + ["0000000001"])):
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                release.rejected_transport(
+                    self.source, size, ciks, self.generation,
+                    "b" * 40, "d" * 64, self.target)
+            self.assertFalse(self.target.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
