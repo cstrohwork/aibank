@@ -84,8 +84,10 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
     }[lane]
     revision_columns = "f.revision, upper(trim(h.reported_class)) AS share_class," if lane == "firm" else ""
-    revisions = "ownership_revision_status"
-    dates = []
+    # Re-evaluate immutable source vintages under the current rule. Older snapshots
+    # contain a derived revision view that may predate a canonical admission fix.
+    revisions = f"(SELECT * FROM ({revision_query()}) WHERE report_date=? AND family=?)"
+    dates = [period, lane]
     filing_filter = ""
     if filed_through is not None and known_through is not None:
         raise ValueError("choose either filing date or knowledge date")
