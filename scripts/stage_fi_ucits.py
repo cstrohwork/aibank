@@ -8,6 +8,7 @@ import argparse, collections, hashlib, json, re, zipfile
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import stat
 from xml.etree import ElementTree as ET
 from international_ownership_stage import (
     StageError, finalized_bundle, iso_timestamp, sha256_bytes, stable_id, valid_isin
@@ -25,6 +26,8 @@ MAX_UNCOMPRESSED=160*1024*1024
 MAX_MEMBERS=1000
 MAX_XML=5*1024*1024
 MAX_ROWS=175000
+REVIEWED_MIXED_2025Q2_SHA="b0d59ee3cf6ff2253bc45083e833a16232755ae2af9835e35e77e2dc266b99ab"
+REVIEWED_DUPLICATE_FUNDS={"60423","60424","60638","60667"}
 
 def field(node, name, required=False):
     v = node.findtext(NS+name, default="").strip()
@@ -45,10 +48,63 @@ def member_timestamp(member):
     # FI documentation: archive name identifies most recently *reported* file;
     # member filenames also report file timestamps. Source strings are not
     # evidence of when the report became public or when a position changed.
-    match=re.fullmatch(r".+_(\d+)_VPFO_(\d{4}Q[1-4])_(\d{4}-\d{2}-\d{2} \d{2}\.\d{2})\.xml",member.split("\\")[-1])
+    match=re.fullmatch(r".+_(\d+)_VPFO_(\d{4}Q[1-4])_(\d{4}-\d{2}-\d{2} \d{2}\.\d{2})\.xml",member.replace("\\","/").split("/")[-1])
     if not match:raise StageError("unrecognized public FI fund file name")
     datetime.strptime(match.group(3),"%Y-%m-%d %H.%M")
     return match.groups()
+
+def reviewed_mixed_members(z):
+    """Exact archive-specific source census, never extract member paths.
+    Directory entries are metadata; identical XML bytes retained as aliases.
+    All distinct same-fund reports preserved, never asserted as amendments.
+    """
+    items=z.infolist()
+    if len(items)!=753 or sum(x.file_size for x in items)>MAX_UNCOMPRESSED or len({x.filename for x in items})!=len(items):
+        raise StageError("reviewed mixed archive membership changed")
+    dirs={i.filename for i in items if i.is_dir()}; files=[]; seen_paths=set()
+    for i in items:
+        n=i.filename
+        if n.startswith(("/", "\\")) or ".." in n or ":" in n or "\x00" in n or i.flag_bits&1 or stat.S_ISLNK(i.external_attr>>16):
+            raise StageError("unsafe archive member")
+        parts=n.replace("\\","/").rstrip("/").split("/")
+        if any(not p or p=="." for p in parts):raise StageError("unsafe member components")
+        if i.is_dir():
+            if len(parts)!=1 or i.file_size!=0 or not any(j.filename.startswith(n) and not j.is_dir() for j in items):
+                raise StageError("unrecognized directory entry")
+            continue
+        if len(parts)!=2 or not n.endswith(".xml") or not 0<i.file_size<=MAX_XML or ("/" in n and parts[0]+"/" not in dirs):
+            raise StageError("unrecognized mixed report member")
+        key="/".join(parts)
+        if key in seen_paths:raise StageError("normalized member collision")
+        seen_paths.add(key)
+        files.append(i)
+    if len(dirs)!=48 or len(files)!=705:raise StageError("reviewed mixed directory/XML count changed")
+    groups=collections.defaultdict(list); hashes=collections.defaultdict(list); unique=[]; rows=0
+    for m in files:
+        raw=z.read(m)
+        if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise StageError("unsafe XML")
+        r=ET.fromstring(raw); f=r.find(NS+"Fondinformation"); manager=r.find(NS+"Bolagsinformation")
+        if r.tag!=NS+"VärdepappersfondInnehav" or r.findtext(NS+"Rapportinformation/"+NS+"Kvartalsslut")!="2025-06-30":
+            raise StageError("mixed XML date/schema mismatch")
+        fund=field(f,"Fond_institutnummer",True); file_fund,quarter,ts=member_timestamp(m.filename)
+        folder=m.filename.replace("\\","/").split("/")[0]
+        g=re.fullmatch(r".+_(\d+)_(\d{4}-\d{2}-\d{2} \d{2}\.\d{2})",folder)
+        if not g or g[1]!=field(manager,"Fondbolag_institutnummer",True) or file_fund!=fund or quarter!="2025Q2":
+            raise StageError("mixed archive source identity conflict")
+        h=sha256_bytes(raw); count=len(f.findall(NS+"FinansiellaInstrument/"+NS+"FinansielltInstrument"))
+        entry={"source_member":m.filename,"source_member_sha256":h,"source_member_report_timestamp_text":ts,"reported_fund_number":fund,"source_instrument_rows":count}
+        groups[fund].append(entry); hashes[h].append(entry); rows+=count
+        if len(hashes[h])==1:unique.append(m)
+    duplicates={k:v for k,v in groups.items() if len(v)>1}
+    aliases={k:v for k,v in hashes.items() if len(v)>1}
+    if (len(groups)!=701 or set(duplicates)!=REVIEWED_DUPLICATE_FUNDS or any(len(v)!=2 for v in duplicates.values())
+        or len(unique)!=704 or len(aliases)!=1 or sum(len(v) for v in aliases.values())!=2 or rows!=111950
+        or next(iter(aliases.values()))[0]["reported_fund_number"]!="60424" or next(iter(aliases.values()))[0]["source_instrument_rows"]!=117):
+        raise StageError("reviewed mixed report identity census differs")
+    return unique,{"archive_directory_entries":48,"archive_xml_member_occurrences":705,"distinct_xml_payloads":704,
+        "distinct_reported_fund_numbers":701,"raw_member_instrument_row_occurrences":111950,
+        "identical_xml_alias_row_occurrences_not_recounted":117,"distinct_payload_instrument_rows":111833,
+        "duplicate_fund_report_groups":duplicates,"identical_xml_aliases":aliases}
 
 def verified_manifest(path, expected_sha):
     m=json.loads((path/"manifest.json").read_text())
@@ -78,12 +134,18 @@ def parse(raw_path, descriptor):
     managers={}; manager_variants=collections.defaultdict(set); funds={}; positions=[]; securities={}; quarantines=[]; counters=collections.Counter()
     smokes=[]; class_counts=collections.Counter(); ccy_counts=collections.Counter(); issuer_countries=collections.Counter()
     with zipfile.ZipFile(raw_path) as z:
-        members=z.infolist()
+        reviewed_mixed=descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
+        mixed_census=None
+        if reviewed_mixed:
+            if asof!="2025-06-30" or descriptor["quarter"]!="2025Q2":raise StageError("reviewed archive quarter differs")
+            members,mixed_census=reviewed_mixed_members(z)
+        else:
+            members=z.infolist()
         if not 0<len(members)<=MAX_MEMBERS or sum(m.file_size for m in members)>MAX_UNCOMPRESSED or len({m.filename for m in members})!=len(members):
             raise StageError("archive membership budget/duplicates")
         if len(members)!=descriptor["expected_fund_files"]:raise StageError("unexpected fund file count")
         for m in members:
-            if not m.filename.endswith(".xml") or not 0<m.file_size<=MAX_XML or "/" in m.filename or ".." in m.filename:
+            if not m.filename.endswith(".xml") or not 0<m.file_size<=MAX_XML or ("/" in m.filename and not reviewed_mixed) or ".." in m.filename:
                 raise StageError("bad source member")
             file_id,quarter,report_ts=member_timestamp(m.filename)
             xml=z.read(m)
@@ -95,9 +157,11 @@ def parse(raw_path, descriptor):
             if field(report,"Kvartalsslut",True)!=asof or quarter!=descriptor["quarter"]:raise StageError("portfolio as-of mismatch")
             manager_number=field(b,"Fondbolag_institutnummer",True)
             fund_number=field(f,"Fond_institutnummer",True)
-            if not manager_number.isdecimal() or not fund_number.isdecimal() or file_id!=fund_number or fund_number in funds:
+            overlap=reviewed_mixed and fund_number in REVIEWED_DUPLICATE_FUNDS
+            fund_key=(fund_number,member_sha) if overlap else fund_number
+            if not manager_number.isdecimal() or not fund_number.isdecimal() or file_id!=fund_number or fund_key in funds:
                 raise StageError("ambiguous FI institution/fund identifier")
-            fund_id="fi-fund:"+fund_number
+            fund_id=stable_id("fi-fund-report-version",fund_number,member_sha) if overlap else "fi-fund:"+fund_number
             manager_name=field(b,"Fondbolag_namn",True); manager_lei=field(b,"Fondbolag_LEI-kod")
             manager_id=stable_id("fi-reported-manager",manager_number,manager_name,manager_lei)
             manager_variants[manager_number].add(manager_id)
@@ -120,7 +184,7 @@ def parse(raw_path, descriptor):
             if residual is not None:
                 counters["nav_residual_abs_le_2_sek"]+=abs(residual)<=2
                 counters["nav_residual_abs_gt_2_sek"]+=abs(residual)>2
-            funds[fund_number]={"entity_observation_id":fund_id,"entity_type":"reported_ucits_fund",
+            funds[fund_key]={"entity_observation_id":fund_id,"entity_type":"reported_ucits_fund",
                   "reported_name":fund_name,"reported_fi_institute_number":fund_number,"reported_fund_isin":fund_isin,
                   "reported_fund_isin_valid":valid_isin(fund_isin or ""),"reported_manager_observation_id":manager_id,
                   "reported_manager_name":manager_name,"canonical_entity_id":None,"ultimate_parent_id":None,
@@ -132,6 +196,9 @@ def parse(raw_path, descriptor):
                   "nav_residual_sek":str(residual) if residual is not None else None,
                   "nav_reconciliation_status":("not_applicable_inactive" if residual is None else
                       "within_two_sek" if abs(residual)<=2 else "discrepancy_preserved_no_balancing_position")}
+            if reviewed_mixed:
+                funds[fund_key]["fund_report_overlap_status"]="multiple_report_occurrences_hold_no_rollup" if overlap else "one_report_occurrence"
+                funds[fund_key]["source_member_occurrences"]=mixed_census["identical_xml_aliases"].get(member_sha,[{"source_member":m.filename,"source_member_sha256":member_sha,"source_member_report_timestamp_text":report_ts}])
             isin_counts=collections.Counter(field(row,"ISIN-kod_instrument") for row in rows)
             for index,row in enumerate(rows,1):
                 if len(positions)>=MAX_ROWS:raise StageError("source row budget exceeded")
@@ -149,6 +216,7 @@ def parse(raw_path, descriptor):
                 isvalid=valid_isin(isin or "")
                 repeated=bool(isin and isin_counts[isin]>1)
                 reason=[]
+                if overlap:reason.append("multiple_same_fund_report_occurrences_no_additive_rollup")
                 if not isvalid:reason.append("missing_or_invalid_instrument_isin")
                 if repeated:reason.append("repeated_isin_same_fund_do_not_sum")
                 if not name:reason.append("missing_reported_instrument_name")
@@ -181,6 +249,10 @@ def parse(raw_path, descriptor):
                     "coverage_type":"public_reported_ucits_fund_instruments_not_issuer_shareholder_register",
                     "aggregation_eligibility":"withheld_pending_53_instrument_class_and_75_fund_manager_cross_source_reconciliation",
                     "confidence":"source_reported_instrument_position_unreconciled"})
+                if reviewed_mixed:
+                    positions[-1]["reported_fi_fund_number"]=fund_number
+                    positions[-1]["fund_report_overlap_status"]="multiple_report_occurrences_hold_no_rollup" if overlap else "one_report_occurrence"
+                if overlap:counters["multiple_fund_report_version_rows"]+=1
                 if reason:
                     quarantines.append({"source_document_id":source_id,"position_id":position_id,"security_id":security_id,
                         "source_member":m.filename,"source_row":index,"reasons":reason,
@@ -219,9 +291,17 @@ def parse(raw_path, descriptor):
           "Source market values reported in SEK; source instrument currency is kept separately.",
           "Transferable securities include debt/equity; quantities are not necessarily shares.",
           "Repeated ISINs may include lending/other splits; no automatic sum. Fund class/manager/firm/parent not rolled up. NAV residuals preserved."]}
+    if mixed_census:
+        doc["reviewed_archive_occurrence_census"]=mixed_census
+        doc["denominator_basis"]="704 distinct XML payloads across 705 report-file occurrences, 701 distinct reported fund numbers. 117 identical alias rows not recounted; distinct same-fund versions all nonadditive and held."
+        doc["limitations"].append("Four reported fund numbers have two member occurrences; all distinct report versions withheld; identical XML alias recorded without duplicate observations. No amendment dates inferred.")
+        counters["archive_xml_member_occurrences"]=705
+        counters["distinct_reported_fund_numbers"]=701
+        counters["identical_xml_alias_row_occurrences_not_recounted"]=117
     receipt={"source":SOURCE,"canonical_merge_performed":False,"portfolio_as_of_date":asof,
              "archive_sha256":descriptor["source_sha256"],"counts":dict(counters),"asset_category_counts":dict(class_counts),
              "instrument_currency_counts":dict(ccy_counts),"reported_issuer_country_counts":dict(issuer_countries),"smoke_tests":smokes}
+    if mixed_census:receipt["reviewed_archive_occurrence_census"]=mixed_census
     return raw,doc,positions,list(managers.values())+list(funds.values()),list(securities.values()),quarantines,receipt
 
 def run(path,descriptor,output):
