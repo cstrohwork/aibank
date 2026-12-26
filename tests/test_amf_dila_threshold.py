@@ -722,7 +722,7 @@ Ce franchissement de seuil résulte d’une cession.
         self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(p[0]["reported_holder_name"],"Morgan Stanley")
         self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"2919420")
         self.assertIn("reported_indirect_control_scope_basis",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
-        for number in ("226C1396","226C1381","226C1370","226C1358","226C1324"):
+        for number in ("226C1396","226C1381","226C1370","226C1358","226C1324","226C1271"):
             p,_,_,q,_=self.parse(z.replace("226C1530",number),row)
             self.assertEqual(q,[]);self.assertEqual(len(p),1)
         for bad in (z.replace("Morgan Stanley","Other Company"),z.replace("1209 Orange","1208 Orange"),z.replace("détenir, indirectement,","détenir, directement,"),z.replace("2 919 420","2 019 420"),z.replace("226C1530","226C1531")):
@@ -924,6 +924,37 @@ Ce franchissement de seuils résulte d’une augmentation.
         self.assertIn('reported_individual_threshold_scope_basis',p[0]);self.assertIsNone(p[0]['ultimate_parent_id'])
         for bad in (z.replace('Contrôlée par FMR LLC.','Autre relation.'),z.replace('n’a franchi aucun seuil','a franchi le même seuil'),z.replace('Company LLC   12 271 528','Company LLC   12 271 529')):
             p,e,s,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+
+    def test_r45_gsi_single_individual_and_separate_non_crossing_parent(self):
+        cases=(
+            ("226C1278","FR0000051807","TELEPERFORMANCE","baisse","5","2 965 426","4,95","4,82","3 748 547","6,26","6,09","59 874 365","61 507 515","Total The Goldman Sachs Group, Inc."),
+            ("226C1270","FR0000051807","TELEPERFORMANCE","hausse","4","3 024 933","5,05","4,92","3 865 628","6,46","6,28","59 874 365","61 507 515","Total The Goldman Sachs Group, Inc."),
+            ("226C1277","FR0013451333","FDJ UNITED","hausse","6","13 784 162","7,44","5,16","14 152 931","7,64","5,29","185 270 000","267 384 783","Total Goldman Sachs Group, Inc."),
+            ("226C1269","FR0013451333","FDJ UNITED","baisse","5","13 282 697","7,17","4,97","13 693 216","7,39","5,12","185 270 000","267 384 783","Total Goldman Sachs Group, Inc."),
+        )
+        for notice,isin,issuer,direction,day,n,cp,vp,pn,pc,pv,den,vden,label in cases:
+            t=f"""{notice}
+{isin}-FS0727
+13 août 2026
+Par courrier reçu le 11 août 2026, la société Goldman Sachs International (Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni) a déclaré avoir franchi individuellement en {direction}, le {day} août 2026, le seuil de 5% du capital de la société {issuer} et détenir, individuellement, {n} actions {issuer} représentant autant de droits de vote, soit {cp}% du capital et {vp} % des droits de vote de cette société1.
+Ce franchissement de seuil résulte d’une acquisition.
+A cette occasion, la société The Goldman Sachs Group, Inc. (Example corporate address) a précisé n’avoir franchi aucun seuil et détient, au {day} août 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, {pn} actions {issuer} représentant autant de droits de vote, soit {pc}% du capital et {pv}% des droits de vote de cette société1, répartis comme suit:
+ Actions   % capital   Droits de vote   % droits de vote
+ Goldman Sachs International   {n}   {cp}   {n}   {vp}
+ {label}   {pn}   {pc}   {pn}   {pv}
+Au titre de l’article L. 233-9 I, 6° du code de commerce.
+1 Sur la base d'un capital composé de {den} actions représentant {vden} droits de vote.
+"""
+            row=dict(ROW,identificationsociete_iso_nom_soc=issuer,identificationsociete_iso_cd_isi=isin,uin_dat_amf="2026-08-17T11:00:00+00:00")
+            p,e,s,q,_=self.parse(t,row);self.assertEqual((len(p),len(q)),(1,0))
+            self.assertEqual(p[0]['reported_holder_name'],"Goldman Sachs International")
+            self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],n.replace(" ",""))
+            self.assertEqual(p[0]['reported_threshold_position_date'],f"2026-08-{int(day):02d}")
+            self.assertIn('reported_individual_threshold_scope_basis',p[0])
+            self.assertIsNone(p[0]['ultimate_parent_id']);self.assertIsNone(p[0]['shares'])
+            for bad in (t.replace("n’avoir franchi aucun seuil","avoir franchi le même seuil"),t.replace(f"détient, au {day} août","détient, au 7 août"),t.replace(f"{label}   {pn}",f"{label}   99 999"),t.replace(f"Goldman Sachs International   {n}","Goldman Sachs International   1 999"),t.replace(notice,"226C9999")):
+                p,e,s,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
 
 if __name__=="__main__":unittest.main()
 
