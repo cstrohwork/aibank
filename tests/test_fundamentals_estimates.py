@@ -45,8 +45,23 @@ class EstimateTest(unittest.TestCase):
                 estimates.insert(self.db,dict(self.r,**changes))
 
     def test_forward_pe_never_infers_guidance_midpoint(self):
-        self.assertIsNone(estimates.forward_pe(100,self.r,price_currency="USD",share_basis_matches=True))
+        args=dict(price_currency="USD",share_basis_matches=True,price_date="2026-02-01")
+        self.assertIsNone(estimates.forward_pe(100,self.r,**args))
         point=dict(self.r,value=5)
-        self.assertEqual(estimates.forward_pe(100,point,price_currency="USD",share_basis_matches=True),20)
-        self.assertIsNone(estimates.forward_pe(100,point,price_currency="EUR",share_basis_matches=True))
-        self.assertIsNone(estimates.forward_pe(100,point,price_currency="USD",share_basis_matches=False))
+        self.assertEqual(estimates.forward_pe(100,point,**args),20)
+        self.assertIsNone(estimates.forward_pe(100,point,**dict(args,price_currency="EUR")))
+        self.assertIsNone(estimates.forward_pe(100,point,**dict(args,share_basis_matches=False)))
+
+    def test_forward_pe_fiscal_horizon_and_price_vintage(self):
+        point=dict(self.r,value=5)
+        args=dict(price_currency="USD",share_basis_matches=True,price_date="2026-02-01")
+        for changes in (dict(period_start="2026-10-01"),dict(period_start="2025-01-01"),
+                        dict(published_date="2026-02-01"),dict(published_date="2026-02-02")):
+            with self.subTest(changes=changes):
+                self.assertIsNone(estimates.forward_pe(100,dict(point,**changes),**args))
+        for priced in (None,"2027-01-01","2025-12-31","not-a-date"):
+            self.assertIsNone(estimates.forward_pe(100,point,**dict(args,price_date=priced)))
+        self.assertIsNone(estimates.forward_pe(True,point,**args))
+        self.assertIsNone(estimates.forward_pe(100,point,**dict(args,share_basis_matches=1)))
+        fiscal53=dict(point,period_start="2026-01-04",period_end="2027-01-09")
+        self.assertEqual(estimates.forward_pe(100,fiscal53,**args),20)
