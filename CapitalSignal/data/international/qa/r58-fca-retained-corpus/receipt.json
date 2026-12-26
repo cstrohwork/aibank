@@ -1,0 +1,109 @@
+{
+  "acceptable_use_policy_url": "https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf",
+  "counts": {
+    "artifact_zip_pins_verified": 37,
+    "canonical_eligible_rows": 0,
+    "censored_observations": 15,
+    "date_order_hold": 0,
+    "event_vs_notified_different": 213,
+    "event_vs_public_different": 213,
+    "failed_records_without_stage_position": 6,
+    "instrument_pct_component_minus_section7_all_operands_known": 100,
+    "instrument_pct_component_minus_section7_nonzero_held": 0,
+    "instrument_pct_component_minus_section7_unknown_operands": 113,
+    "manifest_payload_hashes_verified": 1278,
+    "manifest_pins_verified": 213,
+    "new_source_gets": 0,
+    "notified_vs_public_different": 115,
+    "numeric_observations": 198,
+    "quarantined_positions": 213,
+    "raw_html_bytes_verified": 0,
+    "raw_html_hash_pointers_verified_not_raw_bytes": 213,
+    "repeated_notifier_isin_cohorts_nonadditive": 37,
+    "reported_notifier_isin_cohorts": 73,
+    "reported_notifier_literals": 2,
+    "reported_security_isins": 68,
+    "rights_component_minus_total_all_operands_known": 100,
+    "rights_component_minus_total_nonzero_held": 0,
+    "rights_component_minus_total_unknown_operands": 113,
+    "same_notifier_isin_event_day_groups_nonadditive": 0,
+    "same_notifier_isin_event_day_rows_nonadditive": 0,
+    "section7_attached_plus_instrument_minus_total_pct_all_operands_known": 198,
+    "section7_attached_plus_instrument_minus_total_pct_nonzero_held": 0,
+    "section7_attached_plus_instrument_minus_total_pct_unknown_operands": 15,
+    "selected_records": 219,
+    "source_positions": 213,
+    "vintage_timestamp_absent": 6,
+    "vintage_timestamp_present": 207
+  },
+  "event_date_range": [
+    "2026-01-14",
+    "2026-12-14"
+  ],
+  "failed_records": [
+    {
+      "artifact_id": 17723292752,
+      "http_status": "200",
+      "raw_source_sha256": "ca51d61eaebb5a1589dd3f63be3323a9698c2b90a565e30eac7fe28b057edeaa",
+      "record_id": "7a4dc5ac-97b0-47eb-af3b-ffa4b88cb8a1"
+    },
+    {
+      "artifact_id": 17761654172,
+      "http_status": "200",
+      "raw_source_sha256": "97e0813b02741fbe753414398673f2ef3285c07934cf16a7b4d09288aca3a0ad",
+      "record_id": "99e55f12-2f85-46dc-b55c-9adc9614f8a5"
+    },
+    {
+      "artifact_id": 17883405889,
+      "http_status": "200",
+      "raw_source_sha256": "94b1482b0ac146d6636a50d18f059e8cb09709910c78415a2741d5ce9bc78af7",
+      "record_id": "a6f19709-9f1d-4a23-8efc-4b996e860d22"
+    },
+    {
+      "artifact_id": 17903007916,
+      "http_status": "200",
+      "raw_source_sha256": "46b0c8c7b509b36d95728748909db0682f548ceea89c65a4a3635585f8fe82cf",
+      "record_id": "a8ce6ece-8682-4626-9afc-e6ad60a6cdd6"
+    },
+    {
+      "artifact_id": 17785503299,
+      "http_status": "200",
+      "raw_source_sha256": "1e0803bd846e653c891b8c5ccd00003fbe10d75678fa9e11f024f526074bdc9e",
+      "record_id": "be71868b-5e41-40cf-af81-92967a8ad464"
+    },
+    {
+      "artifact_id": 17719328152,
+      "http_status": "200",
+      "raw_source_sha256": "84e4681c7ea89cd42b3334c27b4ed26062cc35a69aa357464ee0b604fc14ebbb",
+      "record_id": "f30a379f-2873-41b9-a41f-a368dfcad2cf"
+    }
+  ],
+  "filing_publication_date_range": [
+    "2026-01-16",
+    "2026-12-15"
+  ],
+  "historical_release_deadline_miss": "2026-12-24 (unchanged)",
+  "index_sha256": "414286b37a3931e702842d35f210743cce69f496c540160429487e5590e5664d",
+  "inventory_witness": {
+    "blob": "be46e23aeba530d75c2881a093c6fd086aa15d1a",
+    "commit": "1cc7c297d544ec776ff438fc34e9f8943fefb843",
+    "scope": "36 inventory pins plus one #75 issue receipt pin; frozen candidate, not approved freeze"
+  },
+  "legacy_exclusion": "Registry 214/220 includes one legacy #122 row outside these 37 receipt pins. Historical status independently read, not source/stage reverified; its 2026-12-04 portfolio field repeats threshold date and cannot represent a portfolio. Its old quarantined=0 does not confer eligibility.",
+  "legacy_status_witness": {
+    "blob": "4e09d60d6419f0e76799fec600545a95d50ed21c",
+    "commit": "67e55d3696dc418ea3becbccd5c1bc23c3e808d9",
+    "record_id": "e33a21d2-c685-47c2-b0ed-b21350a9d730",
+    "scope": "historical status metadata only, outside corpus"
+  },
+  "market_denominator": null,
+  "portfolio_denominator": null,
+  "public_source_home": "https://data.fca.org.uk/#/nsm/nationalstoragemechanism",
+  "release_disposition": "source-only; every stage position remains quarantined pending #75 threshold lineage/class reconciliation; no canonical write",
+  "same_event_day_record_groups": [],
+  "schema": "r58-fca-retained-corpus-verification-v1",
+  "scope": "UK FCA NSM TR-1 selected notices, not market or portfolio denominator",
+  "source_raw_html_retained": false,
+  "source_redistribution": "no raw content; internal artifact hash/ID references only",
+  "terms_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf"
+}
