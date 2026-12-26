@@ -12272,7 +12272,8 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51899486372/artifacts/17892624757",
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8085033460",
         "https://github.com/cstrohwork/aibank/blob/e7f78915871834731c188697648fdc90276639b2/CapitalSignal/source-handoffs/murray_historical_r44_manual_indexed_receipt.json",
-        "https://github.com/cstrohwork/aibank/pull/407"
+        "https://github.com/cstrohwork/aibank/pull/407",
+        "https://github.com/cstrohwork/aibank/actions/runs/51906058993/job/160480321963"
       ],
       "batch_receipts": [
         {
@@ -14238,7 +14239,12 @@
         "verified_new_source_positions": 0,
         "pr_url": "https://github.com/cstrohwork/aibank/pull/407",
         "initial_head": "09b5e8526eebcdadeaad65b2b993a16fca0beed6",
-        "detail": "Candidate not counted pending source acquisition/verification at checkpoint."
+        "detail": "Failed pre-network fixture import stage_fca_tr1_sample absent in #158 base; zero GET, no artifact, no new verified source positions. Resolve isolated dependency using exact existing module before one permitted GET, no blind rerun.",
+        "workflow_run_id": 51906058993,
+        "job_id": 160480321963,
+        "workflow_conclusion": "failure",
+        "source_requests": 0,
+        "artifact_id": null
       }
     },
     {
