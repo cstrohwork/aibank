@@ -242,9 +242,18 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
     reviewed_ubs=reviewed_ubs or r52_ubs_soitec
     r52_mixed_ubs=issuer=="UBISOFT ENTERTAINMENT" and pdf_isin=="FR0000054470" and (notice_id,raw_digest) in {
         ("226C1099","a3a2358f6ca407290c9af840d33ca61fcbe8d3160674bb841fbc1f43c74cb449"),
-        ("226C1084","ca51b54e3b1bf737a9a2e2962686277679e18a84a30862adbfc090baae7d1dde")}
+        ("226C1084","ca51b54e3b1bf737a9a2e2962686277679e18a84a30862adbfc090baae7d1dde"),
+        ("226C1079","a5765e0b461045586d73a14502c77adeaa5ae8c3a5a49fdfd3eb4fe05a149e39")}
     r52_invesco=(notice_id,pdf_isin,issuer,raw_digest)==("226C1095","FR0012435121","ELIS","735d4f84133c37facb005324f93935774ff38762931e831fef846990f02cdc7f")
     r52_jpm=(notice_id,pdf_isin,issuer,raw_digest)==("226C1096","FR0000062671","EXAIL TECHNOLOGIES","5b30093e1dcbef5e7123def19a2fc7ff46f58c91d96c932bce28047091b78100")
+    # R53 archived raw bytes, exact independent mandate and nonadditive group tables.
+    r53_sg=(notice_id,pdf_isin,issuer,raw_digest)==("226C1065","FR0013326246","UNIBAIL-RODAMCO-WESTFIELD SE","92010e31d5e3048a58467c0a776a1793cb6ffd9e26530240e09a216028e043c9")
+    r53_mfs=(notice_id,pdf_isin,issuer,raw_digest)==("226C1077","FR0010307819","LEGRAND","d160a693f741092ee6c97e213e739f17d2c9a48a7f8aa0439c0f2a6ca6923696")
+    r53_blackrock=(notice_id,pdf_isin,issuer,raw_digest)==("226C1076","FR0000062671","EXAIL TECHNOLOGIES","2ab19366b09f2cc83e091a99d81c180e094a3dfb72b068bd4fbfd8d88deefc76")
+    r53_invesco=(notice_id,pdf_isin,issuer,raw_digest)==("226C1075","FR0012435121","ELIS","ab56e77ea21ea9dc0d07fa07e3eeace89c8c57b7b500aa5c997c2005f317f1f0")
+    r53_jpm=(notice_id,pdf_isin,issuer,raw_digest)==("226C1064","FR0000054470","UBISOFT ENTERTAINMENT","818d80d30a14ee3f6d506ad9b50df66f656ccd3b7cbd72949ac987c3d884a83c")
+    r52_invesco=r52_invesco or r53_invesco
+    r52_jpm=r52_jpm or r53_jpm
     r52_cppib=(notice_id,pdf_isin,issuer,raw_digest)==("226C1111","FR0012435121","ELIS","bda915748a04fba5fe622c1f71ae8ac0c976e30d8120c64afd27829eb987bead")
     r52_gsi=(notice_id,pdf_isin,issuer,raw_digest)==("226C1098","FR0000054470","UBISOFT ENTERTAINMENT","d96ccbf589aeaab123fa71ca4956927bf4399ac21965ff88a5b9880b468327db")
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
@@ -492,7 +501,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
         if german_repeat and not german_verified:
             reject("repeated_german_manager_footnote_not_corroborated",declaration_ordinal=i)
             continue
-        if r52_cppib:
+        if r53_sg:
+            if not re.match(r"^, la Société Générale \(29 boulevard Haussmann, 75009 Paris\) a déclaré avoir franchi en hausse,",fragment):
+                reject("reviewed_sg_source_name_address_not_corroborated",declaration_ordinal=i);continue
+            name="Société Générale"
+            legal_form="société anonyme"
+            legal_basis="literal name and address match corporate legal notice https://cib.societegenerale.com/en/legal-information/; source identity only; no canonical mapping"
+        elif r52_cppib:
             if not (len(starts)==1 and re.match(r"^, la société de droit canadien Canada Pension Plan Investment Board \(CPPIB\)1 \([^)]{3,220}\) a déclaré avoir franchi en baisse,",fragment)
                 and re.search(r"(?m)^\s*1 CPPIB est une Crown Corporation enregistrée au Canada en vertu du Canada Pension Plan Investment Board Act de 1997\.",text)
                 and "514 actions ELIS représentant 1 028 droits de vote" in flat
@@ -699,6 +714,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
                 reject("reviewed_exclusion_footnote_or_mandate_not_corroborated",declaration_ordinal=i)
                 continue
             exclusion_footnote=(2,"640712")
+        if r53_blackrock:
+            if not (name=="BlackRock Inc." and len(amounts)==1 and "actions EXAIL TECHNOLOGIES2 représentant" in amounts[0][0]
+                    and "agissant pour le compte de clients et de fonds dont elle assure la gestion1" in declaration_body
+                    and "détenir, pour le compte desdits clients et fonds," in declaration_body
+                    and re.search(r"Le déclarant a précisé détenir par ailleurs 3 021 actions EXAIL TECHNOLOGIES pour le compte de clients \(non prises en compte dans la détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",flat)):
+                reject("reviewed_r53_excluded_clients_not_corroborated",declaration_ordinal=i);continue
+            exclusion_footnote=(2,"3021")
         noted_amounts = list(amount_noted.finditer(declaration_body))
         if noted_amounts:
             if len(noted_amounts)!=1 or amounts or not holder:
@@ -987,6 +1009,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
                 re.search(r"de cette société3\.",declaration_body[a.end():])):
             reject("reviewed_cppib_combined_rounded_ratio_or_scope_conflict",declaration_ordinal=i)
             continue
+        sg_components=None
+        if r53_sg:
+            labels=("Détention (effective)","Détention (par assimilation)","Total Société Générale")
+            matches=[re.findall(r"(?m)^\s*"+re.escape(label)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text) for label in labels]
+            if not (all(len(x)==1 for x in matches) and shares==voting==21679288 and cp==vp==Decimal("15.01") and capital==votes==144472611):
+                reject("reviewed_sg_combined_table_not_corroborated",declaration_ordinal=i);continue
+            vals=[(qty(x[0][0]),Decimal(x[0][1].replace(",","."))) for x in matches]
+            if vals!=[(6788793,Decimal("4.70")),(14890495,Decimal("10.31")),(shares,cp)] or sum(n for n,_ in vals[:2])!=shares or any(abs(Decimal(n)*100/capital-c)>Decimal("0.01") for n,c in vals):
+                reject("reviewed_sg_combined_table_conflict",declaration_ordinal=i);continue
+            sg_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_threshold_voting_rights_total":str(n),"reported_capital_interest_pct":str(c),"reported_voting_rights_pct":str(c)} for label,(n,c) in zip(labels[:-1],vals[:-1])]
         r52_components=None
         if r52_mixed_ubs or r52_invesco or r52_jpm:
             if r52_mixed_ubs:
@@ -996,6 +1028,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
             elif r52_invesco:
                 labels=("Invesco Advisers, Inc.","Invesco Asset Management Limited","Invesco Capital Management LLC","Invesco Management SA","Total Invesco Ltd.")
                 scope=(name=="Invesco Ltd." and "agissant pour le compte de fonds dont elle assure la gestion" in declaration_body)
+            elif r53_jpm:
+                labels=("JP Morgan Securities LLC","JP Morgan Securities plc","Total JP Morgan Chase & Co.")
+                scope=(name=="JP Morgan Chase & Co." and "À cette occasion, la société JP Morgan Securities plc a franchi individuellement en hausse les mêmes seuils." in flat
+                    and "indirectement par l’intermédiaire des sociétés qu’elle contrôle" in declaration_body and "détenir, indirectement," in declaration_body)
             else:
                 labels=("J.P. Morgan Securities LLC","J.P. Morgan Securities plc","Total JPMorgan Chase & Co.")
                 scope=(name=="JP Morgan Chase & Co." and "À cette occasion, la société J.P. Morgan Securities plc a franchi individuellement en hausse le même seuil." in flat
@@ -1008,8 +1044,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
                 or any(abs(Decimal(n)*100/capital-c)>Decimal("0.01") or abs(Decimal(v)*100/votes-w)>Decimal("0.01") for n,c,v,w in vals)):
                 reject("reviewed_r52_corporate_scope_table_component_conflict",declaration_ordinal=i);continue
             r52_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(c),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,c,v,w) in zip(labels[:-1],vals[:-1])]
-            if r52_jpm:
-                reject("overlapping_individual_crossing_held_nonadditive",declaration_ordinal=i,reported_holder_name="J.P. Morgan Securities plc",
+            if r53_invesco and "À cette occasion, la société Invesco Asset Management Limited a franchi en hausse le même seuil." not in flat:
+                reject("reviewed_r53_invesco_overlap_not_corroborated",declaration_ordinal=i);continue
+            if r52_jpm or r53_invesco:
+                reject("overlapping_individual_crossing_held_nonadditive",declaration_ordinal=i,reported_holder_name=labels[1],
                     reported_threshold_share_equivalent_count=str(vals[1][0]),reported_threshold_voting_rights_total=str(vals[1][2]),
                     reported_capital_interest_pct=str(vals[1][1]),reported_voting_rights_pct=str(vals[1][3]),
                     reported_threshold_position_date=asof,declaration_received_date=received,
@@ -1083,6 +1121,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
             or (bool(re.search(r"agissant pour le compte de fonds et de clients dont elle assure la gestion",declaration_body,re.I))
                 and bool(re.search(r"pour le compte (?:des )?desdits fonds et clients",declaration_body,re.I)))
         )
+        if r53_mfs:
+            if not (name=="Massachusetts Financial Services Company" and "agissant pour le compte de clients et de fonds dont elle assure la gestion" in declaration_body
+                    and "Contrôlée par la société Sun Life Financial coté à la bourse de Toronto. La société Massachusetts Financial Services Company déclare agir indépendamment de la personne qui la contrôle" in flat):
+                reject("reviewed_r53_independent_managed_mandate_not_corroborated",declaration_ordinal=i);continue
+            client_fund_scope=True
         if reviewed_wellington and exclusion_footnote:
             client_fund_scope=True
         if client_fund_scope and holder and m[1] is not None and not client_fund_repeat:
@@ -1218,11 +1261,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
             **({"reported_notice_client_scope_basis":"explicit client investment management mandate; not named beneficial holdings"} if client_mandate_scope else {}),
             **({"reported_notice_managed_fund_scope_basis":"explicit combined managed funds threshold disclosure; not manager beneficial ownership or separately allocated fund positions"} if managed_fund_scope else {}),
             **({"reported_notice_unnamed_fund_mandate_scope_basis":"explicit threshold holding on behalf of unnamed funds; management, beneficial ownership and fund allocations not established"} if unnamed_fund_mandate_scope else {}),
+            **({"reported_independent_manager_scope_basis":"source note states control by Sun Life Financial and Massachusetts Financial Services Company acting independently; not a parent rollup"} if r53_mfs else {}),
             **({"reported_notice_client_fund_scope_basis":"explicit combined managed client and fund threshold disclosure; not manager beneficial ownership or fund-level allocations"} if client_fund_scope else {}),
             **({"reported_fund_adviser_scope_basis":"explicit numbered footnote: declarant is investment adviser for funds and aggregates other managed positions; not beneficial owner or additive fund positions"} if fund_adviser_scope else {}),
             **({"reported_excluded_client_amount_footnote":exclusion_footnote[0],
                 "reported_excluded_client_share_equivalent_count":exclusion_footnote[1],
                 "reported_excluded_client_amount_basis":"literal attached source footnote reports separate client amount excluded from threshold aggregate; clients retained voting rights; not staged or added"} if exclusion_footnote else {}),
+            **({"reported_sg_effective_and_assimilated_components_nonadditive":sg_components} if sg_components else {}),
             **({"reported_r52_control_scope_components_nonadditive":r52_components,
                 "reported_r52_scope_basis":"exact table corroborates only first-paragraph aggregate; subsidiary or manager rows not separately staged"} if r52_components else {}),
             **({"reported_mixed_direct_indirect_scope_basis":"source says threshold crossing indirectly via controlled entities, aggregate held directly and indirectly; same table corroborates; no beneficial or additive holdings"} if r52_mixed_ubs and r52_components else {}),
