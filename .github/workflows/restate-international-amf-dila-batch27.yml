@@ -1,0 +1,51 @@
+name: FR DILA batch27 exact same-raw scope correction
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/restate-international-amf-dila-batch27.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    if: github.head_ref == 'international-france-dila-batch27-restatement-20261225-r39'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            scripts/restate_amf_dila_batch27.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch27-issue75-stage-51868222699
+          run-id: 51868222699
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Immutable exact same-raw restatement and replay
+        run: PYTHONPATH=scripts python scripts/restate_amf_dila_batch27.py "$RUNNER_TEMP/prior-dila" amf-restatement
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch27-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-restatement/
+          if-no-files-found: error
+          retention-days: 90
