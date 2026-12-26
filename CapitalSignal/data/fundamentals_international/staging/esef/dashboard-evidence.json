@@ -1,7 +1,7 @@
 {
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-25",
-  "status": "two_local_source_candidates_held_no_production",
+  "status": "oim_cache_adapter_implemented_local_admissions_held",
   "prior_sec_staging": {
     "commit": "fa8f567cdea5acd45dbbbabadf2b57364e85ce57",
     "rows": 1875,
@@ -71,12 +71,11 @@
     "max_index_rows": 50000,
     "max_index_bytes": 67108864,
     "latest_run": {
-      "unique_issuer_report_attempted": 1,
-      "issuer_pdf_direct_open_failed": 1,
-      "issuer_pdf_screenshot_failed": 3,
-      "raw_documents_captured": 0,
       "additional_sec_requests": 0,
-      "source_access_method": "indexed official PDF pages; no duplicate SEC source requests; no retry of exhausted ESEF index from prior run"
+      "local_package_listing_reads": 1,
+      "local_package_link_attempts": 1,
+      "raw_documents_captured": 0,
+      "repeat_index_requests": 0
     }
   },
   "gates": {
@@ -89,6 +88,28 @@
     "Index and API raw fetch unavailable in web tool; full roster not frozen; 14 observed records across 11 LEIs and 2 countries only, not 14 unique issuers.",
     "TINC official FSMA LEI and ISIN crosswalk verified; issuer PDF visually reviewed, local OAM publication date/package digest and canonical identity not established. Preserve native EUR IFRS investment entity scope and 2024 comparative as-filed; no CIK or accession fabricated.",
     "No production, canonical merge, scheduling, access, spending, holdings or visibility changes. Shared registry/live dashboard consolidation delegated to #21 supervisor.",
-    "Bpost FY2024–25 official PDF indexed text and FSMA identity reviewed; direct PDF access and three screenshots failed, no original bytes, publication date, prior full vintage or XBRL tags. All 68 held; source-local review only. No additional SEC request."
-  ]
+    "Bpost FY2024–25 official PDF indexed text and FSMA identity reviewed; direct PDF access and three screenshots failed, no original bytes, publication date, prior full vintage or XBRL tags. All 68 held; source-local review only. No additional SEC request.",
+    "Banimmo package listing and regulator LEI observed; package read inaccessible, no OIM data captured. No change to candidate row counts or denominator. All prior 90 local candidate rows checked for unique keys, native EUR and held status."
+  ],
+  "oim_adapter": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/esef/oim-adapter.mjs",
+    "tests": "CapitalSignal/data/fundamentals_international/staging/esef/oim-adapter.test.mjs",
+    "pure_tests_passed": 21,
+    "fixture_rows_not_counted": 5,
+    "exact_real_prior_local_rows_rechecked": {
+      "rows": 90,
+      "distinct_keys": 90,
+      "valid_native_eur": 90,
+      "held": 90
+    },
+    "byte_reader_execution": "not executed; no raw OIM cache bytes available",
+    "new_financial_rows": 0,
+    "new_package_receipts": 1,
+    "package_receipt_path": "CapitalSignal/data/fundamentals_international/staging/esef/BANIMMO-2025-package-receipt.json",
+    "source_docs": [
+      "https://www.xbrl.org/guidance/xbrl-json-tutorial/",
+      "https://filings.xbrl.org/docs/api"
+    ],
+    "limits": "Bounded cached bytes and fact count, exact digest, explicit fiscal windows and currency, namespace-qualified concept/LEI checks, OIM midnight exclusive end conversion, no dimensional/duplicate/unsafe numeric admission, all rows held. No official publication or consolidation inferred."
+  }
 }
