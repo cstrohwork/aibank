@@ -235,6 +235,29 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(len(load(root/'funds'/'history_index.json')['funds']), 60)
 
 
+    def test_registrant_order_stable_after_sorted_seed_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            entries = []
+            for series, cik, value in [('S3', '3', 30), ('S2', '1', 20), ('S1', '1', 10)]:
+                row = fund(series, series, value)
+                row['registrant_cik'] = cik
+                row['registrant_name'] = 'Trust ' + cik
+                file = series + '.json'
+                save(root/'funds'/file, row)
+                entries.append({'file': file})
+            save(root/'funds'/'history_index.json', {'funds': entries})
+            rebuild.rebuild(root)
+            firms = load(root/'history'/'registrants'/'2026-06-30.json')['firms']
+            self.assertEqual([f['registrant_cik'] for f in firms], ['1', '3'])
+            self.assertEqual([f['fund_id'] for f in firms[0]['funds']], ['S1', 'S2'])
+            self.assertEqual(firms[0]['equity_assets_usd'], 30)
+            before = outputs(root)
+            with mock.patch.object(rebuild, 'save', wraps=save) as writer:
+                rebuild.rebuild(root)
+                writer.assert_not_called()
+            self.assertEqual(outputs(root), before)
+
     def test_actual_retained_sample_matches_pinned_legacy_bytes(self):
         # Read-only repository source; both writers operate only in temp dirs.
         # Select bounded, evenly spaced paths across both retained source kinds.
@@ -276,6 +299,17 @@ class ResourceTests(unittest.TestCase):
             legacy_rebuild(previous)
             rebuild.rebuild(candidate)
             expected, actual = outputs(previous), outputs(candidate)
+            self.assertEqual(set(expected), set(actual))
+            # The legacy writer aggregates registrants in insertion order,
+            # which changes when its first output becomes the next seed index.
+            # All other files must match the first legacy pass exactly.
+            for name in sorted(expected):
+                if name.parts[:2] != ('history', 'registrants'):
+                    self.assertEqual(expected[name], actual[name], str(name))
+            # The sorted legacy seed is the canonical ordering oracle. Compare
+            # every byte including registrant amounts and fund membership.
+            legacy_rebuild(previous)
+            expected = outputs(previous)
             self.assertEqual(set(expected), set(actual))
             for name in sorted(expected):
                 self.assertEqual(expected[name], actual[name], str(name))

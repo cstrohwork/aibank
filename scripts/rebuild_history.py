@@ -128,8 +128,9 @@ def rebuild(root=ROOT):
     fund_counts = collections.Counter(date for _, date in funds)
     by_period = collections.defaultdict(dict)
     entry_by_key = {}
-    # Preserve original insertion order of registrant aggregation.
-    for n, ((series, date), (_, _, path)) in enumerate(funds.items(), 1):
+    # Canonical key order makes registrant/fund arrays and floating-point
+    # accumulation stable when a subsequent run seeds from the sorted index.
+    for n, ((series, date), (_, _, path)) in enumerate(sorted(funds.items()), 1):
         data = load(path)
         if n % 1000 == 0:
             progress('fund-materialize', n, start)
