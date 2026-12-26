@@ -52623,5 +52623,95 @@
       "four_bounded_issuer_candidates": 297,
       "scope": "transferable instruments, not all equity"
     }
+  },
+  "release_first_r55": {
+    "as_of": "2026-12-26",
+    "status": "release-first retained source identity QA; not canonical, not approved freeze",
+    "source_gets": 0,
+    "new_source_positions": 0,
+    "canonical_eligible": 0,
+    "coverage_denominators_unchanged": true,
+    "acceptance_authority": "#75 sole canonical owner; #21 sole shared registry/dashboard owner",
+    "dec24_miss_preserved": true,
+    "freeze_deadline": "2027-01-05",
+    "integration_target": "2027-01-29",
+    "owner_deadline": "2027-01-31",
+    "receipts": [
+      {
+        "source_id": "es_cnmv_cis",
+        "portfolio_date": "2026-06-30",
+        "artifact_id": 17665750462,
+        "source_rows": 137592,
+        "listed_equity_source_candidates": 48149,
+        "same_period_name_and_embedded_cusip_candidates": 8211,
+        "first_review_subset": 871,
+        "four_issuer_candidates": 438,
+        "four_issuer_first_review_subset": 66,
+        "canonical_eligible": 0,
+        "receipt_commit": "127d9e2fe6877625a01bae28dbdea74b804a98ef",
+        "receipt_blob": "e5dd3cb65239d736817c623cbbce8829e25df951",
+        "qa_script_blob": "265650ddbf5040ce419dcd7f8cdb75e01a822a3a",
+        "four_scope_pointer_digest": "fdcb2d3c2fb3efd58e7d6aa1ee8a0a3a3702af34ebba8f5c86ceee8abdb8bd22",
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097269858",
+        "gate": "Conditional license (CNMV free-source notice and separate link), typed EUR value-only, source-local manager/fund IDs, same-date SEC CUSIP/name EC/NS witnesses not approved ISIN/class. No shares/public filing/position amendment/trade dates."
+      },
+      {
+        "source_id": "se_fi_ucits",
+        "portfolio_date": "2026-09-30",
+        "artifact_id": 17659563691,
+        "source_rows": 122224,
+        "source_identity_screened": 54270,
+        "same_period_name_and_embedded_cusip_candidates": 6267,
+        "four_issuer_candidates": 160,
+        "canonical_eligible": 0,
+        "receipt_commit": "9734f275f30ca62278d382e09596d9899b9450d8",
+        "receipt_blob": "88ef7ccb0af2ae1d3e6fb18b3af60539c9e3702b",
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097274005",
+        "gate": "Source fund number and instrument ISIN, SEC EC/NS name corroborations only; transferable instruments not all equity, no approved FI/SEC entity crosswalk or dated class/parent."
+      },
+      {
+        "source_ids": [
+          "kr_nps_equity",
+          "nz_super_direct"
+        ],
+        "portfolio_dates": [
+          "2025-12-31",
+          "2026-06-30"
+        ],
+        "artifact_ids": [
+          17693340099,
+          17880955508
+        ],
+        "source_rows": 6758,
+        "source_name_only_candidates": 498,
+        "canonical_eligible": 0,
+        "receipt_commit": "8d9e4ab94ad57e386a3955deaa4646a4e8783f55",
+        "receipt_blob": "ab9f8520a23de3b70842ec19a9c6ea4587e96ff4",
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097282310",
+        "gate": "All name-only and no durable security identifiers; NPS 227 foreign value-only candidates, NZ 141 Dec/130 June direct shares; KRW/NZD values never convertible by inference."
+      },
+      {
+        "source_ids": [
+          "hu_mnb_mbh_monthly_issuer_snapshot",
+          "hu_mnb_mbh_quarterly_reported_shareholders",
+          "hu_mnb_mbh_annual_reported_shareholders",
+          "hu_mnb_otp_quarterly_reported_shareholders"
+        ],
+        "portfolio_dates": [
+          "2025-12-31",
+          "2026-03-31",
+          "2026-06-30",
+          "2026-09-30"
+        ],
+        "retained_artifacts": 10,
+        "total_source_staged": 101,
+        "target_staged": 76,
+        "target_manual_indexed_separate": 5,
+        "legal_holder_date_groups": 33,
+        "canonical_eligible": 0,
+        "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097302129",
+        "gate": "Source named legal and gross capital denominator not beneficial holdings; 7 June MBH literal quantities tie gross denominator only; separate affiliate components and treasury, canonical holders/classes and valid voting denominator unresolved."
+      }
+    ]
   }
 }
