@@ -1,5 +1,7 @@
 """Workspace integration: raw rollback and explicit gzip transport, no network."""
+import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,7 +24,10 @@ assert(cut > 0);
 const path = require("node:path"), rawDir = process.argv[3], reviewDir = process.argv[4];
 const base = JSON.parse(fs.readFileSync(path.join(rawDir,"manifest.json")));
 const compressed = JSON.parse(fs.readFileSync(path.join(reviewDir,"manifest.json")));
-const entry = base.issuers[0], transport = compressed.issuers[0], cik = entry.cik;
+const cik = process.argv[5] || base.issuers[0].cik;
+const entry = base.issuers.find(e=>e.cik===cik), transport = compressed.issuers.find(e=>e.cik===cik);
+assert(entry && transport);
+const replaceEntry = (manifest, replacement) => ({...manifest,issuers:manifest.issuers.map(e=>e.cik===cik?replacement:e)});
 const raw = fs.readFileSync(path.join(rawDir,entry.file));
 const packed = fs.readFileSync(path.join(reviewDir,transport.transport_file));
 const value = JSON.parse(raw);
@@ -62,11 +67,11 @@ async function verify(){
   ]){
     fixture=mutant;await assert.rejects(context.testManifest(),/Unsupported projection transport/);
   }
-  fixture={...base,issuers:[{...entry,...transport}]};
+  fixture=replaceEntry(base,{...entry,...transport});
   await assert.rejects(context.testManifest(),/Invalid projection issuer index/);
   for(const mutation of [{transport_file:"../wrong.gz"},{transport_bytes:0},{transport_sha256:"bad"},
                          {transport_encoding:"br"},{transport_bytes:4194305}]){
-    fixture={...compressed,issuers:[{...entry,...transport,...mutation}]};
+    fixture=replaceEntry(compressed,{...entry,...transport,...mutation});
     await assert.rejects(context.testManifest(),/Invalid projection issuer index/);
   }
   fixture=compressed;requests=[];payload=Buffer.from(packed);payload[10]^=1;
@@ -119,6 +124,68 @@ verify().catch(e=>{console.error(e);process.exitCode=1});
                     str(raw_dir), str(review)], check=True, timeout=25)
                 self.assertEqual((raw_dir / "manifest.json").read_bytes(), index)
                 self.assertEqual((raw_dir / name).read_bytes(), raw)
+
+        # One actual four-issuer generation from the existing sparse-checkout
+        # caches. No network or release. Exercise every selected entry of the
+        # same index, rather than four independent synthetic singletons.
+        import security_fundamentals_db as sf
+        from security_fundamentals_projection import export_projection
+        ciks = ("0001045810", "0000320193", "0001418135", "0000064040")
+        price_dates = dict(zip(ciks, ("2026-01-23", "2025-09-26",
+                                      "2025-12-31", "2025-12-31")))
+        source = ROOT / "CapitalSignal/data/fundamentals"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            inputs = root / "inputs"
+            for kind, suffix in (("companyfacts", ".json.gz"),
+                                 ("filed_statements", ".json")):
+                (inputs / kind).mkdir(parents=True)
+                for cik in ciks:
+                    name = cik + suffix
+                    shutil.copyfile(source / kind / name, inputs / kind / name)
+            shutil.copyfile(source / "market_inputs.json", inputs / "market_inputs.json")
+            revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            snapshot = root / "snapshots"
+            manifest = sf.publish_snapshot(inputs, snapshot, revision)
+            self.assertEqual(manifest["counts"]["issuers"], 4)
+            self.assertEqual(producer.sha((snapshot / manifest["database"]).read_bytes()),
+                             manifest["sha256"])
+            raw_dir, review = root / "raw", root / "review"
+            export_projection(snapshot, raw_dir, ciks, "2026-12-26", price_dates)
+            index = (raw_dir / "manifest.json").read_bytes()
+            raw_manifest = json.loads(index)
+            self.assertEqual({row["cik"] for row in raw_manifest["issuers"]}, set(ciks))
+            result = producer.materialize_review_generation(
+                raw_dir, review, expected_generation=manifest["sha256"],
+                expected_raw_manifest_sha256=producer.sha(index))
+            self.assertEqual(result["verified_roundtrips"], 4)
+            self.assertFalse(result["publication_allowed"])
+            for row in raw_manifest["issuers"]:
+                cik = row["cik"]
+                original = (raw_dir / row["file"]).read_bytes()
+                value = json.loads(original)
+                for frequency in ("annual", "quarterly"):
+                    view = value["views"][frequency]
+                    self.assertEqual(view["normalized"]["cik"], cik)
+                    self.assertGreater(view["normalized"]["coverage"]["available"], 0)
+                    self.assertEqual(len(view["filed"]), 3)
+                    self.assertTrue(all(report["source_url"].startswith(
+                        "https://www.sec.gov/Archives/edgar/data/") for report in view["filed"]))
+                subprocess.run(["node", "--experimental-vm-modules", "-e", script,
+                    str(ROOT / "CapitalSignal/fundamentals/workspace.js"),
+                    str(ROOT / "CapitalSignal/fundamentals/projection-transport.mjs"),
+                    str(raw_dir), str(review), cik], check=True, timeout=25)
+                self.assertEqual((raw_dir / row["file"]).read_bytes(), original)
+            self.assertEqual((raw_dir / "manifest.json").read_bytes(), index)
+            print("FUNDAMENTALS_ACTUAL_WORKSPACE_TRANSPORT " + json.dumps({
+                "source_revision": revision, "generation": manifest["sha256"],
+                "issuer_count": 4, "raw_total_bytes": result["raw_total_bytes"],
+                "review_total_bytes": result["review_total_bytes"],
+                "verified_roundtrips": result["verified_roundtrips"],
+                "publication_allowed": False,
+                "scope": "four existing SEC cache issuers; offline workspace only"
+            }, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
