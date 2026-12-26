@@ -7,7 +7,7 @@
   "integration_target": "2027-01-26",
   "joint_acceptance": "2027-01-31",
   "coverage": {
-    "staged_distinct_issuers": 37,
+    "staged_distinct_issuers": 38,
     "staged_jurisdictions": [
       "AU",
       "BR",
@@ -28,8 +28,8 @@
       "SE",
       "TW"
     ],
-    "staged_rows": 1807,
-    "issuer_periods": 106,
+    "staged_rows": 1843,
+    "issuer_periods": 109,
     "submissions_captures": 0,
     "eligible_global_issuer_denominator": null,
     "local_source_issuer_denominator": null,
@@ -1148,6 +1148,36 @@
       "cache_blob": "95cd11703fe8aeebe1cd42656beac1ab2e147221",
       "submissions_capture_blob": null,
       "independent_release_status": "Producer reconciled; Cayman incorporation, Hong Kong principal executive offices; CNY US GAAP, separate mezzanine equity and restricted-cash basis, ordinary EPS only. Existing normalized cache pinned, overlap not decoded; independent source/digest and bridge admission pending."
+    },
+    {
+      "cik": "0001737806",
+      "issuer": "PDD Holdings Inc.",
+      "jurisdiction": "KY",
+      "form": "20-F",
+      "accession": "0001104659-26-050727",
+      "filed": "2026-04-29",
+      "filing_period_end": "2025-12-31",
+      "accounting_standard": "US GAAP",
+      "reporting_currency": "CNY",
+      "period_ends": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_groups": [
+        "income",
+        "balance",
+        "cashflow"
+      ],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1737806/000110465926050727/pdd-20251231x20f.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1737806/000110465926050727/0001104659-26-050727-index.htm",
+      "stage_commit": "1d336ecd1f81c5e4fd372a25de46fc29ccdff5ba",
+      "stage_blob": "7f7fa008839741fcaee64a58990e2eb6a74d28e0",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001737806/0001104659-26-050727.json",
+      "staged_rows": 36,
+      "cache_blob": "c77e1fda8c25eec50dfa521c2878297ff23cd471",
+      "submissions_capture_blob": null,
+      "independent_release_status": "Producer reconciled; CNY US GAAP, Cayman incorporation and Ireland business address, ordinary-share EPS only, restricted cash and equity-method basis held; cache overlap and independent source/digest/bridge admission pending."
     }
   ],
   "sources": [
@@ -1164,7 +1194,7 @@
         "6-K",
         "6-K/A"
       ],
-      "status": "37 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
+      "status": "38 actual staged economic enterprise receipts; Rio Tinto counted once with two co-filer CIKs; no exact submissions capture. Annual 6-K also staged. Cache-first; shared SEC aggregate limit; no separate acquisition jobs.",
       "basis": "Keep actual IFRS, US GAAP and other basis separate; no FX fallback."
     },
     {
