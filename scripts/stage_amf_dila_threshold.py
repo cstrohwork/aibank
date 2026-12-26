@@ -226,7 +226,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Narrow, independently reviewed source grammars. Preserve all previously
     # interpreted source notices: the exact printed notice + issuer + ISIN gates
     # together with literal clauses and arithmetic below control this recovery.
-    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
     reviewed_artisan = (notice_id=="226C1395" and issuer=="SODEXO" and pdf_isin=="FR0000121220")
     reviewed_ubs = notice_id in ("226C1502","226C1454","226C1357") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
