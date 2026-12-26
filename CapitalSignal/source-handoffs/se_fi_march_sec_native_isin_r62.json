@@ -1,0 +1,79 @@
+{
+  "canonical_eligible": 0,
+  "canonical_writes": 0,
+  "fi_artifact_id": 17680581748,
+  "fi_artifact_sha256": "e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2",
+  "fi_candidates": 16990,
+  "fi_cross_date_literal_variant_hold_subset": {
+    "native_currency_conflict_hold": 207,
+    "no_recovered_native_isin_witness": 308,
+    "sec_category_or_unit_conflict_hold": 2
+  },
+  "fi_distinct_security_isins_by_disposition": {
+    "native_currency_conflict_hold": 370,
+    "no_recovered_native_isin_witness": 1795,
+    "same_date_native_isin_currency_equity_witness_only": 568,
+    "sec_category_or_unit_conflict_hold": 6
+  },
+  "fi_exclusive_dispositions": {
+    "cusip_multiple_native_isins_hold": 0,
+    "isin_multiple_valid_cusips_hold": 0,
+    "multiple_source_isins_hold": 0,
+    "native_currency_conflict_hold": 3343,
+    "no_positive_long_raw_recovery_witness_hold": 0,
+    "no_recovered_native_isin_witness": 8566,
+    "same_date_native_isin_currency_equity_witness_only": 5049,
+    "sec_category_or_unit_conflict_hold": 32
+  },
+  "fi_r61_commit": "208d86498a631d09533c63877c26e95f0e23bde2",
+  "fi_r61_pointer_input_sha256": "f5488bc26f84fa1a5bf3922eaf7a472804f846e94970c8c20ac5271f534b320f",
+  "fi_source_attribution": "Finansinspektionen (FI), portfolio 2026-03-31; archive observed 2026-12-23",
+  "fi_strict_subset_by_disposition": {
+    "native_currency_conflict_hold": 272,
+    "no_recovered_native_isin_witness": 1475,
+    "same_date_native_isin_currency_equity_witness_only": 262,
+    "sec_category_or_unit_conflict_hold": 4
+  },
+  "fi_witness_currency_rows": {
+    "USD": 5049
+  },
+  "fi_witness_funds": 37,
+  "fi_witness_managers": 9,
+  "fi_witness_security_isins": 568,
+  "fi_workflow_run": 51375168159,
+  "local_only_pointer_bytes": 9209884,
+  "local_only_pointer_digest": "f320eb7333a508e8195a8980791a03580666369358c01340a1f7ad58c1d8e473",
+  "new_source_requests": 0,
+  "new_source_rows": 0,
+  "nonadditive_pointer_pairs": 45559,
+  "portfolio_date": "2026-03-31",
+  "schema": "FI-March-SEC-raw-native-ISIN-source-witness-r62",
+  "scope": "Same date security identification witness only, not canonical issuer/security/fund resolution. FI transferable count is not established shares; SEC EC NS Long shows source category and units, not proof of matching FI share basis. FI value SEK vs SEC USD; no value, holder, manager, class, parent or beneficial ownership summation. FI archive time separate from portfolio date; initial filing and latest position-specific amendment unknown. SEC public filing/acceptance preserved separate from portfolio and position-specific dates, which remain unknown. No trade dates. Any ordinary share classification, cross-date variants, cross-fund overlap, issuer/share-class reconciliation and master admission remain #75. Counts are bounded retained source coverage, not market denominator.",
+  "sec_distinct_recovered_native_isins": 15010,
+  "sec_distinct_witness_ordinals": 4291,
+  "sec_march_counts": {
+    "all_march_fund_rows": 31849,
+    "positive_long_ec_ns_with_recovery": 13131,
+    "recovered_raw_native_isin_rows": 30072,
+    "recovered_raw_native_no_hold": 30036,
+    "source_witness_no_hold": 30043
+  },
+  "sec_march_fund_filings": 105,
+  "sec_native_isin_groups_multiple_valid_cusips": 0,
+  "sec_package_manifest_checks": 129,
+  "sec_raw_replay_matches_package": true,
+  "sec_receipt_payload_checks": 4,
+  "sec_valid_cusip_groups_multiple_native_isins": 0,
+  "test_issuer_candidate_dispositions": {
+    "AAPL": {
+      "same_date_native_isin_currency_equity_witness_only": 29
+    },
+    "KDP": {
+      "same_date_native_isin_currency_equity_witness_only": 13
+    },
+    "NVDA": {},
+    "SPGI": {
+      "same_date_native_isin_currency_equity_witness_only": 18
+    }
+  }
+}
