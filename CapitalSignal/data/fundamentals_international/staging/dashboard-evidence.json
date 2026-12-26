@@ -2,22 +2,22 @@
   "assignment": "CS-INTL-FUNDAMENTALS",
   "as_of": "2026-12-25",
   "status": "staging_only_quarantined_pending_independent_review_and_release",
-  "staged_issuers": 38,
-  "staged_reviewed_rows": 1843,
-  "staged_periods": 109,
-  "validated_reconciliations": 898,
+  "staged_issuers": 39,
+  "staged_reviewed_rows": 1875,
+  "staged_periods": 111,
+  "validated_reconciliations": 918,
   "negative_input_tests": 3,
   "production_integrated_rows": null,
   "coverage_denominator": null,
   "inventory_freeze_target": "2027-01-05",
   "production_integration_target": "2027-01-26",
   "joint_acceptance_target": "2027-01-31",
-  "source": "https://www.sec.gov/Archives/edgar/data/1737806/000110465926050727/pdd-20251231x20f.htm",
-  "stage_commit": "1d336ecd1f81c5e4fd372a25de46fc29ccdff5ba",
-  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001737806/0001104659-26-050727.json",
+  "source": "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm",
+  "stage_commit": "d2013e60adc0b69ef10f44fc9544d5ce56ff6ec1",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000718940/0001193125-26-095004.json",
   "release_owner": "#84",
   "limitations": [
-    "37 selected foreign SEC economic enterprises in 18 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
+    "39 selected foreign SEC economic enterprises in 18 jurisdictions only; Rio Tinto DLC counted once; global and country-level denominator not frozen.",
     "Reviewed filed-table lines only, no XBRL tags invented; TSM/SAP cached catalogs had zero statement observations; NVO revenue array empty, other observations not counted.",
     "SAP 2024 cash-flow comparison is amended for interest classification; 8 signed expense/combined capex observations withheld pending canonical scope/sign review.",
     "Native-unit bridge #124 is isolated; no production integration or query acceptance verified.",
@@ -51,7 +51,8 @@
     "Arm native USD US GAAP audited 20-F; separate UK IFRS not mixed; FY2025 PPE comparative finance lease ROU reclassification; compressed cache overlap undecoded and independent admission held.",
     "Vale: 60 reported USD IFRS annual candidates, 33 exact producer reconciliations; held-for-sale cash transfers preserved in arithmetic, pre-FX change withheld, EPS common shareholders not adjusted, no combined PPE/intangible capex. Cache exact blob pinned, overlap not decoded; no independent admission.",
     "Barrick: 44 native reporting USD IFRS audited 40-F exhibit observations, 27 exact arithmetic checks; preserve annual vintage because later 2026 6-K revised 2025 balance figures. Current inventory only; no EBIT, signed expenses or capex/debt substitutions. Exact normalized cache pinned only. Independent source/digest/cache and bridge admission pending.",
-    "Alibaba: 45 CNY US GAAP audited annual observations, 29 exact reconciliations, Cayman incorporation/Hong Kong principal executive offices, separate mezzanine and restricted-cash basis; exclude convenience USD and ADS EPS; cache overlap held."
+    "Alibaba: 45 CNY US GAAP audited annual observations, 29 exact reconciliations, Cayman incorporation/Hong Kong principal executive offices, separate mezzanine and restricted-cash basis; exclude convenience USD and ADS EPS; cache overlap held.",
+    "BCE FY2025 40-F exhibit: 32 CAD IFRS rows, 20 exact producer checks; separate cash and cash equivalent rollforwards; re-presented comparative captions, no synthesized parent earnings, generic cash, operating profit, capex or taxonomy. Cache pinned; independent overlap and release held."
   ],
   "printed_page_correction": {
     "rows": 52,
@@ -691,6 +692,23 @@
         "balance": 12,
         "cashflow": 9
       }
+    },
+    {
+      "cik": "0000718940",
+      "country": "CA",
+      "currency": "CAD",
+      "rows": 32,
+      "stage_commit": "d2013e60adc0b69ef10f44fc9544d5ce56ff6ec1",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000718940/0001193125-26-095004.json",
+      "blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "source": "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm",
+      "status": "Producer reconciled; CAD IFRS FY2024–25, re-presented comparative captions preserved, separate cash/equivalents and parent/common/preferred/NCI scope; cache overlap and independent source/digest/bridge admission pending.",
+      "reconciliations": 20,
+      "group_counts": {
+        "income": 8,
+        "balance": 18,
+        "cashflow": 6
+      }
     }
   ],
   "cache_triage": {
@@ -750,11 +768,11 @@
     ]
   },
   "inventory_seed": {
-    "stage_commit": "118f6a029774dd810173c8852e0b2bea5f462619",
-    "blob": "1a9570f889ff48c54e8856323d796abda2706ae4",
+    "stage_commit": "15431a406ff5d5fa94508aa22cc80975e4a95d51",
+    "blob": "212c2bf86adb616727f9ffaf3018cb67e0aebcc9",
     "path": "CapitalSignal/data/fundamentals_international/staging/source-inventory.json",
     "pinned_receipts_checked": 1,
-    "prior_receipts_retained": 37,
+    "prior_receipts_retained": 38,
     "staged_jurisdictions": 18,
     "source_channels_documented": 8,
     "exact_submissions_captures": 0,
