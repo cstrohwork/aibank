@@ -39,7 +39,9 @@ def metadata(key,raw):
  if dates!=[s['display']] or origins!=['Eredeti']:raise ValueError('unexpected publication/origin')
  if re.search(r'(Módosító dokumentum|Előzmény)\s*:\s*K\d+/',flat):raise ValueError('unexpected linked amendment; lineage review required')
  return dict(record_id=key,attachment_id=s['attachment'],source_url=urls(key)[0],attachment_url=urls(key)[1],source=s['source'],reported_issuer_name=s['issuer'],issuer_registry_id=s['registry'],document_origin='Eredeti',related_source_record_id=None,publication_display_local=s['display'],source_document_publication_date=datetime.strptime(s['display'],'%Y.%m.%d. %H:%M:%S').date().isoformat(),publication_display_timezone=None,raw_metadata_sha256=sha(raw),raw_metadata_bytes=len(raw))
-def flattext(t):return ' '.join(unicodedata.normalize('NFC',t).split())
+def flattext(t):
+ # Normalize only the exact source-observed embedded hyphen variant in a known corporate label.
+ return ' '.join(unicodedata.normalize('NFC',t).replace('Co\x02Investment','Co-Investment').replace('Co\u00adInvestment','Co-Investment').split())
 def ratio(shares,den,pct):
  if abs(Decimal(shares)*100/Decimal(den)-Decimal(pct))>Decimal('0.0051'):raise ValueError('share denominator percentage mismatch')
 def otp_text(t):
@@ -103,6 +105,8 @@ def stage(f,root):
  src=f['source'];asof=f['portfolio_as_of_date'];sid=stable_id('source',src,f['record_id'],f['raw_pdf_sha256'],f['raw_metadata_sha256'])
  payload=enc(f)
  doc=dict(source_document_id=sid,source=src,jurisdiction='HU',source_record_id=f['record_id'],source_url=f['source_url'],source_sha256=sha(payload),raw_source_sha256=f['raw_pdf_sha256'],raw_source_bytes=f['raw_pdf_bytes'],raw_metadata_sha256=f['raw_metadata_sha256'],raw_metadata_bytes=f['raw_metadata_bytes'],source_payload_kind='transformed_redacted_factual_extract',attribution=f['reported_issuer_name']+' original quarterly issuer report via MNB OAM; transformed factual extract',license_url=HOME,license_status='conditional accurate attributed factual reuse; no framing or raw third-party documents',source_frequency='quarterly_issuer_report',frequency='quarterly_issuer_report',coverage_type='issuer_reported_major_shareholder_scope_not_beneficial_or_fund_portfolio',source_document_origin=f['document_origin'],related_source_record_id=None,original_public_filing_date=f['source_document_publication_date'],original_public_filing_scope='this_report_not_first_position_disclosure',source_document_publication_date=f['source_document_publication_date'],source_document_publication_display=f['publication_display_local'],source_document_publication_display_timezone=None,latest_position_specific_amendment_date=None,portfolio_as_of_date=asof,retrieved_at=f['retrieved_at'],source_vintage_available_from=f['retrieved_at'],source_scope_row_denominators=f['scope_row_denominators'],reported_gross_capital_shares=f['reported_gross_capital_shares'],market_denominator=None)
+ if f.get('source_validation_method'):
+  doc.update(source_validation_method=f['source_validation_method'],raw_pdf_table_parser_verified=False,source_payload_kind='transformed_indexed_official_factual_extract',raw_hash_scope='prior_failed_acquisition_transport_only_not_verified_raw_table',indexed_witness_urls=f['indexed_witness_urls'],source_vintage_available_from=f['retrieved_at'])
  # Distinct reported scopes, not additive securities. Group IDs intentionally separate from scope-level position IDs.
  ents={};secs={};positions=[];quarantines=[]
  for i,r in enumerate(f['reported_rows'],1):
