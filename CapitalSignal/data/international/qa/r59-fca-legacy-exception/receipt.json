@@ -1,0 +1,140 @@
+{
+  "coverage_reconciliation": {
+    "canonical_eligible": 0,
+    "historical_inventory_claimed_staged": 214,
+    "historical_inventory_selected": 220,
+    "legacy_claim_outside_retained_pins": 1,
+    "legacy_explicit_hold_not_stage_verified": 1,
+    "marketwide_denominator": null,
+    "new_positions": 0,
+    "new_source_gets": 0,
+    "note": "220 selected accounting = 213 retained staged + 6 unresolved + 1 legacy exception; do not claim 214 verified typed positions.",
+    "retained_censored": 15,
+    "retained_numeric": 198,
+    "retained_pinned_selected": 219,
+    "retained_stage_quarantined": 213,
+    "retained_stage_verified": 213,
+    "retained_unresolved_selected": 6
+  },
+  "deadlines": {
+    "dec24_missed": true,
+    "integration": "2027-01-29",
+    "owner": "2027-01-31",
+    "source_inventory": "2027-01-05"
+  },
+  "jurisdiction": "GB",
+  "legacy_claim_only_not_a_position": {
+    "entities": 1,
+    "fixture_is_original_source": false,
+    "issuer_isin_literal_in_historical_test_fixture_only": "GB00B0SWJX34",
+    "misnamed_portfolio_date": "2026-12-04",
+    "positions": 1,
+    "quarantined": 0,
+    "reported_attached_voting_pct": "5.05",
+    "reported_attached_voting_rights": "24138668",
+    "reported_issuer_name": "London Stock Exchange Group PLC",
+    "reported_notifier_name": "BlackRock, Inc.",
+    "reported_total_voting_pct": "7.84",
+    "reported_total_voting_rights_including_instruments": "37577278",
+    "securities": 1,
+    "status_as_of": "2026-12-22T23:10:00-05:00"
+  },
+  "legacy_reported_source_sha256_not_reverified": "720ca833b8386e2dd3510d2edf8e375911fb7c4545505e4ef3ac522c8eec6a49",
+  "next_action": "Keep original vintage intact; #75 hold identified source record irrespective reported hash variation; locate already-authorized original retained source bytes, independently verify exact SHA and reparse typed threshold semantics, resolve class and legal notifier lineage before any acceptance. Do not substitute test fixture or reacquire under release-first directive. No canonical write.",
+  "purpose": "Exclude one historically reported FCA TR-1 sample from the typed release cohort until original bytes, lineage and identity are proven",
+  "rights": {
+    "acceptable_use_policy_url": "https://data.fca.org.uk/artefacts/NSM_General_AUP.pdf",
+    "conditions": "NSM terms (2020-03-19) permit lawful use/store/copy/distribution of filed content including lawful commercial use subject to terms/AUP; no branding/endorsement, public home link only. Preserve internal record IDs/hashes; redact raw documents and personal contacts.",
+    "raw_redistributed": false,
+    "state": "conditional",
+    "terms_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf"
+  },
+  "schema": "international-source-exception-receipt-v1",
+  "source": "fca_nsm_tr1",
+  "source_home": "https://data.fca.org.uk/#/nsm/nationalstoragemechanism",
+  "source_record_id": "e33a21d2-c685-47c2-b0ed-b21350a9d730",
+  "typed_exception_metadata_not_released": {
+    "aggregation_eligibility": "none",
+    "beneficial_ownership": null,
+    "canonical_eligible": false,
+    "canonical_holder_id": null,
+    "canonical_security_id": null,
+    "coverage_type": "threshold_disclosure_not_full_portfolio",
+    "date_evidence_basis": "historical committed status and staging note; no raw reparse",
+    "disposition": "hold_prior_source_missing_original_bytes_and_date_alias",
+    "frequency": "event_driven",
+    "issuer_notified_date": "2026-12-07",
+    "latest_position_specific_amendment_date": null,
+    "market_denominator": null,
+    "market_value": null,
+    "native_currency": null,
+    "ordinary_share_denominator": null,
+    "original_public_filing_date": null,
+    "parent_id": null,
+    "portfolio_as_of_date": null,
+    "public_document_date": "2026-12-08",
+    "record_class": "event_driven_threshold_rights_not_full_portfolio",
+    "retrieved_at": null,
+    "shares": null,
+    "source_position_verified": false,
+    "threshold_crossing_date": "2026-12-04",
+    "trade_date": null
+  },
+  "verified_inputs": {
+    "artifact_listing_scope": "head health run only worker-health.json; head stage run 51252745353 no retained artifact, original smoke test reported as local; R58 independent corpus excluded the row",
+    "git_blob_pins": {
+      "adapter.py": [
+        "7c912e418927d28ef122c5a8d57bd0effab0de33",
+        "scripts/international_ownership_stage.py",
+        "97df34645b5d25b61071cfe76ad7b0d9efe1cf1c"
+      ],
+      "freeze-inventory.json": [
+        "1cc7c297d544ec776ff438fc34e9f8943fefb843",
+        "CapitalSignal/data/international/source-inventory-freeze-candidate-20261223.json",
+        "be46e23aeba530d75c2881a093c6fd086aa15d1a"
+      ],
+      "legacy-inventory.json": [
+        "7c912e418927d28ef122c5a8d57bd0effab0de33",
+        "CapitalSignal/data/international/source-inventory.json",
+        "b9ab6c19ad5f7ed53e0abd7c3aa5be682ad897b3"
+      ],
+      "r58-pins.json": [
+        "0b5e993a77d9717ebf6a8e37b248270a8c3185d4",
+        "CapitalSignal/data/international/qa/r58-fca-retained-corpus/pins.json",
+        "122bafbbc68db81b3e98a00d148310feaa267f52"
+      ],
+      "r58-receipt.json": [
+        "0b5e993a77d9717ebf6a8e37b248270a8c3185d4",
+        "CapitalSignal/data/international/qa/r58-fca-retained-corpus/receipt.json",
+        "5237b6be9815b3b472eb4be14dcc7c0405fb2960"
+      ],
+      "staging.md": [
+        "7c912e418927d28ef122c5a8d57bd0effab0de33",
+        "CapitalSignal/INTERNATIONAL_OWNERSHIP_STAGING.md",
+        "777c050d4f16d37dd71f6888386beee14e8f0cfe"
+      ],
+      "status.json": [
+        "67e55d3696dc418ea3becbccd5c1bc23c3e808d9",
+        "CapitalSignal/data/international/staging/status.json",
+        "4e09d60d6419f0e76799fec600545a95d50ed21c"
+      ],
+      "tests.py": [
+        "7c912e418927d28ef122c5a8d57bd0effab0de33",
+        "tests/test_international_ownership_stage.py",
+        "4af030fbd657326e606ceba66a437b0f0de25ef4"
+      ]
+    },
+    "health_artifact": {
+      "artifact_id": 17630330972,
+      "members": [
+        "worker-health.json"
+      ],
+      "run_id": 51252745312,
+      "sha256": "891d4166e3519715d1e898c825196f75fc98e82cf282519646c7df518b92bab8",
+      "zip_crc": "pass"
+    },
+    "historical_claim_documents_verified": true,
+    "original_source_sha_verified": false,
+    "source_raw_html_or_exact_legacy_stage_bundle_located": false
+  }
+}
