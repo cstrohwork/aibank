@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "status": "independent_source_review_accepted_not_production",
+  "issuer_cik": "0001067491",
+  "accession": "0001193125-26-270520",
+  "stage": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/0001067491/0001193125-26-270520.json",
+    "commit": "864524fd2e703d36f888bdafe7cf5474a7188fa7",
+    "git_blob_sha": "5e815a42c230d7b0ebfb1b4c266add39bb86168a"
+  },
+  "source": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/infy-20260331.htm",
+    "index_url": "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/0001193125-26-270520-index.htm",
+    "rendered_lines": [
+      "5794–5848",
+      "5858–5900",
+      "6013–6075"
+    ],
+    "filing_date": "2026-06-15",
+    "accepted_display": "2026-06-15 11:03:56",
+    "period_end": "2026-03-31"
+  },
+  "review": {
+    "rows": 56,
+    "matched": 56,
+    "distinct_metric_periods": 56,
+    "currency": "USD",
+    "periods": [
+      "2024-03-31",
+      "2025-03-31",
+      "2026-03-31"
+    ],
+    "scope": "IFRS consolidated USD presentation currency, not converted. Parent profit/equity and ordinary-share EPS map to separately scoped bridge metrics. FY2024 balance not presented. No ADS price or weighted-average share inference.",
+    "withheld_metrics": [
+      "cash_change",
+      "capital_expenditure"
+    ],
+    "catalog_coverage": "unverified",
+    "production_verified": false,
+    "bridge_execution": "pending exact fixture replay, actual submissions capture and reviewed generation load",
+    "expected_display_values_2026_2025_2024": {
+      "revenue": [
+        20158,
+        19277,
+        18562
+      ],
+      "gross_profit": [
+        6079,
+        5872,
+        5587
+      ],
+      "operating_income": [
+        4085,
+        4071,
+        3834
+      ],
+      "pretax_income": [
+        4506,
+        4447,
+        4346
+      ],
+      "net_income_consolidated": [
+        3316,
+        3162,
+        3169
+      ],
+      "net_income_attributable_to_parent": [
+        3313,
+        3158,
+        3167
+      ],
+      "eps_basic": [
+        0.81,
+        0.76,
+        0.77
+      ],
+      "eps_diluted": [
+        0.8,
+        0.76,
+        0.76
+      ],
+      "current_assets": [
+        10912,
+        11359
+      ],
+      "assets": [
+        16446,
+        17419
+      ],
+      "property_plant_equipment": [
+        1406,
+        1497
+      ],
+      "current_liabilities": [
+        5516,
+        5012
+      ],
+      "liabilities": [
+        6606,
+        6164
+      ],
+      "equity_attributable_to_parent": [
+        9786,
+        11205
+      ],
+      "equity_including_noncontrolling": [
+        9840,
+        11255
+      ],
+      "operating_cash_flow": [
+        4039,
+        4351,
+        3148
+      ],
+      "investing_cash_flow": [
+        10,
+        -361,
+        -708
+      ],
+      "financing_cash_flow": [
+        -4485,
+        -2875,
+        -2116
+      ],
+      "cash_fx_effect": [
+        -84,
+        -27,
+        -32
+      ],
+      "cash_begin": [
+        2861,
+        1773,
+        1481
+      ],
+      "cash_end": [
+        2341,
+        2861,
+        1773
+      ]
+    }
+  },
+  "normalized_cache_review": {
+    "path": "CapitalSignal/data/fundamentals/companyfacts/0001067491.json.gz",
+    "git_blob_sha": "fbbfd761efcad29ae6c0b6537e857b111f720c6b",
+    "retrieved_at": "2026-12-22T17:23:09.539867+00:00",
+    "concept_catalog_version": 3,
+    "observations": 9,
+    "financial_statement_observations": 0,
+    "matching_metric_unit_period_observations": 0,
+    "notes": "Gzip decoded locally and Git blob SHA independently recomputed; all nine retained observations are DEI shares outstanding, including FY2026 same accession. Not evidence of absence in full SEC Companyfacts; no new SEC acquisition. No equivalence between DEI shares and EPS or balance sheet share basis."
+  }
+}

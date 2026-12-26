@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "status": "independent_source_review_matched_identity_and_semantics_hold_not_production",
+  "issuer_cik": "0000863064",
+  "co_filer_ciks": [
+    "0000887028"
+  ],
+  "accession": "0001628280-26-009531",
+  "stage": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/0000863064/0001628280-26-009531.json",
+    "commit": "3758f5fc8d4364dd9f3ff635b75da165caf404bf",
+    "git_blob_sha": "1ce907eb76cb6f2f7ebb1ab1d519568f91fecbc3"
+  },
+  "source": {
+    "income": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/R2.htm",
+    "balance": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/R7.htm",
+    "cashflow": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/R5.htm",
+    "identity": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/R9.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/863064/000162828026009531/0001628280-26-009531-index.htm",
+    "co_filer_index": "https://www.sec.gov/Archives/edgar/data/887028/000162828026009531/0001628280-26-009531-index.htm",
+    "filing_date": "2026-02-19",
+    "accepted_display": "2026-02-19 10:19:58"
+  },
+  "review": {
+    "rows": 41,
+    "matched": 41,
+    "distinct_metric_periods": 41,
+    "expected_display_values_2025_2024_2023": {
+      "revenue": [
+        57638,
+        53658,
+        54041
+      ],
+      "operating_income": [
+        14936,
+        15653,
+        14823
+      ],
+      "pretax_income": [
+        14568,
+        15615,
+        13785
+      ],
+      "net_income_consolidated": [
+        10249,
+        11574,
+        9953
+      ],
+      "current_assets": [
+        21569,
+        19120
+      ],
+      "assets": [
+        128102,
+        102786
+      ],
+      "property_plant_equipment": [
+        84310,
+        68573
+      ],
+      "equity_including_noncontrolling": [
+        67024,
+        57965
+      ],
+      "operating_cash_flow": [
+        16832,
+        15599,
+        15160
+      ],
+      "investing_cash_flow": [
+        -19335,
+        -9594,
+        -6962
+      ],
+      "financing_cash_flow": [
+        2789,
+        -7094,
+        -5277
+      ],
+      "cash_fx_effect": [
+        95,
+        -99,
+        -23
+      ],
+      "cash_change": [
+        381,
+        -1188,
+        2898
+      ],
+      "cash_begin": [
+        8484,
+        9672,
+        6774
+      ],
+      "cash_end": [
+        8865,
+        8484,
+        9672
+      ]
+    },
+    "currency": "USD",
+    "scale": 1000000,
+    "independent_cash_flow_residuals": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "scope": "Dual-listed group treated as a single economic enterprise under IFRS; PLC and Limited each have separate security/share bases. Do not present group as PLC-only or count it twice.",
+    "bridge_admission": "held pending explicit shared enterprise alias and scope-preserving query contract; preserve group-level reporting vs individual security share basis. Cash change includes FX; begin/end net overdrafts; preserve explicit bases, never assume pre-FX or balance sheet cash equivalence.",
+    "catalog_coverage": "unverified",
+    "production_verified": false
+  },
+  "normalized_cache_review": {
+    "path": "CapitalSignal/data/fundamentals/companyfacts/0000863064.json.gz",
+    "git_blob_sha": "105c1637b132a985b35660ca502bcc8cceb833d0",
+    "retrieved_at": "2026-12-22T17:21:54.663865+00:00",
+    "observations": 10,
+    "financial_statement_observations": 0,
+    "matching_metric_unit_period_observations": 0,
+    "notes": "Gzip decoded locally and Git blob SHA independently recomputed. Ten DEI shares-only observations are PLC shares, not group EPS denominator or group equity market value. Co-filer cache reported absent in staging; no assertion about full SEC Companyfacts."
+  }
+}

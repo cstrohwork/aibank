@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "status": "independent_source_values_matched_bridge_contract_blocked_not_production",
+  "issuer_cik": "0001306965",
+  "accession": "0001628280-26-017024",
+  "stage": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+    "commit": "7c5eb20caf8c112baa3f0515230846274e814a14",
+    "git_blob_sha": "de648c3f4758159a4a2774bcb28bdbebf0b8e16f"
+  },
+  "source": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
+    "index_url": "https://www.sec.gov/Archives/edgar/data/1306965/0001628280-26-017024-index.htm",
+    "printed_pages": [
+      "214",
+      "215",
+      "217"
+    ],
+    "filing_date": "2026-03-12",
+    "accepted_display": "2026-03-12 08:06:26",
+    "period_end": "2025-12-31"
+  },
+  "review": {
+    "rows": 59,
+    "matched": 59,
+    "distinct_metric_periods": 59,
+    "currency": "USD",
+    "periods": [
+      "2023-12-31",
+      "2024-12-31",
+      "2025-12-31"
+    ],
+    "scope": "Native USD annual, parent attribution and ordinary share EPS (not ADS); balance current subtotals include held-for-sale; no FY2023 balance in this accession.",
+    "expected_display_values_2025_2024_2023": {
+      "revenue": [
+        266886,
+        284312,
+        316620
+      ],
+      "research_and_development": [
+        1170,
+        1099,
+        1287
+      ],
+      "pretax_income": [
+        29756,
+        29922,
+        32627
+      ],
+      "income_tax_expense": [
+        11637,
+        13401,
+        12991
+      ],
+      "net_income_consolidated": [
+        18119,
+        16521,
+        19636
+      ],
+      "net_income_attributable_to_parent": [
+        17837,
+        16094,
+        19359
+      ],
+      "eps_basic": [
+        3.03,
+        2.55,
+        2.88
+      ],
+      "eps_diluted": [
+        3,
+        2.53,
+        2.85
+      ],
+      "current_assets": [
+        107173,
+        127926
+      ],
+      "assets": [
+        370350,
+        387609
+      ],
+      "property_plant_equipment": [
+        185077,
+        185219
+      ],
+      "current_liabilities": [
+        82415,
+        95034
+      ],
+      "liabilities": [
+        195031,
+        207441
+      ],
+      "equity_attributable_to_parent": [
+        174392,
+        178307
+      ],
+      "equity_including_noncontrolling": [
+        175319,
+        180168
+      ],
+      "operating_cash_flow": [
+        42863,
+        54687,
+        54191
+      ],
+      "investing_cash_flow": [
+        -16811,
+        -15155,
+        -17734
+      ],
+      "financing_cash_flow": [
+        -35812,
+        -38435,
+        -38235
+      ],
+      "cash_fx_effect": [
+        866,
+        -761,
+        306
+      ],
+      "cash_change": [
+        -8894,
+        336,
+        -1472
+      ],
+      "cash_begin": [
+        39110,
+        38774,
+        40246
+      ],
+      "cash_end": [
+        30216,
+        39110,
+        38774
+      ]
+    },
+    "withheld_metrics": [
+      "capital_expenditure",
+      "operating_income",
+      "gross_profit",
+      "cost_of_revenue"
+    ],
+    "bridge_contract": "14 balance instant starts encoded JSON null; exact candidate bridge validate requires empty string. Do not approve digest for load until producer corrects or reviewed adapter normalizes null without losing source bytes and checks empty-string fact conflicts. No change to the original source data.",
+    "bridge_execution": "not executed; structural mismatch identified by exact code and batch read",
+    "catalog_coverage": "unverified",
+    "production_verified": false
+  }
+}
