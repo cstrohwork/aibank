@@ -154,6 +154,18 @@ def validate(raw, reviewed_blob_sha):
             and currency == "USD" and row["source_scale"] == 1000000
             and barrick_extra.get((group, metric)) == (row["source_label"], row["source_page"])
         )
+        # BCE audited 40-F, CAD millions: exact inventory and goodwill.
+        # Cash and cash equivalents are separate, and no generic cash mapping
+        # or capex/FCF inference is admitted from this batch.
+        bce_extra = {
+            ("balance", "inventory"): ("Inventory", "8"),
+            ("balance", "goodwill"): ("Goodwill", "8"),
+        }
+        extra_match = extra_match or (
+            cik == "0000718940" and accession == "0001193125-26-095004"
+            and currency == "CAD" and row["source_scale"] == 1000000
+            and bce_extra.get((group, metric)) == (row["source_label"], row["source_page"])
+        )
         if (metric not in GROUPS.get(group, set()) and not extra_match) or not re.fullmatch(r"[A-Z]{3}", currency):
             raise ValueError("unsupported metric or currency")
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
