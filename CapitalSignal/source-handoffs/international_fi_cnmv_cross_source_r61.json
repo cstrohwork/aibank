@@ -1,0 +1,122 @@
+{
+  "CNMV": {
+    "artifact_id": 17665750462,
+    "artifact_sha256": "58cb10aef36c8762b915209e07ce3641c4b6fb96e67976bd479204e1037657e6",
+    "manifest_sha256": "7b513f19b536fb7bfca2762b26591608366ffe04b47d1ab675563f9fe2e6c335",
+    "observed_at": "2026-12-23T12:57:18+00:00",
+    "payload_checks": 6,
+    "raw_sha256": "18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070",
+    "run_id": 51339081200,
+    "stage_counts": {
+      "entities": 2178,
+      "positions": 137592,
+      "quarantined": 89443,
+      "securities": 137592,
+      "source_documents": 1
+    }
+  },
+  "CNMV_R60_pointer_sha256": "13c06525038471da376cd1bd045cafbaa19ebca371392475c9ad7903e0471876",
+  "CNMV_R60_verifier_commit": "8a535a41c283e50f1e6be32f5341b53347f9167a",
+  "FI": {
+    "artifact_id": 17685804446,
+    "artifact_sha256": "3210d0f15efbbf99ea114dc5410515469d265a2075218f42e12e81924bd9d1e5",
+    "manifest_sha256": "0737772b0a319cc3396b4665c805398e93a97c22ec93fc7f5e8d16ae477ea4d5",
+    "observed_at": "2026-12-23T17:01:46+00:00",
+    "payload_checks": 6,
+    "raw_sha256": "9cae0a74489f846f29bb7069fd951c758234b179f70436f029d096dd2901f4d9",
+    "run_id": 51388883251,
+    "stage_counts": {
+      "entities": 810,
+      "positions": 122262,
+      "quarantined": 42078,
+      "securities": 122262,
+      "source_documents": 1
+    }
+  },
+  "as_of": "2026-06-30",
+  "canonical_eligible": 0,
+  "canonical_writes": 0,
+  "counts": {
+    "CNMV_R60_candidate_rows": 3623,
+    "CNMV_cash_members": 2,
+    "CNMV_class_ISIN_appearing_as_FI_investment_ISIN": {
+      "FI_Fondandel_rows": 0,
+      "FI_rows": 0,
+      "shared_identifiers": 0
+    },
+    "CNMV_registry_members": 2,
+    "CNMV_registry_portfolios": 2086,
+    "CNMV_valid_cash_security_ISINs": 20025,
+    "FI_instrument_category_counts": {
+      "DerivatinstrumentSamtTeknikerOchInstrument": 5629,
+      "Fondandel": 2042,
+      "Penningmarknadsinstrument": 2469,
+      "\u00d6verl\u00e5tbartV\u00e4rdepapper": 112122
+    },
+    "FI_raw_security_vs_CNMV_R60_candidate": {
+      "left_rows": 25860,
+      "right_rows": 3216,
+      "shared_exact_identifiers": 804
+    },
+    "FI_reported_fund_ISIN_appearing_as_CNMV_investment_ISIN": {
+      "cash_rows": 0,
+      "fund_category_literal_rows": 0,
+      "shared_identifiers": 0
+    },
+    "FI_valid_security_ISINs": 15031,
+    "all_valid_security_ISIN_overlap": {
+      "left_rows": 73160,
+      "right_rows": 61603,
+      "shared_exact_identifiers": 5385
+    },
+    "four_issuer_literal_ISIN_counts": {
+      "AAPL": {
+        "CNMV_R60_candidate": 20,
+        "CNMV_raw_cash": 245,
+        "FI_raw": 139
+      },
+      "KDP": {
+        "CNMV_R60_candidate": 0,
+        "CNMV_raw_cash": 13,
+        "FI_raw": 44
+      },
+      "NVDA": {
+        "CNMV_R60_candidate": 38,
+        "CNMV_raw_cash": 343,
+        "FI_raw": 150
+      },
+      "SPGI": {
+        "CNMV_R60_candidate": 6,
+        "CNMV_raw_cash": 94,
+        "FI_raw": 66
+      }
+    },
+    "manager_identity_comparison": {
+      "CNMV_LEI_tags": 0,
+      "CNMV_local_manager_keys": 93,
+      "FI_reported_manager_numbers_for_valid_LEIs": 47,
+      "FI_valid_LEI_literals": 81,
+      "comparable_cross_registry_manager_identifiers": 0,
+      "reason": "CNMV registry contains local manager type/number only; no comparable LEI, don't compare local identifiers or names, no manager or parent mapping.",
+      "same_manager_and_security_count": null
+    },
+    "same_period_exact_fund_ISIN_vs_class_ISIN": {
+      "CNMV_R60_candidate_holder_classes": 149,
+      "CNMV_class_ISINs": 3532,
+      "CNMV_portfolios": 0,
+      "FI_fund_ISINs": 689,
+      "FI_fund_numbers": 0,
+      "all_shared_id_count": 0,
+      "candidate_class_exact_intersection": 0
+    }
+  },
+  "dates": {
+    "initial_public_filing": null,
+    "latest_position_amendment": null,
+    "trade": null
+  },
+  "new_economic_rows": 0,
+  "new_source_requests": 0,
+  "policy": "Literal bounded checks only. Shared security ISIN is not holder/portfolio overlap; even identical fund class ISIN does not prove portfolio allocations. Fund instrument holdings are possible fund-of-funds edges, not lookthrough or ordinary shares. No names, parent, manager, beneficial mapping, cross-country deduplication or aggregation. FI attributed retained source, CNMV conditional rights, no raw redistribution; all held #53/#75. Not a full population or no-overlap proof.",
+  "schema": "cross-regulator-source-native-overlap-r61"
+}
