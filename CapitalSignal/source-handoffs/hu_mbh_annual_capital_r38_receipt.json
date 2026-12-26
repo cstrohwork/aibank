@@ -1,0 +1,107 @@
+{
+  "schema": "hu_mbh_annual_capital_r38_v1",
+  "pr": 349,
+  "head_sha": "c985ce73898a12d26374469654d80a9d9ad6d096",
+  "workflow_run_id": 51861452514,
+  "job_id": 160337164325,
+  "workflow_conclusion": "failure",
+  "artifact_id": 17877043793,
+  "artifact_bytes": 17985,
+  "artifact_sha256": "24c4d9ec4d99d2bfe4c6ba027ffe194f2a23bef8f891a0e1dfaccc136bc6cbe3",
+  "artifact_expires_at": "2027-03-25T23:03:26Z",
+  "receipt_sha256": "7b568114226ce8b7505267e7ccd8faad1917e166c9de776d8d6b2df2abb05889",
+  "original_preflight": {
+    "pr": 345,
+    "run_id": 51860816438,
+    "job_id": 160335143059,
+    "source_requests": 0,
+    "source_stage_skipped": true
+  },
+  "canonical_eligible": 0,
+  "canonical_merge_performed": false,
+  "elapsed_seconds": 20.833,
+  "failed": [
+    {
+      "error": "ValueError: capital share class absent/ambiguous",
+      "raw_metadata_bytes": 22172,
+      "raw_metadata_sha256": "fd1e4a3be8586ed8fc94f9e341e16434d1e46cb933efd226614e7e6995ecff01",
+      "raw_pdf_bytes": 238379,
+      "raw_pdf_sha256": "b234463d0b5d5004e8b570f66624105f9a1c8f8041216b1c5f4b2645deba19cf",
+      "record_id": "K176952/2026"
+    },
+    {
+      "error": "ValueError: capital share class absent/ambiguous",
+      "raw_metadata_bytes": 22172,
+      "raw_metadata_sha256": "36f7f0307c9de3fc7260001c6c5fb201a36243a6edda56d4ac000d23a47e9081",
+      "raw_pdf_bytes": 284912,
+      "raw_pdf_sha256": "21fa8e08dc00d7869edb2b154358354656c58961a7b940dd6aa95d88a704edbf",
+      "record_id": "K330407/2026"
+    }
+  ],
+  "market_denominator": null,
+  "maximum_network_attempts": 16,
+  "raw_payload_redistributed": false,
+  "selected_documents": 4,
+  "source_requests": 8,
+  "staged": [
+    {
+      "actual_as_of_date": "2025-12-31",
+      "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K180315/2026&id=906065",
+      "bundle": "mnb_mbh_annual_issuer_ownership/7019e9d90a5011220ffe8ca6b5ecf93864dbc80181a32ed8f943d2519e84c460",
+      "counts": {
+        "entities": 7,
+        "positions": 7,
+        "quarantined": 10,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "178c2cadb6112c40962628401dd20d69190a04b8c24ee4005a33c21d70b5acca",
+      "origin": "Eredeti",
+      "raw_metadata_bytes": 25970,
+      "raw_metadata_sha256": "47a7960ff0666e9467fd921ecf9aac83ca7c43b5fd5ed9525a9934d9aa822a76",
+      "raw_pdf_bytes": 3116770,
+      "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d",
+      "record_id": "K180315/2026",
+      "related_document_id": "K210489/2026",
+      "source_document_publication_date": "2026-04-02",
+      "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K180315/2026",
+      "source_vintage_available_from": "2026-12-25T23:03:55.162755+00:00"
+    },
+    {
+      "actual_as_of_date": "2025-12-31",
+      "attachment_url": "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K210489/2026&id=909449",
+      "bundle": "mnb_mbh_annual_issuer_ownership/e2c7323b436ae493cf61cb97896aa9d0da65816ccfa412f8e739d7baf4082b93",
+      "counts": {
+        "entities": 7,
+        "positions": 7,
+        "quarantined": 10,
+        "securities": 1,
+        "source_documents": 1
+      },
+      "manifest_sha256": "75ab114ca41ff6d305613c287986200ecbc37cfe61b77731d6d393c95b537d83",
+      "origin": "Módosított",
+      "raw_metadata_bytes": 29569,
+      "raw_metadata_sha256": "0436101b0a629dd8c018455e56a02035bc2567bb4f7dbe22c5c63dceda0f2523",
+      "raw_pdf_bytes": 3116770,
+      "raw_pdf_sha256": "fd0ed8d58639ca4a49e2a5e9b1981b0cd67044d890b87a75c7cd8dcd5ad1d89d",
+      "record_id": "K210489/2026",
+      "related_document_id": "K180315/2026",
+      "source_document_publication_date": "2026-04-21",
+      "source_url": "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K210489/2026",
+      "source_vintage_available_from": "2026-12-25T23:04:01.459545+00:00"
+    }
+  ],
+  "verified_source_documents": 2,
+  "source_position_observations": 14,
+  "unique_same_asof_reported_name_groups": 7,
+  "quarantine_entries": 20,
+  "capital_reference_documents_staged": 0,
+  "zip_crc_verified": true,
+  "replayed_exact_bundles": 2,
+  "all_payload_hash_checks": 12,
+  "prior_cross_archive_manifest_count": 9,
+  "prior_cross_archive_payload_hash_checks": 54,
+  "source_only": true,
+  "source_raw_pdf_redistributed": false,
+  "limitations": "Two document vintages, identical original/modified PDF bytes; 7 same-date legal holder groups, no incremental unique names over monthly, no position-specific amendment or inferred trade date. Annual nominal HUF is not market value. Capital two documents parser failed closed; no source reacquisition."
+}
