@@ -1,0 +1,42 @@
+name: Taiwan BLF r48 corrected 2022H2 national pension insurance ranked source stage
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/verify-blf-2022h2-r48-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-tw-blf-2022h2-r48-recovery-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Source scope guards
+        run: python -m unittest discover -s tests -p test_tw_blf_2022h2_r48.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: blf-r48-issue75-51924814473
+          run-id: 51924814473
+          github-token: ${{ github.token }}
+          path: /tmp/blf-r48
+      - name: Exactly one corrected source GET then stage
+        run: |
+          if ! command -v pdftotext; then sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y -qq poppler-utils; fi
+          command -v pdftotext
+          python scripts/stage_tw_blf_2022h2_r48.py acquire /tmp/blf-r48
+          python scripts/stage_tw_blf_2022h2_r48.py stage /tmp/blf-r48
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blf-r48-recovered-issue75-${{ github.run_id }}
+          path: /tmp/blf-r48
+          if-no-files-found: warn
+          retention-days: 90
