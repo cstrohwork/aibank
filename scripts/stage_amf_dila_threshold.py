@@ -242,8 +242,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     reviewed_fdj = notice_id=="226C1501" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"
     # Four exact single-declaration GSI notices; the cited parent did not
     # cross, so only the individual crossing can be emitted.
-    reviewed_gsi_single = ((notice_id in ("226C1278","226C1270") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
-        or (notice_id in ("226C1277","226C1269") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
+    reviewed_gsi_single = ((notice_id in ("226C1278","226C1270","226C1258") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+        or (notice_id in ("226C1277","226C1269","226C1255") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
+    reviewed_crcam=(notice_id=="226C1257" and issuer=="PATRIMOINE ET COMMERCE" and pdf_isin=="FR0011027135")
+    reviewed_castor=(notice_id=="226C1260" and issuer=="VINCI" and pdf_isin=="FR0000125486")
     start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj else START
     starts = list(start_pat.finditer(flat))
     if not starts:
@@ -548,6 +550,28 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             if not individual_addressed:
                 reject("reviewed_single_individual_non_crossing_scope_not_corroborated",declaration_ordinal=i)
                 continue
+        # Two exact independently reviewed records with explicit source scopes.
+        # The cooperative's single controlled company corroborates, but is
+        # not added to, the cooperative's nonadditive threshold aggregate.
+        crcam_verified=bool(reviewed_crcam and len(starts)==1 and m[1] and holder
+            and re.match(r"^, la société coopérative Caisse Régionale de Crédit Agricole Mutuel de Centre France \(CRCAM\) \(1, avenue de la Libération, 63000 Clermont Ferrand\) a déclaré avoir franchi en hausse, le "+DATE+r", indirectement par l['’]intermédiaire de la société CACF Investissements Fonciers qu['’]elle contrôle,",fragment)
+            and re.search(r"détenir indirectement,",fragment.split("Ce franchissement de seuil",1)[0]))
+        castor_verified=bool(reviewed_castor and len(starts)==1 and m[1] and holder
+            and re.match(r"^, la société Amundi Asset Management1 \(91-93 boulevard Pasteur, 75015 Paris\) agissant pour le compte du FCPE Castor VINCI dont elle assure la gestion, a déclaré avoir franchi en baisse, le "+DATE+r",",fragment)
+            and re.search(r"et détenir,",fragment.split("Ce franchissement de seuil",1)[0])
+            and len(re.findall(r"(?m)^\s*1 Amundi est une société anonyme détenue à 70% par le groupe Crédit Agricole\. Amundi Asset Management est contrôlée par",text))==1
+            and re.search(r"Amundi et agit en toute indépendance vis-à-vis du groupe Crédit Agricole",text))
+        if (reviewed_crcam and not crcam_verified) or (reviewed_castor and not castor_verified):
+            reject("reviewed_cooperative_or_named_fund_scope_not_corroborated",declaration_ordinal=i)
+            continue
+        if crcam_verified:
+            name="Caisse Régionale de Crédit Agricole Mutuel de Centre France"
+            legal_form="société coopérative"
+            legal_basis="source expressly identifies cooperative and controlled-company threshold scope; no canonical parent"
+        if castor_verified:
+            name="FCPE Castor VINCI"
+            legal_form="FCPE"
+            legal_basis="named employee investment fund scope, manager declares solely on its behalf; no manager beneficial position or canonical parent"
         if not legal_form and not ms and not ubs and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
@@ -619,6 +643,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
             continue
         cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
+        # Both exact table lines must corroborate the printed cooperative
+        # aggregate; the controlled-company name spans three layout lines.
+        if crcam_verified:
+            tables=re.findall(r"(?m)^\s*SAS CACF\s*\n\s*("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*\n\s*Investissements Fonciers\s*$",text)
+            total=re.findall(r"(?m)^\s*Total CRCAM\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if (len(tables)!=1 or len(total)!=1 or not re.search(r"(?m)^\s*Actions\s{2,}% capital\s{2,}Droits de vote\s{2,}% droits de vote\s*$",text)
+                or any((qty(n),Decimal(p.replace(",",".")),qty(v),Decimal(w.replace(",",".")))!=(shares,cp,voting,vp) for n,p,v,w in tables+total)):
+                reject("reviewed_cooperative_controlled_table_not_corroborated",declaration_ordinal=i)
+                continue
         cdc_components = None
         if cdc:
             # Retain only exact literal source components as a witness to the
@@ -900,12 +933,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             and len(re.findall(r"(?m)^\s*1 Contrôlée par la société T\. Rowe Price Group, Inc qui ne détient pas de participation ou n['’]intervient pas pour son compte\.\s*$",text))==1)
         if vega_verified:
             fund_scope=vega[3].strip()
+        if castor_verified:
+            fund_scope="FCPE Castor VINCI"
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
             **({"reported_legal_form": legal_form} if legal_form else {}),
             **({"reported_legal_qualifier": legal_basis} if legal_basis else {}),
-            "entity_type":"reported_fund_declarant_unresolved" if parvus else "reported_legal_entity_declarant","canonical_entity_id":None,
+            "entity_type":"reported_fund_declarant_unresolved" if parvus or castor_verified else "reported_legal_entity_declarant","canonical_entity_id":None,
             "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
             "notification_group_id":notice,"source_document_id":source_id,
@@ -932,6 +967,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_declarant_managed_fund_scope_basis":"explicit FMR LLC holding company for independent group, acting for funds in numbered note; not beneficial holdings; no allocations inferred",
                 "reported_position_specific_denominator_footnote":2,"reported_position_specific_denominator_basis":"source numbered footnote explicitly shared at this date and at present; initial threshold and supplemental scope not additive"} if reviewed_fmr_shared else {}),
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
+            **({"reported_fund_type_as_printed":"FCPE","reported_fund_declaration_manager_name":"Amundi Asset Management","reported_fund_declaration_manager_basis":"source expressly names manager acting for FCPE Castor VINCI only; manager is not holder observation or additive firm position"} if castor_verified else {}),
+            **({"reported_cooperative_controlled_scope_label":"SAS CACF Investissements Fonciers","reported_cooperative_controlled_scope_basis":"single controlled-company table equals cooperative total; no separate holding, no inferred parent"} if crcam_verified else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_fund_type_as_printed":"FCPE","reported_manager_legal_identity_evidence_url":"https://annuaire-entreprises.data.gouv.fr/entreprise/353690514",
                 "reported_manager_control_basis":"numbered source note reports BPCE control and expressly independent action; no canonical parent or additive firm holding inferred"} if vega_verified else {}),
@@ -947,7 +984,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_excluded_client_amount_footnote":exclusion_footnote[0],
                 "reported_excluded_client_share_equivalent_count":exclusion_footnote[1],
                 "reported_excluded_client_amount_basis":"literal attached source footnote reports separate client amount excluded from threshold aggregate; clients retained voting rights; not staged or added"} if exclusion_footnote else {}),
-            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope or cdc_components else {}),
+            **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope or cdc_components or crcam_verified else {}),
             **({"reported_control_scope_components_nonadditive":cdc_components,
                 "reported_public_institution_identity_evidence_url":"https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019300481",
                 "reported_control_scope_components_basis":"exact source direct/two controlled rows corroborate printed total; separate source footnotes identify control and SICAV manager; not separate holdings, beneficial identity or canonical parent links"} if cdc_components else {}),
