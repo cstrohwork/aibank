@@ -1,0 +1,58 @@
+{
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-26",
+  "prior_evidence": "https://github.com/cstrohwork/aibank/blob/fundamentals/uk-greggs-interim-20261226/CapitalSignal/data/fundamentals_international/staging/uk/dashboard-evidence-interim-20261226.json",
+  "new_batch": {
+    "issuer": "Canadian Natural Resources Limited",
+    "cik": "0001017413",
+    "country": "CA",
+    "source": "https://www.sec.gov/Archives/edgar/data/1017413/000101741326000018/cnq-20251231.htm",
+    "accession": "0001017413-26-000018",
+    "filing_date": "2026-03-26",
+    "accepted_at": "2026-03-25 19:28:55",
+    "commit": "e4af5199b250a47db6f965198e88b023383994c5",
+    "blob": "e61a238151596761f44b2c3ec20761b7a6f54bf6",
+    "path": "CapitalSignal/data/fundamentals_international/staging/0001017413/0001017413-26-000018.json",
+    "rows": 49,
+    "additional_held_unmapped_rows": 4,
+    "checks": 25,
+    "max_residual_cad": 0,
+    "distinct_issuer_periods": 3,
+    "cache_blob": "cb0b0bcb18f28c949fb36b2dc230b34ba9ebb6d7",
+    "cache_overlap": "not decoded",
+    "canonical_admissions": 0
+  },
+  "combined_candidate_observations": 2332,
+  "combined_distinct_issuer_periods": 123,
+  "combined_producer_arithmetic_checks": 1074,
+  "sec": {
+    "rows": 1924,
+    "enterprises": 40,
+    "jurisdictions": 18
+  },
+  "local": {
+    "rows": 408,
+    "source_lei_count": 3,
+    "canonical_admissions": 0
+  },
+  "coverage_denominator": null,
+  "production_integrated_rows": null,
+  "sec_context_only": {
+    "source": "https://www.sec.gov/data-research/statistics-data-visualizations/reporting-issuers",
+    "period": "2025 Q4–2026 Q3",
+    "foreign_domiciled_exchange_listed_companies": 1184,
+    "adr_issuers": 369,
+    "not_denominator": "Different security-type methodology; not a 20-F/40-F CIK-level roster or eligible global universe. No coverage percentage computed."
+  },
+  "limitations": [
+    "Source audited tables and index reviewed; raw bytes not hashed, taxonomy/tag not assigned, cache overlap unknown, independent #84 admission required.",
+    "No new Companyfacts retrieval, no production changes, no holdings join; Jan5 actual source roster and denominator open."
+  ],
+  "targets": {
+    "inventory": "2027-01-05",
+    "production": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "release_owner": "#84",
+  "dashboard_owner": "#21"
+}
