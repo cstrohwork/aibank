@@ -26,6 +26,14 @@ class Test(unittest.TestCase):
         self.assertNotIn('classification not reusable',json.dumps(t))
         b=copy.deepcopy(fixture());b[-1][2][5]='7.00'
         with self.assertRaises(s.StageError):s.parse_tables(b,a.ASOF)
+    def test_source_grand_precision_and_blank_percentage(self):
+        r=copy.deepcopy(fixture());r[5][2][4]='6.500101';r[-2][2][6]=''
+        v=s.parse_tables(r,a.ASOF)
+        self.assertEqual(v['global_grand_total']['raw_value'],'6.500101')
+        self.assertIsNone(v['nz_subset_rows'][0]['reported_ownership_pct'])
+        self.assertIsNone(v['nz_subset_rows'][0]['reported_ownership_fraction_raw'])
+        r[3][2][4]='6.500101'
+        with self.assertRaises(s.StageError):s.parse_tables(r,a.ASOF)
     @patch('stage_nzsf_r41.check_workbook',return_value=(b'test',None))
     @patch('stage_nzsf_r41.read_xlsx_rows',side_effect=lambda _:fixture())
     def test_replay_grain_temporal_currency(self,rows,check):
