@@ -234,7 +234,11 @@ def parse(raw_path, descriptor):
                 if status!="Ej aktiv fond" or rows or any(v is not None for v in (nav,cash,other)):raise StageError("unknown inactive-fund structure")
                 counters["inactive_fund_files"]+=1
             else:
-                if not rows or any(v is None for v in (nav,cash,other)):raise StageError("active fund missing holdings or NAV fields")
+                if any(v is None for v in (nav,cash,other)):raise StageError("active fund missing NAV fields")
+                if not rows:
+                    if not reviewed_q1 or fund_number not in {"77691","61037"} or Decimal(nav)!=Decimal(cash)+Decimal(other):
+                        raise StageError("active fund missing holdings")
+                    counters["active_zero_instrument_fund_files"]+=1
                 counters["active_fund_files"]+=1
             sum_mv=sum((Decimal(number(row,"Marknadsvärde_instrument",True)) for row in rows),Decimal(0))
             residual=Decimal(nav)-Decimal(cash)-Decimal(other)-sum_mv if nav is not None else None
