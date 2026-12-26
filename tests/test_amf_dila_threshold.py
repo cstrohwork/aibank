@@ -880,6 +880,51 @@ Au titre de l’article L. 233-9 I, 6° du code de commerce, la société UBS Gr
         with self.assertRaises(ValueError):
             anchored_selection({"results":[b,c]},prior,0)
 
+    def test_r44_fmr_shared_exact_denominator_and_distinct_non_crossing_hold(self):
+        z='''226C1299
+FR0013153541-FS0733
+14 août 2026
+Par courrier reçu le 12 août 2026, la société FMR LLC1 (Example legal address) a déclaré, à titre de régularisation, avoir franchi en baisse, le 3 juin 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, les seuils de 5% du capital et des droits de vote de la société MAISONS DU MONDE et détenir, à cette date, indirectement, 3 199 037 actions MAISONS DU MONDE représentant autant de droits de vote, soit 0,39% du capital et des droits de vote de cette société2,répartis comme suit :
+ Total FMR LLC   3 199 037   0,39
+Ce franchissement de seuils résulte d’une augmentation.
+Le déclarant a précisé détenir, au 12 août 2026, 2 912 403 actions MAISONS DU MONDE représentant autant de droits de vote, soit 0,36% du capital et des droits de vote de cette société2, répartis comme suit :
+ Total FMR LLC   2 912 403   0,36
+1 FMR LLC est une société holding d’un groupe indépendant de sociétés, agissant pour le compte de fonds,
+communément dénommée Fidelity Investments.
+2 Sur la base d'un capital composé, à cette date et à ce jour, de 819 366 150 actions représentant autant de droits de vote, en
+application du 2ème alinéa de l’article 223-11 du règlement général.
+'''
+        row=dict(ROW,identificationsociete_iso_nom_soc='MAISONS DU MONDE',identificationsociete_iso_cd_isi='FR0013153541',uin_dat_amf='2026-08-17T11:00:00+00:00')
+        p,e,s,q,_=self.parse(z,row); self.assertEqual((len(p),len(q)),(1,1))
+        self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],'3199037')
+        self.assertEqual(p[0]['reported_threshold_position_date'],'2026-06-03')
+        self.assertEqual(p[0]['reported_capital_denominator'],'819366150')
+        self.assertEqual(q[0]['reported_additional_threshold_share_equivalent_count'],'2912403')
+        self.assertEqual(q[0]['reported_additional_position_dates'],['2026-08-12'])
+        self.assertIsNone(p[0]['portfolio_as_of_date']); self.assertIsNone(p[0]['ultimate_parent_id'])
+        for bad in (z.replace('à cette date et à ce jour','à ce jour'),z.replace('société2,répartis','société3,répartis'),z.replace('Total FMR LLC   3 199 037','Total FMR LLC   3 199 038'),z.replace('compte de fonds','son propre compte')):
+            p,e,s,q,_=self.parse(bad,row); self.assertFalse(p); self.assertTrue(q)
+
+    def test_r44_fidelity_individual_crossing_not_non_crossing_parent(self):
+        z='''226C1280
+FR0013506730-FS0729
+13 août 2026
+Par courrier reçu le 11 août 2026, la société Fidelity Management & Research Company LLC1 (Example legal address) a déclaré avoir franchi individuellement en baisse, le 6 août 2026, les seuils de 5% du capital et des droits de vote de la société VALLOUREC et détenir individuellement, 12 271 528 actions VALLOUREC représentant autant de droits de vote, soit 4,59% du capital et 4,62% des droits de vote de cette société2.
+Ce franchissement de seuils résulte d’une augmentation.
+À cette occasion, la société FMR LLC3 (Example legal address) n’a franchi aucun seuil et détient, au 6 août 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, 16 849 395 actions VALLOUREC représentant autant de droits de vote, soit 6,31% du capital et 6,34% des droits de vote de cette société2.
+ Fidelity Management & Research Company LLC   12 271 528   4,59   12 271 528   4,62
+ Total FMR LLC   16 849 395   6,31   16 849 395   6,34
+1 Contrôlée par FMR LLC.
+2 Sur la base d'un capital composé de 267 165 720 actions représentant 265 886 457 droits de vote.
+'''
+        row=dict(ROW,identificationsociete_iso_nom_soc='VALLOUREC',identificationsociete_iso_cd_isi='FR0013506730',uin_dat_amf='2026-08-17T11:00:00+00:00')
+        p,e,s,q,_=self.parse(z,row); self.assertEqual((len(p),len(q)),(1,0))
+        self.assertEqual(p[0]['reported_holder_name'],'Fidelity Management & Research Company LLC')
+        self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],'12271528')
+        self.assertIn('reported_individual_threshold_scope_basis',p[0]);self.assertIsNone(p[0]['ultimate_parent_id'])
+        for bad in (z.replace('Contrôlée par FMR LLC.','Autre relation.'),z.replace('n’a franchi aucun seuil','a franchi le même seuil'),z.replace('Company LLC   12 271 528','Company LLC   12 271 529')):
+            p,e,s,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
 if __name__=="__main__":unittest.main()
 
 
