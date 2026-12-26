@@ -709,6 +709,70 @@ Ce franchissement de seuil résulte d’une restitution.
         p,_,_,q,_=self.parse(z.replace("226C1673-FR","226C1663-FR"),row)
         self.assertFalse(p);self.assertEqual(q[0]["reason"],"notice_header_footer_number_conflict_requires_lineage_review")
 
+    def test_reviewed_morgan_address_and_indirect_scope(self):
+        z="""226C1530
+FR0000051807-FS805
+14 septembre 2026
+Par un courrier reçu le 14 septembre 2026, la société Morgan Stanley (c/o The Corporation Trust Company (DE), Corporation Trust Centre, 1209 Orange Street, Wilmington, Delaware DE 19801, Etats-Unis) a déclaré avoir franchi en baisse, le 8 septembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil de 5% du capital de la société TELEPERFORMANCE et détenir, indirectement, 2 919 420 actions TELEPERFORMANCE représentant autant de droits de vote, soit 4,88% du capital et 4,75% des droits de vote de cette société1.
+Ce franchissement de seuil résulte d’une cession.
+1 Sur la base d'un capital composé de 59 874 365 actions représentant 61 482 791 droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="TELEPERFORMANCE",identificationsociete_iso_cd_isi="FR0000051807",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row)
+        self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(p[0]["reported_holder_name"],"Morgan Stanley")
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"2919420")
+        self.assertIn("reported_indirect_control_scope_basis",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("Morgan Stanley","Other Company"),z.replace("1209 Orange","1208 Orange"),z.replace("détenir, indirectement,","détenir, directement,"),z.replace("2 919 420","2 019 420"),z.replace("226C1530","226C1531")):
+            p,_,_,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+    def test_reviewed_swiss_named_business_scope_nonadditive_exact_table(self):
+        z="""226C1502
+FR0013227113-FS0797
+10 septembre 2026
+Par courrier reçu le 8 septembre 2026, la société de droit suisse UBS Group AG - Investment Bank & Global Wealth Management (Bahnhofstrasse 45, CH-8001 Zurich, Suisse) a déclaré avoir franchi en baisse, le 4 septembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil de 5% du capital de la société SOITEC et détenir, indirectement, 1 766 988 actions SOITEC représentant autant de droits de vote, soit 4,93% du capital et 3,95% des droits de vote de cette société1, répartis comme suit :
+                          Actions       % capital        Droits de vote       % droits de vote
+ UBS AG                   1 450 483      4,05          1 450 483      3,24
+ UBS Europe SE            272 242        0,76          272 242        0,61
+ UBS Securities LLC       10 499         0,03          10 499         0,02
+ UBS Switzerland AG       33 764         0,09          33 764         0,08
+ Total UBS Group AG       1 766 988      4,93          1 766 988      3,95
+Ce franchissement de seuil résulte d’une cession.
+1 Sur la base d’un capital composé de 35 814 320 actions représentant 44 783 317 droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="SOITEC",identificationsociete_iso_cd_isi="FR0013227113",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row);self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(len(e),1)
+        self.assertEqual(p[0]["reported_holder_name"],"UBS Group AG - Investment Bank & Global Wealth Management")
+        self.assertEqual(len(p[0]["reported_reviewed_swiss_scope_components_nonadditive"]),4);self.assertIsNone(p[0]["shares"])
+        for bad in (z.replace("272 242","272 241",1),z.replace("Total UBS Group AG","Total"),z.replace("détenir, indirectement,","détenir, directement,"),z.replace("Investment Bank & Global Wealth Management","Investment Bank")):
+            p,_,_,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+    def test_reviewed_individual_fdj_sections_and_parent_conflict(self):
+        z="""226C1501
+FR0013451333-FS0796
+10 septembre 2026
+1. Par courrier reçu le 9 septembre 2026, la société Goldman Sachs International (Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni) a déclaré avoir franchi individuellement en baisse, le 3 septembre 2026, le seuil de 5% des droits de vote de la société FDJ UNITED et détenir, à cette date, individuellement, 13 352 864 actions FDJ UNITED représentant autant de droits de vote, soit 7,21% du capital et 4,99% des droits de vote de cette société1.
+Ce franchissement de seuil résulte d’une cession.
+A cette occasion, la société The Goldman Sachs Group, Inc. (Example) a précisé n’avoir franchi aucun seuil et détient, au 3 septembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, 13 807 653 actions FDJ UNITED représentant autant de droits de vote, soit 7,45% du capital et 5,16% des droits de vote.
+ Goldman Sachs International     13 352 864     7,21    13 352 864    4,99
+ Total Goldman Sachs Group, Inc.  13 807 653     7,45    13 807 653    5,16
+Au titre de l’article L. 233-9 I, 6° du code de commerce.
+1 Sur la base d'un capital composé de 185 270 000 actions représentant 267 389 703 droits de vote.
+2. Par un courrier reçu le 10 septembre 2026, la société Goldman Sachs International (Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni) a déclaré avoir franchi individuellement en hausse, le 4 septembre 2026, le seuil de 5% des droits de vote de la société FDJ UNITED et détenir, individuellement, 14 586 264 actions FDJ UNITED représentant autant de droits de vote, soit 7,87% du capital et 5,46% des droits de vote de cette société1.
+Ce franchissement de seuil résulte d’une acquisition.
+A cette occasion, la société The Goldman Sachs Group, Inc. (Example) a précisé n’avoir franchi aucun seuil et détient, au 4 septembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, 15 057 253 actions FDJ UNITED représentant autant de droits de vote, soit 8,13% du capital et 5,63% des droits de vote.
+ Goldman Sachs International      14 586 264      7,87     14 586 264      5,46
+ Total Goldman Sachs Group, Inc.   15 057 252      8,13     15 057 253      5,63
+Au titre de l’article L. 233-9 I, 6° du code de commerce.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="FDJ UNITED",identificationsociete_iso_cd_isi="FR0013451333",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row);self.assertEqual(len(p),2);self.assertEqual(len(q),1)
+        self.assertEqual([x["reported_threshold_share_equivalent_count"] for x in p],["13352864","14586264"])
+        self.assertEqual([x["reported_threshold_position_date"] for x in p],["2026-09-03","2026-09-04"])
+        self.assertEqual(q[0]["reason"],"non_crossing_scope_narrative_table_amount_conflict");self.assertEqual(q[0]["reported_table_equivalent_count"],"15057252")
+        self.assertTrue(all(x["reported_holder_name"]=="Goldman Sachs International" and x["ultimate_parent_id"] is None and x["shares"] is None for x in p))
+        for bad in (z.replace("13 352 864     7,21","13 352 863     7,21"),z.replace("4 septembre 2026, le seuil","3 septembre 2026, le seuil"),z.replace("2. Par un courrier","3. Par un courrier")):
+            p,_,_,q,_=self.parse(bad,row);self.assertLess(len(p),2);self.assertTrue(q)
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
