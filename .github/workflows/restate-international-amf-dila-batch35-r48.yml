@@ -1,0 +1,69 @@
+name: FR DILA batch35 restatement and bounded batch36
+on:
+  pull_request:
+    types: [opened]
+    paths: ['.github/workflows/restate-international-amf-dila-batch35-r48.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-france-dila-batch35-restate-batch36-20261226-r48'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            scripts/stage_amf_dila_batch28.py
+            scripts/stage_amf_dila_batch29.py
+            scripts/stage_amf_dila_batch30.py
+            scripts/stage_amf_dila_batch31.py
+            scripts/stage_amf_dila_batch32.py
+            scripts/stage_amf_dila_batch33.py
+            scripts/stage_amf_dila_batch34.py
+            scripts/restate_amf_dila_batch35.py
+            scripts/stage_amf_dila_batch35.py
+            scripts/stage_amf_dila_batch36.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch35-issue75-stage-51918623612
+          run-id: 51918623612
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Four pinned corrections, exact same-raw replay, zero GET
+        run: PYTHONPATH=scripts python scripts/restate_amf_dila_batch35.py "$RUNNER_TEMP/prior-dila" amf-handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch35-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Next disjoint bounded source batch, only after exact same-raw correction
+        run: PYTHONPATH=scripts python scripts/stage_amf_dila_batch36.py amf-handoff amf-next
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch36-issue75-stage-${{ github.run_id }}
+          path: amf-next/
+          if-no-files-found: warn
+          retention-days: 90
