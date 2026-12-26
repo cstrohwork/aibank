@@ -109,7 +109,7 @@ def parse_page(text,spec,equity_text=None):
     combined=scope!='outsourced_domestic_equity'
     # Preserve entire raw-layout page as evidence. A separate, geometry-limited
     # extraction removes the adjacent bonds column in the 2023H1 edition only.
-    basis_ok = BASIS in cp or (combined and '占全部股票' in cp and '占全部債券' in cp and '十大個股' in cp and '十大債券' in cp and cp.count('投資比率(%)')==2) or (not combined and '占全部股票十大個股投資比率(%)' in cp)
+    basis_ok = BASIS in cp or (combined and '占全部股票' in cp and '占全部債券' in cp and '十大個股' in cp and '十大債券' in cp and cp.count('投資比率')==2 and cp.count('(%)')==2) or (not combined and '占全部股票十大個股投資比率(%)' in cp)
     if HOLDERS[holder] not in cp or compact(title) not in cp or '112年6月30日' not in cp or not basis_ok or '不含ETF' not in cp or '受益憑證' not in cp:
         raise StageError('page/holder/date/weight basis/exclusion mismatch '+str(page)+' '+repr(cp[:350]))
     if combined and ('十大債券' not in cp or '占全部債券' not in cp or equity_text is None):
