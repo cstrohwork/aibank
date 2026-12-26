@@ -1,0 +1,49 @@
+{
+  "as_of": "2026-12-26",
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "issues": [
+    57,
+    84,
+    21
+  ],
+  "branch": "fundamentals/suncor-annual-20261226",
+  "stage_commit": "c824fda3b60e821b2f30b8cbd36a703b3ca591e7",
+  "stage_blob": "18be7ced07d8fdff51064b9e84e8bb4116e75a27",
+  "source": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/su-20251231xex99d2.htm",
+  "source_index": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/0001104659-26-020411-index.htm",
+  "cache_blob": "cedad8069eca6b53f603300ab3af7d6982211dad",
+  "cache_financial_rows": 0,
+  "cache_dei_share_rows": 9,
+  "new_candidate_rows": 34,
+  "new_unmapped_held_rows": 62,
+  "new_issuer_periods": 2,
+  "new_sec_enterprises": 1,
+  "new_zero_residual_arithmetic_checks": 25,
+  "stage_readback_exact": true,
+  "prior_reported": {
+    "candidate_rows": 2332,
+    "issuer_periods": 123,
+    "producer_checks": 1074,
+    "sec_enterprises": 40,
+    "unresolved_local_leis": 3,
+    "reference": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8090167461"
+  },
+  "cumulative_producer_only": {
+    "candidate_rows": 2366,
+    "issuer_periods": 125,
+    "producer_checks": 1099,
+    "sec_enterprises": 41,
+    "unresolved_local_leis": 3,
+    "limitation": "Arithmetic increment over prior receipt; not independent full recount or canonical admissions."
+  },
+  "global_eligible_denominator": null,
+  "local_eligible_denominator": null,
+  "production_verified": false,
+  "source_budget": "No fresh Companyfacts/submissions requests; reviewed one new filing and filing index, reused pinned Git cache.",
+  "next": "#84 independently verify source and bridge; especially cash change before FX vs after FX; preserve source-line FX separately, no generic revenue from revenues and other income, no derived filed liability subtotal. #21 consolidate dashboard/registry evidence. No production writes.",
+  "deadlines": {
+    "inventory": "2027-01-05",
+    "integration": "2027-01-26",
+    "acceptance": "2027-01-31"
+  }
+}
