@@ -12,6 +12,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import tempfile
 import unittest
 
@@ -42,12 +43,13 @@ def read_file(path, limit):
     return data
 
 
-def probe(directory):
+def _probe(directory, output=None):
     """Check the raw generation, then measure a byte-exact gzip alternative.
 
     Count a hypothetical complete transport index too, not just bundles.
     Each raw byte sequence is hashed and checked before compression and after
-    decompression. No files are written; no cache or manifest is altered.
+    decompression. With output, write only to an exclusive candidate directory;
+    never alter the source cache or manifest.
     """
     directory = pathlib.Path(directory)
     if directory.is_symlink() or not directory.is_dir():
@@ -88,6 +90,10 @@ def probe(directory):
         restored = gzip.decompress(compressed)
         if restored != raw or sha(restored) != digest:
             raise ValueError("lossless transport roundtrip failed: " + cik)
+        if len(compressed) > MAX_BUNDLE:
+            raise ValueError("compressed bundle exceeds decoder bound: " + cik)
+        if output is not None:
+            (output / (name + ".gz")).write_bytes(compressed)
         transport_rows.append(dict(row, transport_file=name + ".gz",
                                    transport_bytes=len(compressed),
                                    transport_sha256=sha(compressed),
@@ -105,6 +111,16 @@ def probe(directory):
     candidate_index = encoded(candidate)
     raw_bytes = raw_total + len(raw_index)
     candidate_bytes = gzip_total + len(candidate_index)
+    if output is not None:
+        if len(candidate_index) > MAX_MANIFEST or candidate_bytes > PUBLIC_BUDGET:
+            raise ValueError("candidate exceeds reviewed manifest or public budget")
+        # Verify persisted bytes before making the candidate index visible.
+        for row in transport_rows:
+            payload = read_file(output / row["transport_file"], MAX_BUNDLE)
+            if len(payload) != row["transport_bytes"] or sha(payload) != row["transport_sha256"]:
+                raise ValueError("persisted compressed bundle mismatch: " + row["cik"])
+        # Experimental index name prevents accidental use by the current v1 site.
+        (output / "experimental-transport-index.json").write_bytes(candidate_index)
     return {
         "generation": generation,
         "raw_manifest_sha256": sha(raw_index),
@@ -123,6 +139,31 @@ def probe(directory):
         "candidate_within_budget": candidate_bytes <= PUBLIC_BUDGET,
         "scope": "lossless gzip size experiment for supplied generation only; not a deployed format or full-universe estimate",
     }
+
+
+def probe(directory):
+    """Read-only measurement; retain the existing production failure behavior."""
+    return _probe(directory)
+
+
+def materialize_candidate(directory, output):
+    """Build an offline, non-deployable candidate without overwriting anything.
+
+    The directory is exclusively created and removed on any validation failure.
+    No candidate index is visible until every bundle is verified and the full
+    candidate fits the unchanged reviewed budget. Never point at production.
+    """
+    source = pathlib.Path(directory).resolve(strict=True)
+    output = pathlib.Path(output)
+    target = output.resolve()
+    if source == target or source in target.parents or target in source.parents:
+        raise ValueError("candidate must be outside the source tree")
+    output.mkdir(exist_ok=False)
+    try:
+        return _probe(pathlib.Path(directory), output)
+    except BaseException:
+        shutil.rmtree(output)
+        raise
 
 
 class ProbeTests(unittest.TestCase):
@@ -159,6 +200,40 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result, probe(self.root))
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.root.iterdir()})
 
+    def test_materialized_candidate_matches_exact_estimate_and_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = pathlib.Path(tmp) / "candidate"
+            before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+            estimate = probe(self.root)
+            self.assertEqual(materialize_candidate(self.root, target), estimate)
+            index = json.loads((target / "experimental-transport-index.json").read_bytes())
+            row = index["issuers"][0]
+            packed = (target / row["transport_file"]).read_bytes()
+            self.assertEqual(gzip.decompress(packed), self.raw)
+            self.assertEqual(sha(packed), row["transport_sha256"])
+            self.assertEqual(sum(p.stat().st_size for p in target.iterdir()), estimate["candidate_total_bytes"])
+            self.assertFalse((target / "manifest.json").exists())
+            self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.iterdir()})
+            with self.assertRaises(FileExistsError):
+                materialize_candidate(self.root, target)
+            self.assertEqual(sha((target / row["transport_file"]).read_bytes()), row["transport_sha256"])
+
+    def test_candidate_failure_cleans_only_exclusive_output(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            target = pathlib.Path(tmp) / "candidate"
+            with patch(__name__ + ".PUBLIC_BUDGET", 1):
+                with self.assertRaisesRegex(ValueError, "reviewed manifest or public budget"):
+                    materialize_candidate(self.root, target)
+            self.assertFalse(target.exists())
+            self.assertTrue((self.root / self.name).is_file())
+            (self.root / self.name).write_bytes(self.raw[:-1] + b"x")
+            with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+                materialize_candidate(self.root, target)
+            self.assertFalse(target.exists())
+            with self.assertRaisesRegex(ValueError, "outside the source tree"):
+                materialize_candidate(self.root, self.root / "candidate")
+
     def test_corrupted_source_rejected(self):
         (self.root / self.name).write_bytes(self.raw[:-1] + b"x")
         with self.assertRaisesRegex(ValueError, "integrity mismatch"):
@@ -187,15 +262,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=pathlib.Path, nargs="?")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--candidate-output", type=pathlib.Path,
+                        help="exclusive offline output; never a production release")
     args = parser.parse_args()
     if args.self_test:
         result = unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(ProbeTests))
         if not result.wasSuccessful():
             raise SystemExit(1)
+    if args.candidate_output and not args.directory:
+        parser.error("--candidate-output requires a source directory")
     if args.directory:
+        result = (materialize_candidate(args.directory, args.candidate_output)
+                  if args.candidate_output else probe(args.directory))
         print("FUNDAMENTALS_TRANSPORT_BUDGET_PROBE " +
-              json.dumps(probe(args.directory), sort_keys=True), flush=True)
+              json.dumps(result, sort_keys=True), flush=True)
     elif not args.self_test:
         parser.error("projection directory or --self-test required")
 
