@@ -1,0 +1,46 @@
+name: Verify FI Sweden 2024 Q3 bounded historical UCITS vintage
+on:
+  pull_request:
+    types: [opened]
+    paths: ['.github/workflows/verify-international-fi-2024q3-r51.yml']
+permissions:
+  contents: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-fi-history-2024q3-20261226-r51'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fi_ucits.py
+            scripts/fetch_fi_ucits_vintage.py
+            tests/test_fi_ucits.py
+            tests/test_fetch_fi_ucits_vintage.py
+      - name: Test fail-closed source and immutable stage
+        run: python -m unittest discover -s tests -p 'test_*fi_ucits*.py' -v
+      - name: Acquire exact one authorized archive and validate checkpoint
+        run: |
+          set -euo pipefail
+          mkdir -p fi-handoff
+          python scripts/fetch_fi_ucits_vintage.py 2024Q3 fi-handoff/capture > "$RUNNER_TEMP/descriptor-first.json"
+          python scripts/fetch_fi_ucits_vintage.py 2024Q3 fi-handoff/capture > "$RUNNER_TEMP/descriptor-replay.json"
+          cmp "$RUNNER_TEMP/descriptor-first.json" "$RUNNER_TEMP/descriptor-replay.json"
+      - name: Stage and replay
+        run: |
+          python scripts/stage_fi_ucits.py fi-handoff/capture/source.zip fi-handoff/capture/descriptor.json fi-handoff/staged fi-handoff/receipt.json
+          python scripts/stage_fi_ucits.py fi-handoff/capture/source.zip fi-handoff/capture/descriptor.json fi-handoff/staged "$RUNNER_TEMP/receipt-replay.json"
+          cmp fi-handoff/receipt.json "$RUNNER_TEMP/receipt-replay.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fi-2024q3-issue75-stage-${{ github.run_id }}
+          path: fi-handoff/
+          if-no-files-found: warn
+          retention-days: 90
