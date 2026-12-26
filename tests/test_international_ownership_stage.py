@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -253,6 +254,64 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             self.assertEqual(manifest["counts"]["positions"], 0)
             self.assertEqual(manifest["counts"]["quarantined"], 1)
             self.assertEqual((output / "source.html").read_bytes(), source.read_bytes())
+            self.assertEqual(manifest["schema_version"], MODULE.THRESHOLD_SCHEMA_VERSION)
+            source.write_bytes(fixture)
+            args = argparse.Namespace(
+                input_html=str(source), output_root=str(Path(tmp) / "typed"),
+                source_url="https://example.gov.uk/tr1", source_record_id="test-valid",
+                publication_date=None, latest_amendment_date="2026-12-09",
+                retrieved_at="2026-12-23T00:00:00Z")
+            out = MODULE.stage_fca_html(args)
+            original = {p.name: p.read_bytes() for p in out.iterdir()}
+            doc = json.loads(original["source_documents.jsonl"])
+            pos = json.loads(original["positions.jsonl"])
+            self.assertEqual(json.loads(original["manifest.json"])["schema_version"], MODULE.THRESHOLD_SCHEMA_VERSION)
+            for item in (doc, pos):
+                self.assertIsNone(item["portfolio_as_of_date"])
+                self.assertIsNone(item["original_public_filing_date"])
+                self.assertIsNone(item["latest_position_specific_amendment_date"])
+                self.assertEqual(item["threshold_crossing_date"], "2026-12-04")
+                self.assertEqual(item["issuer_notified_date"], "2026-12-07")
+                self.assertEqual(item["source_document_publication_date"], "2026-12-08")
+                self.assertEqual(item["supplied_position_amendment_date_unverified"], "2026-12-09")
+                self.assertFalse(item["canonical_eligible"])
+            self.assertIsNone(pos["effective_or_transaction_date"])
+            self.assertIsNone(pos["trade_date"])
+            self.assertIsNone(pos["shares"])
+            self.assertEqual(pos["attached_voting_rights"], "24138668")
+            self.assertEqual(pos["total_voting_rights"], "37577278")
+            self.assertIn("withheld", pos["aggregation_eligibility"])
+            args.expected_manifest_sha256 = MODULE.sha256_bytes(original["manifest.json"])
+            args.retrieved_at = "2026-12-24T00:00:00Z"
+            self.assertEqual(MODULE.stage_fca_html(args), out)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in out.iterdir()})
+
+            # A current-document date conflict may not be silently resolved or
+            # promoted to first disclosure. Preserve both actual claims.
+            args.expected_manifest_sha256 = None
+            args.output_root = str(Path(tmp) / "conflict")
+            args.publication_date = "2026-12-10"
+            conflict = MODULE.stage_fca_html(args)
+            conflict_doc = json.loads((conflict / "source_documents.jsonl").read_text())
+            self.assertEqual(conflict_doc["reported_document_publication_date"], "2026-12-08")
+            self.assertEqual(conflict_doc["supplied_document_publication_date"], "2026-12-10")
+            self.assertIsNone(conflict_doc["source_document_publication_date"])
+            self.assertIsNone(conflict_doc["original_public_filing_date"])
+            self.assertEqual(conflict_doc["document_publication_date_status"], "conflicting_reported_and_supplied_dates_held")
+
+            # Build the historical v1 bytes using the unchanged legacy parser
+            # and writer, then verify actual replay path never rewrites them.
+            args.output_root = str(Path(tmp) / "legacy")
+            args.publication_date = None
+            with patch.object(MODULE, "THRESHOLD_SCHEMA_VERSION", MODULE.SCHEMA_VERSION), patch.object(MODULE, "type_threshold_stage"):
+                legacy = MODULE.stage_fca_html(args)
+            old = {p.name: p.read_bytes() for p in legacy.iterdir()}
+            self.assertEqual(json.loads(old["manifest.json"])["schema_version"], MODULE.SCHEMA_VERSION)
+            self.assertEqual(json.loads(old["positions.jsonl"])["portfolio_as_of_date"], "2026-12-04")
+            args.expected_manifest_sha256 = MODULE.sha256_bytes(old["manifest.json"])
+            args.retrieved_at = "2026-12-25T00:00:00Z"
+            self.assertEqual(MODULE.stage_fca_html(args), legacy)
+            self.assertEqual(old, {p.name: p.read_bytes() for p in legacy.iterdir()})
         row = MODULE.parse_fca_tr1_html(fixture)
         self.assertEqual(row["notifier_name"], "BlackRock, Inc.")
         self.assertEqual(row["portfolio_as_of_date"], "2026-12-04")
@@ -426,7 +485,15 @@ class InternationalOwnershipStageTests(unittest.TestCase):
         self.assertEqual(quarantine["reason"], "exact_source_duplicate_held_out")
         self.assertEqual(source["source_last_update_date"], "2026-12-23")
         self.assertEqual(source["coverage_denominator"]["raw_disclosure_components_in_full_export"], 3)
-        self.assertEqual(position["portfolio_as_of_date"], "2026-12-21")
+        self.assertEqual(manifest["schema_version"], MODULE.THRESHOLD_SCHEMA_VERSION)
+        self.assertIsNone(position["portfolio_as_of_date"])
+        self.assertEqual(position["notification_obligation_date"], "2026-12-21")
+        self.assertEqual(position["event_date_basis"], "afm_date_notification_obligation_not_trade_date")
+        self.assertIsNone(position["effective_or_transaction_date"])
+        self.assertIsNone(position["shares"])
+        self.assertIn("reported_share_count_component", position)
+        self.assertFalse(position["canonical_eligible"])
+        self.assertFalse(source["canonical_eligible"])
         self.assertIsNone(position["trade_date"])
         self.assertIsNone(position["original_public_filing_date"])
         self.assertIsNone(position["latest_position_specific_amendment_date"])

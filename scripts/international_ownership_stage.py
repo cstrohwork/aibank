@@ -31,6 +31,7 @@ from xml.etree import ElementTree as ET
 
 
 SCHEMA_VERSION = "international-ownership-stage-v1"
+THRESHOLD_SCHEMA_VERSION = "international-ownership-threshold-stage-v2"
 FCA_SOURCE = "fca_nsm_tr1"
 EAPF_SOURCE = "environment_agency_pension_fund"
 AFM_SOURCE = "afm_substantial_holdings_register"
@@ -159,6 +160,7 @@ def verify_existing_vintage(
     source_document: dict, positions: list[dict], entities: list[dict],
     securities: list[dict], quarantines: list[dict],
     expected_manifest_sha256: str | None = None,
+    schema_version: str = SCHEMA_VERSION,
 ) -> None:
     """Fail closed on damaged or semantically conflicting same-byte replays.
 
@@ -179,7 +181,7 @@ def verify_existing_vintage(
             raise StageError("existing vintage differs from independently pinned manifest SHA-256")
         manifest = json.loads(manifest_bytes.decode("utf-8"))
         if (
-            manifest.get("schema_version") != SCHEMA_VERSION
+            manifest.get("schema_version") != schema_version
             or manifest.get("source") != source_name
             or manifest.get("source_sha256") != sha256_bytes(source_bytes)
             or manifest.get("handoff_owner") != "issue-75-centralized-ownership"
@@ -234,6 +236,66 @@ def verify_existing_vintage(
         raise StageError(f"existing vintage invalid: {destination}") from exc
 
 
+def type_threshold_stage(source_name: str, document: dict, positions: list[dict],
+                         *, reported_publication_date: str | None,
+                         supplied_publication_date: str | None) -> None:
+    """Correct event-grain aliases in fresh threshold vintages only.
+
+    Legacy parser dictionaries are retained for exact v1 replay. A reporting
+    event is not a portfolio date or trade, and rights components are not
+    verified ordinary beneficial shares. No identity or release is inferred.
+    """
+    event = document["portfolio_as_of_date"]
+    document["portfolio_as_of_date"] = None
+    document["canonical_eligible"] = False
+    document["source_grain"] = "threshold_event_rights_not_portfolio"
+    if source_name == FCA_SOURCE:
+        document["threshold_crossing_date"] = event
+        document["reported_document_publication_date"] = reported_publication_date
+        document["supplied_document_publication_date"] = supplied_publication_date
+        conflict = bool(reported_publication_date and supplied_publication_date
+                        and reported_publication_date != supplied_publication_date)
+        document["source_document_publication_date"] = None if conflict else reported_publication_date
+        document["document_publication_date_status"] = (
+            "conflicting_reported_and_supplied_dates_held" if conflict
+            else "reported_current_document_date_not_initial_lineage" if reported_publication_date
+            else "supplied_date_unverified" if supplied_publication_date
+            else "unknown"
+        )
+        document["supplied_position_amendment_date_unverified"] = document["latest_position_specific_amendment_date"]
+    document["original_public_filing_date"] = None
+    document["latest_position_specific_amendment_date"] = None
+    for row in positions:
+        event_date = row["portfolio_as_of_date"]
+        if not event_date or row["effective_or_transaction_date"] != event_date:
+            raise StageError("threshold event date missing or inconsistent; source stage held")
+        if source_name == FCA_SOURCE:
+            if event_date != event or row["effective_date_basis"] != "threshold_crossing_date_disclosed_by_filer":
+                raise StageError("FCA threshold event not reconciled to source document")
+            row["threshold_crossing_date"] = event_date
+            row["issuer_notified_date"] = document["issuer_notified_date"]
+            row["source_document_publication_date"] = document["source_document_publication_date"]
+            row["document_publication_date_status"] = document["document_publication_date_status"]
+            row["supplied_position_amendment_date_unverified"] = document["supplied_position_amendment_date_unverified"]
+            row["aggregation_eligibility"] = "withheld_pending_identity_and_threshold_rights_reconciliation"
+        else:
+            if row["effective_date_basis"] != "afm_date_notification_obligation_not_trade_date":
+                raise StageError("AFM notification-obligation date basis unknown")
+            row["notification_obligation_date"] = event_date
+            row["reported_share_count_component"] = row["shares"]
+        row["event_date_basis"] = row.pop("effective_date_basis")
+        row["portfolio_as_of_date"] = None
+        row["portfolio_as_of_date_basis"] = "not_a_portfolio_disclosure"
+        row["effective_or_transaction_date"] = None
+        row["original_public_filing_date"] = None
+        row["latest_position_specific_amendment_date"] = None
+        row["trade_date"] = None
+        row["shares"] = None
+        row["native_currency"] = None
+        row["canonical_eligible"] = False
+        row["source_grain"] = "threshold_event_rights_not_portfolio"
+
+
 def finalized_bundle(
     output_root: Path,
     source_name: str,
@@ -246,6 +308,8 @@ def finalized_bundle(
     quarantines: list[dict],
     retrieved_at: str,
     expected_manifest_sha256: str | None = None,
+    reported_publication_date: str | None = None,
+    supplied_publication_date: str | None = None,
 ) -> Path:
     if expected_manifest_sha256 is not None and (
         not isinstance(expected_manifest_sha256, str)
@@ -254,14 +318,40 @@ def finalized_bundle(
         raise StageError("expected manifest SHA-256 must be 64 lowercase hexadecimal characters")
     source_sha = sha256_bytes(source_bytes)
     destination = output_root / source_name / source_sha
+    threshold = source_name in (FCA_SOURCE, AFM_SOURCE)
+    schema_version = THRESHOLD_SCHEMA_VERSION if threshold else SCHEMA_VERSION
     if destination.exists():
+        # Preserve original v1 threshold bytes exactly. Selecting the old parser
+        # semantics does not authorize canonical use. The independent manifest
+        # pin (when supplied) is verified before the manifest can select replay.
+        if threshold:
+            try:
+                path = destination / "manifest.json"
+                if destination.is_symlink() or path.is_symlink():
+                    raise StageError("existing vintage must not use a symlink")
+                original = path.read_bytes()
+                if expected_manifest_sha256 is not None and sha256_bytes(original) != expected_manifest_sha256:
+                    raise StageError("existing vintage differs from independently pinned manifest SHA-256")
+                schema_version = json.loads(original.decode("utf-8")).get("schema_version")
+            except (OSError, ValueError, TypeError, AttributeError) as exc:
+                raise StageError("existing threshold vintage manifest invalid") from exc
+            if schema_version not in (SCHEMA_VERSION, THRESHOLD_SCHEMA_VERSION):
+                raise StageError("unknown threshold source vintage schema; held")
+            if schema_version == THRESHOLD_SCHEMA_VERSION:
+                type_threshold_stage(source_name, source_document, positions,
+                                     reported_publication_date=reported_publication_date,
+                                     supplied_publication_date=supplied_publication_date)
         verify_existing_vintage(
             destination, source_name, source_bytes, source_extension, source_document,
-            positions, entities, securities, quarantines, expected_manifest_sha256,
+            positions, entities, securities, quarantines, expected_manifest_sha256, schema_version,
         )
         return destination
     if expected_manifest_sha256 is not None:
         raise StageError("pinned vintage is missing; verification cannot create a replacement")
+    if threshold:
+        type_threshold_stage(source_name, source_document, positions,
+                             reported_publication_date=reported_publication_date,
+                             supplied_publication_date=supplied_publication_date)
 
     output_root.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=f".{source_name}-", dir=output_root))
@@ -285,7 +375,7 @@ def finalized_bundle(
                 "bytes": (temporary / name).stat().st_size,
             }
         manifest = {
-            "schema_version": SCHEMA_VERSION,
+            "schema_version": schema_version,
             "source": source_name,
             "source_sha256": source_sha,
             "retrieved_at": retrieved_at,
@@ -579,6 +669,8 @@ def build_fca_bundle(
         Path(args.output_root), FCA_SOURCE, source_bytes, extension, source_document,
         [position], entities, securities, [], retrieved_at,
         expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
+        reported_publication_date=parsed.get("document_publication_date"),
+        supplied_publication_date=iso_date(args.publication_date, field="publication_date"),
     )
 
 
@@ -626,7 +718,8 @@ def quarantine_fca(args: argparse.Namespace, raw: bytes, extension: str, reason:
                             [], [], [], [{"source_document_id": source_id,
                                          "reason": "ambiguous_share_class_identity",
                                          "detail": reason}], retrieved,
-                            expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None))
+                            expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
+                            supplied_publication_date=iso_date(args.publication_date, field="publication_date"))
 
 
 def column_index(cell_ref: str) -> int:
