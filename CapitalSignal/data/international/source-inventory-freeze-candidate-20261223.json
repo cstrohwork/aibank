@@ -3181,10 +3181,10 @@
         {
           "as_of": "2026-12-25",
           "denominator": 1117,
-          "processed": 302,
+          "processed": 313,
           "scope": "Category 023000, 2026 technical transmission window; mutable catalogue observed across anchored queries",
           "unit": "catalogue_documents",
-          "detail": "302/1117 disjoint originals; 250 nonadditive observations, 230 contributors, 83 held (72 whole,11 partial). Mutable category catalogue, not market universe."
+          "detail": "313/1117 disjoint originals; 260 nonadditive observations, 239 contributors, 85 held (74 whole,11 partial); catalogue not market universe."
         },
         {
           "as_of": "2026-12-23",
@@ -3401,6 +3401,14 @@
           "denominator": 11,
           "processed": 11,
           "detail": "7 nonadditive observations, 7 contributing documents; five held (4 whole/1 partial; six quarantine entries). Two Morgan Stanley exact source observations recovered without source GET; other holds retained, zero canonical."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "catalogue_documents",
+          "scope": "Twenty-ninth anchored selection; 302 prior excluded; same raw exact four row correction",
+          "denominator": 11,
+          "processed": 11,
+          "detail": "10 nonadditive observations from 9 contributing docs, 2 substantive whole holds, 6 issuer ISINs; four source rows recovered offline, no additional source GET or canonical."
         }
       ],
       "evidence_urls": [
@@ -3499,7 +3507,12 @@
         "https://github.com/cstrohwork/aibank/actions/runs/51874371211/artifacts/17881959222",
         "https://github.com/cstrohwork/aibank/pull/366",
         "https://github.com/cstrohwork/aibank/actions/runs/51874858390/artifacts/17883561419",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080856282"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080856282",
+        "https://github.com/cstrohwork/aibank/pull/369",
+        "https://github.com/cstrohwork/aibank/actions/runs/51880902123/artifacts/17885613307",
+        "https://github.com/cstrohwork/aibank/pull/374",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881336299/artifacts/17885113151",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082024907"
       ],
       "frequency": "event-driven",
       "jurisdiction": "FR",
@@ -3507,7 +3520,7 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "302 prior IDs; anchor 646567_20260921 2026-09-21T08:59:51Z offset301 guard 698403c738aa22ed4c43d77b70b288f6fe16b33128acb11fcd99c52a7798afec; no repeat. Preserve exact prior holds incl ISIN conflicts, joint/individual concert and ambiguous Eiffage precise vote/identity linkage; zero canonical.",
+      "next_action": "313 prior IDs; anchor 643370_20260825 2026-08-25T08:18:01Z offset312; guard d83838ed3bc67a0557259983ee397130257bad6d08b367a73227c8b34b9164fa. Preserve two substantive chronology and numerator/denominator holds, prior scope/ISIN conflicts, no repeat.",
       "source_budget": "12 docs/run <=16MiB/document, serial",
       "source_id": "fr_dila_oam",
       "source_kind": "threshold_notifications",
@@ -6111,6 +6124,982 @@
             "head_sha": "fdeb2e6e91017abb04501f743c80df066c811543",
             "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080784010"
           }
+        },
+        {
+          "acquisition_elapsed_seconds": 22.046,
+          "artifact_bytes": 2576807,
+          "artifact_expiry": "2027-03-26T02:03:38Z",
+          "artifact_id": 17885113151,
+          "artifact_sha256": "276170ef60b1d75384f561e2558a554ceba67d704c8975431517b0ccecd61218",
+          "budget_sha256": "51c7a556cd2214fb0bf344545913a05606163a67a5f5df5c699cc8264e169783",
+          "canonical_eligible": 0,
+          "capture_end": "2026-12-26T02:00:34+00:00",
+          "capture_start": "2026-12-26T02:00:16+00:00",
+          "contributing_documents": 9,
+          "cumulative": {
+            "canonical_eligible": 0,
+            "contributing_documents": 239,
+            "denominator": 1117,
+            "nonadditive_threshold_rows": 260,
+            "partially_quarantined_documents": 11,
+            "quarantined_documents": 85,
+            "staged_documents": 313,
+            "wholly_quarantined_documents": 74
+          },
+          "exact_restatement_changes": {
+            "643373_20260825": {
+              "explicit_declaration_received_date": "2026-08-21",
+              "explicit_position_date": "2026-08-18",
+              "new_counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "new_manifest_sha256": "e50cc4631a102af543c13acc5ab496c4249f91eb5f1d116d485598a598e5591c",
+              "old_counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "old_manifest_sha256": "86228b02607fb19ac60b6bca8000f324ec26c1ae4b6b98898cd6fcfe9c0f0c1d",
+              "old_source_raw_sha256": "35cfaab9aaadba02409768bc8873b3907784fe4048727bdcaa1e894ca4bbd7d0",
+              "reported_holder_name": "Morgan Stanley",
+              "reported_nonadditive_share_equivalents": "3005564",
+              "reported_nonadditive_vote_equivalents": "3005564",
+              "source_record_id": "643373_20260825"
+            },
+            "643644_20260827": {
+              "explicit_declaration_received_date": "2026-08-25",
+              "explicit_position_date": "2026-08-19",
+              "new_counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "new_manifest_sha256": "4d30a441c91984946ede12e3fda52f0bc25f8486bd643da5cb03104afd136ced",
+              "old_counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "old_manifest_sha256": "3fba6797fc9823a35b64e589395486ba39783e7e5a24f1ff0c7cef3a1a035804",
+              "old_source_raw_sha256": "ff552a04e3ca3659821b9ff14d71afafd8bb7fde51d00a26c7e909d2cf5683ca",
+              "reported_holder_name": "Morgan Stanley",
+              "reported_nonadditive_share_equivalents": "2977746",
+              "reported_nonadditive_vote_equivalents": "2977746",
+              "source_record_id": "643644_20260827"
+            },
+            "644787_20260904": {
+              "explicit_declaration_received_date": "2026-08-27",
+              "explicit_position_date": "2026-08-21",
+              "new_counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "new_manifest_sha256": "a3dfa15e9de4dfe8bdb20db0efb82a9c9cbc5f7c35c727febffe9712c75c4439",
+              "old_counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "old_manifest_sha256": "4ab0a7fdce2dc1407a436b1f0afc4353b6c55dde88a47aef56d267cc3ec1a2fc",
+              "old_source_raw_sha256": "919c289bb796136c143345c4f345f5237b397e81387773bd19bab3349c642375",
+              "reported_holder_name": "Artisan Partners Limited Partnership",
+              "reported_nonadditive_share_equivalents": "14739821",
+              "reported_nonadditive_vote_equivalents": "15796964",
+              "source_record_id": "644787_20260904"
+            },
+            "644789_20260904": {
+              "explicit_declaration_received_date": "2026-08-25",
+              "explicit_position_date": "2026-08-20",
+              "new_counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "new_manifest_sha256": "a94e27005a9791e40220ff52b23e9261210077efff55deb003bf0faa48bcfdb3",
+              "old_counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "old_manifest_sha256": "119f3f9e09f9266ed73ff71f0bfccf122dbb7f848b378562a868e57a8a933fde",
+              "old_source_raw_sha256": "0f26e42fae4f8e2626bee7810eef976972dac8f9dba94e6ccb35d52065602a4e",
+              "reported_holder_name": "Morgan Stanley",
+              "reported_nonadditive_share_equivalents": "3048258",
+              "reported_nonadditive_vote_equivalents": "3048258",
+              "source_record_id": "644789_20260904"
+            }
+          },
+          "excluded_anchor_id": "646567_20260921",
+          "failed_documents": 0,
+          "head": "6bb77dff6af146f40797ce6e258d68333ae23a16",
+          "independent_manifest_payload_checks": 66,
+          "independent_offline_replay": "passed",
+          "index_captured_at": "2026-12-26T02:00:14+00:00",
+          "index_sha256": "7147ce3cb790ed496161c911c424e27c3a37e51e576114295d08917c9e2677d0",
+          "job_id": 160401134194,
+          "logical_budget": {
+            "catalogue_queries": 1,
+            "document_requests": 11,
+            "duration_seconds": 22.046,
+            "logical_requests": 12,
+            "max_bytes_each": 16777216,
+            "max_source_attempts": 24,
+            "raw_pdf_bytes": 1332333
+          },
+          "maximum_network_attempts": 24,
+          "metadata_bytes": 26167,
+          "new_anchor": "643370_20260825",
+          "new_anchor_offset": 312,
+          "new_anchor_timestamp": "2026-08-25T08:18:01+00:00",
+          "next_guard_sha256": "d83838ed3bc67a0557259983ee397130257bad6d08b367a73227c8b34b9164fa",
+          "nonadditive_threshold_rows": 10,
+          "original_artifact_id": 17885613307,
+          "original_artifact_sha256": "9fe51102655f5a1d21aba1f6c6a6e88a4a5567966d52ea95ace0236c03af76ba",
+          "original_receipt_sha256": "4663a5cd5f9feceee6e9ab82becad8820b8f9f7bbc17af530ca1850809737d1d",
+          "partial_quarantine_documents": 0,
+          "pr": 374,
+          "prior_chain_count": 302,
+          "prior_inventory_head": "52e9d6ad5406973aa3c0843907f01ac2c2148423",
+          "prior_review": {
+            "canonical_merge_performed": false,
+            "logical_source_requests": 0,
+            "prior_artifact_id": 17883561419,
+            "prior_documents_replayed": 11,
+            "prior_partial_hold_retained": 1,
+            "prior_positions_unchanged": 7,
+            "prior_receipt_sha256": "e1b228d229e65866ed4a3cc8fb63832a060c749506e65fec13e5551b2917668a",
+            "prior_whole_holds_retained": 4,
+            "reviewed_holds": [
+              {
+                "decision": "retain exact hold",
+                "held_reasons": [
+                  "joint_concert_or_unrecognized_holder"
+                ],
+                "manifest_sha256": "d724664061193c95200fbf61e092c2c85e49d124d49c2a3c8f4a8cab5327114f",
+                "raw_pdf_sha256": "37e28ed46dce444310734a5165397db096d44944ffe67ec4d4b71702fbc02757",
+                "reason": "mixed concert; separately printed individual declaration needs exact linked correspondence and nonadditive table review before staging",
+                "source_record_id": "646582_20260921"
+              },
+              {
+                "decision": "retain exact hold",
+                "held_reasons": [
+                  "ambiguous_position_or_crossing",
+                  "joint_concert_or_unrecognized_holder"
+                ],
+                "manifest_sha256": "e7e9e2b722a732e2caffcba7955ccc37362cfdc55951dc998e03c8460315fd24",
+                "raw_pdf_sha256": "ddf46e8bc914b98d367d951ed06abe7179920c1518e6a2852690c69152fafeb3",
+                "reason": "two explicit separate receipts; first has higher-precision vote footnote and second lacks a repeated address; retain both until independently tested exact precision and repeat identity proof",
+                "source_record_id": "646580_20260921"
+              },
+              {
+                "decision": "retain exact hold",
+                "held_reasons": [
+                  "joint_concert_or_unrecognized_holder"
+                ],
+                "manifest_sha256": "0304475f54939596cc7821b1b3346a50aeeb6bd82b003c9d2b14ff3309d0128e",
+                "raw_pdf_sha256": "0c94e3e095780045b30a5de1810960e587dea1619f0c00f456f7f4dee2701685",
+                "reason": "mixed natural person / corporate concert and separate later noncrossing holdings; no additive person allocations",
+                "source_record_id": "646576_20260921"
+              },
+              {
+                "decision": "retain exact hold",
+                "held_reasons": [
+                  "joint_concert_or_unrecognized_holder"
+                ],
+                "manifest_sha256": "c7b661b349260e088769a6ccaaf5ef223234d9f52fb141855f75f6e10cad5cda",
+                "raw_pdf_sha256": "52513bff67c4c6774d09b82b712ef1af830d46a80d43e4b67e5516c8b13a5300",
+                "reason": "retained explicit threshold aggregate unchanged; separate intention is not an additional position, underlying customer right of use not beneficial holdings",
+                "source_record_id": "646568_20260921"
+              },
+              {
+                "decision": "retain exact hold",
+                "held_reasons": [
+                  "index_pdf_isin_mismatch_or_invalid"
+                ],
+                "manifest_sha256": "6c77cbe9cc1a3835d32ebd20aa32cd24132b960ce577a15b05fc98ba877f3c36",
+                "raw_pdf_sha256": "effe1d28f99108a19e17ed4c6ceabf5500127971a3737835373693876bfa7c5a",
+                "reason": "index FR001400J770 conflicts with printed ISIN; no assumed class succession",
+                "source_record_id": "646567_20260921"
+              }
+            ]
+          },
+          "prior_review_sha256": "30566aa692d2eace164ec44962de372b96fac2e1676c5581ef55ed57fa79c8d1",
+          "quarantine_entries": 2,
+          "quarantined_documents": 2,
+          "raw_source_bytes": 1332333,
+          "receipt_sha256": "582e213db1100c87c2b38f1cdc2392b7f687a358ff6cec0ee8812b37929fcc53",
+          "record_ids": [
+            "646564_20260921",
+            "644789_20260904",
+            "644787_20260904",
+            "644786_20260904",
+            "644785_20260904",
+            "643646_20260827",
+            "643644_20260827",
+            "643377_20260825",
+            "643375_20260825",
+            "643373_20260825",
+            "643370_20260825"
+          ],
+          "recovery_source_requests": 0,
+          "recovery_status_sha256": "1cee0a2d7014241153a3a3c1b47e9770d5e1e93e706c57aec77fcf0c746670a8",
+          "restatement_source_requests": 0,
+          "results": [
+            {
+              "counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "manifest_sha256": "197d0b85d625631ef156a8cab5ad3a41f595037b4a8e1826df70b0ec835c77e1",
+              "notice_document_date": "2026-08-28",
+              "notice_number": "226C1404",
+              "retrieved_at": "2026-12-26T02:00:16+00:00",
+              "sha256": "938d499fb95016a8d760d73a062fd095a8967bb1c640cc9bede7c458f2ba2b9c",
+              "source_record_id": "646564_20260921",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307646564_20260921.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "a94e27005a9791e40220ff52b23e9261210077efff55deb003bf0faa48bcfdb3",
+              "notice_document_date": "2026-08-27",
+              "notice_number": "226C1396",
+              "retrieved_at": "2026-12-26T02:00:18+00:00",
+              "sha256": "0f26e42fae4f8e2626bee7810eef976972dac8f9dba94e6ccb35d52065602a4e",
+              "source_record_id": "644789_20260904",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644789_20260904.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "a3dfa15e9de4dfe8bdb20db0efb82a9c9cbc5f7c35c727febffe9712c75c4439",
+              "notice_document_date": "2026-08-27",
+              "notice_number": "226C1395",
+              "retrieved_at": "2026-12-26T02:00:19+00:00",
+              "sha256": "919c289bb796136c143345c4f345f5237b397e81387773bd19bab3349c642375",
+              "source_record_id": "644787_20260904",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644787_20260904.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 0,
+                "positions": 0,
+                "quarantined": 1,
+                "securities": 0,
+                "source_documents": 1
+              },
+              "manifest_sha256": "9feaebb27fd2e379439f0797383f595ed009efdb9a3099e479b48efc1206dd83",
+              "notice_document_date": "2026-08-27",
+              "notice_number": "226C1394",
+              "retrieved_at": "2026-12-26T02:00:21+00:00",
+              "sha256": "54054e32ce1e9f5866cff1e39c529b1037bc4e5f4233d9d3e1edb053ef07a65e",
+              "source_record_id": "644786_20260904",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644786_20260904.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 2,
+                "positions": 2,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "5ce004543e3b9d4ba6890eef7577078bf11f886200b3d5d6433336b9ca83ccff",
+              "notice_document_date": "2026-08-27",
+              "notice_number": "226C1393",
+              "retrieved_at": "2026-12-26T02:00:23+00:00",
+              "sha256": "0045a3900db0356961b676f5438b80a47ffaf74538b4bd99c6aea2c515b2350a",
+              "source_record_id": "644785_20260904",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644785_20260904.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "fad1213c40a0499065e187de108cc05cdd368d81e2533deaa3a226f76a246bf8",
+              "notice_document_date": "2026-08-25",
+              "notice_number": "226C1382",
+              "retrieved_at": "2026-12-26T02:00:25+00:00",
+              "sha256": "c0888081d8a05cdd5168cee1c600c7741e1254c29e3f55e0e19b04f8f5ee070f",
+              "source_record_id": "643646_20260827",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643646_20260827.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "4d30a441c91984946ede12e3fda52f0bc25f8486bd643da5cb03104afd136ced",
+              "notice_document_date": "2026-08-25",
+              "notice_number": "226C1381",
+              "retrieved_at": "2026-12-26T02:00:27+00:00",
+              "sha256": "ff552a04e3ca3659821b9ff14d71afafd8bb7fde51d00a26c7e909d2cf5683ca",
+              "source_record_id": "643644_20260827",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643644_20260827.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "f2843b93f49c45720820effc0e0f20578d55dac1272b6fda9a43574e7cf53af1",
+              "notice_document_date": "2026-08-24",
+              "notice_number": "226C1373",
+              "retrieved_at": "2026-12-26T02:00:29+00:00",
+              "sha256": "6c15aff6d9edc9d989b4b2fe544366f8e687a48a676cc426a3f266be4a8e321d",
+              "source_record_id": "643377_20260825",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643377_20260825.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "b21c4f39650b97ffc541a113b41ebf1fcc60cdf72c8d750d9abb997e6c910a3e",
+              "notice_document_date": "2026-08-24",
+              "notice_number": "226C1372",
+              "retrieved_at": "2026-12-26T02:00:31+00:00",
+              "sha256": "244cd607baa8eeaf5a18425988747f01f0e2d92af58a43391912cce58ff361ef",
+              "source_record_id": "643375_20260825",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643375_20260825.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "e50cc4631a102af543c13acc5ab496c4249f91eb5f1d116d485598a598e5591c",
+              "notice_document_date": "2026-08-24",
+              "notice_number": "226C1370",
+              "retrieved_at": "2026-12-26T02:00:32+00:00",
+              "sha256": "35cfaab9aaadba02409768bc8873b3907784fe4048727bdcaa1e894ca4bbd7d0",
+              "source_record_id": "643373_20260825",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643373_20260825.pdf",
+              "status": "staged"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 0,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_sha256": "df913f21889ad2d95e4a556f2286a6baf3c4c9218b9c2bb94040b467307e8caf",
+              "notice_document_date": "2026-08-24",
+              "notice_number": "226C1369",
+              "retrieved_at": "2026-12-26T02:00:34+00:00",
+              "sha256": "f0a1a4cfe28b90b08081bd49f27b3be5f7999e691909f89d20e988ff48dfcafd",
+              "source_record_id": "643370_20260825",
+              "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643370_20260825.pdf",
+              "status": "staged"
+            }
+          ],
+          "selected_documents": 11,
+          "source_category_document_denominator": 1117,
+          "source_requests": 12,
+          "source_review": [
+            {
+              "holds": [
+                "invalid_declaration_chronology"
+              ],
+              "notice_number": "226C1404",
+              "source_position_dates": [],
+              "source_position_observations": 0,
+              "source_record_id": "646564_20260921"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1396",
+              "source_position_dates": [
+                "2026-08-20"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "644789_20260904"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1395",
+              "source_position_dates": [
+                "2026-08-21"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "644787_20260904"
+            },
+            {
+              "holds": [
+                "denominator_percentage_mismatch"
+              ],
+              "notice_number": "226C1394",
+              "source_position_dates": [],
+              "source_position_observations": 0,
+              "source_record_id": "644786_20260904"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1393",
+              "source_position_dates": [
+                "2026-08-21",
+                "2026-08-24"
+              ],
+              "source_position_observations": 2,
+              "source_record_id": "644785_20260904"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1382",
+              "source_position_dates": [
+                "2026-08-20"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643646_20260827"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1381",
+              "source_position_dates": [
+                "2026-08-19"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643644_20260827"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1373",
+              "source_position_dates": [
+                "2026-08-20"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643377_20260825"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1372",
+              "source_position_dates": [
+                "2026-08-20"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643375_20260825"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1370",
+              "source_position_dates": [
+                "2026-08-18"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643373_20260825"
+            },
+            {
+              "holds": [],
+              "notice_number": "226C1369",
+              "source_position_dates": [
+                "2026-08-21"
+              ],
+              "source_position_observations": 1,
+              "source_record_id": "643370_20260825"
+            }
+          ],
+          "staged_documents": 11,
+          "status_sha256": "32254444e85f63d110e9324521fe8d6d9bd5cb3afcf40f17b1b4a136f94701e2",
+          "unchanged_documents": 7,
+          "unique_issuer_isins": 6,
+          "wholly_quarantined_documents": 2,
+          "workflow_run_id": 51881336299,
+          "artifact_expires_at": "2027-03-26T02:03:38Z",
+          "head_sha": "6bb77dff6af146f40797ce6e258d68333ae23a16",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082024907",
+          "superseded_interpretation": {
+            "acquisition_elapsed_seconds": 22.046,
+            "artifact_bytes": 2567759,
+            "artifact_expiry": "2027-03-26T01:59:50Z",
+            "artifact_id": 17885613307,
+            "artifact_sha256": "9fe51102655f5a1d21aba1f6c6a6e88a4a5567966d52ea95ace0236c03af76ba",
+            "budget_sha256": "51c7a556cd2214fb0bf344545913a05606163a67a5f5df5c699cc8264e169783",
+            "canonical_eligible": 0,
+            "capture_end": "2026-12-26T02:00:34+00:00",
+            "capture_start": "2026-12-26T02:00:16+00:00",
+            "contributing_documents": 5,
+            "cumulative": {
+              "canonical_eligible": 0,
+              "contributing_documents": 235,
+              "denominator": 1117,
+              "nonadditive_threshold_rows": 256,
+              "partially_quarantined_documents": 11,
+              "quarantined_documents": 89,
+              "staged_documents": 313,
+              "wholly_quarantined_documents": 78
+            },
+            "excluded_anchor_id": "646567_20260921",
+            "failed_documents": 0,
+            "head": "b650b26d7e391c8ae1fae8c10cb88e32f36c52bc",
+            "independent_manifest_payload_checks": 66,
+            "independent_offline_replay": "passed",
+            "index_captured_at": "2026-12-26T02:00:14+00:00",
+            "index_sha256": "7147ce3cb790ed496161c911c424e27c3a37e51e576114295d08917c9e2677d0",
+            "job_id": 160399777384,
+            "logical_budget": {
+              "catalogue_queries": 1,
+              "document_requests": 11,
+              "duration_seconds": 22.046,
+              "logical_requests": 12,
+              "max_bytes_each": 16777216,
+              "max_source_attempts": 24,
+              "raw_pdf_bytes": 1332333
+            },
+            "maximum_network_attempts": 24,
+            "metadata_bytes": 26167,
+            "new_anchor": "643370_20260825",
+            "new_anchor_offset": 312,
+            "new_anchor_timestamp": "2026-08-25T08:18:01+00:00",
+            "next_guard_sha256": "d83838ed3bc67a0557259983ee397130257bad6d08b367a73227c8b34b9164fa",
+            "nonadditive_threshold_rows": 6,
+            "partial_quarantine_documents": 0,
+            "pr": 369,
+            "prior_chain_count": 302,
+            "prior_inventory_head": "52e9d6ad5406973aa3c0843907f01ac2c2148423",
+            "prior_review": {
+              "canonical_merge_performed": false,
+              "logical_source_requests": 0,
+              "prior_artifact_id": 17883561419,
+              "prior_documents_replayed": 11,
+              "prior_partial_hold_retained": 1,
+              "prior_positions_unchanged": 7,
+              "prior_receipt_sha256": "e1b228d229e65866ed4a3cc8fb63832a060c749506e65fec13e5551b2917668a",
+              "prior_whole_holds_retained": 4,
+              "reviewed_holds": [
+                {
+                  "decision": "retain exact hold",
+                  "held_reasons": [
+                    "joint_concert_or_unrecognized_holder"
+                  ],
+                  "manifest_sha256": "d724664061193c95200fbf61e092c2c85e49d124d49c2a3c8f4a8cab5327114f",
+                  "raw_pdf_sha256": "37e28ed46dce444310734a5165397db096d44944ffe67ec4d4b71702fbc02757",
+                  "reason": "mixed concert; separately printed individual declaration needs exact linked correspondence and nonadditive table review before staging",
+                  "source_record_id": "646582_20260921"
+                },
+                {
+                  "decision": "retain exact hold",
+                  "held_reasons": [
+                    "ambiguous_position_or_crossing",
+                    "joint_concert_or_unrecognized_holder"
+                  ],
+                  "manifest_sha256": "e7e9e2b722a732e2caffcba7955ccc37362cfdc55951dc998e03c8460315fd24",
+                  "raw_pdf_sha256": "ddf46e8bc914b98d367d951ed06abe7179920c1518e6a2852690c69152fafeb3",
+                  "reason": "two explicit separate receipts; first has higher-precision vote footnote and second lacks a repeated address; retain both until independently tested exact precision and repeat identity proof",
+                  "source_record_id": "646580_20260921"
+                },
+                {
+                  "decision": "retain exact hold",
+                  "held_reasons": [
+                    "joint_concert_or_unrecognized_holder"
+                  ],
+                  "manifest_sha256": "0304475f54939596cc7821b1b3346a50aeeb6bd82b003c9d2b14ff3309d0128e",
+                  "raw_pdf_sha256": "0c94e3e095780045b30a5de1810960e587dea1619f0c00f456f7f4dee2701685",
+                  "reason": "mixed natural person / corporate concert and separate later noncrossing holdings; no additive person allocations",
+                  "source_record_id": "646576_20260921"
+                },
+                {
+                  "decision": "retain exact hold",
+                  "held_reasons": [
+                    "joint_concert_or_unrecognized_holder"
+                  ],
+                  "manifest_sha256": "c7b661b349260e088769a6ccaaf5ef223234d9f52fb141855f75f6e10cad5cda",
+                  "raw_pdf_sha256": "52513bff67c4c6774d09b82b712ef1af830d46a80d43e4b67e5516c8b13a5300",
+                  "reason": "retained explicit threshold aggregate unchanged; separate intention is not an additional position, underlying customer right of use not beneficial holdings",
+                  "source_record_id": "646568_20260921"
+                },
+                {
+                  "decision": "retain exact hold",
+                  "held_reasons": [
+                    "index_pdf_isin_mismatch_or_invalid"
+                  ],
+                  "manifest_sha256": "6c77cbe9cc1a3835d32ebd20aa32cd24132b960ce577a15b05fc98ba877f3c36",
+                  "raw_pdf_sha256": "effe1d28f99108a19e17ed4c6ceabf5500127971a3737835373693876bfa7c5a",
+                  "reason": "index FR001400J770 conflicts with printed ISIN; no assumed class succession",
+                  "source_record_id": "646567_20260921"
+                }
+              ]
+            },
+            "prior_review_sha256": "30566aa692d2eace164ec44962de372b96fac2e1676c5581ef55ed57fa79c8d1",
+            "quarantine_entries": 6,
+            "quarantined_documents": 6,
+            "raw_source_bytes": 1332333,
+            "receipt_sha256": "4663a5cd5f9feceee6e9ab82becad8820b8f9f7bbc17af530ca1850809737d1d",
+            "record_ids": [
+              "646564_20260921",
+              "644789_20260904",
+              "644787_20260904",
+              "644786_20260904",
+              "644785_20260904",
+              "643646_20260827",
+              "643644_20260827",
+              "643377_20260825",
+              "643375_20260825",
+              "643373_20260825",
+              "643370_20260825"
+            ],
+            "recovery_source_requests": 0,
+            "results": [
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "197d0b85d625631ef156a8cab5ad3a41f595037b4a8e1826df70b0ec835c77e1",
+                "notice_document_date": "2026-08-28",
+                "notice_number": "226C1404",
+                "retrieved_at": "2026-12-26T02:00:16+00:00",
+                "sha256": "938d499fb95016a8d760d73a062fd095a8967bb1c640cc9bede7c458f2ba2b9c",
+                "source_record_id": "646564_20260921",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307646564_20260921.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "119f3f9e09f9266ed73ff71f0bfccf122dbb7f848b378562a868e57a8a933fde",
+                "notice_document_date": "2026-08-27",
+                "notice_number": "226C1396",
+                "retrieved_at": "2026-12-26T02:00:18+00:00",
+                "sha256": "0f26e42fae4f8e2626bee7810eef976972dac8f9dba94e6ccb35d52065602a4e",
+                "source_record_id": "644789_20260904",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644789_20260904.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "4ab0a7fdce2dc1407a436b1f0afc4353b6c55dde88a47aef56d267cc3ec1a2fc",
+                "notice_document_date": "2026-08-27",
+                "notice_number": "226C1395",
+                "retrieved_at": "2026-12-26T02:00:19+00:00",
+                "sha256": "919c289bb796136c143345c4f345f5237b397e81387773bd19bab3349c642375",
+                "source_record_id": "644787_20260904",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644787_20260904.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "9feaebb27fd2e379439f0797383f595ed009efdb9a3099e479b48efc1206dd83",
+                "notice_document_date": "2026-08-27",
+                "notice_number": "226C1394",
+                "retrieved_at": "2026-12-26T02:00:21+00:00",
+                "sha256": "54054e32ce1e9f5866cff1e39c529b1037bc4e5f4233d9d3e1edb053ef07a65e",
+                "source_record_id": "644786_20260904",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644786_20260904.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 2,
+                  "positions": 2,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "5ce004543e3b9d4ba6890eef7577078bf11f886200b3d5d6433336b9ca83ccff",
+                "notice_document_date": "2026-08-27",
+                "notice_number": "226C1393",
+                "retrieved_at": "2026-12-26T02:00:23+00:00",
+                "sha256": "0045a3900db0356961b676f5438b80a47ffaf74538b4bd99c6aea2c515b2350a",
+                "source_record_id": "644785_20260904",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307644785_20260904.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "fad1213c40a0499065e187de108cc05cdd368d81e2533deaa3a226f76a246bf8",
+                "notice_document_date": "2026-08-25",
+                "notice_number": "226C1382",
+                "retrieved_at": "2026-12-26T02:00:25+00:00",
+                "sha256": "c0888081d8a05cdd5168cee1c600c7741e1254c29e3f55e0e19b04f8f5ee070f",
+                "source_record_id": "643646_20260827",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643646_20260827.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "3fba6797fc9823a35b64e589395486ba39783e7e5a24f1ff0c7cef3a1a035804",
+                "notice_document_date": "2026-08-25",
+                "notice_number": "226C1381",
+                "retrieved_at": "2026-12-26T02:00:27+00:00",
+                "sha256": "ff552a04e3ca3659821b9ff14d71afafd8bb7fde51d00a26c7e909d2cf5683ca",
+                "source_record_id": "643644_20260827",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643644_20260827.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "f2843b93f49c45720820effc0e0f20578d55dac1272b6fda9a43574e7cf53af1",
+                "notice_document_date": "2026-08-24",
+                "notice_number": "226C1373",
+                "retrieved_at": "2026-12-26T02:00:29+00:00",
+                "sha256": "6c15aff6d9edc9d989b4b2fe544366f8e687a48a676cc426a3f266be4a8e321d",
+                "source_record_id": "643377_20260825",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643377_20260825.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "b21c4f39650b97ffc541a113b41ebf1fcc60cdf72c8d750d9abb997e6c910a3e",
+                "notice_document_date": "2026-08-24",
+                "notice_number": "226C1372",
+                "retrieved_at": "2026-12-26T02:00:31+00:00",
+                "sha256": "244cd607baa8eeaf5a18425988747f01f0e2d92af58a43391912cce58ff361ef",
+                "source_record_id": "643375_20260825",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643375_20260825.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 0,
+                  "positions": 0,
+                  "quarantined": 1,
+                  "securities": 0,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "86228b02607fb19ac60b6bca8000f324ec26c1ae4b6b98898cd6fcfe9c0f0c1d",
+                "notice_document_date": "2026-08-24",
+                "notice_number": "226C1370",
+                "retrieved_at": "2026-12-26T02:00:32+00:00",
+                "sha256": "35cfaab9aaadba02409768bc8873b3907784fe4048727bdcaa1e894ca4bbd7d0",
+                "source_record_id": "643373_20260825",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643373_20260825.pdf",
+                "status": "staged"
+              },
+              {
+                "counts": {
+                  "entities": 1,
+                  "positions": 1,
+                  "quarantined": 0,
+                  "securities": 1,
+                  "source_documents": 1
+                },
+                "manifest_sha256": "df913f21889ad2d95e4a556f2286a6baf3c4c9218b9c2bb94040b467307e8caf",
+                "notice_document_date": "2026-08-24",
+                "notice_number": "226C1369",
+                "retrieved_at": "2026-12-26T02:00:34+00:00",
+                "sha256": "f0a1a4cfe28b90b08081bd49f27b3be5f7999e691909f89d20e988ff48dfcafd",
+                "source_record_id": "643370_20260825",
+                "source_url": "https://fr.ftp.opendatasoft.com/datadila/INFOFI/307/8888/01/FC307643370_20260825.pdf",
+                "status": "staged"
+              }
+            ],
+            "selected_documents": 11,
+            "source_category_document_denominator": 1117,
+            "source_requests": 12,
+            "source_review": [
+              {
+                "holds": [
+                  "invalid_declaration_chronology"
+                ],
+                "notice_number": "226C1404",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "646564_20260921"
+              },
+              {
+                "holds": [
+                  "no_recognized_notice_declaration"
+                ],
+                "notice_number": "226C1396",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "644789_20260904"
+              },
+              {
+                "holds": [
+                  "holder_legal_entity_not_explicit"
+                ],
+                "notice_number": "226C1395",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "644787_20260904"
+              },
+              {
+                "holds": [
+                  "denominator_percentage_mismatch"
+                ],
+                "notice_number": "226C1394",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "644786_20260904"
+              },
+              {
+                "holds": [],
+                "notice_number": "226C1393",
+                "source_position_dates": [
+                  "2026-08-21",
+                  "2026-08-24"
+                ],
+                "source_position_observations": 2,
+                "source_record_id": "644785_20260904"
+              },
+              {
+                "holds": [],
+                "notice_number": "226C1382",
+                "source_position_dates": [
+                  "2026-08-20"
+                ],
+                "source_position_observations": 1,
+                "source_record_id": "643646_20260827"
+              },
+              {
+                "holds": [
+                  "no_recognized_notice_declaration"
+                ],
+                "notice_number": "226C1381",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "643644_20260827"
+              },
+              {
+                "holds": [],
+                "notice_number": "226C1373",
+                "source_position_dates": [
+                  "2026-08-20"
+                ],
+                "source_position_observations": 1,
+                "source_record_id": "643377_20260825"
+              },
+              {
+                "holds": [],
+                "notice_number": "226C1372",
+                "source_position_dates": [
+                  "2026-08-20"
+                ],
+                "source_position_observations": 1,
+                "source_record_id": "643375_20260825"
+              },
+              {
+                "holds": [
+                  "no_recognized_notice_declaration"
+                ],
+                "notice_number": "226C1370",
+                "source_position_dates": [],
+                "source_position_observations": 0,
+                "source_record_id": "643373_20260825"
+              },
+              {
+                "holds": [],
+                "notice_number": "226C1369",
+                "source_position_dates": [
+                  "2026-08-21"
+                ],
+                "source_position_observations": 1,
+                "source_record_id": "643370_20260825"
+              }
+            ],
+            "staged_documents": 11,
+            "status_sha256": "32254444e85f63d110e9324521fe8d6d9bd5cb3afcf40f17b1b4a136f94701e2",
+            "unique_issuer_isins": 4,
+            "wholly_quarantined_documents": 6,
+            "workflow_run_id": 51880902123,
+            "artifact_expires_at": "2027-03-26T01:59:50Z",
+            "head_sha": "b650b26d7e391c8ae1fae8c10cb88e32f36c52bc",
+            "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8081958793"
+          }
         }
       ]
     },
@@ -6522,10 +7511,10 @@
         {
           "as_of": "2026-12-25",
           "denominator": null,
-          "processed": 11,
+          "processed": 12,
           "scope": "Qualifying complete authorized fund portfolio report universe",
           "unit": "source_documents",
-          "detail": "Eleven distinct report documents/twelve bounded portfolio scopes; nine distinct actual dates. SAINTS third vintage not a new fund; authorized universe unknown."
+          "detail": "Twelve distinct report documents/thirteen bounded portfolio scopes; nine distinct actual dates. Smithson second interim distinct fund source; authorized universe unknown."
         },
         {
           "as_of": "2026-12-24",
@@ -6742,6 +7731,22 @@
           "denominator": 652,
           "processed": 652,
           "detail": "Nonadditive source rows; SAINTS new actual date only, not new unique fund. Zero canonical."
+        },
+        {
+          "as_of": "2025-12-31",
+          "unit": "source_rows",
+          "scope": "Smithson irregular second interim report full named listed equity valuations",
+          "denominator": 32,
+          "processed": 32,
+          "detail": "32 exact source country/value/weight anchors; GBP1,697,977k investments matches balance, NAV separate 1,720,475k, 100% source weights; all held."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "source_rows",
+          "scope": "Cumulative twelve original trust documents/thirteen bounded portfolio scopes",
+          "denominator": 684,
+          "processed": 684,
+          "detail": "Nonadditive source exposures/valuations, nine actual dates; zero canonical."
         }
       ],
       "marketwide_ownership_denominator": null,
@@ -6981,25 +7986,90 @@
         },
         {
           "portfolio_as_of_date": "2025-12-31",
-          "source_position_observations": 70,
-          "quarantine_entries": 70,
+          "source_position_observations": 102,
+          "quarantine_entries": 102,
           "canonical_eligible_rows": 0,
-          "source_document_publication_date": "2026-02-19",
+          "source_document_publication_date": null,
           "original_public_filing_date": null,
           "latest_position_specific_amendment_date": null,
           "trade_date": null,
           "native_currency": null,
-          "native_currency_counts": {
-            "GBP": 4,
-            "IDR": 2,
-            "EUR": 1,
-            "BRL": 1,
-            "unknown": 62
-          },
+          "native_currency_counts": null,
           "valuation_currency": "GBP",
-          "source_vintage_available_from": "2026-12-24T15:59:17.717083+00:00",
+          "source_vintage_available_from": null,
           "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51619972592/artifacts/17782481657",
-          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038745874"
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038745874",
+          "holder_scopes": [
+            "The Scottish American Investment Company P.L.C. (SAINTS)",
+            "Smithson Investment Trust plc"
+          ],
+          "distinct_source_scope_count": 2,
+          "scope_note": "Distinct fund/report scopes on same date; source observations only; no economic addition, overlap identity unresolved.",
+          "source_scope_vintages": [
+            {
+              "portfolio_as_of_date": "2025-12-31",
+              "source_position_observations": 70,
+              "quarantine_entries": 70,
+              "canonical_eligible_rows": 0,
+              "source_document_publication_date": "2026-02-19",
+              "original_public_filing_date": null,
+              "latest_position_specific_amendment_date": null,
+              "trade_date": null,
+              "native_currency": null,
+              "native_currency_counts": {
+                "GBP": 4,
+                "IDR": 2,
+                "EUR": 1,
+                "BRL": 1,
+                "unknown": 62
+              },
+              "valuation_currency": "GBP",
+              "source_vintage_available_from": "2026-12-24T15:59:17.717083+00:00",
+              "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51619972592/artifacts/17782481657",
+              "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038745874",
+              "reported_fund_lei": "549300NF03XVC5IFB447",
+              "holder_scopes": [
+                "The Scottish American Investment Company P.L.C. (SAINTS)"
+              ]
+            },
+            {
+              "portfolio_as_of_date": "2025-12-31",
+              "source_position_observations": 32,
+              "quarantine_entries": 32,
+              "canonical_eligible_rows": 0,
+              "source_document_publication_date": "2026-02-02",
+              "source_board_approval_date": "2026-01-30",
+              "source_document_frequency": "irregular_second_interim_financial_report",
+              "original_public_filing_date": null,
+              "latest_position_specific_amendment_date": null,
+              "trade_date": null,
+              "native_currency": null,
+              "valuation_currency": "GBP",
+              "reported_value_scale": "thousands",
+              "reported_fund_lei": "52990070BDK2OKX5TH79",
+              "holder_scopes": [
+                "Smithson Investment Trust plc"
+              ],
+              "reported_value_basis": "securities investment valuations; NAV not ownership denominator",
+              "source_vintage_available_from": "2026-12-26T02:05:29.329541+00:00",
+              "source_record_id": "075bffe2-65b1-4131-aec6-873422bc9fa8",
+              "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51881522340/artifacts/17885931272",
+              "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082053708",
+              "reported_value_gbp_thousands": 1697977,
+              "reported_nav_gbp_thousands": 1720475,
+              "native_currency_counts": {
+                "unknown": 32
+              }
+            }
+          ],
+          "artifact_urls": [
+            "https://github.com/cstrohwork/aibank/actions/runs/51619972592/artifacts/17782481657",
+            "https://github.com/cstrohwork/aibank/actions/runs/51881522340/artifacts/17885931272"
+          ],
+          "evidence_urls": [
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8038745874",
+            "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082053708"
+          ]
         },
         {
           "portfolio_as_of_date": "2025-06-30",
@@ -7031,7 +8101,7 @@
           "incremental_distinct_fund_count": 0
         }
       ],
-      "next_action": "11 distinct reports/12 portfolio scopes/9 actual dates; 652 held source observations. Continue disjoint permitted full schedules; maintain scope and date; SAINTS repeated same LEI not new fund; preserve 4k schedule/balance discrepancy. No unknown parent/class or additive merge.",
+      "next_action": "12 distinct source documents, 13 report scopes, 9 actual dates, 684 held source observations; keep SAINTS and Smithson distinct same-date scopes, no parent/successor linkage or additive economic aggregation. Continue disjoint permitted full schedules.",
       "evidence_urls": [
         "https://www.fca.org.uk/markets/primary-markets/regulatory-disclosures/national-storage-mechanism",
         "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
@@ -7074,7 +8144,10 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079744901",
         "https://github.com/cstrohwork/aibank/pull/367",
         "https://github.com/cstrohwork/aibank/actions/runs/51874876953/artifacts/17883167945",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080851020"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080851020",
+        "https://github.com/cstrohwork/aibank/pull/376",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881522340/artifacts/17885931272",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082053708"
       ],
       "batch_receipts": [
         {
@@ -7638,6 +8711,62 @@
             "USD": 1,
             "unknown": 62
           }
+        },
+        {
+          "attempted_records": 1,
+          "balance_sheet_nav_gbp_thousands": 1720475,
+          "balance_sheet_securities_gbp_thousands": 1697977,
+          "canonical_eligible_rows": 0,
+          "canonical_merge_performed": false,
+          "http_status": "200",
+          "indexed_factual_anchor_rows": 32,
+          "position_observations": 32,
+          "quarantine_rows": 32,
+          "raw_payload_redistributed": false,
+          "raw_source_bytes": 286747,
+          "raw_source_sha256": "0ee02ae84c4823a49875a9dc009f7de179433d76b3d0ec25c2c78829ddffa526",
+          "reported_securities_total_gbp_thousands": 1697977,
+          "retrieved_at": "2026-12-26T02:05:29.329541+00:00",
+          "selection_denominator": 1,
+          "source": "fca_nsm_investment_trust",
+          "source_elapsed_seconds": 1.057,
+          "source_get_count": 1,
+          "source_record_id": "075bffe2-65b1-4131-aec6-873422bc9fa8",
+          "source_url": "https://data.fca.org.uk/artefacts/NSM/RNS/075bffe2-65b1-4131-aec6-873422bc9fa8.html",
+          "staged": {
+            "counts": {
+              "entities": 1,
+              "positions": 32,
+              "quarantined": 32,
+              "securities": 32,
+              "source_documents": 1
+            },
+            "manifest_path": "fca_nsm_investment_trust/e621f6f43b8b32501f1780df8f7b7e5bc6be2bfd05e6b9383534e6c7624367fc/manifest.json",
+            "manifest_sha256": "cd76dcb64807f4ed06b3738d9b08715d03bf2067c954ad448145accf1b587573",
+            "source_payload_sha256": "e621f6f43b8b32501f1780df8f7b7e5bc6be2bfd05e6b9383534e6c7624367fc"
+          },
+          "artifact_id": 17885931272,
+          "artifact_sha256": "834267cf42e819abbce6c79d9668ecda11953e7c3567f29556603d6c2fb95e89",
+          "artifact_bytes": 15926,
+          "artifact_expires_at": "2027-03-26",
+          "workflow_run_id": 51881522340,
+          "job_id": 160401721914,
+          "head_sha": "2f4dd3cb52a4484cb240d810b0e67982bcf85551",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "c52a3db433fe698747fb5604f366cc986e31821015c2fd43919a207bd3502ac9",
+          "receipt_bytes": 1255,
+          "source_documents": 1,
+          "quarantine_entries": 32,
+          "canonical_eligible": 0,
+          "source_requests": 1,
+          "reported_value_gbp_thousands": 1697977,
+          "reported_scope": "Smithson Investment Trust 32 named listed equity schedule irregular second interim; investments value equals balance, NAV separately £1,720,475k",
+          "source_reconciliation": "32 exact independently checked country/value/weight tuples, source weights 100%; no shares, native ID/class, successor, trade or economic parent inference. Exact CRC/6 payload hashes/bytes/rows/replay, four tests.",
+          "reported_fund_lei": "52990070BDK2OKX5TH79",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082053708",
+          "native_currency_counts": {
+            "unknown": 32
+          }
         }
       ],
       "pending_halfyear_candidate": {
@@ -7736,11 +8865,11 @@
       "coverage_metrics": [
         {
           "unit": "documents",
-          "scope": "137 verified distinct notices, 142 attempted distinct source IDs; discovery population unknown",
+          "scope": "143 verified distinct notices, 148 attempted distinct source IDs; discovery population unknown",
           "denominator": null,
-          "processed": 137,
+          "processed": 143,
           "as_of": "2026-12-25",
-          "detail": "128 numeric, 9 censored; 5 unresolved source failures. One bounded r36 retry changed raw hash; r40 one new HTTP200 source validation failure held without retry. Not market/beneficial census."
+          "detail": "133 numeric, 10 censored; 5 unresolved source failures. Prior r36 retry raw hash changed; prior r40 one rejected, no repeat. Not market/beneficial census."
         },
         {
           "unit": "documents",
@@ -7933,6 +9062,14 @@
           "denominator": 6,
           "processed": 5,
           "detail": "3 numeric, 2 censored; 5 held events, 51 independent indexed fact checks; 1 validation failure retained and not retried, 0 canonical."
+        },
+        {
+          "as_of": "2026-12-25",
+          "unit": "documents",
+          "scope": "Six r41 predetermined disjoint corporate TR-1 notices #370",
+          "denominator": 6,
+          "processed": 6,
+          "detail": "Five numeric, one censored; 6 held source notices, 63 independent fact checks; 0 canonical."
         }
       ],
       "evidence_urls": [
@@ -7993,7 +9130,10 @@
         "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079666274",
         "https://github.com/cstrohwork/aibank/pull/363",
         "https://github.com/cstrohwork/aibank/actions/runs/51874431848/artifacts/17883405889",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080771994"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080771994",
+        "https://github.com/cstrohwork/aibank/pull/370",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881006060/artifacts/17885384351",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8081971431"
       ],
       "frequency": "event-driven",
       "jurisdiction": "GB",
@@ -8001,7 +9141,7 @@
       "license_state": "conditional",
       "license_url": "https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf",
       "marketwide_ownership_denominator": null,
-      "next_action": "Continue disjoint authorized corporate notices; exclude all 142 attempted IDs. Five unresolved source failures including changed Mitie raw and r40 rejection; only immutable offline/source-verifiable recovery, never blindly refetch.",
+      "next_action": "Continue disjoint authorized corporate notices; exclude all 148 attempted IDs. Five prior unresolved source failures, only independently evidenced immutable recovery, no blind fetch.",
       "source_budget": "12 documents per run, serial and bounded backoff",
       "source_id": "gb_fca_tr1",
       "source_kind": "threshold_notifications",
@@ -9686,6 +10826,138 @@
           ],
           "source_reconciliation": "Five verified corporate source notices (3 numeric, 2 censored), 26 tests; independent source fact checks, ZIP CRC, all manifest hashes, byte/row checks and offline replay passed. Failed source receipt quarantined, not retried.",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080771994"
+        },
+        {
+          "artifact_id": 17885384351,
+          "artifact_sha256": "42f36b02ecf7daf674be2f725fd0f163da5bba9aabb26188e0896fb6059899e6",
+          "artifact_bytes": 36341,
+          "artifact_expires_at": "2027-03-26",
+          "workflow_run_id": 51881006060,
+          "job_id": 160400082252,
+          "head_sha": "1b327a99946e024a123c93783964d72a25753bcd",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "e3d9294697d7d8d74311247d6eaae07225ddbf1fd9cd1cf699e7b2aca251abc2",
+          "receipt_bytes": 4455,
+          "selected_documents": 6,
+          "source_position_rows": 6,
+          "quarantined_rows": 6,
+          "canonical_eligible": 0,
+          "raw_payload_redistributed": false,
+          "failed_documents": 0,
+          "source_requests": 6,
+          "raw_source_bytes": 306175,
+          "elapsed_seconds": 9.258,
+          "previous_attempted_ids_excluded": 142,
+          "censored_current_observations": 1,
+          "run_receipt_started_at": "2026-12-26T02:00:51.515257+00:00",
+          "run_receipt_completed_at": "2026-12-26T02:01:00.772939+00:00",
+          "indexed_factual_crosscheck_rows": 6,
+          "independent_source_fields_checked": 63,
+          "record_ids": [
+            "640676bd-7a30-49ef-93cb-a80c2a9a64d7",
+            "ec2a5952-ce2b-4ecd-8016-470f128c2d09",
+            "9b1c86e6-d7c1-4c9e-94ae-54ebf0dca061",
+            "c564129d-971f-4b75-83f4-e0bb3e2966f3",
+            "84c028bd-630d-40fb-8c51-2c25529a01ac",
+            "1f0b19cf-8f64-494e-8810-68648a4bd658"
+          ],
+          "attempted_ids": [
+            "640676bd-7a30-49ef-93cb-a80c2a9a64d7",
+            "ec2a5952-ce2b-4ecd-8016-470f128c2d09",
+            "9b1c86e6-d7c1-4c9e-94ae-54ebf0dca061",
+            "c564129d-971f-4b75-83f4-e0bb3e2966f3",
+            "84c028bd-630d-40fb-8c51-2c25529a01ac",
+            "1f0b19cf-8f64-494e-8810-68648a4bd658"
+          ],
+          "staged_records": [
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/bcecaa58f4452ab1862c797d9e7a6276e40a1dd970d904916b8f7d379794ba1a/manifest.json",
+              "manifest_sha256": "b0a938cd67c2bc2278fb4a2d556131c9ff7ad00a451623662801e102d747c5af",
+              "raw_source_sha256": "3adb72697bccf535b02518c63f5cc0926fd25a32617906b958fa33c7564b80f1",
+              "record_id": "640676bd-7a30-49ef-93cb-a80c2a9a64d7",
+              "source_payload_sha256": "bcecaa58f4452ab1862c797d9e7a6276e40a1dd970d904916b8f7d379794ba1a"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/d02a8a4f0a1d375e1ad85568824b6c8ba781114ca1eddc312999d3c28bec55e0/manifest.json",
+              "manifest_sha256": "82ecd0e313c63c835675fb5c4f315acc5379c712431037d13aa5bfb0ff01b9e4",
+              "raw_source_sha256": "7b22d7a0b3a3bbbdfd77f4323acf921896b7fcc284f9f39cb06a99042bed8f89",
+              "record_id": "ec2a5952-ce2b-4ecd-8016-470f128c2d09",
+              "source_payload_sha256": "d02a8a4f0a1d375e1ad85568824b6c8ba781114ca1eddc312999d3c28bec55e0"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/e3b7e32ac6e3b2fec2fe42ffb302933d546291873f380a64c4f4147d9e6de710/manifest.json",
+              "manifest_sha256": "a9e65014cc5e7986cab24a746b6558ef2a4b4afb670921c87959f9a1abe67bbf",
+              "raw_source_sha256": "87dab9c30c02edfa869d0e832969f4ebcf94e6c15341cb10cfb68bc2974dac87",
+              "record_id": "9b1c86e6-d7c1-4c9e-94ae-54ebf0dca061",
+              "source_payload_sha256": "e3b7e32ac6e3b2fec2fe42ffb302933d546291873f380a64c4f4147d9e6de710"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/504adf9e0b74ae0ca8ae4b80f2b230179d1110c4a7c52f830f4250afe667e1a3/manifest.json",
+              "manifest_sha256": "9ecb4d3409daf484ba889ee6d44649db8f48b70bb03d2e89b15adb182efcf7df",
+              "raw_source_sha256": "286d2d53de103ce267b40396fc9e4895e2080e3dbecdfbd095df9a0233ab5f9c",
+              "record_id": "c564129d-971f-4b75-83f4-e0bb3e2966f3",
+              "source_payload_sha256": "504adf9e0b74ae0ca8ae4b80f2b230179d1110c4a7c52f830f4250afe667e1a3"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/854031ad172e61deb6ea276af0705213780d9382d4c63a82c962a9e223621604/manifest.json",
+              "manifest_sha256": "a80744f95da0f34b6668ed11d876c7a787e529ed3a547cc7d0f882da8f888f91",
+              "raw_source_sha256": "c7f9d629cf74cea17d89965b4062b00681b32dd4e9441808c1db189abbabb00f",
+              "record_id": "84c028bd-630d-40fb-8c51-2c25529a01ac",
+              "source_payload_sha256": "854031ad172e61deb6ea276af0705213780d9382d4c63a82c962a9e223621604"
+            },
+            {
+              "counts": {
+                "entities": 1,
+                "positions": 1,
+                "quarantined": 1,
+                "securities": 1,
+                "source_documents": 1
+              },
+              "manifest_path": "fca_nsm_tr1/6d7f1a7c94e3e215d6486aaf2cc86e9414eef827b5898ae3c33fefac1c83d7c9/manifest.json",
+              "manifest_sha256": "28ea61a678a156b920baf56ba2537625d87e74eb8c5c9f8ce80b7f323310aa62",
+              "raw_source_sha256": "132caa39d92a113a643c78f50848ad198ba595a1dcfed194c1d896afc912ca4c",
+              "record_id": "1f0b19cf-8f64-494e-8810-68648a4bd658",
+              "source_payload_sha256": "6d7f1a7c94e3e215d6486aaf2cc86e9414eef827b5898ae3c33fefac1c83d7c9"
+            }
+          ],
+          "failed": [],
+          "source_reconciliation": "Six verified corporate source events, 5 numeric/1 censored, 63 independent facts; ZIP CRC, 6 manifest, 36 payload hash/bytes/rows and exact replay; no inferred trading/beneficial dates.",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8081971431"
         }
       ],
       "pending_censored_threshold_source_records": [],
@@ -13169,40 +14441,73 @@
       "license_url": "https://kozzetetelek.mnb.hu/en/kezdooldal",
       "license_state": "conditional",
       "license_conditions": "MNB OAM accurate attributed transformed factual reuse, no framing, third-party rights excluded; no raw PDF/person details redistribution.",
-      "stage_state": "excluded_source_validation",
+      "stage_state": "bounded_source_stage",
       "frequency": "issuer document event snapshot",
-      "acquisition_route": "Exact issuer OAM metadata and attachment direct anonymous GET, fail-closed source parser",
-      "constraints": "Official index and screenshot show same September 30 direct ordinary shareholder quantities/ownership/voting and indirect influence; not complete register/beneficial holdings; no bond ISIN assigned to equity. CI anchor failed; no durable parsed positions.",
+      "acquisition_route": "Exact original issuer OAM metadata and PDF anonymous direct acquisition twice with identical digests; raw parser rejected. Independently reviewed official indexed page/portal witness, offline factual stage only.",
+      "constraints": "Seven named direct legal holder shares/ownership/voting as-of Sep30, plus three nonpersonal indirect influence links; not complete registrar or beneficial holdings; no bond ISIN assigned, no inferred parent, no additive same-asof groups. Raw text parser remains unverified (LEI text anchor absent); only manual official indexed witness stage.",
       "coverage_metrics": [
         {
           "as_of": "2026-12-25",
           "denominator": 1,
-          "processed": 0,
-          "scope": "selected debt issuer summary package",
+          "processed": 1,
+          "scope": "selected issuer summary package, official indexed witness only",
           "unit": "source_documents",
-          "detail": "Exact metadata and raw PDF acquired/hash pinned, issuer/asof/LEI anchor rejected; no staged source document."
+          "detail": "Separate held manual factual extract after two identical-byte raw parser failures, no claim of raw parser recovery."
         },
         {
           "as_of": "2026-09-30",
           "denominator": 7,
-          "processed": 0,
+          "processed": 7,
           "scope": "indexed direct legal holder row scope",
           "unit": "source_rows",
-          "detail": "Seven independently indexed rows, same actual date as monthly source; no validated structured rows."
+          "detail": "Seven exact source-verified indexed tuples; same name/ownership/vote as monthly, new literal quantities not incremental unique holder-asof observations, all held."
         },
         {
           "as_of": "2026-09-30",
           "denominator": 3,
-          "processed": 0,
+          "processed": 3,
           "scope": "indexed nonpersonal indirect influence candidates",
           "unit": "relationship_candidates",
-          "detail": "Explicit direct holder/indirect influence relationships; not verified ultimate parent, nonadditive; no staged links."
+          "detail": "Three explicitly reported influence relationships; not ultimate parent, nonadditive, held."
+        },
+        {
+          "as_of": "2026-12-25",
+          "denominator": 1,
+          "processed": 0,
+          "scope": "raw PDF parser source package",
+          "unit": "source_documents",
+          "detail": "Same exact metadata and PDF hashes, both extraction modes rejected LEI anchor; no raw parser stage or further source retries."
         }
       ],
       "marketwide_ownership_denominator": null,
       "canonical_release_verified": false,
-      "source_budget": "2 logical requests, max4 network attempts per exact package; no repeated successful source",
-      "vintages": [],
+      "source_budget": "2 logical requests, max4 attempts per exact package; two acquisition attempts across runs, raw parser unverified; separate offline manual indexed source stage 0 GET; no repeat",
+      "vintages": [
+        {
+          "portfolio_as_of_date": "2026-09-30",
+          "source_position_observations": 7,
+          "quarantine_entries": 10,
+          "canonical_eligible_rows": 0,
+          "source_document_publication_date": "2026-10-30",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "reported_issuer_lei": "3HOQ3U74FVFED2SHZT16",
+          "reported_share_class": "ordinary shares",
+          "reported_equity_isin": null,
+          "source_vintage_available_from": "2026-12-26T02:02:10Z",
+          "raw_text_parser_verified": false,
+          "source_validation_method": "manual_exact_official_indexed_document_and_portal_witness_not_raw_pdf_text_parser",
+          "source_record_id": "K538105/2026",
+          "prior_same_asof_monthly_record_id": "K490542/2026",
+          "prior_same_asof_monthly_document_publication_date": "2026-10-02",
+          "incremental_distinct_holder_asof_groups": 0,
+          "indirect_relationship_candidates": 3,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51881343261/artifacts/17885747587",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082023676"
+        }
+      ],
       "failure_receipts": [
         {
           "error": "ValueError: issuer/asof/LEI source anchor mismatch",
@@ -13221,15 +14526,85 @@
           "source_document_publication_date": "2026-10-30",
           "portfolio_as_of_date": "2026-09-30",
           "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080838556"
+        },
+        {
+          "artifact_id": 17886175589,
+          "artifact_sha256": "c9d87c1ed18ea502f0a9024d2ff521a5b3ab86b525d78a7cd7fec7344c65a190",
+          "artifact_bytes": 582,
+          "workflow_run_id": 51881024437,
+          "job_id": 160400137448,
+          "head_sha": "61328d246e4b3053963a539b76d6fcb25d41402e",
+          "receipt_sha256": "cff278a4d010effbdb45e8b06231fa2b041c6db06293b49c5941ef46ed1a0939",
+          "raw_pdf_sha256": "97c9a190907c6805871b6c4e5a561b14523d09722b06419fb05137a4c6296a06",
+          "raw_pdf_bytes": 804767,
+          "raw_metadata_sha256": "e6a729952bc75e278a87b342668ab31d69fd07f5ca3f4d5ded60a6246e4d009f",
+          "raw_metadata_bytes": 22244,
+          "source_requests": 2,
+          "maximum_network_attempts": 4,
+          "elapsed_seconds": 5.027,
+          "workflow_conclusion": "failure",
+          "raw_text_parser_verified": false,
+          "verified_positions": 0,
+          "error": "Both pdftotext -layout and -raw exact content routes rejected issuer LEI anchor; identical original bytes, no raw parser recovery.",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082023676"
         }
       ],
-      "next_action": "Fix known page-anchor mismatch with exact digest pin and bounded single-source recovery only; preserve separate source publication, class and overlap, not inferred amendment or trade.",
+      "next_action": "Hold manual indexed facts pending #75 review and identity/class/overlap reconciliation. Do not count incremental ownership groups. Do not refetch already pinned exact raw again; raw parser unresolved, consider only authorized offline source-specific conversion evidence.",
       "evidence_urls": [
         "https://kozzetetelek.mnb.hu/kozzetetelek?viewid=K538105%2F2026",
         "https://kozzetetelek.mnb.hu/downloadkozzetetel?did=K538105%2F2026&id=944231",
         "https://github.com/cstrohwork/aibank/pull/364",
         "https://github.com/cstrohwork/aibank/actions/runs/51874639024/artifacts/17883306644",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080838556"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8080838556",
+        "https://github.com/cstrohwork/aibank/pull/371",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881024437/artifacts/17886175589",
+        "https://github.com/cstrohwork/aibank/pull/375",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881343261/artifacts/17885747587",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082023676"
+      ],
+      "batch_receipts": [
+        {
+          "bundle": "mnb_mbh_indexed_issuer_summary_direct_shareholders/fe5e1068fa3ba299d066b44b06518b0e56a8d259a0df5ef7aa548e57ab27d1b0",
+          "canonical_eligible": 0,
+          "counts": {
+            "entities": 7,
+            "positions": 7,
+            "quarantined": 10,
+            "securities": 1,
+            "source_documents": 1
+          },
+          "incremental_distinct_holder_asof_groups": 0,
+          "indirect_relationship_candidates": 3,
+          "manifest_sha256": "53c489bf496d0eecbe44d22073a9ae77df55fe7969c094daacf0fb35010bab24",
+          "portfolio_as_of_date": "2026-09-30",
+          "position_observations": 7,
+          "quarantine_entries": 10,
+          "raw_acquisition_artifact_id": 17886175589,
+          "raw_payload_redistributed": false,
+          "raw_pdf_sha256": "97c9a190907c6805871b6c4e5a561b14523d09722b06419fb05137a4c6296a06",
+          "raw_text_parser_verified": false,
+          "source_document_publication_date": "2026-10-30",
+          "source_documents": 1,
+          "source_requests": 0,
+          "source_validation_method": "manual_exact_official_indexed_document_and_portal_witness_not_raw_pdf_text_parser",
+          "witness_file_sha256": "f5f4589bc43d4ba9ea3861739c855587799087820987c235145dac14c5eaff75",
+          "artifact_id": 17885747587,
+          "artifact_sha256": "24b0c1dc74c91fedfffbc644bbb5db6b9914e7420b6381cf54b43463a08463a3",
+          "artifact_bytes": 10659,
+          "workflow_run_id": 51881343261,
+          "job_id": 160401158704,
+          "head_sha": "144952e06b94eb4255c34c24eaf679758d79c68a",
+          "workflow_conclusion": "success",
+          "receipt_sha256": "5522dd713bc12de0809aedfb86bcf8c019cd8782f9ac705651c257cefa6e399c",
+          "receipt_bytes": 1021,
+          "raw_parser_recovered": false,
+          "prior_monthly_overlap_groups": 7,
+          "prior_monthly_artifact_id": 17711092005,
+          "independent_manifest_payload_checks": 6,
+          "exact_replay_files": 8,
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082023676",
+          "source_witness_url": "https://github.com/cstrohwork/aibank/blob/144952e06b94eb4255c34c24eaf679758d79c68a/CapitalSignal/source-handoffs/hu_mbh_summary_r41_indexed_witness.json"
+        }
       ]
     },
     {
@@ -18640,7 +20015,7 @@
     {
       "acquisition_route": "Public workbook direct equity factual extracts; no raw proprietary redistribution",
       "canonical_release_verified": false,
-      "constraints": "No durable IDs; 2 ambiguous name/risk rows, all held; no fund NAV, indirect exposures or market denominator.",
+      "constraints": "No durable IDs; prior 2, new 2 ambiguous name/risk rows, all held. NZ subsets not additive. No fund NAV, indirect exposures or marketwide denominator.",
       "coverage_metrics": [
         {
           "as_of": "2025-12-31",
@@ -18657,6 +20032,22 @@
           "processed": 1002,
           "scope": "2026-06-30 direct equities workbook global rows",
           "unit": "source_rows"
+        },
+        {
+          "as_of": "2025-06-30",
+          "denominator": 1138,
+          "processed": 1138,
+          "scope": "2025-06-30 historical supplement direct-equity workbook global actual source rows",
+          "unit": "source_rows",
+          "detail": "All held, 46 country subtotal checks, 1138 row facts, 2 same-name risk rows, 1136 other missing identifiers. NZ domestic subset not additive."
+        },
+        {
+          "as_of": "2025-06-30",
+          "denominator": 50,
+          "processed": 50,
+          "scope": "NZ domestic direct equity subset reconciled to global source rows",
+          "unit": "source_rows",
+          "detail": "49 explicit ownership fractions, one Xero blank null; zero additional position observations, no market denominator."
         }
       ],
       "evidence_urls": [
@@ -18664,7 +20055,13 @@
         "https://github.com/cstrohwork/aibank/pull/141#issuecomment-7991514002",
         "https://github.com/cstrohwork/aibank/actions/runs/51317361788/artifacts/17655367220",
         "https://github.com/cstrohwork/aibank/blob/31ae91b1ed3ee0fe2e3387847db60e7141df0d9a/CapitalSignal/source-handoffs/nzsf_r39_source_and_restatement_receipt.json",
-        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079752017"
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079752017",
+        "https://www.nzsuperfund.nz/assets/Disclosures/Portfolio-Disclosures/June-25-Portfolio-Disclosures_for-Web.xlsx",
+        "https://github.com/cstrohwork/aibank/pull/372",
+        "https://github.com/cstrohwork/aibank/pull/373",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881033457/artifacts/17884798854",
+        "https://github.com/cstrohwork/aibank/actions/runs/51881330739/artifacts/17885553942",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082036862"
       ],
       "frequency": "semiannual",
       "jurisdiction": "NZ",
@@ -18672,8 +20069,8 @@
       "license_state": "permitted_attributed",
       "license_url": "https://www.nzsuperfund.nz/copyright/",
       "marketwide_ownership_denominator": null,
-      "next_action": "Review source-only native currency correction (2,082 held, unchanged), 14 potential source name-only SPH overlaps, do not combine scope or infer beneficial holdings. KDP literal name unavailable in either source snapshot; AAPL/NVDA name-only candidates. #75/#53 resolve.",
-      "source_budget": "Two dated direct-equity workbooks, bounded exact source pins",
+      "next_action": "3,220 held observations (2,082 earlier priority-date and 1,138 historical pre-target June2025), three actual dates, same fund. Direct valuations NZD vs native currency null; preserve exact capture time. KDP historical June2025 literal name-only candidate; no match on prior priority-date snapshots. AAPL/NVDA literal name-only across documented dates. #75/#53 identity reconciliation; no source refetch or SPH addition.",
+      "source_budget": "Exact dated direct-equity workbooks, bounded 3 GET for new selected package license/index/workbook; same-capture offline replay no GET.",
       "source_id": "nz_super_direct",
       "source_kind": "direct_equity_positions",
       "source_url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/",
@@ -18726,6 +20123,102 @@
           "valuation_currency": "NZD",
           "native_currency": null,
           "supersedes_interpretation_artifact_id": 17655367220
+        },
+        {
+          "portfolio_as_of_date": "2025-06-30",
+          "source_position_observations": 1138,
+          "quarantine_entries": 1138,
+          "canonical_eligible_rows": 0,
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51881330739/artifacts/17885553942",
+          "artifact_sha256": "7917c678978bf8a3823491dd91c8ad41acd297071f13827ae6c2d8a5e47c0bda",
+          "artifact_bytes": 404745,
+          "artifact_expires_at": "2027-03-26T02:03:34Z",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082036862",
+          "source_document_publication_date": null,
+          "reported_index_upload_date": "2025-10-22",
+          "original_public_filing_date": null,
+          "latest_position_specific_amendment_date": null,
+          "trade_date": null,
+          "native_currency": null,
+          "valuation_currency": "NZD",
+          "source_vintage_available_from": "2026-12-26T02:01:10.444987+00:00",
+          "source_capture_at_exact": "2026-12-26T02:01:10.444987+00:00",
+          "source_workbook_sha256": "40abf42a78c4a5678267119176541597f57e40112d98a9ed5d63b06e0e9a9d03",
+          "source_value_total_nzd": "45217523476.76",
+          "source_scope": "historical supplement outside owner four quarter-end target; direct global equity, not indirect exposure/holdings or marketwide census",
+          "coverage_scope": "1138 actual rows; 50 NZ subset matches, not additive",
+          "country_row_counts": {
+            "Australia": 28,
+            "Austria": 1,
+            "Belgium": 8,
+            "Brazil": 16,
+            "Canada": 41,
+            "Chile": 4,
+            "China": 130,
+            "Czech Republic": 2,
+            "Denmark": 11,
+            "Finland": 6,
+            "France": 29,
+            "Germany": 21,
+            "Greece": 4,
+            "Hong Kong": 13,
+            "Hungary": 2,
+            "India": 57,
+            "Indonesia": 3,
+            "Ireland": 1,
+            "Israel": 5,
+            "Italy": 17,
+            "Japan": 78,
+            "Kazakhstan": 1,
+            "Kuwait": 3,
+            "Malaysia": 6,
+            "Mexico": 9,
+            "Netherlands": 12,
+            "New Zealand": 50,
+            "Norway": 6,
+            "Peru": 3,
+            "Philippines": 1,
+            "Poland": 8,
+            "Portugal": 3,
+            "Qatar": 4,
+            "Saudi Arabia": 19,
+            "Singapore": 9,
+            "South Africa": 9,
+            "South Korea": 23,
+            "Spain": 15,
+            "Sweden": 16,
+            "Switzerland": 28,
+            "Taiwan": 32,
+            "Thailand": 5,
+            "Turkey": 5,
+            "United Arab Emirates": 1,
+            "United Kingdom": 45,
+            "United States": 348
+          },
+          "issuer_smoke_tests": {
+            "AAPL": [
+              {
+                "market_value_nzd": "1589657024.81",
+                "reported_name": "Apple Inc",
+                "shares": "4703423"
+              }
+            ],
+            "KDP": [
+              {
+                "market_value_nzd": "27207228.17",
+                "reported_name": "Keurig Dr Pepper Inc",
+                "shares": "499581"
+              }
+            ],
+            "NVDA": [
+              {
+                "market_value_nzd": "2383718141.24",
+                "reported_name": "NVIDIA Corp",
+                "shares": "9159036"
+              }
+            ]
+          },
+          "retention_note": "Exact capture timestamp in descriptor and receipt; normalized base stage helper rounds timestamp precision to seconds, canonical PIT should use exact capture or conservative later time rather than assuming prior exact byte availability.; immutable factual capture zero-source recovery; no workbook/GICS redistributed."
         }
       ],
       "source_currency_restatement_r39": {
@@ -18990,7 +20483,243 @@
         "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/31ae91b1ed3ee0fe2e3387847db60e7141df0d9a/CapitalSignal/source-handoffs/nzsf_r39_source_and_restatement_receipt.json",
         "durable_receipt_blob_sha": "90037f61872c93ebe40149b94f4101c81eb4a264",
         "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8079752017"
-      }
+      },
+      "batch_receipts": [
+        {
+          "artifact_expires_at": "2027-03-26T02:03:34Z",
+          "artifact_id": 17885553942,
+          "canonical_eligible": 0,
+          "classification": "historical supplemental pre-target exact workbook; one distinct fund unchanged; all held, never add NZ subset to global; Xero cross-risk rows distinct unresolved class",
+          "cumulative_held_source_observations": 3220,
+          "distinct_actual_dates": 3,
+          "explicit_percentage_rows": 49,
+          "head_sha": "a593f24f127627d13377b8da1ee7d14370fcc18b",
+          "independent_country_subtotal_checks": 46,
+          "independent_manifest_payload_checks": 6,
+          "independent_row_fact_replay_checks": 1138,
+          "job_id": 160401112626,
+          "latest_position_specific_amendment_date": null,
+          "local_exact_artifact_payload_files": 11,
+          "local_tests_passed": 5,
+          "marketwide_ownership_denominator": null,
+          "missing_percentage_rows": 1,
+          "overlapping_nz_subset_rows": 50,
+          "parsed_source_facts_replay_exact": true,
+          "position_observations": 1138,
+          "pr_number": 373,
+          "prior_acquisition": {
+            "artifact_expires_at": "2027-03-26T02:00:54Z",
+            "artifact_id": 17884798854,
+            "cause": "row iterator consumed before parser; captured exact redacted direct-equity cells; no raw workbook redistributed",
+            "error": "missing equity sheets",
+            "head_sha": "fb678a0287ca6f18cf5f41aae04fc76ff3d6830f",
+            "job_id": 160400163597,
+            "pr_number": 372,
+            "receipt_sha256": "f66a3cf21a1d2b18d7fec0c3f30f51066cebed43c0ba31ff4a2a382bc3683dc5",
+            "workflow_conclusion": "failure",
+            "workflow_run_id": 51881033457,
+            "zip_bytes": 36543,
+            "zip_sha256": "3cfa8e63b05e7138350af22bff83b0cbfe192e31dca1e17426222628d4dca99c"
+          },
+          "prior_held_source_observations": 2082,
+          "quarantine_entries": 1138,
+          "receipt": {
+            "blank_nz_ownership_pct_rows": 1,
+            "canonical_eligible": 0,
+            "canonical_merge_performed": false,
+            "completed_at": "2026-12-26T02:01:10.479285+00:00",
+            "elapsed_seconds": 5.298,
+            "explicit_nz_ownership_pct_rows": 49,
+            "fresh_offline_replay_files": 7,
+            "issuer_test_missing_is_unavailable_not_zero": true,
+            "marketwide_ownership_denominator": null,
+            "max_source_requests": 3,
+            "native_currency": null,
+            "original_artifact_id": 17884798854,
+            "original_receipt_sha256": "f66a3cf21a1d2b18d7fec0c3f30f51066cebed43c0ba31ff4a2a382bc3683dc5",
+            "portfolio_as_of_date": "2025-06-30",
+            "position_observations": 1138,
+            "raw_payload_redistributed": false,
+            "recoveries": [
+              "list source row iterator before capture/parse",
+              "grand total binary floating noise only, retained exact original raw",
+              "blank Xero ownership fraction remains null, no denominator inferred"
+            ],
+            "recovery_source_requests": 0,
+            "redacted_table_capture_sha256": "4e9120c70a1a26eb1267f99178a40c01cc54b01342efa6536d002b40edc5429a",
+            "reported_index_upload_date": "2025-10-22",
+            "requests": [
+              {
+                "bytes": 126055,
+                "http_status": 200,
+                "requested_at": "2026-12-26T02:01:05.181053+00:00",
+                "retrieved_at": "2026-12-26T02:01:06.084302+00:00",
+                "sha256": "bac56d1e661f2fd699b3ffc1d0fb38ee6ba08539f5a8682517249f1bd47e5e0c",
+                "url": "https://www.nzsuperfund.nz/copyright/"
+              },
+              {
+                "bytes": 228516,
+                "http_status": 200,
+                "requested_at": "2026-12-26T02:01:06.088978+00:00",
+                "retrieved_at": "2026-12-26T02:01:07.450218+00:00",
+                "sha256": "5c017409673d931a1fe3447ff053831ef25ca2112735ab927f1432ec4f5e6555",
+                "url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/"
+              },
+              {
+                "bytes": 114907,
+                "http_status": 200,
+                "requested_at": "2026-12-26T02:01:09.459181+00:00",
+                "retrieved_at": "2026-12-26T02:01:10.444987+00:00",
+                "sha256": "40abf42a78c4a5678267119176541597f57e40112d98a9ed5d63b06e0e9a9d03",
+                "url": "https://www.nzsuperfund.nz/assets/Disclosures/Portfolio-Disclosures/June-25-Portfolio-Disclosures_for-Web.xlsx"
+              }
+            ],
+            "result": {
+              "ambiguous_repeated_name_rows": 2,
+              "country_row_counts": {
+                "Australia": 28,
+                "Austria": 1,
+                "Belgium": 8,
+                "Brazil": 16,
+                "Canada": 41,
+                "Chile": 4,
+                "China": 130,
+                "Czech Republic": 2,
+                "Denmark": 11,
+                "Finland": 6,
+                "France": 29,
+                "Germany": 21,
+                "Greece": 4,
+                "Hong Kong": 13,
+                "Hungary": 2,
+                "India": 57,
+                "Indonesia": 3,
+                "Ireland": 1,
+                "Israel": 5,
+                "Italy": 17,
+                "Japan": 78,
+                "Kazakhstan": 1,
+                "Kuwait": 3,
+                "Malaysia": 6,
+                "Mexico": 9,
+                "Netherlands": 12,
+                "New Zealand": 50,
+                "Norway": 6,
+                "Peru": 3,
+                "Philippines": 1,
+                "Poland": 8,
+                "Portugal": 3,
+                "Qatar": 4,
+                "Saudi Arabia": 19,
+                "Singapore": 9,
+                "South Africa": 9,
+                "South Korea": 23,
+                "Spain": 15,
+                "Sweden": 16,
+                "Switzerland": 28,
+                "Taiwan": 32,
+                "Thailand": 5,
+                "Turkey": 5,
+                "United Arab Emirates": 1,
+                "United Kingdom": 45,
+                "United States": 348
+              },
+              "counts": {
+                "entities": 1,
+                "positions": 1138,
+                "quarantined": 1138,
+                "securities": 1138,
+                "source_documents": 1
+              },
+              "derived_source_sha256": "03f9444b6559279c77f2e7fcda6281d81515e1a55791066130c321eeaf72cf66",
+              "eligible_canonical_positions": 0,
+              "issuer_smoke_tests": {
+                "AAPL": [
+                  {
+                    "market_value_nzd": "1589657024.81",
+                    "reported_name": "Apple Inc",
+                    "shares": "4703423"
+                  }
+                ],
+                "KDP": [
+                  {
+                    "market_value_nzd": "27207228.17",
+                    "reported_name": "Keurig Dr Pepper Inc",
+                    "shares": "499581"
+                  }
+                ],
+                "NVDA": [
+                  {
+                    "market_value_nzd": "2383718141.24",
+                    "reported_name": "NVIDIA Corp",
+                    "shares": "9159036"
+                  }
+                ]
+              },
+              "manifest_path": "nz_super_fund_direct_equities/03f9444b6559279c77f2e7fcda6281d81515e1a55791066130c321eeaf72cf66/manifest.json",
+              "manifest_sha256": "1eaf0b27164d4f24216d8e5694e6ef5a41df786b9b2aede9ae496c81b7943e32",
+              "missing_identifier_only_rows": 1136,
+              "nz_overlap_nzd": "3154566199.79",
+              "nz_overlap_rows_reconciled": 50,
+              "original_workbook_sha256": "40abf42a78c4a5678267119176541597f57e40112d98a9ed5d63b06e0e9a9d03",
+              "overlap_rows_added": 0,
+              "portfolio_as_of_date": "2025-06-30",
+              "reported_index_upload_date": "2025-10-22",
+              "retrieved_at": "2026-12-26T02:01:10+00:00",
+              "source_document_id": "source:2be4cd759deedd653a12f0f1e11690b44888eacaeced172e8762619450394a6f",
+              "source_global_row_denominator": 1138,
+              "source_value_total_nzd": "45217523476.76",
+              "workbook_metadata_modified_at": "2026-01-29T21:20:59Z"
+            },
+            "source": "nz_super_fund_direct_equities",
+            "source_denominator_scope": "1138 actual direct-equity source rows in selected workbook",
+            "source_documents": 1,
+            "source_index_url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/",
+            "source_license_url": "https://www.nzsuperfund.nz/copyright/",
+            "source_manifest_checks": 6,
+            "source_requests": 3,
+            "source_url": "https://www.nzsuperfund.nz/assets/Disclosures/Portfolio-Disclosures/June-25-Portfolio-Disclosures_for-Web.xlsx",
+            "started_at": "2026-12-26T02:01:05.181020+00:00",
+            "status": "verified_source_factual_stage_only",
+            "valuation_currency": "NZD"
+          },
+          "receipt_bytes": 5552,
+          "receipt_sha256": "3062392031b68be9ff539051413d1abcb01ca4bb248faae3f23e4afbe0d8cae2",
+          "recovery_source_requests": 0,
+          "scope_nz_overlap_rows": 50,
+          "source_bytes": 114907,
+          "source_capture_at": "2026-12-26T02:01:10.444987+00:00",
+          "source_documents": 1,
+          "source_effective_portfolio_as_of_date": "2025-06-30",
+          "source_grand_total_nzd": "45217523476.76",
+          "source_id": "nz_super_direct",
+          "source_index_upload_date": "2025-10-22",
+          "source_manifest_sha256": "1eaf0b27164d4f24216d8e5694e6ef5a41df786b9b2aede9ae496c81b7943e32",
+          "source_native_currency": null,
+          "source_public_filing_date": null,
+          "source_replay_file_count": 7,
+          "source_requests": 3,
+          "source_row_denominator": 1138,
+          "source_sha256": "40abf42a78c4a5678267119176541597f57e40112d98a9ed5d63b06e0e9a9d03",
+          "temporal_limit": "Exact capture timestamp in descriptor and receipt; normalized base stage helper rounds timestamp precision to seconds, canonical PIT should use exact capture or conservative later time rather than assuming prior exact byte availability.",
+          "trade_date": null,
+          "valuation_currency": "NZD",
+          "workflow_conclusion": "success",
+          "workflow_run_id": 51881330739,
+          "zip_bytes": 404745,
+          "zip_crc_verified": true,
+          "zip_member_count": 11,
+          "zip_sha256": "7917c678978bf8a3823491dd91c8ad41acd297071f13827ae6c2d8a5e47c0bda",
+          "artifact_sha256": "7917c678978bf8a3823491dd91c8ad41acd297071f13827ae6c2d8a5e47c0bda",
+          "artifact_bytes": 404745,
+          "source_document_publication_date": null,
+          "document_index_upload_date": "2025-10-22",
+          "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51881330739/artifacts/17885553942",
+          "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8082036862",
+          "durable_receipt_url": "https://github.com/cstrohwork/aibank/blob/4115503d7c4f3fccd933dc81b72313e9bef2f3c9/CapitalSignal/source-handoffs/nzsf_direct_2025H1_r41_receipt.json",
+          "durable_receipt_blob_sha": "68f63eba62c974ad9f8b9ca058ce5b680ec23d6a"
+        }
+      ]
     },
     {
       "source_id": "nz_super_substantial_product_holdings",
