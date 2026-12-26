@@ -273,5 +273,113 @@ class SQLPackageRestorationTests(unittest.TestCase):
             self.assertFalse((output / "database-manifest.json").exists())
 
 
+
+class SQLRemoteAssetTests(unittest.TestCase):
+    def setUp(self):
+        import publish_fundamentals_database as publisher
+        self.publisher = publisher
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = pathlib.Path(self.tmp.name)
+        self.files = {"fundamentals.sqlite.gz.part-000": b"part-zero",
+                      "fundamentals.sqlite.gz.part-001": b"part-one",
+                      "database-manifest.json": b'{"generation":"test"}',
+                      "README.txt": b"read only"}
+        for name, payload in self.files.items():
+            (self.folder / name).write_bytes(payload)
+        self.assets = [
+            {"name": name, "size": len(payload), "id": str(i),
+             "updatedAt": "2026-12-26T00:00:00Z",
+             "digest": "sha256:" + hashlib.sha256(payload).hexdigest()}
+            for i, (name, payload) in enumerate(self.files.items(), 1)]
+        self.tag = "fundamentals-sql-test"
+        self.downloads = []
+        self.remote = dict(self.files)
+
+    def mock_download(self, *args):
+        self.assertEqual(args[:3], ("gh", "release", "download"))
+        name = args[args.index("--pattern") + 1]
+        self.downloads.append(name)
+        pathlib.Path(args[args.index("--output") + 1]).write_bytes(self.remote[name])
+        return b""
+
+    def verify(self, assets=None, previous=None):
+        with patch.object(self.publisher, "run", side_effect=self.mock_download):
+            return self.publisher.verify_remote_assets(
+                self.tag, self.folder, {"assets": self.assets if assets is None else assets},
+                previous=previous)
+
+    def test_remote_digest_and_missing_digest_readback(self):
+        self.verify()
+        self.assertEqual(self.downloads, [])
+        self.assets[0].pop("digest")
+        previous = self.verify()
+        self.assertEqual(self.downloads, [self.assets[0]["name"]])
+        self.verify(previous=previous)
+        self.assertEqual(len(self.downloads), 1)
+        self.assets[0]["updatedAt"] = "changed"
+        self.verify(previous=previous)
+        self.assertEqual(len(self.downloads), 2)
+        self.assets[0].pop("id")
+        self.verify(previous=previous)
+        self.assertEqual(len(self.downloads), 3)
+
+    def test_wrong_digest_or_same_size_download_rejected(self):
+        name = self.assets[0]["name"]
+        self.assets[0]["digest"] = "sha256:" + "a" * 64
+        with self.assertRaisesRegex(RuntimeError, "release digest mismatch"):
+            self.verify()
+        self.assertEqual(self.downloads, [])
+        self.assets[0]["digest"] = None
+        self.remote[name] = b"x" * len(self.files[name])
+        with self.assertRaisesRegex(RuntimeError, "remote release bytes mismatch"):
+            self.verify()
+
+    def test_bad_inventory_and_duplicate_rejected(self):
+        for assets in (self.assets[:-1], self.assets + [self.assets[0]],
+                       [dict(self.assets[0], size=0)] + self.assets[1:]):
+            with self.subTest(assets=assets):
+                with self.assertRaisesRegex(RuntimeError, "inventory mismatch"):
+                    self.verify(assets)
+
+    def test_publication_gate_and_post_promotion_readback(self):
+        for corrupt in (True, False):
+            with self.subTest(corrupt=corrupt):
+                draft = True
+                commands = []
+                self.downloads.clear()
+                self.assets[0]["digest"] = None
+                name = self.assets[0]["name"]
+                self.remote[name] = (b"x" * len(self.files[name])
+                                     if corrupt else self.files[name])
+
+                def command(*args):
+                    nonlocal draft
+                    commands.append(args)
+                    if args[:3] == ("gh", "release", "view"):
+                        return json.dumps({"isDraft": draft, "assets": self.assets}).encode()
+                    if args[:3] == ("gh", "release", "upload"):
+                        return b""
+                    if args[:3] == ("gh", "release", "edit"):
+                        draft = False
+                        return b""
+                    return self.mock_download(*args)
+
+                with patch.object(self.publisher.subprocess, "run") as check, \
+                        patch.object(self.publisher, "run", side_effect=command):
+                    check.return_value.returncode = 0
+                    if corrupt:
+                        with self.assertRaisesRegex(RuntimeError, "remote release bytes mismatch"):
+                            self.publisher.publish(self.folder, {"tag": self.tag})
+                        self.assertTrue(draft)
+                        self.assertFalse(any(c[:3] == ("gh", "release", "edit") for c in commands))
+                    else:
+                        result = self.publisher.publish(self.folder, {"tag": self.tag})
+                        self.assertTrue(result.endswith(self.tag))
+                        self.assertFalse(draft)
+                        self.assertEqual(self.downloads.count("database-manifest.json"), 2)
+                        self.assertEqual(self.downloads.count(name), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
