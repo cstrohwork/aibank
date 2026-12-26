@@ -18,7 +18,8 @@ from security_fundamentals_projection import export_projection, MAX_ISSUERS
 SOURCE = pathlib.Path("CapitalSignal/data/fundamentals")
 INPUTS = [
     str(SOURCE / name) for name in ("companyfacts", "filed_statements", "universe.json",
-                                    "large_megacap_outside_proxies.json", "market_inputs.json", "sec_listed_universe.json")
+                                    "large_megacap_outside_proxies.json", "market_inputs.json", "sec_listed_universe.json",
+                                    "sec_listed_status.json")
 ] + ["scripts/security_fundamentals_db.py", "scripts/security_fundamentals_api.py",
      "scripts/security_fundamentals_projection.py", "scripts/security_fundamentals_release.py",
      "scripts/ingest_sp1500_fundamentals.py", "scripts/ingest_sec_listed_fundamentals.py",

@@ -14,6 +14,23 @@ import security_fundamentals_transport_probe as transport
 
 
 class FullReleaseBudgetTests(unittest.TestCase):
+    def test_listed_status_changes_release_fingerprint(self):
+        # This file determines pending vs unavailable issuer counts in the
+        # public manifest, so an independent update must invalidate the pin.
+        status = str(release.SOURCE / "sec_listed_status.json")
+        self.assertIn(status, release.INPUTS)
+
+        def tree(*args):
+            self.assertEqual(args[:3], ("ls-tree", "HEAD", "--"))
+            return b"base tree\n" + (status_blob[0] if status in args[3:] else b"")
+
+        status_blob = [b"first directory status"]
+        with patch.object(release, "git", side_effect=tree):
+            first = release.fingerprint()
+            self.assertEqual(first, release.fingerprint())
+            status_blob[0] = b"second directory status"
+            self.assertNotEqual(first, release.fingerprint())
+
     def test_exact_diagnostic_and_failed_probe_both_hold_publication(self):
         for corrupt in (False, True):
             with self.subTest(corrupt=corrupt), tempfile.TemporaryDirectory() as tmp:
