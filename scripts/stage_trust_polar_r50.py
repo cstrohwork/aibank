@@ -78,4 +78,4 @@ def acquire(out):
         rp.write_bytes(encode(r))
     return r
 if __name__=='__main__':
-    r=acquire(Path(sys.argv[1]));print(json.dumps(r,indent=2));assert r['position_observations']==97
+    r=acquire(Path(sys.argv[1]));print(json.dumps(r,indent=2,sort_keys=True));assert r['position_observations']==97
