@@ -342,6 +342,51 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
         form_index = next(i for i, item in enumerate(values) if "TR-1:" in item and "major holdings" in item.lower())
     except StopIteration as exc:
         raise StageError("document is not a recognizable TR-1 HTML filing") from exc
+    # RNS publication can precede an issuer narrative. Use a standalone date
+    # in the RNS header, not the immediately preceding arbitrary text, a
+    # form-completion date, threshold date, or date embedded in prose.
+    rns_headers = [i for i, item in enumerate(values[:form_index])
+                   if re.fullmatch(r"RNS Number\s*:\s*[A-Z0-9]+", item, re.IGNORECASE)]
+    if len(rns_headers) != 1 or form_index - rns_headers[0] > 32:
+        raise StageError("missing or ambiguous bounded RNS header")
+    header = values[rns_headers[0] + 1:form_index]
+    date_pattern = re.compile(
+        r"\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}",
+        re.IGNORECASE,
+    )
+    header_dates = [item for item in header if date_pattern.fullmatch(item)]
+    # Two identical complete standalone header tokens may be duplicate RNS
+    # presentation. Keep conflicts, invalid dates, partial fragments and any
+    # other multiplicity fail-closed. No publication date is inferred.
+    duplicate_standalone = (len(header_dates) == 2 and header_dates[0] == header_dates[1])
+    if duplicate_standalone:
+        split_dates = any(date_pattern.fullmatch(" ".join(header[j:j+n]))
+                          for n in (2, 3) for j in range(len(header)-n+1))
+        duplicate_standalone = not split_dates
+    if len(header_dates) != 1 and not duplicate_standalone:
+        # Record non-personal diagnostics only. A split candidate is not
+        # accepted until underlying HTML block provenance is verified; do not
+        # replay blindly or infer a date from a narrative. Counts separate
+        # duplicate same-date fragments from conflicting or absent candidates.
+        valid_days = set()
+        for token in header_dates:
+            try:
+                valid_days.add(parse_human_date(token))
+            except StageError:
+                pass
+        split_candidates = sum(
+            bool(date_pattern.fullmatch(" ".join(header[j:j + n])))
+            for n in (2, 3) for j in range(len(header) - n + 1)
+        )
+        raise StageError(
+            "missing or ambiguous standalone RNS publication date "
+            f"(header_tokens={len(header)}, standalone={len(header_dates)}, "
+            f"distinct_valid_days={len(valid_days)}, split_candidates={split_candidates})"
+        )
+    try:
+        publication_date = parse_human_date(header_dates[0])
+    except StageError as exc:
+        raise StageError("invalid standalone RNS publication date candidate") from exc
     isin, isin_index = _next_value(values, "ISIN", start=form_index)
     issuer, issuer_index = _next_value(values, "Issuer Name", start=isin_index)
     details_index = next(
@@ -406,7 +451,7 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
         "attached_voting_pct": class_values[-1],
         "total_voting_pct": total_values[2],
         "total_voting_rights": total_values[3],
-        "document_publication_date": parse_human_date(values[form_index - 1]),
+        "document_publication_date": publication_date,
     }
 
 
