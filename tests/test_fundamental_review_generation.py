@@ -176,5 +176,26 @@ class ReviewGenerationTests(unittest.TestCase):
             verify()
 
 
+    def test_public_actions_upload_contains_only_scalar_receipt(self):
+        # Public Actions artifacts are not an authorization mechanism.
+        # Inspect the exact workflow, not a separate mock publisher.
+        workflow = (pathlib.Path(__file__).resolve().parents[1] /
+                    ".github/workflows/publish-fundamentals-read-model.yml").read_text()
+        steps = workflow.split("      - name: ")
+        uploads = [s for s in steps if "uses: actions/upload-artifact@" in s]
+        self.assertEqual(len(uploads), 1)
+        paths = [s.strip() for s in uploads[0].splitlines()
+                 if s.strip().startswith("path:")]
+        self.assertEqual(paths, [
+            "path: ${{ runner.temp }}/fundamentals-rejected-retention/receipt.json"])
+        self.assertNotIn("path: |", uploads[0])
+        self.assertIn("'payload_retention':'runner_local_only'", workflow)
+        self.assertIn("'publication_allowed':False", workflow)
+        self.assertIn("'sql_part_count':len(sql_manifest['parts'])", workflow)
+        self.assertNotIn("'sql_parts':sql_manifest['parts']", workflow)
+        self.assertIn("require(scratch_bytes <= budget", workflow)
+        self.assertIn("steps.review.outputs.ready == 'true'", uploads[0])
+
+
 if __name__ == "__main__":
     unittest.main()

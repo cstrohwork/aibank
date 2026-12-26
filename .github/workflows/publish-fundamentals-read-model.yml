@@ -58,10 +58,11 @@ jobs:
             --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
             --output "$RUNNER_TEMP/fundamentals-production-projection" \
             --review-output "$RUNNER_TEMP/fundamentals-rejected-review"
-      # The raw guard remains a failing build. Retain only the exact verified
-      # rejected generation for short-lived review, never call the release API,
-      # set the publication approval marker, or copy this into source main.
-      - name: Package pinned rejected generation for independent review
+      # The raw guard remains a failing build. Verify the exact rejected
+      # generation in runner-local scratch only. Public Actions artifacts are
+      # not an access boundary: only a fixed hash/count receipt may leave scratch.
+      # Never call the release API, mark approval, or copy this into source main.
+      - name: Verify pinned rejected generation in runner-local scratch
         id: review
         if: failure() && steps.build.outcome == 'failure'
         env:
@@ -155,8 +156,8 @@ jobs:
                   'review or raw inventory differs')
           review_total = sum(p.stat().st_size for p in review.iterdir())
           require(review_total <= 600_000_000, 'review exceeds unchanged public budget')
-          # Previous retained SQL compressed size was ~687 MB. Keep a hard
-          # 1 GB artifact ceiling and one-day retention; never create a release.
+          # Previous SQL compressed size was ~687 MB. Bound local scratch to
+          # 1 GB. Full gzip and SQL payloads must not enter public artifacts.
           budget = 1_000_000_000
           require(shutil.disk_usage(root).free >= 2*budget, 'insufficient review staging disk')
           retained.mkdir(exist_ok=False)
@@ -166,31 +167,31 @@ jobs:
           require(sql_manifest['database']['sha256'] == digest and
                   sql_manifest['database']['source_revision'] == revision,
                   'offline SQL package differs')
-          (retained / 'raw-manifest.json').write_bytes(raw_bytes)
-          (retained / 'snapshot-current.json').write_bytes((db / 'current.json').read_bytes())
-          receipt = {'publication_allowed':False,'source_input_fingerprint':pin,
+          receipt = {'publication_allowed':False,'payload_retention':'runner_local_only',
+                     'source_input_fingerprint':pin,
                      'source_revision':revision,'generation':digest,'issuer_count':len(rows),
                      'raw_manifest_sha256':sha(raw_bytes),
                      'review_manifest_sha256':sha(review_bytes),'review_total_bytes':review_total,
                      'sql_manifest_sha256':sha((sql/'database-manifest.json').read_bytes()),
-                     'sql_parts':sql_manifest['parts']}
+                     'sql_part_count':len(sql_manifest['parts']),
+                     'sql_compressed_bytes':sum(p['bytes'] for p in sql_manifest['parts'])}
+          scratch_bytes = review_total + sum(p.stat().st_size for p in retained.rglob('*') if p.is_file())
+          require(scratch_bytes <= budget, 'review scratch exceeds 1 GB cap; no upload')
+          receipt['scratch_bytes'] = scratch_bytes
+          # The only exported file contains explicitly constructed scalar
+          # digests/counts, not manifests, SQL, issuer rows or file inventories.
           (retained / 'receipt.json').write_text(json.dumps(receipt,sort_keys=True)+'\n')
-          retained_bytes = review_total + sum(p.stat().st_size for p in retained.rglob('*') if p.is_file())
-          require(retained_bytes <= budget, 'review retention exceeds 1 GB cap; no upload')
-          print('FUNDAMENTALS_RETAINED_REVIEW '+json.dumps(dict(receipt,retained_bytes=retained_bytes),
-                                                          sort_keys=True),flush=True)
+          print('FUNDAMENTALS_REJECTED_REVIEW_RECEIPT '+json.dumps(receipt,sort_keys=True),flush=True)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('ready=true',file=f)
           PY
-      - name: Retain exact rejected gzip and SQL review artifact
+      - name: Retain only public-safe rejected generation receipt
         id: retained
         if: failure() && steps.review.outcome == 'success' && steps.review.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: fundamentals-rejected-review-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/fundamentals-rejected-review/
-            ${{ runner.temp }}/fundamentals-rejected-retention/
+          name: fundamentals-rejected-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fundamentals-rejected-retention/receipt.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -200,7 +201,7 @@ jobs:
           ARTIFACT_ID: ${{ steps.retained.outputs.artifact-id }}
           ARTIFACT_DIGEST: ${{ steps.retained.outputs.artifact-digest }}
         run: |
-          printf 'FUNDAMENTALS_REJECTED_ARTIFACT id=%s digest=%s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+          printf 'FUNDAMENTALS_REJECTED_RECEIPT_ARTIFACT id=%s digest=%s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
       - name: Persist exact normalized database as immutable release assets
         if: steps.source.outputs.changed == 'true'
         env:
