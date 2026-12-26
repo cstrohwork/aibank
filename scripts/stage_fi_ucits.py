@@ -106,6 +106,59 @@ def reviewed_mixed_members(z):
         "identical_xml_alias_row_occurrences_not_recounted":117,"distinct_payload_instrument_rows":111833,
         "duplicate_fund_report_groups":duplicates,"identical_xml_aliases":aliases}
 
+def reviewed_mixed_members_2025q1(z):
+    """Exact archive-specific source census, never extract member paths.
+    Directory entries are metadata; identical XML bytes retained as aliases.
+    All distinct same-fund reports preserved, never asserted as amendments.
+    """
+    items=z.infolist()
+    if len(items)!=745 or sum(x.file_size for x in items)>MAX_UNCOMPRESSED or len({x.filename for x in items})!=len(items):
+        raise StageError("reviewed mixed archive membership changed")
+    dirs={i.filename for i in items if i.is_dir()}; files=[]; seen_paths=set()
+    for i in items:
+        n=i.filename
+        if n.startswith(("/", "\\")) or ".." in n or ":" in n or "\x00" in n or i.flag_bits&1 or stat.S_ISLNK(i.external_attr>>16):
+            raise StageError("unsafe archive member")
+        parts=n.replace("\\","/").rstrip("/").split("/")
+        if any(not p or p=="." for p in parts):raise StageError("unsafe member components")
+        if i.is_dir():
+            if len(parts)!=1 or i.file_size!=0 or not any(j.filename.startswith(n) and not j.is_dir() for j in items):
+                raise StageError("unrecognized directory entry")
+            continue
+        if len(parts)!=2 or not n.endswith(".xml") or not 0<i.file_size<=MAX_XML or ("/" in n and parts[0]+"/" not in dirs):
+            raise StageError("unrecognized mixed report member")
+        key="/".join(parts)
+        if key in seen_paths:raise StageError("normalized member collision")
+        seen_paths.add(key)
+        files.append(i)
+    if len(dirs)!=47 or len(files)!=698:raise StageError("reviewed mixed directory/XML count changed")
+    groups=collections.defaultdict(list); hashes=collections.defaultdict(list); unique=[]; rows=0
+    for m in files:
+        raw=z.read(m)
+        if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise StageError("unsafe XML")
+        r=ET.fromstring(raw); f=r.find(NS+"Fondinformation"); manager=r.find(NS+"Bolagsinformation")
+        if r.tag!=NS+"VärdepappersfondInnehav" or r.findtext(NS+"Rapportinformation/"+NS+"Kvartalsslut")!="2025-03-31":
+            raise StageError("mixed XML date/schema mismatch")
+        fund=field(f,"Fond_institutnummer",True); file_fund,quarter,ts=member_timestamp(m.filename)
+        folder=m.filename.replace("\\","/").split("/")[0]
+        g=re.fullmatch(r".+_(\d+)_(\d{4}-\d{2}-\d{2} \d{2}\.\d{2})",folder)
+        if not g or g[1]!=field(manager,"Fondbolag_institutnummer",True) or file_fund!=fund or quarter!="2025Q1":
+            raise StageError("mixed archive source identity conflict")
+        h=sha256_bytes(raw); count=len(f.findall(NS+"FinansiellaInstrument/"+NS+"FinansielltInstrument"))
+        entry={"source_member":m.filename,"source_member_sha256":h,"source_member_report_timestamp_text":ts,"reported_fund_number":fund,"source_instrument_rows":count}
+        groups[fund].append(entry); hashes[h].append(entry); rows+=count
+        if len(hashes[h])==1:unique.append(m)
+    duplicates={k:v for k,v in groups.items() if len(v)>1}
+    aliases={k:v for k,v in hashes.items() if len(v)>1}
+    if (len(groups)!=694 or set(duplicates)!=REVIEWED_DUPLICATE_FUNDS or any(len(v)!=2 for v in duplicates.values())
+        or len(unique)!=697 or len(aliases)!=1 or sum(len(v) for v in aliases.values())!=2 or rows!=111117
+        or next(iter(aliases.values()))[0]["reported_fund_number"]!="60424" or next(iter(aliases.values()))[0]["source_instrument_rows"]!=118):
+        raise StageError("reviewed mixed report identity census differs")
+    return unique,{"archive_directory_entries":47,"archive_xml_member_occurrences":698,"distinct_xml_payloads":697,
+        "distinct_reported_fund_numbers":694,"raw_member_instrument_row_occurrences":111117,
+        "identical_xml_alias_row_occurrences_not_recounted":118,"distinct_payload_instrument_rows":110999,
+        "duplicate_fund_report_groups":duplicates,"identical_xml_aliases":aliases}
+
 def verified_manifest(path, expected_sha):
     m=json.loads((path/"manifest.json").read_text())
     if m["source_sha256"]!=expected_sha or m["canonical_merge_performed"] is not False:
@@ -134,9 +187,13 @@ def parse(raw_path, descriptor):
     managers={}; manager_variants=collections.defaultdict(set); funds={}; positions=[]; securities={}; quarantines=[]; counters=collections.Counter()
     smokes=[]; class_counts=collections.Counter(); ccy_counts=collections.Counter(); issuer_countries=collections.Counter()
     with zipfile.ZipFile(raw_path) as z:
-        reviewed_mixed=descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
+        reviewed_q1=descriptor["source_sha256"]=="4ffd19d404d6d051196533caa5630a4b49fe41b11505326fe78c4b7638f9bc2c"
+        reviewed_mixed=reviewed_q1 or descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
         mixed_census=None
-        if reviewed_mixed:
+        if reviewed_q1:
+            if asof!="2025-03-31" or descriptor["quarter"]!="2025Q1":raise StageError("reviewed archive quarter differs")
+            members,mixed_census=reviewed_mixed_members_2025q1(z)
+        elif reviewed_mixed:
             if asof!="2025-06-30" or descriptor["quarter"]!="2025Q2":raise StageError("reviewed archive quarter differs")
             members,mixed_census=reviewed_mixed_members(z)
         else:
@@ -293,11 +350,11 @@ def parse(raw_path, descriptor):
           "Repeated ISINs may include lending/other splits; no automatic sum. Fund class/manager/firm/parent not rolled up. NAV residuals preserved."]}
     if mixed_census:
         doc["reviewed_archive_occurrence_census"]=mixed_census
-        doc["denominator_basis"]="704 distinct XML payloads across 705 report-file occurrences, 701 distinct reported fund numbers. 117 identical alias rows not recounted; distinct same-fund versions all nonadditive and held."
+        doc["denominator_basis"]=f"{mixed_census['distinct_xml_payloads']} distinct XML payloads across {mixed_census['archive_xml_member_occurrences']} report-file occurrences, {mixed_census['distinct_reported_fund_numbers']} distinct reported fund numbers. {mixed_census['identical_xml_alias_row_occurrences_not_recounted']} identical alias rows not recounted; distinct same-fund versions all nonadditive and held."
         doc["limitations"].append("Four reported fund numbers have two member occurrences; all distinct report versions withheld; identical XML alias recorded without duplicate observations. No amendment dates inferred.")
-        counters["archive_xml_member_occurrences"]=705
-        counters["distinct_reported_fund_numbers"]=701
-        counters["identical_xml_alias_row_occurrences_not_recounted"]=117
+        counters["archive_xml_member_occurrences"]=mixed_census["archive_xml_member_occurrences"]
+        counters["distinct_reported_fund_numbers"]=mixed_census["distinct_reported_fund_numbers"]
+        counters["identical_xml_alias_row_occurrences_not_recounted"]=mixed_census["identical_xml_alias_row_occurrences_not_recounted"]
     receipt={"source":SOURCE,"canonical_merge_performed":False,"portfolio_as_of_date":asof,
              "archive_sha256":descriptor["source_sha256"],"counts":dict(counters),"asset_category_counts":dict(class_counts),
              "instrument_currency_counts":dict(ccy_counts),"reported_issuer_country_counts":dict(issuer_countries),"smoke_tests":smokes}
