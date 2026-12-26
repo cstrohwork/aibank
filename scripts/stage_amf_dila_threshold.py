@@ -226,8 +226,10 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     # Narrow, independently reviewed source grammars. Preserve all previously
     # interpreted source notices: the exact printed notice + issuer + ISIN gates
     # together with literal clauses and arithmetic below control this recovery.
-    reviewed_ms = (notice_id in ("226C1530","226C1503") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
-    reviewed_ubs = notice_id=="226C1502" and issuer=="SOITEC" and pdf_isin=="FR0013227113"
+    reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ubs = notice_id in ("226C1502","226C1454") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
+    reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
+    reviewed_trowe = notice_id=="226C1474" and issuer=="NEXITY" and pdf_isin=="FR0010112524"
     reviewed_fdj = notice_id=="226C1501" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"
     start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj else START
     starts = list(start_pat.finditer(flat))
@@ -366,7 +368,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         ms = re.match(r"^, la société (Morgan Stanley) \(c/o The Corporation Trust Company \(DE\), Corporation Trust Centre, 1209 Orange Street, Wilmington, Delaware DE 19801, Etats-Unis\) a déclaré avoir franchi en (?:hausse|baisse),",fragment) if reviewed_ms else None
         ubs = re.match(r"^, la société de droit suisse (UBS Group AG - Investment Bank & Global Wealth Management) \(Bahnhofstrasse 45, CH-8001 Zurich, Suisse\) a déclaré avoir franchi en (?:hausse|baisse),",fragment) if reviewed_ubs else None
         fdj = re.match(r"^, la société (Goldman Sachs International) \(Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment) if reviewed_fdj else None
-        if (reviewed_ms and not ms) or (reviewed_ubs and not ubs) or (reviewed_fdj and not fdj):
+        parvus = re.match(r"^, la société (Parvus European Opportunities Master Fund) \(P\.O\. Box 309 Ugland House, South Church Street, George Town, Grand Cayman KY1-1104, Iles Caïmans\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment) if reviewed_parvus else None
+        if (reviewed_parvus and not parvus) or (reviewed_ms and not ms) or (reviewed_ubs and not ubs) or (reviewed_fdj and not fdj):
             reject("reviewed_explicit_scope_or_identity_not_corroborated",declaration_ordinal=i)
             continue
         # Only named legal entity holder explicitly in the declaration.
@@ -405,7 +408,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if not (holder or swiss or bare or bare_indirect or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc or german_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=("par actions simplifiée "+same_sas[1] if same_sas else (ms or ubs or fdj or swiss or single_holder or client_fund_repeat or holder or bare or bare_indirect or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (ms or ubs or fdj or parvus or swiss or single_holder or client_fund_repeat or holder or bare or bare_indirect or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -500,6 +503,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         # FDJ two explicitly numbered individually crossed source sections
         # each corroborate their own row independently. Parent non-crossing
         # amounts are different scopes, not a second position or parent link.
+        if parvus:
+            individual_addressed=bool(re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
+                and re.search(r"À cette occasion, la société Parvus Asset Management Jersey Limited2 n['’]a franchi aucun seuil et détient, au "+DATE+r", pour le compte de clients et fonds,",fragment))
         if fdj:
             individual_addressed=bool(re.search(r"détenir, (?:à cette date, )?individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
                 and re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
@@ -610,6 +616,24 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 continue
             ubs_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(p),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,p,v,w) in zip(labels[:-1],comp[:-1])]
             legal_basis="literal Swiss AG business-scope designation; source table total independently corroborated; no canonical identity"
+            if notice_id=="226C1454":
+                # The separate assimilation subtotal does not match the
+                # explicitly enumerated three derivative components. Keep
+                # that entire subset held, even when threshold total and its
+                # attributed-entity table independently reconcile.
+                subtotal=re.findall(r"la société UBS Group AG a précisé détenir, indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle, ("+NUM+r") actions SOITEC \(prises en compte dans la détention par assimilation visée ci-dessus\) dont",fragment)
+                labels=("right to recall of lent shares","right to substitute shares delivered as collateral","right of use over shares")
+                components=[re.findall(r"("+NUM+r") actions SOITEC résultant d['’]un contrat de « "+re.escape(label)+r" »",fragment) for label in labels]
+                if len(subtotal)!=1 or any(len(x)!=1 for x in components):
+                    reject("independent_assimilation_subset_scope_not_corroborated",declaration_ordinal=i)
+                    continue
+                subtotal=qty(subtotal[0]);comp_sum=sum(qty(x[0]) for x in components)
+                if comp_sum!=subtotal:
+                    reject("reported_assimilation_subset_components_conflict",declaration_ordinal=i,
+                           reported_assimilation_subset_equivalent_count=str(subtotal),
+                           reported_assimilation_component_sum=str(comp_sum),
+                           reported_assimilation_component_equivalents=[str(qty(x[0])) for x in components],
+                           reported_scope_policy="separate assimilation subset held; independently reconciled attributed aggregate only")
         if ms:
             legal_basis="explicit addressed company and identical nested address; exact legal form unverified"
         if individual_addressed:
@@ -652,6 +676,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 reject("individual_holder_table_not_corroborated",declaration_ordinal=i)
                 continue
             legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
+            if parvus:legal_basis="source expressly names and addresses the self-declaring master fund; table corroborates individual threshold; exact legal form unknown"
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
@@ -792,6 +817,9 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 if sas_marker and len(re.findall(r"(?m)^\s*"+re.escape(sas_marker[1])+r"\s+[^\n]+$",text))==1:
                     prior_sas_addressed=(name,sas_marker[1])
                     prior_supplement=(supplement_received,supplement_raw)
+        trowe_scope=bool(reviewed_trowe and name=="T. Rowe Price Associates, Inc."
+            and re.search(r"^, la société T\. Rowe Price Associates, Inc\.1 \(1307 Point Street, Baltimore, MD 21231, Etats-Unis\) agissant pour le compte de fonds et de clients dans le cadre de mandats de gestion, a déclaré",declaration_body)
+            and len(re.findall(r"(?m)^\s*1 Contrôlée par la société T\. Rowe Price Group, Inc qui ne détient pas de participation ou n['’]intervient pas pour son compte\.\s*$",text))==1)
         if vega_verified:
             fund_scope=vega[3].strip()
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
@@ -799,7 +827,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
             **({"reported_legal_form": legal_form} if legal_form else {}),
             **({"reported_legal_qualifier": legal_basis} if legal_basis else {}),
-            "entity_type":"reported_legal_entity_declarant","canonical_entity_id":None,
+            "entity_type":"reported_fund_declarant_unresolved" if parvus else "reported_legal_entity_declarant","canonical_entity_id":None,
             "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
             "notification_group_id":notice,"source_document_id":source_id,
@@ -819,6 +847,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            **({"reported_self_declaring_fund_scope_basis":"literal individually crossed named master fund and matching table; other asset manager explicitly no threshold crossed; no linked manager/parent or allocated sibling positions"} if parvus else {}),
+            **({"reported_declarant_client_fund_mandate_basis":"explicit independent declarant acting on behalf of funds and clients under investment mandates, source footnote states controlling company does not hold a position or does not act for its own account (disjunctive); no attributed allocations, beneficial identity or canonical parent inferred"} if trowe_scope else {}),
             **({"reported_reviewed_swiss_business_scope_basis":"literal Swiss company and named business scope; four nonadditive source rows corroborate aggregate; no canonical entity or affiliate positions",
                 "reported_reviewed_swiss_scope_components_nonadditive":ubs_components} if ubs_components else {}),
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
