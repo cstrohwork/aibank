@@ -29,3 +29,11 @@ function summarizeDiscovery(records){
  return {source_metadata_receipts:keys.size,distinct_lei:lei.size,distinct_lei_periods:periods.size,receipts_by_source_country:byCountry,full_index_captured:false,financial_rows:0,canonical_admissions:0};
 }
 export {validLei,normalizeIndex,summarizeDiscovery};
+
+// Bound actual cache bytes before JSON parsing. Caller supplies a previously captured file.
+export async function readCachedIndex(path,year,maxBytes=67108864,maxRows=50000){
+ const {open}=await import('node:fs/promises');
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>67108864)throw Error('invalid cache budget');
+ const f=await open(path,'r');
+ try{const s=await f.stat();if(!s.isFile()||s.size>maxBytes)throw Error('oversized/non-file cache');const b=Buffer.alloc(s.size+1);let n=0;while(n<b.length){const x=await f.read(b,n,b.length-n,n);if(!x.bytesRead)break;n+=x.bytesRead;}if(n!==s.size)throw Error('cache changed while reading');return normalizeIndex(JSON.parse(b.subarray(0,n).toString('utf8')),year,maxRows);}finally{await f.close();}
+}
