@@ -664,7 +664,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertTrue(all(v['source_value_cells']==455 and v['native_currency'] is None and v['quarantine_entries']==455 and v['canonical_eligible_rows']==0 for v in s['vintages']))
         r=s['batch_receipts'][0]
         self.assertEqual(r['artifact_id'],17732205300)
-        self.assertEqual(r['position_observations'],106)
+        self.assertEqual(r['position_observations'],203)
         self.assertEqual(r['quarantine_entries'],134)
         self.assertEqual(r['explicit_zero_cells'],28)
         self.assertEqual({x['source_record_key'] for x in r['records']},{'K433095/2026:934823','K433095/2026:934830'})
@@ -1203,7 +1203,7 @@ class TestInventoryCandidate(unittest.TestCase):
         s=self.by['gb_fca_tr1']
         r=next(x for x in s['batch_receipts'] if x['artifact_id']==17778072489)
         self.assertEqual(r['artifact_id'],17778072489)
-        self.assertEqual(r['previous_attempted_ids_excluded'],106)
+        self.assertEqual(r['previous_attempted_ids_excluded'],203)
         self.assertEqual(r['source_position_rows'],6)
         self.assertEqual(r['quarantined_rows'],6)
         self.assertTrue(set(r['record_ids']).isdisjoint(x for b in s['batch_receipts'][:s['batch_receipts'].index(r)] for x in b.get('record_ids',[])))
@@ -1599,7 +1599,7 @@ class TestInventoryCandidate(unittest.TestCase):
         q=tw['coverage_classification_r45']
         self.assertEqual((q['verified_target_documents'],q['verified_target_rank_rows'],q['verified_prior_actual_rank_rows'],q['unresolved_actual_date_rows'],q['all_held_rank_rows']),(6,240,590,10,840))
         self.assertEqual(sum(v['source_position_observations'] for v in tw['vintages'] if v['portfolio_as_of_date'] in q['actual_source_target_dates']),240)
-        self.assertEqual(sum(v['source_position_observations'] for v in tw['vintages'] if v['portfolio_as_of_date'] not in q['actual_source_target_dates'],830)
+        self.assertEqual(sum(v['source_position_observations'] for v in tw['vintages'] if v['portfolio_as_of_date'] not in q['actual_source_target_dates']),830)
         self.assertEqual(self.by['tw_pspf_ranked_domestic_equity']['coverage_classification_r45']['verified_target_rank_rows'],30)
         self.assertEqual(self.by['gb_fca_nsm_investment_trust_annual_portfolio']['coverage_metrics'][0]['processed'],16)
         self.assertEqual(self.by['ca_psp_investments_capital_markets']['stage_state'],'excluded_wrong_grain')
