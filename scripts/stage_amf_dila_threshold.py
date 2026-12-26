@@ -246,11 +246,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         or (notice_id in ("226C1277","226C1269","226C1255","226C1230") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
     reviewed_crcam=(notice_id=="226C1257" and issuer=="PATRIMOINE ET COMMERCE" and pdf_isin=="FR0011027135")
     reviewed_castor=(notice_id=="226C1260" and issuer=="VINCI" and pdf_isin=="FR0000125486")
-    reviewed_valeo = (notice_id in ("226C1207","226C1194") and issuer=="VALEO" and pdf_isin=="FR0013176526")
+    reviewed_valeo = (notice_id in ("226C1207","226C1194","226C1176") and issuer=="VALEO" and pdf_isin=="FR0013176526")
     reviewed_eiffage = (notice_id=="226C1229" and issuer=="EIFFAGE" and pdf_isin=="FR0000130452")
-    reviewed_valeo_exclusion=(notice_id in ("226C1206","226C1193") and issuer=="VALEO" and pdf_isin=="FR0013176526")
+    reviewed_valeo_exclusion=(notice_id in ("226C1206","226C1193","226C1175") and issuer=="VALEO" and pdf_isin=="FR0013176526")
     reviewed_ra_fund=(notice_id=="226C1204" and issuer=="DBV TECHNOLOGIES" and pdf_isin=="FR0010417345")
-    reviewed_pernod=(notice_id in ("226C1205","226C1192") and issuer=="PERNOD RICARD" and pdf_isin=="FR0000120693")
+    reviewed_pernod=(notice_id in ("226C1205","226C1192","226C1171") and issuer=="PERNOD RICARD" and pdf_isin=="FR0000120693")
+    reviewed_janus_exclusion=(notice_id=="226C1172" and issuer=="QUADIENT S.A." and pdf_isin=="FR0000120560")
+    reviewed_edenred=(notice_id=="226C1170" and issuer=="EDENRED" and pdf_isin=="FR0010908533")
+    reviewed_avantage=(notice_id=="226C1156" and issuer=="VOYAGEURS DU MONDE" and pdf_isin=="FR0004045847")
     reviewed_fdj_conflict = (notice_id=="226C1230" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333")
     start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj or reviewed_valeo or reviewed_fdj_conflict else START
     starts = list(start_pat.finditer(flat))
@@ -600,7 +603,17 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if not legal_form and not ms and not ubs and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
+        if reviewed_avantage:
+            individual_addressed=bool(name=="Avantage" and legal_form=="société anonyme" and len(starts)==1 and
+                re.match(r"^, la société anonyme Avantage1 \(55 rue Sainte Anne, 75002 Paris\) a déclaré avoir franchi individuellement en hausse,",fragment)
+                and re.search(r"et détenir individuellement",fragment.split("Ce franchissement de seuil",1)[0])
+                and re.search(r"À cette occasion, le concert, composé de la société Avantage1,[\s\S]+?n['’]a franchi aucun seuil et détient, au 24 juillet 2026,",fragment))
+            if not individual_addressed:
+                reject("reviewed_individual_legal_company_scope_not_corroborated",declaration_ordinal=i)
+                continue
         crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
+        if reviewed_edenred:
+            crossing=re.search(r"franchi en (hausse), (28 juillet 2026),",fragment) if name=="Rock Investment" and len(starts)==1 else None
         declaration_body=fragment.split("Ce franchissement de seuil",1)[0]
         if (swiss or individual_addressed or ms or ubs) and "Ce franchissement de seuil" not in fragment:
             reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
@@ -608,7 +621,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         amounts=list(amount.finditer(declaration_body))
         exclusion_footnote = None
         if reviewed_valeo_exclusion:
-            ex=re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le compte de clients \(non prises en compte dans la détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
+            ex=re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le\s+compte de clients \(non prises en compte dans la\s+détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des\s+droits de vote\.",text) if notice_id=="226C1175" else re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le compte de clients \(non prises en compte dans la détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
             if (len(ex)!=1 or not holder or name!="BlackRock Inc." or len(amounts)!=1 or
                     "actions VALEO2 représentant" not in amounts[0][0] or
                     "agissant pour le compte de clients et de fonds dont elle assure la gestion1" not in declaration_body or
@@ -616,6 +629,12 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 reject("reviewed_exclusion_footnote_or_mandate_not_corroborated",declaration_ordinal=i)
                 continue
             exclusion_footnote=(2,"310304")
+        if reviewed_janus_exclusion:
+            ex=re.findall(r"(?m)^\s*2 Le déclarant a précisé détenir par ailleurs 83 217 actions QUADIENT S\.A\. pour le compte de clients \(non prises en compte dans la\s+détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
+            if len(ex)!=1 or name!="Janus Henderson Investors UK Limited" or len(amounts)!=1 or "actions QUADIENT S.A.2 représentant" not in amounts[0][0] or "agissant pour le compte de fonds et de clients dont elle assure la gestion" not in declaration_body or "détenir pour le compte des desdits fonds et clients," not in declaration_body:
+                reject("reviewed_janus_excluded_client_scope_not_corroborated",declaration_ordinal=i)
+                continue
+            exclusion_footnote=(2,"83217")
         if reviewed_eiffage:
             ex=re.findall(r"(?m)^\s*2 Dont \(i\) 1 275 ADR EIFFAGE \(représentant 255 actions EIFFAGE\),[\s\S]*?Le déclarant a précisé détenir par ailleurs 640 712 actions EIFFAGE pour le compte\s+de clients \(non prises en compte dans la détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de\s+vote\.",text)
             if (len(ex)!=1 or not holder or name!="BlackRock, Inc." or len(amounts)!=1 or
@@ -753,6 +772,12 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             legal_basis="explicit addressed company and identical nested address; exact legal form unverified"
         if individual_addressed:
             table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if reviewed_avantage:
+                table=re.findall(r"(?m)^\s*Avantage1\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+                if len(table)!=1 or shares!=3880015 or voting!=6673827 or not re.search(r"de cette société2\.",declaration_body[a.end():]):
+                    reject("reviewed_avantage_individual_row_not_corroborated",declaration_ordinal=i)
+                    continue
+                reject("noncrossing_private_concert_scope_held",declaration_ordinal=i,reported_scope_policy="separate concert did not cross; no private members or holdings staged")
             if fdj:
                 # Match only that declaration's numbered section, not a
                 # best-fitting row elsewhere in a multi-date source.
@@ -819,6 +844,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if reviewed_valeo:
             # Exact nonadditive parent disclosure, corroborated independently by table total.
             tab=re.findall(r"(?m)^\s*Total Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if notice_id=="226C1176":
+                boundaries=list(re.finditer(r"(?m)^\s*([12])\.\s+Par un courrier reçu le 29 juillet 2026, la société The Goldman Sachs Group, Inc",text))
+                if [m[1] for m in boundaries]!=["1","2"] or len(starts)!=2 or not re.search(r"de cette société1, répartis comme suit",declaration_body[a.end():]):
+                    reject("reviewed_valeo_section_number_or_denominator_not_corroborated",declaration_ordinal=i)
+                    continue
+                section=text[boundaries[i-1].start():boundaries[i].start() if i==1 else len(text)]
+                tab=re.findall(r"(?m)^\s*Total Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",section)
+                if i==1:
+                    reject("reviewed_indirect_group_narrative_table_conflict",declaration_ordinal=i,reported_narrative_equivalents=str(shares),reported_table_equivalents=str(qty(tab[0][0])) if len(tab)==1 else None)
+                    continue
             if (name!="The Goldman Sachs Group, Inc" or len(tab)!=1 or
                     not re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body) or
                     not re.search(r"détenir, indirectement,",declaration_body) or
@@ -830,7 +865,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             # Explicit section-specific attached markers and identical printed
             # denominators, never a fit-selected denominator.
             section_markers=re.findall(r"(?m)^\s*([123]) Sur la base d['’]un capital composé de 252 269 195 actions représentant 303 015 860 droits de vote",text)
-            expected_count=1 if notice_id=="226C1205" else 3
+            expected_count=1 if notice_id in ("226C1205","226C1171") else 3
             scoped=bool(m[1] and len(starts)==expected_count and section_markers==[str(j) for j in range(1,expected_count+1)]
                 and re.search(r"de cette société"+str(i)+r"[.,]",declaration_body[a.end():])
                 and re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle",declaration_body)
@@ -847,6 +882,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                     continue
                 reject("overlapping_individual_crossing_no_separate_dated_scope",declaration_ordinal=i,
                     reported_scope_policy="group total is nonadditive; related GSI individual crossing held, no separate date inferred")
+        if reviewed_edenred:
+            components=re.findall(r"(?m)^\s*-\s+("+NUM+r") actions EDENRED résultant de la détention d['’]un contrat « call options » à dénouement physique,\s+exerçables par tranche jusqu['’]entre le 4 janvier 2027 et le 31 mai 20273",text)
+            if (components!=["9 399 936","9 558 031"] or sum(qty(v) for v in components)!=shares or shares!=voting or
+                    not re.search(r"3 Pour chacun de ces deux contrats de « call options », la méthode de dénouement est par défaut en espèces\. Rock Investment\s+peut toutefois opter pour un dénouement physique en actions, à sa seule initiative, avant la première date d'expiration\.",text) or
+                    not re.search(r"le déclarant a précisé détenir 18 957 967 actions EDENRED \(prises en compte dans la détention par assimilation visée au 1er alinéa\)",fragment,re.I)):
+                reject("reviewed_call_options_settlement_or_component_scope_not_corroborated",declaration_ordinal=i)
+                continue
         if reviewed_fmr_shared:
             tab=re.findall(r"(?m)^\s*Total FMR LLC\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
             extra=re.search(r"Le déclarant a précisé détenir, au ("+DATE+r"),\s*",fragment)
@@ -1076,6 +1118,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 "reported_control_scope_components_basis":"exact source direct/two controlled rows corroborate printed total; separate source footnotes identify control and SICAV manager; not separate holdings, beneficial identity or canonical parent links"} if cdc_components else {}),
             **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
                 "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
+            **({"reported_call_options_share_equivalent_components_nonadditive":["9399936","9558031"],"reported_optional_physical_settlement_basis":"two calls; source footnote says default cash settlement, holder may opt physical before first expiration; aggregate potential equivalents only"} if reviewed_edenred else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
