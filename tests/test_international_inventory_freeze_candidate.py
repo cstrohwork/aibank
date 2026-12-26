@@ -117,9 +117,9 @@ class TestInventoryCandidate(unittest.TestCase):
     def test_dila_anchored_recovery_not_incremental(self):
         s=self.by['fr_dila_oam']
         self.assertEqual(s['coverage_metrics'][0]['denominator'],1117)
-        self.assertEqual(s['coverage_metrics'][0]['processed'],434)
+        self.assertEqual(s['coverage_metrics'][0]['processed'],445)
         a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,q,w,z,y,x,v,aa,ab,ac,ad,ae,af,ag,ah,ai,aj,ak,al,am,an,ao,ap,*later=s['batch_receipts']
-        self.assertEqual(len({rid for batch in s['batch_receipts'] for rid in batch['record_ids']}),434)
+        self.assertEqual(len({rid for batch in s['batch_receipts'] for rid in batch['record_ids']}),445)
         self.assertIn(c['excluded_anchor_id'],b['record_ids'])
         self.assertNotIn(c['excluded_anchor_id'],c['record_ids'])
         self.assertEqual(c['prior_chain_count'],16)
@@ -133,8 +133,8 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(d['supersedes_interpretation_artifact_id'],17705004693)
         self.assertIn(b['excluded_anchor_id'],a['record_ids'])
         self.assertNotIn(b['excluded_anchor_id'],b['record_ids'])
-        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in s['batch_receipts']),363)
-        self.assertEqual(sum(r['quarantined_documents'] for r in s['batch_receipts']),116)
+        self.assertEqual(sum(r['nonadditive_threshold_rows'] for r in s['batch_receipts']),367)
+        self.assertEqual(sum(r['quarantined_documents'] for r in s['batch_receipts']),125)
         self.assertEqual(b['supersedes_interpretation_artifact_id'],17696521419)
         self.assertEqual(b['recovery_source_requests'],0)
         self.assertEqual(e['prior_chain_count'],38)
@@ -235,7 +235,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(n['recovery_source_requests'],0)
         self.assertEqual(n['nonadditive_threshold_rows'],10)
         self.assertEqual(n['wholly_quarantined_documents'],2)
-        self.assertEqual(sum(len(r['record_ids'])-r.get('wholly_quarantined_documents',r['quarantined_documents']) for r in s['batch_receipts']),336)
+        self.assertEqual(sum(len(r['record_ids'])-r.get('wholly_quarantined_documents',r['quarantined_documents']) for r in s['batch_receipts']),340)
         self.assertEqual(sum(r.get('wholly_quarantined_documents',r['quarantined_documents']) for r in (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,q,w,z,y,x,v,aa,ab,ac,ad)),68)
 
         self.assertEqual(m['prior_chain_count'],126)
@@ -1239,7 +1239,7 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(f['artifact_id'],17785877519)
         self.assertEqual(f['nonadditive_threshold_rows'],9)
         self.assertEqual(f['recovery_source_requests'],0)
-        self.assertEqual(len({r for b in self.by['fr_dila_oam']['batch_receipts'] for r in b['record_ids']}),434)
+        self.assertEqual(len({r for b in self.by['fr_dila_oam']['batch_receipts'] for r in b['record_ids']}),445)
         self.assertEqual(sum(x.get('metadata_gate_receipt',{}).get('commit_sha')=='df2608a4ea131b7261317f62c44025b84cd80b37' for x in self.entries),5)
 
     def test_r36_verified_source_only(self):
@@ -1702,5 +1702,18 @@ class TestInventoryCandidate(unittest.TestCase):
         self.assertEqual(len(ids),434)
         self.assertEqual(len(set(ids)),434)
         self.assertEqual(sha256(('\n'.join(ids)+'\n').encode()).hexdigest(),'53bcef264e2ec8ef22d9b19a5273efc9795beede98279e0f2db38d3631c97f14')
+
+    def test_r54_release_first_no_double_count(self):
+        from hashlib import sha256
+        fr=self.by['fr_dila_oam']; a,b=fr['batch_receipts'][-2:]
+        self.assertEqual(a['supersedes_interpretation_artifact_id'],17913780512)
+        self.assertEqual(a['record_ids'],a['superseded_interpretation']['record_ids'])
+        ids=sorted(i for x in fr['batch_receipts'] for i in x['record_ids'])
+        self.assertEqual(len(ids),445)
+        self.assertEqual(len(set(ids)),445)
+        self.assertEqual(sha256(('\n'.join(ids)+'\n').encode()).hexdigest(),b['next_guard_sha256'])
+        self.assertEqual((a['nonadditive_threshold_rows'],b['nonadditive_threshold_rows']),(9,3))
+        self.assertEqual(self.doc['release_first_r54']['canonical_eligible'],0)
+        self.assertEqual(self.doc['release_first_r54']['source_gets'],0)
 
 if __name__=='__main__': unittest.main()
