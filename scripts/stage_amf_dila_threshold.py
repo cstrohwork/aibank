@@ -237,6 +237,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
     reviewed_ms = (notice_id in ("226C1530","226C1503","226C1486","226C1433","226C1408","226C1396","226C1381","226C1370","226C1358","226C1324","226C1271","226C1232") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
     reviewed_artisan = (notice_id=="226C1395" and issuer=="SODEXO" and pdf_isin=="FR0000121220")
     reviewed_ubs = notice_id in ("226C1502","226C1454","226C1357") and issuer=="SOITEC" and pdf_isin=="FR0013227113"
+    # R52 exact archived bytes only; raw-digest gates keep new vintages fail-closed.
+    r52_ubs_soitec=(notice_id,pdf_isin,issuer,raw_digest)==("226C1082","FR0013227113","SOITEC","9e9e2d35cd6d6d2607d7e92e5753f98f86b73abd8c7581b908713c97cbe3bc2a")
+    reviewed_ubs=reviewed_ubs or r52_ubs_soitec
+    r52_mixed_ubs=issuer=="UBISOFT ENTERTAINMENT" and pdf_isin=="FR0000054470" and (notice_id,raw_digest) in {
+        ("226C1099","a3a2358f6ca407290c9af840d33ca61fcbe8d3160674bb841fbc1f43c74cb449"),
+        ("226C1084","ca51b54e3b1bf737a9a2e2962686277679e18a84a30862adbfc090baae7d1dde")}
+    r52_invesco=(notice_id,pdf_isin,issuer,raw_digest)==("226C1095","FR0012435121","ELIS","735d4f84133c37facb005324f93935774ff38762931e831fef846990f02cdc7f")
+    r52_jpm=(notice_id,pdf_isin,issuer,raw_digest)==("226C1096","FR0000062671","EXAIL TECHNOLOGIES","5b30093e1dcbef5e7123def19a2fc7ff46f58c91d96c932bce28047091b78100")
+    r52_cppib=(notice_id,pdf_isin,issuer,raw_digest)==("226C1111","FR0012435121","ELIS","bda915748a04fba5fe622c1f71ae8ac0c976e30d8120c64afd27829eb987bead")
+    r52_gsi=(notice_id,pdf_isin,issuer,raw_digest)==("226C1098","FR0000054470","UBISOFT ENTERTAINMENT","d96ccbf589aeaab123fa71ca4956927bf4399ac21965ff88a5b9880b468327db")
     reviewed_parvus = notice_id=="226C1485" and issuer=="AYVENS" and pdf_isin=="FR0013258662"
     reviewed_trowe = notice_id=="226C1474" and issuer=="NEXITY" and pdf_isin=="FR0010112524"
     reviewed_fdj = notice_id=="226C1501" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"
@@ -482,7 +492,18 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
         if german_repeat and not german_verified:
             reject("repeated_german_manager_footnote_not_corroborated",declaration_ordinal=i)
             continue
-        if reviewed_invus:
+        if r52_cppib:
+            if not (len(starts)==1 and re.match(r"^, la société de droit canadien Canada Pension Plan Investment Board \(CPPIB\)1 \([^)]{3,220}\) a déclaré avoir franchi en baisse,",fragment)
+                and re.search(r"(?m)^\s*1 CPPIB est une Crown Corporation enregistrée au Canada en vertu du Canada Pension Plan Investment Board Act de 1997\.",text)
+                and "514 actions ELIS représentant 1 028 droits de vote" in flat
+                and "3 051 actions ELIS assimilées" in flat and "réglés exclusivement en espèces" in flat
+                and "au titre d’un prêt de consommation d’actions conclu avec CPPIB" in flat):
+                reject("reviewed_cppib_legal_or_component_scope_not_corroborated",declaration_ordinal=i)
+                continue
+            name="Canada Pension Plan Investment Board"
+            legal_form="Crown Corporation"
+            legal_basis="explicit statutory entity and numbered source note; no separate private holder or beneficial attribution"
+        elif reviewed_invus:
             # Legal LP suffix and exact source-declared control footnote only;
             # never extract the individual from the numbered note.
             if (not holder or name!="Invus Public Equities, L.P." or len(starts)!=1 or
@@ -576,6 +597,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
         if fdj:
             individual_addressed=bool(re.search(r"détenir, (?:à cette date, )?individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
                 and re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
+        if r52_gsi:
+            individual_addressed=bool(len(starts)==1 and name=="Goldman Sachs International"
+                and re.match(r"^, la société Goldman Sachs International1 \([^)]{3,220}\) a déclaré avoir franchi individuellement en hausse,",fragment)
+                and re.search(r"(?m)^\s*1 Contrôlée par The Goldman Sachs Group, Inc\.\s*$",text)
+                and re.search(r"À cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) n['’]a franchi aucun seuil et détient, au 14 juillet 2026,",fragment))
+            if not individual_addressed:
+                reject("reviewed_gsi_exact_individual_scope_not_corroborated",declaration_ordinal=i)
+                continue
         if reviewed_gsi_single:
             individual_addressed=bool(len(starts)==1 and name=="Goldman Sachs International"
                 and re.match(r"^, la société Goldman Sachs International \(Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment)
@@ -727,7 +756,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
             capital,votes,_=linked_denoms[denom_marker]
             used_dated_denom_markers.add(denom_marker)
         shares=qty(a[1]); voting=shares if a[2].lower()=="autant de" else qty(a[3])
-        if a[5] is None and a[6] is None and (a[2].lower()!="autant de" or capital!=votes):
+        if a[5] is None and a[6] is None and (a[2].lower()!="autant de" or capital!=votes) and not r52_cppib:
             reject("combined_percentage_without_explicit_equal_vote_and_capital_denominators",declaration_ordinal=i)
             continue
         cp=Decimal(a[4].replace(",",".")); vp=Decimal((a[5] or a[6] or a[4]).replace(",","."))
@@ -953,6 +982,43 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
                     reported_threshold_position_date=asof,declaration_received_date=received,
                     reported_scope_policy="indirect controlled-entity crossing; directly and indirectly held aggregate; printed group table conflict; no selected or additive holding")
             continue
+        if r52_cppib and not (shares==3565 and voting==4079 and cp==vp==Decimal("0.002") and shares==514+3051 and voting==1028+3051 and
+                abs(Decimal(shares)*100/capital-cp)<=Decimal("0.0005") and abs(Decimal(voting)*100/votes-vp)<=Decimal("0.0005") and
+                re.search(r"de cette société3\.",declaration_body[a.end():])):
+            reject("reviewed_cppib_combined_rounded_ratio_or_scope_conflict",declaration_ordinal=i)
+            continue
+        r52_components=None
+        if r52_mixed_ubs or r52_invesco or r52_jpm:
+            if r52_mixed_ubs:
+                labels=("UBS AG","UBS Switzerland AG","Total UBS Group AG")
+                scope=(name=="UBS Group AG" and "indirectement, par l’intermédiaire des sociétés qu’elle contrôle" in declaration_body
+                    and "détenir, directement et indirectement," in declaration_body)
+            elif r52_invesco:
+                labels=("Invesco Advisers, Inc.","Invesco Asset Management Limited","Invesco Capital Management LLC","Invesco Management SA","Total Invesco Ltd.")
+                scope=(name=="Invesco Ltd." and "agissant pour le compte de fonds dont elle assure la gestion" in declaration_body)
+            else:
+                labels=("J.P. Morgan Securities LLC","J.P. Morgan Securities plc","Total JPMorgan Chase & Co.")
+                scope=(name=="JP Morgan Chase & Co." and "À cette occasion, la société J.P. Morgan Securities plc a franchi individuellement en hausse le même seuil." in flat
+                    and "indirectement par l’intermédiaire des sociétés qu’elle contrôle" in declaration_body and "détenir, indirectement," in declaration_body)
+            table=[re.findall(r"(?m)^\s*"+re.escape(label)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text) for label in labels]
+            if not (scope and all(len(v)==1 for v in table)):
+                reject("reviewed_r52_corporate_scope_table_not_corroborated",declaration_ordinal=i);continue
+            vals=[(qty(v[0][0]),Decimal(v[0][1].replace(",",".")),qty(v[0][2]),Decimal(v[0][3].replace(",","."))) for v in table]
+            if (vals[-1]!=(shares,cp,voting,vp) or sum(v[0] for v in vals[:-1])!=shares or sum(v[2] for v in vals[:-1])!=voting
+                or any(abs(Decimal(n)*100/capital-c)>Decimal("0.01") or abs(Decimal(v)*100/votes-w)>Decimal("0.01") for n,c,v,w in vals)):
+                reject("reviewed_r52_corporate_scope_table_component_conflict",declaration_ordinal=i);continue
+            r52_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(c),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,c,v,w) in zip(labels[:-1],vals[:-1])]
+            if r52_jpm:
+                reject("overlapping_individual_crossing_held_nonadditive",declaration_ordinal=i,reported_holder_name="J.P. Morgan Securities plc",
+                    reported_threshold_share_equivalent_count=str(vals[1][0]),reported_threshold_voting_rights_total=str(vals[1][2]),
+                    reported_capital_interest_pct=str(vals[1][1]),reported_voting_rights_pct=str(vals[1][3]),
+                    reported_threshold_position_date=asof,declaration_received_date=received,
+                    reported_scope_policy="literal individual threshold crossing overlaps source group table; not additive; held for #75")
+        if r52_gsi:
+            t=re.findall(r"(?m)^\s*Total The Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if (len(t)!=1 or qty(t[0][0])!=16926232 or qty(t[0][2])!=16926232 or "16 926 232 actions UBISOFT ENTERTAINMENT" not in flat
+                or shares!=15666059 or voting!=15666059):
+                reject("reviewed_gsi_non_crossing_parent_table_conflict",declaration_ordinal=i);continue
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
@@ -1080,6 +1146,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
                             continue
                     reject("additional_dated_non_crossing_holding_outside_threshold_adapter",declaration_ordinal=i,
                         reported_additional_position_dates=[ep])
+        if r52_invesco and r52_components:
+            managed_fund_scope=True
         if german_verified and german_addressed_marker and managed_fund_scope and m[1] is not None:
             prior_german_fund=(i,name,german_marker)
         if german_repeat and (not managed_fund_scope or received<=prior_german_received or asof<=prior_german_asof):
@@ -1155,6 +1223,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw
             **({"reported_excluded_client_amount_footnote":exclusion_footnote[0],
                 "reported_excluded_client_share_equivalent_count":exclusion_footnote[1],
                 "reported_excluded_client_amount_basis":"literal attached source footnote reports separate client amount excluded from threshold aggregate; clients retained voting rights; not staged or added"} if exclusion_footnote else {}),
+            **({"reported_r52_control_scope_components_nonadditive":r52_components,
+                "reported_r52_scope_basis":"exact table corroborates only first-paragraph aggregate; subsidiary or manager rows not separately staged"} if r52_components else {}),
+            **({"reported_mixed_direct_indirect_scope_basis":"source says threshold crossing indirectly via controlled entities, aggregate held directly and indirectly; same table corroborates; no beneficial or additive holdings"} if r52_mixed_ubs and r52_components else {}),
+            **({"reported_cppib_mixed_loan_cfd_scope_basis":"source footnote includes loan-linked and exclusively cash-settled derivatives; no private holder data retained; nonadditive threshold only",
+                "reported_cppib_loan_components_nonadditive":{"reported_threshold_share_equivalent_count":"514","reported_threshold_voting_rights_total":"1028"},
+                "reported_cppib_cash_cfd_components_nonadditive":{"reported_threshold_share_equivalent_count":"3051","reported_threshold_voting_rights_total":"3051"},
+                "reported_combined_rounded_pct_basis":"literal 0.002% both ratios, checked independently against different denominators at stated precision"} if r52_cppib else {}),
             **({"reported_indirect_control_scope_basis":"explicit crossing and threshold holding through controlled entities; source aggregate, no ultimate parent or separate additive subsidiary positions inferred"} if indirect_scope or cdc_components or crcam_verified else {}),
             **({"reported_control_scope_components_nonadditive":cdc_components,
                 "reported_public_institution_identity_evidence_url":"https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019300481",
