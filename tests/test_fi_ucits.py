@@ -67,6 +67,7 @@ class FIStageTest(unittest.TestCase):
                 z.writestr("folder/",b"")
                 z.writestr("folder/../Fund_10_VPFO_2025Q2_2025-07-01 13.33.xml",b"not XML")
             with zipfile.ZipFile(p) as z:
-                with self.assertRaises(StageError):st.reviewed_mixed_members(z)
+                for review in (st.reviewed_mixed_members,st.reviewed_mixed_members_2025q1,st.reviewed_mixed_members_2024q4):
+                    with self.assertRaises(StageError):review(z)
 
 if __name__=="__main__":unittest.main()
