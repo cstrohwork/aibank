@@ -1,0 +1,77 @@
+{
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-26",
+  "status": "UK preliminary results visually reviewed; local candidate admission held",
+  "prior_checkpoint": {
+    "commit": "e867bf1afe08bf4a78b23bce83756196847d7fa3",
+    "sec_rows": 1875,
+    "sec_enterprises": 39,
+    "sec_jurisdictions": 18,
+    "sec_periods": 111,
+    "sec_checks": 918,
+    "be_rows": 90,
+    "be_lei_count": 2,
+    "be_periods": 4,
+    "be_checks": 30
+  },
+  "new_batch": {
+    "issuer": "Greggs plc",
+    "lei": "213800I71QMUFJ64IW20",
+    "country": "GB",
+    "rows": 91,
+    "issuer_periods": 2,
+    "checks": 28,
+    "max_arithmetic_residual_gbp": 0,
+    "by_statement": {
+      "income": 27,
+      "balance": 27,
+      "cashflow": 37
+    },
+    "commit": "3a1e458b5ac723a0e9b1656c87c7e361c653fc56",
+    "blob": "6b870c961ba318ee675eda4e46657aac42cfeb63",
+    "source": "https://assets.greggs.com/f/162306/x/e616871d6c/260303-greggs-2025-preliminary-results-final.pdf",
+    "visual_pages": [
+      17,
+      19,
+      22
+    ],
+    "published": "2026-03-03",
+    "source_vintage": "preliminary; annual report notice 2026-04-13, original FY2024 cash-flow vintage absent",
+    "source_binary_verified": false,
+    "canonical_admissions": 0
+  },
+  "combined_candidate_rows": 2056,
+  "combined_candidate_periods": 117,
+  "combined_producer_checks": 976,
+  "combined_enterprise_count": "39 SEC economic enterprises plus three distinct local LEIs; canonical identity crosswalk pending",
+  "local_source_staging": {
+    "rows": 181,
+    "issuer_periods": 6,
+    "source_issuers": 3,
+    "source_countries": [
+      "BE",
+      "GB"
+    ],
+    "producer_checks": 58,
+    "canonical_admissions": 0
+  },
+  "coverage_denominator": null,
+  "production_integrated_rows": null,
+  "source_budget": {
+    "additional_sec_requests": 0,
+    "repeat_esef_index_requests": 0,
+    "new_financial_source_documents_reviewed": 1,
+    "raw_documents_captured": 0
+  },
+  "gates": {
+    "freeze": "2027-01-05",
+    "production": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "release_owner": "#84",
+  "limitations": [
+    "Issuer preliminary disclosure not statutory annual accounts; official UK FCA notice and identity located, raw PDF digest not captured. Source rows are financial facts, not an exchange-feed import.",
+    "FY2024 cash flow specifically restated for GBP7.7m interest classification; preserve earlier vintage and subsequent statutory annual report separately. No inferred taxonomy, CIK or canonical identifier.",
+    "All 91 new candidates held; no proof of global coverage or live integrated query acceptance. #21 supervisor owns shared registry/live dashboard consolidation. No production, holdings, scheduling, spending, access, or visibility changes."
+  ]
+}
