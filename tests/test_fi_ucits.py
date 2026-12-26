@@ -67,7 +67,16 @@ class FIStageTest(unittest.TestCase):
                 z.writestr("folder/",b"")
                 z.writestr("folder/../Fund_10_VPFO_2025Q2_2025-07-01 13.33.xml",b"not XML")
             with zipfile.ZipFile(p) as z:
-                for review in (st.reviewed_mixed_members,st.reviewed_mixed_members_2025q1,st.reviewed_mixed_members_2024q4,st.reviewed_mixed_members_2024q3,st.reviewed_mixed_members_2024q2):
+                for review in (st.reviewed_mixed_members,st.reviewed_mixed_members_2025q1,st.reviewed_mixed_members_2024q4,st.reviewed_mixed_members_2024q3,st.reviewed_mixed_members_2024q2,st.reviewed_mixed_members_2024q1):
                     with self.assertRaises(StageError):review(z)
+
+    def test_2024q1_exact_empty_fund_census_not_generic_rounding_exception(self):
+        import stage_fi_ucits as st
+        self.assertTrue(st.reviewed_empty_2024q1("51934","7249055","7288587","-39532"))
+        self.assertTrue(st.reviewed_empty_2024q1("60962","802155","833799","-31645"))
+        self.assertTrue(st.reviewed_empty_2024q1("51066","0","0","0"))
+        self.assertFalse(st.reviewed_empty_2024q1("60962","802154","833799","-31645"))
+        self.assertFalse(st.reviewed_empty_2024q1("60963","802155","833799","-31645"))
+        self.assertFalse(st.reviewed_empty_2024q1("51066",None,"0","0"))
 
 if __name__=="__main__":unittest.main()
