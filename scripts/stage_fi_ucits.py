@@ -129,6 +129,15 @@ REVIEWED_MIXED_2024Q2_SHA="f57db12ea3945fef2d7fa1918b7e43f0773ada72c8ef312d693dc
 def reviewed_mixed_members_2024q2(z):
     return _reviewed_mixed_members(z,("2024-06-30","2024Q2",751,51,700,700,697,111748,{"60423","60667","60638"},0))
 
+REVIEWED_MIXED_2024Q1_SHA="c9e4dc15464b65ed8a1b1f831eb959d99d563e1997657fd6dcd5cfc9c55e33bf"
+REVIEWED_EMPTY_2024Q1={"51934":("7249055","7288587","-39532"),"60962":("802155","833799","-31645"),"51066":("0","0","0")}
+def reviewed_mixed_members_2024q1(z):
+    return _reviewed_mixed_members(z,("2024-03-31","2024Q1",761,50,711,711,708,112489,{"60423","60667","60638"},0))
+
+def reviewed_empty_2024q1(fund, nav, cash, other):
+    reviewed=REVIEWED_EMPTY_2024Q1.get(fund)
+    return reviewed is not None and None not in (nav,cash,other) and tuple(Decimal(v) for v in (nav,cash,other))==tuple(Decimal(v) for v in reviewed)
+
 def verified_manifest(path, expected_sha):
     m=json.loads((path/"manifest.json").read_text())
     if m["source_sha256"]!=expected_sha or m["canonical_merge_performed"] is not False:
@@ -161,9 +170,13 @@ def parse(raw_path, descriptor):
         reviewed_q4=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q4_SHA
         reviewed_q3=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q3_SHA
         reviewed_q2=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q2_SHA
-        reviewed_mixed=reviewed_q2 or reviewed_q3 or reviewed_q4 or reviewed_q1 or descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
+        reviewed_2024q1=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q1_SHA
+        reviewed_mixed=reviewed_2024q1 or reviewed_q2 or reviewed_q3 or reviewed_q4 or reviewed_q1 or descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
         mixed_census=None
-        if reviewed_q2:
+        if reviewed_2024q1:
+            if asof!="2024-03-31" or descriptor["quarter"]!="2024Q1":raise StageError("reviewed archive quarter differs")
+            members,mixed_census=reviewed_mixed_members_2024q1(z)
+        elif reviewed_q2:
             if asof!="2024-06-30" or descriptor["quarter"]!="2024Q2":raise StageError("reviewed archive quarter differs")
             members,mixed_census=reviewed_mixed_members_2024q2(z)
         elif reviewed_q3:
@@ -220,7 +233,10 @@ def parse(raw_path, descriptor):
                 if not rows:
                     known_zero=(reviewed_q1 and fund_number in {"77691","61037"}) or (reviewed_q3 and fund_number in {"69241","57468"} and all(Decimal(v)==0 for v in (nav,cash,other)))
                     known_zero=known_zero or (reviewed_q2 and fund_number=="60895" and Decimal(nav)==Decimal(cash)==Decimal("19916937") and Decimal(other)==0)
-                    if not known_zero or Decimal(nav)!=Decimal(cash)+Decimal(other):
+                    known_exact_2024q1=reviewed_2024q1 and reviewed_empty_2024q1(fund_number,nav,cash,other)
+                    # Exact source member 60962 has a 1 SEK rounding residual;
+                    # retain source NAV/cash/other without synthesizing a position.
+                    if not (known_exact_2024q1 or (known_zero and Decimal(nav)==Decimal(cash)+Decimal(other))):
                         raise StageError("active fund missing holdings")
                     counters["active_zero_instrument_fund_files"]+=1
                 counters["active_fund_files"]+=1
@@ -339,7 +355,7 @@ def parse(raw_path, descriptor):
     if mixed_census:
         doc["reviewed_archive_occurrence_census"]=mixed_census
         doc["denominator_basis"]=f"{mixed_census['distinct_xml_payloads']} distinct XML payloads across {mixed_census['archive_xml_member_occurrences']} report-file occurrences, {mixed_census['distinct_reported_fund_numbers']} distinct reported fund numbers. {mixed_census['identical_xml_alias_row_occurrences_not_recounted']} identical alias rows not recounted; distinct same-fund versions all nonadditive and held."
-        if reviewed_q4 or reviewed_q3 or reviewed_q2:
+        if reviewed_q4 or reviewed_q3 or reviewed_q2 or reviewed_2024q1:
             doc["limitations"].append("Three reported fund numbers have two distinct member occurrences; all distinct report versions withheld; no identical XML aliases. No amendment dates inferred.")
         else:
             doc["limitations"].append("Four reported fund numbers have two member occurrences; all distinct report versions withheld; identical XML alias recorded without duplicate observations. No amendment dates inferred.")
