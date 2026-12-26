@@ -223,7 +223,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             reject("missing_or_ambiguous_denominator")
             return [], [], [], quarantines, meta
         capital,votes = next(iter(denom))
-    starts = list(START.finditer(flat))
+    # Narrow, independently reviewed source grammars. Preserve all previously
+    # interpreted source notices: the exact printed notice + issuer + ISIN gates
+    # together with literal clauses and arithmetic below control this recovery.
+    reviewed_ms = (notice_id in ("226C1530","226C1503") and issuer=="TELEPERFORMANCE" and pdf_isin=="FR0000051807")
+    reviewed_ubs = notice_id=="226C1502" and issuer=="SOITEC" and pdf_isin=="FR0013227113"
+    reviewed_fdj = notice_id=="226C1501" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"
+    start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj else START
+    starts = list(start_pat.finditer(flat))
     if not starts:
         reject("no_recognized_notice_declaration")
         return [], [], [], quarantines, meta
@@ -261,7 +268,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     for page_no, page in enumerate(text.split("\f"), 1):
         page_flat = " ".join(page.replace("\u00a0"," ").replace("\u202f"," ").split())
         footers = sorted(set(footer_pat.findall(page)))
-        page_starts.extend([(page_no, footers)] * len(list(START.finditer(page_flat))))
+        page_starts.extend([(page_no, footers)] * len(list(start_pat.finditer(page_flat))))
     # An unalignable page with conflicting instrument evidence is not safe.
     if len(page_starts)!=len(starts) and any(k!=pdf_isin for _,v in page_starts for k in v):
         reject("declaration_page_isin_conflict_scope_unresolved")
@@ -352,6 +359,16 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             if printed_ordinal<i or (prior_addressed_quantity_held and (printed_ordinal!=3 or i!=2 or len(re.findall(r"(?m)^\s*2\.\s+Par le même courrier, la déclaration d['’]intention suivante a été effectuée",text,re.I))!=1)):
                 reject("same_letter_printed_ordinal_conflicts_with_crossing_order",declaration_ordinal=i)
                 continue
+        # The Morgan Stanley address contains nested parentheses; only the
+        # exact source-confirmed company, address and controlled aggregate
+        # declaration syntax are permitted. The UBS label explicitly denotes
+        # an investment-bank/wealth scope, not an independently verified entity.
+        ms = re.match(r"^, la société (Morgan Stanley) \(c/o The Corporation Trust Company \(DE\), Corporation Trust Centre, 1209 Orange Street, Wilmington, Delaware DE 19801, Etats-Unis\) a déclaré avoir franchi en (?:hausse|baisse),",fragment) if reviewed_ms else None
+        ubs = re.match(r"^, la société de droit suisse (UBS Group AG - Investment Bank & Global Wealth Management) \(Bahnhofstrasse 45, CH-8001 Zurich, Suisse\) a déclaré avoir franchi en (?:hausse|baisse),",fragment) if reviewed_ubs else None
+        fdj = re.match(r"^, la société (Goldman Sachs International) \(Plumtree Court, 25 Shoe Lane, London, EC4A 4AU, Royaume-Uni\) a déclaré avoir franchi individuellement en (?:hausse|baisse),",fragment) if reviewed_fdj else None
+        if (reviewed_ms and not ms) or (reviewed_ubs and not ubs) or (reviewed_fdj and not fdj):
+            reject("reviewed_explicit_scope_or_identity_not_corroborated",declaration_ordinal=i)
+            continue
         # Only named legal entity holder explicitly in the declaration.
         holder=LEGAL.match(fragment)
         swiss=SWISS_INDIVIDUAL.match(fragment)
@@ -388,7 +405,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if not (holder or swiss or bare or bare_indirect or bare_individual or plural_holder or single_holder or fund_repeat or client_fund_repeat or same_sas or cdc or german_repeat):
             reject("joint_concert_or_unrecognized_holder", declaration_ordinal=i)
             continue
-        name=("par actions simplifiée "+same_sas[1] if same_sas else (swiss or single_holder or client_fund_repeat or holder or bare or bare_indirect or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
+        name=("par actions simplifiée "+same_sas[1] if same_sas else (ms or ubs or fdj or swiss or single_holder or client_fund_repeat or holder or bare or bare_indirect or bare_individual or plural_holder or fund_repeat or cdc or german_repeat)[1]).strip()
         numeric_sas = NUMERIC_SAS.match(fragment)
         if numeric_sas:
             proved=(numeric_name_evidence or {}).get(numeric_sas[1])
@@ -480,12 +497,18 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
             fragment,re.I):
             individual_addressed=False
-        if not legal_form and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
+        # FDJ two explicitly numbered individually crossed source sections
+        # each corroborate their own row independently. Parent non-crossing
+        # amounts are different scopes, not a second position or parent link.
+        if fdj:
+            individual_addressed=bool(re.search(r"détenir, (?:à cette date, )?individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
+                and re.search(r"A cette occasion, la société The Goldman Sachs Group, Inc\. \([^)]{3,220}\) a précisé n['’]avoir franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
+        if not legal_form and not ms and not ubs and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
         crossing=(INDIVIDUAL_CROSS if swiss or individual_addressed else CROSS).search(fragment)
         declaration_body=fragment.split("Ce franchissement de seuil",1)[0]
-        if (swiss or individual_addressed) and "Ce franchissement de seuil" not in fragment:
+        if (swiss or individual_addressed or ms or ubs) and "Ce franchissement de seuil" not in fragment:
             reject("ambiguous_individual_and_related_holder_scope",declaration_ordinal=i)
             continue
         amounts=list(amount.finditer(declaration_body))
@@ -532,6 +555,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                     or asof<=prior_validated_separate[2]):
                 reject("second_received_letter_identity_ordinal_or_dates_unresolved",declaration_ordinal=i)
                 continue
+        if fdj and (len(starts)!=2 or (i==2 and (prior_validated_separate is None
+                or prior_validated_separate[0]!=name or received<=prior_validated_separate[1]
+                or asof<=prior_validated_separate[2]))):
+            reject("reviewed_individual_crossings_not_distinct_dates",declaration_ordinal=i)
+            continue
         denom_marker=None
         if linked_denoms:
             marker = re.match(r"\s+de cette société\s*(\d{1,2})\.",declaration_body[a.end():],re.I)
@@ -568,8 +596,49 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 reject("public_institution_component_totals_not_corroborated",declaration_ordinal=i)
                 continue
             cdc_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(p),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,p,v,w) in zip(labels[:-1],comp[:-1])]
+        ubs_components=None
+        if ubs:
+            labels=("UBS AG","UBS Europe SE","UBS Securities LLC","UBS Switzerland AG","Total UBS Group AG")
+            component_matches=[re.findall(r"(?m)^\s*"+re.escape(label)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text) for label in labels]
+            if any(len(x)!=1 for x in component_matches) or not re.search(r"(?m)^\s*Actions\s{2,}% capital\s{2,}Droits de vote\s{2,}% droits de vote\s*$",text):
+                reject("reviewed_swiss_scope_table_not_corroborated",declaration_ordinal=i)
+                continue
+            comp=[(qty(x[0][0]), Decimal(x[0][1].replace(",",".")), qty(x[0][2]), Decimal(x[0][3].replace(",","."))) for x in component_matches]
+            if (comp[-1]!=(shares,cp,voting,vp) or sum(v[0] for v in comp[:-1])!=shares or sum(v[2] for v in comp[:-1])!=voting
+                    or any(abs(Decimal(n)*100/capital-p)>Decimal("0.01") or abs(Decimal(v)*100/votes-w)>Decimal("0.01") for n,p,v,w in comp)):
+                reject("reviewed_swiss_scope_component_totals_not_corroborated",declaration_ordinal=i)
+                continue
+            ubs_components=[{"reported_scope_label":label,"reported_threshold_share_equivalent_count":str(n),"reported_capital_interest_pct":str(p),"reported_threshold_voting_rights_total":str(v),"reported_voting_rights_pct":str(w)} for label,(n,p,v,w) in zip(labels[:-1],comp[:-1])]
+            legal_basis="literal Swiss AG business-scope designation; source table total independently corroborated; no canonical identity"
+        if ms:
+            legal_basis="explicit addressed company and identical nested address; exact legal form unverified"
         if individual_addressed:
             table = re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            if fdj:
+                # Match only that declaration's numbered section, not a
+                # best-fitting row elsewhere in a multi-date source.
+                boundaries=list(re.finditer(r"(?m)^\s*([12])\.\s+Par (?:un )?courrier reçu le "+DATE+r", la société Goldman Sachs International",text))
+                if [m[1] for m in boundaries]!=["1","2"] or i>2:
+                    reject("reviewed_individual_sections_not_corroborated",declaration_ordinal=i)
+                    continue
+                section=text[boundaries[i-1].start():boundaries[i].start() if i<2 else len(text)]
+                table=re.findall(r"(?m)^\s*"+re.escape(name)+r"\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",section)
+                # A distinct non-crossing aggregate explicitly differs by
+                # one equivalent in its narrative and table on September 4.
+                # Retain the discrepancy as a held non-crossing scope, not
+                # an alteration to the individually verified crossing.
+                parent_table=re.findall(r"(?m)^\s*Total Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",section)
+                parent_amounts=list(amount.finditer(fragment.split("A cette occasion,",1)[1].split("Au titre de l’article",1)[0]))
+                if len(parent_table)!=1 or len(parent_amounts)!=1:
+                    reject("reviewed_distinct_non_crossing_scope_not_corroborated",declaration_ordinal=i)
+                    continue
+                par=parent_amounts[0]; par_num=qty(par[1]); par_vote=par_num if par[2].lower()=="autant de" else qty(par[3])
+                if (qty(parent_table[0][0]),qty(parent_table[0][2]))!=(par_num,par_vote):
+                    reject("non_crossing_scope_narrative_table_amount_conflict",declaration_ordinal=i,
+                           reported_non_crossing_scope_name="The Goldman Sachs Group, Inc.",
+                           reported_narrative_equivalent_count=str(par_num),reported_narrative_voting_rights_total=str(par_vote),
+                           reported_table_equivalent_count=str(qty(parent_table[0][0])),reported_table_voting_rights_total=str(qty(parent_table[0][2])),
+                           reported_scope_policy="non-crossing aggregate not staged, independent individual crossing separately tested")
             four_match=(len(table)==1 and
                         (qty(table[0][0]), Decimal(table[0][1].replace(",",".")), qty(table[0][2]), Decimal(table[0][3].replace(",",".")))==(shares,cp,voting,vp))
             # Two-column combined table is separately supported only with the
@@ -675,7 +744,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         indirect_scope=(
             bool(re.search(r"indirectement,? par l['’]intermédiaire des sociétés qu['’](?:elle|il) contrôle",declaration_body[:a.start()],re.I))
             and bool(re.search(r"détenir,? (?:à cette date,? )?indirectement,?",declaration_body[:a.start()],re.I)))
-        if bare_indirect and not indirect_scope:
+        if (bare_indirect or ms or ubs) and not indirect_scope:
             reject("bare_indirect_corporate_holding_scope_not_corroborated",declaration_ordinal=i)
             continue
         # Only a literal, source-identified, cash-settled equity swap count that
@@ -750,6 +819,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             "security_id":sec_id,"reported_isin":pdf_isin,"reported_issuer_name":issuer,
             **({"reported_threshold_amount_issuer_name": amount_issuer} if amount_issuer else {}),
             "reported_share_class":None,"ultimate_parent_id":None,"parent_rollup_status":"unknown_not_inferred",
+            **({"reported_reviewed_swiss_business_scope_basis":"literal Swiss company and named business scope; four nonadditive source rows corroborate aggregate; no canonical entity or affiliate positions",
+                "reported_reviewed_swiss_scope_components_nonadditive":ubs_components} if ubs_components else {}),
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_fund_type_as_printed":"FCPE","reported_manager_legal_identity_evidence_url":"https://annuaire-entreprises.data.gouv.fr/entreprise/353690514",
