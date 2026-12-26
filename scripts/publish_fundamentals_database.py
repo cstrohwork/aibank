@@ -7,6 +7,7 @@ import pathlib
 import re
 import subprocess
 import tempfile
+import zlib
 
 PART_BYTES=512*1024*1024
 def run(*args):
@@ -16,6 +17,42 @@ def sha(path):
         return hashlib.file_digest(stream,"sha256").hexdigest()
 def metadata(path):
     return {"name":path.name,"bytes":path.stat().st_size,"sha256":sha(path)}
+
+def verify_package(parts, snapshot):
+    """Restore the single gzip stream in bounded memory and verify SQL identity."""
+    expected_size = snapshot["bytes"]
+    expected_digest = snapshot["sha256"]
+    if type(expected_size) is not int or expected_size < 1 or not parts:
+        raise ValueError("invalid SQL restoration bounds")
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    digest = hashlib.sha256()
+    size = 0
+    block = 1024 * 1024
+    for i, part in enumerate(parts):
+        if (part.name != f"fundamentals.sqlite.gz.part-{i:03d}"
+                or part.is_symlink() or not part.is_file()
+                or not 1 <= part.stat().st_size <= PART_BYTES):
+            raise ValueError("invalid SQL part sequence")
+        with part.open("rb") as stream:
+            while chunk := stream.read(block):
+                while chunk:
+                    if decoder.eof:
+                        raise ValueError("trailing compressed SQL bytes")
+                    try:
+                        restored = decoder.decompress(chunk, block)
+                    except zlib.error as exc:
+                        raise ValueError("invalid compressed SQL stream") from exc
+                    size += len(restored)
+                    if size > expected_size:
+                        raise ValueError("restored SQL exceeds pinned size")
+                    digest.update(restored)
+                    if decoder.unused_data:
+                        raise ValueError("trailing compressed SQL bytes")
+                    chunk = decoder.unconsumed_tail
+    if not decoder.eof or size != expected_size or digest.hexdigest() != expected_digest:
+        raise ValueError("restored SQL differs from pinned snapshot")
+    return {"bytes": size, "sha256": digest.hexdigest()}
+
 
 def package(db_dir, output, pin):
     snapshot=json.loads((db_dir/"current.json").read_text())
@@ -34,6 +71,8 @@ def package(db_dir, output, pin):
     parts=sorted(output.glob("fundamentals.sqlite.gz.part-*"))
     if not parts or any(p.stat().st_size<1 or p.stat().st_size>PART_BYTES for p in parts):
         raise RuntimeError("invalid database release part inventory")
+    # Verify the actual compressed parts, not only the input database or part hashes.
+    verify_package(parts, snapshot)
     tag="fundamentals-sql-"+digest[:24]
     identity={k:v for k,v in snapshot.items() if k not in ("published_at","previous_database")}
     manifest={"schema_version":1,"tag":tag,"database":identity,"source_input_fingerprint":pin,
@@ -47,6 +86,49 @@ def package(db_dir, output, pin):
         "Compare the result with database.sha256 in database-manifest.json. Open SQLite read-only.\n")
     return manifest
 
+def verify_remote_assets(tag, folder, state, previous=None):
+    """Require exact remote SHA256 evidence, never size-only acceptance."""
+    expected = {p.name: metadata(p) for p in folder.iterdir()}
+    assets = state["assets"]
+    actual = {a["name"]: a for a in assets}
+    if (len(actual) != len(assets) or set(expected) != set(actual)
+            or any(actual[k]["size"] != v["bytes"] for k, v in expected.items())):
+        raise RuntimeError("release asset inventory mismatch")
+    verified = {}
+    for k, v in expected.items():
+        asset = actual[k]
+        reported = asset.get("digest")
+        identity = (asset.get("id"), asset.get("updatedAt"))
+        if reported is not None and reported != "":
+            if reported != "sha256:" + v["sha256"]:
+                raise RuntimeError("release digest mismatch for " + k)
+        elif (previous is not None and all(identity)
+              and previous.get(k) == (identity, v["sha256"])):
+            pass
+        else:
+            # Older gh/API versions omit digest. Read one part at a time
+            # and hash in bounded memory. No second complete SQL copy.
+            with tempfile.TemporaryDirectory() as directory:
+                remote = pathlib.Path(directory) / k
+                run("gh", "release", "download", tag, "--pattern", k,
+                    "--output", str(remote))
+                if (not remote.is_file() or remote.is_symlink()
+                        or remote.stat().st_size != v["bytes"]
+                        or sha(remote) != v["sha256"]):
+                    raise RuntimeError("remote release bytes mismatch for " + k)
+        verified[k] = (identity, v["sha256"])
+    return verified
+
+
+def verify_remote_manifest(tag, folder):
+    with tempfile.TemporaryDirectory() as directory:
+        remote = pathlib.Path(directory) / "manifest.json"
+        run("gh", "release", "download", tag, "--pattern",
+            "database-manifest.json", "--output", str(remote))
+        if remote.read_bytes() != (folder / "database-manifest.json").read_bytes():
+            raise RuntimeError("published manifest readback differs")
+
+
 def publish(folder, manifest):
     tag=manifest["tag"]
     check=subprocess.run(["gh","release","view",tag],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -58,21 +140,17 @@ def publish(folder, manifest):
     if state["isDraft"]:
         run("gh","release","upload",tag,*[str(p) for p in sorted(folder.iterdir())],"--clobber")
     state=json.loads(run("gh","release","view",tag,"--json","isDraft,assets"))
-    expected={p.name:metadata(p) for p in folder.iterdir()}
-    actual={a["name"]:a for a in state["assets"]}
-    if set(expected)!=set(actual) or any(actual[k]["size"]!=v["bytes"] for k,v in expected.items()):
-        raise RuntimeError("release asset inventory mismatch")
-    for k,v in expected.items():
-        reported=actual[k].get("digest")
-        if reported and reported!="sha256:"+v["sha256"]:
-            raise RuntimeError("release digest mismatch for "+k)
+    # Each local part has passed full ordered-stream restoration.
+    # A matching remote SHA256 for every part proves identical bytes.
+    verified = verify_remote_assets(tag, folder, state)
+    verify_remote_manifest(tag, folder)
     if state["isDraft"]:
         run("gh","release","edit",tag,"--draft=false","--latest=false")
-    with tempfile.TemporaryDirectory() as directory:
-        remote=pathlib.Path(directory)/"manifest.json"
-        run("gh","release","download",tag,"--pattern","database-manifest.json","--output",str(remote))
-        if remote.read_bytes()!=(folder/"database-manifest.json").read_bytes():
-            raise RuntimeError("published manifest readback differs")
+        published = json.loads(run("gh","release","view",tag,"--json","isDraft,assets"))
+        if published["isDraft"]:
+            raise RuntimeError("database release remains draft")
+        verify_remote_assets(tag, folder, published, previous=verified)
+        verify_remote_manifest(tag, folder)
     return "https://github.com/cstrohwork/aibank/releases/tag/"+tag
 
 def main():

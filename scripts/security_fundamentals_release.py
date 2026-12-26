@@ -52,14 +52,51 @@ def inventory():
     return ciks
 
 
+def rejected_transport(output, total, expected, snapshot, revision, pin, review_output=None):
+    """Inspect exact rejected bytes, optionally retaining an offline review copy.
+
+    This never grants publication permission. The caller still rejects the
+    raw release. A review output must be outside the production output tree.
+    """
+    from security_fundamentals_transport_probe import (
+        materialize_review_generation, probe, sha, read_file, MAX_MANIFEST)
+    raw_index = read_file(output / "manifest.json", MAX_MANIFEST)
+    index = json.loads(raw_index)
+    rows = index["issuers"]
+    if (len(rows) != len(expected)
+            or {row["cik"] for row in rows} != set(expected)
+            or index["generation"]["sha256"] != snapshot["sha256"]
+            or sum(row["bytes"] for row in rows) + len(raw_index) != total):
+        raise ValueError("transport diagnostic does not match rejected generation")
+    if review_output is None:
+        candidate = probe(output)
+    else:
+        candidate = materialize_review_generation(
+            output, review_output, expected_generation=snapshot["sha256"],
+            expected_raw_manifest_sha256=sha(raw_index))
+    if (candidate["raw_total_bytes"] != total
+            or candidate["issuer_count"] != len(expected)
+            or candidate["verified_roundtrips"] != len(expected)
+            or candidate["generation"] != snapshot["sha256"]
+            or candidate["raw_manifest_sha256"] != sha(raw_index)
+            or candidate["reviewed_public_budget_bytes"] != MAX_PROJECTION_BYTES):
+        raise ValueError("transport diagnostic does not match rejected generation")
+    return dict(candidate, source_revision=revision,
+                source_input_fingerprint=pin, publication_allowed=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fingerprint", action="store_true")
     parser.add_argument("--database-dir", type=pathlib.Path)
     parser.add_argument("--output", type=pathlib.Path)
+    parser.add_argument("--review-output", type=pathlib.Path,
+                        help="exclusive offline gzip review directory for rejected raw generation; never published")
     args = parser.parse_args()
     pin = fingerprint()
     if args.fingerprint:
+        if args.review_output is not None:
+            parser.error("--review-output requires a generation build")
         print(pin)
         return
     if args.database_dir is None or args.output is None:
@@ -109,18 +146,10 @@ def main():
         # This diagnostic cannot authorize publication: the raw cap below is
         # unchanged, and even a passing compressed estimate must fail this run.
         try:
-            from security_fundamentals_transport_probe import probe
-            candidate = probe(args.output)
-            if (candidate["raw_total_bytes"] != total
-                    or candidate["issuer_count"] != len(expected)
-                    or candidate["verified_roundtrips"] != len(expected)
-                    or candidate["generation"] != snapshot["sha256"]
-                    or candidate["reviewed_public_budget_bytes"] != MAX_PROJECTION_BYTES):
-                raise ValueError("transport diagnostic does not match rejected generation")
+            candidate = rejected_transport(args.output, total, expected, snapshot,
+                                           revision, pin, args.review_output)
             print("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT " + json.dumps(
-                dict(candidate, source_revision=revision,
-                     source_input_fingerprint=pin, publication_allowed=False),
-                sort_keys=True), flush=True)
+                candidate, sort_keys=True), flush=True)
         except Exception as exc:
             print("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT_FAILED " +
                   type(exc).__name__ + ": " + str(exc), flush=True)

@@ -75,15 +75,32 @@ async function filedView(token,issuer,kind,selectedPeriod){
 let projection=null,projectionError="",legacyAvailable=false,searchScope="",activeManifest=null;
 const projectionBase="../data/fundamentals/read_projection/";
 const shaPattern=/^[a-f0-9]{64}$/;
+// A future compressed release must be explicitly selected by its reviewed manifest.
+// Experimental indexes and partially specified transports never activate this path.
+function projectionTransport(m){
+  if(m.transport_schema_version===undefined&&m.transport_status===undefined)return "raw";
+  if(m.transport_schema_version===1&&m.transport_status==="verified_gzip")return "gzip";
+  throw Error("Unsupported projection transport manifest");
+}
+function transportEntryValid(e,transport){
+  const keys=["transport_file","transport_bytes","transport_sha256","transport_encoding"];
+  if(transport==="raw")return keys.every(k=>!(k in e));
+  return e.transport_file===e.file+".gz"&&e.transport_encoding==="gzip"&&shaPattern.test(e.transport_sha256)&&Number.isInteger(e.transport_bytes)&&e.transport_bytes>=1&&e.transport_bytes<=4194304;
+}
+async function loadVerifiedTransport(response,entry,manifest){
+  const {decodeProjectionTransport}=await import("./projection-transport.mjs");
+  return (await decodeProjectionTransport(response,entry,manifest)).value;
+}
 async function projectionManifest(){
   const response=await fetch(projectionBase+"manifest.json",{cache:"no-store"});
   if(response.status===404)return null;
   if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
   const m=await response.json();
   if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>12000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  const transport=projectionTransport(m);
   const seen=new Set();
   for(const e of m.issuers){
-    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
+    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304||!transportEntryValid(e,transport))throw Error("Invalid projection issuer index");
     seen.add(e.cik);
   }
   return m;
@@ -96,13 +113,22 @@ async function loadProjection(cik){
   if(entries.length!==1)throw Error("Duplicate projection issuer");
   const e=entries[0];
   if(!shaPattern.test(e.sha256)||e.file!==cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection bundle reference");
-  const res=await fetch(projectionBase+e.file);
-  if(!res.ok)throw Error("Projection bundle HTTP "+res.status);
-  const bytes=await res.arrayBuffer();
-  if(bytes.byteLength!==e.bytes)throw Error("Projection bundle length mismatch");
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
-  if(digest!==e.sha256)throw Error("Projection bundle checksum mismatch");
-  const v=JSON.parse(new TextDecoder().decode(bytes));
+  const transport=projectionTransport(m);
+  if(!transportEntryValid(e,transport))throw Error("Invalid projection transport reference");
+  let v;
+  if(transport==="gzip"){
+    // No raw retry on gzip failure: a different representation must not bypass integrity checks.
+    const response=await fetch(projectionBase+e.transport_file);
+    v=await loadVerifiedTransport(response,e,m);
+  }else{
+    const res=await fetch(projectionBase+e.file);
+    if(!res.ok)throw Error("Projection bundle HTTP "+res.status);
+    const bytes=await res.arrayBuffer();
+    if(bytes.byteLength!==e.bytes)throw Error("Projection bundle length mismatch");
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+    if(digest!==e.sha256)throw Error("Projection bundle checksum mismatch");
+    v=JSON.parse(new TextDecoder().decode(bytes));
+  }
   if(v.schema_version!==1||v.issuer?.cik!==cik||v.as_of!==m.as_of||v.generation?.sha256!==m.generation.sha256||v.generation?.source_revision!==m.generation.source_revision)throw Error("Projection identity mismatch");
   for(const frequency of ["annual","quarterly"]){
     const view=v.views?.[frequency];
