@@ -1,0 +1,194 @@
+{
+  "as_of": "2026-12-26",
+  "candidate_status": "local_cache_formula_verified_pending_owner_and_independent_review_not_production",
+  "cohorts": {
+    "03": {
+      "artifact": {
+        "bytes": 565383,
+        "git_blob": "36477938355ac3ac02b74819e12d935ec2837710",
+        "path": "CapitalSignal/validation/2026-12-26-us-metric-batch-cohort-03.json",
+        "sha256": "416465afe1457ba7cde47489974665a94baee125c157d249206a5487b7030fba"
+      },
+      "available": 339,
+      "calculated_rows_checked": {
+        "actual": 124,
+        "cagr_1y": 29,
+        "cagr_3y": 25,
+        "cagr_5y": 24,
+        "qoq": 40,
+        "yoy": 97
+      },
+      "evidence_objects": 268,
+      "exact_input_references": 320,
+      "held": 269,
+      "issuer_count": 4,
+      "issuers": {
+        "0000002488": {
+          "available": 95,
+          "name": "ADVANCED MICRO DEVICES INC",
+          "slots": 152,
+          "stored_facts": 5918
+        },
+        "0001108524": {
+          "available": 96,
+          "name": "Salesforce, Inc.",
+          "slots": 152,
+          "stored_facts": 6127
+        },
+        "0001318605": {
+          "available": 84,
+          "name": "Tesla, Inc.",
+          "slots": 152,
+          "stored_facts": 5502
+        },
+        "0001341439": {
+          "available": 64,
+          "name": "Oracle Corporation",
+          "slots": 152,
+          "stored_facts": 5179
+        }
+      },
+      "limitations": "Local source-byte and formula verification only; original filing, scope/restatements, source licences, and production admission remain for #84 and independent QA.",
+      "metric_slots": 608,
+      "negative_checks_passed": 3,
+      "normalized_evidence_arithmetic_checks": 256
+    },
+    "04": {
+      "artifact": {
+        "bytes": 535525,
+        "git_blob": "7fbeb8c75f5f53c56e5fbc100b719c937b09fc57",
+        "path": "CapitalSignal/validation/2026-12-26-us-metric-batch-cohort-04.json",
+        "sha256": "77754339247e43e4c2d45989c3b562e32c4f285849100319dd3e3f9c9b91b821"
+      },
+      "available": 315,
+      "calculated_rows_checked": {
+        "actual": 115,
+        "cagr_1y": 29,
+        "cagr_3y": 25,
+        "cagr_5y": 25,
+        "qoq": 30,
+        "yoy": 91
+      },
+      "evidence_objects": 244,
+      "exact_input_references": 286,
+      "held": 293,
+      "issuer_count": 4,
+      "issuers": {
+        "0000063908": {
+          "available": 90,
+          "name": "MCDONALDS CORP",
+          "slots": 152,
+          "stored_facts": 5966
+        },
+        "0000104169": {
+          "available": 71,
+          "name": "Walmart Inc.",
+          "slots": 152,
+          "stored_facts": 7197
+        },
+        "0000354950": {
+          "available": 79,
+          "name": "HOME DEPOT,\u00a0INC.",
+          "slots": 152,
+          "stored_facts": 6075
+        },
+        "0000909832": {
+          "available": 75,
+          "name": "COSTCO WHOLESALE CORP /NEW",
+          "slots": 152,
+          "stored_facts": 7526
+        }
+      },
+      "limitations": "Local source-byte and formula verification only; original filing, scope/restatements, source licences, and production admission remain for #84 and independent QA.",
+      "metric_slots": 608,
+      "negative_checks_passed": 3,
+      "normalized_evidence_arithmetic_checks": 232
+    }
+  },
+  "denominator_context": {
+    "full_eligible_us_metric_denominator": null,
+    "listed_status": {
+      "basis": "Current exchange-tagged SEC EDGAR ticker associations, excluding OTC and absent exchange; deduplicated issuer CIK denominator, not guaranteed exhaustive listing, common-equity, international-domicile or point-in-time historical coverage. No market-cap threshold.",
+      "bytes": 23697,
+      "cached_listed_issuers": 5869,
+      "git_blob": "b5992bf6bdc97cbacbb3c7a1734de41a13fb91e5",
+      "listed_issuers": 6026,
+      "path": "CapitalSignal/data/fundamentals/sec_listed_status.json",
+      "sha256": "ea719aa8eaff65bf6aa9d2a23479e2da30bab6cffd3c672f55bdd0e316fff615",
+      "supported_any_observation_issuers": 5511
+    },
+    "note": "Separate retained source counts; neither is a market-wide US metric denominator or verified company universe, and their overlap is not added. Candidates are not a claim of percentage coverage or production admissions.",
+    "proxy_status": {
+      "basis": "Union of current SPTM S&P1500 proxy and IWV Russell 3000 ETF holdings proxy; deduplicated by normalized ticker, with CUSIP retained when available. IWV source does not include CUSIPs. Current proxy membership, not point-in-time index constituents. Any separately verified current large/mega-cap screen outside these ETF proxies is stored separately and may expand only the Companyfacts acquisition queue; it is not part of proxy membership, provider weights, benchmark matching, or historical constituents.",
+      "bytes": 9651,
+      "git_blob": "1dc02a3f128db4ce1bdbc3bf8f9e04bd4d952082",
+      "ingested_issuers": 2549,
+      "mapped_issuers": 2551,
+      "path": "CapitalSignal/data/fundamentals/status.json",
+      "revenue_field_issuer_coverage": 2287,
+      "sha256": "b22cc12563b853716dcdab6dc0fbee049e7831d429b9c04e2e542eea9b22c192",
+      "universe_as_of": "2026-12-23"
+    }
+  },
+  "generator_pin": {
+    "bytes": 29539,
+    "git_blob": "9b9c53f88c3bf40fbd366bb90179094b3d5bebde",
+    "sha256": "a8873c00b1f2cdd8106bf0b8fc626af0c50bbd45ea66ab35c70e01bd398cdd89"
+  },
+  "limitations": [
+    "Original raw SEC submission/authenticity and business-scope comparability remain for independent review; current cache dates do not prove complete historical as-of retrieval vintages.",
+    "No filed statements for these CIKs in pinned main filed_statements tree ecf02de0c08d4a9a820f8d63dc049f1a9f03496b, no filing or price requests, no source licences inferred, no fabricated estimates.",
+    "Underlying normalizer and generator are unchanged from #474; verified artifact hashes and source/row arithmetic locally, not independent QA or canonical admission."
+  ],
+  "local_timing_seconds": {
+    "byte_identical_replay": true,
+    "first_pass_cohort03": 7.044,
+    "first_pass_cohort04": 8.185,
+    "replay03": 6.696,
+    "replay04": 9.208,
+    "throughput_note": "Compute only, 8 issuers / 1,216 rows in 15.229 seconds; connector transfer, review and other gates excluded; not extrapolated full-market ETA."
+  },
+  "next": "#84 review #474 prerequisite and both batches, reconcile #475 direct contract, run verifier and source checks; use bounded larger batches if throughput and review capacity permit, establish approved Jan5 source/universe denominator and price/guidance permission scope. Jan26 and Jan31 production gates not satisfied; Dec24 miss preserved.",
+  "prior_handoffs": {
+    "candidate_cumulative_available": 1257,
+    "candidate_cumulative_held": 1175,
+    "candidate_cumulative_issuers": 16,
+    "candidate_cumulative_slots": 2432,
+    "direct_fact_pr": 475,
+    "normalized_only_available": 966,
+    "normalized_only_held": 858,
+    "normalized_only_issuers": 12,
+    "normalized_only_slots": 1824,
+    "note": "Disjoint cohort arithmetic across two distinct formula versions; direct #475 requires reconciliation before admission. No canonical counts.",
+    "pilot_pr": 474
+  },
+  "requires_pr": 474,
+  "schema_version": 1,
+  "source_revision": "ef1ed31f4a6caa44feaa2e950f522c4e1a38f5e3",
+  "total": {
+    "available": 654,
+    "canonical_rows": 0,
+    "checked_calculated_rows": 654,
+    "estimate_rows": 0,
+    "evidence_objects": 512,
+    "exact_cached_input_references": 606,
+    "held": 562,
+    "historical_pe_held": 8,
+    "issuer_count": 8,
+    "metric_slots": 1216,
+    "negative_checks_passed": 6,
+    "new_source_requests": 0,
+    "normalized_evidence_arithmetic_checks": 488,
+    "point_in_time_valuation_held": 104,
+    "stored_filed_statements": 0,
+    "stored_temp_facts": 49490,
+    "ttm_actual_available": 69,
+    "ttm_each_denominator": 120,
+    "ttm_yoy_available": 20
+  },
+  "validator_pin": {
+    "bytes": 10713,
+    "git_blob": "36bf3e2206725826cb9eeaf798ab4c42749fea42",
+    "sha256": "043c9a8d86bd2ebbb65603ed87f0111aae2959746bce66f3226b33b9fa87c714"
+  }
+}
