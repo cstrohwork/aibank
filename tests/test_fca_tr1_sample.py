@@ -35,10 +35,14 @@ class TestFcaSample(unittest.TestCase):
         narrative=b'<p>Issuer received the notification on 07 December 2026.</p><p>Notification of major holdings</p>'
         actual=s.parsed_facts(fixture().replace(date,date+narrative),ID,NOW)
         self.assertEqual(actual['source_document_publication_date'],'2026-12-08')
+        duplicate=s.parsed_facts(fixture().replace(date,date+date),ID,NOW)
+        self.assertEqual(duplicate["source_document_publication_date"],"2026-12-08")
         for invalid in (
             fixture().replace(date,narrative),
             fixture().replace(date,date+b'<p>09 December 2026</p>'),
-            fixture().replace(date,date+date),
+            fixture().replace(date,date+date+date),
+            fixture().replace(date,date+date+b"<p><span>09</span><span> December </span><span>2026</span></p>"),
+            fixture().replace(date,b"<p>31 November 2026</p>"*2),
             fixture().replace(b'<p>RNS Number : 1234G</p>',b''),
             fixture().replace(b'<p>RNS Number : 1234G</p>',b'<p>RNS Number : 1234G</p><p>RNS Number : 9999H</p>'),
             fixture().replace(date,b'<p>31 November 2026</p>'),
@@ -53,8 +57,8 @@ class TestFcaSample(unittest.TestCase):
              'standalone=0, distinct_valid_days=0, split_candidates=0'),
             (fixture().replace(date,b'<p><span>08</span><span> December </span><span>2026</span></p>'),
              'standalone=0, distinct_valid_days=0, split_candidates=1'),
-            (fixture().replace(date,date+date),
-             'standalone=2, distinct_valid_days=1, split_candidates=0'),
+            (fixture().replace(date,date+date+date),
+             'standalone=3, distinct_valid_days=1, split_candidates=0'),
             (fixture().replace(date,date+b'<p>09 December 2026</p>'),
              'standalone=2, distinct_valid_days=2, split_candidates=0'),
         ):
