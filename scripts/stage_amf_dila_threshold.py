@@ -246,8 +246,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         or (notice_id in ("226C1277","226C1269","226C1255","226C1230") and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333"))
     reviewed_crcam=(notice_id=="226C1257" and issuer=="PATRIMOINE ET COMMERCE" and pdf_isin=="FR0011027135")
     reviewed_castor=(notice_id=="226C1260" and issuer=="VINCI" and pdf_isin=="FR0000125486")
-    reviewed_valeo = (notice_id=="226C1207" and issuer=="VALEO" and pdf_isin=="FR0013176526")
+    reviewed_valeo = (notice_id in ("226C1207","226C1194") and issuer=="VALEO" and pdf_isin=="FR0013176526")
     reviewed_eiffage = (notice_id=="226C1229" and issuer=="EIFFAGE" and pdf_isin=="FR0000130452")
+    reviewed_valeo_exclusion=(notice_id in ("226C1206","226C1193") and issuer=="VALEO" and pdf_isin=="FR0013176526")
+    reviewed_ra_fund=(notice_id=="226C1204" and issuer=="DBV TECHNOLOGIES" and pdf_isin=="FR0010417345")
+    reviewed_pernod=(notice_id in ("226C1205","226C1192") and issuer=="PERNOD RICARD" and pdf_isin=="FR0000120693")
     reviewed_fdj_conflict = (notice_id=="226C1230" and issuer=="FDJ UNITED" and pdf_isin=="FR0013451333")
     start_pat = re.compile(START.pattern.replace("courrier reçu|courriers", "courrier reçu|un courrier reçu|courriers"), START.flags) if reviewed_ms or reviewed_fdj or reviewed_valeo or reviewed_fdj_conflict else START
     starts = list(start_pat.finditer(flat))
@@ -401,6 +404,11 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         swiss=SWISS_INDIVIDUAL.match(fragment)
         bare=BARE_CORPORATION.match(fragment)
         bare_indirect=BARE_INDIRECT_INC.match(fragment)
+        if reviewed_pernod:
+            bare_indirect=re.match(r"^, (The Goldman Sachs Group, Inc\.) \(Corporation Trust Center, 1209 Orange Street, Wilmington, Delaware 19801, Etats-Unis\) a déclaré avoir franchi en (?:hausse|baisse), le "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",fragment)
+            if not bare_indirect:
+                reject("reviewed_pernod_parent_scope_not_corroborated",declaration_ordinal=i)
+                continue
         bare_individual=BARE_INDIVIDUAL_COMPANY.match(fragment)
         cdc=CDC_DECLARANT.match(fragment) if m[1] is not None and len(starts)==1 else None
         # A subsequent separately received declaration may omit the address
@@ -578,6 +586,17 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             name="FCPE Castor VINCI"
             legal_form="FCPE"
             legal_basis="named employee investment fund scope, manager declares solely on its behalf; no manager beneficial position or canonical parent"
+        ra_verified=bool(reviewed_ra_fund and len(starts)==1 and m[1] and holder
+            and re.match(r"^, la société de droit américain RA Capital Management, L\.P\.1 \(200 Berkeley Street, 18th Floor, Boston, MA 02116 Etats-Unis\), agissant pour le compte du fonds RA Capital Healthcare Fund L\.P\. dont elle assure la gestion, a déclaré que le fonds RA Capital Healthcare Fund L\.P\. a franchi en hausse, le "+DATE+r",",fragment)
+            and re.search(r"et détenir, pour le compte dudit fonds,",fragment.split("Ce franchissement de seuil",1)[0])
+            and re.search(r"(?m)^\s*2\s+Dont 3 657 644 ADS représentant 18 288 220 actions DBV TECHNOLOGIES\.",text))
+        if reviewed_ra_fund and not ra_verified:
+            reject("reviewed_named_ra_fund_scope_not_corroborated",declaration_ordinal=i)
+            continue
+        if ra_verified:
+            name="RA Capital Healthcare Fund L.P."
+            legal_form="L.P."
+            legal_basis="source expressly names the fund as crossing and the manager acting for that fund only; not manager or canonical parent holdings"
         if not legal_form and not ms and not ubs and not individual_addressed and not cdc and not vega_verified and not re.search(r"(?i)\b(?:inc\.?|llc|ltd\.?|limited|s\.?a\.?|plc|ag|gmbh|sas|co\.?|corp\.?)$",name):
             reject("holder_legal_entity_not_explicit", declaration_ordinal=i)
             continue
@@ -588,6 +607,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             continue
         amounts=list(amount.finditer(declaration_body))
         exclusion_footnote = None
+        if reviewed_valeo_exclusion:
+            ex=re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le compte de clients \(non prises en compte dans la détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
+            if (len(ex)!=1 or not holder or name!="BlackRock Inc." or len(amounts)!=1 or
+                    "actions VALEO2 représentant" not in amounts[0][0] or
+                    "agissant pour le compte de clients et de fonds dont elle assure la gestion1" not in declaration_body or
+                    "détenir, pour le compte desdits clients et fonds," not in declaration_body):
+                reject("reviewed_exclusion_footnote_or_mandate_not_corroborated",declaration_ordinal=i)
+                continue
+            exclusion_footnote=(2,"310304")
         if reviewed_eiffage:
             ex=re.findall(r"(?m)^\s*2 Dont \(i\) 1 275 ADR EIFFAGE \(représentant 255 actions EIFFAGE\),[\s\S]*?Le déclarant a précisé détenir par ailleurs 640 712 actions EIFFAGE pour le compte\s+de clients \(non prises en compte dans la détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de\s+vote\.",text)
             if (len(ex)!=1 or not holder or name!="BlackRock, Inc." or len(amounts)!=1 or
@@ -797,6 +825,28 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                     (qty(tab[0][0]),Decimal(tab[0][1].replace(",",".")),qty(tab[0][2]),Decimal(tab[0][3].replace(",",".")))!=(shares,cp,voting,vp)):
                 reject("reviewed_indirect_group_table_not_corroborated",declaration_ordinal=i)
                 continue
+        if reviewed_pernod:
+            # Single parent crossing, or three independently numbered sections.
+            # Explicit section-specific attached markers and identical printed
+            # denominators, never a fit-selected denominator.
+            section_markers=re.findall(r"(?m)^\s*([123]) Sur la base d['’]un capital composé de 252 269 195 actions représentant 303 015 860 droits de vote",text)
+            expected_count=1 if notice_id=="226C1205" else 3
+            scoped=bool(m[1] and len(starts)==expected_count and section_markers==[str(j) for j in range(1,expected_count+1)]
+                and re.search(r"de cette société"+str(i)+r"[.,]",declaration_body[a.end():])
+                and re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle",declaration_body)
+                and re.search(r"et détenir, indirectement,",declaration_body))
+            if expected_count==3:
+                scoped=scoped and len(re.findall(r"(?m)^\s*"+str(i)+r"\.\s+Par courrier reçu le ",text))==1 and (i==3 or "à cette date," in declaration_body)
+            if not scoped:
+                reject("reviewed_pernod_parent_section_or_numbered_denominator_not_corroborated",declaration_ordinal=i)
+                continue
+            if expected_count==3 and i==3:
+                tab=re.findall(r"(?m)^\s*Total The Goldman Sachs Group, Inc\.\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+                if len(tab)!=1 or (qty(tab[0][0]),Decimal(tab[0][1].replace(",",".")),qty(tab[0][2]),Decimal(tab[0][3].replace(",",".")))!=(shares,cp,voting,vp) or not re.search(r"À cette occasion, la société Goldman Sachs International a franchi individuellement en hausse le seuil de 5% du capital de la société PERNOD RICARD",fragment):
+                    reject("reviewed_pernod_parent_table_or_individual_scope_not_corroborated",declaration_ordinal=i)
+                    continue
+                reject("overlapping_individual_crossing_no_separate_dated_scope",declaration_ordinal=i,
+                    reported_scope_policy="group total is nonadditive; related GSI individual crossing held, no separate date inferred")
         if reviewed_fmr_shared:
             tab=re.findall(r"(?m)^\s*Total FMR LLC\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
             extra=re.search(r"Le déclarant a précisé détenir, au ("+DATE+r"),\s*",fragment)
@@ -967,12 +1017,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             fund_scope=vega[3].strip()
         if castor_verified:
             fund_scope="FCPE Castor VINCI"
+        if ra_verified:
+            fund_scope="RA Capital Healthcare Fund L.P."
         notice=stable_id("reported-notification",SOURCE,notice_id,i)
         holder_id=stable_id("reported-holder",source_id,notice,name)
         entities[holder_id]={"entity_id":holder_id,"reported_name":name,
             **({"reported_legal_form": legal_form} if legal_form else {}),
             **({"reported_legal_qualifier": legal_basis} if legal_basis else {}),
-            "entity_type":"reported_fund_declarant_unresolved" if parvus or castor_verified else "reported_legal_entity_declarant","canonical_entity_id":None,
+            "entity_type":"reported_fund_declarant_unresolved" if parvus or castor_verified or ra_verified else "reported_legal_entity_declarant","canonical_entity_id":None,
             "resolution_status":"unresolved_not_beneficial_owner","source_document_id":source_id}
         rows.append({"position_id":stable_id("position-observation",source_id,notice),
             "notification_group_id":notice,"source_document_id":source_id,
@@ -999,6 +1051,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_declarant_managed_fund_scope_basis":"explicit FMR LLC holding company for independent group, acting for funds in numbered note; not beneficial holdings; no allocations inferred",
                 "reported_position_specific_denominator_footnote":2,"reported_position_specific_denominator_basis":"source numbered footnote explicitly shared at this date and at present; initial threshold and supplemental scope not additive"} if reviewed_fmr_shared else {}),
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
+            **({"reported_fund_declaration_manager_name":"RA Capital Management, L.P.","reported_fund_declaration_manager_basis":"source explicitly identifies fund threshold and manager acting on its behalf only; no manager or additive firm position"} if ra_verified else {}),
+            **({"reported_position_specific_denominator_footnote":i,"reported_position_specific_denominator_basis":"printed attached numbered denominator, identical across notice sections when repeated; no arithmetic-selected denominator"} if reviewed_pernod else {}),
             **({"reported_fund_type_as_printed":"FCPE","reported_fund_declaration_manager_name":"Amundi Asset Management","reported_fund_declaration_manager_basis":"source expressly names manager acting for FCPE Castor VINCI only; manager is not holder observation or additive firm position"} if castor_verified else {}),
             **({"reported_cooperative_controlled_scope_label":"SAS CACF Investissements Fonciers","reported_cooperative_controlled_scope_basis":"single controlled-company table equals cooperative total; no separate holding, no inferred parent"} if crcam_verified else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
@@ -1076,6 +1130,7 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
             "Aggregate amounts can include deemed holdings, ADR equivalents and derivatives; no plain share quantity or parent inferred.",
             "Do not publish personal holder data; honour DILA dataset correction requests and avoid AMF website commercial-use restriction."],**meta}
     return finalized_bundle(output,SOURCE,raw,".pdf",doc,rows,entities,securities,quarantines,retrieved)
+
 
 
 
