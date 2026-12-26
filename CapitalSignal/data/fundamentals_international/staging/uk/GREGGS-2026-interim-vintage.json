@@ -294,7 +294,155 @@
       }
     ],
     "unique_vintage_keys": true,
-    "scope_hold": "Direct FCA and annual PDF retrieval unavailable. No source bytes/digest; no SEC acquisition. Comparative balance/cashflow columns explicitly Restated; retain original vintages, do not infer changed metrics without comparison. Two dash cells omitted rather than zero-filled; use zero only in subtotal reconciliation. No Q2 conversion. H1 is a 26-week period."
+    "scope_hold": "Direct FCA and annual PDF retrieval unavailable. No source bytes/digest; no SEC acquisition. Comparative balance/cashflow columns explicitly Restated; retain original vintages, do not infer changed metrics without comparison. Two dash cells omitted rather than zero-filled; use zero only in subtotal reconciliation. No Q2 conversion. H1 is a 26-week period.",
+    "instant_grain_recovery": {
+      "supersedes_blob": "b2c8a07c0e578548596f519aa1b943e224b335db",
+      "corrected_cash_rows": [
+        {
+          "metric": "cash_opening",
+          "fiscal_year": 2026,
+          "fiscal_period": "H1",
+          "source_column_start_date": "2025-12-28",
+          "source_column_end_date": "2026-06-27",
+          "measurement_date": "2025-12-27",
+          "value": 57300000
+        },
+        {
+          "metric": "cash_closing",
+          "fiscal_year": 2026,
+          "fiscal_period": "H1",
+          "source_column_start_date": "2025-12-28",
+          "source_column_end_date": "2026-06-27",
+          "measurement_date": "2026-06-27",
+          "value": 30900000
+        },
+        {
+          "metric": "cash_opening",
+          "fiscal_year": 2025,
+          "fiscal_period": "H1",
+          "source_column_start_date": "2024-12-29",
+          "source_column_end_date": "2025-06-28",
+          "measurement_date": "2024-12-28",
+          "value": 117000000
+        },
+        {
+          "metric": "cash_closing",
+          "fiscal_year": 2025,
+          "fiscal_period": "H1",
+          "source_column_start_date": "2024-12-29",
+          "source_column_end_date": "2025-06-28",
+          "measurement_date": "2025-06-28",
+          "value": 22200000
+        },
+        {
+          "metric": "cash_opening",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "source_column_start_date": "2024-12-29",
+          "source_column_end_date": "2025-12-27",
+          "measurement_date": "2024-12-28",
+          "value": 117000000
+        },
+        {
+          "metric": "cash_closing",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "source_column_start_date": "2024-12-29",
+          "source_column_end_date": "2025-12-27",
+          "measurement_date": "2025-12-27",
+          "value": 57300000
+        }
+      ],
+      "explicit_balance_measurement_dates": 40,
+      "distinct_source_observations": 136,
+      "distinct_statement_fact_keys": 135,
+      "same_filing_duplicate_fact_groups": [
+        {
+          "metric": "cash_opening",
+          "measurement_date": "2024-12-28",
+          "value": 117000000,
+          "source_columns": [
+            {
+              "fiscal_year": 2025,
+              "fiscal_period": "H1",
+              "start": "2024-12-29",
+              "end": "2025-06-28"
+            },
+            {
+              "fiscal_year": 2025,
+              "fiscal_period": "FY",
+              "start": "2024-12-29",
+              "end": "2025-12-27"
+            }
+          ],
+          "admission_rule": "retain both presentation observations; coalesce equal same-filing fact identity in bridge, fail closed if values conflict"
+        }
+      ],
+      "strict_fy2025_comparisons": 43,
+      "unchanged": 36,
+      "changed": [
+        {
+          "metric": "receivables",
+          "statement": "balance",
+          "start_date": null,
+          "end_date": "2025-12-27",
+          "prior": 69400000,
+          "current": 82900000
+        },
+        {
+          "metric": "cash_and_equivalents",
+          "statement": "balance",
+          "start_date": null,
+          "end_date": "2025-12-27",
+          "prior": 70800000,
+          "current": 57300000
+        },
+        {
+          "metric": "cash_generated_operations",
+          "statement": "cashflow",
+          "start_date": "2024-12-29",
+          "end_date": "2025-12-27",
+          "prior": 383700000,
+          "current": 378500000
+        },
+        {
+          "metric": "operating_cash_flow",
+          "statement": "cashflow",
+          "start_date": "2024-12-29",
+          "end_date": "2025-12-27",
+          "prior": 337000000,
+          "current": 331800000
+        },
+        {
+          "metric": "cash_change",
+          "statement": "cashflow",
+          "start_date": "2024-12-29",
+          "end_date": "2025-12-27",
+          "prior": -54500000,
+          "current": -59700000
+        },
+        {
+          "metric": "cash_opening",
+          "statement": "cashflow",
+          "start_date": null,
+          "end_date": "2024-12-28",
+          "prior": 125300000,
+          "current": 117000000
+        },
+        {
+          "metric": "cash_closing",
+          "statement": "cashflow",
+          "start_date": null,
+          "end_date": "2025-12-27",
+          "prior": 70800000,
+          "current": 57300000
+        }
+      ],
+      "closing_vs_balance_checks": 3,
+      "prior_preliminary_blob": "6b870c961ba318ee675eda4e46657aac42cfeb63",
+      "source_requests": 0,
+      "production_admitted": 0
+    }
   },
   "integration": {
     "target_issue": 84,
@@ -929,7 +1077,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -974,7 +1122,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1019,7 +1167,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1064,7 +1212,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1109,7 +1257,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1154,7 +1302,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1199,7 +1347,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1244,7 +1392,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1289,7 +1437,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1334,7 +1482,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1379,7 +1527,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1424,7 +1572,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1469,7 +1617,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -1514,7 +1662,7 @@
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2026-06-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -2317,15 +2465,18 @@
       "unit": "GBP",
       "value": 57300000,
       "sign_transform": "as_filed",
-      "start_date": "2025-12-28",
-      "end_date": "2026-06-27",
+      "start_date": null,
+      "end_date": "2025-12-27",
       "fiscal_year": 2026,
       "fiscal_period": "H1",
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2025-12-27",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2025-12-28",
+      "source_column_end_date": "2026-06-27",
+      "source_measurement_date_basis": "prior day of inclusive reported fiscal column start, opening balance"
     },
     {
       "cik": null,
@@ -2362,15 +2513,18 @@
       "unit": "GBP",
       "value": 30900000,
       "sign_transform": "as_filed",
-      "start_date": "2025-12-28",
+      "start_date": null,
       "end_date": "2026-06-27",
       "fiscal_year": 2026,
       "fiscal_period": "H1",
       "observation_role": "current",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2026-06-27",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2025-12-28",
+      "source_column_end_date": "2026-06-27",
+      "source_measurement_date_basis": "reported fiscal column end, closing balance"
     },
     {
       "cik": null,
@@ -2999,7 +3153,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3044,7 +3198,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3089,7 +3243,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3134,7 +3288,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3179,7 +3333,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3224,7 +3378,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3269,7 +3423,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3314,7 +3468,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3359,7 +3513,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3404,7 +3558,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3449,7 +3603,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3494,7 +3648,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -3539,7 +3693,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-06-28",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -4342,15 +4496,18 @@
       "unit": "GBP",
       "value": 117000000,
       "sign_transform": "as_filed",
-      "start_date": "2024-12-29",
-      "end_date": "2025-06-28",
+      "start_date": null,
+      "end_date": "2024-12-28",
       "fiscal_year": 2025,
       "fiscal_period": "H1",
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2024-12-28",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2024-12-29",
+      "source_column_end_date": "2025-06-28",
+      "source_measurement_date_basis": "prior day of inclusive reported fiscal column start, opening balance"
     },
     {
       "cik": null,
@@ -4387,15 +4544,18 @@
       "unit": "GBP",
       "value": 22200000,
       "sign_transform": "as_filed",
-      "start_date": "2024-12-29",
+      "start_date": null,
       "end_date": "2025-06-28",
       "fiscal_year": 2025,
       "fiscal_period": "H1",
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2025-06-28",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2024-12-29",
+      "source_column_end_date": "2025-06-28",
+      "source_measurement_date_basis": "reported fiscal column end, closing balance"
     },
     {
       "cik": null,
@@ -5024,7 +5184,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5069,7 +5229,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5114,7 +5274,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5159,7 +5319,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5204,7 +5364,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5249,7 +5409,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5294,7 +5454,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5339,7 +5499,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5384,7 +5544,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5429,7 +5589,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5474,7 +5634,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5519,7 +5679,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -5564,7 +5724,7 @@
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
+      "source_measurement_date": "2025-12-27",
       "source_section": "Consolidated balance sheet"
     },
     {
@@ -6367,15 +6527,18 @@
       "unit": "GBP",
       "value": 117000000,
       "sign_transform": "as_filed",
-      "start_date": "2024-12-29",
-      "end_date": "2025-12-27",
+      "start_date": null,
+      "end_date": "2024-12-28",
       "fiscal_year": 2025,
       "fiscal_period": "FY",
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2024-12-28",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2024-12-29",
+      "source_column_end_date": "2025-12-27",
+      "source_measurement_date_basis": "prior day of inclusive reported fiscal column start, opening balance"
     },
     {
       "cik": null,
@@ -6412,15 +6575,18 @@
       "unit": "GBP",
       "value": 57300000,
       "sign_transform": "as_filed",
-      "start_date": "2024-12-29",
+      "start_date": null,
       "end_date": "2025-12-27",
       "fiscal_year": 2025,
       "fiscal_period": "FY",
       "observation_role": "comparative",
       "requires_reviewed_line_bridge": true,
       "release_status": "held_pending_canonical_crosswalk_raw_digest_and_metric_bridge",
-      "source_measurement_date": null,
-      "source_section": "Consolidated statement of cash flows"
+      "source_measurement_date": "2025-12-27",
+      "source_section": "Consolidated statement of cash flows",
+      "source_column_start_date": "2024-12-29",
+      "source_column_end_date": "2025-12-27",
+      "source_measurement_date_basis": "reported fiscal column end, closing balance"
     }
   ]
 }
