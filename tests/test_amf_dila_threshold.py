@@ -722,7 +722,33 @@ Ce franchissement de seuil résulte d’une cession.
         self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(p[0]["reported_holder_name"],"Morgan Stanley")
         self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"2919420")
         self.assertIn("reported_indirect_control_scope_basis",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        for number in ("226C1396","226C1381","226C1370"):
+            p,_,_,q,_=self.parse(z.replace("226C1530",number),row)
+            self.assertEqual(q,[]);self.assertEqual(len(p),1)
         for bad in (z.replace("Morgan Stanley","Other Company"),z.replace("1209 Orange","1208 Orange"),z.replace("détenir, indirectement,","détenir, directement,"),z.replace("2 919 420","2 019 420"),z.replace("226C1530","226C1531")):
+            p,_,_,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+    def test_r41_exact_artisan_delaware_partnership_and_scope(self):
+        z="""226C1395
+FR0000121220-FS0770
+27 août 2026
+Par courrier reçu le 27 août 2026, la société de droit de l’Etat du Delaware Artisan Partners Limited Partnership 1 (1209 Orange Street, Corporate Trust Center, c/o The Corporation Trust Company, Wilmington, Delaware 19801, Etats-Unis), agissant pour le compte de fonds et de clients dont elle assure la gestion, a déclaré avoir franchi en baisse, le 21 août 2026, le seuil de 10% du capital de la société SODEXO et détenir, pour le compte desdits fonds et clients, 14 739 821 actions SODEXO représentant 15 796 964 droits de vote, soit 9,99% du capital et 7,24% des droits de vote de cette société2.
+Ce franchissement de seuil résulte d’une cession.
+1 Contrôlée par la société Artisan Investments GP LLC (agissant en qualité de « general partner »).
+2 Sur la base d’un capital composé de 147 454 887 actions représentant 218 113 229 droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="SODEXO",identificationsociete_iso_cd_isi="FR0000121220",uin_dat_amf="2026-09-04T09:01:00+00:00")
+        p,_,_,q,_=self.parse(z,row)
+        self.assertEqual(q,[]);self.assertEqual(len(p),1)
+        self.assertEqual(p[0]['reported_holder_name'],'Artisan Partners Limited Partnership')
+        self.assertEqual(p[0]['reported_holder_legal_form'],'Limited Partnership')
+        self.assertEqual(p[0]['reported_threshold_share_equivalent_count'],'14739821')
+        self.assertEqual(p[0]['reported_threshold_voting_rights_total'],'15796964')
+        self.assertIn('reported_notice_client_fund_scope_basis',p[0])
+        self.assertIsNone(p[0]['shares']);self.assertIsNone(p[0]['ultimate_parent_id'])
+        for bad in (z.replace('226C1395','226C1398'),z.replace('Artisan Investments GP LLC','Other GP LLC'),
+                    z.replace('desdits fonds et clients','son propre compte'),z.replace('Limited Partnership','Investment Company'),
+                    z.replace('14 739 821','11 739 821'),z.replace('21 août 2026','28 août 2026')):
             p,_,_,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
 
     def test_reviewed_swiss_named_business_scope_nonadditive_exact_table(self):
