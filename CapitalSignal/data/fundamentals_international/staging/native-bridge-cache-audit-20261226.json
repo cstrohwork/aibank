@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "stage": "independent_retained_normalized_cache_scope_audit_not_production",
+  "owner": "Global Fundamentals Worker",
+  "issues": [
+    57,
+    84,
+    21,
+    124
+  ],
+  "main_cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "summary": {
+    "pins": 6,
+    "decoded": 6,
+    "errors": [],
+    "rows": 243,
+    "periods": 14,
+    "normalized_observations": 295,
+    "financial_observations": 235,
+    "matching_native_rows": 0,
+    "held_issuers": [],
+    "changed_cache_pins": 3,
+    "source_requests": 0
+  },
+  "denominator": {
+    "type": "bounded subset of 5 #124 pinned reviewed fixtures plus Cameco subset; not worldwide coverage",
+    "bridge_pinned": 23,
+    "additional_staging_subset": 1,
+    "prior_lane_producer_candidates": 2418,
+    "prior_lane_sec_enterprises": 42,
+    "unresolved_local_LEIs": 3,
+    "global_accessible_denominator": null,
+    "freeze_target": "2027-01-05"
+  },
+  "limitations": [
+    "Gzip CRC and size checked; Git blob IDs returned by repository connector; fixture pins matched. Only retained normalized fields, not raw SEC Companyfacts or complete submissions; raw exhibit byte digest not established.",
+    "Overlap checks independently mirror #124 guards, not Python/SQLite load or full equivalence. Same-unit period conflicts are quarantined. No incremental economic rows claimed; Cameco subset not additive.",
+    "No production/serving/holdings changes, no fresh source requests; #84 owns admission/release, #21 owns shared registry/dashboard."
+  ],
+  "details": [
+    {
+      "cik": "0000756894",
+      "name": "Barrick Mining Corporation",
+      "country": "CA",
+      "currency": "USD",
+      "form": "40-F",
+      "accession": "0001193125-26-079253",
+      "filed": "2026-02-27",
+      "fixture_path": "tests/fixtures/reviewed_native_20261223/0000756894.json",
+      "fixture_ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "fixture_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "rows": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 12,
+        "balance": 20,
+        "cashflow": 12
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm"
+      ],
+      "stage_cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
+      "current_cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
+      "cache_source_sha256": "2c7f854717c619165f76052bcb0462fccfb1cb55b61c286325fb8590eaf4e506",
+      "cache_retrieved_at": "2026-12-24T13:14:31.247113+00:00",
+      "cache_gzip_bytes": 3352,
+      "cache_inflated_bytes": 55387,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 251,
+      "financial_observations": 235,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0000718940",
+      "name": "BCE Inc.",
+      "country": "CA",
+      "currency": "CAD",
+      "form": "40-F",
+      "accession": "0001193125-26-095004",
+      "filed": "2026-03-06",
+      "fixture_path": "tests/fixtures/reviewed_native_20261223/0000718940.json",
+      "fixture_ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "fixture_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "rows": 32,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 8,
+        "balance": 18,
+        "cashflow": 6
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm"
+      ],
+      "stage_cache_blob": "2bf11039d34bb38f1ea7426eb7910e144393fee4",
+      "current_cache_blob": "2bf11039d34bb38f1ea7426eb7910e144393fee4",
+      "cache_source_sha256": "22c32248f40a1a49c85a86d9efd4b4a3e53e54ffa31b8b8dd7111bf13fdebbb2",
+      "cache_retrieved_at": "2026-12-24T13:14:29.077404+00:00",
+      "cache_gzip_bytes": 989,
+      "cache_inflated_bytes": 3060,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 8,
+      "financial_observations": 0,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0000217410",
+      "name": "UNILEVER PLC",
+      "country": "GB",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0000217410-26-000007",
+      "filed": "2026-03-12",
+      "fixture_path": "tests/fixtures/reviewed_native_20261223/0000217410.json",
+      "fixture_ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "fixture_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "rows": 44,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 12,
+        "balance": 14,
+        "cashflow": 18
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm"
+      ],
+      "stage_cache_blob": "f07c12cf728e1e70fa1b253cc9305016a7fc348a",
+      "current_cache_blob": "ac814a87655693890a10aba1b9472fb5635e28d7",
+      "cache_source_sha256": "c6b4c7fd7cdf1544ff97c974d76f8a3946c46407e7223d15eded798c154f8955",
+      "cache_retrieved_at": "2026-12-24T13:13:32.006631+00:00",
+      "cache_gzip_bytes": 1005,
+      "cache_inflated_bytes": 3294,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 9,
+      "financial_observations": 0,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0001046179",
+      "name": "Taiwan Semiconductor Manufacturing Company Limited",
+      "country": "TW",
+      "currency": "TWD",
+      "form": "20-F",
+      "accession": "0001628280-26-025362",
+      "filed": "2026-04-16",
+      "fixture_path": "tests/fixtures/reviewed_native_20261223/0001046179.json",
+      "fixture_ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "fixture_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "rows": 52,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 22,
+        "balance": 14,
+        "cashflow": 16
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      ],
+      "stage_cache_blob": "96a60e6be05ece30bd6ccccbb0082bf4842bdc2e",
+      "current_cache_blob": "5f4c8e9af5a7f4a5278e0159ab8ea0cf6cf3a5be",
+      "cache_source_sha256": "d3ebb91e3ad78c9482e238c4db36df60b295a3b49ca137774706f4f5e526044a",
+      "cache_retrieved_at": "2026-12-24T13:16:38.763564+00:00",
+      "cache_gzip_bytes": 1010,
+      "cache_inflated_bytes": 3339,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 9,
+      "financial_observations": 0,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0001089113",
+      "name": "HSBC Holdings plc",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001089113-26-000010",
+      "filed": "2026-02-26",
+      "fixture_path": "tests/fixtures/reviewed_native_20261223/0001089113.json",
+      "fixture_ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "fixture_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "rows": 35,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 18,
+        "balance": 8,
+        "cashflow": 9
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R9.htm"
+      ],
+      "stage_cache_blob": null,
+      "current_cache_blob": "e41743eb29ebddc5b3b629b4b359909dc108c8e1",
+      "cache_source_sha256": "0aef9c3b58b795d564f1c9093b88e74b4a55b419bd6f6f37348eddf6a6bbf2d7",
+      "cache_retrieved_at": "2026-12-24T13:17:34.325850+00:00",
+      "cache_gzip_bytes": 1020,
+      "cache_inflated_bytes": 3306,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 9,
+      "financial_observations": 0,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    },
+    {
+      "cik": "0001009001",
+      "name": "CAMECO CORP",
+      "country": "CA",
+      "currency": "CAD",
+      "form": "40-F",
+      "accession": "0001193125-26-116229",
+      "filed": "2026-03-19",
+      "fixture_path": "CapitalSignal/data/fundamentals_international/staging/0001009001/0001193125-26-116229-bridge-review.json",
+      "fixture_ref": "f6131f63e1c098b896aac476b6d10cb72f768610",
+      "fixture_blob": "8b42e20d048b60f002e8cfb3c2a31298ee6933fa",
+      "rows": 36,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "statement_counts": {
+        "income": 20,
+        "balance": 10,
+        "cashflow": 6
+      },
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex992.htm"
+      ],
+      "stage_cache_blob": "1dfddd11758fa7a99517b683f49dce6b6e3edbc1",
+      "current_cache_blob": "1dfddd11758fa7a99517b683f49dce6b6e3edbc1",
+      "cache_source_sha256": "cefef7979976ca2a6e5af62df61922d83bbb0d72f138fc34f67a220f605e5c44",
+      "cache_retrieved_at": "2026-12-24T13:16:30.666121+00:00",
+      "cache_gzip_bytes": 1002,
+      "cache_inflated_bytes": 3282,
+      "gzip_crc_and_size_verified": true,
+      "normalized_observations": 9,
+      "financial_observations": 0,
+      "matching_native_rows": 0,
+      "conflicts": [],
+      "later_annual_cache_notices": [],
+      "status": "no_overlap_in_retained_normalized_fields_only"
+    }
+  ]
+}
