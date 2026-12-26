@@ -13,18 +13,25 @@ import tarfile
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from sec_history import POSITION_FORMS, documents, field, report_date
+from sec_history import POSITION_FORMS, documents, report_date
 
 
 REPORT_FIELDS = {
-    "firm": ("reportCalendarOrQuarter", "periodOfReport"),
-    "fund": ("repPdDate", "reportDate", "reportingPeriod"),
+    "firm": {"reportcalendarorquarter", "periodofreport"},
+    "fund": {"reppddate", "reportdate", "reportingperiod"},
 }
 
 
 def header_value(header, pattern):
     values = re.findall(pattern, header, re.MULTILINE)
     return values[0].decode("ascii") if len(values) == 1 else None
+
+
+def portfolio_date_or_none(value):
+    try:
+        return report_date(value) if value is not None else None
+    except ValueError:
+        return None
 
 
 def inspect_original(record, raw):
@@ -40,23 +47,35 @@ def inspect_original(record, raw):
     filed = header_value(header, rb"^FILED AS OF DATE:[ \t]*(\d{8})\b")
     accepted = header_value(header, rb"<ACCEPTANCE-DATETIME>(\d{14})\b")
     filed = date.fromisoformat(filed).isoformat() if filed is not None else None
-    period = date.fromisoformat(period).isoformat() if period is not None else None
+    period = portfolio_date_or_none(period)
     if accepted is not None:
         accepted = datetime.strptime(accepted, "%Y%m%d%H%M%S").replace(
             tzinfo=ZoneInfo("America/New_York")
         ).isoformat()
+    primary_documents = 0
     periods = []
     for kind, xml in documents(raw):
         if kind != form:
             continue
+        primary_documents += 1
         try:
             tree = ElementTree.fromstring(xml)
-            names = REPORT_FIELDS[family]
-            declared = next((value for name in names if (value := field(tree, name))), "")
-            periods.append(report_date(declared))
-        except (ElementTree.ParseError, ValueError):
+        except ElementTree.ParseError:
             periods.append(None)
-    verified_period = period is not None and periods == [period] and (filed is None or period <= filed)
+            continue
+        declared = [
+            node.text.strip() for node in tree.iter()
+            if (
+                node.tag.rsplit("}", 1)[-1].lower() in REPORT_FIELDS[family]
+                and node.text and node.text.strip()
+            )
+        ]
+        periods.extend(portfolio_date_or_none(value) for value in declared or [None])
+    periods = list(dict.fromkeys(periods))
+    verified_period = (
+        primary_documents == 1 and period is not None and periods == [period]
+        and (filed is None or period <= filed)
+    )
     return {
         "form": form,
         "family": family,

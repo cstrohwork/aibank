@@ -35,21 +35,21 @@ def submission(form, xml, accession=ACCESSION):
     ).encode()
 
 
-def write_archive(root, raw):
+def write_archive(root, raw, accession=ACCESSION):
     data = gzip.compress(raw, mtime=0)
-    name = f"history/raw/{ACCESSION}.txt.gz"
+    name = f"history/raw/{accession}.txt.gz"
     shard = root / "source.tar"
     with tarfile.open(shard, "w") as archive:
         member = tarfile.TarInfo(name)
         member.size = len(data)
         archive.addfile(member, BytesIO(data))
     pin = sha256(shard.read_bytes()).hexdigest()
-    record = {"accession": ACCESSION, "cik": "0000000123", "name": "Test Advisor",
-              "form": "13F-HR", "filing_date": "2026-05-27", "source": SOURCE,
+    record = {"accession": accession, "cik": "0000000123", "name": "Test Advisor",
+              "form": "13F-HR", "filing_date": "2026-05-27", "source": SOURCE.replace(ACCESSION, accession),
               "raw_file": name, "raw_bytes": len(raw), "archive_bytes": len(data),
               "status": "archived", "sha256": sha256(raw).hexdigest(),
               "release_asset_sha256": pin}
-    return {ACCESSION: record}, {pin: shard}
+    return {accession: record}, {pin: shard}
 
 
 class ArchiveDeltaMaterializationTests(unittest.TestCase):
@@ -125,6 +125,56 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
              ("fund", "replace", "after_official_date"): (1, 5),
              ("firm", "original", "missing"): (1, 7)},
         )
+
+    def test_batch_limits_reject_before_publishing_partial_snapshot(self):
+        cover = "<filing><reportCalendarOrQuarter>2026-03-31</reportCalendarOrQuarter></filing>"
+        position = (f"<infoTable><nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass>"
+                    f"<cusip>{CUSIP}</cusip><value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt>"
+                    "<sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable>")
+        table = f"\n<DOCUMENT>\n<TYPE>INFORMATION TABLE\n<XML><informationTable>{position}</informationTable></XML>\n</DOCUMENT>"
+        second_accession = "0000000123-26-000002"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            child = root / "second-filing"
+            child.mkdir()
+            a, sa = write_archive(root, submission("13F-HR", cover) + table.encode())
+            b, sb = write_archive(child, submission("13F-HR", cover, second_accession) + table.encode(),
+                                  second_accession)
+            ledger, shards = {**a, **b}, {**sa, **sb}
+            blocked = root / "blocked"
+            for limits, message in [
+                ({"max_filings": 1}, "selected filings exceed batch limit"),
+                ({"max_position_rows": 1}, "source position rows exceed batch limit"),
+            ]:
+                with self.subTest(limits=limits):
+                    with self.assertRaisesRegex(ValueError, message):
+                        stage({}, ledger, shards, "2025-12-31", {PORTFOLIO}, blocked, **limits)
+                    self.assertFalse(blocked.exists())
+            accepted = stage({}, ledger, shards, "2025-12-31", {PORTFOLIO}, root / "accepted",
+                             max_filings=2, max_position_rows=2)
+            self.assertEqual(accepted["batch_bounds"], {"max_filings": 2, "max_position_rows": 2,
+                                                         "selected_filings": 2, "source_position_rows": 2})
+
+    def test_conflicting_primary_dates_hold_only_affected_filing(self):
+        clean = "<filing><reportCalendarOrQuarter>2026-03-31</reportCalendarOrQuarter></filing>"
+        conflict = clean.replace("</filing>", "<periodOfReport>2026-04-30</periodOfReport></filing>")
+        second = "0000000123-26-000002"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            child = root / "second-filing"
+            child.mkdir()
+            a, sa = write_archive(root, submission("13F-HR", conflict))
+            good = submission("13F-HR", clean, second) + (
+                f"\n<DOCUMENT>\n<TYPE>INFORMATION TABLE\n<XML><informationTable><infoTable>"
+                f"<nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>{CUSIP}</cusip>"
+                f"<value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt><sshPrnamtType>SH</sshPrnamtType>"
+                f"</shrsOrPrnAmt></infoTable></informationTable></XML>\n</DOCUMENT>"
+            ).encode()
+            b, sb = write_archive(child, good, second)
+            receipt = stage({}, {**a, **b}, {**sa, **sb}, "2025-12-31", {PORTFOLIO}, root / "verified",
+                            max_filings=1, max_position_rows=1)
+            self.assertEqual(receipt["unresolved_portfolio_dates"], {ACCESSION: "unresolved_portfolio_date"})
+            self.assertEqual(set(receipt["filing_evidence"]), {second})
 
     def test_empty_selection_does_not_create_snapshot(self):
         with TemporaryDirectory() as path:

@@ -128,7 +128,11 @@ def snapshot_acceptance_coverage(db):
             for period, family, revision, acceptance, filings, positions in rows]
 
 
-def stage(before, after, shards, start, periods, output, base=None, base_pin=None):
+def stage(before, after, shards, start, periods, output, base=None, base_pin=None, *,
+          max_filings=None, max_position_rows=None):
+    for name, limit in (("max_filings", max_filings), ("max_position_rows", max_position_rows)):
+        if limit is not None and (type(limit) is not int or limit < 1):
+            raise ValueError(f"{name} must be a positive integer")
     started = perf_counter()
     audit = reconcile(before, after, shards, start, periods)
     groups = {}
@@ -138,6 +142,10 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             holds[accession] = "unresolved_portfolio_date"
         elif row["scope"] == "priority_portfolio_date":
             groups.setdefault(row["shard_sha256"], []).append(accession)
+    selected_filings = sum(map(len, groups.values()))
+    if max_filings is not None and selected_filings > max_filings:
+        raise ValueError(f"selected filings exceed batch limit: {selected_filings} > {max_filings}")
+    position_rows = 0
     evidence = {}
     inserted = Counter()
     replayed = Counter()
@@ -154,6 +162,12 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         record = audit["accessions"][accession]
                         family = record["family"]
                         doc, totals, adjusted = source_document(archive, after[accession], record, root / "normalize", start)
+                        position_rows += totals[1]
+                        if max_position_rows is not None and position_rows > max_position_rows:
+                            raise ValueError(
+                                f"source position rows exceed batch limit at {accession}: "
+                                f"{position_rows} > {max_position_rows}"
+                            )
                         created = load_filing(db, doc, totals[0], source_totals=totals)
                         if load_filing(db, doc, totals[0], source_totals=totals):
                             raise ValueError(f"replay inserted a duplicate for {accession}")
@@ -190,13 +204,17 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)
         snapshot.rename(output)
-    return {"portfolio_floor": start, "priority_dates": sorted(periods), "base_manifest_sha256": base_pin,
+    receipt = {"portfolio_floor": start, "priority_dates": sorted(periods), "base_manifest_sha256": base_pin,
             "new_archive_rows": audit["new_archived"], "archive_position_forms": audit["new_position_forms"],
             "archive_date_summary": audit["summary"], "snapshot_manifest_sha256": manifest_pin,
             "inserted_by_family": dict(inserted), "unchanged_on_replay": dict(replayed),
             "unresolved_portfolio_dates": holds, "snapshot_counts": counts,
             "snapshot_acceptance_coverage": acceptance,
             "elapsed_seconds": round(perf_counter() - started, 3), "filing_evidence": evidence}
+    if max_filings is not None or max_position_rows is not None:
+        receipt["batch_bounds"] = {"max_filings": max_filings, "max_position_rows": max_position_rows,
+                                   "selected_filings": selected_filings, "source_position_rows": position_rows}
+    return receipt
 
 
 def main():
@@ -209,11 +227,15 @@ def main():
     parser.add_argument("--portfolio-date", required=True, action="append", type=date.fromisoformat)
     parser.add_argument("--base-snapshot", type=Path)
     parser.add_argument("--base-manifest-sha256")
+    parser.add_argument("--max-filings", type=int, help="maximum priority accessions allowed in this batch")
+    parser.add_argument("--max-position-rows", type=int, help="maximum source positions allowed in this batch")
     args = parser.parse_args()
     if (args.base_snapshot is None) != (args.base_manifest_sha256 is None):
         parser.error("base snapshot and manifest SHA-256 must be supplied together")
     if any(period < args.from_portfolio_date for period in args.portfolio_date):
         parser.error("priority portfolio dates must fall within the portfolio floor")
+    if any(limit is not None and limit < 1 for limit in (args.max_filings, args.max_position_rows)):
+        parser.error("batch limits must be positive integers")
     if args.output.exists() or args.output.is_symlink():
         parser.error("the snapshot output directory must not exist")
     shards = {}
@@ -226,7 +248,8 @@ def main():
     buffers = [path.read_bytes() for path in (args.before, args.after)]
     result = stage(*(json.loads(gzip.decompress(data)) for data in buffers), shards,
                    args.from_portfolio_date.isoformat(), {day.isoformat() for day in args.portfolio_date},
-                   args.output, args.base_snapshot, args.base_manifest_sha256)
+                   args.output, args.base_snapshot, args.base_manifest_sha256,
+                   max_filings=args.max_filings, max_position_rows=args.max_position_rows)
     result["input_ledger_sha256"] = dict(zip(("before", "after"), (sha256(data).hexdigest() for data in buffers)))
     print(json.dumps(result, default=str, sort_keys=True, indent=2))
 
