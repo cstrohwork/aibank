@@ -92,7 +92,7 @@ async function verify(){
 async function verifyHttp(){
   if(!process.argv[5])return;
   const http=require("node:http"), {performance}=require("node:perf_hooks");
-  let current=compressed, body=packed, encoding=null, requests=[];
+  let current=compressed, body=packed, encoding=null, gzipStatus=200, requests=[];
   const server=http.createServer((req,res)=>{
     requests.push(req.url);
     if(req.url.endsWith("/manifest.json")){
@@ -104,6 +104,7 @@ async function verifyHttp(){
       return res.end(raw);
     }
     if(req.url.endsWith("/"+transport.transport_file)){
+      if(gzipStatus!==200){res.statusCode=gzipStatus;return res.end("missing");}
       res.setHeader("Content-Type","application/gzip");
       if(encoding)res.setHeader("Content-Encoding",encoding);
       return res.end(body);
@@ -148,6 +149,22 @@ async function verifyHttp(){
       assert.equal(requests.length,2);
       assert(requests[1].endsWith(transport.transport_file));
     }
+    // A missing immutable object must not silently substitute the raw bundle
+    // or a different generation. Verify real HTTP 404 and 410, not mock errors.
+    body=packed;
+    for(const status of [404,410]){
+      gzipStatus=status;requests=[];
+      await assert.rejects(context.testLoad(cik),/Raw gzip HTTP response required/);
+      assert.equal(requests.length,2);
+      assert(requests[1].endsWith(transport.transport_file));
+    }
+    gzipStatus=200;
+    // Same-length corruption at the real HTTP origin must fail digest checking.
+    body=Buffer.from(packed);body[10]^=1;requests=[];
+    await assert.rejects(context.testLoad(cik),/Compressed checksum mismatch/);
+    assert.equal(requests.length,2);
+    assert(requests[1].endsWith(transport.transport_file));
+    body=packed;
     // Independently select the retained raw manifest after failures.
     current=base;requests=[];
     assert.equal(JSON.stringify(await context.testLoad(cik)),JSON.stringify(value));
