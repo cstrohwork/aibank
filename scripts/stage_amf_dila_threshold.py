@@ -201,6 +201,14 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         meta["notice_header_identity_metadata_evidence_url"]="https://bdif.amf-france.org/fr/details/226C1573"
         meta["notice_conflicting_footer_identity_metadata_evidence_url"]="https://bdif.amf-france.org/fr/details/226C1673"
     denom = {(qty(a),qty(a) if b.lower()=="autant de" else qty(b)) for a,b in DENOM.findall(flat)}
+    # R44: a single shared, explicitly numbered denominator for the reviewed
+    # FMR notice, never a ratio-selected denominator. The later non-crossing
+    # reported aggregate remains a distinct held observation.
+    reviewed_fmr_shared=(notice_id=="226C1299" and pdf_isin=="FR0013153541" and issuer=="MAISONS DU MONDE")
+    if reviewed_fmr_shared:
+        shared=list(re.finditer(r"(?m)^\s*2 Sur la base d['’]un capital composé, à cette date et à ce jour, de ("+NUM+r") actions représentant autant de droits de vote, en\s*application du 2ème alinéa de l’article 223-11 du règlement général\.",text))
+        if len(shared)==1 and not denom and re.search(r"de cette société2,?\s*répartis comme suit",flat,re.I):
+            shared_cap=qty(shared[0][1]);denom={(shared_cap,shared_cap)}
     dated_denoms=DATED_DENOM.findall(flat)
     linked_denoms={}
     if dated_denoms:
@@ -505,6 +513,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             and re.search(r"détenir, individuellement,",fragment.split("Ce franchissement de seuil",1)[0],re.I)
             and (re.search(r"[AÀ] cette occasion, la société (?!"+re.escape(name)+r"\b)[^()]{2,180}\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I)
                 or (bare_individual and re.search(r"[AÀ] cette occasion, (?!"+re.escape(name)+r"\b)[A-Za-z][A-Za-z0-9,.&'’ -]{1,150} Inc\.\s*\([^)]{3,220}\) n['’]a franchi aucun seuil",fragment,re.I))))
+        reviewed_fidelity_sub=(notice_id=="226C1280" and pdf_isin=="FR0013506730" and issuer=="VALLOUREC"
+            and name=="Fidelity Management & Research Company LLC")
+        if reviewed_fidelity_sub:
+            individual_addressed=bool(re.match(r"^, la société Fidelity Management & Research Company LLC1 \([^)]{3,220}\) a déclaré avoir franchi individuellement en baisse,",fragment)
+                and re.search(r"détenir individuellement,",fragment.split("Ce franchissement de seuil",1)[0])
+                and len(re.findall(r"(?m)^\s*1 Contrôlée par FMR LLC\.\s*$",text))==1
+                and re.search(r"[AÀ] cette occasion, la société FMR LLC3 \([^)]{3,220}\) n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]elle contrôle,",fragment))
         if bare_individual and not re.search(
             r"n['’]a franchi aucun seuil et détient, au "+DATE+r", indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle,",
             fragment,re.I):
@@ -686,6 +701,29 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 continue
             legal_basis="explicit addressed company, individual crossing and holding, corroborated source table; exact legal form unknown"
             if parvus:legal_basis="source expressly names and addresses the self-declaring master fund; table corroborates individual threshold; exact legal form unknown"
+        if reviewed_fmr_shared:
+            tab=re.findall(r"(?m)^\s*Total FMR LLC\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            extra=re.search(r"Le déclarant a précisé détenir, au ("+DATE+r"),\s*",fragment)
+            ex=amount.match(fragment,extra.end()) if extra else None
+            if (name!="FMR LLC" or len(shared)!=1 or len(tab)!=2 or not ex or
+                    not re.search(r"de cette société2,?\s*répartis comme suit",declaration_body[a.end():],re.I) or
+                    not re.search(r"de cette société2,?\s*répartis comme suit",fragment[ex.end():],re.I) or
+                    not re.search(r"(?m)^\s*1 FMR LLC est une société holding d’un groupe indépendant de sociétés, agissant pour le compte de fonds,",text) or
+                    (qty(tab[0][0]),Decimal(tab[0][1].replace(",",".")))!=(shares,cp) or
+                    (qty(tab[1][0]),Decimal(tab[1][1].replace(",",".")))!=(qty(ex[1]),Decimal(ex[4].replace(",","."))) or
+                    not asof<french_date(extra[1])<=received):
+                reject("reviewed_shared_denominator_or_scope_not_corroborated",declaration_ordinal=i)
+                continue
+            eq=qty(ex[1]); epc=Decimal(ex[4].replace(",",".")); epv=Decimal((ex[5] or ex[6] or ex[4]).replace(",","."))
+            if ex[2].lower()!="autant de" or epc!=epv or abs(Decimal(eq)*100/capital-epc)>Decimal("0.01"):
+                reject("reviewed_shared_additional_aggregate_arithmetic_conflict",declaration_ordinal=i)
+                continue
+            reject("additional_dated_non_crossing_holding_outside_threshold_adapter",declaration_ordinal=i,
+                reported_additional_position_dates=[french_date(extra[1])],reported_additional_threshold_share_equivalent_count=str(eq),
+                reported_additional_threshold_voting_rights_total=str(eq),reported_additional_capital_interest_pct=str(epc),
+                reported_additional_voting_rights_pct=str(epv),reported_additional_capital_denominator=str(capital),
+                reported_additional_voting_rights_denominator=str(votes),reported_denominator_footnote=2,
+                reported_scope_policy="literal same denominator labelled at this date and at present, distinct later aggregate held")
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
@@ -860,6 +898,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_declarant_client_fund_mandate_basis":"explicit independent declarant acting on behalf of funds and clients under investment mandates, source footnote states controlling company does not hold a position or does not act for its own account (disjunctive); no attributed allocations, beneficial identity or canonical parent inferred"} if trowe_scope else {}),
             **({"reported_reviewed_swiss_business_scope_basis":"literal Swiss company and named business scope; four nonadditive source rows corroborate aggregate; no canonical entity or affiliate positions",
                 "reported_reviewed_swiss_scope_components_nonadditive":ubs_components} if ubs_components else {}),
+            **({"reported_declarant_managed_fund_scope_basis":"explicit FMR LLC holding company for independent group, acting for funds in numbered note; not beneficial holdings; no allocations inferred",
+                "reported_position_specific_denominator_footnote":2,"reported_position_specific_denominator_basis":"source numbered footnote explicitly shared at this date and at present; initial threshold and supplemental scope not additive"} if reviewed_fmr_shared else {}),
             **({"reported_individual_threshold_scope_basis":"literal individual crossing and holding corroborated by the same company's source table row; separate non-crossing aggregate not staged"} if individual_addressed else {}),
             **({"reported_notice_fund_scope_name":fund_scope,"reported_notice_fund_scope_basis":"explicit declarant acting for named fund; not canonical fund or manager holdings"} if fund_scope else {}),
             **({"reported_fund_type_as_printed":"FCPE","reported_manager_legal_identity_evidence_url":"https://annuaire-entreprises.data.gouv.fr/entreprise/353690514",
