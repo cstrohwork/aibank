@@ -773,6 +773,63 @@ Au titre de l’article L. 233-9 I, 6° du code de commerce.
         for bad in (z.replace("13 352 864     7,21","13 352 863     7,21"),z.replace("4 septembre 2026, le seuil","3 septembre 2026, le seuil"),z.replace("2. Par un courrier","3. Par un courrier")):
             p,_,_,q,_=self.parse(bad,row);self.assertLess(len(p),2);self.assertTrue(q)
 
+    def test_reviewed_parvus_self_declaring_fund_source_table_only(self):
+        z="""226C1485
+FR0013258662-FS0791
+8 septembre 2026
+Par courrier reçu le 8 septembre 2026, la société Parvus European Opportunities Master Fund (P.O. Box 309 Ugland House, South Church Street, George Town, Grand Cayman KY1-1104, Iles Caïmans) a déclaré avoir franchi individuellement en hausse, le 2 septembre 2026, le seuil de 5% du capital de la société AYVENS et détenir, individuellement, 39 204 392 actions AYVENS représentant autant de droits de vote, soit 5,001% du capital et 3,23% des droits de vote de cette société1.
+Ce franchissement de seuil résulte d’une acquisition.
+À cette occasion, la société Parvus Asset Management Jersey Limited2 n’a franchi aucun seuil et détient, au 2 septembre 2026, pour le compte de clients et fonds, 103 522 222 actions AYVENS représentant autant de droits de vote, soit 13,21% du capital et 8,53% des droits de vote de cette société2, répartis comme suit :
+ Parvus European Opportunities Master Fund   39 204 392   5,001   39 204 392   3,23
+ Other Fund   10 000 000   1,27   10 000 000   0,82
+1 Sur la base d’un capital composé de 783 862 091 actions représentant 1 213 511 383 droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="AYVENS",identificationsociete_iso_cd_isi="FR0013258662",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row);self.assertEqual(q,[]);self.assertEqual(len(p),1)
+        self.assertEqual(p[0]["reported_holder_name"],"Parvus European Opportunities Master Fund");self.assertIn("reported_self_declaring_fund_scope_basis",p[0])
+        self.assertEqual(e[0]["entity_type"],"reported_fund_declarant_unresolved");self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("39 204 392   5,001","39 204 391   5,001"),z.replace("n’a franchi aucun seuil","a franchi le même seuil"),z.replace("détenir, individuellement,","détenir, indirectement,")):
+            p,_,_,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
+    def test_reviewed_trowe_explicit_mandate_distinct_disjunctive_control_note(self):
+        z="""226C1474
+FR0010112524-FS0790
+7 septembre 2026
+Par courrier reçu le 4 septembre 2026, la société T. Rowe Price Associates, Inc.1 (1307 Point Street, Baltimore, MD 21231, Etats-Unis) agissant pour le compte de fonds et de clients dans le cadre de mandats de gestion, a déclaré avoir franchi en baisse, le 2 septembre 2026, les seuils de 5% du capital et des droits de vote de la société NEXITY et détenir 2 781 066 actions NEXITY représentant autant de droits de vote, soit 4,95% du capital et des droits de vote de cette société2.
+Ce franchissement de seuils résulte d’une cession.
+1 Contrôlée par la société T. Rowe Price Group, Inc qui ne détient pas de participation ou n’intervient pas pour son compte.
+2 Sur la base d’un capital composé de 56 129 724 actions représentant autant de droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="NEXITY",identificationsociete_iso_cd_isi="FR0010112524",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row);self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertIn("reported_declarant_client_fund_mandate_basis",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
+        for bad in (z.replace("mandats de gestion","qualité de propriétaire"),z.replace("1 Contrôlée","3 Contrôlée"),z.replace("ou n’intervient pas","et intervient")):
+            p,e,s,q,_=self.parse(bad,row);self.assertEqual(len(p),1);self.assertNotIn("reported_declarant_client_fund_mandate_basis",p[0])
+
+    def test_reviewed_ubs_assimilation_subset_conflict_separate(self):
+        z="""226C1454
+FR0013227113-FS0787
+3 septembre 2026
+Par courrier reçu le 3 septembre 2026, la société de droit suisse UBS Group AG - Investment Bank & Global Wealth Management (Bahnhofstrasse 45, CH-8001 Zurich, Suisse) a déclaré avoir franchi en hausse, le 1er septembre 2026, indirectement par l’intermédiaire des sociétés qu’elle contrôle, le seuil de 5% du capital de la société SOITEC et détenir, indirectement, 1 815 087 actions SOITEC représentant autant de droits de vote, soit 5,07% du capital et 4,06% des droits de vote de cette société1, répartis comme suit :
+                        Actions     % capital     Droits de vote      % droits de vote
+ UBS AG                 1 486 961    4,16       1 486 961       3,32
+ UBS Europe SE          272 242      0,76       272 242         0,61
+ UBS Securities LLC     10 499       0,03       10 499          0,02
+ UBS Switzerland AG     45 385       0,13       45 385          0,10
+ Total UBS Group AG     1 815 087    5,07       1 815 087       4,06
+Ce franchissement de seuil résulte d’une acquisition.
+Au titre de l’article L. 233-9 I, 6° du code de commerce, la société UBS Group AG a précisé détenir, indirectement par l’intermédiaire des sociétés qu’elle contrôle, 1 251 394 actions SOITEC (prises en compte dans la détention par assimilation visée ci-dessus) dont :
+- 64 758 actions SOITEC résultant d’un contrat de « right to recall of lent shares ».
+- 1 349 573 actions SOITEC résultant d’un contrat de « right to substitute shares delivered as collateral ».
+- 6 312 actions SOITEC résultant d’un contrat de « right of use over shares ».
+1 Sur la base d'un capital composé de 35 772 015 actions représentant 44 738 692 droits de vote.
+"""
+        row=dict(ROW,identificationsociete_iso_nom_soc="SOITEC",identificationsociete_iso_cd_isi="FR0013227113",uin_dat_amf="2026-09-21T09:01:00+00:00")
+        p,e,s,q,_=self.parse(z,row);self.assertEqual(len(p),1);self.assertEqual(len(q),1)
+        self.assertEqual(q[0]["reported_assimilation_subset_equivalent_count"],"1251394");self.assertEqual(q[0]["reported_assimilation_component_sum"],"1420643")
+        self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"1815087");self.assertIsNone(p[0]["shares"])
+        for bad in (z.replace("45 385       0,13","45 386       0,13"),z.replace("right of use over shares","unclear rights")):
+            p,e,s,q,_=self.parse(bad,row);self.assertFalse(p);self.assertTrue(q)
+
     def test_anchor_excludes_prior_records_and_checks_order(self):
         def row(n,t):
             id=f"{n}_20261217"
