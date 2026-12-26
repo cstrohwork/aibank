@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "purpose": "Exact #124 reviewed-native candidate roster and receipt index for #84 admission; not a production or global coverage manifest",
+  "issues": [
+    57,
+    84,
+    21,
+    124
+  ],
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "bridge_test_blob": "6b5ecb744c020728a8b7a2c03d9760bd2bd59e90",
+  "source_receipts": [
+    {
+      "commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-cache-audit-20261226.json",
+      "blob": "2dd3762443637ff554582305394d412cc084093f",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628"
+    },
+    {
+      "commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-cache-audit-batch2-20261226.json",
+      "blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e"
+    },
+    {
+      "commit": "51c12075d169f7be81e5a58c5bce4b7d7aeb01b9",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-cache-audit-batch3-20261226.json",
+      "blob": "b9017544de2dabd4569c2fcf223fbd2d680d5da4",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624"
+    },
+    {
+      "commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-cache-audit-batch4-20261226.json",
+      "blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624"
+    }
+  ],
+  "summary": {
+    "unique_cik": 23,
+    "candidate_rows": 1120,
+    "issuer_periods": 65,
+    "countries": 13,
+    "country_counts": {
+      "CA": {
+        "issuers": 2,
+        "rows": 76,
+        "issuer_periods": 4
+      },
+      "GB": {
+        "issuers": 6,
+        "rows": 283,
+        "issuer_periods": 18
+      },
+      "TW": {
+        "issuers": 2,
+        "rows": 104,
+        "issuer_periods": 5
+      },
+      "DE": {
+        "issuers": 1,
+        "rows": 44,
+        "issuer_periods": 2
+      },
+      "DK": {
+        "issuers": 2,
+        "rows": 108,
+        "issuer_periods": 6
+      },
+      "FR": {
+        "issuers": 1,
+        "rows": 42,
+        "issuer_periods": 3
+      },
+      "JP": {
+        "issuers": 2,
+        "rows": 118,
+        "issuer_periods": 6
+      },
+      "SE": {
+        "issuers": 1,
+        "rows": 49,
+        "issuer_periods": 3
+      },
+      "FI": {
+        "issuers": 1,
+        "rows": 47,
+        "issuer_periods": 3
+      },
+      "NL": {
+        "issuers": 2,
+        "rows": 93,
+        "issuer_periods": 6
+      },
+      "KR": {
+        "issuers": 1,
+        "rows": 52,
+        "issuer_periods": 3
+      },
+      "NO": {
+        "issuers": 1,
+        "rows": 53,
+        "issuer_periods": 3
+      },
+      "LU": {
+        "issuers": 1,
+        "rows": 51,
+        "issuer_periods": 3
+      }
+    },
+    "canonical_admitted_verified": 0,
+    "new_economic_rows": 0,
+    "new_upstream_requests": 0,
+    "global_accessible_denominator": null,
+    "denominator_freeze_target": "2027-01-05",
+    "production_integration_target": "2027-01-26",
+    "overall_target": "2027-01-31"
+  },
+  "limitations": [
+    "Receipt pins reconciled to actual exact test BATCHES roster; no re-download of underlying source bytes or cache bytes in this consolidation.",
+    "Different retained normalized cache commits; no consistent snapshot claim. Source-byte digest, submissions completeness and earlier filing vintages, actual raw overlap, shared issuer identity and hosted admission require #84 independent verification.",
+    "Barrick 0000756894 explicit later 6-K hold retained; Cameco 0001009001 separate held candidate, not in 1120. No global market scope inference from CIK roster."
+  ],
+  "candidates": [
+    {
+      "cik": "0000217410",
+      "country": "GB",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0000217410-26-000007",
+      "filed": "2026-03-12",
+      "rows": 44,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "cache_blob": "ac814a87655693890a10aba1b9472fb5635e28d7",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000313216",
+      "country": "NL",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-009470",
+      "filed": "2026-02-19",
+      "rows": 35,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "cache_blob": "66bb63139952c3c34c6a1464b3ea172381a23559",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/phg-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000313807",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0000313807-26-000006",
+      "filed": "2026-03-06",
+      "rows": 50,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "cache_blob": "b8c7461c64d4358be99824e40b3550388ab9c98c",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "51c12075d169f7be81e5a58c5bce4b7d7aeb01b9",
+      "receipt_blob": "b9017544de2dabd4569c2fcf223fbd2d680d5da4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000353278",
+      "country": "DK",
+      "currency": "DKK",
+      "form": "20-F",
+      "accession": "0000353278-26-000012",
+      "filed": "2026-02-04",
+      "rows": 54,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "cache_blob": "6af434e50dacaf37d596b176c7609907f8c77cc1",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000715153",
+      "country": "JP",
+      "currency": "JPY",
+      "form": "20-F",
+      "accession": "0001193125-26-274991",
+      "filed": "2026-06-18",
+      "rows": 56,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "fixture_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "cache_blob": "39e3b56b334a5886042cb3e55b4366b289e29706",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000717826",
+      "country": "SE",
+      "currency": "SEK",
+      "form": "20-F",
+      "accession": "0001193125-26-104149",
+      "filed": "2026-03-12",
+      "rows": 49,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "cache_blob": "329c4cfe19ed51ee232a663f6b7b39a08aae59e1",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "51c12075d169f7be81e5a58c5bce4b7d7aeb01b9",
+      "receipt_blob": "b9017544de2dabd4569c2fcf223fbd2d680d5da4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000718940",
+      "country": "CA",
+      "currency": "CAD",
+      "form": "40-F",
+      "accession": "0001193125-26-095004",
+      "filed": "2026-03-06",
+      "rows": 32,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "cache_blob": "2bf11039d34bb38f1ea7426eb7910e144393fee4",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000756894",
+      "country": "CA",
+      "currency": "USD",
+      "form": "40-F",
+      "accession": "0001193125-26-079253",
+      "filed": "2026-02-27",
+      "rows": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_explicit_later_6K"
+    },
+    {
+      "cik": "0000835403",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001628280-26-057529",
+      "filed": "2026-08-18",
+      "rows": 40,
+      "periods": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "fixture_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "cache_blob": "500f277eb44a58d3aefdec5d47201267f9ca0e68",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "51c12075d169f7be81e5a58c5bce4b7d7aeb01b9",
+      "receipt_blob": "b9017544de2dabd4569c2fcf223fbd2d680d5da4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R8.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000889132",
+      "country": "KR",
+      "currency": "KRW",
+      "form": "20-F",
+      "accession": "0001193125-26-188766",
+      "filed": "2026-04-29",
+      "rows": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "cache_blob": "082386eb8e6a2faf4ae1f5884ed84265c25623f5",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000901832",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001104659-26-019130",
+      "filed": "2026-02-24",
+      "rows": 55,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "cache_blob": "e127ed36c33c6f57c9bf0e8ffaa1b8e9b725dc64",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0000924613",
+      "country": "FI",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-015034",
+      "filed": "2026-03-05",
+      "rows": 47,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "cache_blob": "c7a98366cd81906367225100fa15fca7e0f99456",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "51c12075d169f7be81e5a58c5bce4b7d7aeb01b9",
+      "receipt_blob": "b9017544de2dabd4569c2fcf223fbd2d680d5da4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001000184",
+      "country": "DE",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001104659-26-020058",
+      "filed": "2026-02-26",
+      "rows": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "cache_blob": "a98ea81df86dca62405f07f7ae67b864f6a2c874",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001033767",
+      "country": "TW",
+      "currency": "TWD",
+      "form": "20-F",
+      "accession": "0001193125-26-193757",
+      "filed": "2026-04-30",
+      "rows": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "cache_blob": "c1c6bd24d5715b020097421f3c6a85a90452d4d7",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001046179",
+      "country": "TW",
+      "currency": "TWD",
+      "form": "20-F",
+      "accession": "0001628280-26-025362",
+      "filed": "2026-04-16",
+      "rows": 52,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "cache_blob": "5f4c8e9af5a7f4a5278e0159ab8ea0cf6cf3a5be",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001089113",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001089113-26-000010",
+      "filed": "2026-02-26",
+      "rows": 35,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "cache_blob": "e41743eb29ebddc5b3b629b4b359909dc108c8e1",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R9.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001121404",
+      "country": "FR",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-008403",
+      "filed": "2026-02-17",
+      "rows": 42,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "cache_blob": "8f579a81fcd5e43fd2361f58fe136366b550297f",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001140625",
+      "country": "NO",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001140625-26-000013",
+      "filed": "2026-03-19",
+      "rows": 53,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "cache_blob": "a79d5dab55a553548f8c651a5909d2791e5d7f2c",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001306965",
+      "country": "GB",
+      "currency": "USD",
+      "form": "20-F",
+      "accession": "0001628280-26-017024",
+      "filed": "2026-03-12",
+      "rows": 59,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "cache_blob": "38c7f8ccb5767f15b0f8d84ca489a80553405ccf",
+      "cache_commit": "ef4af0e30c230265134af952de27e1c961e6416e",
+      "receipt_commit": "dbe9ac1181b772cc16b8491a453bb96ee5516b76",
+      "receipt_blob": "52dabe2d76836dcb89c1360187fa353ad9681079",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001395064",
+      "country": "JP",
+      "currency": "JPY",
+      "form": "20-F",
+      "accession": "0001395064-26-000177",
+      "filed": "2026-06-17",
+      "rows": 62,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "fixture_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "cache_blob": "a4828b5f7c06e67bc88f7eb00223e6ac1d1501a4",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001612042",
+      "country": "DK",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001193125-26-046590",
+      "filed": "2026-02-11",
+      "rows": 54,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "cache_blob": "842657ce96ebfe9d2ddad1def5c44c2ce20584c8",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/asnd-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001639920",
+      "country": "LU",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-006874",
+      "filed": "2026-02-10",
+      "rows": 51,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "cache_blob": "c84e9c57cd24a885bba26b67db86bf923b199e46",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    },
+    {
+      "cik": "0001648416",
+      "country": "NL",
+      "currency": "EUR",
+      "form": "20-F",
+      "accession": "0001648416-26-000024",
+      "filed": "2026-02-19",
+      "rows": 58,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "cache_blob": "2669d3672b7308ddca9c5e1f461f24f3a6ffcdf5",
+      "cache_commit": "46dbb6f988942f0ea50dd71998922d24ace98624",
+      "receipt_commit": "74f18c99a126ac8e20a5e801459dbb81d053495d",
+      "receipt_blob": "d89cefda8d4c8877667f921e63c25cc644db5715",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    }
+  ],
+  "separate_held_non_bridge": [
+    {
+      "cik": "0001009001",
+      "country": "CA",
+      "currency": "CAD",
+      "form": "40-F",
+      "accession": "0001193125-26-116229",
+      "filed": "2026-03-19",
+      "rows": 36,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "fixture_blob": "8b42e20d048b60f002e8cfb3c2a31298ee6933fa",
+      "cache_blob": "1dfddd11758fa7a99517b683f49dce6b6e3edbc1",
+      "cache_commit": "88ff2aad8ec1b39dbe1971aaae35632e24224628",
+      "receipt_commit": "eeecaee6e6b8ac3893a253ff4407111634df3bb7",
+      "receipt_blob": "2dd3762443637ff554582305394d412cc084093f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex992.htm"
+      ],
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "admission": "held_pending_independent_source_vintage_identity_and_generation_checks"
+    }
+  ]
+}
