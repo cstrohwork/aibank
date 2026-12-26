@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Load source-verified archival filings into a private, immutable ownership snapshot."""
+
+import argparse
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, localcontext
+import gzip
+from hashlib import file_digest, sha256
+import json
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
+from time import perf_counter
+from xml.etree import ElementTree
+
+from ownership_store import export_snapshot, filing_totals, load_filing, open_store, revision_query
+from reconcile_ownership_archive_dates import reconcile
+from restore_ownership_snapshot import restore_snapshot
+from sec_history import documents, field, normalize
+from verify_ownership_snapshot import open_snapshot_reader
+
+
+POSITION_FIELDS = {
+    "firm": ("value", "value_usd", "sshPrnamt", "shares", "sshPrnamtType", "share_type"),
+    "fund": ("valUSD", "reported_value_usd", "balance", "balance", "units", "balance_units"),
+}
+UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def raw_positions(raw, form, family):
+    if family == "firm":
+        return [position for kind, xml in documents(raw) if kind in ("INFORMATION TABLE", "INFORMATION TABLE/A")
+                for position in ElementTree.fromstring(xml) if position.tag.rsplit("}", 1)[-1] == "infoTable"]
+    xml, = [xml for kind, xml in documents(raw) if kind == form]
+    return [position for position in ElementTree.fromstring(xml).iter()
+            if position.tag.rsplit("}", 1)[-1] == "invstOrSec"]
+
+
+def exact_positions(raw, doc, family):
+    mismatch = "source position differs from canonical normalization"
+    positions = raw_positions(raw, doc["form"], family)
+    if len(positions) != len(doc["holdings"]):
+        raise ValueError(f"{mismatch}: row count")
+    raw_usd, normalized_usd, raw_quantity, quantity, raw_unit, unit = POSITION_FIELDS[family]
+    adjusted = []
+    total = Decimal(0)
+    for ordinal, (position, row) in enumerate(zip(positions, doc["holdings"], strict=True), 1):
+        cusip = field(position, "cusip").upper()
+        if row.get("cusip") and cusip != row["cusip"]:
+            raise ValueError(f"{mismatch}: CUSIP at ordinal {ordinal}")
+        source_quantity = field(position, raw_quantity)
+        normalized_quantity = row.get(quantity)
+        if source_quantity not in ("", "N/A") or normalized_quantity not in (None, "", "N/A"):
+            if Decimal(source_quantity) != Decimal(str(normalized_quantity)):
+                raise ValueError(f"{mismatch}: quantity at ordinal {ordinal}")
+        if family == "fund":
+            units = next(((child.text or "").strip() for child in position
+                          if child.tag.rsplit("}", 1)[-1].lower() == raw_unit.lower()), "")
+        else:
+            units = field(position, raw_unit)
+        if units != (row.get(unit) or ""):
+            raise ValueError(f"{mismatch}: units at ordinal {ordinal}")
+        original = Decimal(field(position, raw_usd))
+        current = Decimal(str(row[normalized_usd]))
+        if not original.is_finite() or not current.is_finite():
+            raise ValueError(f"{mismatch}: non-finite value at ordinal {ordinal}")
+        if original != current:
+            if family != "fund" or float(original) != float(current):
+                raise ValueError(f"{mismatch}: reported USD at ordinal {ordinal}")
+            adjusted.append(ordinal)
+        row[normalized_usd] = str(original)
+        total += original
+    return len(positions), total, adjusted
+
+
+def source_document(archive, record, evidence, normalizer_root, floor):
+    member = archive.getmember(record["raw_file"])
+    with archive.extractfile(member) as compressed, gzip.GzipFile(fileobj=compressed) as submission:
+        raw = submission.read(record["raw_bytes"] + 1)
+    if len(raw) != record["raw_bytes"] or sha256(raw).hexdigest() != evidence["source_sha256"]:
+        raise ValueError("SEC original changed after date reconciliation")
+    catalog = {key: record[key] for key in ("accession", "form", "filing_date", "source", "cik", "name")}
+    path, = normalize(catalog, raw, normalizer_root, floor)
+    rebuilt = gzip.decompress((normalizer_root / path).read_bytes())
+    doc = json.loads(rebuilt, parse_float=Decimal)
+    if doc["report_date"] != evidence["portfolio_date"] or evidence["public_filing_date"] is None:
+        raise ValueError("verified filing and portfolio dates are required")
+    if evidence["family"] == "firm" and doc["report_date"] < "2023-03-31":
+        raise ValueError("the current 13F normalizer requires the SEC dollar reporting period")
+    count, value, adjusted = exact_positions(raw, doc, evidence["family"])
+    doc["filing_date"] = evidence["public_filing_date"]
+    doc["accepted_at"] = evidence["accepted_at"]
+    prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    return doc, (sha256(prepared).hexdigest(), count, value), adjusted
+
+
+def verify_public_cutoff(db, accession, family):
+    reporter, period, public = db.execute(
+        "SELECT reporter_id,report_date,filing_date FROM filings WHERE accession=?", [accession]
+    ).fetchone()
+    statement = f"SELECT count(*) FROM ({revision_query(filed_through=True, family=family)}) WHERE accession=?"
+    args = [period, period, reporter, reporter, accession]
+    before = db.execute(statement, [public - timedelta(days=1), *args]).fetchone()[0]
+    after = db.execute(statement, [public, *args]).fetchone()[0]
+    if before != 0 or after != 1:
+        raise ValueError(f"public cutoff verification failed for {accession}")
+
+
+def snapshot_acceptance_coverage(db):
+    """Count source vintages in the pinned snapshot by SEC acceptance-day evidence."""
+    rows = db.execute("""
+        WITH dates AS (
+            SELECT report_date, family, revision, filing_date, source_position_count,
+                   CAST(timezone('America/New_York', accepted_at) AS DATE) AS acceptance_date
+            FROM filings
+        )
+        SELECT report_date, family, revision,
+               CASE WHEN acceptance_date IS NULL THEN 'missing'
+                    WHEN acceptance_date < filing_date THEN 'before_official_date'
+                    WHEN acceptance_date > filing_date THEN 'after_official_date'
+                    ELSE 'same_official_date' END AS acceptance,
+               count(*), sum(source_position_count)
+        FROM dates GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    return [{"portfolio_date": period, "family": family, "revision": revision, "acceptance": acceptance,
+             "filings": filings, "source_position_rows": positions}
+            for period, family, revision, acceptance, filings, positions in rows]
+
+
+def stage(before, after, shards, start, periods, output, base=None, base_pin=None, *,
+          max_filings=None, max_position_rows=None):
+    for name, limit in (("max_filings", max_filings), ("max_position_rows", max_position_rows)):
+        if limit is not None and (type(limit) is not int or limit < 1):
+            raise ValueError(f"{name} must be a positive integer")
+    started = perf_counter()
+    audit = reconcile(before, after, shards, start, periods)
+    groups = {}
+    holds = {}
+    for accession, row in audit["accessions"].items():
+        if row["scope"] == "unresolved_portfolio_date":
+            holds[accession] = "unresolved_portfolio_date"
+        elif row["scope"] == "priority_portfolio_date":
+            groups.setdefault(row["shard_sha256"], []).append(accession)
+    selected_filings = sum(map(len, groups.values()))
+    if max_filings is not None and selected_filings > max_filings:
+        raise ValueError(f"selected filings exceed batch limit: {selected_filings} > {max_filings}")
+    position_rows = 0
+    evidence = {}
+    inserted = Counter()
+    replayed = Counter()
+    with TemporaryDirectory(prefix=".ownership-archive-stage-", dir=output.parent) as directory, localcontext() as context:
+        context.prec = 70
+        root = Path(directory)
+        candidate = root / "ownership.duckdb"
+        if base is not None:
+            restore_snapshot(base, candidate, base_pin)
+        with open_store(candidate) as db:
+            for pin, accessions in sorted(groups.items()):
+                with tarfile.open(shards[pin], "r:") as archive:
+                    for accession in sorted(accessions):
+                        record = audit["accessions"][accession]
+                        family = record["family"]
+                        doc, totals, adjusted = source_document(archive, after[accession], record, root / "normalize", start)
+                        position_rows += totals[1]
+                        if max_position_rows is not None and position_rows > max_position_rows:
+                            raise ValueError(
+                                f"source position rows exceed batch limit at {accession}: "
+                                f"{position_rows} > {max_position_rows}"
+                            )
+                        created = load_filing(db, doc, totals[0], source_totals=totals)
+                        if load_filing(db, doc, totals[0], source_totals=totals):
+                            raise ValueError(f"replay inserted a duplicate for {accession}")
+                        inserted[family] += int(created)
+                        replayed[family] += 1
+                        verify_public_cutoff(db, accession, family)
+                        evidence[accession] = {**record, "canonical_sha256": totals[0], "position_rows": totals[1],
+                                               "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted}
+            if not evidence:
+                raise ValueError("the archive delta contains no selected priority filings")
+            snapshot = root / "verified"
+            export_snapshot(db, snapshot)
+        manifest_pin = sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        with open_snapshot_reader(snapshot, manifest_pin) as db:
+            dates = {accession: (period, filed, accepted_us)
+                     for accession, period, filed, accepted_us in db.execute("""
+                SELECT accession, report_date, filing_date, epoch_us(accepted_at)
+                FROM filings WHERE accession IN (SELECT unnest(?))
+            """, [list(evidence)]).fetchall()}
+            for accession, proof in evidence.items():
+                expected = proof["canonical_sha256"], proof["position_rows"], Decimal(proof["reported_usd"])
+                if filing_totals(db, accession, proof["family"]) != expected:
+                    raise ValueError(f"pinned snapshot reconciliation failed for {accession}")
+                accepted_us = None
+                if proof["accepted_at"]:
+                    accepted = datetime.fromisoformat(proof["accepted_at"])
+                    accepted_us = (accepted - UTC_EPOCH) // timedelta(microseconds=1)
+                expected_dates = (date.fromisoformat(proof["portfolio_date"]),
+                                  date.fromisoformat(proof["public_filing_date"]), accepted_us)
+                if dates.get(accession) != expected_dates:
+                    raise ValueError(f"pinned snapshot date reconciliation failed for {accession}")
+            counts = db.execute("SELECT report_date, family, count(*), sum(source_position_count) FROM filings GROUP BY ALL ORDER BY ALL").fetchall()
+            acceptance = snapshot_acceptance_coverage(db)
+        if output.exists() or output.is_symlink():
+            raise FileExistsError(output)
+        snapshot.rename(output)
+    receipt = {"portfolio_floor": start, "priority_dates": sorted(periods), "base_manifest_sha256": base_pin,
+            "new_archive_rows": audit["new_archived"], "archive_position_forms": audit["new_position_forms"],
+            "archive_date_summary": audit["summary"], "snapshot_manifest_sha256": manifest_pin,
+            "inserted_by_family": dict(inserted), "unchanged_on_replay": dict(replayed),
+            "unresolved_portfolio_dates": holds, "snapshot_counts": counts,
+            "snapshot_acceptance_coverage": acceptance,
+            "elapsed_seconds": round(perf_counter() - started, 3), "filing_evidence": evidence}
+    if max_filings is not None or max_position_rows is not None:
+        receipt["batch_bounds"] = {"max_filings": max_filings, "max_position_rows": max_position_rows,
+                                   "selected_filings": selected_filings, "source_position_rows": position_rows}
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("output", type=Path, help="new directory for the verified private Parquet snapshot")
+    parser.add_argument("shards", type=Path, nargs="+")
+    parser.add_argument("--from-portfolio-date", required=True, type=date.fromisoformat)
+    parser.add_argument("--portfolio-date", required=True, action="append", type=date.fromisoformat)
+    parser.add_argument("--base-snapshot", type=Path)
+    parser.add_argument("--base-manifest-sha256")
+    parser.add_argument("--max-filings", type=int, help="maximum priority accessions allowed in this batch")
+    parser.add_argument("--max-position-rows", type=int, help="maximum source positions allowed in this batch")
+    args = parser.parse_args()
+    if (args.base_snapshot is None) != (args.base_manifest_sha256 is None):
+        parser.error("base snapshot and manifest SHA-256 must be supplied together")
+    if any(period < args.from_portfolio_date for period in args.portfolio_date):
+        parser.error("priority portfolio dates must fall within the portfolio floor")
+    if any(limit is not None and limit < 1 for limit in (args.max_filings, args.max_position_rows)):
+        parser.error("batch limits must be positive integers")
+    if args.output.exists() or args.output.is_symlink():
+        parser.error("the snapshot output directory must not exist")
+    shards = {}
+    for path in args.shards:
+        with path.open("rb") as stream:
+            digest = file_digest(stream, "sha256").hexdigest()
+        if digest in shards:
+            parser.error("specified archive shards must be distinct")
+        shards[digest] = path
+    buffers = [path.read_bytes() for path in (args.before, args.after)]
+    result = stage(*(json.loads(gzip.decompress(data)) for data in buffers), shards,
+                   args.from_portfolio_date.isoformat(), {day.isoformat() for day in args.portfolio_date},
+                   args.output, args.base_snapshot, args.base_manifest_sha256,
+                   max_filings=args.max_filings, max_position_rows=args.max_position_rows)
+    result["input_ledger_sha256"] = dict(zip(("before", "after"), (sha256(data).hexdigest() for data in buffers)))
+    print(json.dumps(result, default=str, sort_keys=True, indent=2))
+
+
+if __name__ == "__main__":
+    main()
