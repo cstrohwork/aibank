@@ -125,7 +125,7 @@ def numeric_sas_footnotes(bbox: str, text: str):
     return {k:v for k,v in proofs.items() if k not in duplicates}
 
 
-def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
+def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None, raw_digest=None):
     head = HEADER.search(text)
     if not head:
         raise StageError("unrecognized AMF notice header")
@@ -250,7 +250,13 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
     reviewed_eiffage = (notice_id=="226C1229" and issuer=="EIFFAGE" and pdf_isin=="FR0000130452")
     reviewed_valeo_exclusion=(notice_id in ("226C1206","226C1193","226C1175") and issuer=="VALEO" and pdf_isin=="FR0013176526")
     reviewed_ra_fund=(notice_id=="226C1204" and issuer=="DBV TECHNOLOGIES" and pdf_isin=="FR0010417345")
-    reviewed_pernod=(notice_id in ("226C1205","226C1192","226C1171") and issuer=="PERNOD RICARD" and pdf_isin=="FR0000120693")
+    r51_pernod=(notice_id,raw_digest) in {
+        ("226C1137","b60ece06320719dd230f98e8d79a0a0ba0cb3ecce54ecbfa53c8231705df1d59"),
+        ("226C1125","ab6271de6d2e29a3d742ea50995c0c874a72251c96d85fbc8910de3d26746ced")}
+    reviewed_pernod=((notice_id in ("226C1205","226C1192","226C1171") or r51_pernod) and issuer=="PERNOD RICARD" and pdf_isin=="FR0000120693")
+    reviewed_wellington=(notice_id=="226C1113" and issuer=="VALEO" and pdf_isin=="FR0013176526" and raw_digest=="9c98aad98f4d1ff9152a8d828158eb73d44ad6afada11ecd4cd2e3d1263d3518")
+    reviewed_ubs_ubisoft=(notice_id=="226C1126" and issuer=="UBISOFT ENTERTAINMENT" and pdf_isin=="FR0000054470" and raw_digest=="bbdb71f962d6987b782e4c8ca337aad4bb5d994f0b69bc0225fcf1aa983560b6")
+    reviewed_invus=(notice_id=="226C1124" and issuer=="MAAT PHARMA" and pdf_isin=="FR0012634822" and raw_digest=="9cae616587534a1b56f3c1bc855013d97aeabddde98bbbf4629a3ff3a7534c26")
     reviewed_janus_exclusion=(notice_id=="226C1172" and issuer=="QUADIENT S.A." and pdf_isin=="FR0000120560")
     reviewed_edenred=(notice_id=="226C1170" and issuer=="EDENRED" and pdf_isin=="FR0010908533")
     reviewed_avantage=(notice_id=="226C1156" and issuer=="VOYAGEURS DU MONDE" and pdf_isin=="FR0004045847")
@@ -476,7 +482,18 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
         if german_repeat and not german_verified:
             reject("repeated_german_manager_footnote_not_corroborated",declaration_ordinal=i)
             continue
-        if artisan:
+        if reviewed_invus:
+            # Legal LP suffix and exact source-declared control footnote only;
+            # never extract the individual from the numbered note.
+            if (not holder or name!="Invus Public Equities, L.P." or len(starts)!=1 or
+                    not re.match(r"^, la société Invus Public Equities, L\.P\. 1 \([^)]{3,220}\) a déclaré, à titre de régularisation, avoir franchi en baisse,",fragment)
+                    or not re.search(r"(?m)^\s*1 Contrôlée par M\. [^\n]+\.$",text)
+                    or supplement_received!="2026-07-23" or not re.search(r"détenir, à cette date et à ce jour,",fragment)):
+                reject("reviewed_invus_legal_scope_or_supplement_not_corroborated",declaration_ordinal=i)
+                continue
+            legal_form="L.P."
+            legal_basis="literal LP suffix and source numbered control note; no personal data or canonical parent staged"
+        elif artisan:
             name=artisan[1]
             legal_form="Limited Partnership"
             legal_basis="explicit Delaware limited partnership, source numbered general-partner footnote and client/fund mandate; no canonical parent"
@@ -620,6 +637,15 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             continue
         amounts=list(amount.finditer(declaration_body))
         exclusion_footnote = None
+        if reviewed_wellington:
+            ex=re.findall(r"(?m)^\s*1\s+Le déclarant a précisé détenir par ailleurs 2 998 729 actions VALEO pour le compte de clients \(non prises en compte dans la\s+détention visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
+            if (len(ex)!=1 or name!="Wellington Management Group LLP" or len(amounts)!=1 or
+                    "actions VALEO1 représentant" not in amounts[0][0] or
+                    "agissant pour le compte de fonds et de clients," not in declaration_body or
+                    "pour le compte desdits fonds et clients," not in declaration_body):
+                reject("reviewed_wellington_exclusion_or_scope_not_corroborated",declaration_ordinal=i)
+                continue
+            exclusion_footnote=(1,"2998729")
         if reviewed_valeo_exclusion:
             ex=re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le\s+compte de clients \(non prises en compte dans la\s+détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des\s+droits de vote\.",text) if notice_id=="226C1175" else re.findall(r"(?m)^\s*2 Dont \(i\) 53 012 ADR VALEO \(représentant 26 506 actions VALEO\),[\s\S]*?déclarant a précisé détenir par ailleurs 310 304 actions VALEO pour le compte de clients \(non prises en compte dans la détention\s+visée au 1er alinéa\) pour lesquelles ceux-ci ont conservé l['’]exercice des droits de vote\.",text)
             if (len(ex)!=1 or not holder or name!="BlackRock Inc." or len(amounts)!=1 or
@@ -865,7 +891,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             # Explicit section-specific attached markers and identical printed
             # denominators, never a fit-selected denominator.
             section_markers=re.findall(r"(?m)^\s*([123]) Sur la base d['’]un capital composé de 252 269 195 actions représentant 303 015 860 droits de vote",text)
-            expected_count=1 if notice_id in ("226C1205","226C1171") else 3
+            expected_count=1 if notice_id in ("226C1205","226C1171") or r51_pernod else 3
             scoped=bool(m[1] and len(starts)==expected_count and section_markers==[str(j) for j in range(1,expected_count+1)]
                 and re.search(r"de cette société"+str(i)+r"[.,]",declaration_body[a.end():])
                 and re.search(r"indirectement par l['’]intermédiaire des sociétés qu['’]il contrôle",declaration_body)
@@ -912,6 +938,21 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
                 reported_additional_voting_rights_pct=str(epv),reported_additional_capital_denominator=str(capital),
                 reported_additional_voting_rights_denominator=str(votes),reported_denominator_footnote=2,
                 reported_scope_policy="literal same denominator labelled at this date and at present, distinct later aggregate held")
+        if reviewed_ubs_ubisoft:
+            # Printed group total conflicts with threshold narrative, even
+            # though constituent rows sum to the narrative. Never select a
+            # total by arithmetic; retain both literals in quarantine.
+            tab=re.findall(r"(?m)^\s*Total UBS Group AG\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s{2,}("+NUM+r")\s{2,}("+PCT+r")\s*$",text)
+            scope=bool(re.search(r"indirectement, par l['’]intermédiaire des sociétés qu['’]elle contrôle",declaration_body)
+                and re.search(r"détenir, directement et indirectement,",declaration_body))
+            if not (scope and name=="UBS Group AG" and shares==voting==2368636 and len(tab)==1 and qty(tab[0][0])==qty(tab[0][2])==2263636):
+                reject("reviewed_ubs_mixed_scope_not_corroborated",declaration_ordinal=i)
+            else:
+                reject("reviewed_ubs_mixed_scope_narrative_table_conflict",declaration_ordinal=i,
+                    reported_holder_name=name,reported_narrative_equivalents=str(shares),reported_table_equivalents=str(qty(tab[0][0])),
+                    reported_threshold_position_date=asof,declaration_received_date=received,
+                    reported_scope_policy="indirect controlled-entity crossing; directly and indirectly held aggregate; printed group table conflict; no selected or additive holding")
+            continue
         if (abs(Decimal(shares)*100/capital-cp)>Decimal("0.01") or
             abs(Decimal(voting)*100/votes-vp)>Decimal("0.01")):
             reject("denominator_percentage_mismatch",declaration_ordinal=i)
@@ -976,6 +1017,8 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             or (bool(re.search(r"agissant pour le compte de fonds et de clients dont elle assure la gestion",declaration_body,re.I))
                 and bool(re.search(r"pour le compte (?:des )?desdits fonds et clients",declaration_body,re.I)))
         )
+        if reviewed_wellington and exclusion_footnote:
+            client_fund_scope=True
         if client_fund_scope and holder and m[1] is not None and not client_fund_repeat:
             prior_client_fund=(i,name)
         # Source may explicitly report the combined holdings of managed funds,
@@ -1119,6 +1162,7 @@ def parser(text: str, row: dict, source_id: str, numeric_name_evidence=None):
             **({"reported_cash_settled_swap_share_equivalent_count":str(shares),
                 "reported_cash_settled_swap_scope_basis":"explicit cash-settled equity swap amount included in first-paragraph threshold total and equals that total; nonadditive source qualifier, not shares"} if cash_swap_total else {}),
             **({"reported_call_options_share_equivalent_components_nonadditive":["9399936","9558031"],"reported_optional_physical_settlement_basis":"two calls; source footnote says default cash settlement, holder may opt physical before first expiration; aggregate potential equivalents only"} if reviewed_edenred else {}),
+            **({"reported_regularisation_scope_basis":"source explicitly states regularisation and the same aggregate at crossing and notice present; one threshold row only; supplemental receipt not public amendment"} if reviewed_invus else {}),
             "portfolio_as_of_date":None,"reported_threshold_position_date":asof,
             "reported_threshold_position_date_basis":"explicit crossing date and reported holding",
             "declaration_received_date":received,"amf_notice_document_date":notice_date,
@@ -1160,7 +1204,7 @@ def stage(pdf: Path, output: Path, row: dict, retrieved_at: str, index_sha: str)
         except (subprocess.SubprocessError, UnicodeError, ET.ParseError, ValueError, KeyError):
             # No typography proof: normalize neither the truncated nor fused name.
             pass
-    rows,entities,securities,quarantines,meta=parser(txt,row,source_id,numeric_name_evidence)
+    rows,entities,securities,quarantines,meta=parser(txt,row,source_id,numeric_name_evidence,digest)
     doc={"source_document_id":source_id,"source":SOURCE,"jurisdiction":"FR",
         "source_url":url,"source_sha256":digest,"source_record_id":row["uin_idt_uin"],
         "source_index_sha256":index_sha,"source_dataset_url":DATASET,
