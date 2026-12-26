@@ -15,11 +15,17 @@
     "checked": 4,
     "rows": 186,
     "periods": 12,
-    "observations": 0,
+    "observations": 18,
     "non_dei": 0,
     "overlap_matches": 0,
     "held": [],
-    "errors": []
+    "errors": [],
+    "empty_cache_count": 2,
+    "shares_only_cache_count": 2,
+    "cumulative_bridge_pins": 15,
+    "cumulative_bridge_rows": 703,
+    "remaining_bridge_pins": 8,
+    "remaining_bridge_rows": 417
   },
   "denominator": {
     "bridge_pins": 23,
@@ -72,10 +78,14 @@
       "gzip_crc_size_verified": true,
       "observations": 0,
       "non_dei": 0,
-      "sample": null,
       "overlap_matches": [],
       "later_annual_notices": [],
-      "status": "no_overlap_in_retained_normalized_fields_only"
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "field_counts": {},
+      "latest_retained_end": null,
+      "latest_retained_filed": null,
+      "cache_retrieved_at": "2026-12-24T13:13:39.284516+00:00",
+      "git_blob_recomputed": true
     },
     {
       "cik": "0000717826",
@@ -112,10 +122,14 @@
       "gzip_crc_size_verified": true,
       "observations": 0,
       "non_dei": 0,
-      "sample": null,
       "overlap_matches": [],
       "later_annual_notices": [],
-      "status": "no_overlap_in_retained_normalized_fields_only"
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "field_counts": {},
+      "latest_retained_end": null,
+      "latest_retained_filed": null,
+      "cache_retrieved_at": "2026-12-24T13:14:28.550987+00:00",
+      "git_blob_recomputed": true
     },
     {
       "cik": "0000924613",
@@ -150,12 +164,18 @@
       "compressed_bytes": 1014,
       "inflated_bytes": 3297,
       "gzip_crc_size_verified": true,
-      "observations": 0,
+      "observations": 9,
       "non_dei": 0,
-      "sample": null,
       "overlap_matches": [],
       "later_annual_notices": [],
-      "status": "no_overlap_in_retained_normalized_fields_only"
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "field_counts": {
+        "shares_outstanding": 9
+      },
+      "latest_retained_end": "2025-12-31",
+      "latest_retained_filed": "2026-03-05",
+      "cache_retrieved_at": "2026-12-24T13:15:34.289532+00:00",
+      "git_blob_recomputed": true
     },
     {
       "cik": "0000835403",
@@ -192,12 +212,22 @@
       "compressed_bytes": 1011,
       "inflated_bytes": 3292,
       "gzip_crc_size_verified": true,
-      "observations": 0,
+      "observations": 9,
       "non_dei": 0,
-      "sample": null,
       "overlap_matches": [],
       "later_annual_notices": [],
-      "status": "no_overlap_in_retained_normalized_fields_only"
+      "status": "no_overlap_in_retained_normalized_fields_only",
+      "field_counts": {
+        "shares_outstanding": 9
+      },
+      "latest_retained_end": "2026-06-30",
+      "latest_retained_filed": "2026-08-18",
+      "cache_retrieved_at": "2026-12-24T13:14:34.212463+00:00",
+      "git_blob_recomputed": true
     }
-  ]
+  ],
+  "correction": {
+    "supersedes_blob": "f381caf5dcb23f6b804192e7055975765217de6f",
+    "reason": "Initial recursive scanner missed field-map metric key; independent Python gzip/JSON field-map flattening and Git blob SHA recomputation confirmed 18 DEI shares-only observations across Nokia/Diageo, no other fields in all four. Zero overlap and no later annual notice still valid because no same-unit metric and latest retained filing dates do not exceed candidate filing."
+  }
 }
