@@ -1,0 +1,74 @@
+name: FR DILA batch38 restatement and bounded batch39
+on:
+  pull_request:
+    types: [opened]
+    paths: ['.github/workflows/restate-international-amf-dila-batch38-r51.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-france-dila-batch38-restate-batch39-20261226-r51'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            scripts/stage_amf_dila_batch28.py
+            scripts/stage_amf_dila_batch29.py
+            scripts/stage_amf_dila_batch30.py
+            scripts/stage_amf_dila_batch31.py
+            scripts/stage_amf_dila_batch32.py
+            scripts/stage_amf_dila_batch33.py
+            scripts/stage_amf_dila_batch34.py
+            scripts/stage_amf_dila_batch35.py
+            scripts/restate_amf_dila_batch36.py
+            scripts/stage_amf_dila_batch36.py
+            scripts/restate_amf_dila_batch37.py
+            scripts/stage_amf_dila_batch37.py
+            scripts/stage_amf_dila_batch38.py
+            scripts/restate_amf_dila_batch38.py
+            scripts/stage_amf_dila_batch39.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch38-issue75-stage-51938496983
+          run-id: 51938496983
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Five pinned scope corrections, exact same-raw replay, zero GET
+        run: PYTHONPATH=scripts python scripts/restate_amf_dila_batch38.py "$RUNNER_TEMP/prior-dila" amf-handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch38-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Next disjoint bounded source batch, only after exact same-raw correction
+        run: PYTHONPATH=scripts python scripts/stage_amf_dila_batch39.py amf-handoff amf-next
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch39-issue75-stage-${{ github.run_id }}
+          path: amf-next/
+          if-no-files-found: warn
+          retention-days: 90
