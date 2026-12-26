@@ -303,26 +303,25 @@ class SQLRemoteAssetTests(unittest.TestCase):
         pathlib.Path(args[args.index("--output") + 1]).write_bytes(self.remote[name])
         return b""
 
-    def verify(self, assets=None, previous=None):
+    def verify(self, assets=None):
         with patch.object(self.publisher, "run", side_effect=self.mock_download):
             return self.publisher.verify_remote_assets(
-                self.tag, self.folder, {"assets": self.assets if assets is None else assets},
-                previous=previous)
+                self.tag, self.folder, {"assets": self.assets if assets is None else assets})
 
     def test_remote_digest_and_missing_digest_readback(self):
         self.verify()
         self.assertEqual(self.downloads, [])
         self.assets[0].pop("digest")
-        previous = self.verify()
+        self.verify()
         self.assertEqual(self.downloads, [self.assets[0]["name"]])
-        self.verify(previous=previous)
-        self.assertEqual(len(self.downloads), 1)
-        self.assets[0]["updatedAt"] = "changed"
-        self.verify(previous=previous)
+        self.verify()
         self.assertEqual(len(self.downloads), 2)
-        self.assets[0].pop("id")
-        self.verify(previous=previous)
+        self.assets[0]["updatedAt"] = "changed"
+        self.verify()
         self.assertEqual(len(self.downloads), 3)
+        self.assets[0].pop("id")
+        self.verify()
+        self.assertEqual(len(self.downloads), 4)
 
     def test_wrong_digest_or_same_size_download_rejected(self):
         name = self.assets[0]["name"]
@@ -378,7 +377,57 @@ class SQLRemoteAssetTests(unittest.TestCase):
                         self.assertTrue(result.endswith(self.tag))
                         self.assertFalse(draft)
                         self.assertEqual(self.downloads.count("database-manifest.json"), 2)
-                        self.assertEqual(self.downloads.count(name), 1)
+                        self.assertEqual(self.downloads.count(name), 2)
+
+    def test_post_promotion_mutation_and_ambiguous_edit_hold_without_clobber(self):
+        import contextlib
+        import io
+        name = self.assets[0]["name"]
+        self.assets[0]["digest"] = None
+        for ambiguous in (False, True):
+            with self.subTest(ambiguous=ambiguous):
+                draft = True
+                commands = []
+                self.remote[name] = self.files[name]
+
+                def command(*args):
+                    nonlocal draft
+                    commands.append(args)
+                    if args[:3] == ("gh", "release", "view"):
+                        return json.dumps({"isDraft": draft, "assets": self.assets}).encode()
+                    if args[:3] == ("gh", "release", "upload"):
+                        return b""
+                    if args[:3] == ("gh", "release", "edit"):
+                        draft = False
+                        # Keep the same asset ID, timestamp and length.
+                        self.remote[name] = b"x" * len(self.files[name])
+                        if ambiguous:
+                            raise RuntimeError("simulated response lost after edit")
+                        return b""
+                    return self.mock_download(*args)
+
+                with patch.object(self.publisher.subprocess, "run") as check, \
+                        patch.object(self.publisher, "run", side_effect=command):
+                    check.return_value.returncode = 0
+                    log = io.StringIO()
+                    with contextlib.redirect_stdout(log), self.assertRaises(RuntimeError):
+                        self.publisher.publish(self.folder, {"tag": self.tag})
+                    receipt = json.loads(log.getvalue().split(" ", 1)[1])
+                    self.assertEqual(receipt["phase"], "promotion_requested" if ambiguous
+                                     else "post_promotion_verification")
+                    self.assertFalse(receipt["publication_allowed"])
+                    self.assertFalse(receipt["projection_pointer_advanced"])
+                    self.assertFalse(draft)
+                    commands.clear()
+                    log = io.StringIO()
+                    with contextlib.redirect_stdout(log), self.assertRaisesRegex(
+                            RuntimeError, "remote release bytes mismatch"):
+                        self.publisher.publish(self.folder, {"tag": self.tag})
+                    self.assertIn("existing_release_verification", log.getvalue())
+                    self.assertFalse(any(c[:3] in (("gh", "release", "edit"),
+                                                    ("gh", "release", "upload"),
+                                                    ("gh", "release", "delete"))
+                                         for c in commands))
 
 
 if __name__ == "__main__":
