@@ -355,7 +355,15 @@ def parse_fca_tr1_html(source_bytes: bytes) -> dict:
         re.IGNORECASE,
     )
     header_dates = [item for item in header if date_pattern.fullmatch(item)]
-    if len(header_dates) != 1:
+    # Two identical complete standalone header tokens may be duplicate RNS
+    # presentation. Keep conflicts, invalid dates, partial fragments and any
+    # other multiplicity fail-closed. No publication date is inferred.
+    duplicate_standalone = (len(header_dates) == 2 and header_dates[0] == header_dates[1])
+    if duplicate_standalone:
+        split_dates = any(date_pattern.fullmatch(" ".join(header[j:j+n]))
+                          for n in (2, 3) for j in range(len(header)-n+1))
+        duplicate_standalone = not split_dates
+    if len(header_dates) != 1 and not duplicate_standalone:
         # Record non-personal diagnostics only. A split candidate is not
         # accepted until underlying HTML block provenance is verified; do not
         # replay blindly or infer a date from a narrative. Counts separate
