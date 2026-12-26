@@ -1,0 +1,80 @@
+{
+  "source_id": "nz_super_direct",
+  "portfolio_as_of_date": "2024-12-31",
+  "source_position_observations": 0,
+  "source_documents_staged": 0,
+  "source_row_denominator": null,
+  "raw_source_workbook_sha256": "800710f371c347d6cb0a626bbaa75867600fe9b3f845834c6c48ed4b3990f8dd",
+  "source_capture_at": "2026-12-26T03:03:00.517315+00:00",
+  "reported_index_upload_date": "2025-02-17",
+  "workbook_metadata_modified_at": "2025-02-16T20:54:09Z",
+  "source_requests": 3,
+  "canonical_merge_performed": false,
+  "raw_payload_redistributed": false,
+  "artifact_id": 17888895036,
+  "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51887683421/artifacts/17888895036",
+  "artifact_sha256": "183491d984de2cdfab4f08634e44979d679467eda77360ac894ba22abc0a671a",
+  "artifact_bytes": 1442,
+  "artifact_crc_verified": true,
+  "artifact_members": [
+    "receipt.json",
+    "redacted_table_capture.json"
+  ],
+  "receipt_sha256": "71a7b4df5880a7804871d87dc3691b79fc92940db40f3ddc069fe7b9eaf69b32",
+  "workflow_run_id": 51887683421,
+  "job_id": 160421537914,
+  "head_sha": "e9cefd65cc254d6ddc6bef1b1ad4c29a88b4507e",
+  "pr_number": 379,
+  "workflow_conclusion": "failure",
+  "local_fixture_tests_passed": 5,
+  "source_receipt": {
+    "canonical_eligible": 0,
+    "canonical_merge_performed": false,
+    "completed_at": "2026-12-26T03:03:00.564551+00:00",
+    "elapsed_seconds": 5.088,
+    "error": "missing equity sheets",
+    "error_type": "StageError",
+    "marketwide_ownership_denominator": null,
+    "max_source_requests": 3,
+    "portfolio_as_of_date": "2024-12-31",
+    "position_observations": 0,
+    "raw_payload_redistributed": false,
+    "reported_index_upload_date": "2025-02-17",
+    "requests": [
+      {
+        "bytes": 126073,
+        "http_status": 200,
+        "requested_at": "2026-12-26T03:02:55.476765+00:00",
+        "retrieved_at": "2026-12-26T03:02:56.863993+00:00",
+        "sha256": "1668ac3f19c33e6fc367477bbc66081da62c32ba1b4cfc3cf8b659835b09ed19",
+        "url": "https://www.nzsuperfund.nz/copyright/"
+      },
+      {
+        "bytes": 228534,
+        "http_status": 200,
+        "requested_at": "2026-12-26T03:02:56.870436+00:00",
+        "retrieved_at": "2026-12-26T03:02:58.466871+00:00",
+        "sha256": "2b066b891a9ba77e7f1c5f191f4e18d6b120674aa006b65e219fd14607f14b57",
+        "url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/"
+      },
+      {
+        "bytes": 120404,
+        "http_status": 200,
+        "requested_at": "2026-12-26T03:03:00.478907+00:00",
+        "retrieved_at": "2026-12-26T03:03:00.517315+00:00",
+        "sha256": "800710f371c347d6cb0a626bbaa75867600fe9b3f845834c6c48ed4b3990f8dd",
+        "url": "https://www.nzsuperfund.nz/assets/Uploads/Portfolio-disclosure-as-at-31-Dec-2024.xlsx"
+      }
+    ],
+    "source": "nz_super_fund_direct_equities",
+    "source_documents": 0,
+    "source_index_url": "https://www.nzsuperfund.nz/publications/disclosures/annual-equity-listings/",
+    "source_license_url": "https://www.nzsuperfund.nz/copyright/",
+    "source_requests": 3,
+    "source_url": "https://www.nzsuperfund.nz/assets/Uploads/Portfolio-disclosure-as-at-31-Dec-2024.xlsx",
+    "started_at": "2026-12-26T03:02:55.476736+00:00",
+    "status": "failure"
+  },
+  "source_stage_status": "excluded_source_validation_for_selected_historical_2024H2_only",
+  "limitation": "Sheet names differ from recent NZSF adapter; guarded redacted capture was empty. Original workbook not retained or redistributed; no safe zero-GET recovery, do not repeat source GET within consumed budget. Existing three verified dates unchanged. No qualifying positions or denominator."
+}
