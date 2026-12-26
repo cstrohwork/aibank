@@ -1,0 +1,111 @@
+{
+  "schema": "international-source-stage-real-replay-qa-v1",
+  "observed_at_utc": "2026-12-26T18:56:36Z",
+  "candidate": {
+    "pr": 469,
+    "head": "b2a284da68b83fff7f7e3d78e0c39084bd9f1f89",
+    "module_blob": "031e443a118caaf72755993ec220f5d83689f963",
+    "base_current": "0eb1730a4a4ebca27e706abfc874458e1041309e",
+    "main_module_blob": "56b315a4ab23fef1733cbec742c65089b0052c3e"
+  },
+  "retained": {
+    "run_id": 51268510939,
+    "artifact_id": 17635034590,
+    "zip_bytes": 13838298,
+    "source_retrieved_at": "2026-12-23T06:43:21+00:00",
+    "selected_since": "2026-01-01",
+    "source_kind": "AFM threshold notification-obligation components, not portfolio holdings",
+    "source_url": "https://www.afm.nl/export.aspx?format=csv&type=1331d46f-3fb6-4a36-b903-9584972675af",
+    "attribution": "Source: Netherlands Authority for the Financial Markets (AFM)",
+    "source_register_update_date": "2026-12-23",
+    "initial_public_filing_date": null,
+    "latest_position_specific_amendment_date": null,
+    "portfolio_as_of_date": null,
+    "trade_date": null
+  },
+  "checks": {
+    "artifact_sha256": "3dd8bfecf6497f088e9d445b26942836169023f01cd220f0edaacba8f3bd674b",
+    "source_sha256": "9437dca3cc3c657adc6bd8de1ad0ee34a04a39fa826b07a1d4a32352e0a36202",
+    "manifest": "de493d1c875b2f5dc963aaf53dfdada902072c10187373abe0793fc6a92114e4",
+    "source_counts": {
+      "entities": 208,
+      "positions": 80492,
+      "quarantined": 4,
+      "securities": 451,
+      "source_documents": 1
+    },
+    "checks": {
+      "normal": {
+        "rc": 0,
+        "elapsed": 17.325,
+        "stderr": ""
+      },
+      "changed_selection": {
+        "rc": 2,
+        "elapsed": 11.895,
+        "stderr": "error: existing vintage manifest or replay payload differs; immutable vintage held"
+      },
+      "rehash_mutation": {
+        "rc": 2,
+        "elapsed": 11.638,
+        "stderr": "error: existing vintage manifest or replay payload differs; immutable vintage held"
+      },
+      "missing_payload": {
+        "rc": 2,
+        "elapsed": 18.443,
+        "stderr": "error: existing vintage payload missing or unsafe: entities.jsonl"
+      }
+    },
+    "original_unchanged": true
+  },
+  "hosted": {
+    "pr469_health": {
+      "run_id": 51987150846,
+      "job_id": 160736726917,
+      "artifact_id": 17927955919,
+      "checkout": "b2a284da68b83fff7f7e3d78e0c39084bd9f1f89",
+      "python_tests": 454,
+      "python_result": "OK",
+      "node_tests": [
+        11,
+        4,
+        1
+      ],
+      "conclusion": "success"
+    },
+    "pr158_health": {
+      "run_id": 51986689769,
+      "job_id": 160735260898,
+      "artifact_id": 17927209830,
+      "checkout": "1cc7c297d544ec776ff438fc34e9f8943fefb843",
+      "python_tests": 522,
+      "python_result": "OK",
+      "node_tests": [
+        11,
+        4,
+        1
+      ],
+      "conclusion": "success"
+    },
+    "pr158_public_stage": {
+      "run_id": 51986689605,
+      "job_id": 160735260405,
+      "merge_checkout": "4572c4ee1c71bb50215ef79b9158cd2e026b5433",
+      "python_tests": [
+        7,
+        9
+      ],
+      "staged_allowlisted_files": 170004,
+      "staged_bytes": 2936485364,
+      "deploy_steps_skipped": true,
+      "conclusion": "success"
+    }
+  },
+  "reproduction": "Use a fresh isolated working directory. Obtain only the already retained artifact 17635034590 as source.zip; independently verify ZIP SHA/CRC and unzip. Place the exact PR469 module blob as stage.py, verify git hash-object equals 031e443a118caaf72755993ec220f5d83689f963, then run scripts/verify_afm_retained_replay_r58.py from this temporary directory. Creates damaged copies only, checks original hashes unchanged; no external network or canonical write. Timings illustrative host measurements, not service throughput.",
+  "limitations": [
+    "Real AFM artifact validates exact retained bytes and parser behavior, not global population or beneficial holdings.",
+    "Source-stage v1 positions contain historical event date alias; source_document portfolio date is null. #75 typed reader must not interpret event obligation date as portfolio date or voting interests as ordinary shares.",
+    "Local guard checks expected semantic payload and retained manifest, not independent authentication of a jointly forged original retrieval timestamp; use externally pinned original ZIP/manifest during release.",
+    "Source artifacts and people/entity observations not copied into Git. Zero new source requests/positions/canonical writes; no production acceptance. #75 canonical merge/release remains held; #21 shared registry/dashboard owner."
+  ]
+}
