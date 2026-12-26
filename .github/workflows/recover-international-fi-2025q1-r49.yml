@@ -1,0 +1,48 @@
+name: FI 2025Q1 exact captured archive offline source recovery
+on:
+  pull_request:
+    types: [opened]
+    paths: ['.github/workflows/recover-international-fi-2025q1-r49.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-fi-offline-2025q1-r49'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fi_ucits.py
+            scripts/fetch_fi_ucits_vintage.py
+            scripts/recover_fi_ucits_2025q1.py
+            tests/test_fi_ucits.py
+            tests/test_fetch_fi_ucits_vintage.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: fi-2025q1-issue75-stage-51931228319
+          run-id: 51931228319
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-fi
+      - name: Regression and immutable exact same-raw recovery
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_*fi_ucits*.py' -v
+          python scripts/recover_fi_ucits_2025q1.py "$RUNNER_TEMP/prior-fi/capture" fi-handoff > "$RUNNER_TEMP/receipt-first.json"
+          python scripts/recover_fi_ucits_2025q1.py "$RUNNER_TEMP/prior-fi/capture" fi-handoff > "$RUNNER_TEMP/receipt-replay.json"
+          cmp "$RUNNER_TEMP/receipt-first.json" "$RUNNER_TEMP/receipt-replay.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fi-2025q1-offline-issue75-stage-${{ github.run_id }}
+          path: fi-handoff/
+          if-no-files-found: warn
+          retention-days: 90
