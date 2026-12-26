@@ -1,0 +1,42 @@
+{
+  "as_of": "2026-12-26",
+  "lane": "CS-INTL-FUNDAMENTALS",
+  "issue_ids": [
+    57,
+    84,
+    21
+  ],
+  "stage_commit": "3a84ee4fc0e5dfe87ed5c3a1e6aed513fc202e8e",
+  "stage_blob": "78b4a3cc7680fa97612a772df097a909d5b44b57",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0001009001/0001193125-26-116229.json",
+  "source_observations": 186,
+  "bridge_candidates": 54,
+  "held_unmapped": 132,
+  "producer_checks": 43,
+  "instant_measurement_rows": 70,
+  "new_sec_enterprises": 1,
+  "new_issuer_periods": 2,
+  "source_budget": "Indexed exhibit and header, existing gzip, no new Companyfacts/submissions API calls; no earlier 6-K exhibit retrieval.",
+  "prior_producer_cumulative_candidates": 2364,
+  "adjusted_producer_cumulative_candidates": 2418,
+  "prior_producer_distinct_issuer_periods": 125,
+  "adjusted_producer_distinct_issuer_periods": 127,
+  "adjusted_producer_checks": 1142,
+  "adjusted_sec_enterprises": 42,
+  "prior_unresolved_local_leis": 3,
+  "counts_note": "Producer arithmetic based on latest corrected Suncor receipt; not independent census/admission. 54 potential mappings subject to #84 review.",
+  "global_denominator": null,
+  "production_verified": false,
+  "release_owner": "#84",
+  "dashboard_owner": "#21",
+  "targets": {
+    "inventory": "2027-01-05",
+    "production": "2027-01-26",
+    "owner_deadline": "2027-01-31"
+  },
+  "blockers": [
+    "Independent metric/source/digest and prior exhibit overlap review",
+    "Full roster and hosted native query/rollback"
+  ],
+  "owner_only_blocker": false
+}
