@@ -121,6 +121,10 @@ REVIEWED_MIXED_2024Q4_SHA="8177d66b7c47df2e5221525e7e0f96bc1f55fb0db82f1864c082a
 def reviewed_mixed_members_2024q4(z):
     return _reviewed_mixed_members(z,("2024-12-31","2024Q4",754,47,707,707,704,110871,{"60423","60667","60638"},0))
 
+REVIEWED_MIXED_2024Q3_SHA="83d5e4a51325226661489d94498bc4b68891b5668039b04d1b167aede0b89cc7"
+def reviewed_mixed_members_2024q3(z):
+    return _reviewed_mixed_members(z,("2024-09-30","2024Q3",747,48,699,699,696,111408,{"60423","60667","60638"},0))
+
 def verified_manifest(path, expected_sha):
     m=json.loads((path/"manifest.json").read_text())
     if m["source_sha256"]!=expected_sha or m["canonical_merge_performed"] is not False:
@@ -151,9 +155,13 @@ def parse(raw_path, descriptor):
     with zipfile.ZipFile(raw_path) as z:
         reviewed_q1=descriptor["source_sha256"]=="4ffd19d404d6d051196533caa5630a4b49fe41b11505326fe78c4b7638f9bc2c"
         reviewed_q4=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q4_SHA
-        reviewed_mixed=reviewed_q4 or reviewed_q1 or descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
+        reviewed_q3=descriptor["source_sha256"]==REVIEWED_MIXED_2024Q3_SHA
+        reviewed_mixed=reviewed_q3 or reviewed_q4 or reviewed_q1 or descriptor["source_sha256"]==REVIEWED_MIXED_2025Q2_SHA
         mixed_census=None
-        if reviewed_q4:
+        if reviewed_q3:
+            if asof!="2024-09-30" or descriptor["quarter"]!="2024Q3":raise StageError("reviewed archive quarter differs")
+            members,mixed_census=reviewed_mixed_members_2024q3(z)
+        elif reviewed_q4:
             if asof!="2024-12-31" or descriptor["quarter"]!="2024Q4":raise StageError("reviewed archive quarter differs")
             members,mixed_census=reviewed_mixed_members_2024q4(z)
         elif reviewed_q1:
@@ -202,7 +210,8 @@ def parse(raw_path, descriptor):
             else:
                 if any(v is None for v in (nav,cash,other)):raise StageError("active fund missing NAV fields")
                 if not rows:
-                    if not reviewed_q1 or fund_number not in {"77691","61037"} or Decimal(nav)!=Decimal(cash)+Decimal(other):
+                    known_zero=(reviewed_q1 and fund_number in {"77691","61037"}) or (reviewed_q3 and fund_number in {"69241","57468"} and all(Decimal(v)==0 for v in (nav,cash,other)))
+                    if not known_zero or Decimal(nav)!=Decimal(cash)+Decimal(other):
                         raise StageError("active fund missing holdings")
                     counters["active_zero_instrument_fund_files"]+=1
                 counters["active_fund_files"]+=1
@@ -321,7 +330,7 @@ def parse(raw_path, descriptor):
     if mixed_census:
         doc["reviewed_archive_occurrence_census"]=mixed_census
         doc["denominator_basis"]=f"{mixed_census['distinct_xml_payloads']} distinct XML payloads across {mixed_census['archive_xml_member_occurrences']} report-file occurrences, {mixed_census['distinct_reported_fund_numbers']} distinct reported fund numbers. {mixed_census['identical_xml_alias_row_occurrences_not_recounted']} identical alias rows not recounted; distinct same-fund versions all nonadditive and held."
-        if reviewed_q4:
+        if reviewed_q4 or reviewed_q3:
             doc["limitations"].append("Three reported fund numbers have two distinct member occurrences; all distinct report versions withheld; no identical XML aliases. No amendment dates inferred.")
         else:
             doc["limitations"].append("Four reported fund numbers have two member occurrences; all distinct report versions withheld; identical XML alias recorded without duplicate observations. No amendment dates inferred.")
