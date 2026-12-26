@@ -143,11 +143,25 @@ def validate(raw, reviewed_blob_sha):
             and currency == "JPY" and row["source_scale"] == 1000000
             and takeda_extra.get((group, metric)) == (row["source_label"], row["source_page"])
         )
+        # Barrick audited 40-F exhibit 99.3: only these extra balance lines.
+        barrick_extra = {
+            ("balance", "inventory"): ("Inventories (note 17)", "10"),
+            ("balance", "goodwill"): ("Goodwill (note 20b)", "10"),
+            ("balance", "cash_and_equivalents"): ("Cash and equivalents (note 25a)", "10"),
+        }
+        extra_match = extra_match or (
+            cik == "0000756894" and accession == "0001193125-26-079253"
+            and currency == "USD" and row["source_scale"] == 1000000
+            and barrick_extra.get((group, metric)) == (row["source_label"], row["source_page"])
+        )
         if (metric not in GROUPS.get(group, set()) and not extra_match) or not re.fullmatch(r"[A-Z]{3}", currency):
             raise ValueError("unsupported metric or currency")
         canonical, scope = SPECIAL.get(metric, (metric, "consolidated"))
         if cik in BANK_SCOPE_CIKS:
             scope = BANK_SCOPE.get(metric, scope)
+        # Barrick presents non-current inventories separately.
+        if cik == "0000756894" and accession == "0001193125-26-079253" and metric == "inventory":
+            scope = "current_inventory_only"
         # Equinor FY2025 20-F separately presents held-for-sale assets and
         # liabilities outside the reported current subtotals. Preserve native
         # values without treating the subtotals as a comparable current ratio.
@@ -308,7 +322,22 @@ def annual_reviewed_view(db, cik, period_end, asof, currency):
                   "(report_date<>'' AND report_date<>?)) LIMIT 1",
                   (cik,accession,latest,form,report_date)).fetchone():
         return dict(result,status="conflicting_submission_metadata")
-    # Only annual filings compete for the annual vintage.
+    # A known interim filing can explicitly revise annual comparisons. The
+    # independently verified Barrick Q2 exhibit reports a measurement-period
+    # adjustment effective in 2025; do not serve stale annual values as current.
+    # This is a narrow source-pinned hold, not a generic 6-K supersession rule.
+    # SEC 6-K index: accession 0001193125-26-343857, filed 2026-08-11.
+    if (cik == "0000756894" and period_end == "2025-12-31"
+            and accession == "0001193125-26-079253" and asof >= "2026-08-11"):
+        return dict(result, status="newer_unreviewed_vintage",
+                    revision_notice={
+                        "accession": "0001193125-26-343857", "form": "6-K",
+                        "filed": "2026-08-11",
+                        "source_url": "https://www.sec.gov/Archives/edgar/data/756894/000119312526343857/d67611dex992.htm",
+                        "reason": "explicit revised 2025 comparative; separate vintage review required"
+                    })
+    # Only annual filings compete for the annual vintage unless an explicit
+    # reviewed revision notice establishes a narrower exception.
     if db.execute("SELECT 1 FROM reviewed_filing_notice WHERE cik=? AND filed<=? "
                   "AND form IN ('20-F','20-F/A','40-F','40-F/A') "
                   "AND (filed>? OR (filed=? AND accession<>?)) "
