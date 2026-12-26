@@ -104,6 +104,35 @@ class HistorySidecarTests(unittest.TestCase):
                   max_rows=1, max_chunk_bytes=80_000)
         self.assertFalse(out.exists())
 
+    def test_sidecar_replay_rejects_drift_in_positions_evidence_and_release(self):
+        folder, pin = self.create_stage("before", date(2026, 5, 27))
+        output = self.root / "history"
+        receipt = stage(self.snapshot, folder / "audit.json", pin, output, view="knowledge_as_of",
+                        max_rows=1, max_chunk_bytes=80_000)
+        candidate = "".join(path.read_text() for path in sorted(output.glob("history-*.sql")))
+        for change, preload in [
+            ("UPDATE ownership_positions SET value_usd='341'", False),
+            ("UPDATE ownership_positions SET source_url='other'", False),
+            ("UPDATE ownership_releases SET audit_sha256='other'", False),
+            ("UPDATE ownership_history_source_dates SET accepted_at='2026-05-27T20:31:00Z'", True),
+            ("UPDATE ownership_history_releases SET cutoff_date='2026-05-28'", True),
+            ("UPDATE ownership_history_releases SET enabled=1", True),
+        ]:
+            with self.subTest(change=change), sqlite3.connect(":memory:") as db:
+                for schema in ("ownership_d1_pilot.sql", "ownership_d1_history.sql"):
+                    db.executescript((ROOT / "scripts" / schema).read_text())
+                for path in sorted(folder.glob("stage-*.sql")):
+                    db.executescript(path.read_text())
+                if preload:
+                    db.executescript(candidate)
+                db.execute(change)
+                before = db.execute("SELECT * FROM ownership_history_source_dates").fetchall()
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.executescript(candidate)
+                self.assertEqual(db.execute("SELECT * FROM ownership_history_source_dates").fetchall(), before)
+                self.assertEqual(db.execute("SELECT release_id FROM ownership_releases").fetchone(),
+                                 (receipt["release_id"],))
+
 
 if __name__ == "__main__":
     unittest.main()

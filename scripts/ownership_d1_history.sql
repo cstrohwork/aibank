@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS ownership_history_releases (
   release_id TEXT PRIMARY KEY REFERENCES ownership_releases(release_id),
   view_name TEXT NOT NULL CHECK (view_name IN ('knowledge_as_of', 'latest_restated')),
   cutoff_date TEXT NOT NULL,
-  enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1))
+  enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+  metadata_sha256 TEXT NOT NULL CHECK (length(metadata_sha256) = 64)
 );
 
 CREATE TABLE IF NOT EXISTS ownership_history_source_dates (
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS ownership_history_source_dates (
   initial_public_filing_date TEXT,
   initial_public_filing_accession TEXT,
   last_position_update_filing_date TEXT,
+  position_evidence_sha256 TEXT NOT NULL CHECK (length(position_evidence_sha256) = 64),
   PRIMARY KEY (release_id, lane, accession, source_row),
   FOREIGN KEY (release_id, lane, accession, source_row)
     REFERENCES ownership_positions(release_id, lane, accession, source_row),
