@@ -15,8 +15,8 @@
     "cache_verification": "Decoded existing gzip; verified Git blob SHA-1. Catalog v3 source_sha256 9e2752f13e029d56dd0d26a391fd6758fd125d6c070d11ecc9b32644041a0b4f. Nine DEI common shares rows only; all financial field arrays empty. No overlapping financial rows in this pinned normalized cache. No fresh Companyfacts request; full raw source not independently hashed."
   },
   "qa": {
-    "row_count": 34,
-    "held_unmapped_row_count": 62,
+    "row_count": 32,
+    "held_unmapped_row_count": 64,
     "periods": [
       "2024-12-31",
       "2025-12-31"
@@ -173,14 +173,46 @@
         "tolerance": 0
       }
     ],
-    "unique_candidate_keys": 34,
+    "unique_candidate_keys": 32,
     "limitations": [
       "Revenue total includes other income; do not map to generic revenue. Liabilities not separately subtotaled; no fabricated filed liability row. Cash change is before FX. Opening and closing cash are instants; fiscal column dates retained. Basic/diluted share values separately labeled but same filed source line. No raw filing digest or XBRL tag asserted."
-    ]
+    ],
+    "grain_semantic_recovery": {
+      "supersedes_blob": "18be7ced07d8fdff51064b9e84e8bb4116e75a27",
+      "source_observations_unchanged": 96,
+      "instant_measurement_rows": 50,
+      "cash_before_fx_rows_quarantined": 2,
+      "cash_reconciliation": [
+        {
+          "year": 2024,
+          "opening": 1729000000,
+          "closing": 3484000000,
+          "before_fx": 1606000000,
+          "fx": 149000000,
+          "actual_delta": 1755000000,
+          "activities_residual": 0,
+          "bridge_residual": 0,
+          "balance_residual": 0
+        },
+        {
+          "year": 2025,
+          "opening": 3484000000,
+          "closing": 3650000000,
+          "before_fx": 291000000,
+          "fx": -125000000,
+          "actual_delta": 166000000,
+          "activities_residual": 0,
+          "bridge_residual": 0,
+          "balance_residual": 0
+        }
+      ],
+      "derived_actual_delta_is_qa_only": true,
+      "notes": "Generic cash_change not admitted until #84 approves explicit semantics. All source values, source date windows and filing vintage preserved. Raw filing digest and taxonomy remain unverified."
+    }
   },
   "integration": {
     "target_issue": 84,
-    "contract": "Review exact source/digest, vintage, metric mapping and identity; all rows held; extra source observations excluded from candidate counts.",
+    "contract": "Review exact source/digest, vintage, metric mapping and identity; all rows held; extra source observations excluded from candidate counts. Explicit instant measurement dates; pre-FX subtotal quarantined, actual change is QA arithmetic only. Coalesce compatible balance/cash instants only after independent metric/identity review.",
     "target_date": "2027-01-26",
     "production_verified": false
   },
@@ -222,7 +254,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -261,7 +294,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -300,7 +334,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -339,7 +374,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -378,7 +414,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -417,7 +454,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -456,7 +494,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -495,7 +534,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -534,7 +574,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -573,7 +615,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -612,7 +656,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -651,7 +697,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -690,7 +738,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -729,7 +779,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -768,7 +820,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -807,7 +861,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -846,7 +902,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -885,7 +943,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -924,7 +984,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -963,7 +1025,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1002,7 +1066,9 @@
       "observation_role": "current",
       "source_column_start": null,
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1041,7 +1107,9 @@
       "observation_role": "comparative",
       "source_column_start": null,
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1080,7 +1148,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1119,7 +1188,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1158,7 +1228,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1197,7 +1268,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1236,7 +1308,8 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1275,85 +1348,8 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
-    },
-    {
-      "cik": "0000311337",
-      "entity_name": "SUNCOR ENERGY INC",
-      "country": "CA",
-      "accession": "0001104659-26-020411",
-      "form": "40-F",
-      "filed": "2026-02-26",
-      "accepted_at": "2026-02-26 14:51:32",
-      "accepted_at_timezone": "EDGAR displayed time; timezone not specified on source index",
-      "filing_period_end": "2025-12-31",
-      "filing_fiscal_year": 2025,
-      "filing_fiscal_period": "FY",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/su-20251231xex99d2.htm",
-      "filing_index_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/0001104659-26-020411-index.htm",
-      "accounting_standard": "IFRS",
-      "currency": "CAD",
-      "scope": "consolidated",
-      "source_type": "reviewed_filed_table_row",
-      "xbrl_taxonomy": null,
-      "xbrl_tag": null,
-      "restatement_status": "Audited 2025 IFRS IASB; note 2 states policies applied consistently to presented periods. Prior original vintage not independently compared; comparative status preserved, no assumption of no restatement.",
-      "statement": "cashflow",
-      "metric": "cash_change",
-      "source_label": "Increase in Cash and Cash Equivalents",
-      "source_page": "72",
-      "source_display_value": "291",
-      "source_scale": 1000000,
-      "unit": "CAD",
-      "value": 291000000,
-      "sign_transform": "as_filed",
-      "start_date": "2025-01-01",
-      "end_date": "2025-12-31",
-      "fiscal_year": 2025,
-      "fiscal_period": "FY",
-      "observation_role": "current",
-      "source_column_start": "2025-01-01",
-      "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
-    },
-    {
-      "cik": "0000311337",
-      "entity_name": "SUNCOR ENERGY INC",
-      "country": "CA",
-      "accession": "0001104659-26-020411",
-      "form": "40-F",
-      "filed": "2026-02-26",
-      "accepted_at": "2026-02-26 14:51:32",
-      "accepted_at_timezone": "EDGAR displayed time; timezone not specified on source index",
-      "filing_period_end": "2025-12-31",
-      "filing_fiscal_year": 2025,
-      "filing_fiscal_period": "FY",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/su-20251231xex99d2.htm",
-      "filing_index_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/0001104659-26-020411-index.htm",
-      "accounting_standard": "IFRS",
-      "currency": "CAD",
-      "scope": "consolidated",
-      "source_type": "reviewed_filed_table_row",
-      "xbrl_taxonomy": null,
-      "xbrl_tag": null,
-      "restatement_status": "Audited 2025 IFRS IASB; note 2 states policies applied consistently to presented periods. Prior original vintage not independently compared; comparative status preserved, no assumption of no restatement.",
-      "statement": "cashflow",
-      "metric": "cash_change",
-      "source_label": "Increase in Cash and Cash Equivalents",
-      "source_page": "72",
-      "source_display_value": "1606",
-      "source_scale": 1000000,
-      "unit": "CAD",
-      "value": 1606000000,
-      "sign_transform": "as_filed",
-      "start_date": "2024-01-01",
-      "end_date": "2024-12-31",
-      "fiscal_year": 2024,
-      "fiscal_period": "FY",
-      "observation_role": "comparative",
-      "source_column_start": "2024-01-01",
-      "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1392,7 +1388,9 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1431,7 +1429,9 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2023-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1470,7 +1470,9 @@
       "observation_role": "current",
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -1509,7 +1511,9 @@
       "observation_role": "comparative",
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
-      "requires_reviewed_line_bridge": true
+      "requires_reviewed_line_bridge": true,
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     }
   ],
   "held_unmapped_rows": [
@@ -1551,7 +1555,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1591,7 +1596,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1631,7 +1637,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1671,7 +1678,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1711,7 +1719,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1751,7 +1760,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1791,7 +1801,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1831,7 +1842,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1871,7 +1883,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1911,7 +1924,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1951,7 +1965,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -1991,7 +2006,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -2031,7 +2047,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -2071,7 +2088,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -2111,7 +2129,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -2151,7 +2170,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -2191,7 +2211,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2231,7 +2253,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2271,7 +2295,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2311,7 +2337,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2351,7 +2379,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2391,7 +2421,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2431,7 +2463,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2471,7 +2505,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2511,7 +2547,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2551,7 +2589,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2591,7 +2631,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2631,7 +2673,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2671,7 +2715,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2711,7 +2757,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2751,7 +2799,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2791,7 +2841,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2831,7 +2883,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2871,7 +2925,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2911,7 +2967,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2951,7 +3009,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -2991,7 +3051,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3031,7 +3093,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3071,7 +3135,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3111,7 +3177,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3151,7 +3219,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3191,7 +3261,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3231,7 +3303,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3271,7 +3345,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3311,7 +3387,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3351,7 +3429,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3391,7 +3471,9 @@
       "source_column_start": null,
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2025-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3431,7 +3513,9 @@
       "source_column_start": null,
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "source_measurement_date": "2024-12-31",
+      "period_basis": "instant"
     },
     {
       "cik": "0000311337",
@@ -3471,7 +3555,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3511,7 +3596,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3551,7 +3637,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3591,7 +3678,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3631,7 +3719,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3671,7 +3760,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3711,7 +3801,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3751,7 +3842,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3791,7 +3883,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3831,7 +3924,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3871,7 +3965,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3911,7 +4006,8 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3951,7 +4047,8 @@
       "source_column_start": "2025-01-01",
       "source_column_end": "2025-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
     },
     {
       "cik": "0000311337",
@@ -3991,7 +4088,92 @@
       "source_column_start": "2024-01-01",
       "source_column_end": "2024-12-31",
       "requires_reviewed_line_bridge": true,
-      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only."
+      "hold_reason": "Outside proven bridge metric catalog or economically non-equivalent to generic metric; exact source line retained only.",
+      "period_basis": "duration"
+    },
+    {
+      "cik": "0000311337",
+      "entity_name": "SUNCOR ENERGY INC",
+      "country": "CA",
+      "accession": "0001104659-26-020411",
+      "form": "40-F",
+      "filed": "2026-02-26",
+      "accepted_at": "2026-02-26 14:51:32",
+      "accepted_at_timezone": "EDGAR displayed time; timezone not specified on source index",
+      "filing_period_end": "2025-12-31",
+      "filing_fiscal_year": 2025,
+      "filing_fiscal_period": "FY",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/su-20251231xex99d2.htm",
+      "filing_index_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/0001104659-26-020411-index.htm",
+      "accounting_standard": "IFRS",
+      "currency": "CAD",
+      "scope": "consolidated",
+      "source_type": "reviewed_filed_table_row",
+      "xbrl_taxonomy": null,
+      "xbrl_tag": null,
+      "restatement_status": "Audited 2025 IFRS IASB; note 2 states policies applied consistently to presented periods. Prior original vintage not independently compared; comparative status preserved, no assumption of no restatement.",
+      "statement": "cashflow",
+      "metric": "cash_change_before_fx_filed",
+      "source_label": "Increase in Cash and Cash Equivalents",
+      "source_page": "72",
+      "source_display_value": "291",
+      "source_scale": 1000000,
+      "unit": "CAD",
+      "value": 291000000,
+      "sign_transform": "as_filed",
+      "start_date": "2025-01-01",
+      "end_date": "2025-12-31",
+      "fiscal_year": 2025,
+      "fiscal_period": "FY",
+      "observation_role": "current",
+      "source_column_start": "2025-01-01",
+      "source_column_end": "2025-12-31",
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration",
+      "hold_reason": "Filed subtotal before FX; not approved as generic cash_change. Preserve original amount and source label, no synthetic filed fact.",
+      "prior_candidate_metric": "cash_change"
+    },
+    {
+      "cik": "0000311337",
+      "entity_name": "SUNCOR ENERGY INC",
+      "country": "CA",
+      "accession": "0001104659-26-020411",
+      "form": "40-F",
+      "filed": "2026-02-26",
+      "accepted_at": "2026-02-26 14:51:32",
+      "accepted_at_timezone": "EDGAR displayed time; timezone not specified on source index",
+      "filing_period_end": "2025-12-31",
+      "filing_fiscal_year": 2025,
+      "filing_fiscal_period": "FY",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/su-20251231xex99d2.htm",
+      "filing_index_url": "https://www.sec.gov/Archives/edgar/data/311337/000110465926020411/0001104659-26-020411-index.htm",
+      "accounting_standard": "IFRS",
+      "currency": "CAD",
+      "scope": "consolidated",
+      "source_type": "reviewed_filed_table_row",
+      "xbrl_taxonomy": null,
+      "xbrl_tag": null,
+      "restatement_status": "Audited 2025 IFRS IASB; note 2 states policies applied consistently to presented periods. Prior original vintage not independently compared; comparative status preserved, no assumption of no restatement.",
+      "statement": "cashflow",
+      "metric": "cash_change_before_fx_filed",
+      "source_label": "Increase in Cash and Cash Equivalents",
+      "source_page": "72",
+      "source_display_value": "1606",
+      "source_scale": 1000000,
+      "unit": "CAD",
+      "value": 1606000000,
+      "sign_transform": "as_filed",
+      "start_date": "2024-01-01",
+      "end_date": "2024-12-31",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "observation_role": "comparative",
+      "source_column_start": "2024-01-01",
+      "source_column_end": "2024-12-31",
+      "requires_reviewed_line_bridge": true,
+      "period_basis": "duration",
+      "hold_reason": "Filed subtotal before FX; not approved as generic cash_change. Preserve original amount and source label, no synthetic filed fact.",
+      "prior_candidate_metric": "cash_change"
     }
   ]
 }
