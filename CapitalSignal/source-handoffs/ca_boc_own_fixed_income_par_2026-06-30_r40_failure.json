@@ -1,0 +1,73 @@
+{
+  "schema_version": "international-ownership-source-failure-v1",
+  "source_id": "ca_boc_own_fixed_income_par_holdings",
+  "jurisdiction": "CA",
+  "source_kind": "central_bank_own_fixed_income_security_par_holdings_not_equity_or_fund",
+  "source_url": "https://www.bankofcanada.ca/markets/government-securities-auctions/bank-of-canada-holdings/historical-bank-of-canada-holdings/?blob=boc_holdings_2026_06.html",
+  "license_url": "https://www.bankofcanada.ca/terms/",
+  "methodology_url": "https://www.bankofcanada.ca/markets/government-securities-auctions/bank-of-canada-holdings/",
+  "selected_as_of_date": "2026-06-30",
+  "source_index_discovery_only": {
+    "scope_denominators": [
+      {
+        "scope": "Government of Canada treasury bills",
+        "source_rows": 18,
+        "as_of_time_et": "06:00"
+      },
+      {
+        "scope": "Government of Canada bonds",
+        "source_rows": 27,
+        "as_of_time_et": "06:00"
+      },
+      {
+        "scope": "Canada Mortgage Bonds",
+        "source_rows": 7,
+        "as_of_time_et": "06:15"
+      }
+    ],
+    "note": "52 separately indexed source rows, not direct acquired, not equity/fund/market coverage. Par value not market value. Repo/loan subset nonadditive; unknown native/par currency. No inferred filing/amendment/trade date."
+  },
+  "indexed_license_review": "Bank terms indexed sections 1 and 2 permit copying/distribution of Bank own content with attribution, indication of change, accuracy, no endorsement, notice to prospective purchasers prior to paid distribution/sale of free original; third-party and logo exclusions, no request-limit circumvention. Direct current terms could not be acquired, so stage held.",
+  "stage_state": "excluded_source_validation",
+  "source_requests": 1,
+  "max_source_requests": 2,
+  "successful_requests": 0,
+  "failed_requests": 1,
+  "source_bytes": 0,
+  "terms_response_status": 403,
+  "terms_curl_exit": 22,
+  "request_ledger": [
+    {
+      "bytes": 0,
+      "effective_url": "https://www.bankofcanada.ca/terms/",
+      "elapsed_seconds": "0.063195",
+      "exit_code": 22,
+      "requested_at": "2026-12-26T01:02:30.952748+00:00",
+      "sha256": null,
+      "source_url": "https://www.bankofcanada.ca/terms/",
+      "status": "403"
+    }
+  ],
+  "holdings_get_attempted": false,
+  "adapter_branch": "ownership-intl-r40-ca-boc-par-holdings",
+  "pr_number": 365,
+  "head_sha": "ac5892d438138442c57e7d1ce4b3c75bb71a5d30",
+  "workflow_run_id": 51874682360,
+  "job_id": 160379752097,
+  "workflow_conclusion": "failure",
+  "artifact_id": 17883381612,
+  "artifact_sha256": "cb37eaae0a81adfa1a307679a09b75bb54f24d76e01cd7d0023141c23a0227fa",
+  "artifact_bytes": 337,
+  "artifact_expires_at": "2027-01-09T01:02:31Z",
+  "artifact_url": "https://github.com/cstrohwork/aibank/actions/runs/51874682360/artifacts/17883381612",
+  "validation": "3 synthetic local and CI tests pass; artifact independently downloaded, SHA256/CRC exact, only request-ledger.json; direct terms GET 403, aborted before holdings GET. No actual stage records or source assertions beyond independent public index discovery.",
+  "source_documents": 0,
+  "source_position_observations": 0,
+  "quarantine_entries": 0,
+  "canonical_eligible_rows": 0,
+  "canonical_merge_performed": false,
+  "canonical_release_verified": false,
+  "marketwide_ownership_denominator": null,
+  "blocker": "Direct publisher terms endpoint rejected anonymous GET HTTP 403. No retry, alternate host, user agent manipulation or access workaround; remain excluded unless ordinary public/authorized access becomes available.",
+  "next_action": "No retry/workaround for r40. #75/#21 record exact excluded route and coverage scope; no additional source records or release."
+}
