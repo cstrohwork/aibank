@@ -54,10 +54,10 @@ def reconcile(catalogue, ledger, first, last):
         listed = catalogue.get(accession)
         record = ledger.get(accession)
         row = listed if listed is not None else record
-        if row["form"] not in POSITION_FORMS:
+        if all(source is None or source["form"] not in POSITION_FORMS for source in (listed, record)):
             continue
-        filing_date = date.fromisoformat(row["filing_date"])
-        if not first <= filing_date <= last:
+        filing_days = {date.fromisoformat(source["filing_date"]) for source in (listed, record) if source is not None}
+        if not any(first <= day <= last for day in filing_days):
             continue
         if record is not None and record["accession"] != accession:
             raise ValueError(f"archive key differs from accession {accession}")
@@ -65,18 +65,24 @@ def reconcile(catalogue, ledger, first, last):
         if listed is not None and record is not None:
             fields = [key for key in ("form", "cik", "filing_date") if listed[key] != record[key]]
             if fields:
-                mismatches.append({"accession": accession, "fields": fields})
+                mismatch = {"accession": accession, "fields": fields}
+                if "filing_date" in fields:
+                    mismatch.update(catalogue_filing_date=listed["filing_date"], ledger_filing_date=record["filing_date"])
+                mismatches.append(mismatch)
             if any(key in fields for key in ("form", "cik")):
                 stage = "archive_identity_conflict"
+            elif "filing_date" in fields:
+                stage = "archive_filing_date_conflict"
         source = "catalogue" if listed is not None else "ledger_only"
-        counts[filing_date.isoformat()[:7], row["form"], source, stage] += 1
+        month = next(iter(filing_days)).isoformat()[:7] if len(filing_days) == 1 else ""
+        counts[month, row["form"], source, stage] += 1
 
     return {
         "scope": "SEC filing dates; archive status and pointers from the ledger",
         "start_filing_date": first.isoformat(),
         "end_filing_date": last.isoformat(),
         "counts": [
-            {"filing_month": month, "form": form, "membership": source, "stage": stage,
+            {"filing_month": month or None, "form": form, "membership": source, "stage": stage,
              "accessions": total}
             for (month, form, source, stage), total in sorted(counts.items())
         ],

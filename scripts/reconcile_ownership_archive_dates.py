@@ -3,7 +3,7 @@
 
 import argparse
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 import gzip
 from hashlib import file_digest, sha256
 import json
@@ -20,6 +20,10 @@ REPORT_FIELDS = {
     "firm": {"reportcalendarorquarter", "periodofreport"},
     "fund": {"reppddate", "reportdate", "reportingperiod"},
 }
+SEC_TIME_ZONE = ZoneInfo("America/New_York")
+IMMUTABLE_FIELDS = ("accession", "form", "cik", "source", "sha256", "raw_bytes", "filing_date",
+                    "report_date", "portfolio_date")
+LOCATION_FIELDS = ("raw_file", "archive_bytes", "release_asset_sha256", "release_asset_url")
 
 
 def header_value(header, pattern):
@@ -34,9 +38,50 @@ def portfolio_date_or_none(value):
         return None
 
 
-def inspect_original(record, raw):
+def acceptance_instant(value):
+    local = datetime.strptime(value, "%Y%m%d%H%M%S")
+    if local.strftime("%Y%m%d%H%M%S") != value:
+        raise ValueError("invalid SEC acceptance timestamp")
+    choices = set()
+    for fold in (0, 1):
+        candidate = local.replace(tzinfo=SEC_TIME_ZONE, fold=fold)
+        utc = candidate.astimezone(timezone.utc)
+        if utc.astimezone(SEC_TIME_ZONE).replace(tzinfo=None) == local:
+            choices.add(utc)
+    if len(choices) != 1:
+        raise ValueError("ambiguous SEC acceptance clock time")
+    return choices.pop().astimezone(SEC_TIME_ZONE)
+
+
+def header_date(header, pattern, name, parse, issues, *, required):
+    values = {value.strip() for value in re.findall(pattern, header, re.MULTILINE)}
+    if not values:
+        if required:
+            issues.append(f"missing_{name}")
+        return None
+    if len(values) != 1:
+        issues.append(f"ambiguous_{name}")
+        return None
+    try:
+        return parse(values.pop().decode("ascii"))
+    except ValueError:
+        issues.append(f"invalid_{name}")
+        return None
+
+
+def public_filing_date(value):
+    if not re.fullmatch(r"[0-9]{8}", value):
+        raise ValueError("invalid official filing date")
+    return date.fromisoformat(value)
+
+
+def check_original(record, raw):
     if len(raw) != record["raw_bytes"] or sha256(raw).hexdigest() != record["sha256"]:
         raise ValueError(f"original submission does not match ledger for {record['accession']}")
+
+
+def inspect_original(record, raw):
+    check_original(record, raw)
     header = re.split(rb"<DOCUMENT>", raw, maxsplit=1, flags=re.IGNORECASE)[0]
     accession = header_value(header, rb"^ACCESSION NUMBER:[ \t]*(\S+)")
     form = header_value(header, rb"^CONFORMED SUBMISSION TYPE:[ \t]*(\S+)")
@@ -44,14 +89,12 @@ def inspect_original(record, raw):
         raise ValueError(f"original accession or form differs for {record['accession']}")
     family = "firm" if form.startswith("13F-") else "fund"
     period = header_value(header, rb"^CONFORMED PERIOD OF REPORT:[ \t]*(\d{8})\b")
-    filed = header_value(header, rb"^FILED AS OF DATE:[ \t]*(\d{8})\b")
-    accepted = header_value(header, rb"<ACCEPTANCE-DATETIME>(\d{14})\b")
-    filed = date.fromisoformat(filed).isoformat() if filed is not None else None
+    issues = []
+    filed = header_date(header, rb"^FILED AS OF DATE:[ \t]*([^\r\n<]*)", "public_filing_date",
+                        public_filing_date, issues, required=True)
+    accepted = header_date(header, rb"<ACCEPTANCE-DATETIME>[ \t]*([^\r\n<]*)", "acceptance",
+                           acceptance_instant, issues, required=False)
     period = portfolio_date_or_none(period)
-    if accepted is not None:
-        accepted = datetime.strptime(accepted, "%Y%m%d%H%M%S").replace(
-            tzinfo=ZoneInfo("America/New_York")
-        ).isoformat()
     primary_documents = 0
     periods = []
     for kind, xml in documents(raw):
@@ -72,10 +115,17 @@ def inspect_original(record, raw):
         ]
         periods.extend(portfolio_date_or_none(value) for value in declared or [None])
     periods = list(dict.fromkeys(periods))
-    verified_period = (
-        primary_documents == 1 and period is not None and periods == [period]
-        and (filed is None or period <= filed)
-    )
+    verified_period = primary_documents == 1 and period is not None and periods == [period]
+    if verified_period:
+        if filed is not None and filed.isoformat() < period:
+            issues.append("public_filing_before_portfolio")
+        if accepted is not None and accepted.date().isoformat() < period:
+            issues.append("acceptance_before_portfolio")
+    filed = filed.isoformat() if filed is not None else None
+    acceptance_day = accepted.date().isoformat() if accepted is not None else None
+    # Some ledger timestamps are indexed by the acceptance day. The header still owns the filing day.
+    if filed is not None and record["filing_date"] not in (None, filed, acceptance_day):
+        issues.append("ledger_public_filing_date_differs")
     return {
         "form": form,
         "family": family,
@@ -84,7 +134,8 @@ def inspect_original(record, raw):
         "portfolio_dates_xml": periods,
         "public_filing_date": filed,
         "ledger_filing_date": record["filing_date"],
-        "accepted_at": accepted,
+        "accepted_at": accepted.isoformat() if accepted is not None else None,
+        "chronology_issues": issues,
         "normalized_state": (
             "pointer_present" if record.get("normalized_files") else
             "error" if record.get("normalization_error") else "pointer_absent"
@@ -99,6 +150,14 @@ def archived(ledger):
     return {accession for accession, row in ledger.items() if row["status"] == "archived"}
 
 
+def archived_member(artifact, record):
+    member = artifact.getmember(record["raw_file"])
+    if not member.isfile() or member.size != record["archive_bytes"]:
+        raise ValueError(f"archive member does not match ledger for {record['accession']}")
+    with artifact.extractfile(member) as original, gzip.GzipFile(fileobj=original) as source:
+        return source.read(record["raw_bytes"] + 1)
+
+
 def reconcile(before, after, shards, start, priority_dates):
     old = archived(before)
     new = archived(after)
@@ -106,6 +165,17 @@ def reconcile(before, after, shards, start, priority_dates):
         raise ValueError("archive ledger lost previously archived accessions")
     additions = new - old
     grouped = defaultdict(list)
+    relocations = {}
+    for accession in old:
+        previous, current = before[accession], after[accession]
+        if previous.get("accession") != accession or current.get("accession") != accession:
+            raise ValueError(f"archive key differs from accession {accession}")
+        fields = [field for field in IMMUTABLE_FIELDS if previous.get(field) != current.get(field)]
+        if fields:
+            raise ValueError(f"immutable archive metadata differs for {accession}: {', '.join(fields)}")
+        if any(previous.get(field) != current.get(field) for field in LOCATION_FIELDS):
+            grouped[current["release_asset_sha256"]].append(current)
+            relocations[accession] = current["release_asset_sha256"]
     for accession in sorted(additions):
         row = after[accession]
         if row["form"] in POSITION_FORMS:
@@ -114,6 +184,8 @@ def reconcile(before, after, shards, start, priority_dates):
             grouped[row["release_asset_sha256"]].append(row)
     results = {}
     for expected, group in sorted(grouped.items()):
+        if expected not in shards:
+            raise ValueError(f"missing pinned shard for archive verification: {expected}")
         path = shards[expected]
         with path.open("rb") as stream:
             actual = file_digest(stream, "sha256").hexdigest()
@@ -121,18 +193,19 @@ def reconcile(before, after, shards, start, priority_dates):
             raise ValueError(f"shard digest differs for {path.name}")
         with tarfile.open(path, "r:") as artifact:
             for record in group:
-                member = artifact.getmember(record["raw_file"])
-                if not member.isfile() or member.size != record["archive_bytes"]:
-                    raise ValueError(f"archive member does not match ledger for {record['accession']}")
-                with artifact.extractfile(member) as original, gzip.GzipFile(fileobj=original) as source:
-                    raw = source.read(record["raw_bytes"] + 1)
-                results[record["accession"]] = inspect_original(record, raw)
+                raw = archived_member(artifact, record)
+                if record["accession"] in relocations:
+                    check_original(record, raw)
+                else:
+                    results[record["accession"]] = inspect_original(record, raw)
 
     summary = Counter()
     for row in results.values():
         portfolio = row["portfolio_date"]
         if portfolio is None:
             scope = "unresolved_portfolio_date"
+        elif row["chronology_issues"]:
+            scope = "unresolved_filing_chronology"
         elif portfolio in priority_dates:
             scope = "priority_portfolio_date"
         elif portfolio >= start:
@@ -146,6 +219,7 @@ def reconcile(before, after, shards, start, priority_dates):
         "archived_after": len(new),
         "new_archived": len(additions),
         "new_position_forms": len(results),
+        "verified_archive_relocations": relocations,
         "portfolio_floor": start,
         "priority_dates": sorted(priority_dates),
         "summary": [

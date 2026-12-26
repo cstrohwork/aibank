@@ -32,6 +32,22 @@ def fixture(accession, form, portfolio, *, xml_day=None, pointer=False):
     }, raw, compressed
 
 
+def repackage(record, raw):
+    compressed = gzip.compress(raw, mtime=0)
+    return dict(record, raw_bytes=len(raw), sha256=sha256(raw).hexdigest(),
+                archive_bytes=len(compressed)), raw, compressed
+
+
+def shard(path, cases):
+    with tarfile.open(path, "w") as archive:
+        for record, _, compressed in cases:
+            info = tarfile.TarInfo(record["raw_file"])
+            info.size = len(compressed)
+            archive.addfile(info, BytesIO(compressed))
+    pin = sha256(path.read_bytes()).hexdigest()
+    return pin, {record["accession"]: dict(record, release_asset_sha256=pin) for record, _, _ in cases}
+
+
 class ArchivePortfolioDateTests(unittest.TestCase):
     def test_verified_header_dates_keep_public_date_separate_from_acceptance(self):
         record, raw, _ = fixture("0000000123-26-000001", "NPORT-P/A", "20260430", pointer=True)
@@ -113,6 +129,78 @@ class ArchivePortfolioDateTests(unittest.TestCase):
         before = {"prior": {"status": "archived"}}
         with self.assertRaisesRegex(ValueError, "lost previously archived accessions"):
             reconcile(before, {}, {}, "2025-12-31", set())
+
+    def test_malformed_chronology_is_held_without_stopping_valid_originals(self):
+        def source(serial, before, after):
+            record, raw, _ = fixture(f"0000000123-26-{serial:06d}", "13F-HR", "20260331")
+            return repackage(record, raw.replace(before, after))
+
+        formation = [
+            (b"FILED AS OF DATE:\t20260616", b"FILED AS OF DATE:\t20260230", "invalid_public_filing_date"),
+            (b"FILED AS OF DATE:\t20260616", b"FILED AS OF DATE:\t20260616\nFILED AS OF DATE:\t20260617",
+             "ambiguous_public_filing_date"),
+            (b"FILED AS OF DATE:\t20260616\n", b"", "missing_public_filing_date"),
+            (b"20260615180000", b"20260615250000", "invalid_acceptance"),
+            (b"20260615180000", b"20260615broken", "invalid_acceptance"),
+            (b"20260615180000", b"20260215180000", "acceptance_before_portfolio"),
+            (b"20260615180000", b"20261101013000", "invalid_acceptance"),
+            (b"20260615180000", b"20260308023000", "invalid_acceptance"),
+            (b"FILED AS OF DATE:\t20260616", b"FILED AS OF DATE:\t20260215", "public_filing_before_portfolio"),
+            (b"FILED AS OF DATE:\t20260616", b"FILED AS OF DATE:\t20260617", "ledger_public_filing_date_differs"),
+        ]
+        cases = [source(i, before, after) for i, (before, after, _) in enumerate(formation, 1)]
+        valid = fixture("0000000123-26-000020", "13F-HR", "20260331")
+        unknown = source(21, b"<ACCEPTANCE-DATETIME>20260615180000\n", b"")
+        with TemporaryDirectory() as name:
+            path = Path(name) / "mixed.tar"
+            pin, after = shard(path, [*cases, valid, unknown])
+            audit = reconcile({}, after, {pin: path}, "2025-12-31", {"2026-03-31"})
+        for (record, _, _), (_, _, reason) in zip(cases, formation, strict=True):
+            with self.subTest(reason=reason):
+                observed = audit["accessions"][record["accession"]]
+                self.assertEqual(observed["portfolio_date"], "2026-03-31")
+                self.assertEqual(observed["scope"], "unresolved_filing_chronology")
+                self.assertIn(reason, observed["chronology_issues"])
+                if reason.startswith(("invalid_acceptance", "ambiguous_acceptance")):
+                    self.assertIsNone(observed["accepted_at"])
+        self.assertEqual(audit["accessions"][valid[0]["accession"]]["scope"], "priority_portfolio_date")
+        self.assertEqual(audit["accessions"][unknown[0]["accession"]]["scope"], "priority_portfolio_date")
+        self.assertIsNone(audit["accessions"][unknown[0]["accession"]]["accepted_at"])
+
+    def test_prior_original_mutations_are_rejected_even_with_a_valid_addition(self):
+        old = fixture("0000000123-26-000001", "13F-HR", "20260331")
+        new = fixture("0000000123-26-000002", "13F-HR", "20260331")
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            old_pin, before = shard(root / "old.tar", [old])
+            new_pin, additions = shard(root / "new.tar", [new])
+            prior, = before
+            for field, value in (("sha256", "a" * 64), ("raw_bytes", 12), ("form", "NPORT-P"),
+                                 ("filing_date", "2026-06-17"), ("portfolio_date", "2026-06-30")):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "immutable archive metadata"):
+                    after = {prior: dict(before[prior], **{field: value}), **additions}
+                    reconcile(before, after, {old_pin: root / "old.tar", new_pin: root / "new.tar"},
+                              "2025-12-31", {"2026-03-31"})
+
+    def test_verified_relocation_is_not_a_new_filing_and_normalizer_retry_is_mutable(self):
+        old = fixture("0000000123-26-000001", "13F-HR", "20260331")
+        new = fixture("0000000123-26-000002", "13F-HR", "20260331")
+        relocated = dict(old[0], raw_file="new-location.gz", normalized_files=["reparsed.json.gz"])
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            _, before = shard(root / "old.tar", [old])
+            pin, after = shard(root / "new.tar", [(relocated, *old[1:]), new])
+            audit = reconcile(before, after, {pin: root / "new.tar"}, "2025-12-31", {"2026-03-31"})
+            self.assertEqual(audit["new_archived"], 1)
+            self.assertEqual(audit["verified_archive_relocations"], {old[0]["accession"]: pin})
+            with self.assertRaisesRegex(ValueError, "missing pinned shard"):
+                reconcile(before, after, {}, "2025-12-31", set())
+            altered = old[1].replace(b"20260331", b"20260430")
+            packed, _, compressed = repackage(relocated, altered)
+            bad_pin, wrong = shard(root / "bad.tar", [(dict(relocated, archive_bytes=packed["archive_bytes"]),
+                                                     altered, compressed), new])
+            with self.assertRaisesRegex(ValueError, "original submission does not match ledger"):
+                reconcile(before, wrong, {bad_pin: root / "bad.tar"}, "2025-12-31", set())
 
 
 if __name__ == "__main__":

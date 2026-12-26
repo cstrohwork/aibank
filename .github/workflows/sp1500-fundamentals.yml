@@ -514,7 +514,7 @@ jobs:
   # depend on acquisition succeeding; release review is required to activate.
   retain_pilot_snapshot:
     needs: [validate_pr]
-    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && github.event.pull_request.number == 85 && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')) }}
+    if: ${{ always() && !cancelled() && ((github.event_name == 'pull_request' && (github.event.pull_request.number == 85 || (github.head_ref == 'codex/fundamentals-retained-artifact-recovery-20261223' && github.event.pull_request.head.repo.full_name == github.repository)) && needs.validate_pr.result == 'success') || (github.event_name == 'schedule' && github.event.schedule == '13 7 * * *')) }}
     permissions:
       contents: read
       actions: read
@@ -667,6 +667,7 @@ jobs:
           }),flush=True)
           PY
       - name: Retain bounded pilot database for release engineering
+        id: upload_retained_pilot
         uses: actions/upload-artifact@v4
         with:
           name: standalone-fundamentals-pilot-db
@@ -675,11 +676,27 @@ jobs:
             ${{ runner.temp }}/standalone-fundamentals-pilot-db/*.json
           if-no-files-found: error
           retention-days: 2
+      # Use the exact upload ID rather than a potentially stale name listing.
       - name: Retrieve retained database into clean directory
+        id: retained_pilot_download
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: standalone-fundamentals-pilot-db
+          artifact-ids: ${{ steps.upload_retained_pilot.outputs.artifact-id }}
           path: ${{ runner.temp }}/standalone-fundamentals-pilot-readback/
+          merge-multiple: true
+      - name: Prepare one bounded retained pilot download retry
+        if: steps.retained_pilot_download.outcome == 'failure'
+        run: |
+          rm -rf -- "$RUNNER_TEMP/standalone-fundamentals-pilot-readback"
+          sleep 10
+      - name: Retry exact retained pilot download
+        if: steps.retained_pilot_download.outcome == 'failure'
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.upload_retained_pilot.outputs.artifact-id }}
+          path: ${{ runner.temp }}/standalone-fundamentals-pilot-readback/
+          merge-multiple: true
       - name: Verify retained database via actual read contracts
         run: |
           PYTHONPATH=scripts python - <<'PY'
@@ -974,8 +991,8 @@ jobs:
                       normalized = read('normalized', **dict(params, period_end=end))
                       summary = read('summary', **dict(params, period_end=end))
                       for group, rows in normalized['statements'].items():
-                          for row in rows:
-                              check_cell(history['statements'][group][row['metric']][idx], row['observation'])
+                          for metric_row in rows:
+                              check_cell(history['statements'][group][metric_row['metric']][idx], metric_row['observation'])
                           for metric in EXTRA_HISTORY[group]:
                               points = [p for p in extra[metric] if p['end_date'] == end]
                               obs = None
@@ -1004,5 +1021,11 @@ jobs:
               'scope':'transported website bundles reconciled to retained read model; no deployment'
           }),flush=True)
           PY
+
+      - name: Measure lossless projection transport candidate (review only)
+        if: github.event_name == 'pull_request'
+        run: |
+          python scripts/security_fundamentals_transport_probe.py --self-test "$RUNNER_TEMP/fundamentals-refresh-readback"
+          node scripts/test_security_fundamentals_transport_decoder.mjs "$RUNNER_TEMP/fundamentals-refresh-readback"
 
 # Restarted on 2026-11-29 to resume the Capital Signal priority queue.

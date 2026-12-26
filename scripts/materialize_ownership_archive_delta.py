@@ -9,6 +9,7 @@ import gzip
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
+import re
 import tarfile
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -28,13 +29,73 @@ POSITION_FIELDS = {
 UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
+class PositionIdentityError(ValueError):
+    """A raw position identity cannot be matched unambiguously to its normalized row."""
+
+
+def position_values(node, *names):
+    return {(child.text or "").strip() for child in node
+            if child.tag.rsplit("}", 1)[-1].lower() in names} - {""}
+
+
+def native_isin(position):
+    nodes = [child for child in position if child.tag.rsplit("}", 1)[-1].lower() == "isin"]
+    nodes.extend(node for child in position if child.tag.rsplit("}", 1)[-1].lower() == "identifiers"
+                 for node in child if node.tag.rsplit("}", 1)[-1].lower() == "isin")
+    return {value.strip().upper() for child in nodes
+            for value in (child.text or "", child.attrib.get("value", "")) if value.strip()}
+
+
+def verify_position_identity(position, row, family, ordinal):
+    def match(values, key, transform=None):
+        normalized = row.get(key) or ""
+        if not values:
+            values = {""}
+        if len(values) == 1 and transform:
+            values = {transform(next(iter(values)))}
+        if values != {normalized}:
+            raise PositionIdentityError(f"source position identity differs: {key} at ordinal {ordinal}")
+
+    # The fund normalizer may leave an invalid source CUSIP blank. This preserves
+    # the existing normalization contract without projecting an ISIN into a CUSIP.
+    def fund_cusip(value):
+        value = value.upper()
+        return value if re.fullmatch(r"[A-Z0-9]{9}", value) else ""
+
+    match(position_values(position, "cusip"), "cusip", str.upper if family == "firm" else fund_cusip)
+    if family == "firm":
+        match(position_values(position, "nameofissuer"), "issuer")
+        match(position_values(position, "titleofclass"), "class")
+        match(position_values(position, "putcall"), "put_call")
+        return False
+    match(position_values(position, "name", "issuername") or position_values(position, "title"), "issuer")
+    match(position_values(position, "assetcat"), "asset_category")
+    match(position_values(position, "curcd"), "currency_code")
+    identifiers = native_isin(position)
+    current = str(row.get("isin") or "").strip().upper()
+    if len(identifiers) > 1 or (current and current not in identifiers):
+        raise PositionIdentityError(f"source position identity differs: isin at ordinal {ordinal}")
+    if identifiers:
+        row["isin"] = next(iter(identifiers))
+    return bool(identifiers) and not current
+
+
+def source_amount_field(position, name, family, ordinal):
+    if family == "firm":
+        return field(position, name)
+    values = position_values(position, name.lower())
+    if len(values) > 1:
+        raise PositionIdentityError(f"ambiguous source position field: {name} at ordinal {ordinal}")
+    return next(iter(values), "")
+
+
 def raw_positions(raw, form, family):
     if family == "firm":
         return [position for kind, xml in documents(raw) if kind in ("INFORMATION TABLE", "INFORMATION TABLE/A")
                 for position in ElementTree.fromstring(xml) if position.tag.rsplit("}", 1)[-1] == "infoTable"]
     xml, = [xml for kind, xml in documents(raw) if kind == form]
     return [position for position in ElementTree.fromstring(xml).iter()
-            if position.tag.rsplit("}", 1)[-1] == "invstOrSec"]
+            if position.tag.rsplit("}", 1)[-1].lower() in ("invstorsec", "investmentorsecurity")]
 
 
 def exact_positions(raw, doc, family):
@@ -44,24 +105,23 @@ def exact_positions(raw, doc, family):
         raise ValueError(f"{mismatch}: row count")
     raw_usd, normalized_usd, raw_quantity, quantity, raw_unit, unit = POSITION_FIELDS[family]
     adjusted = []
+    recovered = []
     total = Decimal(0)
     for ordinal, (position, row) in enumerate(zip(positions, doc["holdings"], strict=True), 1):
-        cusip = field(position, "cusip").upper()
-        if row.get("cusip") and cusip != row["cusip"]:
-            raise ValueError(f"{mismatch}: CUSIP at ordinal {ordinal}")
-        source_quantity = field(position, raw_quantity)
+        if verify_position_identity(position, row, family, ordinal):
+            recovered.append(ordinal)
+        source_quantity = source_amount_field(position, raw_quantity, family, ordinal)
         normalized_quantity = row.get(quantity)
         if source_quantity not in ("", "N/A") or normalized_quantity not in (None, "", "N/A"):
             if Decimal(source_quantity) != Decimal(str(normalized_quantity)):
                 raise ValueError(f"{mismatch}: quantity at ordinal {ordinal}")
-        if family == "fund":
-            units = next(((child.text or "").strip() for child in position
-                          if child.tag.rsplit("}", 1)[-1].lower() == raw_unit.lower()), "")
-        else:
-            units = field(position, raw_unit)
+        units = source_amount_field(position, raw_unit, family, ordinal)
         if units != (row.get(unit) or ""):
             raise ValueError(f"{mismatch}: units at ordinal {ordinal}")
-        original = Decimal(field(position, raw_usd))
+        source_value = source_amount_field(position, raw_usd, family, ordinal)
+        if not source_value:
+            raise PositionIdentityError(f"missing source position field: {raw_usd} at ordinal {ordinal}")
+        original = Decimal(source_value)
         current = Decimal(str(row[normalized_usd]))
         if not original.is_finite() or not current.is_finite():
             raise ValueError(f"{mismatch}: non-finite value at ordinal {ordinal}")
@@ -71,7 +131,7 @@ def exact_positions(raw, doc, family):
             adjusted.append(ordinal)
         row[normalized_usd] = str(original)
         total += original
-    return len(positions), total, adjusted
+    return len(positions), total, adjusted, recovered
 
 
 def source_document(archive, record, evidence, normalizer_root, floor):
@@ -88,11 +148,11 @@ def source_document(archive, record, evidence, normalizer_root, floor):
         raise ValueError("verified filing and portfolio dates are required")
     if evidence["family"] == "firm" and doc["report_date"] < "2023-03-31":
         raise ValueError("the current 13F normalizer requires the SEC dollar reporting period")
-    count, value, adjusted = exact_positions(raw, doc, evidence["family"])
+    count, value, adjusted, recovered = exact_positions(raw, doc, evidence["family"])
     doc["filing_date"] = evidence["public_filing_date"]
     doc["accepted_at"] = evidence["accepted_at"]
     prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()
-    return doc, (sha256(prepared).hexdigest(), count, value), adjusted
+    return doc, (sha256(prepared).hexdigest(), count, value), adjusted, recovered
 
 
 def verify_public_cutoff(db, accession, family):
@@ -129,7 +189,7 @@ def snapshot_acceptance_coverage(db):
 
 
 def stage(before, after, shards, start, periods, output, base=None, base_pin=None, *,
-          max_filings=None, max_position_rows=None):
+          max_filings=None, max_position_rows=None, input_ledger_sha256=None):
     for name, limit in (("max_filings", max_filings), ("max_position_rows", max_position_rows)):
         if limit is not None and (type(limit) is not int or limit < 1):
             raise ValueError(f"{name} must be a positive integer")
@@ -137,9 +197,13 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
     audit = reconcile(before, after, shards, start, periods)
     groups = {}
     holds = {}
+    chronology = {}
+    identity_holds = {}
     for accession, row in audit["accessions"].items():
         if row["scope"] == "unresolved_portfolio_date":
             holds[accession] = "unresolved_portfolio_date"
+        elif row["scope"] == "unresolved_filing_chronology":
+            chronology[accession] = row
         elif row["scope"] == "priority_portfolio_date":
             groups.setdefault(row["shard_sha256"], []).append(accession)
     selected_filings = sum(map(len, groups.values()))
@@ -161,7 +225,12 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                     for accession in sorted(accessions):
                         record = audit["accessions"][accession]
                         family = record["family"]
-                        doc, totals, adjusted = source_document(archive, after[accession], record, root / "normalize", start)
+                        try:
+                            doc, totals, adjusted, recovered = source_document(
+                                archive, after[accession], record, root / "normalize", start)
+                        except PositionIdentityError as error:
+                            identity_holds[accession] = {**record, "reason": str(error)}
+                            continue
                         position_rows += totals[1]
                         if max_position_rows is not None and position_rows > max_position_rows:
                             raise ValueError(
@@ -175,7 +244,8 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         replayed[family] += 1
                         verify_public_cutoff(db, accession, family)
                         evidence[accession] = {**record, "canonical_sha256": totals[0], "position_rows": totals[1],
-                                               "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted}
+                                               "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted,
+                                               "recovered_reported_isin_ordinals": recovered}
             if not evidence:
                 raise ValueError("the archive delta contains no selected priority filings")
             snapshot = root / "verified"
@@ -203,12 +273,23 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             acceptance = snapshot_acceptance_coverage(db)
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)
+        provenance = {
+            "schema_version": 1, "snapshot_manifest_sha256": manifest_pin,
+            "base_manifest_sha256": base_pin, "input_ledger_sha256": input_ledger_sha256,
+            "archive_date_summary": audit["summary"], "archive_relocations": audit["verified_archive_relocations"],
+            "filing_evidence": evidence, "unresolved_portfolio_dates": holds,
+            "unresolved_filing_chronology": chronology, "unresolved_position_identity": identity_holds,
+        }
+        provenance_bytes = (json.dumps(provenance, sort_keys=True, indent=2) + "\n").encode()
+        (snapshot / "archive-source-evidence.json").write_bytes(provenance_bytes)
         snapshot.rename(output)
     receipt = {"portfolio_floor": start, "priority_dates": sorted(periods), "base_manifest_sha256": base_pin,
             "new_archive_rows": audit["new_archived"], "archive_position_forms": audit["new_position_forms"],
             "archive_date_summary": audit["summary"], "snapshot_manifest_sha256": manifest_pin,
             "inserted_by_family": dict(inserted), "unchanged_on_replay": dict(replayed),
-            "unresolved_portfolio_dates": holds, "snapshot_counts": counts,
+            "unresolved_portfolio_dates": holds, "unresolved_filing_chronology": chronology,
+            "unresolved_position_identity": identity_holds, "snapshot_counts": counts,
+            "archive_source_evidence_sha256": sha256(provenance_bytes).hexdigest(),
             "snapshot_acceptance_coverage": acceptance,
             "elapsed_seconds": round(perf_counter() - started, 3), "filing_evidence": evidence}
     if max_filings is not None or max_position_rows is not None:
@@ -246,11 +327,13 @@ def main():
             parser.error("specified archive shards must be distinct")
         shards[digest] = path
     buffers = [path.read_bytes() for path in (args.before, args.after)]
+    ledger_pins = dict(zip(("before", "after"), (sha256(data).hexdigest() for data in buffers)))
     result = stage(*(json.loads(gzip.decompress(data)) for data in buffers), shards,
                    args.from_portfolio_date.isoformat(), {day.isoformat() for day in args.portfolio_date},
                    args.output, args.base_snapshot, args.base_manifest_sha256,
-                   max_filings=args.max_filings, max_position_rows=args.max_position_rows)
-    result["input_ledger_sha256"] = dict(zip(("before", "after"), (sha256(data).hexdigest() for data in buffers)))
+                   max_filings=args.max_filings, max_position_rows=args.max_position_rows,
+                   input_ledger_sha256=ledger_pins)
+    result["input_ledger_sha256"] = ledger_pins
     print(json.dumps(result, default=str, sort_keys=True, indent=2))
 
 

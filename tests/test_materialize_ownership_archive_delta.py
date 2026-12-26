@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import duckdb
-    from materialize_ownership_archive_delta import exact_positions, snapshot_acceptance_coverage, stage
+    from materialize_ownership_archive_delta import PositionIdentityError, exact_positions, snapshot_acceptance_coverage, stage
     from verify_ownership_snapshot import open_snapshot_reader
 except ModuleNotFoundError as exc:
     if exc.name != "duckdb":
@@ -63,11 +63,45 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
         row = {"cusip": CUSIP, "balance": "32.5", "balance_units": "NS",
                "reported_value_usd": float(exact)}
         filing = {"form": "NPORT-P", "holdings": [row]}
-        self.assertEqual(exact_positions(raw, filing, "fund"), (1, Decimal(exact), [1]))
+        self.assertEqual(exact_positions(raw, filing, "fund"), (1, Decimal(exact), [1], []))
         self.assertEqual(row["reported_value_usd"], exact)
         row["balance"] = "33"
         with self.assertRaisesRegex(ValueError, "quantity at ordinal 1"):
             exact_positions(raw, filing, "fund")
+
+    def test_firm_position_identity_enforces_reported_cusip_class_issuer_and_option(self):
+        raw = (b"<DOCUMENT><TYPE>INFORMATION TABLE\n<XML><informationTable><infoTable>"
+               b"<nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>49271V100</cusip>"
+               b"<putCall>PUT</putCall><value>30</value><shrsOrPrnAmt><sshPrnamt>5</sshPrnamt>"
+               b"<sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable></informationTable></XML></DOCUMENT>")
+        row = {"cusip": CUSIP, "class": "COM", "issuer": "KDP", "put_call": "PUT",
+               "value_usd": "30", "shares": "5", "share_type": "SH"}
+        for key, value in (("cusip", None), ("class", "PREF"), ("issuer", "other"), ("put_call", "CALL")):
+            with self.subTest(key=key), self.assertRaisesRegex(PositionIdentityError, key):
+                exact_positions(raw, {"form": "13F-HR", "holdings": [dict(row, **{key: value})]}, "firm")
+        self.assertEqual(exact_positions(raw, {"form": "13F-HR", "holdings": [row]}, "firm"),
+                         (1, Decimal(30), [], []))
+
+    def test_fund_position_native_isin_recovers_attribute_without_using_derivative_leg(self):
+        native, nested = "US49271V1008", "US0378331005"
+        raw = submission("NPORT-P", f"<filing><invstOrSec><name>KDP</name><title>Common</title><assetCat>EC</assetCat>"
+                         f"<identifiers><isin value='{native}'/></identifiers>"
+                         f"<derivativeInfo><isin>{nested}</isin></derivativeInfo>"
+                         "<curCd>USD</curCd><balance>2</balance><units>NS</units><valUSD>50</valUSD>"
+                         "</invstOrSec></filing>")
+        row = {"cusip": None, "isin": "", "issuer": "KDP", "asset_category": "EC", "currency_code": "USD",
+               "balance": "2", "balance_units": "NS", "reported_value_usd": "50"}
+        hold = {"form": "NPORT-P", "holdings": [row]}
+        for key, value in (("isin", nested), ("asset_category", "DBT"), ("currency_code", "EUR")):
+            with self.subTest(key=key), self.assertRaisesRegex(PositionIdentityError, key):
+                exact_positions(raw, {**hold, "holdings": [dict(row, **{key: value})]}, "fund")
+        conflicting = raw.replace(f"value='{native}'/>".encode(),
+                                  f"value='{native}'>{nested}</isin>".encode())
+        with self.assertRaisesRegex(PositionIdentityError, "isin"):
+            exact_positions(conflicting, hold, "fund")
+        self.assertEqual(exact_positions(raw, hold, "fund"), (1, Decimal(50), [], [1]))
+        self.assertEqual(row["isin"], native)
+        self.assertIsNone(row["cusip"])
 
     def test_distinct_public_acceptance_dates_survive_snapshot_and_replay(self):
         cover = '<edgarSubmission><reportCalendarOrQuarter>03-31-2026</reportCalendarOrQuarter><filingManager><name>Test Advisor</name></filingManager></edgarSubmission>'
@@ -84,6 +118,11 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             first, second = root / "first", root / "second"
             receipt = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, first)
             pin = receipt["snapshot_manifest_sha256"]
+            archived_evidence = (first / "archive-source-evidence.json").read_bytes()
+            self.assertEqual(sha256(archived_evidence).hexdigest(), receipt["archive_source_evidence_sha256"])
+            signed = json.loads(archived_evidence)
+            self.assertEqual(signed["snapshot_manifest_sha256"], pin)
+            self.assertEqual(signed["filing_evidence"][ACCESSION]["source_sha256"], after[ACCESSION]["sha256"])
             self.assertEqual(receipt["inserted_by_family"], {"firm": 1})
             self.assertEqual(receipt["unchanged_on_replay"], {"firm": 1})
             proof = receipt["filing_evidence"][ACCESSION]
@@ -171,9 +210,26 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
                 f"</shrsOrPrnAmt></infoTable></informationTable></XML>\n</DOCUMENT>"
             ).encode()
             b, sb = write_archive(child, good, second)
-            receipt = stage({}, {**a, **b}, {**sa, **sb}, "2025-12-31", {PORTFOLIO}, root / "verified",
-                            max_filings=1, max_position_rows=1)
+            third = "0000000123-26-000003"
+            chronology = good.replace(second.encode(), third.encode()).replace(b"20260527182519", b"20260527250000")
+            child = root / "third-filing"
+            child.mkdir()
+            c, sc = write_archive(child, chronology, third)
+            fourth = "0000000123-26-000004"
+            identity = good.replace(second.encode(), fourth.encode()).replace(
+                b"</titleOfClass>", b"</titleOfClass><titleOfClass>PREF</titleOfClass>")
+            child = root / "fourth-filing"
+            child.mkdir()
+            d, sd = write_archive(child, identity, fourth)
+            output = root / "verified"
+            receipt = stage({}, {**a, **b, **c, **d}, {**sa, **sb, **sc, **sd}, "2025-12-31", {PORTFOLIO}, output,
+                            max_filings=2, max_position_rows=1)
             self.assertEqual(receipt["unresolved_portfolio_dates"], {ACCESSION: "unresolved_portfolio_date"})
+            self.assertIn("invalid_acceptance",
+                          receipt["unresolved_filing_chronology"][third]["chronology_issues"])
+            self.assertIn("class at ordinal 1", receipt["unresolved_position_identity"][fourth]["reason"])
+            self.assertEqual(json.loads((output / "archive-source-evidence.json").read_bytes())
+                             ["unresolved_filing_chronology"], receipt["unresolved_filing_chronology"])
             self.assertEqual(set(receipt["filing_evidence"]), {second})
 
     def test_empty_selection_does_not_create_snapshot(self):
