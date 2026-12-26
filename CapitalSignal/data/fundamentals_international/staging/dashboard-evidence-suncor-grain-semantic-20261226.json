@@ -1,0 +1,65 @@
+{
+  "as_of": "2026-12-26",
+  "lane": "CS-INTL-FUNDAMENTALS",
+  "issue_ids": [
+    57,
+    84,
+    21
+  ],
+  "stage_commit": "48e927bc98bf4434798ead25eb548bc17c392a60",
+  "stage_blob": "4f8d4db4b71949a314fac6aed49435585feaf638",
+  "supersedes_blob": "18be7ced07d8fdff51064b9e84e8bb4116e75a27",
+  "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000311337/0001104659-26-020411.json",
+  "source_observations": 96,
+  "bridge_candidates": 32,
+  "held_unmapped": 64,
+  "instant_measurement_rows": 50,
+  "cash_reconciliation": [
+    {
+      "year": 2024,
+      "opening": 1729000000,
+      "closing": 3484000000,
+      "before_fx": 1606000000,
+      "fx": 149000000,
+      "actual_delta": 1755000000,
+      "activities_residual": 0,
+      "bridge_residual": 0,
+      "balance_residual": 0
+    },
+    {
+      "year": 2025,
+      "opening": 3484000000,
+      "closing": 3650000000,
+      "before_fx": 291000000,
+      "fx": -125000000,
+      "actual_delta": 166000000,
+      "activities_residual": 0,
+      "bridge_residual": 0,
+      "balance_residual": 0
+    }
+  ],
+  "source_requests": 0,
+  "new_source_observations": 0,
+  "candidate_delta": -2,
+  "prior_producer_cumulative_candidates": 2366,
+  "adjusted_producer_cumulative_candidates": 2364,
+  "prior_producer_distinct_issuer_periods": 125,
+  "prior_producer_checks": 1099,
+  "prior_sec_enterprises": 41,
+  "prior_unresolved_local_leis": 3,
+  "counts_note": "Producer arithmetic only; no independent full recount; six cash residual checks repeat source relationships, do not inflate prior counts.",
+  "global_denominator": null,
+  "production_verified": false,
+  "release_owner": "#84",
+  "dashboard_owner": "#21",
+  "targets": {
+    "inventory": "2027-01-05",
+    "production": "2027-01-26",
+    "owner_deadline": "2027-01-31"
+  },
+  "blockers": [
+    "Independent metric/identity/source digest review and admission",
+    "Full accessible roster and live integrated query/rollback"
+  ],
+  "owner_only_blocker": false
+}
