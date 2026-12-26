@@ -58,4 +58,15 @@ class FIStageTest(unittest.TestCase):
             with self.assertRaises(StageError):parse(p,dd)
             dd=copy.deepcopy(d);dd["expected_instrument_rows"]=4
             with self.assertRaises(StageError):parse(p,dd)
+    def test_reviewed_mixed_archive_does_not_relax_other_vintages(self):
+        import stage_fi_ucits as st
+        self.assertEqual(st.member_timestamp("Manager_12_2025-07-01 13.33/Fund_10_VPFO_2025Q2_2025-07-01 13.33.xml"),("10","2025Q2","2025-07-01 13.33"))
+        with tempfile.TemporaryDirectory() as td:
+            p=pathlib.Path(td)/"bad.zip"
+            with zipfile.ZipFile(p,"w") as z:
+                z.writestr("folder/",b"")
+                z.writestr("folder/../Fund_10_VPFO_2025Q2_2025-07-01 13.33.xml",b"not XML")
+            with zipfile.ZipFile(p) as z:
+                with self.assertRaises(StageError):st.reviewed_mixed_members(z)
+
 if __name__=="__main__":unittest.main()
