@@ -1,0 +1,33 @@
+name: NZSF direct valuation/currency exact-prior restatement r39
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - scripts/restage_nzsf_direct_currency_r39.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  restate:
+    if: github.head_ref == 'international-nzsf-direct-restatement-r39-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: scripts
+      - name: Retrieve existing authorized GitHub artifact (no source GET)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --max-time 45 --retry 0 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/17655367220/zip" -o /tmp/nzsf-prior.zip
+          echo 'c3a17b81c6a915ad800cb7e7384a5c6847e699e04266bc1e3aa70dd3d7cdb5e6  /tmp/nzsf-prior.zip' | sha256sum -c -
+      - name: Restate semantic currency and temporal fields; verify fresh replay
+        run: python scripts/restage_nzsf_direct_currency_r39.py /tmp/nzsf-prior.zip --output /tmp/nzsf-restated
+      - name: Upload immutable restatement
+        uses: actions/upload-artifact@v4
+        with:
+          name: nzsf-direct-currency-restatement-r39-${{ github.run_id }}
+          path: /tmp/nzsf-restated
+          retention-days: 90
