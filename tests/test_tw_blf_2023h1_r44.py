@@ -21,6 +21,16 @@ class Tests(unittest.TestCase):
         else:self.assertEqual(s.parse_page(header+'\n'+body,spec),r)
         with self.assertRaises(s.StageError):s.parse_page(header.replace('112年6月30日','113年6月30日')+'\n'+body,spec,body)
         with self.assertRaises(s.StageError):s.parse_page(header.replace('112.6.30','112.6.29')+'\n'+body,spec,body)
+ def test_split_dual_weight_header(self):
+    spec=s.TABLES['retirement'][1]
+    rows=s.expected(spec[-1])
+    body='\n'.join(' '.join(v) for v in rows)
+    # Exact source's interleaved column headings, with the percentage suffix
+    # on the following PDF line. Geometry/left-column evidence remains required.
+    header="舊制勞工退休基金 前十大持股及債券 112年6月30日 (資料時間112.6.30)\n占全部債券 占全部股票 十大個股 十大債券 投資比率\n投資比率(%)\n(%)\n備註:不含 ETF 、特別股及受益憑證"
+    self.assertEqual(s.parse_page(header,spec,body),rows)
+    with self.assertRaises(s.StageError):s.parse_page(header.replace('投資比率(%)','其他值(%)'),spec,body)
+    with self.assertRaises(s.StageError):s.parse_page(header,spec)
  def test_bad_weight_guard(self):
     spec=s.TABLES['retirement'][4]
     r=s.expected(spec[-1])
