@@ -9,18 +9,6 @@ import stage_fca_tr1_disjoint_r52 as previous
 from international_ownership_stage import StageError, FCA_SOURCE, sha256_bytes, valid_isin
 PRIOR_IDS=previous.PRIOR_IDS+previous.IDS
 INDEX={
-  "f60521bc-9014-4893-8236-87b720c9a57f": {
-    "rns_number": "1275H",
-    "reported_isin": "GB00B082RF11",
-    "reported_issuer_name": "RENTOKIL INITIAL PLC",
-    "threshold_crossing_date": "2026-12-10",
-    "issuer_notified_date": "2026-12-11",
-    "source_document_publication_date": "2026-12-14",
-    "section7_attached_pct": "9.920000",
-    "section7_instrument_pct": "3.480000",
-    "total_voting_pct": "13.400000",
-    "total_voting_rights": "337497091"
-  },
   "72cf6d25-f243-4599-9e18-c0d4c454c43a": {
     "rns_number": "1577R",
     "reported_isin": "GB0009465807",
@@ -33,53 +21,57 @@ INDEX={
     "total_voting_pct": "8.660000",
     "total_voting_rights": "22521438"
   },
-  "a8e9cd41-44f3-4445-a346-2b2452f8b200": {
-    "rns_number": "0007H",
-    "reported_isin": "GB00BNGDN821",
-    "reported_issuer_name": "MELROSE INDUSTRIES PLC",
-    "threshold_crossing_date": "2026-12-09",
-    "issuer_notified_date": "2026-12-11",
-    "source_document_publication_date": "2026-12-11",
-    "section7_attached_pct": "4.480000",
-    "section7_instrument_pct": "2.330000",
-    "total_voting_pct": "6.810000",
-    "total_voting_rights": "85045535"
+  "41d0ed49-bd53-44ab-a857-331177999774": {
+    "rns_number": "9563X",
+    "reported_isin": "JE00BVSYJW51",
+    "reported_issuer_name": "B&M EUROPEAN VALUE RETAIL PLC",
+    "threshold_crossing_date": "2026-03-20",
+    "issuer_notified_date": "2026-03-23",
+    "source_document_publication_date": "2026-03-24",
+    "section7_attached_pct": "10.180000",
+    "section7_instrument_pct": "0.560000",
+    "total_voting_pct": "10.740000",
+    "total_voting_rights": "108158744"
   },
-  "b6e848d8-2cd7-4ee4-b4bd-7114b5fab83a": {
-    "rns_number": "2211H",
-    "reported_isin": "GB00BNGDN821",
-    "reported_issuer_name": "MELROSE INDUSTRIES PLC",
-    "threshold_crossing_date": "2026-12-11",
-    "issuer_notified_date": "2026-12-14",
-    "source_document_publication_date": "2026-12-14",
-    "section7_attached_pct": "5.430000",
-    "section7_instrument_pct": "1.410000",
-    "total_voting_pct": "6.840000",
-    "total_voting_rights": "85302248"
+  "9c73277c-1dca-4cda-be3e-d674a8dbc495": {
+    "rns_number": "2771P",
+    "reported_isin": "GB00B082RF11",
+    "reported_issuer_name": "RENTOKIL INITIAL PLC",
+    "threshold_crossing_date": "2026-01-14",
+    "issuer_notified_date": "2026-01-15",
+    "source_document_publication_date": "2026-01-16"
   },
-  "02dbd382-e736-47b6-8dff-c20a224e76dd": {
-    "rns_number": "6353G",
-    "reported_isin": "GB0007908733",
-    "reported_issuer_name": "SSE PLC",
-    "threshold_crossing_date": "2026-12-08",
-    "issuer_notified_date": "2026-12-09",
-    "source_document_publication_date": "2026-12-09",
-    "section7_attached_pct": "4.980000",
-    "section7_instrument_pct": "3.810000",
-    "total_voting_pct": "8.790000",
-    "total_voting_rights": "107325954"
+  "b6404b3a-a0e0-4af0-bfc0-cc61d1db988d": {
+    "rns_number": "1015W",
+    "reported_isin": "GB0002074580",
+    "reported_issuer_name": "GENUS PLC",
+    "threshold_crossing_date": "2026-03-09",
+    "issuer_notified_date": "2026-03-10",
+    "source_document_publication_date": "2026-03-10",
+    "section7_attached_pct": "5.000000",
+    "section7_instrument_pct": "0.330000",
+    "total_voting_pct": "5.330000",
+    "total_voting_rights": "3552517"
   },
-  "bf5c20cd-6e31-4e72-888d-3dee8157272c": {
-    "rns_number": "8569F",
-    "reported_isin": "GB00BJFFLV09",
-    "reported_issuer_name": "CRODA INTERNATIONAL PUBLIC LIMITED COMPANY",
-    "threshold_crossing_date": "2026-12-02",
-    "issuer_notified_date": "2026-12-03",
-    "source_document_publication_date": "2026-12-03",
-    "section7_attached_pct": "4.570000",
-    "section7_instrument_pct": "0.460000",
-    "total_voting_pct": "5.030000",
-    "total_voting_rights": "7043005"
+  "99cdd3df-c6d3-41bf-81c7-9fef57f0f419": {
+    "rns_number": "2815W",
+    "reported_isin": "GB00B8C3BL03",
+    "reported_issuer_name": "THE SAGE GROUP PLC.",
+    "threshold_crossing_date": "2026-03-10",
+    "issuer_notified_date": "2026-03-11",
+    "source_document_publication_date": "2026-03-11",
+    "section7_attached_pct": "8.300000",
+    "section7_instrument_pct": "1.700000",
+    "total_voting_pct": "10.000000",
+    "total_voting_rights": "93927923"
+  },
+  "72acaaf7-d40c-4457-809c-2f4de57dd8a1": {
+    "rns_number": "6747Y",
+    "reported_isin": "GB0008782301",
+    "reported_issuer_name": "TAYLOR WIMPEY PLC",
+    "threshold_crossing_date": "2026-03-25",
+    "issuer_notified_date": "2026-03-27",
+    "source_document_publication_date": "2026-03-30"
   }
 }
 IDS=tuple(INDEX);assert len(set(PRIOR_IDS))==214 and len(IDS)==6 and not set(IDS)&set(PRIOR_IDS)
