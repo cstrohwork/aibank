@@ -722,7 +722,7 @@ Ce franchissement de seuil résulte d’une cession.
         self.assertEqual(q,[]);self.assertEqual(len(p),1);self.assertEqual(p[0]["reported_holder_name"],"Morgan Stanley")
         self.assertEqual(p[0]["reported_threshold_share_equivalent_count"],"2919420")
         self.assertIn("reported_indirect_control_scope_basis",p[0]);self.assertIsNone(p[0]["ultimate_parent_id"])
-        for number in ("226C1396","226C1381","226C1370","226C1358"):
+        for number in ("226C1396","226C1381","226C1370","226C1358","226C1324"):
             p,_,_,q,_=self.parse(z.replace("226C1530",number),row)
             self.assertEqual(q,[]);self.assertEqual(len(p),1)
         for bad in (z.replace("Morgan Stanley","Other Company"),z.replace("1209 Orange","1208 Orange"),z.replace("détenir, indirectement,","détenir, directement,"),z.replace("2 919 420","2 019 420"),z.replace("226C1530","226C1531")):
