@@ -81,7 +81,7 @@ def run(out):
                 'original_workbook_bytes':len(raw),'retrieved_at':receipt['requests'][-1]['retrieved_at'],
                 'source_index_sha256':sha256_bytes(idx),'source_license_sha256':sha256_bytes(terms),
                 'reported_index_upload_date':UPLOADED}
-            records=read_xlsx_rows(path)
+            records=list(read_xlsx_rows(path))
             # Preserve only approved factual fields; no actual classification column,
             # source workbook metadata (except mtime), logos, or unrelated worksheets.
             redacted=[]
