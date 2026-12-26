@@ -1,0 +1,67 @@
+{
+  "assignment": "CS-INTL-FUNDAMENTALS",
+  "as_of": "2026-12-25",
+  "status": "local_source_first_candidate_held_no_production",
+  "prior_sec_staging": {
+    "commit": "fa8f567cdea5acd45dbbbabadf2b57364e85ce57",
+    "rows": 1875,
+    "enterprises": 39,
+    "jurisdictions": 18,
+    "issuer_periods": 111,
+    "producer_checks": 918
+  },
+  "local_source_staging": {
+    "rows": 22,
+    "issuer_periods": 2,
+    "source_issuers": 1,
+    "source_country": "BE",
+    "producer_checks": 12,
+    "stage_commit": "a28732fc16b47db51a1663fba7987ef1d01e71ad",
+    "stage_blob": "542defdf1021391caf621c6e7eb58c683b867fef",
+    "canonical_admissions": 0
+  },
+  "combined_candidate_rows": 1897,
+  "combined_candidate_periods": 113,
+  "combined_producer_checks": 930,
+  "combined_enterprise_count": "39 SEC economic enterprises plus one local LEI not in SEC stage inventory; canonical crosswalk pending",
+  "discovery": {
+    "source_metadata_receipts": 14,
+    "distinct_lei": 11,
+    "distinct_lei_periods": 11,
+    "receipts_by_source_country": {
+      "FR": 12,
+      "BE": 2
+    },
+    "full_index_captured": false,
+    "financial_rows": 0,
+    "canonical_admissions": 0
+  },
+  "adapter": {
+    "commit": "498c0e92d4febfb3a1f6f3ed05ac812eeefd7c50",
+    "blob": "94de3d1d8eb9ae5fddb855d267eac127de7d973a",
+    "test_blob": "b2d3e1d2b9ff6f28402ae4fd8267a47f72a84b49",
+    "discovery_blob": "90fb17ca19cb8c5cc03b8eb0f157310739a458bc",
+    "tests_executed": "11 pure normalizer/discovery assertions executed in producer JavaScript isolate before byte-reader addition; committed Node test and filesystem byte reader not independently executed"
+  },
+  "coverage_denominator": null,
+  "production_integrated_rows": null,
+  "source_budget": {
+    "index_requests": 1,
+    "bounded_api_requests": 1,
+    "additional_sec_requests": 0,
+    "preferred_index_refresh": "conditional If-Modified-Since, one per year, shared cache, no duplicate fetch",
+    "max_index_rows": 50000,
+    "max_index_bytes": 67108864
+  },
+  "gates": {
+    "freeze": "2027-01-05",
+    "production": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "release_owner": "#84",
+  "limitations": [
+    "Index and API raw fetch unavailable in web tool; full roster not frozen; 14 observed records across 11 LEIs and 2 countries only, not 14 unique issuers.",
+    "TINC official FSMA LEI and ISIN crosswalk verified; issuer PDF visually reviewed, local OAM publication date/package digest and canonical identity not established. Preserve native EUR IFRS investment entity scope and 2024 comparative as-filed; no CIK or accession fabricated.",
+    "No production, canonical merge, scheduling, access, spending, holdings or visibility changes. Shared registry/live dashboard consolidation delegated to #21 supervisor."
+  ]
+}
