@@ -1,0 +1,53 @@
+name: Verify distinct December 2025 UK Smithson second interim equity valuation schedule
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-fca-smithson-r41.yml'
+      - 'scripts/stage_fca_smithson_r41.py'
+      - 'tests/test_fca_smithson_r41.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-fca-smithson-r41-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_investment_trust.py
+            scripts/stage_fca_japan_trust.py
+            scripts/stage_fca_smithson_r41.py
+            tests/test_fca_smithson_r41.py
+      - name: Test incomplete scope rejection and stage replay
+        run: |
+          python -m unittest discover -s tests -p 'test_fca_smithson_r41.py' -v
+          python -m py_compile scripts/stage_fca_smithson_r41.py
+      - name: Acquire a single public source report and verify replay
+        run: |
+          python scripts/stage_fca_smithson_r41.py smithson-r41-handoff
+          python scripts/stage_fca_smithson_r41.py smithson-r41-handoff
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('smithson-r41-handoff')
+          r=json.loads((root/'receipt.json').read_text())
+          assert r['attempted_records']==1 and r['position_observations']==32
+          assert r['quarantine_rows']==r['position_observations'] and r['indexed_factual_anchor_rows']==32
+          assert r['canonical_eligible_rows']==0 and not r['canonical_merge_performed']
+          assert not list(root.rglob('*.html'))
+          PY
+      - name: Retain only factual source evidence and held stage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uk-smithson-r41-source-only-stage-${{ github.run_id }}
+          path: smithson-r41-handoff
+          if-no-files-found: warn
+          retention-days: 90
+
