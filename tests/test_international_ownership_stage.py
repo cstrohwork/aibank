@@ -104,6 +104,67 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             self.assertEqual(MODULE.stage_eapf(args), d)
             self.assertEqual(first, {p.name: p.read_bytes() for p in d.iterdir()})
 
+    def test_pinned_replay_preserves_original_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            original = {p.name: p.read_bytes() for p in d.iterdir()}
+            args.expected_manifest_sha256 = MODULE.sha256_bytes(original["manifest.json"])
+            args.retrieved_at = "2026-12-23T00:00:00Z"
+            self.assertEqual(MODULE.stage_eapf(args), d)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in d.iterdir()})
+
+    def test_pinned_replay_rejects_jointly_rehashed_retrieval_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            manifest_path = d / "manifest.json"
+            args.expected_manifest_sha256 = MODULE.sha256_bytes(manifest_path.read_bytes())
+            manifest = json.loads(manifest_path.read_text())
+            new_time = manifest["retrieved_at"].replace("23:00:00", "22:00:00")
+            doc_path = d / "source_documents.jsonl"
+            changed = doc_path.read_bytes().replace(manifest["retrieved_at"].encode(), new_time.encode())
+            self.assertNotEqual(changed, doc_path.read_bytes())
+            self.assertEqual(len(changed), doc_path.stat().st_size)
+            doc_path.write_bytes(changed)
+            manifest["retrieved_at"] = new_time
+            manifest["files"]["source_documents.jsonl"]["sha256"] = MODULE.sha256_bytes(changed)
+            manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+            modified = {p.name: p.read_bytes() for p in d.iterdir()}
+            args.retrieved_at = "2026-12-23T00:00:00Z"
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertEqual(modified, {p.name: p.read_bytes() for p in d.iterdir()})
+
+    def test_pinned_replay_rejects_wrong_or_malformed_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            d = MODULE.stage_eapf(args)
+            original = {p.name: p.read_bytes() for p in d.iterdir()}
+            for pin in ("0" * 64, "not-a-digest", ""):
+                with self.subTest(pin=pin):
+                    args.expected_manifest_sha256 = pin
+                    with self.assertRaises(MODULE.StageError):
+                        MODULE.stage_eapf(args)
+            self.assertEqual(original, {p.name: p.read_bytes() for p in d.iterdir()})
+
+    def test_pinned_replay_cannot_create_missing_vintage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            args.expected_manifest_sha256 = "0" * 64
+            with self.assertRaises(MODULE.StageError):
+                MODULE.stage_eapf(args)
+            self.assertFalse(Path(args.output_root).exists())
+
+    def test_all_stage_cli_commands_accept_independent_manifest_pin(self):
+        pin = "a" * 64
+        for command in ("fca-tr1", "fca-tr1-html", "eapf-xlsx", "afm-csv"):
+            argv = [command, "input", "output", "--source-url", "https://example.com",
+                    "--source-record-id", "record", "--expected-manifest-sha256", pin]
+            if command == "eapf-xlsx":
+                argv += ["--as-of", "2026-06-30"]
+            self.assertEqual(MODULE.parser().parse_args(argv).expected_manifest_sha256, pin)
+
     def test_replay_holds_same_length_modified_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)

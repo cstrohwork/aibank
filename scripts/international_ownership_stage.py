@@ -158,18 +158,26 @@ def verify_existing_vintage(
     destination: Path, source_name: str, source_bytes: bytes, source_extension: str,
     source_document: dict, positions: list[dict], entities: list[dict],
     securities: list[dict], quarantines: list[dict],
+    expected_manifest_sha256: str | None = None,
 ) -> None:
     """Fail closed on damaged or semantically conflicting same-byte replays.
 
     The first actual retrieval time is immutable. A later successful replay may
     differ only in retrieval time; revised metadata or parser output needs a
     separately reviewed derived vintage, never an overwrite or false success.
+    For acceptance, provide the manifest digest from a separately retained
+    artifact receipt, not from the directory under verification. Without
+    that external pin, replay is a consistency check, not authentication.
     """
     try:
         manifest_path = destination / "manifest.json"
         if destination.is_symlink() or manifest_path.is_symlink():
             raise StageError("existing vintage must not use a symlink")
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_bytes = manifest_path.read_bytes()
+        if (expected_manifest_sha256 is not None
+                and sha256_bytes(manifest_bytes) != expected_manifest_sha256):
+            raise StageError("existing vintage differs from independently pinned manifest SHA-256")
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
         if (
             manifest.get("schema_version") != SCHEMA_VERSION
             or manifest.get("source") != source_name
@@ -237,15 +245,23 @@ def finalized_bundle(
     securities: list[dict],
     quarantines: list[dict],
     retrieved_at: str,
+    expected_manifest_sha256: str | None = None,
 ) -> Path:
+    if expected_manifest_sha256 is not None and (
+        not isinstance(expected_manifest_sha256, str)
+        or re.fullmatch(r"[a-f0-9]{64}", expected_manifest_sha256) is None
+    ):
+        raise StageError("expected manifest SHA-256 must be 64 lowercase hexadecimal characters")
     source_sha = sha256_bytes(source_bytes)
     destination = output_root / source_name / source_sha
     if destination.exists():
         verify_existing_vintage(
             destination, source_name, source_bytes, source_extension, source_document,
-            positions, entities, securities, quarantines,
+            positions, entities, securities, quarantines, expected_manifest_sha256,
         )
         return destination
+    if expected_manifest_sha256 is not None:
+        raise StageError("pinned vintage is missing; verification cannot create a replacement")
 
     output_root.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=f".{source_name}-", dir=output_root))
@@ -562,6 +578,7 @@ def build_fca_bundle(
     return finalized_bundle(
         Path(args.output_root), FCA_SOURCE, source_bytes, extension, source_document,
         [position], entities, securities, [], retrieved_at,
+        expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
     )
 
 
@@ -608,7 +625,8 @@ def quarantine_fca(args: argparse.Namespace, raw: bytes, extension: str, reason:
     return finalized_bundle(Path(args.output_root), FCA_SOURCE, raw, extension, source,
                             [], [], [], [{"source_document_id": source_id,
                                          "reason": "ambiguous_share_class_identity",
-                                         "detail": reason}], retrieved)
+                                         "detail": reason}], retrieved,
+                            expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None))
 
 
 def column_index(cell_ref: str) -> int:
@@ -909,6 +927,7 @@ def stage_eapf(args: argparse.Namespace) -> Path:
     return finalized_bundle(
         Path(args.output_root), EAPF_SOURCE, source_bytes, ".xlsx", source_document,
         positions, entities, securities, quarantines, retrieved_at,
+        expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
     )
 
 
@@ -1129,6 +1148,7 @@ def stage_afm(args: argparse.Namespace) -> Path:
     return finalized_bundle(
         Path(args.output_root), AFM_SOURCE, source_bytes, ".csv", source_document,
         positions, entities, securities, quarantines, retrieved_at,
+        expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
     )
 
 
@@ -1170,6 +1190,11 @@ def parser() -> argparse.ArgumentParser:
     afm.add_argument("--since")
     afm.add_argument("--retrieved-at")
     afm.set_defaults(handler=stage_afm)
+    for command in (fca, fca_html, eapf, afm):
+        command.add_argument(
+            "--expected-manifest-sha256",
+            help="verify an existing vintage against an independently retained manifest SHA-256; never create a replacement",
+        )
     return root
 
 
