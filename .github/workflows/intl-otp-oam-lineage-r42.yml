@@ -1,7 +1,7 @@
 name: Bounded OTP OAM r42 issuer lineage
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - 'scripts/stage_mnb_otp_lineage.py'
 permissions:
@@ -20,6 +20,8 @@ jobs:
           sparse-checkout-cone-mode: true
       - name: Test exact source shape
         run: python -m unittest discover -s tests -p test_mnb_otp_lineage.py -v
+      - name: Install PDF parser (free OS package)
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Acquire bounded report pair and replay
         run: |
           command -v pdftotext
