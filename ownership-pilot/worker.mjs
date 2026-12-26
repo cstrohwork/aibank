@@ -117,6 +117,149 @@ async function marketResponse(url,headers,reply) {
   }catch{return reply({error:'market asset unavailable'},503);}
 }
 
+const historicalFields = [...queryFields, 'portfolio_date', 'view', 'known_through'];
+const historicalColumns = [
+  'lane', 'security_id', 'reporter_id', 'reporter_name', 'portfolio_date', 'release_id',
+  'view', 'source_cutoff_date', 'source_database_sha256', 'audit_sha256', 'coverage',
+  'shares', 'value_usd', 'accession', 'source_row', 'public_filing_date', 'source_url',
+  'accepted_at', 'knowledge_date', 'source_revision', 'normalized_sha256', 'initial_public_filing_date',
+  'initial_public_filing_accession', 'last_position_update_filing_date',
+];
+const historicalCoverage = 'Reviewed bounded historical slice. Missing verified dates are null. Firm and fund disclosures overlap.';
+const digestPattern = /^[a-f0-9]{64}$/;
+const accessionPattern = /^[0-9]{10}-[0-9]{2}-[0-9]{6}$/;
+const acceptancePattern = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+const secDay = new Intl.DateTimeFormat('en-US', {
+  timeZone:'America/New_York', calendar:'iso8601', numberingSystem:'latn',
+  year:'numeric', month:'2-digit', day:'2-digit',
+});
+const evidenceEncoder = new TextEncoder();
+
+function calendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return false;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
+async function evidenceDigest(fields) {
+  const bytes = await crypto.subtle.digest('SHA-256', evidenceEncoder.encode(JSON.stringify(fields)));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+async function validHistoryRow(row, meta, metadata) {
+  const {lane,security_id,reporter_id,reporter_name,shares,value_usd,accession,source_row,
+    public_filing_date,source_url,accepted_at,knowledge_date,source_revision,normalized_sha256,
+    initial_public_filing_date:initial,initial_public_filing_accession:initialAccession,
+    last_position_update_filing_date:last,position_evidence_sha256} = row;
+  const {portfolio_date,source_cutoff_date} = meta;
+  const acceptance = acceptancePattern.exec(accepted_at ?? '');
+  const instant = Date.parse(accepted_at);
+  if (!acceptance || !calendarDate(acceptance[1]) || !Number.isFinite(instant) ||
+      !calendarDate(public_filing_date) || public_filing_date < portfolio_date ||
+      !['original','replace','add','unknown'].includes(source_revision) ||
+      !digestPattern.test(normalized_sha256 ?? '') ||
+      (initial === null ? initialAccession !== null :
+        !calendarDate(initial) || initial < portfolio_date || initial > public_filing_date ||
+        !accessionPattern.test(initialAccession ?? '') ||
+        (initialAccession === accession && initial !== public_filing_date)) ||
+      (last !== null && (!calendarDate(last) || last < (initial ?? portfolio_date) ||
+        last > public_filing_date))) return false;
+  const parts = Object.fromEntries(secDay.formatToParts(instant).map(({type,value}) => [type,value]));
+  const acceptedDay = [parts.year.padStart(4,'0'), parts.month, parts.day].join('-');
+  if (knowledge_date !== (public_filing_date > acceptedDay ? public_filing_date : acceptedDay) ||
+      knowledge_date > source_cutoff_date) return false;
+  return position_evidence_sha256 === await evidenceDigest([
+    metadata, lane, security_id, reporter_id, reporter_name, portfolio_date, shares, value_usd,
+    accession, source_row, public_filing_date, source_url, accepted_at, knowledge_date, source_revision,
+    normalized_sha256, initial, initialAccession, last,
+  ]);
+}
+
+function exportCell(value) {
+  return '"' + String(value ?? '').replace(/^[\s]*[=+\-@\t\r]/, "'$&").replaceAll('"','""') + '"';
+}
+
+async function historyResponse(url, db, headers, reply) {
+  const params = url.searchParams;
+  if ([...params.keys()].some(key => !historicalFields.includes(key) || params.getAll(key).length !== 1)) {
+    return reply({error:'invalid history query'},400);
+  }
+  const pin = params.get('release_id'), portfolio = params.get('portfolio_date');
+  const view = params.get('view'), known = params.get('known_through');
+  const position = positionRequest(params, pin);
+  if (!/^canonical-[a-f0-9]{64}$/.test(pin ?? '') || !calendarDate(portfolio) || portfolio < '2025-12-31' ||
+      !position || !['knowledge_as_of','latest_restated'].includes(view) ||
+      (view === 'knowledge_as_of' ? !calendarDate(known) || known < portfolio : known !== null)) {
+    return reply({error:'invalid historical scope'},400);
+  }
+
+  const {ticker, reporterId, lane, scope, cursor, limit} = position;
+  const filter = ticker === null ? 'reporter_id' : 'security_id';
+  const after = cursor ? ' AND (p.accession,p.source_row) > (?,?)' : '';
+  const bound = [pin, portfolio, view, known, known, lane, ticker === null ? reporterId : securities[ticker]];
+  if (cursor) bound.push(cursor[1], Number(cursor[2]));
+
+  // Read visibility and the page in one SQLite statement, including a marker for a valid empty scope.
+  try {
+    const found = await db.prepare(`
+      WITH released AS (
+        SELECT r.release_id,r.report_period AS portfolio_date,r.source_database_sha256,r.audit_sha256,
+               h.view_name AS view,h.cutoff_date AS source_cutoff_date,h.metadata_sha256
+        FROM ownership_releases r JOIN ownership_history_releases h USING (release_id)
+        WHERE r.release_id=? AND r.report_period=? AND h.view_name=?
+          AND (? IS NULL OR h.cutoff_date=?) AND h.enabled=1 AND r.status<>'active'
+      ), page AS (
+        SELECT p.lane,p.security_id,p.reporter_id,p.reporter_name,p.shares,p.value_usd,
+               p.accession,p.source_row,p.filing_date AS public_filing_date,p.source_url,
+               s.accepted_at,s.knowledge_date,s.source_revision,s.normalized_sha256,s.initial_public_filing_date,
+               s.initial_public_filing_accession,s.last_position_update_filing_date,s.position_evidence_sha256
+        FROM released r JOIN ownership_positions p
+          ON p.release_id=r.release_id AND p.report_period=r.portfolio_date
+        LEFT JOIN ownership_history_source_dates s
+          ON s.release_id=p.release_id AND s.lane=p.lane AND s.accession=p.accession AND s.source_row=p.source_row
+        WHERE p.lane=? AND p.${filter}=?${after}
+        ORDER BY p.accession,p.source_row LIMIT ?
+      )
+      SELECT * FROM released LEFT JOIN page ON 1
+      ORDER BY page.accession,page.source_row
+    `).bind(...bound,limit + 1).all();
+    if (!found.results.length) return reply({error:'historical release unavailable'},404);
+    const {release_id,portfolio_date,view: resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
+      metadata_sha256} = found.results[0];
+    const meta = {release_id,portfolio_date,view:resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
+      coverage:historicalCoverage};
+    if (!calendarDate(source_cutoff_date) || source_cutoff_date < portfolio ||
+        audit_sha256 !== pin.slice('canonical-'.length) || !digestPattern.test(source_database_sha256 ?? '') ||
+        metadata_sha256 !== await evidenceDigest([pin,portfolio,resolvedView,source_cutoff_date,
+          source_database_sha256,audit_sha256]) ||
+        (await Promise.all(found.results.filter(row => row.accession !== null)
+          .map(row => validHistoryRow(row,meta,metadata_sha256)))).includes(false)) {
+      return reply({error:'historical provenance incomplete'},503);
+    }
+    const page = found.results.filter(row => row.accession !== null).slice(0,limit);
+    const last = page.at(-1);
+    const next_cursor = found.results.length > limit ? pin + '/' + scope + last.accession + ':' + last.source_row : null;
+    if (url.pathname.endsWith('.csv')) {
+      const csvHeaders = {...headers,'Content-Type':'text/csv; charset=utf-8',
+        'Content-Disposition':'attachment; filename="ownership-history.csv"',
+        'Access-Control-Expose-Headers':'X-Ownership-Next-Cursor'};
+      if (next_cursor) csvHeaders['X-Ownership-Next-Cursor'] = next_cursor;
+      return new Response([historicalColumns.join(','),...page.map(row =>
+        historicalColumns.map(key => exportCell(meta[key] ?? row[key])).join(','))].join('\r\n') + '\r\n',
+        {headers:csvHeaders});
+    }
+    const positions = page.map(row => {
+      const {release_id,portfolio_date,view,source_cutoff_date,source_database_sha256,audit_sha256,
+        metadata_sha256,position_evidence_sha256,...fields} = row;
+      return fields;
+    });
+    const selection = ticker === null ? {reporter_id:reporterId} : {ticker};
+    return reply({...meta,...selection,lane,positions,next_cursor});
+  } catch {
+    return reply({error:'ownership history unavailable'},503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
@@ -126,6 +269,9 @@ export default {
     if (origin && !origins.has(origin)) return reply({error:'origin not supported'},403);
     if (request.method !== 'GET') return reply({error:'method not allowed'},405);
     if (url.pathname === '/ownership/v2/manifest' || url.pathname === '/ownership/v2/asset') return marketResponse(url,headers,reply);
+    if (url.pathname === '/ownership/v1/history' || url.pathname === '/ownership/v1/history.csv') {
+      return historyResponse(url,env.OWNERSHIP_DB,headers,reply);
+    }
     const coverageRoute = url.pathname === '/ownership/v1/coverage';
     const reporterRoute = url.pathname === '/ownership/v1/reporters';
     if (!coverageRoute && !reporterRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);
