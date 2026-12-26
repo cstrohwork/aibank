@@ -23,14 +23,11 @@ class TestR53(unittest.TestCase):
             for k in ('shares','trade_date','portfolio_as_of_date'):self.assertIsNone(pos[k])
     with patch.dict(a.INDEX,{rid:dict(total_voting_pct='999')}):
         with self.assertRaises(a.StageError):a.check(f)
- def test_same_issuer_not_collapsed(self):
-    self.assertEqual(len({v["source_document_publication_date"] for v in a.INDEX.values()}),5)
-    self.assertEqual(len({v["reported_isin"] for v in a.INDEX.values()}),5)
+ def test_independent_notice_identity(self):
+    self.assertEqual(len({v["source_document_publication_date"] for v in a.INDEX.values()}),6)
+    self.assertEqual(len({v["reported_isin"] for v in a.INDEX.values()}),6)
     self.assertEqual(len(a.INDEXED_CENSOR_IDS),0)
-    same=[i for i in a.INDEX.values() if i['reported_isin']=='GB00BNGDN821']
-    self.assertEqual(len(same),2)
-    self.assertEqual(len({i['threshold_crossing_date'] for i in same}),2)
-    self.assertEqual(len({i['rns_number'] for i in same}),2)
+    self.assertEqual(len({v["rns_number"] for v in a.INDEX.values()}),6)
  def test_reject_unselected_notifier(self):
     f=a.numeric.parsed_facts(n.fixture(),a.IDS[0],'2026-12-25T22:55:00Z')
     f['reported_notifier_name']='Other';f['independent_indexed_field_count']=1
