@@ -1,0 +1,95 @@
+{
+  "artifact_id": 17665750462,
+  "artifact_sha256": "58cb10aef36c8762b915209e07ce3641c4b6fb96e67976bd479204e1037657e6",
+  "bounded_overlap_and_collision_rows": {
+    "any_exact_fund_name_to_witness": 0,
+    "any_exact_manager_name_to_witness_registrant": 0,
+    "conflicting_witness_currency": 2,
+    "conflicting_witness_isin": 0,
+    "holder_class_invalid": 0,
+    "multiclass_or_series": 321,
+    "multiple_witness_series": 735,
+    "nonblank_witness_currency": 862,
+    "nonblank_witness_isin": 0,
+    "source_holder_class_collision": 0,
+    "source_manager_key_variant": 0,
+    "zero_class_or_series": 0
+  },
+  "canonical_eligible": 0,
+  "canonical_writes": 0,
+  "dates": {
+    "initial_filing": null,
+    "latest_position_amendment": null,
+    "portfolio_as_of": "2026-06-30",
+    "public_observed_at": "2026-12-23T12:57:18+00:00",
+    "trade": null
+  },
+  "exact_main": "0eb1730a4a4ebca27e706abfc874458e1041309e",
+  "four_scope_candidate_counts": {
+    "AAPL": 14,
+    "KDP": 0,
+    "NVDA": 42,
+    "SPGI": 10
+  },
+  "fund_security_multiple_compartments_keys": 0,
+  "limits": "Exact raw registry/manager/class/NAV and raw equity position join verifies local scope, not canonical security-class or holder/parent authority. CNMV ISIN vs embedded CUSIP not exact reported SEC ISIN unless populated. SEC witness series holdings support instrument candidate only; bounded names cannot establish holder overlap or absence across other sources. Multiple compartments remain distinct; no fund/manager rollup, no replication by share class, no quantity/FX/filing/date inference. Cohort-only source value sum is QA, not coverage denominator or market exposure. All rows remain held for #53/#75 identity and overlap adjudication. CNMV attribution gratis notice and separate source link each use, before payment: https://www.cnmv.es/portal/utilidades/notalegal?lang=en.",
+  "manager_security_multiple_portfolios_keys": 181,
+  "manifest_sha256": "7b513f19b536fb7bfca2762b26591608366ffe04b47d1ab675563f9fe2e6c335",
+  "market_value_currency": "EUR",
+  "native_instrument_currency_rows": {
+    "CAD": 2,
+    "EUR": 2,
+    "USD": 867
+  },
+  "new_position_rows": 0,
+  "new_source_GETs": 0,
+  "pointer_jsonl_sha256": "4f54852f0eadec3cb00c8fb6b9dbf74bde49297e835927eb63f65a57a2158739",
+  "r55_narrow_id_sha256": "15da84d3d1c0b06da7a469dec7b77cf9aea56b8088e0cb3c1373181191fca6f2",
+  "raw_source_sha256": "18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070",
+  "retained_witnesses": {
+    "S000001268-2026-06-30.json": "805738aea6274441d725c58115d175c5e99f7b89",
+    "S000002595-2026-06-30.json": "ea5ef835e900e40af9ee0ae201f550ad8a4ca25b",
+    "S000006865-2026-06-30.json": "a56cc91ee8a7137c319e2ec7d7438382853ebac7",
+    "S000012492-2026-06-30.json": "6b42365922522304d617894460bce579760535b1",
+    "S000020954-2026-06-30.json": "7fc03061c0089c3facd678eea05b6a65c0da0611",
+    "S000059561-2026-06-30.json": "856039b285cb5860fcc7f369d97bc9b4d4882edd",
+    "S000092001-2026-06-30.json": "86b16cca9174235bc96263247d89429f41c4e4fd"
+  },
+  "run_id": 51339081200,
+  "source": "CNMV Spain June 2026; source-only narrow gate",
+  "source_cohort_only_reported_market_value_eur": "1229047425.00",
+  "source_exact_raw_fields_verified": 871,
+  "source_holder_class_isins": {
+    "FI_R57_receipt_blob": "e82afa263bbed1ab4b0c3e190a14289114711bd3",
+    "FI_R57_visible_exact_ISIN_matches": 0,
+    "FI_R57_visible_variant_fund_ISIN_count": 5,
+    "comparison_limit": "Only the five FI conflict variant ISINs visible in the retained receipt; full FI June fund list not loaded. CNMV IDs here are class/series ISINs, FI identifiers are fund-reported ISINs; neither fund/manager equivalence nor absence of overlap follows.",
+    "country_prefix_counts": {
+      "ES": 194
+    },
+    "distinct_count": 194
+  },
+  "source_local_funds": 127,
+  "source_local_manager_keys": 33,
+  "source_local_portfolios": 127,
+  "source_portfolio_type_rows": {
+    "FI": 536,
+    "SICAV": 335
+  },
+  "witness_currency_conflict_pointers": [
+    {
+      "position_id": "position:576b033614a14fd8ff72a7d610d68ab25cbba81daef1e8d45c1cb75be6bd0cf2",
+      "source_native_currency": "EUR",
+      "witness_currency_codes": [
+        "USD"
+      ]
+    },
+    {
+      "position_id": "position:de1eb96a830b8e128d60d687f22870a4f5441a33be4478969612578c23d82b88",
+      "source_native_currency": "EUR",
+      "witness_currency_codes": [
+        "USD"
+      ]
+    }
+  ]
+}
