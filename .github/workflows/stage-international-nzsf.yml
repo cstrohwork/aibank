@@ -1,0 +1,67 @@
+name: Verify NZ Super Fund bounded direct-equity vintages
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_nzsf_holdings.py'
+      - 'scripts/fetch_nzsf_holdings.py'
+      - 'tests/test_nzsf_holdings.py'
+      - 'CapitalSignal/data/international/staging/nzsf-*.json'
+      - '.github/workflows/stage-international-nzsf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: international-nzsf-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-nzsf-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_nzsf_holdings.py
+            scripts/fetch_nzsf_holdings.py
+            tests/test_nzsf_holdings.py
+            CapitalSignal/data/international/staging/nzsf-source-descriptors-2026-12-23.json
+            CapitalSignal/data/international/staging/nzsf-direct-equity-status.json
+      - name: Validate stage and reconciliation contract
+        run: |
+          python -m unittest discover -s tests -p test_nzsf_holdings.py -v
+          python -m py_compile scripts/stage_nzsf_holdings.py scripts/fetch_nzsf_holdings.py
+      - name: Verify two pinned public workbooks and retain redacted factual stage
+        run: |
+          set -euo pipefail
+          mkdir -p nzsf-handoff
+          desc=CapitalSignal/data/international/staging/nzsf-source-descriptors-2026-12-23.json
+          status=CapitalSignal/data/international/staging/nzsf-direct-equity-status.json
+          cp "$desc" "$status" nzsf-handoff/
+          python scripts/fetch_nzsf_holdings.py "$RUNNER_TEMP/nzsf-input" "$desc" nzsf-handoff/source-verification.json
+          python scripts/stage_nzsf_holdings.py "$RUNNER_TEMP/nzsf-input" "$desc" nzsf-handoff/staged nzsf-handoff/receipt.json
+          python scripts/stage_nzsf_holdings.py "$RUNNER_TEMP/nzsf-input" "$desc" nzsf-handoff/staged "$RUNNER_TEMP/nzsf-receipt.json"
+          cmp nzsf-handoff/receipt.json "$RUNNER_TEMP/nzsf-receipt.json"
+          python scripts/stage_nzsf_holdings.py "$RUNNER_TEMP/nzsf-input" "$desc" "$RUNNER_TEMP/nzsf-replay" "$RUNNER_TEMP/nzsf-receipt.json"
+          diff -r nzsf-handoff/staged "$RUNNER_TEMP/nzsf-replay"
+          cmp nzsf-handoff/receipt.json "$RUNNER_TEMP/nzsf-receipt.json"
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('nzsf-handoff')
+          expected=json.loads((root/'nzsf-direct-equity-status.json').read_text())
+          receipt=json.loads((root/'receipt.json').read_text())
+          assert expected['results']==receipt['results']
+          assert receipt['source_observations']==2082 and receipt['nz_subset_overlap_rows']==94
+          assert receipt['canonical_eligible_rows']==0
+          assert not list(root.rglob('*.xlsx'))
+          PY
+      - name: Retain source-specific issue 75 stage, exclude workbook and index HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: nzsf-issue-75-stage-${{ github.run_id }}
+          path: nzsf-handoff/
+          if-no-files-found: error
+          retention-days: 90
