@@ -17,7 +17,7 @@ COVERAGE='ranked_top_ten_equity_weights_not_full_portfolio'
 DOCS={
   "npif": {
     "index": "https://www.blf.gov.tw/49200/49255/49323/49327/49333/lpsimplelist",
-    "url": "https://www.blf.gov.tw/media/smwlm0zo/111%E4%B8%8B%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%AA%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
+    "url": "https://www.blf.gov.tw/media/smwlm0zo/111%E4%B8%8B%E5%8D%8A%E5%B9%B4-%E5%9C%8B%E6%B0%91%E5%B9%B4%E9%87%91%E4%BF%9D%E9%9A%AA%E5%9F%BA%E9%87%91.pdf?mediaDL=true",
     "record": "smwlm0zo:2022-H2"
   }
 }
@@ -161,30 +161,23 @@ def extract_equity(pdf,page):
     if re.findall(r'(?<!\d)\d{1,3}\.\d{2}(?!\d)',cropped)!=[n[0] for n in left]:raise StageError('crop values differ from actual bounding boxes')
     return cropped
 def acquire(root):
-    root.mkdir(parents=True,exist_ok=True); lp=root/'requests.json'
-    if lp.exists():
-        log=json.loads(lp.read_text())
-        if len(log)==2 and all((root/f'{d}.pdf').exists() and (root/f'{d}-facts.json').exists() and sha256_bytes((root/f'{d}.pdf').read_bytes())==json.loads((root/f'{d}-facts.json').read_text())['source_sha256'] for d in DOCS):
-            return
-        raise StageError('existing incomplete request ledger: preserve; no automatic repeated acquisition')
-    log=[]; writej(lp,log)
-    def fetch(uri,cap):
-        if uri not in [LICENSE]+[d['url'] for d in DOCS.values()] or len(log)>=2:raise StageError('request budget/allowlist')
-        entry=dict(url=uri,method='GET');log.append(entry);writej(lp,log)
-        p=subprocess.run(['curl','--fail','--silent','--show-error','--connect-timeout','12','--max-time','45','--max-filesize',str(cap),'-A','CapitalSignal public-data acquisition (bounded)',uri],capture_output=True,check=False,timeout=50)
-        entry.update(curl_exit=p.returncode,bytes=len(p.stdout),sha256=sha256_bytes(p.stdout));writej(lp,log)
-        if p.returncode or not 0<len(p.stdout)<=cap:raise StageError('source GET failed or exceeded bound: '+p.stderr.decode(errors='replace')[:300])
-        entry['http_status']=200;writej(lp,log);time.sleep(1);return p.stdout
-    lic=fetch(LICENSE,1_000_000)
-    lt=compact(html.unescape(re.sub(r'<[^>]+>',' ',lic.decode('utf-8','strict'))))
-    if not all(x in lt for x in ('勞動基金運用局網站上刊載之所有資料與素材','政府資料開放授權條款-第1版','開發各種產品或服務','應註明出處')):
-        raise StageError('publisher open-licence grant not confirmed')
-    (root/'license.html').write_bytes(lic)
-    for k,d in DOCS.items():
-        raw=fetch(d['url'],12*1024*1024)
-        if not raw.startswith(b'%PDF-'):raise StageError('not PDF; stop')
-        (root/f'{k}.pdf').write_bytes(raw)
-        writej(root/f'{k}-facts.json',dict(source_record_id=d['record'],source_url=d['url'],source_catalog_url=d['index'],source_sha256=sha256_bytes(raw),source_bytes=len(raw),license_page_sha256=sha256_bytes(lic),license_url=LICENSE,retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat(),portfolio_as_of_date=ASOF,source_document_publication_date=PUBLISHED))
+    # Recovery only: consume verified initial artifact, do not re-fetch license
+    # or wrong path; one corrected public catalogue PDF URL GET is permitted.
+    lp=root/'requests.json'
+    log=json.loads(lp.read_text())
+    lic=(root/'license.html').read_bytes()
+    d=DOCS['npif']
+    if len(log)!=2 or log[0]['url']!=LICENSE or sha256_bytes(lic)!=log[0]['sha256'] or log[1]['url']!=d['url'].replace('%E9%9A%AA','%E9%AA%AA') or log[1]['sha256']!='466cc1d78021fd5a9d0dc833685fecb5094deb32fb247923bc84aeae703fe566':
+        raise StageError('exact prior artifact ledger mismatch; no retry')
+    entry=dict(url=d['url'],method='GET',recovery_reason='corrected deterministic URL transcription typo from official catalogue')
+    log.append(entry);writej(lp,log)
+    p=subprocess.run(['curl','--fail','--silent','--show-error','--connect-timeout','12','--max-time','45','--max-filesize',str(12*1024*1024),'-A','CapitalSignal public-data acquisition (bounded)',d['url']],capture_output=True,check=False,timeout=50)
+    raw=p.stdout;entry.update(curl_exit=p.returncode,bytes=len(raw),sha256=sha256_bytes(raw));writej(lp,log)
+    if p.returncode or not 0<len(raw)<=12*1024*1024:raise StageError('corrected source GET failed or exceeded bound')
+    entry['http_status']=200;writej(lp,log)
+    if not raw.startswith(b'%PDF-'):raise StageError('corrected public path not PDF; stop')
+    (root/'npif.pdf').write_bytes(raw)
+    writej(root/'npif-facts.json',dict(source_record_id=d['record'],source_url=d['url'],source_catalog_url=d['index'],source_sha256=sha256_bytes(raw),source_bytes=len(raw),license_page_sha256=sha256_bytes(lic),license_url=LICENSE,retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat(),portfolio_as_of_date=ASOF,source_document_publication_date=PUBLISHED))
 def stage(root):
     out=root/'staged';receipts=[]
     for key,d in DOCS.items():
