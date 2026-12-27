@@ -15,7 +15,7 @@ try:
     import duckdb
     from materialize_ownership_archive_delta import (
         FirmCoverHold, PositionIdentityError, ReportedIdentifierConflict, exact_positions, snapshot_acceptance_coverage,
-        stage, verify_firm_cover,
+        reported_nport_predecessor, stage, verify_firm_cover,
     )
     from verify_ownership_snapshot import open_snapshot_reader
 except ModuleNotFoundError as exc:
@@ -38,7 +38,7 @@ def submission(form, xml, accession=ACCESSION):
     ).encode()
 
 
-def write_archive(root, raw, accession=ACCESSION):
+def write_archive(root, raw, accession=ACCESSION, *, form="13F-HR"):
     data = gzip.compress(raw, mtime=0)
     name = f"history/raw/{accession}.txt.gz"
     shard = root / "source.tar"
@@ -48,7 +48,7 @@ def write_archive(root, raw, accession=ACCESSION):
         archive.addfile(member, BytesIO(data))
     pin = sha256(shard.read_bytes()).hexdigest()
     record = {"accession": accession, "cik": "0000000123", "name": "Test Advisor",
-              "form": "13F-HR", "filing_date": "2026-05-27", "source": SOURCE.replace(ACCESSION, accession),
+              "form": form, "filing_date": "2026-05-27", "source": SOURCE.replace(ACCESSION, accession),
               "raw_file": name, "raw_bytes": len(raw), "archive_bytes": len(data),
               "status": "archived", "sha256": sha256(raw).hexdigest(),
               "release_asset_sha256": pin}
@@ -68,6 +68,53 @@ def firm_cover(count="1", value="383", report="13F HOLDINGS REPORT", managers="0
 
 
 class ArchiveDeltaMaterializationTests(unittest.TestCase):
+    def test_reported_nport_predecessor_uses_only_the_primary_header(self):
+        prior = "0000000123-26-000002"
+        direct = f"<accessionNumber>{prior}</accessionNumber>"
+        def xml(header):
+            return submission("NPORT-P/A", '<edgarSubmission xmlns="urn:nport">'
+                              f"<headerData>{header}</headerData><formData>{direct}</formData>"
+                              "</edgarSubmission>")
+        self.assertEqual(reported_nport_predecessor(xml(direct), ACCESSION), prior)
+        self.assertIsNone(reported_nport_predecessor(xml(""), ACCESSION))
+        for header in (direct * 2, f"<accessionNumber>{ACCESSION}</accessionNumber>",
+                       "<accessionNumber>bad accession</accessionNumber>", "<accessionNumber/>"):
+            with self.subTest(header=header), self.assertRaisesRegex(PositionIdentityError, "N-PORT predecessor"):
+                reported_nport_predecessor(xml(header), ACCESSION)
+
+    def test_nport_explicit_predecessor_survives_archive_receipt_and_replay(self):
+        amendment = "0000000123-26-000002"
+        invalid = "0000000123-26-000003"
+        body = ("<formData><repPdDate>2026-03-31</repPdDate><seriesId>S000000123</seriesId>"
+                "<seriesName>Example Fund</seriesName><invstOrSecs><invstOrSec>"
+                f"<name>Example</name><cusip>{CUSIP}</cusip><balance>7</balance><units>NS</units>"
+                "<assetCat>EC</assetCat><curCd>USD</curCd><valUSD>383</valUSD>"
+                "</invstOrSec></invstOrSecs></formData>")
+        def raw(form, accession, reference=None):
+            declaration = f"<accessionNumber>{reference}</accessionNumber>" if reference else ""
+            return submission(form, f"<edgarSubmission><headerData>{declaration}</headerData>{body}"
+                              "</edgarSubmission>", accession)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger, shards = {}, {}
+            for form, accession, reference in (("NPORT-P", ACCESSION, None), ("NPORT-P/A", amendment, ACCESSION),
+                                                ("NPORT-P/A", invalid, invalid)):
+                folder = root / accession
+                folder.mkdir()
+                rows, raw_shards = write_archive(folder, raw(form, accession, reference), accession, form=form)
+                ledger.update(rows)
+                shards.update(raw_shards)
+            out = root / "snapshot"
+            receipt = stage({}, ledger, shards, "2025-12-31", {PORTFOLIO}, out)
+            self.assertEqual(receipt["unchanged_on_replay"], {"fund": 2})
+            self.assertNotIn("reported_predecessor_accession", receipt["filing_evidence"][ACCESSION])
+            self.assertEqual(receipt["filing_evidence"][amendment]["reported_predecessor_accession"], ACCESSION)
+            self.assertIn("invalid N-PORT predecessor", receipt["unresolved_position_identity"][invalid]["reason"])
+            sidecar = (out / "archive-source-evidence.json").read_bytes()
+            self.assertEqual(sha256(sidecar).hexdigest(), receipt["archive_source_evidence_sha256"])
+            self.assertEqual(json.loads(sidecar)["filing_evidence"][amendment]["reported_predecessor_accession"],
+                             ACCESSION)
+
     def test_firm_cover_compares_exact_dollars_count_and_reporting_scope(self):
         for cover, reasons in (
             (firm_cover(), []),

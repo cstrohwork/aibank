@@ -236,8 +236,22 @@ def verify_firm_cover(raw, form, source_rows, source_usd):
     return proof
 
 
+def reported_nport_predecessor(raw, accession):
+    """Read the amendment's explicitly named predecessor from the primary header."""
+    primary, = [xml for kind, xml in documents(raw) if kind == "NPORT-P/A"]
+    nodes = ElementTree.fromstring(primary).findall("./{*}headerData/{*}accessionNumber")
+    if not nodes:
+        return None
+    if len(nodes) != 1:
+        raise PositionIdentityError("ambiguous N-PORT predecessor accession in the primary header")
+    literal = (nodes[0].text or "").strip()
+    if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", literal) or literal == accession:
+        raise PositionIdentityError("invalid N-PORT predecessor accession in the primary header")
+    return literal
+
+
 def source_document(archive, record, evidence, normalizer_root, floor, *, denomination_evidence=None,
-                    firm_cover_evidence=None):
+                    firm_cover_evidence=None, lineage_evidence=None):
     member = archive.getmember(record["raw_file"])
     with archive.extractfile(member) as compressed, gzip.GzipFile(fileobj=compressed) as submission:
         raw = submission.read(record["raw_bytes"] + 1)
@@ -257,6 +271,10 @@ def source_document(archive, record, evidence, normalizer_root, floor, *, denomi
         cover = verify_firm_cover(raw, doc["form"], count, value)
         if firm_cover_evidence is not None:
             firm_cover_evidence.update(cover)
+    if doc["form"] == "NPORT-P/A":
+        predecessor = reported_nport_predecessor(raw, record["accession"])
+        if lineage_evidence is not None:
+            lineage_evidence["reported_predecessor_accession"] = predecessor
     doc["filing_date"] = evidence["public_filing_date"]
     doc["accepted_at"] = evidence["accepted_at"]
     prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()
@@ -335,10 +353,12 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         family = record["family"]
                         denominations = []
                         cover = {}
+                        lineage = {}
                         try:
                             doc, totals, adjusted, recovered = source_document(
                                 archive, after[accession], record, root / "normalize", start,
-                                denomination_evidence=denominations, firm_cover_evidence=cover)
+                                denomination_evidence=denominations, firm_cover_evidence=cover,
+                                lineage_evidence=lineage)
                         except FirmCoverHold as error:
                             identity_holds[accession] = {**record, "reason": str(error), "firm_cover": error.evidence}
                             continue
@@ -364,7 +384,7 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         evidence[accession] = {**record, "canonical_sha256": totals[0], "position_rows": totals[1],
                                                "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted,
                                                "recovered_reported_isin_ordinals": recovered,
-                                               "reported_denomination_evidence": denominations}
+                                               "reported_denomination_evidence": denominations, **lineage}
                         if cover:
                             evidence[accession]["firm_cover"] = cover
             if not evidence:
