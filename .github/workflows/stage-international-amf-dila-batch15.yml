@@ -1,0 +1,151 @@
+name: Stage DILA AMF fifteenth anchored source batch
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch15.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-france-dila-batch15-20261224-r27'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch14-recovery-issue75-stage-51532710185
+          run-id: 51532710185
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Verify corrected predecessor metadata chain and source contract
+        run: |
+          set -euo pipefail
+          mkdir amf-handoff
+          cp "$RUNNER_TEMP/prior-dila/first-index.json" amf-handoff/first-index.json
+          cp "$RUNNER_TEMP/prior-dila/second-index.json" amf-handoff/second-index.json
+          cp "$RUNNER_TEMP/prior-dila/third-index.json" amf-handoff/third-index.json
+          cp "$RUNNER_TEMP/prior-dila/fourth-index.json" amf-handoff/fourth-index.json
+          cp "$RUNNER_TEMP/prior-dila/fifth-index.json" amf-handoff/fifth-index.json
+          cp "$RUNNER_TEMP/prior-dila/sixth-index.json" amf-handoff/sixth-index.json
+          cp "$RUNNER_TEMP/prior-dila/seventh-index.json" amf-handoff/seventh-index.json
+          cp "$RUNNER_TEMP/prior-dila/eighth-index.json" amf-handoff/eighth-index.json
+          cp "$RUNNER_TEMP/prior-dila/ninth-index.json" amf-handoff/ninth-index.json
+          cp "$RUNNER_TEMP/prior-dila/tenth-index.json" amf-handoff/tenth-index.json
+          cp "$RUNNER_TEMP/prior-dila/eleventh-index.json" amf-handoff/eleventh-index.json
+          cp "$RUNNER_TEMP/prior-dila/prior-index.json" amf-handoff/twelfth-index.json
+          cp "$RUNNER_TEMP/prior-dila/prior-index.json" amf-handoff/thirteenth-index.json
+          cp "$RUNNER_TEMP/prior-dila/index.json" amf-handoff/prior-index.json
+          echo '7d2f5981b45d2f8cf2c520b97f93ba455816c6435119c5962cabd685a6c5868f  amf-handoff/first-index.json' | sha256sum -c -
+          echo '8bac0de7c95de8696f019ee6de4e241d2b2aa14264786bb7545fdfe6fe189145  amf-handoff/second-index.json' | sha256sum -c -
+          echo 'a2862abf907010825e7c07c8f147574a0a0b1922e30e1b61a9457d64083826ab  amf-handoff/third-index.json' | sha256sum -c -
+          echo '896bddbf0bb570c1e94371072fcd0b2854c51b1a5799b2687dec5bb980652266  amf-handoff/fourth-index.json' | sha256sum -c -
+          echo 'fa5743dee7e1b419bad0b5ac0aa2fc92906b3cde7fdfbf6407a57812654f8241  amf-handoff/fifth-index.json' | sha256sum -c -
+          echo '565f3cf3b7f73d9bf1d2a638eef86163f6a42eaf981c6cf77c3d5000ac77a681  amf-handoff/sixth-index.json' | sha256sum -c -
+          echo 'a16bb9836a0afffe4846971efdd4ae8f090933abe0fa1f9cc5a61b7b781acc9b  amf-handoff/seventh-index.json' | sha256sum -c -
+          echo '3522dc4aa715d460429f3be32af3ca554b45803da4e1cdac60ce09c64e723c18  amf-handoff/eighth-index.json' | sha256sum -c -
+          echo 'ddd9720dfde50de32007d9b04e7469062f2e28069f9fde8c9df9a1e6e074ad79  amf-handoff/ninth-index.json' | sha256sum -c -
+          echo 'd433821813faede17e1683d6ee16317f7e3e4d3f601e9f0110ee00817db24b4a  amf-handoff/tenth-index.json' | sha256sum -c -
+          echo 'cdddf15a743a42a3bacd4b51be1cb310983ba00633e83926836e4940e11b81f1  amf-handoff/eleventh-index.json' | sha256sum -c -
+          echo '2aa8252594b38dccb5be3af51a347607a2023ba82a8e3f414c6548da7f5cd07e  amf-handoff/twelfth-index.json' | sha256sum -c -
+          echo '99e64b860fe118861732e837554bfb92fa51c113543ad2336d6b2989dde7cca9  amf-handoff/thirteenth-index.json' | sha256sum -c -
+          echo 'e74108b253000636c8ebe2b9be4f97b5ce9872757f2d00dafd50dca4a26b1ffd  amf-handoff/prior-index.json' | sha256sum -c -
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Bounded serial acquisition, exclude all 148 predecessor IDs
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,time
+          import fetch_amf_dila_threshold as f
+          p=Path('amf-handoff')
+          original=f.get; calls=[]; start=time.monotonic()
+          def measured(url):
+              calls.append(url)
+              assert len(calls)<=12
+              return original(url)
+          try:
+              with patch.object(f,'get',side_effect=measured):
+                  r=f.batch(p,offset=147,limit=12,prior_index=p/'prior-index.json',
+                            earlier_indexes=(p/'first-index.json',p/'second-index.json',p/'third-index.json',p/'fourth-index.json',p/'fifth-index.json',p/'sixth-index.json',p/'seventh-index.json',p/'eighth-index.json',p/'ninth-index.json',p/'tenth-index.json',p/'eleventh-index.json',p/'twelfth-index.json',p/'thirteenth-index.json'))
+          finally:
+              (p/'budget.json').write_text(json.dumps({'logical_requests':len(calls),'catalogue_queries':sum('/records?' in u for u in calls),'document_requests':sum('/records?' not in u for u in calls),'duration_seconds':round(time.monotonic()-start,3),'max_source_attempts':len(calls)*2,'max_bytes_each':f.MAX_BYTES,'raw_pdf_bytes':sum(x.stat().st_size for x in p.glob('*.pdf'))},indent=2)+'\n')
+          assert all(x['status']=='staged' for x in r['results']), 'partial result; source bytes and provenance retained, recover offline only'
+          PY
+      - name: Offline replay and integrity
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f amf-handoff/receipt.json
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          from tempfile import TemporaryDirectory
+          import hashlib,json,shutil
+          import fetch_amf_dila_threshold as f
+          p=Path('amf-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          results=r['results']
+          b=json.loads((p/'budget.json').read_text())
+          assert r['anchor']['excluded_anchor_id']=='653692_20261105'
+          assert len(r['anchor']['previous_ids'])==148
+          assert not {x['source_record_id'] for x in results}&set(r['anchor']['previous_ids'])
+          assert 0<len(results)<=11 and b['logical_requests']<=12 and b['catalogue_queries']==1 and b['document_requests']==len(results)
+          assert hashlib.sha256((p/'index.json').read_bytes()).hexdigest()==r['index_sha256']
+          for x in results:
+              if x['status']!='staged':
+                  continue
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              m=json.loads((d/'manifest.json').read_text())
+              assert hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()==x['manifest_sha256']
+              for n,e in m['files'].items():
+                  data=(d/n).read_bytes()
+                  assert len(data)==e['bytes'] and hashlib.sha256(data).hexdigest()==e['sha256']
+                  if e['rows'] is not None: assert len(data.splitlines())==e['rows']
+              doc=json.loads((d/'source_documents.jsonl').read_text())
+              assert doc['source_record_id']==x['source_record_id'] and doc['source_index_sha256']==r['index_sha256']
+              rows=[json.loads(a) for a in (d/'positions.jsonl').read_text().splitlines()]
+              assert all(a['shares'] is None and a['trade_date'] is None and a['portfolio_as_of_date'] is None and a['original_public_filing_date'] is None and a['latest_position_specific_amendment_date'] is None and a['ultimate_parent_id'] is None and a['native_currency'] is None and a['market_value'] is None and a['reported_share_class'] is None and a['voting_rights'] is None and a['aggregation_eligibility'].startswith('withheld_nonadditive') for a in rows)
+          replay_count=0
+          if all(x['status']=='staged' for x in results):
+              with TemporaryDirectory() as tmp:
+                  target=Path(tmp)/'replay'; target.mkdir()
+                  for k in p.glob('*'):
+                      if k.is_file() and (k.suffix=='.pdf' or k.suffix=='.json'):
+                          shutil.copy2(k,target/k.name)
+                  with patch.object(f,'get',side_effect=AssertionError('source re-fetch forbidden')):
+                      t=f.batch(target,offset=147,limit=12,prior_index=target/'prior-index.json',
+                                earlier_indexes=(target/'first-index.json',target/'second-index.json',target/'third-index.json',target/'fourth-index.json',target/'fifth-index.json',target/'sixth-index.json',target/'seventh-index.json',target/'eighth-index.json',target/'ninth-index.json',target/'tenth-index.json',target/'eleventh-index.json',target/'twelfth-index.json',target/'thirteenth-index.json'))
+                  assert t==r
+                  for orig in (p/'staged').rglob('*'):
+                      if orig.is_file():
+                          assert orig.read_bytes()==(target/orig.relative_to(p)).read_bytes()
+                  replay_count=len(results)
+          status={'source':'DILA/AMF public category 023000 threshold notices','prior_artifacts':[17645714018,17696128308,17702140431,17707019586,17711037163,17716351360,17719568203,17724250477,17727184596,17732160285,17735622455,17737074181,17742621492,17745243442],'prior_partial_artifact':17705004693,'superseded_artifacts':[17709659401,17715975465,17719772097,17723661191,17732020016,17734318321,17739115732,17741338004,17744629317],'source_category_document_denominator':r['source_category_document_denominator'],'anchor':r['anchor'],'budget':b,'canonical_eligible':0,'canonical_merge_performed':False,'offline_replayed_manifests':replay_count,'license':'DILA Open Licence, attribution, correction and privacy duties; no individual personal holder data onward dissemination','results':results}
+          (p/'amf-batch15-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - name: Retain bounded source staging evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch15-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: error
+          retention-days: 90

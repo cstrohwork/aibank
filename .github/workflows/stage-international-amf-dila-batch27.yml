@@ -1,0 +1,59 @@
+name: FR DILA batch27 same-raw and bounded disjoint source stage
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch27.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-stage:
+    if: github.head_ref == 'international-france-dila-batch27-20261225-r39'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch26-restatement-issue75-stage-51861654435
+          run-id: 51861654435
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Immutable predecessor correction from exact raw only
+        run: PYTHONPATH=scripts python scripts/stage_amf_dila_batch27.py restate "$RUNNER_TEMP/prior-dila" amf-restatement
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch26-r39-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-restatement/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Bounded disjoint source stage and exact offline replay
+        run: PYTHONPATH=scripts python scripts/stage_amf_dila_batch27.py acquire "$RUNNER_TEMP/prior-dila" amf-handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amf-dila-batch27-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: warn
+          retention-days: 90
