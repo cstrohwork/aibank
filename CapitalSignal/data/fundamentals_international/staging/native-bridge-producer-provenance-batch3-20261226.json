@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "purpose": "Exact original producer-stage Git blob and row count provenance, nonadditive subset of existing roster; not SEC original bytes",
+  "pins": {
+    "roster": "728eabc1991a6f2f521e924be86b6c852fcbc1ef",
+    "bridge": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+    "prior_receipt": "9e960ff89bc63045fd5a4a620b9abe557780cc82"
+  },
+  "summary": {
+    "attempted": 8,
+    "matched": 8,
+    "matched_rows": 393,
+    "elapsed_ms": 816,
+    "prior_matched_issuers": 11,
+    "prior_matched_rows": 514,
+    "new_upstream_requests": 0,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0
+  },
+  "details": [
+    {
+      "cik": "0001000184",
+      "accession": "0001104659-26-020058",
+      "expected_rows": 44,
+      "expected_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "producer_commit": "1c1351af1da25f2c42cc48844354d7c06b2b6bad",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001000184/0001104659-26-020058.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-7981453904",
+      "actual_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "actual_rows": 44,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One German foreign SEC issuer with confirmed filtered-cache gap; not German/global coverage."
+      }
+    },
+    {
+      "cik": "0001033767",
+      "accession": "0001193125-26-193757",
+      "expected_rows": 52,
+      "expected_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "producer_commit": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8033476241",
+      "actual_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "actual_rows": 52,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Taiwan SEC foreign issuer; no market coverage assertion."
+      }
+    },
+    {
+      "cik": "0001089113",
+      "accession": "0001089113-26-000010",
+      "expected_rows": 35,
+      "expected_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "producer_commit": "4184ed996c07386d6a11ad6de5f10ae944f7f16e",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001089113/0001089113-26-000010.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8025679389",
+      "actual_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "actual_rows": 35,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One UK banking issuer; not UK or global coverage."
+      }
+    },
+    {
+      "cik": "0001121404",
+      "accession": "0001628280-26-008403",
+      "expected_rows": 42,
+      "expected_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "producer_commit": "1ec807961d0d55d3570c69a67e3bd1d7a8d8e0d8",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8013697926",
+      "actual_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "actual_rows": 42,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One foreign SEC registrant; 2025 annual filing with reported 2024/2023 comparative columns."
+      }
+    },
+    {
+      "cik": "0001140625",
+      "accession": "0001140625-26-000013",
+      "expected_rows": 53,
+      "expected_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "producer_commit": "0a427c9302b0ad474cd9fd042d497a334a7f3f0d",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001140625/0001140625-26-000013.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8030342239",
+      "actual_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "actual_rows": 53,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Norway-domiciled SEC foreign issuer; no market coverage assertion."
+      }
+    },
+    {
+      "cik": "0001395064",
+      "accession": "0001395064-26-000177",
+      "expected_rows": 62,
+      "expected_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "producer_commit": "323fc27a7b40573ca4eb1d29c9e64ae95acfe6ab",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001395064/0001395064-26-000177.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8040062539",
+      "actual_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "actual_rows": 62,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Japanese foreign SEC issuer; issuer labels fiscal year ended March 2026 as FY2025; staged year is fiscal end calendar year consistent with existing bridge."
+      }
+    },
+    {
+      "cik": "0001612042",
+      "accession": "0001193125-26-046590",
+      "expected_rows": 54,
+      "expected_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "producer_commit": "4c4d6ab53fb4bc8c5140671cf0f857dcd2d5b948",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001612042/0001193125-26-046590.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8027287296",
+      "actual_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "actual_rows": 54,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Danish SEC foreign issuer, no market coverage assertion."
+      }
+    },
+    {
+      "cik": "0001639920",
+      "accession": "0001628280-26-006874",
+      "expected_rows": 51,
+      "expected_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "producer_commit": "cbdfada8866fb5213147f1fe948a5958c0f703cc",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001639920/0001628280-26-006874.json",
+      "producer_comment": "https://github.com/cstrohwork/aibank/issues/57#issuecomment-8028864384",
+      "actual_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "actual_rows": 51,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Luxembourg-domiciled SEC foreign issuer; no market coverage assertion."
+      }
+    }
+  ],
+  "limitations": [
+    "No actual raw SEC filing digest, independent source authenticity, complete submissions chronology or canonical SQL admission verified. Source inventory is producer metadata only.",
+    "No new upstream requests. Keep existing admission holds and separate corrected vintage records."
+  ]
+}
