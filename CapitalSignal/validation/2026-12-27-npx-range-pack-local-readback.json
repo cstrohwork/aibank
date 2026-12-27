@@ -1,0 +1,51 @@
+{
+  "scope": "Actual published raw-derived v2 p00 reader, nonproduction range-addressable issuer ballot pack. Entire 102,723 mapped row parity to SQLite, missing security IDs excluded explicitly, no new released asset or hosted route.",
+  "pack_sha256": "a65a536d52dcf85965d9a546a314b4eb4db83637fdbaf2e69d7952162a35a41c",
+  "pack_bytes": 10575017,
+  "index_sha256": "df0ccad1c6a74b61c079b342f79faff96e53489e514c33f592de85f705b6796e",
+  "index_bytes": 1522719,
+  "source_reader_sha256": "942d4e6f897cf8cab01b38935f575b13bdb9ab4913ad8d263d7336126153caf2",
+  "partitions": [
+    0
+  ],
+  "partition_count": 64,
+  "rows_verified": 102723,
+  "unmapped_security_rows_excluded": 741,
+  "groups": 5669,
+  "pages": 5742,
+  "issuer_probes": {
+    "NVDA": {
+      "rows": 173,
+      "bounded_range_pages": 2,
+      "compressed_transfer_bytes": 13497
+    },
+    "KDP": {
+      "rows": 86,
+      "bounded_range_pages": 1,
+      "compressed_transfer_bytes": 5922
+    }
+  },
+  "verification_seconds": 5.641,
+  "actual_github_range_probe": {
+    "asset": "https://github.com/cstrohwork/aibank/releases/download/npx-partition-candidate-52136029223-1/npx-read-p00.sqlite.gz",
+    "status": 206,
+    "content_range": "bytes 0-127/22858851",
+    "exact_128_bytes": true,
+    "cors_header_observed": false
+  },
+  "published_reader_asset_snapshot": {
+    "count": 44,
+    "compressed_bytes": 1015119120
+  },
+  "host_constraints_sources": [
+    "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+    "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+    "https://developers.cloudflare.com/d1/platform/limits/",
+    "https://developers.cloudflare.com/workers/platform/limits/"
+  ],
+  "limitations": [
+    "Pack proof is single shard, one primary issuer-ballot scope. Complete cross-shard pack materialization, issuer/investor/topic multidimensional routing, entity directory and filing-ledger hosting not complete.",
+    "No approved production origin proxy, access entitlement, rate limit or rollback verification. Range GET to whole gzip is transport proof only; independently compressed frames are queryable.",
+    "Do not put >1GB reader asset data on Pages or 64 new free D1 databases; preserve existing ownership/fundamental capacity."
+  ]
+}
