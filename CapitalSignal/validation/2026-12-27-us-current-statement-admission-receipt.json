@@ -1,0 +1,687 @@
+{
+  "as_of": "2026-12-27",
+  "candidate_methods": {
+    "reported": 736,
+    "reported_discrete": 12
+  },
+  "code_pins": {
+    "scripts/ingest_sp1500_fundamentals.py": {
+      "bytes": 32519,
+      "git_blob": "3c42841c58903f4aab744dc015a37f16d2b3b6bb",
+      "sha256": "f299ba4f15eb669c234f3d49491b7ebca2172b988c355edd5d32e118e1717979"
+    },
+    "scripts/prepare_us_fundamental_statement_handoff.py": {
+      "bytes": 18692,
+      "git_blob": "523b39b17417b6c59855cd4f336c16f1841f0ffb",
+      "sha256": "6bc980fa6beeed0b0179ba56e68fd5a6fbc21933fa157b856384cbb80aabca2f"
+    },
+    "scripts/security_fundamentals_db.py": {
+      "bytes": 96243,
+      "git_blob": "9695026ab1c2b0fc12e259d93bd4f21c33508e2d",
+      "sha256": "e1c9be80a0562f1683fdc5345f03a0e97c8364effd3b42b3415b9595e525ef76"
+    },
+    "tests/test_prepare_us_fundamental_statement_handoff.py": {
+      "bytes": 8672,
+      "git_blob": "740917ada86f068c7d560e2c9132d0512524320c",
+      "sha256": "39d19ad55bb65435a4d5de7c82847c802eef724e6dd07bc9c54f507aa95710bd"
+    }
+  },
+  "cohorts": [
+    {
+      "bytes": 268289,
+      "ciks": [
+        "0000064040",
+        "0000320193",
+        "0001045810",
+        "0001418135"
+      ],
+      "counts": {
+        "candidate": 218,
+        "review_hold": 27,
+        "source_hold": 75
+      },
+      "git_blob": "091cc5bb4918237b4f31385b68dc4631be22c7e1",
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-01.json",
+      "sha256": "565eda303b53907a67b4866a9f0925b90ad1f67751a5602fea727f4c59828556"
+    },
+    {
+      "bytes": 239841,
+      "ciks": [
+        "0000106535",
+        "0001219601",
+        "0001579298",
+        "0001805284"
+      ],
+      "counts": {
+        "candidate": 177,
+        "review_hold": 18,
+        "source_hold": 125
+      },
+      "git_blob": "bb8feb262a5eacbba5bc44e646bfa21f59c8f6c1",
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-02.json",
+      "sha256": "9182fed0166db6d1e87c5c5c68a6a7d8545c70ae7e112c67c476c98695c5d135"
+    },
+    {
+      "bytes": 241901,
+      "ciks": [
+        "0000046080",
+        "0000864749",
+        "0000912595",
+        "0001056696"
+      ],
+      "counts": {
+        "candidate": 179,
+        "review_hold": 17,
+        "source_hold": 124
+      },
+      "git_blob": "948266219b863a19bae7f1f235019c9315c0a3ef",
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-03.json",
+      "sha256": "e81ff0397e011ae7d4e766c29a9fa1c7302dd61e9a47b30986c81aca0e86a263"
+    },
+    {
+      "bytes": 238251,
+      "ciks": [
+        "0000008818",
+        "0000822818",
+        "0001025378",
+        "0001474735"
+      ],
+      "counts": {
+        "candidate": 174,
+        "review_hold": 19,
+        "source_hold": 127
+      },
+      "git_blob": "622757bb4ae908706d4fd9deb6c2f5fadb4d4cb3",
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-04.json",
+      "sha256": "10d03b60ac1abca2e2b1f13c4198143c8ae92e9998b3f9afe890460f858cd903"
+    }
+  ],
+  "counts": {
+    "candidate": 748,
+    "review_hold": 81,
+    "source_hold": 451
+  },
+  "denominator": {
+    "approved_eligible_us_denominator": null,
+    "approved_global_denominator": null,
+    "candidates": 748,
+    "canonical_admitted": 0,
+    "held": 532,
+    "issuer_period_views": 32,
+    "issuers_scoped": 16,
+    "metrics_per_view": 40,
+    "other_prepared_metric_issuers_not_examined_in_this_statement_lane": 444,
+    "overall_admission_backlog": "Not established; #84 owns canonical accepted denominator. Prior 5051 listed-supported metric-prep backlog is separate, not approved universe.",
+    "prior_metric_slots": 69920,
+    "prior_metric_unique_candidates": 460,
+    "rejected_batches": 0,
+    "slots": 1280,
+    "statement_slots_are_nonadditive": true,
+    "unprocessed_issuer_scope": 0
+  },
+  "distinct_issuer_accessions": 33,
+  "expected_source_tree_pins": {
+    "companyfacts": [
+      {
+        "path": "0000008818.json.gz",
+        "sha": "7403caa72a801e9af1e32420ee41fe30b83ab0a1",
+        "size": 57878
+      },
+      {
+        "path": "0000046080.json.gz",
+        "sha": "48cbaaa67c81a097c5460deddc175158b608c8e7",
+        "size": 75161
+      },
+      {
+        "path": "0000064040.json.gz",
+        "sha": "6357ae1c52bfd3b4f29d724523c1731ee3ea046a",
+        "size": 69658
+      },
+      {
+        "path": "0000106535.json.gz",
+        "sha": "a6426be2ef4c0ed4cf3be1e48093b721b51f976e",
+        "size": 63927
+      },
+      {
+        "path": "0000320193.json.gz",
+        "sha": "c9a34d05f46ad45fafc89dba81aa935ccf31165c",
+        "size": 74982
+      },
+      {
+        "path": "0000822818.json.gz",
+        "sha": "c371a021b2672c7d5caaaef0bbf56959d5eae2ce",
+        "size": 56517
+      },
+      {
+        "path": "0000864749.json.gz",
+        "sha": "73e8d19281bbee73166bfbb16db9eb0a0b86d9f5",
+        "size": 62070
+      },
+      {
+        "path": "0000912595.json.gz",
+        "sha": "a543db3663e08ef9123cbd2b8d80e3ce620acebe",
+        "size": 27621
+      },
+      {
+        "path": "0001025378.json.gz",
+        "sha": "a7af37929b04bed561b4e53cdd0460263031216f",
+        "size": 48973
+      },
+      {
+        "path": "0001045810.json.gz",
+        "sha": "ce8eea8df05d41905b0e8b722979e8cb08ad914a",
+        "size": 69355
+      },
+      {
+        "path": "0001056696.json.gz",
+        "sha": "19cad6a461866035e791de3f927b2a7e8f5be006",
+        "size": 51227
+      },
+      {
+        "path": "0001219601.json.gz",
+        "sha": "e8e0d21b9658c7009fdaa52ffbb0c18a0952dcbb",
+        "size": 56875
+      },
+      {
+        "path": "0001418135.json.gz",
+        "sha": "d789dd98eaf10f2d0beff80265ede53840482173",
+        "size": 63052
+      },
+      {
+        "path": "0001474735.json.gz",
+        "sha": "3702505344fe997fbe4709aeca6afbf394b5adf2",
+        "size": 58150
+      },
+      {
+        "path": "0001579298.json.gz",
+        "sha": "fc3b4e03cb6e283a5e7657ef62b949ac3fd4ef39",
+        "size": 49668
+      },
+      {
+        "path": "0001805284.json.gz",
+        "sha": "862f1a9317d0148771102b627595c119df12f561",
+        "size": 13867
+      }
+    ],
+    "filed_statements": [
+      {
+        "path": "0000064040.json",
+        "sha": "d35708e4c830180893b17c6084b330cae62ad326",
+        "size": 187094
+      },
+      {
+        "path": "0000320193.json",
+        "sha": "5b30cb5cb68db2efd31d134d947af9594e20a62f",
+        "size": 182839
+      },
+      {
+        "path": "0001045810.json",
+        "sha": "8f499ea94d481f74baebe05fa10cb26d43b39843",
+        "size": 180618
+      },
+      {
+        "path": "0001418135.json",
+        "sha": "627a3602c0bf4c5af65f4224a1178e8b5b7057c9",
+        "size": 204512
+      }
+    ]
+  },
+  "forecast": {
+    "Dec31": "At risk: release owner and independent QA must validate/admit bounded candidates; current lane has 0 accepted, 532 held slots. No date assurance.",
+    "Jan26_and_Jan31": "Preserve international gating; high risk until integration and independent QA complete; no international acquisition here.",
+    "Jan5": "At risk until approved denominator/source freeze and retained current-source coverage verified."
+  },
+  "hold_reasons": {
+    "mixed_ytd_filing_vintages_review": 71,
+    "normalizer_unavailable_missing_or_ambiguous": 451,
+    "proxy_10k_value_disagreement": 1,
+    "retained_filed_table_row_requires_context_review": 6,
+    "scope_change_or_other_derivation_requires_review": 3
+  },
+  "issuer_periods": {
+    "0000008818": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2024-12-29"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 21,
+          "review_hold": 5,
+          "source_hold": 14
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0000046080": {
+      "annual": {
+        "counts": {
+          "candidate": 29,
+          "source_hold": 11
+        },
+        "days_since_period_end": 364,
+        "period_end": "2025-12-28",
+        "period_start": "2024-12-30"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "review_hold": 6,
+          "source_hold": 11
+        },
+        "days_since_period_end": 91,
+        "period_end": "2026-09-27",
+        "period_start": "2026-06-29"
+      }
+    },
+    "0000064040": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "review_hold": 2,
+          "source_hold": 11
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 4,
+          "source_hold": 14
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0000106535": {
+      "annual": {
+        "counts": {
+          "candidate": 29,
+          "source_hold": 11
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 24,
+          "review_hold": 4,
+          "source_hold": 12
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0000320193": {
+      "annual": {
+        "counts": {
+          "candidate": 31,
+          "review_hold": 1,
+          "source_hold": 8
+        },
+        "days_since_period_end": 92,
+        "period_end": "2026-09-26",
+        "period_start": "2025-09-28"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 24,
+          "review_hold": 8,
+          "source_hold": 8
+        },
+        "days_since_period_end": 183,
+        "period_end": "2026-06-27",
+        "period_start": "2026-03-29"
+      }
+    },
+    "0000822818": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "source_hold": 14
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 21,
+          "review_hold": 5,
+          "source_hold": 14
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0000864749": {
+      "annual": {
+        "counts": {
+          "candidate": 29,
+          "source_hold": 11
+        },
+        "days_since_period_end": 359,
+        "period_end": "2026-01-02",
+        "period_start": "2025-01-04"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "review_hold": 6,
+          "source_hold": 11
+        },
+        "days_since_period_end": 86,
+        "period_end": "2026-10-02",
+        "period_start": "2026-07-04"
+      }
+    },
+    "0000912595": {
+      "annual": {
+        "counts": {
+          "candidate": 16,
+          "source_hold": 24
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 16,
+          "source_hold": 24
+        },
+        "days_since_period_end": 271,
+        "period_end": "2026-03-31",
+        "period_start": "2026-01-01"
+      }
+    },
+    "0001025378": {
+      "annual": {
+        "counts": {
+          "candidate": 13,
+          "source_hold": 27
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 10,
+          "review_hold": 3,
+          "source_hold": 27
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0001045810": {
+      "annual": {
+        "counts": {
+          "candidate": 32,
+          "source_hold": 8
+        },
+        "days_since_period_end": 336,
+        "period_end": "2026-01-25",
+        "period_start": "2025-01-27"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 27,
+          "review_hold": 5,
+          "source_hold": 8
+        },
+        "days_since_period_end": 63,
+        "period_end": "2026-10-25",
+        "period_start": "2026-07-27"
+      }
+    },
+    "0001056696": {
+      "annual": {
+        "counts": {
+          "candidate": 24,
+          "source_hold": 16
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 19,
+          "review_hold": 5,
+          "source_hold": 16
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0001219601": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 19,
+          "review_hold": 5,
+          "source_hold": 16
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0001418135": {
+      "annual": {
+        "counts": {
+          "candidate": 31,
+          "review_hold": 1,
+          "source_hold": 8
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 24,
+          "review_hold": 6,
+          "source_hold": 10
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0001474735": {
+      "annual": {
+        "counts": {
+          "candidate": 30,
+          "review_hold": 1,
+          "source_hold": 9
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 26,
+          "review_hold": 5,
+          "source_hold": 9
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    },
+    "0001579298": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "source_hold": 14
+        },
+        "days_since_period_end": 330,
+        "period_end": "2026-01-31",
+        "period_start": "2025-02-02"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 20,
+          "review_hold": 5,
+          "source_hold": 15
+        },
+        "days_since_period_end": 57,
+        "period_end": "2026-10-31",
+        "period_start": "2026-08-02"
+      }
+    },
+    "0001805284": {
+      "annual": {
+        "counts": {
+          "candidate": 18,
+          "source_hold": 22
+        },
+        "days_since_period_end": 361,
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 14,
+          "review_hold": 4,
+          "source_hold": 22
+        },
+        "days_since_period_end": 88,
+        "period_end": "2026-09-30",
+        "period_start": "2026-07-01"
+      }
+    }
+  },
+  "main_source_revision": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+  "next": "#84 review the 748 exact witness candidates and five proxy repairs; route one proxy conflict and 71 mixed-vintage YTD holds for context reconciliation. Prefer next bounded actual-current statement cohort after lease/review, avoid duplicate metric rehearse.",
+  "parent_commit": "e9fd9c70eeeeeaea534b7cc390dfb9a013e2b8b4",
+  "parent_pr": 502,
+  "period_counts": {
+    "annual": {
+      "candidate": 415,
+      "review_hold": 5,
+      "source_hold": 220
+    },
+    "quarterly": {
+      "candidate": 333,
+      "review_hold": 76,
+      "source_hold": 231
+    }
+  },
+  "proxy_10k_disagreement_held": {
+    "annual_10k_accession": "0001437749-26-004568",
+    "annual_10k_value": 159554000,
+    "candidate_value": null,
+    "cik": "0001474735",
+    "metric": "net_income",
+    "period_end": "2025-12-31",
+    "proxy_accession": "0001104659-26-051499",
+    "proxy_value": 161400000,
+    "reason": "Exact retained Companyfacts net-income values differ; #84 reconcile original filing contexts; no selecting older or later automatically.",
+    "unit": "USD"
+  },
+  "proxy_to_10k_repaired_rows": [
+    {
+      "candidate_10k_accession": "0001045810-26-000021",
+      "cik": "0001045810",
+      "metric": "net_income",
+      "period_end": "2026-01-25",
+      "prior_proxy_accession": "0001045810-26-000036",
+      "unit": "USD",
+      "value": 120067000000
+    },
+    {
+      "candidate_10k_accession": "0001418135-26-000016",
+      "cik": "0001418135",
+      "metric": "net_income",
+      "period_end": "2025-12-31",
+      "prior_proxy_accession": "0001193125-26-177266",
+      "unit": "USD",
+      "value": 2079000000
+    },
+    {
+      "candidate_10k_accession": "0000046080-26-000011",
+      "cik": "0000046080",
+      "metric": "net_income",
+      "period_end": "2025-12-28",
+      "prior_proxy_accession": "0001193125-26-160426",
+      "unit": "USD",
+      "value": -322400000
+    },
+    {
+      "candidate_10k_accession": "0000864749-26-000015",
+      "cik": "0000864749",
+      "metric": "net_income",
+      "period_end": "2026-01-02",
+      "prior_proxy_accession": "0000864749-26-000042",
+      "unit": "USD",
+      "value": 424000000
+    },
+    {
+      "candidate_10k_accession": "0000822818-26-000009",
+      "cik": "0000822818",
+      "metric": "net_income",
+      "period_end": "2025-12-31",
+      "prior_proxy_accession": "0000822818-26-000013",
+      "unit": "USD",
+      "value": 390974000
+    }
+  ],
+  "raw_input_exact_references": 748,
+  "registry_git_blob": "15e2760aa931c940df9265668e094cb50f4a11ff",
+  "reproduction": {
+    "per_cohort": "python scripts/prepare_us_fundamental_statement_handoff.py --cache CapitalSignal/data/fundamentals --pins /tmp/us-statement-pins.json --as-of 2026-12-27 --revision ec13ce417b9476c2d3e2735897d23bf992ec87c3 [--cik CIK for each cohort ciks] --output /tmp/cohort.json; compare exact SHA256 to cohort receipt. Reuse same output path for deterministic immutability check.",
+    "setup": "At exact main source revision obtain authorized retained paths pinned above; use code pins from this PR and exact main root scripts. Write expected_source_tree_pins JSON to /tmp/us-statement-pins.json. No acquisition.",
+    "test": "python -m unittest discover -s tests -p test_prepare_us_fundamental_statement_handoff.py -v"
+  },
+  "schema_version": 1,
+  "source_trees": {
+    "companyfacts": "a74c7bc994a90bf4a6bd850b24d6b09c1adb0890",
+    "filed_statements": "6eb2ec544db2e192e912e655873e32a76c2bf281"
+  },
+  "status": "candidate_handoff_for_independent_review_not_production",
+  "validation": {
+    "accepted_production_throughput": null,
+    "additional_local_structural_and_raw_fact_check": {
+      "all_candidate_input_refs_exact": 748,
+      "all_slot_dispositions": 1280,
+      "canonical_admitted": 0,
+      "issuer_count": 16
+    },
+    "adversarial_tests": 9,
+    "candidate_rows_per_second_first_run": 121.09,
+    "deterministic_repeat_identical_sha256": true,
+    "elapsed_seconds_first_final_run": 6.177,
+    "elapsed_seconds_repeat_final_run": 5.901,
+    "issuer_views_per_second_first_run": 5.18,
+    "passed": 9,
+    "replay_note": "Execution time is local retained cache preparation, excludes transfer and review. Not production throughput."
+  }
+}
