@@ -165,7 +165,7 @@ def check_compact_history(view, cutoff):
         for cells in group.values():
             require(isinstance(cells, list) and len(cells) == len(periods),
                     'compact metric period alignment mismatch')
-            for cell in cells:
+            for column, cell in enumerate(cells):
                 if cell is None:
                     continue
                 require(isinstance(cell, list) and len(cell) == 5 and
@@ -175,6 +175,12 @@ def check_compact_history(view, cutoff):
                         isinstance(cell[4], list) and cell[4] and
                         all(type(index) is int and 0 <= index < len(sources)
                             for index in cell[4]), 'invalid compact observation/source index')
+                require(len(set(cell[4])) == len(cell[4]), 'duplicate compact source index')
+                if cell[3] in ('reported', 'reported_discrete') and len(cell[4]) == 1:
+                    source = sources[cell[4][0]]
+                    require(cell[0] == source[7] and cell[1] == source[8] and
+                            periods[column] == source[6],
+                            'direct history value/unit/period differs from source')
                 available += 1
     norm = view['normalized']
     require(norm['period_end'] in periods, 'normalized period missing from history')
@@ -190,6 +196,17 @@ def check_compact_history(view, cutoff):
             require(cells is not None and cells[index] is not None and
                     cells[index][0] == obs['value'] and cells[index][1] == obs['unit'],
                     'normalized value/unit differs from matching history period')
+            cell = cells[index]
+            def source_key(source):
+                return tuple('' if value is None else value for value in source[:9])
+            actual = [source_key(sources[j]) for j in cell[4]]
+            expected = [source_key([fact['accession'], fact['filed'], fact['form'],
+                                    fact['taxonomy'], fact['tag'], fact.get('start_date'),
+                                    fact['end_date'], fact['value'], fact['unit']])
+                        for fact in obs['inputs']]
+            require(len(actual) == len(expected) and
+                    all(actual.count(key) == expected.count(key) for key in actual),
+                    'normalized compact source tuple differs from selected observation lineage')
     require(available > 0, 'empty compact history')
     return {'schema': 'compact-v1', 'periods': len(periods),
             'source_records': len(sources), 'available_history_cells': available}
@@ -262,6 +279,34 @@ def check_bundle(entry, manifest, body):
                                'filed_periods': sorted({x['period_end'] for x in filed})}
     multiple = bundle['historical_fiscal_multiples']
     market = multiple['inputs']['market']
+    eps = multiple['inputs']['eps_fact']
+    require(multiple.get('cik') == market.get('cik') == eps.get('cik') == cik and
+            multiple.get('as_of') == cutoff and multiple.get('frequency') == 'annual' and
+            market.get('ticker') == entry['ticker'], 'historical multiple identity/cutoff mismatch')
+    check_filed_cutoff(multiple, cutoff)
+    require(all(valid_date(market.get(key)) for key in
+                ('price_date', 'disclosed_date', 'fiscal_period_end', 'eps_filed_date')) and
+            market['price_date'] <= market['fiscal_period_end'] <= market['disclosed_date'] <= cutoff and
+            market['fiscal_period_end'] <= market['eps_filed_date'] <= cutoff and
+            multiple.get('price_date') == market['price_date'],
+            'historical market date/cutoff mismatch')
+    require(eps.get('metric') == 'eps_diluted' and eps.get('fiscal_period') == 'FY' and
+            eps.get('end_date') == market['fiscal_period_end'] and
+            eps.get('filed') == market['eps_filed_date'] and
+            eps.get('accession') == market.get('eps_accession') and
+            eps.get('unit') == market['currency'] + '/shares' and
+            eps.get('value') == market['reported_diluted_eps'] and
+            eps.get('source_url') == f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json',
+            'historical EPS fact and disclosed input lineage mismatch')
+    for kind in ('price', 'eps'):
+        accession = market.get(kind + '_accession')
+        require(isinstance(accession, str) and re.fullmatch(r'\d{10}-\d{2}-\d{6}', accession) and
+                market.get(kind + '_source_url', '').startswith(
+                    f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/"),
+                'historical market accession/source mismatch')
+    require(all(type(market.get(key)) in (int, float) and math.isfinite(market[key]) and market[key] > 0
+                for key in ('close_price', 'reported_diluted_eps', 'weighted_average_diluted_shares')),
+            'invalid historical market inputs')
     require(multiple['basis'] == 'retrospective_fiscal_year_end_not_point_in_time_or_current'
             and market['price_date'] and market['price_source_url'] and market['eps_source_url']
             and market['weighted_average_diluted_shares'] > 0
@@ -374,6 +419,48 @@ def replay_retained(expected_bytes, directory):
                     negative_count += 1
                 else:
                     raise ValueError(f'semantic mutation accepted: {ticker}/{frequency}/{field}')
+        for mutation in ('multiple_cik', 'eps_cutoff', 'market_cutoff', 'eps_value',
+                         'price_accession', 'selected_source', 'direct_history_value'):
+            mutated = json.loads(body)
+            multiple = mutated['historical_fiscal_multiples']
+            market = multiple['inputs']['market']
+            eps = multiple['inputs']['eps_fact']
+            if mutation == 'multiple_cik':
+                multiple['cik'] = '0000000001'
+            elif mutation == 'eps_cutoff':
+                eps['filed'] = '9999-12-31'
+            elif mutation == 'market_cutoff':
+                market['disclosed_date'] = '9999-12-31'
+            elif mutation == 'eps_value':
+                eps['value'] += 1
+            elif mutation == 'price_accession':
+                market['price_accession'] = '0000000001-00-000001'
+            else:
+                view = mutated['views']['quarterly']
+                if 'statement_history' not in view:
+                    continue
+                history = view['statement_history']
+                selected = history['periods'].index(view['normalized']['period_end'])
+                if mutation == 'selected_source':
+                    cell = next(history['statements'][statement][row['metric']][selected]
+                                for statement, rows in view['normalized']['statements'].items()
+                                for row in rows if row['observation'] is not None)
+                    original = history['sources'][cell[4][0]]
+                    cell[4][0] = next(i for i, source in enumerate(history['sources'])
+                                      if source[:9] != original[:9] and i not in cell[4])
+                else:
+                    cell = next(cell for group in history['statements'].values()
+                                for cells in group.values() for i, cell in enumerate(cells)
+                                if i != selected and cell is not None and
+                                cell[3] in ('reported', 'reported_discrete') and len(cell[4]) == 1)
+                    cell[0] += 1
+            changed = json.dumps(mutated).encode()
+            try:
+                check_bundle(dict(entry, bytes=len(changed), sha256=digest(changed)), manifest, changed)
+            except ValueError:
+                negative_count += 1
+            else:
+                raise ValueError(f'semantic mutation accepted: {ticker}/{mutation}')
     return {'scope': 'offline retained bundle regression; no hosted/production claim',
             'manifest_sha256': digest(expected_bytes), 'generation': manifest['generation'],
             'transport_mode': mode, 'pilot_evidence': evidence,
