@@ -252,7 +252,9 @@ def check_bundle(entry, manifest, body):
                     'invalid filed report provenance')
         require(view['summary']['cik'] == cik and view['summary'].get('as_of') == cutoff and
                 view['summary'].get('frequency') == frequency, 'summary identity/cutoff mismatch')
-        check_filed_cutoff(view, cutoff)
+        # At the view root, 'filed' is a report collection, not a date.
+        for child in view.values():
+            check_filed_cutoff(child, cutoff)
         history_evidence = check_history(view, cutoff)
         evidence[frequency] = {'coverage': norm['coverage'], 'filed_reports': 3,
                                'history': history_evidence,
