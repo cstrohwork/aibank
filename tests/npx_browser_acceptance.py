@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Real Chromium acceptance for the isolated, checksummed governance reader."""
 from pathlib import Path
-import argparse,sys,time,json,threading,csv,io
+import argparse,sys,time,json,threading,csv,io,sqlite3
+from urllib.parse import urlsplit,parse_qs
+from npx_browser_response import exact_search_response
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -16,7 +18,10 @@ models=validate_models(a.models)
 server=create_server(models,ROOT/"CapitalSignal/corpgov")
 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 origin=f"http://127.0.0.1:{server.server_port}"
-receipt={"scope":f"actual Chromium read-only preview; {len(models)}/64 CIK partitions; not full site or production","timings_ms":{},"counts":{}}
+receipt={"scope":f"actual Chromium read-only preview; {len(models)}/64 CIK partitions; not full site or production","timings_ms":{},"counts":{},
+         "reader_pins":{str(n):d["read_database_sha256"] for n,(_,d) in models.items()},
+         "source_commit":next(iter(models.values()))[1]["source_commit"],
+         "archive_commit":next(iter(models.values()))[1]["archive_commit"]}
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=a.chrome,headless=True,args=["--no-sandbox"])
@@ -75,12 +80,33 @@ try:
    assert all("disposition" in r and "form" in r for r in filing["rows"])
    assert "unknown reporting periods shown" in page.locator("#status").inner_text()
    page.locator("#kind").select_option("security")
-   with page.expect_response(lambda r:"/api/npx/v1/search?" in r.url) as directory_response:
+   # Independent exact SQLite witness, no inferred ticker/name mapping.
+   witness=set()
+   for model_path,_ in models.values():
+    with sqlite3.connect(model_path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True) as con:
+     witness.update(con.execute("SELECT entity_id,label FROM entity_directory WHERE entity_type='security' AND label LIKE 'NVIDIA%' ORDER BY label COLLATE NOCASE,entity_id,label LIMIT 20").fetchall())
+   fold=lambda value:value.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"))
+   expected=[{"id":i,"label":name} for i,name in sorted(witness,key=lambda x:(fold(x[1]),x[0],x[1]))[:20]]
+   assert any(r["id"]=="cusip:67066G104" for r in expected),expected
+   def matches(r,kind):
+    return exact_search_response(r.url,origin,kind,"NVIDIA",method=r.request.method)
+   # Deliberately make an unrelated earlier response arrive while waiting for
+   # the exact security search. The old ANY-search predicate would resolve
+   # here to an investor response and fail the source-backed identity check.
+   with page.expect_response(lambda r:matches(r,"security")) as directory_response:
+    with page.expect_response(lambda r:matches(r,"investor")) as earlier:
+     page.locator("#investor").fill("NVIDIA")
+    assert earlier.value.status==200 and earlier.value.json()["kind"]=="investor"
+    assert "/api/npx/v1/search?" in earlier.value.url and not matches(earlier.value,"security")
     page.locator("#security").fill("NVIDIA")
    assert directory_response.value.status==200
    found=directory_response.value.json()
+   assert found["kind"]=="security" and found["rows"]==expected,(found,expected)
    assert any(r["id"]=="cusip:67066G104" for r in found["rows"])
    page.wait_for_function("Array.from(document.querySelector('#security-list').options).some(o=>o.value==='67066G104')")
+   receipt["directory_exact_request"]={k:v for k,v in parse_qs(urlsplit(directory_response.value.url).query).items()}
+   receipt["directory_earlier_unrelated_request"]={k:v for k,v in parse_qs(urlsplit(earlier.value.url).query).items()}
+   receipt["directory_rows_matching_sqlite"]=expected
    receipt["counts"]["NVIDIA directory"]=len(found["rows"])
    page.locator("#security").fill("67066G104")
   page.locator("#kind").select_option("activism")

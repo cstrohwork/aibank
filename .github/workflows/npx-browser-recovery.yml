@@ -1,0 +1,87 @@
+name: N-PX retained reader Chromium recovery
+on:
+  push:
+    branches: ['p3b/npx-governance-read-20261227']
+    paths: ['CapitalSignal/validation/npx-browser-resume.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: npx-partitioned-candidate
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/npx_*.py
+            /scripts/npx_voting.sql
+            /scripts/sec_history.py
+            /tests/npx_browser_acceptance.py
+            /tests/npx_browser_response.py
+            /tests/test_npx_browser_response.py
+            /CapitalSignal/corpgov/
+            /CapitalSignal/validation/npx-browser-resume.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate exact terminal predecessor, immutable reader manifest and compressed/decompressed bytes
+        run: |
+          set -euo pipefail
+          mkdir -p browser-model browser-evidence
+          python - <<'PY'
+          import json,hashlib,pathlib,subprocess,gzip,shutil,re
+          cfg=json.loads(pathlib.Path('CapitalSignal/validation/npx-browser-resume.json').read_text())
+          assert set(cfg)=={'prior_run_id','prior_release','source_commit','archive_commit','reader_manifest_sha256','reader_gzip_sha256','reader_database_sha256'}
+          run=str(cfg['prior_run_id'])
+          assert re.fullmatch(r'[0-9]+',run)
+          tag=cfg['prior_release'];assert re.fullmatch(r'npx-partition-candidate-'+run+r'-[0-9]+',tag)
+          for n in ('source_commit','archive_commit'):assert re.fullmatch(r'[a-f0-9]{40}',cfg[n])
+          for n in ('reader_manifest_sha256','reader_gzip_sha256','reader_database_sha256'):assert re.fullmatch(r'[a-f0-9]{64}',cfg[n])
+          prior=json.loads(subprocess.check_output(['gh','run','view',run,'--json','status,headSha,jobs']))
+          assert prior['status']=='completed' and prior['headSha']==cfg['source_commit']
+          assert any(s['name']=='Resume verified previous CIK checkpoints and bounded transport recovery' and s['conclusion']=='success' for j in prior['jobs'] for s in j['steps'])
+          release=json.loads(subprocess.check_output(['gh','api',f'repos/cstrohwork/aibank/releases/tags/{tag}']))
+          assets={a['name']:a for a in release['assets']}
+          assert all(f'{stem}{n:02d}.{ext}' in assets and assets[f'{stem}{n:02d}.{ext}']['digest'] for n in range(64) for stem in ('npx-p','npx-read-p') for ext in ('json','sqlite.gz'))
+          expected={'npx-read-p00.json':cfg['reader_manifest_sha256'],'npx-read-p00.sqlite.gz':cfg['reader_gzip_sha256']}
+          root=pathlib.Path('browser-model')
+          for name,pin in expected.items():
+              assert assets[name]['digest']=='sha256:'+pin
+              subprocess.run(['gh','release','download',tag,'--pattern',name,'--dir',str(root)],check=True)
+              path=root/name
+              with path.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==pin
+              assert path.stat().st_size==assets[name]['size']
+          m=json.loads((root/'npx-read-p00.json').read_text());assert m['partition']==0 and m['partition_count']==64 and m['schema_version']==2
+          for k in ('source_commit','archive_commit'):assert m[k]==cfg[k]
+          assert m['read_database_sha256']==cfg['reader_database_sha256'] and m['gzip_sha256']==cfg['reader_gzip_sha256']
+          db=root/'npx-read-p00.sqlite'
+          with gzip.open(root/'npx-read-p00.sqlite.gz','rb') as src,db.open('xb') as dst:shutil.copyfileobj(src,dst,1024*1024)
+          with db.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==cfg['reader_database_sha256']
+          print(json.dumps({'source':cfg,'assets':expected,'scope':'retained p00 only; no new data generation'},indent=2))
+          PY
+      - name: Regression and actual Chromium with unrelated earlier lookup
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_npx_browser_response.py' -v
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$CHROME" --version
+          python -m pip install --quiet --retries 1 --timeout 30 'playwright==1.62.0'
+          python tests/npx_browser_acceptance.py --models browser-model --chrome "$CHROME" --out browser-evidence/npx-browser-recovery-qa.json
+      - name: Retain actual pinned browser receipt
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npx-retained-browser-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: browser-evidence/npx-browser-recovery-qa.json
+          if-no-files-found: ignore
+          retention-days: 7
