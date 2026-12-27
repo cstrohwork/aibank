@@ -1,0 +1,60 @@
+name: France DILA batch21 exact same-raw recovery and batch20 scope correction
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch21-scope.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-france-dila-batch21-scope-20261224-r34'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            scripts/recover_amf_dila_batch21.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch21-issue75-stage-51600007857
+          run-id: 51600007857
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/raw-batch21
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch20-scope-issue75-stage-51589980607
+          run-id: 51589980607
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/raw-batch20
+      - name: Test and replay exact immutable artifacts without source GET
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          python scripts/recover_amf_dila_batch21.py "$RUNNER_TEMP/raw-batch21" "$RUNNER_TEMP/raw-batch20" corrected21 corrected20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch21-scope-issue75-stage-${{ github.run_id }}
+          path: corrected21/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch20-masculine-scope-issue75-stage-${{ github.run_id }}
+          path: corrected20/
+          retention-days: 90
