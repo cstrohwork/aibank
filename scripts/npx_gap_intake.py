@@ -16,7 +16,9 @@ import subprocess
 import tarfile
 import threading
 import time
+import tempfile
 import urllib.error
+import urllib.request
 
 import sec_history
 
@@ -150,7 +152,7 @@ def acquire(entries,directory,archive_commit,latest_commit,seconds,max_files,max
             break
         try:
             head=latest_commit()
-        except (OSError,subprocess.SubprocessError):
+        except (OSError,subprocess.SubprocessError,ValueError):
             receipt["deferred_reason"]="unable to verify current main; no new acquisition"
             break
         if head!=archive_commit:
@@ -185,7 +187,7 @@ def acquire(entries,directory,archive_commit,latest_commit,seconds,max_files,max
 
 
 def main():
-    from npx_partitioned_candidate import load_inventory
+    from npx_partitioned_candidate import load_inventory,inventory_fingerprint
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archive-root",type=Path,required=True)
     p.add_argument("--archive-commit",required=True)
@@ -202,9 +204,44 @@ def main():
     if a.prior_bundle:
         restore(a.prior_bundle,a.out)
     entries=load_inventory(a.archive_root)
+    pinned_fingerprint=inventory_fingerprint(entries)
+    equivalent_main_heads=[]
+    cached_head=None
+    cached_result=None
     def current_main():
-        return subprocess.check_output(["gh","api",f"repos/{a.repo}/commits/main","--jq",".sha"],text=True).strip()
+        nonlocal cached_head,cached_result
+        head=subprocess.check_output(["gh","api",f"repos/{a.repo}/commits/main","--jq",".sha"],text=True).strip()
+        if head==a.archive_commit:
+            return a.archive_commit
+        if head==cached_head:
+            return cached_result
+        if not re.fullmatch(r"[0-9a-f]{40}",head) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",a.repo):
+            raise ValueError("invalid repository or main commit identity")
+        # Other workers may advance main for unrelated datasets. Recheck the exact
+        # N-PX admissions rather than treating an unrelated commit as a source change.
+        with tempfile.TemporaryDirectory(prefix="npx-gap-guard-") as temp:
+            root=Path(temp)
+            files=["archive_state.json.gz"]+[f"catalogue/2026Q{q}.json.gz" for q in range(1,5)]
+            for name in files:
+                target=root/"history"/name
+                target.parent.mkdir(parents=True,exist_ok=True)
+                url=f"https://raw.githubusercontent.com/{a.repo}/{head}/CapitalSignal/data/history/{name}"
+                size=0
+                with urllib.request.urlopen(url,timeout=30) as response,target.open("wb") as output:
+                    while chunk:=response.read(1024*1024):
+                        size+=len(chunk)
+                        if size>64_000_000:
+                            raise ValueError("shared metadata exceeds bounded guard")
+                        output.write(chunk)
+            latest=load_inventory(root)
+        cached_head=head
+        cached_result=a.archive_commit if inventory_fingerprint(latest)==pinned_fingerprint else head
+        if cached_result==a.archive_commit:
+            equivalent_main_heads.append(head)
+        return cached_result
     receipt=acquire(entries,a.out,a.archive_commit,current_main,a.seconds,a.max_files,a.max_bytes)
+    receipt["equivalent_main_heads"]=equivalent_main_heads
+    (a.out/RECEIPT).write_text(json.dumps(receipt,indent=2)+"\n")
     apply_overlay(dict(entries),a.out)
     pack(a.out,a.bundle,receipt)
     print(json.dumps({k:v for k,v in receipt.items() if k not in ("captured","errors")},indent=2))

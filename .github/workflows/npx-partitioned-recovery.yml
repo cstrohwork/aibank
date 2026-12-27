@@ -30,6 +30,7 @@ jobs:
             /scripts/sec_history.py
             /tests/test_npx_*.py
             /tests/test_npx_opposition_ui.cjs
+            /tests/npx_browser_acceptance.py
             /tests/fixtures/
             /CapitalSignal/corpgov/
             /CapitalSignal/validation/npx-partition-resume.json
@@ -115,6 +116,28 @@ jobs:
           gh release upload "$TAG" output/npx-isolated-gap-originals.tar output/gap-intake/gap-receipt.json
           python scripts/npx_partitioned_candidate.py --archive-root archive-snapshot/CapitalSignal/data --baseline baseline/voting.sqlite --baseline-sha256 "$BASELINE_SHA256" --source-commit "$GITHUB_SHA" --archive-commit "$ARCHIVE_COMMIT" --out output --partition-start "$PART_START" --partition-stop "$PART_STOP" --seconds 14400 --per-partition-seconds 180 --cache-bytes 3000000000 --cache-seconds 1200 --resume-release "$RESUME_RELEASE" --retry-errors --gap-directory output/gap-intake --build-read-models --release-tag "$TAG"
           gh release view "$TAG" --json url,assets
+      - name: Independently verify a real governance reader in standard-runner Chromium
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          TAG="npx-partition-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p browser-model
+          gh release download "$TAG" --pattern npx-read-p00.sqlite.gz --pattern npx-read-p00.json --dir browser-model
+          python - <<'PY'
+          import gzip,hashlib,json,pathlib,shutil
+          d=pathlib.Path('browser-model');m=json.loads((d/'npx-read-p00.json').read_text())
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          packed=d/'npx-read-p00.sqlite.gz'; unpacked=d/'npx-read-p00.sqlite'
+          assert sha(packed)==m['gzip_sha256']
+          with gzip.open(packed,'rb') as a,unpacked.open('wb') as b:shutil.copyfileobj(a,b,1024*1024)
+          assert sha(unpacked)==m['read_database_sha256']
+          PY
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$CHROME" --version
+          python -m pip install --quiet --retries 1 --timeout 30 'playwright==1.62.0'
+          python tests/npx_browser_acceptance.py --models browser-model --chrome "$CHROME" --out output/npx-browser-qa.json
+          gh release upload "$TAG" output/npx-browser-qa.json
       - name: Retain small diagnostics
         uses: actions/upload-artifact@v4
         if: always()
