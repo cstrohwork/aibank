@@ -48,9 +48,9 @@ def extract(queue, archive, out):
                 raw = f.read(MAX_MEMBER + 1)
             if len(raw) != i.file_size or len(raw) > MAX_MEMBER:
                 raise ValueError('member size mismatch')
-            value = unique_json(raw)
             count += 1
             total += len(raw)
+            value = unique_json(raw)
             return raw, value
         for r in selected:
             cik = r['cik']
