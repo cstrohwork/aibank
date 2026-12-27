@@ -157,15 +157,96 @@ def check_summary_selected(view):
     selected = {row['metric']: row['observation']
                 for rows in norm['statements'].values() for row in rows}
     observations, facts = summary['observations'], summary['facts']
+    required = {'assets', 'capital_expenditure', 'cash_and_equivalents',
+                'current_assets', 'current_liabilities', 'current_long_term_debt',
+                'eps_diluted', 'equity', 'gross_profit', 'liabilities',
+                'long_term_debt', 'net_income', 'operating_cash_flow',
+                'operating_income', 'revenue'}
     require(isinstance(observations, dict) and isinstance(facts, dict) and
-            observations and set(observations) == set(facts) and
-            set(observations) <= set(selected), 'summary selected metric keys mismatch')
+            set(observations) == set(facts) == required and required <= set(selected),
+            'summary selected metric keys mismatch')
     for metric, obs in observations.items():
         require(obs == selected[metric], 'summary observation differs from normalized witness')
-        fact = facts[metric]
-        if fact is not None:
-            require(obs is not None and fact in obs['inputs'],
-                    'summary fact differs from selected normalized input')
+        # Derived discrete and filed-table observations do not masquerade as
+        # a direct Companyfacts summary fact.
+        expected = (obs['inputs'][0] if obs is not None and
+                    obs['method'] in ('reported', 'reported_discrete') else None)
+        require(facts[metric] == expected, 'summary direct fact missing or differs')
+    require(summary.get('statement_coverage') == norm['coverage'],
+            'summary coverage differs from normalized denominator')
+    require(summary.get('multiples_status') ==
+            'unavailable_without_dated_price_and_share_count_source' and
+            summary.get('multiples') == {'pe': None, 'ev_ebitda': None, 'ev_revenue': None},
+            'unsupported current multiples must remain unavailable')
+    check_summary_derived(view, observations)
+
+
+# Exact formula contract for the currently retained four-issuer projection.
+# TTM candidates and dated market inputs are separately reviewed under #227.
+SUMMARY_FORMULAS = {
+    'cash_ratio': ('cash_and_equivalents/current_liabilities', '1.0', 'ratio'),
+    'current_ratio': ('current_assets/current_liabilities', '1.0', 'ratio'),
+    'gross_margin': ('gross_profit/revenue', '1.0', 'ratio'),
+    'operating_margin': ('operating_income/revenue', '1.0', 'ratio'),
+    'net_margin': ('net_income/revenue', '1.1', 'ratio'),
+    'liabilities_to_assets': ('liabilities/assets', '1.0', 'ratio'),
+    'free_cash_flow': ('operating_cash_flow-capital_expenditure', '1.0', None),
+    'reported_long_term_debt_total': ('long_term_debt+current_long_term_debt', '1.0', None),
+    'reported_long_term_debt_less_cash': (
+        'long_term_debt+current_long_term_debt-cash_and_equivalents', '1.0', None),
+}
+
+
+def check_summary_derived(view, observations):
+    summary = view['summary']
+    derived = summary['derived']
+    ttm = {'ttm_net_income', 'ttm_operating_income', 'ttm_revenue'} if (
+        summary['frequency'] == 'quarterly') else set()
+    require(set(derived) == set(SUMMARY_FORMULAS) | ttm,
+            'summary derived catalog mismatch')
+    require(all(derived[key] is None for key in ttm),
+            'TTM requires separately reviewed source lineage')
+    history = view.get('statement_history')
+    if history is not None:
+        require(summary['period_end'] in history['periods'], 'summary history period missing')
+        column = history['periods'].index(summary['period_end'])
+    for key, (formula, version, output_unit) in SUMMARY_FORMULAS.items():
+        item = derived[key]
+        cell = None
+        if history is not None:
+            cells = history['derived'].get(key)
+            require(isinstance(cells, list) and len(cells) == len(history['periods']),
+                    'summary derived history missing or misaligned')
+            cell = cells[column]
+            require((item is None) == (cell is None), 'summary derived availability differs')
+        if item is None:
+            continue
+        operands = [observations[name] for name in re.split(r'[+/-]', formula)]
+        require(all(o is not None for o in operands), 'missing derived operand')
+        require(all(o['end_date'] == summary['period_end'] and
+                    o['unit'] == operands[0]['unit'] for o in operands),
+                'derived operand period or unit mismatch')
+        inputs = [fact for o in operands for fact in o['inputs']]
+        require(item.get('formula') == formula and item.get('formula_version') == version and
+                item.get('period_end') == summary['period_end'] and
+                item.get('unit') == (output_unit or operands[0]['unit']) and
+                item.get('inputs') == inputs and
+                item.get('input_accessions') == [fact['accession'] for fact in inputs],
+                'summary derived formula or source lineage mismatch')
+        values = [o['value'] for o in operands]
+        if '/' in formula:
+            require(values[1] != 0, 'zero derived ratio denominator')
+            expected = values[0] / values[1]
+        elif key == 'free_cash_flow':
+            expected = values[0] - values[1]
+        else:
+            expected = values[0] + values[1] - (values[2] if len(values) == 3 else 0)
+        require(type(item.get('value')) in (int, float) and math.isfinite(item['value']) and
+                math.isclose(item['value'], expected, rel_tol=1e-12, abs_tol=1e-12),
+                'summary derived arithmetic mismatch')
+        if history is not None:
+            require(cell[0] == item['value'] and cell[1] == item['unit'],
+                    'summary derived value/unit differs from history')
 
 
 def check_compact_history(view, cutoff):
@@ -442,7 +523,9 @@ def replay_retained(expected_bytes, directory):
             for field in ('cutoff', 'filed', 'history_index', 'history_order',
                           'input_cik', 'input_url', 'observation_period',
                           'observation_method', 'summary_fact', 'summary_observation',
-                          'summary_period'):
+                          'summary_period', 'summary_remove_metric', 'summary_null_direct',
+                          'summary_derived_value', 'summary_derived_cik',
+                          'summary_derived_formula', 'summary_current_pe'):
                 mutated = json.loads(body)
                 view = mutated['views'][frequency]
                 if field == 'cutoff':
@@ -467,6 +550,19 @@ def replay_retained(expected_bytes, directory):
                          if o is not None)['inputs'][0]['cik'] = '0000000001'
                 elif field == 'summary_period':
                     view['summary']['period_end'] = '1999-12-31'
+                elif field == 'summary_remove_metric':
+                    view['summary']['facts'].pop('revenue')
+                    view['summary']['observations'].pop('revenue')
+                elif field == 'summary_null_direct':
+                    view['summary']['facts']['revenue'] = None
+                elif field == 'summary_derived_value':
+                    view['summary']['derived']['cash_ratio']['value'] *= 2
+                elif field == 'summary_derived_cik':
+                    view['summary']['derived']['cash_ratio']['inputs'][0]['cik'] = '0000000001'
+                elif field == 'summary_derived_formula':
+                    view['summary']['derived']['cash_ratio']['formula'] = 'unsupported'
+                elif field == 'summary_current_pe':
+                    view['summary']['multiples']['pe'] = 999
                 elif 'statement_history' not in view:
                     continue
                 elif field == 'history_order':
