@@ -8,7 +8,8 @@ import re
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
-from verify_fundamentals_production import BASE, PILOTS, MAX_MANIFEST, check_bundle
+from verify_fundamentals_production import (BASE, PILOTS, MAX_MANIFEST, check_bundle,
+                                            transport_mode, bundle_filename, decode_bundle)
 
 TABS = {"Income Statement": "income_statement", "Balance Sheet": "balance_sheet",
         "Cash Flow": "cash_flow"}
@@ -18,7 +19,10 @@ def inspect_browser(expected_bytes):
     if len(expected_bytes) > MAX_MANIFEST:
         raise ValueError("oversize pinned manifest")
     manifest = json.loads(expected_bytes)
+    mode = transport_mode(manifest)
     entries = {x["cik"]: x for x in manifest["issuers"]}
+    for entry in entries.values():
+        bundle_filename(entry, mode)
     evidence = {}
     errors = []
     with sync_playwright() as pw:
@@ -53,11 +57,12 @@ def inspect_browser(expected_bytes):
                 page.locator("#issuerSearch").fill(cik)
                 candidate = page.locator("#issuerResults button").filter(has_text=re.compile("^" + ticker + r" · "))
                 expect(candidate).to_have_count(1)
-                with page.expect_response(lambda x: x.url == origin + entry["file"], timeout=30000) as event:
+                path = origin + bundle_filename(entry, mode)
+                with page.expect_response(lambda x: x.url == path, timeout=30000) as event:
                     candidate.click()
                 response = event.value
-                assert response.ok
-                raw = response.body()
+                assert response.ok and response.url == path
+                raw = decode_bundle(entry, manifest, response.body(), response.all_headers())
                 check_bundle(entry, manifest, raw)
                 bundle = json.loads(raw)
                 expect(page.locator("#issuerMeta")).to_contain_text("CIK " + cik + " · Database cutoff " + manifest["as_of"])
@@ -122,7 +127,7 @@ def inspect_browser(expected_bytes):
             context.close()
             browser.close()
     return {"manifest_sha256": hashlib.sha256(expected_bytes).hexdigest(),
-            "generation": manifest["generation"]["sha256"], "issuers": evidence,
+            "generation": manifest["generation"]["sha256"], "transport_mode": mode, "issuers": evidence,
             "manifest_reads": len(manifest_reads),
             "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized values/units/links, filed cell fidelity and summary charts; no external source requests or writes"}
 

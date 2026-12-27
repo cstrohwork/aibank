@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Read-only production static projection acceptance probe; no SEC requests or writes."""
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import math
 import pathlib
@@ -15,7 +17,7 @@ BASE = 'https://ainvestmentbank.ai/CapitalSignal/'
 PILOTS = {'NVDA': '0001045810', 'AAPL': '0000320193',
           'KDP': '0001418135', 'SPGI': '0000064040'}
 STATEMENTS = {'income_statement', 'balance_sheet', 'cash_flow'}
-MAX_MANIFEST = 8 * 1024 * 1024
+MAX_MANIFEST = 16 * 1024 * 1024
 MAX_BUNDLE = 4 * 1024 * 1024
 
 def require(condition, message):
@@ -25,17 +27,85 @@ def require(condition, message):
 def digest(body):
     return hashlib.sha256(body).hexdigest()
 
-def fetch(path, cap):
+MANIFEST_TRANSPORT_KEYS = ('transport_schema_version', 'transport_status',
+                           'transport_publication_status')
+ENTRY_TRANSPORT_KEYS = ('transport_file', 'transport_bytes', 'transport_sha256',
+                        'transport_encoding')
+
+
+def transport_mode(manifest):
+    if not any(key in manifest for key in MANIFEST_TRANSPORT_KEYS):
+        return 'raw'
+    require(type(manifest.get('transport_schema_version')) is int and
+            manifest['transport_schema_version'] == 1 and
+            manifest.get('transport_status') == 'verified_gzip' and
+            manifest.get('transport_publication_status') == 'approved',
+            'unsupported or unapproved transport manifest')
+    return 'gzip'
+
+
+def bundle_filename(entry, mode):
+    require(isinstance(entry.get('cik'), str) and
+            re.fullmatch(r'[0-9]{10}', entry['cik']) and
+            isinstance(entry.get('sha256'), str) and
+            re.fullmatch(r'[a-f0-9]{64}', entry['sha256']) and
+            entry.get('file') == entry['cik'] + '-' + entry['sha256'] + '.json' and
+            type(entry.get('bytes')) is int and 1 <= entry['bytes'] <= MAX_BUNDLE,
+            'invalid immutable raw bundle reference')
+    if mode == 'raw':
+        require(not any(key in entry for key in ENTRY_TRANSPORT_KEYS),
+                'unexpected transport metadata on raw entry')
+        return entry['file']
+    require(mode == 'gzip' and entry.get('transport_file') == entry['file'] + '.gz' and
+            entry.get('transport_encoding') == 'gzip' and
+            isinstance(entry.get('transport_sha256'), str) and
+            re.fullmatch(r'[a-f0-9]{64}', entry['transport_sha256']) and
+            type(entry.get('transport_bytes')) is int and
+            1 <= entry['transport_bytes'] <= MAX_BUNDLE,
+            'invalid immutable gzip bundle reference')
+    return entry['transport_file']
+
+
+def require_raw_gzip_headers(headers):
+    mime = headers.get('content-type', '').split(';', 1)[0].strip().lower()
+    require(mime in ('application/gzip', 'application/x-gzip') and
+            not headers.get('content-encoding'),
+            'raw gzip HTTP MIME and no Content-Encoding required')
+
+
+def decode_bundle(entry, manifest, body, headers=None):
+    mode = transport_mode(manifest)
+    bundle_filename(entry, mode)
+    if mode == 'gzip':
+        require_raw_gzip_headers(headers or {})
+        require(len(body) == entry['transport_bytes'] and
+                digest(body) == entry['transport_sha256'],
+                'compressed byte or digest mismatch')
+        # Read no more than declared raw length + 1, including on hostile input.
+        # GzipFile verifies the gzip checksum/trailer when EOF is reached.
+        with gzip.GzipFile(fileobj=io.BytesIO(body), mode='rb') as stream:
+            body = stream.read(entry['bytes'] + 1)
+    require(len(body) == entry['bytes'] and digest(body) == entry['sha256'],
+            'raw byte or digest mismatch')
+    return body
+
+
+def fetch(path, cap, *, raw_gzip=False):
     url = BASE + path
     request = Request(url, headers={'User-Agent': 'CapitalSignal production readback',
-                                    'Cache-Control': 'no-cache'})
+                                    'Cache-Control': 'no-cache',
+                                    'Accept-Encoding': 'identity'})
     start = time.perf_counter()
     with urlopen(request, timeout=12) as response:
         require(response.status == 200, f'HTTP {response.status}: {url}')
         require(response.geturl() == url, f'unexpected redirect: {response.geturl()}')
+        headers = {k.lower(): v for k, v in response.headers.items()}
+        if raw_gzip:
+            require_raw_gzip_headers(headers)
         body = response.read(cap + 1)
     require(len(body) <= cap, f'oversize response: {url}')
-    return body, (time.perf_counter() - start) * 1000
+    elapsed = (time.perf_counter() - start) * 1000
+    return (body, elapsed, headers) if raw_gzip else (body, elapsed)
 
 def check_bundle(entry, manifest, body):
     cik = entry['cik']
@@ -110,15 +180,21 @@ def probe(expected_bytes, reader=fetch):
                  for f in ('annual', 'quarterly')}
     denominator = {f: sum(x['coverage'][f]['catalog_metrics'] for x in entries)
                    for f in ('annual', 'quarterly')}
+    mode = transport_mode(manifest)
+    for entry in entries:
+        bundle_filename(entry, mode)
     pilot_entries = {x['ticker']: x for x in entries if x['ticker'] in PILOTS}
     require({k: v['cik'] for k, v in pilot_entries.items()} == PILOTS, 'pilot coverage missing')
     evidence, samples = {}, []
     for ticker, entry in sorted(pilot_entries.items()):
-        require(re.fullmatch('[a-f0-9]{64}', entry['sha256']) and
-                entry['file'] == entry['cik'] + '-' + entry['sha256'] + '.json',
-                'invalid immutable bundle reference')
+        path = 'data/fundamentals/read_projection/' + bundle_filename(entry, mode)
         for _ in range(3):
-            body, elapsed = reader('data/fundamentals/read_projection/' + entry['file'], MAX_BUNDLE)
+            if mode == 'gzip':
+                packed, elapsed, headers = reader(path, entry['transport_bytes'], raw_gzip=True)
+                body = decode_bundle(entry, manifest, packed, headers)
+            else:
+                packed, elapsed = reader(path, entry['bytes'])
+                body = decode_bundle(entry, manifest, packed)
             evidence[ticker] = check_bundle(entry, manifest, body)
             samples.append(elapsed)
     # Confirm the published workspace actually references this read projection.
@@ -128,7 +204,7 @@ def probe(expected_bytes, reader=fetch):
             'production workspace wiring not found')
     samples.sort()
     return {'generation': manifest['generation'], 'manifest_sha256': digest(live),
-            'issuer_count': len(entries), 'available_metric_slots': available,
+            'issuer_count': len(entries), 'transport_mode': mode, 'available_metric_slots': available,
             'catalog_metric_slots': denominator, 'pilot_evidence': evidence,
             'manifest_http_ms': manifest_ms, 'page_http_ms': page_ms,
             'workspace_http_ms': workspace_ms, 'bundle_http_samples': len(samples),
