@@ -322,7 +322,8 @@ def checkpoint(db, path, entries, number, source_commit, archive_commit, baselin
     held=db.execute("""SELECT count(*) FROM archive_inventory a JOIN ingestion_errors e USING(accession)
        LEFT JOIN filings f USING(accession) WHERE f.accession IS NULL""").fetchone()[0]
     archived=db.execute("SELECT count(*) FROM archive_inventory WHERE archive_status='archived'").fetchone()[0]
-    report.update({"partition":number,"partition_count":PARTITIONS,"archive_commit":archive_commit,
+    report.update({"isolated_gap_accessions": sorted(a for a,r in entries.items() if r.get("isolated_gap")),
+        "partition":number,"partition_count":PARTITIONS,"archive_commit":archive_commit,
         "baseline_sha256":baseline_digest,"baseline_preserved":baseline_counts,
         "inventory_fingerprint":inventory_fingerprint(entries),"archived":archived,
         "unarchived":len(entries)-archived,"unattempted_archived":pending,"held_error_accessions":held,
@@ -366,12 +367,18 @@ def main():
     ap.add_argument("--release-tag")
     ap.add_argument("--resume-release")
     ap.add_argument("--retry-errors",action="store_true")
+    ap.add_argument("--gap-directory",type=Path,help="verified isolated SEC gap bundle directory (never shared archive)")
     args=ap.parse_args()
     if not 0<=args.partition_start<args.partition_stop<=PARTITIONS or args.seconds<1 or args.max_new_per_partition<1:
         ap.error("invalid partition or batch bounds")
     if sha(args.baseline)!=args.baseline_sha256:
         raise ValueError("immutable baseline checksum mismatch")
     source=load_inventory(args.archive_root)
+    shared_archived=sum(r["status"]=="archived" for r in source.values())
+    isolated_gap_admitted=0
+    if args.gap_directory:
+        from npx_gap_intake import apply_overlay
+        isolated_gap_admitted=apply_overlay(source,args.gap_directory)
     with sqlite3.connect(args.baseline.resolve().as_uri()+"?mode=ro&immutable=1",uri=True) as baseline:
         validate_prior(baseline,source)
         baseline_counts={t:baseline.execute("SELECT count(*) FROM "+t).fetchone()[0] for t in BASE_TABLES}
@@ -442,6 +449,8 @@ def main():
     manifest={"partition_count":PARTITIONS,"archive_commit":args.archive_commit,"source_commit":args.source_commit,
               "baseline_sha256":args.baseline_sha256,"baseline_counts":baseline_counts,
               "catalogue_accessions":len(source),"catalogue_archived":sum(r["status"]=="archived" for r in source.values()),
+              "shared_archive_accessions":shared_archived,"isolated_gap_accessions":isolated_gap_admitted,
+              "isolated_gap_receipt_sha256":sha(args.gap_directory/"gap-receipt.json") if args.gap_directory else None,
               "archive_outside_catalogue":sum(bool(r.get("archive_outside_catalogue")) for r in source.values()),
               "prefetch":cache_report,"partitions":summaries,"completed_checkpoint_partitions":len(summaries),
               "all_partitions_checkpointed":len(summaries)==PARTITIONS,

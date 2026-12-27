@@ -101,7 +101,18 @@ jobs:
           set -euo pipefail
           TAG="npx-partition-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "N-PX CIK recovery checkpoints $GITHUB_RUN_ID" --notes "Nonproduction transport recovery from verified prior partition checkpoints; deterministic source discrepancies retained."
-          python scripts/npx_partitioned_candidate.py --archive-root archive-snapshot/CapitalSignal/data --baseline baseline/voting.sqlite --baseline-sha256 "$BASELINE_SHA256" --source-commit "$GITHUB_SHA" --archive-commit "$ARCHIVE_COMMIT" --out output --partition-start "$PART_START" --partition-stop "$PART_STOP" --seconds 14400 --per-partition-seconds 180 --cache-bytes 3000000000 --cache-seconds 1200 --resume-release "$RESUME_RELEASE" --retry-errors --release-tag "$TAG"
+          GAP_ARGS=()
+          if gh release view "$RESUME_RELEASE" --json assets --jq ".assets[].name" | grep -Fxq npx-isolated-gap-originals.tar; then
+            gh release download "$RESUME_RELEASE" --pattern npx-isolated-gap-originals.tar --dir output
+            expected="$(gh api "repos/$GH_REPO/releases/tags/$RESUME_RELEASE" --jq '.assets[]|select(.name=="npx-isolated-gap-originals.tar")|.digest')"
+            test -n "$expected"
+            echo "${expected#sha256:}  output/npx-isolated-gap-originals.tar" | sha256sum -c -
+            GAP_ARGS=(--prior-bundle output/npx-isolated-gap-originals.tar)
+          fi
+          python scripts/npx_gap_intake.py --archive-root archive-snapshot/CapitalSignal/data --archive-commit "$ARCHIVE_COMMIT" --repo "$GH_REPO" --out output/gap-intake --bundle output/next-gap-originals.tar --seconds 900 --max-files 50 --max-bytes 128000000 "${GAP_ARGS[@]}"
+          mv output/next-gap-originals.tar output/npx-isolated-gap-originals.tar
+          gh release upload "$TAG" output/npx-isolated-gap-originals.tar output/gap-intake/gap-receipt.json
+          python scripts/npx_partitioned_candidate.py --archive-root archive-snapshot/CapitalSignal/data --baseline baseline/voting.sqlite --baseline-sha256 "$BASELINE_SHA256" --source-commit "$GITHUB_SHA" --archive-commit "$ARCHIVE_COMMIT" --out output --partition-start "$PART_START" --partition-stop "$PART_STOP" --seconds 14400 --per-partition-seconds 180 --cache-bytes 3000000000 --cache-seconds 1200 --resume-release "$RESUME_RELEASE" --retry-errors --gap-directory output/gap-intake --release-tag "$TAG"
           gh release view "$TAG" --json url,assets
       - name: Retain small diagnostics
         uses: actions/upload-artifact@v4
