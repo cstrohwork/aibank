@@ -262,6 +262,63 @@ CUMULATIVE_TAGS = {
 }
 
 
+# Independent pilot acceptance catalog, pinned to the reviewed US producer
+# concept catalog v3 at c0c53e33d. The readback is intentionally stdlib-only
+# (sparse checkout). A new producer concept requires explicit review here.
+DIRECT_TAGS = {
+    'revenue': ('RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenueFromContractWithCustomerIncludingAssessedTax',),
+    'net_income': ('NetIncomeLoss', 'ProfitLoss',),
+    'equity': ('StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest',),
+    'assets': ('Assets',),
+    'liabilities': ('Liabilities',),
+    'operating_income': ('OperatingIncomeLoss',),
+    'operating_cash_flow': ('NetCashProvidedByUsedInOperatingActivities',),
+    'capital_expenditure': ('PaymentsToAcquirePropertyPlantAndEquipment',),
+    'eps_diluted': ('EarningsPerShareDiluted',),
+    'shares_outstanding': ('EntityCommonStockSharesOutstanding', 'CommonStockSharesOutstanding',),
+    'dividends_per_share': ('CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid',),
+    'gross_profit': ('GrossProfit',),
+    'cost_of_revenue': ('CostOfRevenue',),
+    'research_and_development': ('ResearchAndDevelopmentExpense',),
+    'selling_general_administrative': ('SellingGeneralAndAdministrativeExpense',),
+    'interest_expense': ('InterestExpense',),
+    'income_tax_expense': ('IncomeTaxExpenseBenefit',),
+    'pretax_income': ('IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',),
+    'eps_basic': ('EarningsPerShareBasic',),
+    'weighted_average_diluted_shares': ('WeightedAverageNumberOfDilutedSharesOutstanding',),
+    'current_assets': ('AssetsCurrent',),
+    'current_liabilities': ('LiabilitiesCurrent',),
+    'cash_and_equivalents': ('CashAndCashEquivalentsAtCarryingValue',),
+    'inventory': ('InventoryNet',),
+    'accounts_receivable': ('AccountsReceivableNetCurrent',),
+    'property_plant_equipment': ('PropertyPlantAndEquipmentNet',),
+    'goodwill': ('Goodwill',),
+    'accounts_payable': ('AccountsPayableCurrent',),
+    'long_term_debt': ('LongTermDebtNoncurrent',),
+    'current_long_term_debt': ('LongTermDebtCurrent',),
+    'retained_earnings': ('RetainedEarningsAccumulatedDeficit',),
+    'investing_cash_flow': ('NetCashProvidedByUsedInInvestingActivities',),
+    'financing_cash_flow': ('NetCashProvidedByUsedInFinancingActivities',),
+    'operating_cash_flow_continuing': ('NetCashProvidedByUsedInOperatingActivitiesContinuingOperations',),
+    'operating_cash_flow_discontinued': ('CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations',),
+    'investing_cash_flow_continuing': ('NetCashProvidedByUsedInInvestingActivitiesContinuingOperations',),
+    'investing_cash_flow_discontinued': ('CashProvidedByUsedInInvestingActivitiesDiscontinuedOperations',),
+    'financing_cash_flow_continuing': ('NetCashProvidedByUsedInFinancingActivitiesContinuingOperations',),
+    'financing_cash_flow_discontinued': ('CashProvidedByUsedInFinancingActivitiesDiscontinuedOperations',),
+    'depreciation_amortization': ('DepreciationDepletionAndAmortization',),
+    'dividends_paid': ('PaymentsOfDividends',),
+    'share_repurchases': ('PaymentsForRepurchaseOfCommonStock',),
+}
+# The retained four-issuer compact v1 generation uses only these reviewed
+# filed-row labels. These are not XBRL tags or proof of original-source parity.
+FILED_HISTORY_TAGS = {
+    ('filed_income_statement_row', 'cost_of_revenue'): {'cost of sales'},
+    ('filed_annual_cash_flow_row', 'capital_expenditure'): {'capital expenditures'},
+    ('filed_annual_cash_flow_row', 'dividends_paid'): {'dividends paid to shareholders'},
+}
+QUARTERLY_NULL_TTM = {'ttm_net_income', 'ttm_operating_income', 'ttm_revenue'}
+
+
 def check_history_statement_cell(metric, period, cell, inputs):
     method = cell[3]
     require(cell[2] in (None, '') or valid_date(cell[2]), 'invalid compact start date')
@@ -274,6 +331,16 @@ def check_history_statement_cell(metric, period, cell, inputs):
                 'direct history value/unit/period differs from source')
         require((source[3] == 'filed_table') == method.startswith('filed_'),
                 'filed history method and source taxonomy differ')
+        if method.startswith('filed_'):
+            require(source[4].strip().lower() in
+                    FILED_HISTORY_TAGS.get((method, metric), set()),
+                    'filed history metric/source label mismatch')
+        else:
+            expected_taxonomy = ('dei' if source[4] == 'EntityCommonStockSharesOutstanding'
+                                 else 'us-gaap')
+            require(source[3] == expected_taxonomy and
+                    source[4] in DIRECT_TAGS.get(metric, ()),
+                    'direct history metric/source concept mismatch')
         return
     require(method in ('cumulative_difference', 'scope_aligned_cumulative_difference'),
             'unsupported compact statement method')
@@ -360,8 +427,15 @@ def check_compact_history(view, cutoff):
         require(isinstance(group, dict) and not (set(group) & set(statements)),
                 'invalid or duplicate compact statement metric group')
         statements.update(group)
-    require(set(history['derived']) <= set(SUMMARY_FORMULAS),
+    placeholder_keys = (QUARTERLY_NULL_TTM if
+                        view['normalized']['period_type'] == 'quarterly' else set())
+    require(set(history['derived']) <= set(SUMMARY_FORMULAS) | placeholder_keys,
             'unsupported compact derived catalog')
+    for key in placeholder_keys & set(history['derived']):
+        cells = history['derived'][key]
+        require(isinstance(cells, list) and len(cells) == len(periods) and
+                all(cell is None for cell in cells),
+                'compact TTM placeholder must be aligned and entirely unavailable')
     for is_derived, group in ((False, statements), (True, history['derived'])):
         for metric, cells in group.items():
             require(isinstance(cells, list) and len(cells) == len(periods),
@@ -687,6 +761,33 @@ def replay_retained(expected_bytes, directory):
                 if column is not None:
                     for field in ('value', 'method', 'source_order'):
                         cases.append(('derived', metric, column, field))
+            for statement, metrics in history['statements'].items():
+                for metric, cells in metrics.items():
+                    column = next((i for i, c in enumerate(cells)
+                                   if i != selected and c is not None and c[3] in (
+                                       'reported', 'reported_discrete',
+                                       'filed_income_statement_row',
+                                       'filed_annual_cash_flow_row')), None)
+                    if column is not None:
+                        for field in ('source_tag', 'source_taxonomy'):
+                            cases.append((statement, metric, column, field))
+            if frequency == 'quarterly':
+                for key in QUARTERLY_NULL_TTM & set(history['derived']):
+                    for mutation in ('nonnull', 'short', 'unknown'):
+                        view = json.loads(body)['views'][frequency]
+                        h = view['statement_history']
+                        if mutation == 'nonnull':
+                            h['derived'][key][0] = [0, 'USD', '', 'reported', [0]]
+                        elif mutation == 'short':
+                            h['derived'][key].pop()
+                        else:
+                            h['derived']['unreviewed_null'] = h['derived'].pop(key)
+                        try:
+                            check_compact_history(view, manifest['as_of'])
+                        except ValueError:
+                            negative_count += 1
+                        else:
+                            raise ValueError(f'TTM placeholder mutation accepted: {ticker}/{key}/{mutation}')
             for group, metric, column, field in cases:
                 # Work on a parsed view, not the unchanged immutable payload.
                 view = json.loads(body)['views'][frequency]
@@ -697,6 +798,13 @@ def replay_retained(expected_bytes, directory):
                     cell[0] += 12345
                 elif field == 'method':
                     cell[3] = 'unsupported_method'
+                elif field in ('source_tag', 'source_taxonomy'):
+                    # Change only this historical cell's witness; other cells
+                    # sharing the original source cannot mask the failure.
+                    source = list(h['sources'][cell[4][0]])
+                    source[4 if field == 'source_tag' else 3] = 'unreviewed_source'
+                    h['sources'].append(source)
+                    cell[4] = [len(h['sources']) - 1]
                 else:
                     cell[4].reverse()
                 try:
