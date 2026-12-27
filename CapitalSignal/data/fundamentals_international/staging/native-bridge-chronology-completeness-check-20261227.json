@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "lease": 8123069842,
+  "scope": "synthetic chronology checks using actual 23 held candidate CIK/accession keys, not actual source witness or admission",
+  "main": "f76c169600c6eaacf99c44c13f6f1d2925f2dedc",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "parent": "9abddf83bf941327d825eca4ac53b3495cc54559",
+  "queue_blob": "afbc524173a5e6d8a199a408bc569fd520775f51",
+  "adapter_commit": "f0c64d55834c449285ba4325db7346aa23e06ead",
+  "adapter_blob": "7cccca68c0e04779ebf3487446aa6da9f78ba65e",
+  "positive": 23,
+  "negative": 207,
+  "rejected": {
+    "empty_shard": 23,
+    "truncated_shard": 23,
+    "wrong_manifest_count": 23,
+    "duplicate_old_manifest": 23,
+    "wrong_boundary": 23,
+    "duplicate_accession": 23,
+    "equal_timestamp": 23,
+    "missing_shard": 23,
+    "invalid_count_type": 23
+  },
+  "held_rows": 1120,
+  "issuer_count": 23,
+  "original_source_bytes": 0,
+  "new_economics": 0,
+  "admissions": 0,
+  "global_denominator": null,
+  "drive_metadata_check": "Authorized private historical archive: exact filename terms submissions/companyfacts/one CIK and fundamentals/EDGAR searches plus Fundamentals folder and Testing subfolder examined; no relevant original witness surfaced. Bounded metadata-only; no private links or raw data published; not exhaustive.",
+  "source_policy": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+  "limitations": "No actual SEC shard metadata or raw bytes tested; conservative rejection if manifest counts or date endpoints differ. Does not establish snapshot completeness/authenticity, original document scope, SQL or live acceptance.",
+  "next": "Locate authenticated retained original submissions or permitted gap-only acquisition when available. #84 owns admission and release; Completion Watch owns registry/dashboard.",
+  "deadlines": {
+    "missed": "2026-12-24",
+    "freeze": "2027-01-05",
+    "integration": "2027-01-26",
+    "owner": "2027-01-31"
+  }
+}
