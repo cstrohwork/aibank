@@ -249,6 +249,84 @@ def check_summary_derived(view, observations):
                     'summary derived value/unit differs from history')
 
 
+# Compact v1 records preserve ordered source tuples. These are the reviewed
+# cumulative concept families in the retained pilot, not generic tag aliases.
+CUMULATIVE_TAGS = {
+    'financing_cash_flow': 'NetCashProvidedByUsedInFinancingActivities',
+    'investing_cash_flow': 'NetCashProvidedByUsedInInvestingActivities',
+    'operating_cash_flow': 'NetCashProvidedByUsedInOperatingActivities',
+    'share_repurchases': 'PaymentsForRepurchaseOfCommonStock',
+    'capital_expenditure': 'PaymentsToAcquirePropertyPlantAndEquipment',
+    'depreciation_amortization': 'DepreciationDepletionAndAmortization',
+    'dividends_paid': 'PaymentsOfDividends',
+}
+
+
+def check_history_statement_cell(metric, period, cell, inputs):
+    method = cell[3]
+    require(cell[2] in (None, '') or valid_date(cell[2]), 'invalid compact start date')
+    if method in ('reported', 'reported_discrete', 'filed_income_statement_row',
+                  'filed_annual_cash_flow_row'):
+        require(len(inputs) == 1, 'direct compact history requires one source')
+        source = inputs[0]
+        require(cell[0] == source[7] and cell[1] == source[8] and
+                period == source[6] and (cell[2] or '') == (source[5] or ''),
+                'direct history value/unit/period differs from source')
+        require((source[3] == 'filed_table') == method.startswith('filed_'),
+                'filed history method and source taxonomy differ')
+        return
+    require(method in ('cumulative_difference', 'scope_aligned_cumulative_difference'),
+            'unsupported compact statement method')
+    tag = CUMULATIVE_TAGS.get(metric)
+    require(tag is not None, 'unsupported cumulative metric')
+    if method == 'cumulative_difference':
+        tags = [tag, tag]
+    else:
+        require(metric in ('financing_cash_flow', 'investing_cash_flow',
+                           'operating_cash_flow'), 'unsupported scope-aligned metric')
+        tags = [tag + 'ContinuingOperations',
+                tag.removeprefix('Net') + 'DiscontinuedOperations', tag]
+    require([source[4] for source in inputs] == tags and
+            all(source[3] == 'us-gaap' for source in inputs),
+            'cumulative concept/scope/source order mismatch')
+    earlier = inputs[-1]
+    require(valid_date(earlier[5]) and valid_date(cell[2]) and
+            all(source[5] == earlier[5] and source[8] == cell[1] for source in inputs) and
+            all(source[6] == period for source in inputs[:-1]) and
+            earlier[6] < period and
+            datetime.date.fromisoformat(cell[2]) - datetime.date.fromisoformat(earlier[6]) ==
+            datetime.timedelta(days=1),
+            'cumulative periods or units mismatch')
+    require(cell[0] == sum(source[7] for source in inputs[:-1]) - earlier[7],
+            'cumulative arithmetic mismatch')
+
+
+def check_history_derived_cell(metric, column, cell, statements):
+    require(metric in SUMMARY_FORMULAS, 'unsupported compact derived metric')
+    formula, _, output_unit = SUMMARY_FORMULAS[metric]
+    require(cell[3] == 'derived: ' + formula, 'compact derived formula mismatch')
+    keys = re.split(r'[+/-]', formula)
+    require(all(key in statements for key in keys), 'missing compact derived operand row')
+    operands = [statements[key][column] for key in keys]
+    require(all(o is not None for o in operands), 'missing compact derived operand')
+    require(all(o[1] == operands[0][1] and (o[2] or '') == (operands[0][2] or '')
+                for o in operands) and
+            cell[1] == (output_unit or operands[0][1]) and
+            (cell[2] or '') == (operands[0][2] or '') and
+            cell[4] == [j for o in operands for j in o[4]],
+            'compact derived source order/unit/period mismatch')
+    values = [o[0] for o in operands]
+    if '/' in formula:
+        require(values[1] != 0, 'zero compact derived denominator')
+        expected = values[0] / values[1]
+    elif metric == 'free_cash_flow':
+        expected = values[0] - values[1]
+    else:
+        expected = values[0] + values[1] - (values[2] if len(values) == 3 else 0)
+    require(math.isclose(cell[0], expected, rel_tol=1e-12, abs_tol=1e-12),
+            'compact derived arithmetic mismatch')
+
+
 def check_compact_history(view, cutoff):
     """Validate the published compact v1 matrix without expanding missing cells."""
     history = view['statement_history']
@@ -277,9 +355,15 @@ def check_compact_history(view, cutoff):
     require(set(groups) == STATEMENTS and isinstance(history['derived'], dict),
             'compact statement groups mismatch')
     available = 0
-    for group in [*groups.values(), history['derived']]:
-        require(isinstance(group, dict), 'invalid compact metric group')
-        for cells in group.values():
+    statements = {}
+    for group in groups.values():
+        require(isinstance(group, dict) and not (set(group) & set(statements)),
+                'invalid or duplicate compact statement metric group')
+        statements.update(group)
+    require(set(history['derived']) <= set(SUMMARY_FORMULAS),
+            'unsupported compact derived catalog')
+    for is_derived, group in ((False, statements), (True, history['derived'])):
+        for metric, cells in group.items():
             require(isinstance(cells, list) and len(cells) == len(periods),
                     'compact metric period alignment mismatch')
             for column, cell in enumerate(cells):
@@ -293,11 +377,11 @@ def check_compact_history(view, cutoff):
                         all(type(index) is int and 0 <= index < len(sources)
                             for index in cell[4]), 'invalid compact observation/source index')
                 require(len(set(cell[4])) == len(cell[4]), 'duplicate compact source index')
-                if cell[3] in ('reported', 'reported_discrete') and len(cell[4]) == 1:
-                    source = sources[cell[4][0]]
-                    require(cell[0] == source[7] and cell[1] == source[8] and
-                            periods[column] == source[6],
-                            'direct history value/unit/period differs from source')
+                if is_derived:
+                    check_history_derived_cell(metric, column, cell, statements)
+                else:
+                    check_history_statement_cell(metric, periods[column], cell,
+                                                 [sources[j] for j in cell[4]])
                 available += 1
     norm = view['normalized']
     require(norm['period_end'] in periods, 'normalized period missing from history')
@@ -579,6 +663,49 @@ def replay_retained(expected_bytes, directory):
                     negative_count += 1
                 else:
                     raise ValueError(f'semantic mutation accepted: {ticker}/{frequency}/{field}')
+        # Exercise each available historical witness, including nonselected
+        # columns and coherent rehashes. No new data or HTTP dependency.
+        for frequency in ('annual', 'quarterly'):
+            original_view = json.loads(body)['views'][frequency]
+            if 'statement_history' not in original_view:
+                continue
+            history = original_view['statement_history']
+            selected = history['periods'].index(original_view['normalized']['period_end'])
+            cases = []
+            for statement, metrics in history['statements'].items():
+                for metric, cells in metrics.items():
+                    for column, cell in enumerate(cells):
+                        if cell is not None and cell[3] in (
+                                'cumulative_difference', 'scope_aligned_cumulative_difference'):
+                            cases.append((statement, metric, column, 'value'))
+                            cases.append((statement, metric, column, 'source_order'))
+            # At least one nonselected source-backed derived witness of every
+            # available formula; the full matrix is checked on every replay.
+            for metric, cells in history['derived'].items():
+                column = next((i for i, cell in enumerate(cells)
+                               if i != selected and cell is not None), None)
+                if column is not None:
+                    for field in ('value', 'method', 'source_order'):
+                        cases.append(('derived', metric, column, field))
+            for group, metric, column, field in cases:
+                # Work on a parsed view, not the unchanged immutable payload.
+                view = json.loads(body)['views'][frequency]
+                h = view['statement_history']
+                cell = (h['derived'] if group == 'derived' else
+                        h['statements'][group])[metric][column]
+                if field == 'value':
+                    cell[0] += 12345
+                elif field == 'method':
+                    cell[3] = 'unsupported_method'
+                else:
+                    cell[4].reverse()
+                try:
+                    check_compact_history(view, manifest['as_of'])
+                except ValueError:
+                    negative_count += 1
+                else:
+                    raise ValueError(
+                        f'compact mutation accepted: {ticker}/{frequency}/{group}/{metric}/{column}/{field}')
         for mutation in ('multiple_cik', 'eps_cutoff', 'market_cutoff', 'eps_value',
                          'price_accession', 'selected_source', 'direct_history_value'):
             mutated = json.loads(body)
