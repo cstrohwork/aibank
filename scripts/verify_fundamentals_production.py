@@ -564,6 +564,26 @@ FILED_RECEIPT_FIELDS = ('accession', 'cik', 'filed', 'form', 'period_end',
                         'period_type', 'rows', 'source_url', 'statement', 'title')
 
 
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'duplicate key in filed rows_json')
+        result[key] = value
+    return result
+
+
+def canonical_rows(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+
+
+def check_rows_json(report):
+    require(isinstance(report.get('rows_json'), str), 'filed rows_json missing')
+    decoded = json.loads(report['rows_json'], object_pairs_hook=unique_json_object)
+    # Python equality conflates bool, int and float. Compare canonical JSON
+    # so the redundant serialized representation cannot change cell types.
+    require(canonical_rows(decoded) == canonical_rows(report['rows']), 'filed rows_json differs from source-backed rows')
+
+
 def check_filed_receipt(report, manifest):
     require(manifest['generation'].get('source_revision') == FILED_RECEIPT_SOURCE_REVISION,
             'filed receipt missing for exact source revision')
@@ -575,9 +595,7 @@ def check_filed_receipt(report, manifest):
                            ensure_ascii=False, allow_nan=False).encode('utf-8')
     require(key in FILED_RECEIPT_SHA256 and digest(canonical) == FILED_RECEIPT_SHA256[key],
             'filed report differs from independent retained-source receipt')
-    require(isinstance(report.get('rows_json'), str) and
-            json.loads(report['rows_json']) == report['rows'],
-            'filed rows_json differs from source-backed rows')
+    check_rows_json(report)
 
 
 def check_bundle(entry, manifest, body):
@@ -829,7 +847,10 @@ def replay_retained(expected_bytes, directory):
         # trust remains independent of the mutated published bundle.
         for frequency in ('annual', 'quarterly'):
             for report_index in range(3):
-                for field in ('cell', 'header', 'row_order', 'form', 'rows_json'):
+                for field in ('cell', 'header', 'row_order', 'form', 'rows_json',
+                              'rows_json_header_type', 'rows_json_colspan_type',
+                              'rows_json_rowspan_type', 'rows_json_indent_type',
+                              'rows_json_duplicate_key'):
                     mutated = json.loads(body)
                     report = mutated['views'][frequency]['filed'][report_index]
                     if field == 'cell':
@@ -840,9 +861,32 @@ def replay_retained(expected_bytes, directory):
                         report['rows'].reverse()
                     elif field == 'form':
                         report['form'] = '8-K'
-                    else:
+                    elif field == 'rows_json':
                         report['rows_json'] = '[]'
-                    if field != 'rows_json':
+                    elif field.startswith('rows_json_'):
+                        decoded = json.loads(report['rows_json'])
+                        cell = decoded[0][0]
+                        if field == 'rows_json_header_type':
+                            cell['header'] = int(cell['header'])
+                        elif field == 'rows_json_colspan_type':
+                            cell['colspan'] = (True if cell['colspan'] == 1
+                                               else float(cell['colspan']))
+                        elif field == 'rows_json_rowspan_type':
+                            cell['rowspan'] = float(cell['rowspan'])
+                        elif field == 'rows_json_indent_type':
+                            cell['indent'] = (False if cell['indent'] == 0
+                                              else float(cell['indent']))
+                        report['rows_json'] = json.dumps(decoded)
+                        if field == 'rows_json_duplicate_key':
+                            literal = '"header": ' + json.dumps(cell['header'])
+                            require(literal in report['rows_json'], 'missing duplicate-key test fixture')
+                            report['rows_json'] = report['rows_json'].replace(
+                                literal, literal + ', ' + literal, 1)
+                        # These mutations specifically passed ordinary Python
+                        # equality while leaving the pinned rows untouched.
+                        require(json.loads(report['rows_json']) == report['rows'],
+                                'invalid type-coercion regression fixture')
+                    if not field.startswith('rows_json'):
                         report['rows_json'] = json.dumps(report['rows'])
                     changed = json.dumps(mutated).encode()
                     try:
