@@ -1,0 +1,111 @@
+name: N-PX isolated partitioned candidate
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-partitioned-candidate.yml']
+  workflow_dispatch:
+    inputs:
+      resume_release:
+        description: 'Optional previous isolated partition candidate tag (verified checkpoints)'
+        required: false
+        type: string
+      partition_start:
+        description: 'First CIK partition (0–63)'
+        required: false
+        default: '0'
+        type: string
+      partition_stop:
+        description: 'Exclusive end CIK partition (1–64)'
+        required: false
+        default: '64'
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: npx-partitioned-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    # Public repository standard hosted runner; single isolated nonproduction
+    # lane. Never use a paid/larger runner or shared producer/deployment job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASELINE: npx-voting-candidate-51510467249-1
+      BASELINE_SHA256: 42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/npx_*.py
+            /scripts/npx_voting.sql
+            /scripts/sec_history.py
+            /tests/test_npx_*.py
+            /tests/test_npx_opposition_ui.cjs
+            /tests/fixtures/
+            /CapitalSignal/corpgov/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify parser, classifications, source and partition regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_npx_*.py' -v
+          node tests/test_npx_opposition_ui.cjs
+      - name: Read latest shared archive metadata without changing its writer
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: archive-snapshot
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CapitalSignal/data/history/catalogue/2026*
+            /CapitalSignal/data/history/archive_state.json.gz
+      - name: Retrieve and verify immutable baseline
+        run: |
+          set -euo pipefail
+          mkdir -p baseline output
+          gh release download "$BASELINE" --pattern 'voting.sqlite' --pattern 'manifest.json' --dir baseline
+          echo "$BASELINE_SHA256  baseline/voting.sqlite" | sha256sum -c -
+          python - <<'PY'
+          import json,os,pathlib,sqlite3
+          p=pathlib.Path('baseline')
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['database_sha256']==os.environ['BASELINE_SHA256']
+          db=sqlite3.connect((p/'voting.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True)
+          assert db.execute('PRAGMA quick_check').fetchone()==('ok',)
+          assert db.execute('SELECT count(*) FROM filings').fetchone()==(107,)
+          assert db.execute('SELECT count(*) FROM proposals').fetchone()==(619817,)
+          assert db.execute('SELECT count(*) FROM ingestion_errors').fetchone()==(3,)
+          PY
+      - name: Process and checkpoint CIK partitions
+        env:
+          RESUME_RELEASE: ${{ inputs.resume_release || '' }}
+          PART_START: ${{ inputs.partition_start || '0' }}
+          PART_STOP: ${{ inputs.partition_stop || '64' }}
+        run: |
+          set -euo pipefail
+          [[ "$PART_START" =~ ^[0-9]+$ && "$PART_STOP" =~ ^[0-9]+$ ]]
+          if [[ -n "$RESUME_RELEASE" ]]; then
+            [[ "$RESUME_RELEASE" =~ ^npx-partition-candidate-[0-9]+-[0-9]+$ ]]
+          fi
+          TAG="npx-partition-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ARCHIVE_COMMIT="$(git -C archive-snapshot rev-parse HEAD)"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "N-PX CIK partition checkpoints $GITHUB_RUN_ID" --notes "Isolated public SEC archive processing checkpoints. Not production, not full-year coverage. Each manifest records immutable source, coverage and integrity."
+          EXTRA=()
+          if [[ -n "$RESUME_RELEASE" ]]; then EXTRA+=(--resume-release "$RESUME_RELEASE"); fi
+          python scripts/npx_partitioned_candidate.py --archive-root archive-snapshot/CapitalSignal/data --baseline baseline/voting.sqlite --baseline-sha256 "$BASELINE_SHA256" --source-commit "$GITHUB_SHA" --archive-commit "$ARCHIVE_COMMIT" --out output --partition-start "$PART_START" --partition-stop "$PART_STOP" --seconds 14400 --per-partition-seconds 180 --cache-bytes 3000000000 --cache-seconds 1200 --release-tag "$TAG" "${EXTRA[@]}"
+          gh release view "$TAG" --json url,assets
+      - name: Retain small diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npx-partition-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/*.json
+          retention-days: 3
+          if-no-files-found: ignore
