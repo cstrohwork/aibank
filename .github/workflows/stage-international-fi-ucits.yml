@@ -1,0 +1,63 @@
+name: Verify FI Sweden quarterly UCITS source vintage
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_fi_ucits.py'
+      - 'tests/test_fi_ucits.py'
+      - 'CapitalSignal/data/international/staging/fi-ucits-*.json'
+      - '.github/workflows/stage-international-fi-ucits.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: international-fi-ucits-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-fi-ucits-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fi_ucits.py
+            tests/test_fi_ucits.py
+            CapitalSignal/data/international/staging/fi-ucits-2026q3-descriptor.json
+            CapitalSignal/data/international/staging/fi-ucits-status.json
+      - name: Test source contract
+        run: |
+          python -m unittest discover -s tests -p test_fi_ucits.py -v
+          python -m py_compile scripts/stage_fi_ucits.py
+      - name: Fetch one exact public FI vintage, stage and replay
+        run: |
+          set -euo pipefail
+          desc=CapitalSignal/data/international/staging/fi-ucits-2026q3-descriptor.json
+          status=CapitalSignal/data/international/staging/fi-ucits-status.json
+          mkdir fi-handoff
+          cp "$desc" "$status" fi-handoff/
+          url=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_url"])' "$desc")
+          curl --fail --show-error --silent --max-time 120 --max-filesize 10485760 "$url" -o "$RUNNER_TEMP/fi.zip"
+          python scripts/stage_fi_ucits.py "$RUNNER_TEMP/fi.zip" "$desc" fi-handoff/staged fi-handoff/receipt.json
+          python scripts/stage_fi_ucits.py "$RUNNER_TEMP/fi.zip" "$desc" fi-handoff/staged "$RUNNER_TEMP/fi-receipt-replay.json"
+          cmp fi-handoff/receipt.json "$RUNNER_TEMP/fi-receipt-replay.json"
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('fi-handoff')
+          expected=json.loads((root/'fi-ucits-status.json').read_text())['verified_local_receipt']
+          actual=json.loads((root/'receipt.json').read_text())
+          assert expected==actual
+          assert actual['counts']['source_instrument_rows']==122224
+          assert actual['counts']['fund_files']==724 and actual['counts']['canonical_equity_eligible_rows']==0
+          assert actual['stage_counts']['positions']==122224
+          PY
+      - name: Retain FI open-data vintage and canonical-staging candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: fi-ucits-issue75-stage-${{ github.run_id }}
+          path: fi-handoff/
+          if-no-files-found: error
+          retention-days: 90
