@@ -1,0 +1,147 @@
+{
+  "scope": "Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim",
+  "bundle_sha256": "903474cfddf030ccd2c0cefb60a09478b75bc7fee0eb1c7727146942a0026a9a",
+  "production_compatibility_date": "2026-11-24",
+  "compatibility_date_tested": "2026-05-22",
+  "legacy_exact_response_parity": 10,
+  "flag_off_404": 2,
+  "invalid_signed_or_missing_denials": 24,
+  "authorized_static": 3,
+  "wrong_method_query_host_denials": 3,
+  "embedded_full_hashes": 17,
+  "NVDA_rows": 19223,
+  "KDP_rows": 4446,
+  "KDP_full_export_rows": 4446,
+  "KDP_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+  "local_first_page_ms": 32.19,
+  "local_first_page_plus_export_ms": 326.44,
+  "origin_hops": 18,
+  "origin_206": 9,
+  "range_reads": 31,
+  "range_wall_times_ms": [
+    6.46,
+    7.26,
+    8.76,
+    6.71,
+    6.31,
+    4.06,
+    4.04,
+    25.15,
+    6.37,
+    4.58,
+    4.76,
+    4.86,
+    4.89,
+    5.82,
+    6.22,
+    32.37,
+    4.21,
+    4.43,
+    4.62,
+    14.27,
+    10.41,
+    5.55,
+    10.45,
+    8.15,
+    11.17,
+    14.56,
+    8.68,
+    7.59,
+    10.04,
+    18.76,
+    6.52
+  ],
+  "source_pin": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+  "fixture": {
+    "scope": "local fixture only, not a deploy or consent; flag defaults off",
+    "source_pins": {
+      "worker.mjs": [
+        "git",
+        "c8d92dafed9d74997cffae572f72a27a855eb76f"
+      ],
+      "dashboard-template.mjs": [
+        "git",
+        "cfc3648b4411ef46b45c811090bfed2df46347c4"
+      ],
+      "preview-candidate.mjs": [
+        "sha256",
+        "0ffc8e9c06b8f913a8d3a8a5180ce708f971a03df4e8898297cd8b38143896e8"
+      ],
+      "hosted-preview-router.mjs": [
+        "git",
+        "b24c6b71a8b676b9d65c4ba2b0edcd75535a4e47"
+      ],
+      "range-client.mjs": [
+        "git",
+        "d4c8ddc3e3104d7f3b0b2d26d7255c24f27a67be"
+      ],
+      "range-relay.mjs": [
+        "git",
+        "f092ca9d5e2665f7becfe69d9896884654933081"
+      ]
+    },
+    "fixture_files": {
+      "dashboard-template.mjs": {
+        "bytes": 75380,
+        "sha256": "8e6213e72ea183020c64175105be6d3e1836ae77cd38242ad7a63f65966ec9f0"
+      },
+      "hosted-preview-router.mjs": {
+        "bytes": 3736,
+        "sha256": "56698fe2cd03f9e61bbba4bfd683875df22526911be11a665978a8146b84f08d"
+      },
+      "preview-candidate.mjs": {
+        "bytes": 3045230,
+        "sha256": "0ffc8e9c06b8f913a8d3a8a5180ce708f971a03df4e8898297cd8b38143896e8"
+      },
+      "range-client.mjs": {
+        "bytes": 16633,
+        "sha256": "22bf5aefaf0f6e972fec99e648523a95eec33afbbd55002f1ad51c3e9bef671f"
+      },
+      "range-relay.mjs": {
+        "bytes": 7427,
+        "sha256": "a15023521a164d552c97c8962b870892528eb86c3535a41d4cc0bb12bd79f2fa"
+      },
+      "worker.mjs": {
+        "bytes": 5502,
+        "sha256": "689507e110f44e466be9ae04e279819ffb7a746612c2367c4cefc6dac3b51a7b"
+      },
+      "wrangler.toml": {
+        "bytes": 133,
+        "sha256": "f602bc96ca307c5ba064e2bacc1fc530b324f44af9b84895c732d1b38e39b899"
+      }
+    }
+  },
+  "wrangler_version": "4.92.0",
+  "miniflare_version": "4.20260515.0",
+  "workerd_version": "1.20260515.1",
+  "wrangler_dry_run_compatibility_date": "2026-11-24",
+  "wrangler_dry_run_completed": true,
+  "bundle_bytes": 3134115,
+  "bundle_gzip_bytes_local": 1729387,
+  "wrangler_reported_gzip_KiB": 1680.95,
+  "exact_date_runtime_attempt": "FAIL: installed workerd supports only through 2026-05-22; no exact-date runtime acceptance or hosted claims",
+  "runtime_source_files_reproduced_byte_for_byte": true,
+  "deployment_performed": false,
+  "archive_current_recheck": {
+    "main_commit": "58f152a1d3a6e5f637aa694dc8acb92277e665ff",
+    "previous_main_commit": "d7e16fa8e13a0a46ea3e2a97d0b81fb2ea458910",
+    "archive_state_blob": "4b5f11f8fa5277734be8f89b0ec789157f88964b",
+    "prior_actual_archive_sha256": "3b44cee3d7cec5b69fd08177bcf44e9dc09a26b6492cede93122ab95b0f0db62",
+    "calendar_2026_catalogue": {
+      "2026Q1.json.gz": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "2026Q1.meta.json": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "2026Q2.json.gz": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "2026Q2.meta.json": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "2026Q3.json.gz": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "2026Q3.meta.json": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "2026Q4.json.gz": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "2026Q4.meta.json": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+    },
+    "all_9_exact_git_blob_pins_unchanged": true,
+    "shared_archived": 12270,
+    "isolated_remaining": 36,
+    "unique_candidate": 12306,
+    "held": 419,
+    "note": "Current immutable Git blob metadata readback; previous exact compressed archive bytes verified. No redundant archive retrieval or SEC acquisition; final calendar cutoff still pending."
+  }
+}
