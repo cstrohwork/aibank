@@ -1,0 +1,35 @@
+name: Taiwan BLF r47 2022H2 retirement ranked source stage
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - '.github/workflows/verify-blf-2022h2-r47.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-tw-blf-2022h2-r47-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Source scope guards
+        run: python -m unittest discover -s tests -p test_tw_blf_2022h2_r47.py -v
+      - name: Exactly two bounded source GETs then stage
+        run: |
+          if ! command -v pdftotext; then sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y -qq poppler-utils; fi
+          command -v pdftotext
+          python scripts/stage_tw_blf_2022h2_r47.py acquire /tmp/blf-r47
+          python scripts/stage_tw_blf_2022h2_r47.py stage /tmp/blf-r47
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blf-r47-issue75-${{ github.run_id }}
+          path: /tmp/blf-r47
+          if-no-files-found: warn
+          retention-days: 90
