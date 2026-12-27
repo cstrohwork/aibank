@@ -62,6 +62,122 @@ def quantity(value):
         raise ValueError("invalid reported shares")
     return str(d)
 
+# Form N-PX Item 1(i)-(k) reports votes, not holdings/eligibility. Classification
+# must never turn a discrepancy in those voted-share fields into a non-vote.
+VOTE_DIRECTIONS = {
+    "FOR":"FOR", "AGAINST":"AGAINST", "ABSTAIN":"ABSTAIN", "WITHHOLD":"WITHHOLD",
+    "ONE YEAR":"ONE_YEAR", "1 YEAR":"ONE_YEAR",
+    "TWO YEARS":"TWO_YEARS", "2 YEARS":"TWO_YEARS",
+    "THREE YEARS":"THREE_YEARS", "3 YEARS":"THREE_YEARS",
+    "NO VOTE":"NOT_VOTED", "NOT VOTED":"NOT_VOTED", "DID NOT VOTE":"NOT_VOTED",
+}
+CAST_DIRECTIONS = {"FOR","AGAINST","ABSTAIN","WITHHOLD","ONE_YEAR","TWO_YEARS","THREE_YEARS"}
+
+def normalized_direction(value):
+    # Only explicit vocabulary. NONE, blanks and TAKE NO ACTION are ambiguous.
+    return VOTE_DIRECTIONS.get(" ".join((value or "").upper().split()), "UNRESOLVED")
+
+def vote_metrics(total, loaned, splits):
+    """Pure classification: preserve original quantities, never infer eligible shares."""
+    total = quantity(total)
+    loaned = quantity(loaned)
+    detail = []
+    for s in splits:
+        amount = quantity(s.get("sharesVoted"))
+        category = normalized_direction(s.get("howVoted"))
+        if category == "NOT_VOTED" and (amount is None or Decimal(amount) != 0):
+            # A positive/missing quantity in Item 1(k)'s voted-shares field
+            # cannot be reinterpreted as a known non-voted share count.
+            category = "UNRESOLVED"
+        detail.append((category, amount))
+    dtotal = Decimal(total) if total is not None else None
+    complete = bool(detail) and all(x[1] is not None for x in detail)
+    split_sum = sum((Decimal(x[1]) for x in detail), Decimal(0)) if complete else None
+    classified = sum((Decimal(a) for c,a in detail if c in CAST_DIRECTIONS and a is not None), Decimal(0))
+    explicit_no_vote = any(c == "NOT_VOTED" for c,a in detail)
+    ambiguous = any(c == "UNRESOLVED" and (a is None or Decimal(a) != 0) for c,a in detail)
+    if dtotal is None:
+        status = "missing_reported_total"
+    elif complete and split_sum != dtotal:
+        status = "numeric_mismatch"
+    elif dtotal == 0 and (not detail or (complete and split_sum == 0)):
+        status = "zero_voted"
+    elif not complete:
+        status = "missing_vote_detail"
+    elif ambiguous or classified != dtotal:
+        status = "unresolved_direction"
+    else:
+        status = "reconciled"
+    # On a conflict both the parent and split amounts are raw evidence only.
+    # Do not represent the difference as a direction or eligible non-votes.
+    trusted_voted = total if status in ("reconciled","zero_voted") else None
+    unresolved = str(dtotal-classified) if status=="unresolved_direction" and dtotal is not None else None
+    return {"status":status,"reported_voted":total,"reported_loaned":loaned,
+            "split_sum":str(split_sum) if split_sum is not None else None,
+            "classified_voted":str(classified) if status in ("reconciled","zero_voted","unresolved_direction") else None,
+            "unresolved_direction_shares":unresolved,
+            "trusted_voted":trusted_voted,"explicit_no_vote":int(explicit_no_vote),
+            "split_classifications":detail}
+
+def write_vote_metrics(db, accession, ordinal, total, loaned, splits):
+    m=vote_metrics(total,loaned,splits)
+    key=(accession,ordinal)
+    db.execute("""INSERT INTO proposal_vote_metrics
+      (accession,ordinal,status,reported_voted,reported_loaned,split_sum,classified_voted,
+       unresolved_direction_shares,trusted_voted,explicit_no_vote)
+      VALUES (?,?,?,?,?,?,?,?,?,?)""",
+      (*key,*(m[k] for k in ("status","reported_voted","reported_loaned","split_sum","classified_voted",
+                             "unresolved_direction_shares","trusted_voted","explicit_no_vote"))))
+    db.executemany("INSERT INTO vote_split_classifications VALUES (?,?,?,?)",
+                   [(*key,i,c) for i,(c,_) in enumerate(m["split_classifications"],1)])
+    return m
+
+def backfill_vote_metrics(db, limit=10000):
+    """Bounded, resumable, derived-only migration of existing as-filed proposals."""
+    if type(limit) is not int or not 1 <= limit <= 100000:
+        raise ValueError("backfill limit must be 1..100000")
+    rows=db.execute("""SELECT p.accession,p.ordinal,p.shares_voted,p.shares_loaned
+      FROM proposals p LEFT JOIN proposal_vote_metrics m USING(accession,ordinal)
+      WHERE m.accession IS NULL ORDER BY p.accession,p.ordinal LIMIT ?""",(limit,)).fetchall()
+    with db:
+        for accession,ordinal,total,loaned in rows:
+            splits=[{"howVoted":r[0],"sharesVoted":r[1]} for r in db.execute(
+                "SELECT how_voted,shares_voted FROM vote_splits WHERE accession=? AND ordinal=? ORDER BY split_ordinal",
+                (accession,ordinal))]
+            write_vote_metrics(db,accession,ordinal,total,loaned,splits)
+    return len(rows)
+
+def record_vote_eligibility(db, accession, ordinal, eligible_shares, record_date, source_url, source_sha256,
+                            evidence_locator, source_kind, scope_verified=False):
+    """Store independently verified same-proposal eligibility (excludes unrecalled loans).
+    An operator must verify exact filer/series/manager/security/record-date scope.
+    This API accepts no quarter-end holdings or inferred holdings denominator.
+    """
+    if scope_verified is not True or not source_url or not evidence_locator or not re.fullmatch(r"[0-9a-f]{64}",source_sha256 or ""):
+        raise ValueError("verified exact-scope eligibility evidence required")
+    if source_kind not in ("record_date_voting_entitlement","meeting_specific_voting_entitlement"):
+        raise ValueError("exact voting entitlement source kind required; holdings are not eligibility")
+    if not source_url.startswith("https://"):
+        raise ValueError("verified source HTTPS URL required")
+    if not record_date or parse_date(record_date) != record_date:
+        raise ValueError("record date must be ISO date")
+    row=db.execute("""SELECT p.meeting_date,m.trusted_voted FROM proposals p
+      JOIN proposal_vote_metrics m USING(accession,ordinal) WHERE p.accession=? AND p.ordinal=?""",
+      (accession,ordinal)).fetchone()
+    if not row or not row[0] or record_date>row[0]:
+        raise ValueError("matching proposal and record date required")
+    eligible=quantity(eligible_shares)
+    if eligible is None or row[1] is None or Decimal(eligible)<Decimal(row[1]):
+        raise ValueError("eligible shares must be known, reconciled, and >= voted shares")
+    unvoted=str(Decimal(eligible)-Decimal(row[1]))
+    # Exact share values stored as text. Rate is presentation-only REAL.
+    rate=float(Decimal(row[1])/Decimal(eligible)) if Decimal(eligible)>0 else None
+    with db:
+        db.execute("""INSERT INTO vote_eligibility
+        (accession,ordinal,eligible_shares,record_date,source_url,source_sha256,evidence_locator,source_kind,eligible_not_voted,participation_rate)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",(accession,ordinal,eligible,record_date,source_url,source_sha256,evidence_locator,source_kind,unvoted,rate))
+
+
 def cusip_id(value):
     value = (value or "").upper()
     if not re.fullmatch(r"[0-9A-Z*@#]{9}", value) or value == "000000000":
@@ -250,6 +366,7 @@ def insert_proposal(db, accession, ordinal, row):
         db.execute("INSERT INTO vote_splits VALUES (?,?,?,?,?,?,?)",(*key,i,
             (s.get("howVoted") or "").upper() or None,quantity(s.get("sharesVoted")),
             (s.get("managementRecommendation") or "").upper() or None,json.dumps(s,sort_keys=True)))
+    write_vote_metrics(db, accession, ordinal, d.get("sharesVoted"), d.get("sharesOnLoan"), splits)
     for table, vals in (("proposal_categories",categories),("proposal_series",series),("proposal_managers",managers)):
         db.executemany("INSERT INTO "+table+" VALUES (?,?,?)",[(*key,v) for v in vals])
 
@@ -291,6 +408,11 @@ def manifest(db,source_commit):
             form,archive_status,count(*) FROM archive_inventory GROUP BY 1,2,3 ORDER BY 1,2,3""").fetchall()}
     for table in ("archive_inventory","filings","proposals","vote_splits","proposal_series","proposal_categories","annual_votes","ingestion_errors"):
         result[table]=db.execute("SELECT count(*) FROM "+table).fetchone()[0]
+    result["vote_metric_coverage"] = dict(db.execute(
+        "SELECT status,count(*) FROM proposal_vote_metrics GROUP BY status").fetchall())
+    result["vote_metric_unclassified"] = db.execute(
+        "SELECT count(*) FROM proposals p LEFT JOIN proposal_vote_metrics m USING(accession,ordinal) WHERE m.accession IS NULL").fetchone()[0]
+    result["eligible_denominator_proposals"] = db.execute("SELECT count(*) FROM vote_eligibility").fetchone()[0]
     result["error_detail"] = db.execute("SELECT accession,error,attempts FROM ingestion_errors ORDER BY accession").fetchall()
     result["filing_states"]=db.execute("SELECT parse_state,count(*) FROM filings GROUP BY 1").fetchall()
     result["coverage_by_reporting_year"]=db.execute("SELECT voting_year,report_type,count(*) FROM as_filed_votes GROUP BY 1,2").fetchall()
@@ -301,14 +423,32 @@ def main():
     import sec_history
     import gzip
     ap=argparse.ArgumentParser()
-    ap.add_argument("--archive-root",type=Path,required=True)
+    ap.add_argument("--archive-root",type=Path)
     ap.add_argument("--db",type=Path,required=True)
-    ap.add_argument("--manifest",type=Path,required=True)
-    ap.add_argument("--source-commit",required=True)
+    ap.add_argument("--manifest",type=Path)
+    ap.add_argument("--source-commit")
     ap.add_argument("--limit",type=int,default=20)
     ap.add_argument("--seconds",type=int,default=540)
     ap.add_argument("--retry-errors-only",action="store_true")
+    ap.add_argument("--backfill-classifications-only", action="store_true",
+                    help="derive metrics for existing candidate rows in bounded batches; no archive or new ingestion")
     args=ap.parse_args()
+    if args.backfill_classifications_only:
+        if not args.db.is_file():
+            raise SystemExit("existing candidate database required")
+        db=open_db(args.db)
+        started=time.monotonic()
+        count=0
+        while count<args.limit and time.monotonic()-started<args.seconds:
+            added=backfill_vote_metrics(db,min(10000,args.limit-count))
+            count+=added
+            if not added: break
+        pending=db.execute("SELECT count(*) FROM proposals p LEFT JOIN proposal_vote_metrics m USING(accession,ordinal) WHERE m.accession IS NULL").fetchone()[0]
+        db.close()
+        print(json.dumps({"classified":count,"remaining":pending}))
+        return
+    if not args.archive_root or not args.manifest or not args.source_commit:
+        ap.error("archive ingestion requires --archive-root, --manifest and --source-commit")
     history=args.archive_root/"history"
     state=sec_history.load(history/"archive_state.json.gz",{})
     # The accession catalogue is the denominator; archive state also keeps failure/deferred records.
