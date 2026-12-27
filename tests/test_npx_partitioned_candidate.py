@@ -1,0 +1,93 @@
+import gzip
+import hashlib
+import pathlib
+import sqlite3
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"scripts"))
+import npx_partitioned_candidate as p
+import npx_voting as n
+from test_npx_voting import filing
+
+class PartitionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=pathlib.Path(self.temp.name)
+        self.original=filing()
+        self.a="0000000001-26-000001"
+        self.b="0000000002-26-000001"
+        self.c="0000000001-26-000002"
+        def entry(cik,form="N-PX",status="archived"):
+            return dict(cik=str(cik).zfill(10),name=f"Filer {cik}",form=form,filing_date="2026-08-20",
+                        source="https://www.sec.gov/Archives/example",status=status,
+                        sha256=hashlib.sha256(self.original).hexdigest() if status=="archived" else None,
+                        raw_file="original.gz")
+        self.entries={self.a:entry(1),self.b:entry(2),self.c:entry(1,"N-PX/A","discovered")}
+        (self.root/"original.gz").write_bytes(gzip.compress(self.original))
+        self.baseline=self.root/"baseline.sqlite"
+        db=n.open_db(self.baseline)
+        n.inventory(db,self.entries.items())
+        n.ingest(db,self.a,self.original)
+        # Baseline older schema had not classified rows; derived migration must be safe.
+        db.execute("DELETE FROM vote_split_classifications")
+        db.execute("DELETE FROM proposal_vote_metrics")
+        db.commit();db.close()
+        self.group={a:r for a,r in self.entries.items() if p.partition(r["cik"])==1}
+
+    def test_seed_preserves_prior_exact_rows_and_filer_gate(self):
+        db,counts=p.seed_shard(self.root/"p01.sqlite",self.baseline,self.group,1)
+        self.addCleanup(db.close)
+        self.assertEqual(counts["proposals"],1)
+        self.assertEqual(db.execute("SELECT accession FROM filings").fetchall(),[(self.a,)])
+        self.assertEqual(db.execute("SELECT count(*) FROM annual_votes").fetchone(),(0,))
+        self.assertEqual(db.execute("SELECT count(*) FROM proposal_vote_metrics").fetchone(),(1,))
+        self.assertEqual(db.execute("SELECT count(*) FROM archive_inventory").fetchone(),(2,))
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+
+    def test_other_partition_new_ingestion_checkpoint_resume(self):
+        path=self.root/"p02.sqlite"
+        group={self.b:self.entries[self.b]}
+        db,counts=p.seed_shard(path,self.baseline,group,2)
+        import time
+        progress=p.process(db,group,self.root,time.monotonic()+10,10,False)
+        # Mock only the disk boundary if executor has a smaller free-space budget.
+        self.assertEqual(progress["new_filings"],1)
+        result,compressed,manifest=p.checkpoint(db,path,group,2,"test","archive",p.sha(self.baseline),counts,progress)
+        self.assertEqual(result["unattempted_archived"],0)
+        self.assertEqual(result["proposals"],1)
+        path.unlink()
+        recovered,restored=p.recover_shard(path,compressed,result,group,2,p.sha(self.baseline))
+        self.addCleanup(recovered.close)
+        self.assertEqual(restored,counts)
+        self.assertEqual(recovered.execute("SELECT count(*) FROM annual_governance_proposal_opposition").fetchone(),(1,))
+        self.assertEqual(p.queue(recovered,group),[])
+
+    def test_prior_identity_checksum_and_missing_fail_closed(self):
+        db=sqlite3.connect(self.baseline)
+        self.addCleanup(db.close)
+        altered={a:dict(r) for a,r in self.entries.items()}
+        altered[self.a]["sha256"]="0"*64
+        with self.assertRaisesRegex(ValueError,"digest changed"):
+            p.validate_prior(db,altered)
+        altered=dict(self.entries);altered.pop(self.a)
+        with self.assertRaisesRegex(ValueError,"prior accession absent"):
+            p.validate_prior(db,altered)
+
+    def test_filer_partition_is_stable_and_no_duplicate_assignment(self):
+        self.assertEqual(p.partition("cik:0000000001"),p.partition("1"))
+        self.assertNotEqual(p.partition("0000000001"),p.partition("0000000002"))
+        self.assertEqual(p.partition("65"),p.partition("1"))
+        self.assertEqual(p.inventory_fingerprint(self.group),p.inventory_fingerprint(dict(reversed(list(self.group.items())))))
+
+    def test_prior_source_reconciliation_error_not_retried_by_default(self):
+        group={self.b:self.entries[self.b]}
+        db,_=p.seed_shard(self.root/"p02.sqlite",self.baseline,group,2)
+        self.addCleanup(db.close)
+        with db: db.execute("INSERT INTO ingestion_errors VALUES(?,?,?,1)",(self.b,"today","split shares do not reconcile"))
+        self.assertEqual(p.queue(db,group),[])
+        self.assertEqual(p.queue(db,group,retry_errors=True),[])
+
+if __name__=="__main__": unittest.main()
