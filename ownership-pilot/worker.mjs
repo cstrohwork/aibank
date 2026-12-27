@@ -194,12 +194,14 @@ async function historyResponse(url, db, headers, reply) {
   }
 
   const {ticker, reporterId, lane, scope, cursor, limit} = position;
-  const filter = ticker === null ? 'reporter_id' : 'security_id';
-  const after = cursor ? ' AND (p.accession,p.source_row) > (?,?)' : '';
-  const bound = [pin, portfolio, view, known, known, lane, ticker === null ? reporterId : securities[ticker]];
+  const scopeType = ticker === null ? 'reporter' : 'security';
+  const scopeId = ticker === null ? reporterId : securities[ticker];
+  const filter = scopeType + '_id';
+  const after = cursor ? 'WHERE (p.accession,p.source_row) > (?,?)' : '';
+  const bound = [pin, portfolio, view, known, known, lane, scopeType, scopeId];
   if (cursor) bound.push(cursor[1], Number(cursor[2]));
 
-  // Read visibility and the page in one SQLite statement, including a marker for a valid empty scope.
+  // Compare the whole scope and read its page in the same database snapshot.
   try {
     const found = await db.prepare(`
       WITH released AS (
@@ -208,6 +210,13 @@ async function historyResponse(url, db, headers, reply) {
         FROM ownership_releases r JOIN ownership_history_releases h USING (release_id)
         WHERE r.release_id=? AND r.report_period=? AND h.view_name=?
           AND (? IS NULL OR h.cutoff_date=?) AND h.enabled=1 AND r.status<>'active'
+      ), selected_scope AS (
+        SELECT s.release_id,s.lane,s.scope_id,s.position_rows AS scope_expected_rows,s.scope_evidence_sha256,
+               (SELECT COUNT(*) FROM ownership_positions p
+                WHERE p.release_id=s.release_id AND p.report_period=r.portfolio_date
+                  AND p.lane=s.lane AND p.${filter}=s.scope_id) AS scope_observed_rows
+        FROM released r JOIN ownership_history_scopes s USING (release_id)
+        WHERE s.lane=? AND s.scope_type=? AND s.scope_id=?
       ), page AS (
         SELECT p.lane,p.security_id,p.reporter_id,p.reporter_name,p.shares,p.value_usd,
                p.accession,p.source_row,p.filing_date AS public_filing_date,p.source_url,
@@ -215,17 +224,23 @@ async function historyResponse(url, db, headers, reply) {
                s.initial_public_filing_accession,s.last_position_update_filing_date,s.position_evidence_sha256
         FROM released r JOIN ownership_positions p
           ON p.release_id=r.release_id AND p.report_period=r.portfolio_date
+        JOIN selected_scope proof
+          ON proof.release_id=p.release_id AND proof.lane=p.lane AND proof.scope_id=p.${filter}
         LEFT JOIN ownership_history_source_dates s
           ON s.release_id=p.release_id AND s.lane=p.lane AND s.accession=p.accession AND s.source_row=p.source_row
-        WHERE p.lane=? AND p.${filter}=?${after}
+        ${after}
         ORDER BY p.accession,p.source_row LIMIT ?
       )
-      SELECT * FROM released LEFT JOIN page ON 1
+      SELECT released.*, selected_scope.scope_expected_rows, selected_scope.scope_observed_rows,
+             selected_scope.scope_evidence_sha256, page.*
+      FROM released LEFT JOIN selected_scope USING (release_id) LEFT JOIN page ON 1
       ORDER BY page.accession,page.source_row
     `).bind(...bound,limit + 1).all();
     if (!found.results.length) return reply({error:'historical release unavailable'},404);
     const {release_id,portfolio_date,view: resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
-      archive_evidence_sha256,metadata_sha256} = found.results[0];
+      archive_evidence_sha256,metadata_sha256,scope_expected_rows,scope_observed_rows,
+      scope_evidence_sha256} = found.results[0];
+    if (scope_expected_rows === null) return reply({error:'historical scope unavailable'},404);
     const meta = {release_id,portfolio_date,view:resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
       archive_evidence_sha256,coverage:historicalCoverage};
     if (!calendarDate(source_cutoff_date) || source_cutoff_date < portfolio ||
@@ -233,6 +248,9 @@ async function historyResponse(url, db, headers, reply) {
         !digestPattern.test(archive_evidence_sha256 ?? '') ||
         metadata_sha256 !== await evidenceDigest([pin,portfolio,resolvedView,source_cutoff_date,
           source_database_sha256,audit_sha256,archive_evidence_sha256]) ||
+        !Number.isSafeInteger(scope_expected_rows) || scope_expected_rows < 0 ||
+        scope_expected_rows !== scope_observed_rows ||
+        scope_evidence_sha256 !== await evidenceDigest([metadata_sha256,lane,scopeType,scopeId,scope_expected_rows]) ||
         (await Promise.all(found.results.filter(row => row.accession !== null)
           .map(row => validHistoryRow(row,meta,metadata_sha256)))).includes(false)) {
       return reply({error:'historical provenance incomplete'},503);
@@ -251,7 +269,8 @@ async function historyResponse(url, db, headers, reply) {
     }
     const positions = page.map(row => {
       const {release_id,portfolio_date,view,source_cutoff_date,source_database_sha256,audit_sha256,
-        archive_evidence_sha256,metadata_sha256,position_evidence_sha256,...fields} = row;
+        archive_evidence_sha256,metadata_sha256,position_evidence_sha256,scope_expected_rows,scope_observed_rows,
+        scope_evidence_sha256,...fields} = row;
       return fields;
     });
     const selection = ticker === null ? {reporter_id:reporterId} : {ticker};

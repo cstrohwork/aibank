@@ -178,6 +178,15 @@ class HistorySidecarTests(unittest.TestCase):
                 for path in sorted(out.glob("history-*.sql")):
                     db.executescript(path.read_text())
                     db.executescript(path.read_text())
+                scope_rows = db.execute("""
+                    SELECT lane,scope_type,scope_id,position_rows,scope_evidence_sha256
+                    FROM ownership_history_scopes WHERE release_id=? ORDER BY lane,scope_type
+                """, (receipt["release_id"],)).fetchall()
+                expected = [("firm", "reporter", "cik:0000000123", 1),
+                            ("firm", "security", "cusip:49271V100", 1),
+                            ("fund", "security", "cusip:49271V100", 0)]
+                self.assertEqual(scope_rows, [(*row, evidence_digest((receipt["metadata_sha256"], *row)))
+                                              for row in expected])
             self.assertEqual(db.execute("SELECT SUM(enabled) FROM ownership_history_releases").fetchone(), (0,))
             rows = db.execute("""
                 SELECT knowledge_date,initial_public_filing_date,last_position_update_filing_date,source_revision,accepted_at

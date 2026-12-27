@@ -27,3 +27,13 @@ CREATE TABLE IF NOT EXISTS ownership_history_source_dates (
     REFERENCES ownership_positions(release_id, lane, accession, source_row),
   CHECK ((initial_public_filing_date IS NULL) = (initial_public_filing_accession IS NULL))
 );
+
+CREATE TABLE IF NOT EXISTS ownership_history_scopes (
+  release_id TEXT NOT NULL REFERENCES ownership_history_releases(release_id),
+  lane TEXT NOT NULL CHECK (lane IN ('firm', 'fund')),
+  scope_type TEXT NOT NULL CHECK (scope_type IN ('security', 'reporter')),
+  scope_id TEXT NOT NULL,
+  position_rows INTEGER NOT NULL CHECK (position_rows >= 0 AND (scope_type = 'security' OR position_rows > 0)),
+  scope_evidence_sha256 TEXT NOT NULL CHECK (length(scope_evidence_sha256) = 64),
+  PRIMARY KEY (release_id, lane, scope_type, scope_id)
+);

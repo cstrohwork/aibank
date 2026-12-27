@@ -164,6 +164,15 @@ function database() {
   add(pin,'fund','series:S000000001',original,1,'2026-05-27',null);
   add(latest,'fund','series:S000000001',original,1,'2026-05-27',null);
   add(latest,'firm','cik:0000000002','0000000002-26-000001',1,'2026-05-27',null,false);
+  const scopes=db.prepare('INSERT INTO ownership_history_scopes VALUES (?,?,?,?,?,?)');
+  for (const [release,lane,type,id,count] of [
+    [pin,'firm','security',securities.KDP,2], [pin,'firm','security',securities.SPGI,0],
+    [pin,'firm','reporter','cik:0000000001',2], [pin,'fund','security',securities.KDP,1],
+    [pin,'fund','reporter','series:S000000001',1],
+    [latest,'firm','security',securities.KDP,2], [latest,'firm','reporter','cik:0000000001',1],
+    [latest,'firm','reporter','cik:0000000002',1], [latest,'fund','security',securities.KDP,1],
+    [latest,'fund','reporter','series:S000000001',1],
+  ]) scopes.run(release,lane,type,id,count,evidenceDigest([metadata.get(release),lane,type,id,count]));
   const env = {OWNERSHIP_DB:{prepare(sql) {return {
     all: async () => ({results:db.prepare(sql).all()}),
     bind(...args) {return {all:async()=>({results:db.prepare(sql).all(...args)})};},
@@ -248,6 +257,28 @@ test('rejects cutoffs and cross-scope cursors, and holds missing row provenance'
     const empty=await worker.fetch(request({ticker:'SPGI'}),env);
     assert.equal(empty.status,200);
     assert.deepEqual((await empty.json()).positions,[]);
+  } finally {db.close();}
+});
+
+test('history distinguishes reviewed empty, unsupported and incomplete scopes',async()=>{
+  const {db,env}=database();
+  try {
+    for (const path of ['history','history.csv']) {
+      const empty=await worker.fetch(request({ticker:'SPGI'},path),env);
+      assert.equal(empty.status,200);
+      if (path==='history') assert.deepEqual((await empty.json()).positions,[]);
+      assert.equal((await worker.fetch(request({ticker:'AAPL'},path),env)).status,404);
+      assert.equal((await worker.fetch(request({ticker:null,reporter_id:'cik:0000000003'},path),env)).status,404);
+    }
+    db.prepare('UPDATE ownership_history_scopes SET scope_evidence_sha256=? WHERE release_id=? AND scope_id=?')
+      .run('f'.repeat(64),pin,securities.SPGI);
+    assert.equal((await worker.fetch(request({ticker:'SPGI'}),env)).status,503);
+    db.prepare('DELETE FROM ownership_history_source_dates WHERE release_id=? AND lane=? AND source_row=?').run(pin,'firm',10);
+    db.prepare('DELETE FROM ownership_positions WHERE release_id=? AND lane=? AND source_row=?').run(pin,'firm',10);
+    for (const path of ['history','history.csv']) {
+      assert.equal((await worker.fetch(request({},path),env)).status,503);
+      assert.equal((await worker.fetch(request({ticker:null,reporter_id:'cik:0000000001'},path),env)).status,503);
+    }
   } finally {db.close();}
 });
 

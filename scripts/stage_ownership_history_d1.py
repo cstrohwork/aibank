@@ -2,6 +2,7 @@
 """Prepare immutable provenance for an audited historical D1 release without enabling it."""
 
 import argparse
+from collections import Counter
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 import json
@@ -269,6 +270,10 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         f" AND report_period={quoted(audit['period'])}"
     )
     staged = f"EXISTS (SELECT 1 FROM ownership_releases WHERE {pinned})"
+    scopes = Counter((row[0], "reporter", row[2]) for row in audit["rows"])
+    for key, count in audit["coverage"].items():
+        lane, ticker = key.split(":")
+        scopes[lane, "security", "cusip:" + ISSUERS[ticker][1]] = count
 
     def statements(db):
         values = ",".join(map(quoted, (release, view, cutoff, 0)))
@@ -282,6 +287,17 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         disabled = (f"EXISTS (SELECT 1 FROM ownership_history_releases WHERE release_id={release_sql}"
                     f" AND view_name={quoted(view)} AND cutoff_date={quoted(cutoff)} AND enabled=0"
                     f" AND metadata_sha256={quoted(metadata)} AND archive_evidence_sha256={quoted(archive_digest)})")
+        for (lane, kind, identifier), count in sorted(scopes.items()):
+            values = (lane, kind, identifier, count)
+            column = "security_id" if kind == "security" else "reporter_id"
+            observed = (f"(SELECT COUNT(*) FROM ownership_positions WHERE release_id={release_sql}"
+                        f" AND report_period={quoted(audit['period'])} AND lane={quoted(lane)}"
+                        f" AND {column}={quoted(identifier)})")
+            row_hash = evidence_digest((metadata, *values))
+            yield ("INSERT INTO ownership_history_scopes SELECT " + ",".join(map(quoted, (release, *values)))
+                   + f",CASE WHEN {staged} AND {disabled} AND {observed}={count} THEN {quoted(row_hash)} ELSE NULL END "
+                   + "ON CONFLICT(release_id,lane,scope_type,scope_id) DO UPDATE SET scope_evidence_sha256=NULL "
+                   + "WHERE position_rows<>excluded.position_rows OR scope_evidence_sha256<>excluded.scope_evidence_sha256;")
         for position, dates in history_rows(db, audit, cutoff, approved, archive_filings):
             lane, accession, ordinal = position[0], position[7], position[8]
             values = ",".join(map(quoted, (release, lane, accession, ordinal, *dates)))
