@@ -321,6 +321,15 @@ QUARTERLY_NULL_TTM = {'ttm_net_income', 'ttm_operating_income', 'ttm_revenue'}
 
 def check_history_statement_cell(metric, period, cell, inputs):
     method = cell[3]
+    # This readback is scoped to the four retained US USD issuers. Native
+    # currency admission requires a separate reviewed identity/currency contract.
+    expected_unit = ('shares' if metric in ('shares_outstanding',
+                        'weighted_average_diluted_shares') else
+                     'USD/shares' if metric in ('eps_basic', 'eps_diluted',
+                        'dividends_per_share') else 'USD')
+    require(cell[1] == expected_unit and
+            all(source[8] == expected_unit for source in inputs),
+            'compact statement dimensional unit mismatch')
     require(cell[2] in (None, '') or valid_date(cell[2]), 'invalid compact start date')
     if method in ('reported', 'reported_discrete', 'filed_income_statement_row',
                   'filed_annual_cash_flow_row'):
@@ -416,8 +425,25 @@ def check_compact_history(view, cutoff):
                  valid_date(source[5]) and source[5] <= source[6]) and
                 type(source[7]) in (int, float) and math.isfinite(source[7]),
                 'invalid compact source lineage or cutoff')
-        # The compact format may omit the redundant URL: the UI derives the
-        # SEC index link from the issuer CIK and immutable source accession.
+        # Permit the actual retained filing classes; proxy net-income
+        # comparatives are source witnesses, not new annual financial filings.
+        require(source[2] in ('10-K', '10-Q', '10-K/A', '10-Q/A') or
+                (source[2] == 'DEF 14A' and source[3:5] ==
+                 ['us-gaap', 'NetIncomeLoss']), 'unsupported compact filing form')
+        cik = view['normalized']['cik']
+        prefix = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{source[0].replace('-', '')}/"
+        companyfacts = f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
+        # Field 9 is the optional URL in compact v1. Null means the issuer
+        # bound SEC index is derived by the UI. No unreviewed trailing field.
+        require(len(source) == 10, 'unsupported compact source tuple shape')
+        url = source[9]
+        require(url is None or (isinstance(url, str) and
+                ((source[3] != 'filed_table' and url == companyfacts) or
+                 (url.startswith(prefix) and re.fullmatch(
+                  r'[A-Za-z0-9_.-]+\\.html?', url[len(prefix):], re.IGNORECASE)))),
+                'compact source URL not bound to issuer/accession')
+        require(source[3] != 'filed_table' or url is not None,
+                'filed table witness requires its document URL')
     groups = history['statements']
     require(set(groups) == STATEMENTS and isinstance(history['derived'], dict),
             'compact statement groups mismatch')
@@ -573,6 +599,9 @@ def check_bundle(entry, manifest, body):
             multiple.get('price_date') == market['price_date'],
             'historical market date/cutoff mismatch')
     require(eps.get('metric') == 'eps_diluted' and eps.get('fiscal_period') == 'FY' and
+            eps.get('taxonomy') == 'us-gaap' and
+            eps.get('tag') == 'EarningsPerShareDiluted' and
+            eps.get('form') in ('10-K', '10-K/A') and
             eps.get('end_date') == market['fiscal_period_end'] and
             eps.get('filed') == market['eps_filed_date'] and
             eps.get('accession') == market.get('eps_accession') and
@@ -769,7 +798,8 @@ def replay_retained(expected_bytes, directory):
                                        'filed_income_statement_row',
                                        'filed_annual_cash_flow_row')), None)
                     if column is not None:
-                        for field in ('source_tag', 'source_taxonomy'):
+                        for field in ('source_tag', 'source_taxonomy', 'source_form',
+                                      'source_url', 'source_unit'):
                             cases.append((statement, metric, column, field))
             if frequency == 'quarterly':
                 for key in QUARTERLY_NULL_TTM & set(history['derived']):
@@ -798,11 +828,19 @@ def replay_retained(expected_bytes, directory):
                     cell[0] += 12345
                 elif field == 'method':
                     cell[3] = 'unsupported_method'
-                elif field in ('source_tag', 'source_taxonomy'):
-                    # Change only this historical cell's witness; other cells
-                    # sharing the original source cannot mask the failure.
+                elif field in ('source_tag', 'source_taxonomy', 'source_form',
+                               'source_url', 'source_unit'):
+                    # Mutate one historical witness, including coherent
+                    # cell/source unit changes, not just mismatched values.
                     source = list(h['sources'][cell[4][0]])
-                    source[4 if field == 'source_tag' else 3] = 'unreviewed_source'
+                    if field == 'source_unit':
+                        source[8] = cell[1] = ('shares' if cell[1] != 'shares' else 'USD')
+                    elif field == 'source_url':
+                        source[9] = 'https://example.invalid/fabricated'
+                    elif field == 'source_form':
+                        source[2] = 'INVENTED-FORM'
+                    else:
+                        source[4 if field == 'source_tag' else 3] = 'unreviewed_source'
                     h['sources'].append(source)
                     cell[4] = [len(h['sources']) - 1]
                 else:
@@ -815,7 +853,8 @@ def replay_retained(expected_bytes, directory):
                     raise ValueError(
                         f'compact mutation accepted: {ticker}/{frequency}/{group}/{metric}/{column}/{field}')
         for mutation in ('multiple_cik', 'eps_cutoff', 'market_cutoff', 'eps_value',
-                         'price_accession', 'selected_source', 'direct_history_value'):
+                         'price_accession', 'eps_tag', 'eps_taxonomy', 'eps_form',
+                         'selected_source', 'direct_history_value'):
             mutated = json.loads(body)
             multiple = mutated['historical_fiscal_multiples']
             market = multiple['inputs']['market']
@@ -830,6 +869,8 @@ def replay_retained(expected_bytes, directory):
                 eps['value'] += 1
             elif mutation == 'price_accession':
                 market['price_accession'] = '0000000001-00-000001'
+            elif mutation in ('eps_tag', 'eps_taxonomy', 'eps_form'):
+                eps[mutation.removeprefix('eps_')] = '8-K' if mutation == 'eps_form' else 'invented'
             else:
                 view = mutated['views']['quarterly']
                 if 'statement_history' not in view:
