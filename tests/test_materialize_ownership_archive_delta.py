@@ -14,7 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import duckdb
     from materialize_ownership_archive_delta import (
-        PositionIdentityError, ReportedIdentifierConflict, exact_positions, snapshot_acceptance_coverage, stage,
+        FirmCoverHold, PositionIdentityError, ReportedIdentifierConflict, exact_positions, snapshot_acceptance_coverage,
+        stage, verify_firm_cover,
     )
     from verify_ownership_snapshot import open_snapshot_reader
 except ModuleNotFoundError as exc:
@@ -54,7 +55,67 @@ def write_archive(root, raw, accession=ACCESSION):
     return {accession: record}, {pin: shard}
 
 
+def firm_cover(count="1", value="383", report="13F HOLDINGS REPORT", managers="0"):
+    return (
+        '<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler">'
+        '<formData><coverPage><reportCalendarOrQuarter>2026-03-31</reportCalendarOrQuarter>'
+        '<filingManager><name>Test Advisor</name></filingManager>'
+        f'<reportType>{report}</reportType></coverPage><summaryPage>'
+        f'<otherIncludedManagersCount>{managers}</otherIncludedManagersCount>'
+        f'<tableEntryTotal>{count}</tableEntryTotal><tableValueTotal>{value}</tableValueTotal>'
+        '</summaryPage></formData></edgarSubmission>'
+    )
+
+
 class ArchiveDeltaMaterializationTests(unittest.TestCase):
+    def test_firm_cover_compares_exact_dollars_count_and_reporting_scope(self):
+        for cover, reasons in (
+            (firm_cover(), []),
+            (firm_cover(count="2", value="383000"), ["cover_count_mismatch", "cover_value_mismatch"]),
+            (firm_cover(report="13F COMBINATION REPORT"), ["scope_not_standalone_full_report"]),
+            (firm_cover(managers="1"), ["scope_not_standalone_full_report"]),
+            (firm_cover().replace("</summaryPage>", "<tableEntryTotal>1</tableEntryTotal></summaryPage>"),
+             ["cover_count_mismatch"]),
+            (firm_cover().replace("<tableValueTotal>383</tableValueTotal>", ""), ["cover_value_mismatch"]),
+        ):
+            with self.subTest(reasons=reasons):
+                raw = submission("13F-HR", cover)
+                if reasons:
+                    with self.assertRaises(FirmCoverHold) as caught:
+                        verify_firm_cover(raw, "13F-HR", 1, Decimal("383"))
+                    evidence = caught.exception.evidence
+                else:
+                    evidence = verify_firm_cover(raw, "13F-HR", 1, Decimal("383"))
+                self.assertEqual(evidence["hold_reasons"], reasons)
+                self.assertEqual((evidence["source_table_rows"], evidence["source_table_value_usd"]), (1, "383"))
+
+    def test_mismatched_firm_cover_is_pinned_as_a_whole_filing_hold(self):
+        table = (
+            f"\n<DOCUMENT>\n<TYPE>INFORMATION TABLE\n<XML><informationTable><infoTable>"
+            f"<nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>{CUSIP}</cusip>"
+            "<value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt><sshPrnamtType>SH</sshPrnamtType>"
+            "</shrsOrPrnAmt></infoTable></informationTable></XML></DOCUMENT>"
+        ).encode()
+        second = "0000000123-26-000002"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            child = root / "held-source"
+            child.mkdir()
+            good, good_shards = write_archive(root, submission("13F-HR", firm_cover()) + table)
+            held, held_shards = write_archive(child, submission("13F-HR", firm_cover(value="383000"), second) + table,
+                                             second)
+            output = root / "snapshot"
+            receipt = stage({}, {**good, **held}, {**good_shards, **held_shards}, "2025-12-31", {PORTFOLIO}, output)
+            self.assertEqual(receipt["inserted_by_family"], {"firm": 1})
+            self.assertEqual(set(receipt["filing_evidence"]), {ACCESSION})
+            self.assertEqual(receipt["filing_evidence"][ACCESSION]["firm_cover"]["cover_value_total_usd"], "383")
+            pinned = json.loads((output / "archive-source-evidence.json").read_bytes())
+            proof = pinned["unresolved_position_identity"][second]["firm_cover"]
+            self.assertEqual(proof["hold_reasons"], ["cover_value_mismatch"])
+            self.assertEqual((proof["cover_value_total_usd"], proof["source_table_value_usd"]), ("383000", "383"))
+            with open_snapshot_reader(output, receipt["snapshot_manifest_sha256"]) as db:
+                self.assertEqual(db.execute("SELECT accession FROM filings").fetchall(), [(ACCESSION,)])
+
     def test_fund_amounts_use_source_decimal_and_guard_line_alignment(self):
         exact = "681200617.72000001"
         raw = submission(
@@ -169,7 +230,7 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
                 check(xml, cached)
 
     def test_distinct_public_acceptance_dates_survive_snapshot_and_replay(self):
-        cover = '<edgarSubmission><reportCalendarOrQuarter>03-31-2026</reportCalendarOrQuarter><filingManager><name>Test Advisor</name></filingManager></edgarSubmission>'
+        cover = firm_cover()
         table = f"""<DOCUMENT>
 <TYPE>INFORMATION TABLE
 <XML><informationTable><infoTable><nameOfIssuer>Example</nameOfIssuer><titleOfClass>COM</titleOfClass>
@@ -231,7 +292,7 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
         )
 
     def test_batch_limits_reject_before_publishing_partial_snapshot(self):
-        cover = "<filing><reportCalendarOrQuarter>2026-03-31</reportCalendarOrQuarter></filing>"
+        cover = firm_cover()
         position = (f"<infoTable><nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass>"
                     f"<cusip>{CUSIP}</cusip><value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt>"
                     "<sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable>")
@@ -260,8 +321,8 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
                                                          "selected_filings": 2, "source_position_rows": 2})
 
     def test_conflicting_primary_dates_hold_only_affected_filing(self):
-        clean = "<filing><reportCalendarOrQuarter>2026-03-31</reportCalendarOrQuarter></filing>"
-        conflict = clean.replace("</filing>", "<periodOfReport>2026-04-30</periodOfReport></filing>")
+        clean = firm_cover()
+        conflict = clean.replace("</coverPage>", "<periodOfReport>2026-04-30</periodOfReport></coverPage>")
         second = "0000000123-26-000002"
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

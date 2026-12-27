@@ -42,6 +42,14 @@ class ReportedIdentifierConflict(PositionIdentityError):
         self.evidence = {"source_row": ordinal, "reported_cusip": cusip, "reported_isin": isin}
 
 
+class FirmCoverHold(ValueError):
+    """The filing cover does not establish the scope and totals of its source table."""
+
+    def __init__(self, evidence):
+        super().__init__("13F cover reconciliation failed: " + ", ".join(evidence["hold_reasons"]))
+        self.evidence = evidence
+
+
 def valid_isin(value):
     if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
         return False
@@ -202,7 +210,34 @@ def exact_positions(raw, doc, family, *, denomination_evidence=None):
     return len(positions), total, adjusted, recovered
 
 
-def source_document(archive, record, evidence, normalizer_root, floor, *, denomination_evidence=None):
+def verify_firm_cover(raw, form, source_rows, source_usd):
+    covers = [ElementTree.fromstring(xml) for kind, xml in documents(raw) if kind == form]
+
+    def cover_literal(path):
+        nodes = covers[0].findall(path) if len(covers) == 1 else []
+        return (nodes[0].text or "").strip() if len(nodes) == 1 else None
+
+    report = cover_literal("./{*}formData/{*}coverPage/{*}reportType")
+    managers = cover_literal("./{*}formData/{*}summaryPage/{*}otherIncludedManagersCount")
+    declared_rows = cover_literal("./{*}formData/{*}summaryPage/{*}tableEntryTotal")
+    declared_usd = cover_literal("./{*}formData/{*}summaryPage/{*}tableValueTotal")
+    reasons = []
+    if report != "13F HOLDINGS REPORT" or not re.fullmatch(r"0+", managers or ""):
+        reasons.append("scope_not_standalone_full_report")
+    if not re.fullmatch(r"[0-9]+", declared_rows or "") or Decimal(declared_rows) != source_rows:
+        reasons.append("cover_count_mismatch")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", declared_usd or "") or Decimal(declared_usd) != source_usd:
+        reasons.append("cover_value_mismatch")
+    proof = {"report_type": report, "other_included_managers_count": managers,
+             "cover_entry_total": declared_rows, "cover_value_total_usd": declared_usd,
+             "source_table_rows": source_rows, "source_table_value_usd": str(source_usd), "hold_reasons": reasons}
+    if reasons:
+        raise FirmCoverHold(proof)
+    return proof
+
+
+def source_document(archive, record, evidence, normalizer_root, floor, *, denomination_evidence=None,
+                    firm_cover_evidence=None):
     member = archive.getmember(record["raw_file"])
     with archive.extractfile(member) as compressed, gzip.GzipFile(fileobj=compressed) as submission:
         raw = submission.read(record["raw_bytes"] + 1)
@@ -218,6 +253,10 @@ def source_document(archive, record, evidence, normalizer_root, floor, *, denomi
         raise ValueError("the current 13F normalizer requires the SEC dollar reporting period")
     count, value, adjusted, recovered = exact_positions(raw, doc, evidence["family"],
                                                          denomination_evidence=denomination_evidence)
+    if evidence["family"] == "firm":
+        cover = verify_firm_cover(raw, doc["form"], count, value)
+        if firm_cover_evidence is not None:
+            firm_cover_evidence.update(cover)
     doc["filing_date"] = evidence["public_filing_date"]
     doc["accepted_at"] = evidence["accepted_at"]
     prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()
@@ -295,10 +334,14 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         record = audit["accessions"][accession]
                         family = record["family"]
                         denominations = []
+                        cover = {}
                         try:
                             doc, totals, adjusted, recovered = source_document(
                                 archive, after[accession], record, root / "normalize", start,
-                                denomination_evidence=denominations)
+                                denomination_evidence=denominations, firm_cover_evidence=cover)
+                        except FirmCoverHold as error:
+                            identity_holds[accession] = {**record, "reason": str(error), "firm_cover": error.evidence}
+                            continue
                         except ReportedIdentifierConflict as error:
                             identity_holds[accession] = {**record, "reason": str(error),
                                                          "identifier_conflict": error.evidence}
@@ -322,6 +365,8 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                                                "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted,
                                                "recovered_reported_isin_ordinals": recovered,
                                                "reported_denomination_evidence": denominations}
+                        if cover:
+                            evidence[accession]["firm_cover"] = cover
             if not evidence:
                 raise ValueError("the archive delta contains no selected priority filings")
             snapshot = root / "verified"
