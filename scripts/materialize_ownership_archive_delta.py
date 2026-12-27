@@ -88,7 +88,6 @@ def verify_position_identity(position, row, family, ordinal):
         return False
     match(position_values(position, "name", "issuername") or position_values(position, "title"), "issuer")
     match(position_values(position, "assetcat"), "asset_category")
-    match(position_values(position, "curcd"), "currency_code")
     identifiers = native_isin(position)
     current = str(row.get("isin") or "").strip().upper()
     if len(identifiers) > 1 or (current and current not in identifiers):
@@ -103,6 +102,46 @@ def verify_position_identity(position, row, family, ordinal):
             raise ReportedIdentifierConflict(ordinal, cusip, isin)
         row["isin"] = isin
     return bool(identifiers) and not current
+
+
+def reported_fund_denomination(position, row, ordinal):
+    # SEC reports either direct text or a conditional currency/rate pair.
+    # Descendant fields describe other instruments and cannot fill this position.
+    declarations = [node for node in position
+                    if node.tag.rsplit("}", 1)[-1].lower() in {"curcd", "currencyconditional"}]
+    error = f"source position denomination differs: currency_code at ordinal {ordinal}"
+    if len(declarations) > 1:
+        raise PositionIdentityError(error)
+
+    currency = None
+    evidence = None
+    literal = None
+    if declarations:
+        source, = declarations
+        if source.tag.rsplit("}", 1)[-1].lower() == "currencyconditional":
+            literal = (source.get("curCd") or "").strip()
+            rate = (source.get("exchangeRt") or "").strip()
+            if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", rate) or Decimal(rate) <= 0:
+                raise PositionIdentityError(error)
+            evidence = {"source_row": ordinal, "basis": "currencyConditional",
+                        "reported_currency": literal, "reported_exchange_rate": rate}
+        else:
+            literal = (source.text or "").strip()
+            if literal == "N/A":
+                evidence = {"source_row": ordinal, "basis": "curCd_not_applicable",
+                            "reported_currency": literal, "reported_exchange_rate": None}
+        if re.fullmatch(r"[A-Z]{3}", literal):
+            currency = literal
+        elif evidence is None or evidence["basis"] != "curCd_not_applicable":
+            raise PositionIdentityError(error)
+
+    cached = row.get("currency_code") or None
+    if cached is not None and cached != literal:
+        raise PositionIdentityError(error)
+    # Preserve the USD value from valUSD. The reported rate stays in provenance.
+    if declarations or "currency_code" in row:
+        row["currency_code"] = currency
+    return evidence
 
 
 def source_amount_field(position, name, family, ordinal):
@@ -123,7 +162,7 @@ def raw_positions(raw, form, family):
             if position.tag.rsplit("}", 1)[-1].lower() in ("invstorsec", "investmentorsecurity")]
 
 
-def exact_positions(raw, doc, family):
+def exact_positions(raw, doc, family, *, denomination_evidence=None):
     mismatch = "source position differs from canonical normalization"
     positions = raw_positions(raw, doc["form"], family)
     if len(positions) != len(doc["holdings"]):
@@ -135,6 +174,10 @@ def exact_positions(raw, doc, family):
     for ordinal, (position, row) in enumerate(zip(positions, doc["holdings"], strict=True), 1):
         if verify_position_identity(position, row, family, ordinal):
             recovered.append(ordinal)
+        if family == "fund":
+            evidence = reported_fund_denomination(position, row, ordinal)
+            if evidence is not None and denomination_evidence is not None:
+                denomination_evidence.append(evidence)
         source_quantity = source_amount_field(position, raw_quantity, family, ordinal)
         normalized_quantity = row.get(quantity)
         if source_quantity not in ("", "N/A") or normalized_quantity not in (None, "", "N/A"):
@@ -159,7 +202,7 @@ def exact_positions(raw, doc, family):
     return len(positions), total, adjusted, recovered
 
 
-def source_document(archive, record, evidence, normalizer_root, floor):
+def source_document(archive, record, evidence, normalizer_root, floor, *, denomination_evidence=None):
     member = archive.getmember(record["raw_file"])
     with archive.extractfile(member) as compressed, gzip.GzipFile(fileobj=compressed) as submission:
         raw = submission.read(record["raw_bytes"] + 1)
@@ -173,7 +216,8 @@ def source_document(archive, record, evidence, normalizer_root, floor):
         raise ValueError("verified filing and portfolio dates are required")
     if evidence["family"] == "firm" and doc["report_date"] < "2023-03-31":
         raise ValueError("the current 13F normalizer requires the SEC dollar reporting period")
-    count, value, adjusted, recovered = exact_positions(raw, doc, evidence["family"])
+    count, value, adjusted, recovered = exact_positions(raw, doc, evidence["family"],
+                                                         denomination_evidence=denomination_evidence)
     doc["filing_date"] = evidence["public_filing_date"]
     doc["accepted_at"] = evidence["accepted_at"]
     prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()
@@ -250,9 +294,11 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                     for accession in sorted(accessions):
                         record = audit["accessions"][accession]
                         family = record["family"]
+                        denominations = []
                         try:
                             doc, totals, adjusted, recovered = source_document(
-                                archive, after[accession], record, root / "normalize", start)
+                                archive, after[accession], record, root / "normalize", start,
+                                denomination_evidence=denominations)
                         except ReportedIdentifierConflict as error:
                             identity_holds[accession] = {**record, "reason": str(error),
                                                          "identifier_conflict": error.evidence}
@@ -274,7 +320,8 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         verify_public_cutoff(db, accession, family)
                         evidence[accession] = {**record, "canonical_sha256": totals[0], "position_rows": totals[1],
                                                "reported_usd": str(totals[2]), "exact_usd_adjustments": adjusted,
-                                               "recovered_reported_isin_ordinals": recovered}
+                                               "recovered_reported_isin_ordinals": recovered,
+                                               "reported_denomination_evidence": denominations}
             if not evidence:
                 raise ValueError("the archive delta contains no selected priority filings")
             snapshot = root / "verified"

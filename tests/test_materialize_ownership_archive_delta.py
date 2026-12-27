@@ -133,6 +133,41 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
                     self.assertEqual(exact_positions(raw, filing, "fund"), (1, Decimal(50), [], [1]))
                     self.assertEqual((row["cusip"], row["isin"]), (cusip, isin))
 
+    def test_fund_denomination_recovers_direct_conditional_without_converting_usd(self):
+        def check(currency_xml, cached=None):
+            raw = submission("NPORT-P", "<filing><invstOrSec>" + currency_xml
+                             + "<derivativeInfo><currencyConditional curCd='JPY' exchangeRt='100'/></derivativeInfo>"
+                             "<balance>2</balance><units>NS</units><valUSD>50</valUSD></invstOrSec></filing>")
+            row = {"balance": "2", "balance_units": "NS", "reported_value_usd": "50", "currency_code": cached}
+            evidence = []
+            self.assertEqual(exact_positions(raw, {"form": "NPORT-P", "holdings": [row]}, "fund",
+                                             denomination_evidence=evidence), (1, Decimal(50), [], []))
+            self.assertEqual(row["reported_value_usd"], "50")
+            return row["currency_code"], evidence
+
+        conditional = "<currencyConditional curCd='EUR' exchangeRt='1.2500'/>"
+        self.assertEqual(check(conditional), ("EUR", [{"source_row": 1, "basis": "currencyConditional",
+                                                      "reported_currency": "EUR", "reported_exchange_rate": "1.2500"}]))
+        self.assertEqual(check(conditional, "EUR"), check(conditional))
+        self.assertEqual(check("<curCd>USD</curCd>", "USD"), ("USD", []))
+        self.assertEqual(check(""), (None, []))
+        self.assertEqual(check("<curCd>N/A</curCd>", "N/A"), (None, [{
+            "source_row": 1, "basis": "curCd_not_applicable", "reported_currency": "N/A",
+            "reported_exchange_rate": None,
+        }]))
+        for xml, cached in [
+            (conditional, "USD"),
+            (conditional + "<curCd>EUR</curCd>", None),
+            ("<currencyConditional curCd='EUR'/>", None),
+            ("<currencyConditional curCd='EUR' exchangeRt='0'/>", None),
+            ("<currencyConditional curCd='EUR' exchangeRt='NaN'/>", None),
+            ("<currencyConditional curCd='EUR' exchangeRt='1_000'/>", None),
+            ("<currencyConditional curCd='EU1' exchangeRt='1'/>", None),
+            ("", "JPY"),
+        ]:
+            with self.subTest(xml=xml, cached=cached), self.assertRaisesRegex(PositionIdentityError, "denomination"):
+                check(xml, cached)
+
     def test_distinct_public_acceptance_dates_survive_snapshot_and_replay(self):
         cover = '<edgarSubmission><reportCalendarOrQuarter>03-31-2026</reportCalendarOrQuarter><filingManager><name>Test Advisor</name></filingManager></edgarSubmission>'
         table = f"""<DOCUMENT>
