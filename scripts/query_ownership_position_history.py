@@ -21,6 +21,7 @@ UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 BLOCKED_OUTCOMES = {
     "missing_baseline", "ambiguous_revision", "unverified_provenance",
     "ineligible_quantity_or_value", "ambiguous_additive_overlap",
+    "multiple_same_source_instrument_lines",
 }
 
 CSV_FIELDS = (

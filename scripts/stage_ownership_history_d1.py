@@ -8,7 +8,8 @@ import json
 import re
 from zoneinfo import ZoneInfo
 
-from materialize_ownership_d1 import publish_stage, sql_literal, stage_chunks
+from build_reported_ownership_view import ISSUERS, format_value
+from materialize_ownership_d1 import publish_stage, select_positions, sql_literal, stage_chunks
 from ownership_store import knowledge_date_sql
 from query_ownership_position_history import UTC_EPOCH, position_history
 from verify_ownership_d1_readback import POSITION_COLUMNS, audit_pages, read_audit, verify_audit_coverage
@@ -124,6 +125,24 @@ def history_rows(db, audit, cutoff):
                          event["last_position_update_filing_date"])
 
 
+def verify_snapshot_selection(db, audit, cutoff, max_rows):
+    """Reconcile the full declared issuer/lane selection at the source pin."""
+    period = date.fromisoformat(audit["period"])
+    expected = []
+    for lane in ("firm", "fund"):
+        tickers = [scope.split(":", 1)[1] for scope in audit["coverage"] if scope.startswith(lane + ":")]
+        securities = ["cusip:" + ISSUERS[ticker][1] for ticker in tickers]
+        if not securities:
+            continue
+        positions, _ = select_positions(db, lane, period, securities, max_rows - len(expected),
+                                       known_through=cutoff, hold_additive_identity_changes=True)
+        for security, reporter, name, reported, shares, value, accession, ordinal, filed, source, _ in positions:
+            expected.append([lane, security, reporter, name, reported.isoformat(), format_value(shares),
+                             format_value(value), accession, ordinal, filed.isoformat(), source])
+    if audit["rows"] != expected:
+        raise ValueError("historical audit differs from the complete pinned position selection")
+
+
 def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence):
     audit = read_audit(audit_path, audit_pin)
     if not 0 < len(audit["rows"]) <= max_rows or max_chunk_bytes < 1:
@@ -181,6 +200,7 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
             """, [date.fromisoformat(audit["period"]), cutoff]).fetchone()[0]
         ):
             raise ValueError("latest-restated requires the latest complete knowledge day at the snapshot pin")
+        verify_snapshot_selection(db, audit, cutoff, max_rows)
         files = {f"history-{i:08d}.sql": chunk
                  for i, chunk in enumerate(stage_chunks(statements(db), max_chunk_bytes), start=1)}
     receipt = {"release_id": release, "view": view, "source_cutoff_date": cutoff.isoformat(),

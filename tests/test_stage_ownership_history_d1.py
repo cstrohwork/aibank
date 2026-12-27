@@ -25,19 +25,25 @@ class HistorySidecarTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.period = date(2026, 3, 31)
-        self.snapshot = self.root / "snapshot"
+        self.create_snapshot()
+
+    def create_snapshot(self, *, extra_reporter=False):
+        self.snapshot = self.root / ("expanded-snapshot" if extra_reporter else "snapshot")
+        vintages = [
+            ("2026-05-27", "2026-05-27T20:30:00.123456+00:00", "13F-HR", "0000000123", "000001", "64"),
+            ("2026-08-05", "2026-08-05T13:02:00+00:00", "13F-HR/A", "0000000123", "000002", "72"),
+        ]
+        if extra_reporter:
+            vintages.append(("2026-05-26", "2026-05-26T15:30:00+00:00", "13F-HR", "0000000124", "000001", "24"))
         filings = {}
         with open_store(":memory:") as db:
-            for day, acceptance, form, suffix, value in (
-                ("2026-05-27", "2026-05-27T20:30:00.123456+00:00", "13F-HR", "000001", "64"),
-                ("2026-08-05", "2026-08-05T13:02:00+00:00", "13F-HR/A", "000002", "72"),
-            ):
-                accession = "0000000123-26-" + suffix
+            for day, acceptance, form, cik, suffix, value in vintages:
+                accession = cik + "-26-" + suffix
                 document = {
                     "accession": accession, "form": form, "report_date": self.period.isoformat(),
-                    "filing_date": day, "accepted_at": acceptance, "manager_cik": "0000000123",
+                    "filing_date": day, "accepted_at": acceptance, "manager_cik": cik,
                     "manager_name": "History fixture", "amendment_type": "RESTATEMENT",
-                    "source": f"https://www.sec.gov/Archives/edgar/data/123/{accession}.txt",
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}.txt",
                     "holdings": [{"cusip": "49271V100", "class": "COM", "shares": value,
                                   "value_usd": "340", "share_type": "SH", "issuer": "KDP"}],
                 }
@@ -151,6 +157,37 @@ class HistorySidecarTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT * FROM ownership_history_source_dates").fetchall(), before)
                 self.assertEqual(db.execute("SELECT release_id FROM ownership_releases").fetchone(),
                                  (receipt["release_id"],))
+
+    def test_rehashed_audit_cannot_omit_an_eligible_reporter_or_substitute_its_name(self):
+        self.create_snapshot(extra_reporter=True)
+        for label, cutoff, view in (
+            ("point", date(2026, 5, 27), "knowledge_as_of"),
+            ("latest", date(2026, 8, 5), "latest_restated"),
+        ):
+            folder, _ = self.create_stage(label, cutoff)
+            for mutation in ("omit", "name"):
+                audit = json.loads((folder / "audit.json").read_bytes())
+                self.assertEqual(audit["coverage"]["firm:KDP"], 2)
+                if mutation == "omit":
+                    removed = audit["rows"].pop()
+                    del audit["filings"][removed[7]], audit["accepted_at_epoch_us"][removed[7]]
+                    audit["coverage"]["firm:KDP"] = 1
+                    audit["coverage_detail"]["firm:KDP"] = dict.fromkeys(
+                        ("position_rows", "distinct_reporters", "distinct_filings"), 1)
+                    outcomes = audit["scope_reconciliation"]["firm:KDP"]
+                    outcomes["published"] -= 1
+                    outcomes["normalized_rows"] -= 1
+                else:
+                    audit["rows"][0][3] = "Substituted reporter name"
+                path = self.root / f"{label}-{mutation}.json"
+                encoded = json.dumps(audit, sort_keys=True).encode()
+                path.write_bytes(encoded)
+                out = self.root / f"{label}-{mutation}"
+                with self.subTest(view=view, mutation=mutation):
+                    with self.assertRaisesRegex(ValueError, "complete pinned position selection"):
+                        stage(self.snapshot, path, sha256(encoded).hexdigest(), out, view=view, max_rows=2,
+                              max_chunk_bytes=80_000, archive_evidence=[self.receipt("archive")])
+                    self.assertFalse(out.exists())
 
     def test_archive_holds_block_visible_cutoff_but_do_not_leak_later_events(self):
         early, early_pin = self.create_stage("early", date(2026, 5, 27))
