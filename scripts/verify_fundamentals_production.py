@@ -522,6 +522,64 @@ def check_history(view, cutoff):
     return {'schema': 'legacy'}
 
 
+# Independent retained filed-statement cache receipts. These are derived from
+# the source-revision filed_statements files, NOT the published projection.
+# Refresh via independent source review for any new generation/source revision;
+# unknown revisions fail closed. This checks retained presentation parity only,
+# not original SEC acceptance timestamps or full original-document validation.
+FILED_RECEIPT_SOURCE_REVISION = 'a2b617cdfd686b9ca6730324fb89acb01d715962'
+FILED_RECEIPT_SOURCE_BLOBS = {
+    "0000064040": "18c6fb9956df9d1b52a57fafd46f778497d27715",
+    "0000320193": "24658c4a5591475fd295315278d4d48b4b04efec",
+    "0001045810": "feacf4ce02bc20ec3d777be06754de684a027b8b",
+    "0001418135": "73fe43fead91e782074f294f82a9a956883483bc"
+}
+FILED_RECEIPT_SHA256 = {
+    "0000064040/annual/income_statement": "581c5ec774a12e75ded8621e5708523bac41c05140d3e16423df1dec03434ae5",
+    "0000064040/annual/balance_sheet": "9359bcae55b8ac3355ad1d0787da31f319a486ed8ab0e33f392ee8c30bb798ce",
+    "0000064040/annual/cash_flow": "1db7eed41e4d42266a33adf58cb2a5e063767816300687bbd35a30f748750f98",
+    "0000064040/quarterly/income_statement": "cd9b62742c13e9c7dd5b2dca8a96028ca5580f6e55bceb0116d866e629025bd9",
+    "0000064040/quarterly/balance_sheet": "8b762f69911be6c0c3b84c826eff884134435e8ad4618959b3a948c29de0069a",
+    "0000064040/quarterly/cash_flow": "bce756f46fa1660c3422b5947bd0f2d163d8fa46a06ac905049c4d0c51c90d85",
+    "0000320193/annual/income_statement": "ae33ca2c7d040e7b1e86ec07007fe6905a6c9eaaeed7b748668e6d4087e0872a",
+    "0000320193/annual/balance_sheet": "3f17562580d4765be8e741e0f2b76b8dd7b1a2eeb2895723eade565ee4a686fb",
+    "0000320193/annual/cash_flow": "cd6befe8fe91fcfa615786b4dfb8479bcac13d7bf3e24bc06b5808749cad0617",
+    "0000320193/quarterly/income_statement": "e80cf784d15f663d2b5b9ff0fa047ed13d0220547b98416db5b45743dc1322a4",
+    "0000320193/quarterly/balance_sheet": "cc56342d48119d7400586b36bfc8cd0bd6cfe43c7058a5e68bbbbe679884db74",
+    "0000320193/quarterly/cash_flow": "ba10aab46be1a6778790e0fc4dcc61cc583655b4afaf614a1eb8ac0ee426d877",
+    "0001045810/annual/income_statement": "0861dd5dbabc41d374084d5220804a340847d480b93809f1575aa1554fa89d98",
+    "0001045810/annual/balance_sheet": "ed40a52ea5c646966fb6a21f45f408c0e81ce82a085cba6e31fbac30a86b3336",
+    "0001045810/annual/cash_flow": "56fffe35c0f06137fde528ee59684aac918e9dbeeeb5b8b0193b35339db18212",
+    "0001045810/quarterly/income_statement": "7cfcf50eb78e389014d99ca6335d0bcd0f2c962f7272626e8107e20ea5e4b5c7",
+    "0001045810/quarterly/balance_sheet": "2c199a078b3bbb6f5f5913fd91a58927bb0132522d8bcf3e02ad770497396990",
+    "0001045810/quarterly/cash_flow": "5c5294ca8eedef2435ca8837470d7b92d3aec5905f16b3f1a4e5e2f2601cfcd0",
+    "0001418135/annual/income_statement": "fe854b6ab962d50c728f322ccfb6b69f1b3c38e4209ae48547eb369bb06a1efa",
+    "0001418135/annual/balance_sheet": "0173bff910ef4b55fb1690588c83989a1f7bb70bbc27179de09ffc1baa3cb164",
+    "0001418135/annual/cash_flow": "c4e1cd4fe0a13471c67b00abc606470e00c40145c3d405093e1f1b5f2ea3c363",
+    "0001418135/quarterly/income_statement": "f5c96709d3dd385920218fc292d72fe20dcad7b33a6e08a1a8dfa1a82a0ee9dc",
+    "0001418135/quarterly/balance_sheet": "c1b8e9d7bd5a02f603f45b93663f12bde23a80d5e3439c7d1f074eaca7c4635f",
+    "0001418135/quarterly/cash_flow": "7561364c7cbeb881d0e54017cab85f9a3a843dea93e2d71f8c4fcba48590d533"
+}
+FILED_RECEIPT_FIELDS = ('accession', 'cik', 'filed', 'form', 'period_end',
+                        'period_type', 'rows', 'source_url', 'statement', 'title')
+
+
+def check_filed_receipt(report, manifest):
+    require(manifest['generation'].get('source_revision') == FILED_RECEIPT_SOURCE_REVISION,
+            'filed receipt missing for exact source revision')
+    require(all(key in report for key in FILED_RECEIPT_FIELDS),
+            'filed receipt metadata missing')
+    key = '/'.join(report[k] for k in ('cik', 'period_type', 'statement'))
+    payload = {k: report[k] for k in FILED_RECEIPT_FIELDS}
+    canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                           ensure_ascii=False, allow_nan=False).encode('utf-8')
+    require(key in FILED_RECEIPT_SHA256 and digest(canonical) == FILED_RECEIPT_SHA256[key],
+            'filed report differs from independent retained-source receipt')
+    require(isinstance(report.get('rows_json'), str) and
+            json.loads(report['rows_json']) == report['rows'],
+            'filed rows_json differs from source-backed rows')
+
+
 def check_bundle(entry, manifest, body):
     cik = entry['cik']
     require(len(body) == entry['bytes'] and digest(body) == entry['sha256'],
@@ -574,6 +632,7 @@ def check_bundle(entry, manifest, body):
                     valid_date(row['period_end']) and valid_date(row['filed']) and
                     row['period_end'] <= row['filed'] <= cutoff,
                     'invalid filed report provenance')
+            check_filed_receipt(row, manifest)
         require(view['summary']['cik'] == cik and view['summary'].get('as_of') == cutoff and
                 view['summary'].get('frequency') == frequency, 'summary identity/cutoff mismatch')
         # At the view root, 'filed' is a report collection, not a date.
@@ -766,6 +825,33 @@ def replay_retained(expected_bytes, directory):
                     negative_count += 1
                 else:
                     raise ValueError(f'semantic mutation accepted: {ticker}/{frequency}/{field}')
+        # Coherently rehash every retained filed report mutation. Receipt
+        # trust remains independent of the mutated published bundle.
+        for frequency in ('annual', 'quarterly'):
+            for report_index in range(3):
+                for field in ('cell', 'header', 'row_order', 'form', 'rows_json'):
+                    mutated = json.loads(body)
+                    report = mutated['views'][frequency]['filed'][report_index]
+                    if field == 'cell':
+                        report['rows'][0][0]['text'] += ' altered'
+                    elif field == 'header':
+                        report['rows'][0][0]['header'] = not report['rows'][0][0]['header']
+                    elif field == 'row_order':
+                        report['rows'].reverse()
+                    elif field == 'form':
+                        report['form'] = '8-K'
+                    else:
+                        report['rows_json'] = '[]'
+                    if field != 'rows_json':
+                        report['rows_json'] = json.dumps(report['rows'])
+                    changed = json.dumps(mutated).encode()
+                    try:
+                        check_bundle(dict(entry, bytes=len(changed), sha256=digest(changed)),
+                                     manifest, changed)
+                    except ValueError:
+                        negative_count += 1
+                    else:
+                        raise ValueError(f'filed receipt mutation accepted: {ticker}/{frequency}/{report_index}/{field}')
         # Exercise each available historical witness, including nonselected
         # columns and coherent rehashes. No new data or HTTP dependency.
         for frequency in ('annual', 'quarterly'):
