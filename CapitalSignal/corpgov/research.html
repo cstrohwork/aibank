@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voting Research | Capital Signal Intelligence</title>
+<link rel="stylesheet" href="/CapitalSignal/corpgov/opposition.css"><link rel="stylesheet" href="/CapitalSignal/corpgov/research.css"></head>
+<body><header><strong>Capital Signal Intelligence</strong><nav aria-label="Analytics"><span>Corporate governance · N-PX research</span></nav></header>
+<main><h1>Institutional voting research</h1><p>Search verified annual N-PX votes, proposal opposition, management alignment and historical dissent.</p>
+<div class="notice" id="coverage">Read-only preview. Coverage is verified on query; no unreported votes or ownership are inferred.</div>
+<section><form id="search" class="query">
+<label>Reporting period ended<input type="date" id="period" value="2026-06-30" required></label>
+<label>Analysis<select id="kind"><option value="security">Security · reporting investors</option><option value="investor">Reporting investor</option><option value="topic">Proposal topics</option><option value="proposals">Ballot evidence</option><option value="classifications">Vote classifications</option><option value="activism">Historical governance dissent</option></select></label>
+<label>Security CUSIP<input type="search" id="security" value="67066G104" placeholder="e.g. 67066G104" maxlength="15"></label>
+<label>Reporting CIK<input type="search" id="investor" placeholder="e.g. 0001422848" maxlength="14"></label>
+<label>SEC proposal category<input type="search" id="topic" placeholder="Exact category" maxlength="120" disabled></label>
+<div class="actions"><button type="submit">Search</button><button type="button" id="nvda">NVDA</button><button type="button" id="kdp">KDP</button></div>
+</form></section>
+<p id="status" role="status">Enter a search scope and select Search.</p>
+<section><div class="result-header"><h2 id="result-title">Results</h2><button id="csv" disabled>Export this page (CSV)</button></div>
+<div id="results" class="table-wrap"></div>
+<div class="pager"><button id="prev" disabled>Previous</button><span id="pages"></span><button id="next" disabled>Next</button></div></section>
+<section><h2>Methodology</h2><dl><div><dt>Against proposal</dt><dd>Explicit AGAINST shares divided by applicable reconciled cast share opportunities.</dd></div><div><dt>Against management</dt><dd>Explicit as-filed opposition to management divided by known FOR/AGAINST management alignment.</dd></div><div><dt>Management alignment</dt><dd>Explicit as-filed alignment divided by the same known-management denominator.</dd></div><div><dt>Participation</dt><dd>Voted shares divided by independently verified eligible shares. Unknown eligibility remains unavailable; abstentions and withholds are distinct cast directions.</dd></div></dl>
+<p class="muted">All rates are reporting-investor evidence, not all-shareholder turnout or holdings. Historical dissent is not an activism risk score. Annual amendment and reconciliation holds are preserved; topic categories can overlap.</p></section>
+<footer>Source: <a href="https://www.sec.gov/files/formn-px.pdf">SEC Form N-PX</a>. No market-wide coverage claim.</footer></main>
+<script defer src="/CapitalSignal/corpgov/research.js"></script></body></html>
