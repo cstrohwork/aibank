@@ -89,3 +89,120 @@ CREATE VIEW IF NOT EXISTS annual_topic_vote_direction AS
  FROM annual_votes v JOIN proposal_categories c USING(accession,ordinal)
  JOIN vote_splits s USING(accession,ordinal)
  GROUP BY v.voting_year,v.report_type,c.category,s.how_voted,s.management_alignment;
+
+-- Additive migration; the as-filed tables and conservative annual gate remain immutable.
+CREATE TABLE IF NOT EXISTS proposal_vote_metrics(
+ accession TEXT NOT NULL, ordinal INTEGER NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('reconciled','zero_voted','numeric_mismatch','missing_reported_total','missing_vote_detail','unresolved_direction')),
+ reported_voted TEXT, reported_loaned TEXT, split_sum TEXT, classified_voted TEXT,
+ unresolved_direction_shares TEXT, trusted_voted TEXT,
+ explicit_no_vote INTEGER NOT NULL CHECK(explicit_no_vote IN (0,1)),
+ PRIMARY KEY(accession,ordinal),
+ FOREIGN KEY(accession,ordinal) REFERENCES proposals(accession,ordinal)
+);
+CREATE TABLE IF NOT EXISTS vote_split_classifications(
+ accession TEXT NOT NULL, ordinal INTEGER NOT NULL, split_ordinal INTEGER NOT NULL,
+ classification TEXT NOT NULL CHECK(classification IN ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS','NOT_VOTED','UNRESOLVED')),
+ PRIMARY KEY(accession,ordinal,split_ordinal),
+ FOREIGN KEY(accession,ordinal,split_ordinal) REFERENCES vote_splits(accession,ordinal,split_ordinal)
+);
+-- Optional exact-proposal evidence: eligibility excludes loaned-not-recalled shares.
+-- Record date, source and exact scope must be independently verified before insertion.
+CREATE TABLE IF NOT EXISTS vote_eligibility(
+ accession TEXT NOT NULL, ordinal INTEGER NOT NULL, eligible_shares TEXT NOT NULL,
+ record_date TEXT NOT NULL, source_url TEXT NOT NULL, source_sha256 TEXT NOT NULL,
+ evidence_locator TEXT NOT NULL, source_kind TEXT NOT NULL CHECK(source_kind IN ('record_date_voting_entitlement','meeting_specific_voting_entitlement')), eligible_not_voted TEXT NOT NULL,
+ participation_rate REAL CHECK(participation_rate BETWEEN 0 AND 1 OR participation_rate IS NULL),
+ PRIMARY KEY(accession,ordinal),
+ FOREIGN KEY(accession,ordinal) REFERENCES proposal_vote_metrics(accession,ordinal)
+);
+CREATE VIEW IF NOT EXISTS as_filed_vote_participation AS
+ SELECT v.*,coalesce(m.status,'not_classified') AS reconciliation_status,
+ m.split_sum,m.classified_voted,m.unresolved_direction_shares,m.trusted_voted,
+ CASE WHEN m.status IN ('reconciled','zero_voted') THEN m.explicit_no_vote ELSE NULL END AS explicit_no_vote,
+ e.eligible_shares,e.eligible_not_voted,e.participation_rate,
+ CASE WHEN e.participation_rate IS NOT NULL THEN 1.0-e.participation_rate END AS eligible_non_vote_rate,
+ e.record_date AS eligibility_record_date,e.source_url AS eligibility_source_url,
+ e.source_sha256 AS eligibility_source_sha256,e.evidence_locator AS eligibility_evidence_locator,e.source_kind AS eligibility_source_kind,
+ CASE WHEN e.accession IS NOT NULL THEN 'verified_exact_proposal' ELSE 'unavailable' END AS eligibility_status
+ FROM as_filed_votes v LEFT JOIN proposal_vote_metrics m USING(accession,ordinal)
+ LEFT JOIN vote_eligibility e USING(accession,ordinal);
+CREATE VIEW IF NOT EXISTS annual_vote_participation AS
+ SELECT p.* FROM as_filed_vote_participation p JOIN annual_votes a USING(accession,ordinal);
+
+-- Per-proposal classifications are distinct from non-voted share counts. No share
+-- count is assigned to NOT_VOTED without the verified eligibility denominator.
+-- Share counts are precise text at proposal level; aggregate REAL is approximate
+-- and counts proposal-share opportunities, not unique shares or portfolio holdings.
+CREATE VIEW IF NOT EXISTS as_filed_vote_classifications AS
+ SELECT p.accession,p.ordinal,p.voting_year,p.reporting_investor_id,p.security_id,p.report_type,
+ c.classification,s.split_ordinal,s.how_voted AS as_filed_direction,
+ s.shares_voted AS as_filed_split_shares,
+ CASE WHEN p.reconciliation_status='reconciled' AND c.classification IN
+ ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS')
+ THEN s.shares_voted ELSE NULL END AS classified_shares,
+ 'vote_split' AS evidence_kind
+ FROM as_filed_vote_participation p JOIN vote_splits s USING(accession,ordinal)
+ LEFT JOIN vote_split_classifications c USING(accession,ordinal,split_ordinal)
+ UNION ALL
+ SELECT accession,ordinal,voting_year,reporting_investor_id,security_id,report_type,
+ 'NOT_VOTED',NULL,NULL,NULL,eligible_not_voted,'verified_eligibility_difference'
+ FROM as_filed_vote_participation WHERE eligible_not_voted IS NOT NULL
+ UNION ALL
+ SELECT accession,ordinal,voting_year,reporting_investor_id,security_id,report_type,
+ 'NOT_VOTED',NULL,NULL,NULL,NULL,'zero_reported_voted_no_direction'
+ FROM as_filed_vote_participation WHERE reconciliation_status='zero_voted' AND eligible_not_voted IS NULL
+ AND NOT EXISTS(SELECT 1 FROM vote_split_classifications c
+                WHERE c.accession=as_filed_vote_participation.accession AND c.ordinal=as_filed_vote_participation.ordinal
+                AND c.classification='NOT_VOTED')
+ UNION ALL
+ SELECT accession,ordinal,voting_year,reporting_investor_id,security_id,report_type,
+ 'LOANED_NOT_RECALLED',NULL,NULL,NULL,shares_loaned,'as_filed_loaned'
+ FROM as_filed_vote_participation WHERE shares_loaned IS NOT NULL
+ UNION ALL
+ SELECT accession,ordinal,voting_year,reporting_investor_id,security_id,report_type,
+ 'UNRESOLVED',NULL,NULL,NULL,unresolved_direction_shares,'proposal_review'
+ FROM as_filed_vote_participation WHERE reconciliation_status NOT IN ('reconciled','zero_voted');
+
+CREATE VIEW IF NOT EXISTS annual_vote_classifications AS
+ SELECT c.* FROM as_filed_vote_classifications c JOIN annual_votes a USING(accession,ordinal);
+
+-- Annual partial coverage is explicit. A general/unqualified rate is NULL unless
+-- ALL proposals in that grouping have independently verified denominators.
+CREATE VIEW IF NOT EXISTS annual_participation_by_security AS
+ SELECT voting_year,reporting_investor_id,report_type,security_id,
+ count(*) AS proposals, count(eligible_shares) AS eligible_covered_proposals,
+ count(trusted_voted) AS reconciled_proposals,
+ SUM(CASE WHEN eligible_shares IS NOT NULL THEN CAST(trusted_voted AS REAL) END) AS covered_voted_share_opportunities,
+ SUM(CASE WHEN eligible_shares IS NOT NULL THEN CAST(eligible_shares AS REAL) END) AS covered_eligible_share_opportunities,
+ SUM(CASE WHEN eligible_shares IS NOT NULL THEN CAST(trusted_voted AS REAL) END)
+   / NULLIF(SUM(CAST(eligible_shares AS REAL)),0) AS covered_participation_rate,
+ CASE WHEN count(*)=count(eligible_shares) THEN
+ SUM(CAST(trusted_voted AS REAL))/NULLIF(SUM(CAST(eligible_shares AS REAL)),0) END AS participation_rate
+ FROM annual_vote_participation WHERE security_id IS NOT NULL
+ GROUP BY voting_year,reporting_investor_id,report_type,security_id;
+CREATE VIEW IF NOT EXISTS annual_participation_by_investor AS
+ SELECT voting_year,reporting_investor_id,report_type,
+ count(*) AS proposals, count(eligible_shares) AS eligible_covered_proposals,
+ count(trusted_voted) AS reconciled_proposals,
+ SUM(CASE WHEN eligible_shares IS NOT NULL THEN CAST(trusted_voted AS REAL) END) AS covered_voted_share_opportunities,
+ SUM(CAST(eligible_shares AS REAL)) AS covered_eligible_share_opportunities,
+ SUM(CASE WHEN eligible_shares IS NOT NULL THEN CAST(trusted_voted AS REAL) END)
+   / NULLIF(SUM(CAST(eligible_shares AS REAL)),0) AS covered_participation_rate,
+ CASE WHEN count(*)=count(eligible_shares) THEN
+ SUM(CAST(trusted_voted AS REAL))/NULLIF(SUM(CAST(eligible_shares AS REAL)),0) END AS participation_rate
+ FROM annual_vote_participation GROUP BY voting_year,reporting_investor_id,report_type;
+-- Share-direction rates among cast/instructed shares (not eligible shares).
+-- Frequency proposals use the separate ONE/TWO/THREE_YEAR categories; do not
+-- misinterpret them as support/oppose. Do not use unresolved records.
+CREATE VIEW IF NOT EXISTS annual_proposal_direction_rates AS
+ SELECT p.accession,p.ordinal,p.voting_year,p.reporting_investor_id,p.security_id,
+ SUM(CASE WHEN c.classification='FOR' THEN CAST(s.shares_voted AS REAL) ELSE 0 END)/CAST(p.trusted_voted AS REAL) AS for_share_of_cast,
+ SUM(CASE WHEN c.classification='AGAINST' THEN CAST(s.shares_voted AS REAL) ELSE 0 END)/CAST(p.trusted_voted AS REAL) AS against_share_of_cast,
+ SUM(CASE WHEN c.classification='ABSTAIN' THEN CAST(s.shares_voted AS REAL) ELSE 0 END)/CAST(p.trusted_voted AS REAL) AS abstain_share_of_cast,
+ SUM(CASE WHEN c.classification='WITHHOLD' THEN CAST(s.shares_voted AS REAL) ELSE 0 END)/CAST(p.trusted_voted AS REAL) AS withhold_share_of_cast
+ FROM annual_vote_participation p JOIN vote_splits s USING(accession,ordinal)
+ JOIN vote_split_classifications c USING(accession,ordinal,split_ordinal)
+ WHERE p.reconciliation_status='reconciled' AND CAST(p.trusted_voted AS REAL)>0
+ GROUP BY p.accession,p.ordinal
+ HAVING SUM(CASE WHEN c.classification IN ('ONE_YEAR','TWO_YEARS','THREE_YEARS') THEN 1 ELSE 0 END)=0;
