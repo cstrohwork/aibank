@@ -1,0 +1,100 @@
+name: FR DILA batch26 same-raw second received letter correction
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/restate-international-amf-dila-batch26.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    if: github.head_ref == 'international-france-dila-batch26-restatement-20261225-r38-poppler'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch26-issue75-stage-51861005132
+          run-id: 51861005132
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Verify source and exact same-raw correction
+        run: |
+          set -euo pipefail
+          echo 'c4dc8a3d7d225930790778cda124e5c8d40584ad7caa4159b173f4e2eb521475  '"$RUNNER_TEMP"'/prior-dila/receipt.json' | sha256sum -c -
+          echo '1faee2fdec935a02a385ad825485e1eed0fc2689dc1a9fa6a6158ac4547ef0ec  '"$RUNNER_TEMP"'/prior-dila/amf-batch26-status.json' | sha256sum -c -
+          echo 'dbe0532f7cf2df42cebe3a40ea7d88d3e21265549547520660d7b08e8309ba17  '"$RUNNER_TEMP"'/prior-dila/index.json' | sha256sum -c -
+          echo '60825af62aabfe1d29140772ab8ffdce421c13a268d9c0af8766dbc4d1d337a1  '"$RUNNER_TEMP"'/prior-dila/budget.json' | sha256sum -c -
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          from unittest.mock import patch
+          from tempfile import TemporaryDirectory
+          import fetch_amf_dila_threshold as f
+          p=Path(os.environ['RUNNER_TEMP'])/'prior-dila'
+          q=Path('amf-restatement');q.mkdir()
+          names='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth twentyfirst twentysecond twentythird twentyfourth'.split()
+          for k in p.iterdir():
+              if k.is_file() and k.suffix in ('.pdf','.json'):
+                  shutil.copy2(k,q/k.name)
+          old=json.loads((p/'receipt.json').read_text())
+          with patch.object(f,'get',side_effect=AssertionError('source refetch forbidden')):
+              r=f.batch(q,offset=268,limit=12,prior_index=q/'prior-index.json',earlier_indexes=[q/(n+'-index.json') for n in names])
+          assert {k:v for k,v in r.items() if k!='results'}=={k:v for k,v in old.items() if k!='results'}
+          changes=[]
+          for a,b in zip(old['results'],r['results']):
+              assert a['source_record_id']==b['source_record_id'] and a['sha256']==b['sha256'] and a['retrieved_at']==b['retrieved_at'] and b['status']=='staged'
+              d=q/'staged/amf_dila_threshold_notice'/b['sha256']
+              rows=[json.loads(x) for x in (d/'positions.jsonl').read_text().splitlines()]
+              assert all(x['shares'] is None and x['trade_date'] is None and x['portfolio_as_of_date'] is None and x['original_public_filing_date'] is None and x['latest_position_specific_amendment_date'] is None and x['ultimate_parent_id'] is None and x['native_currency'] is None and x['market_value'] is None and x['reported_share_class'] is None and x['voting_rights'] is None and x['aggregation_eligibility'].startswith('withheld_nonadditive') for x in rows)
+              if a['source_record_id']=='646626_20260921':
+                  assert b['counts']['positions']==2 and b['counts']['quarantined']==0
+                  assert [x['reported_threshold_share_equivalent_count'] for x in rows]==['13511368','13700787']
+                  assert [x['reported_threshold_position_date'] for x in rows]==['2026-09-04','2026-09-07']
+                  assert [x['declaration_received_date'] for x in rows]==['2026-09-10','2026-09-10']
+                  assert all(x['reported_holder_name']=='The Goldman Sachs Group, Inc.' and 'reported_indirect_control_scope_basis' in x for x in rows)
+                  assert 'reported_distinct_second_received_letter_basis' in rows[1] and rows[0]['position_id']!=rows[1]['position_id']
+                  prior_rows=[json.loads(x) for x in (p/'staged/amf_dila_threshold_notice'/a['sha256']/'positions.jsonl').read_text().splitlines()]
+                  assert prior_rows==rows[:1]
+              else:
+                  assert a==b
+              if a!=b:
+                  changes.append({'source_record_id':a['source_record_id'],'old_counts':a['counts'],'new_counts':b['counts'],'old_manifest_sha256':a['manifest_sha256'],'new_manifest_sha256':b['manifest_sha256']})
+          assert len(r['results'])==len(old['results'])==11 and len(changes)==1
+          assert sum(b['counts']['positions'] for b in r['results'])==6 and sum(b['counts']['quarantined'] for b in r['results'])==6
+          with TemporaryDirectory() as tmp:
+              t=Path(tmp)
+              for k in q.iterdir():
+                  if k.is_file() and k.suffix in ('.pdf','.json'):
+                      shutil.copy2(k,t/k.name)
+              with patch.object(f,'get',side_effect=AssertionError('source refetch forbidden')):
+                  assert r==f.batch(t,offset=268,limit=12,prior_index=t/'prior-index.json',earlier_indexes=[t/(n+'-index.json') for n in names])
+              for k in (q/'staged').rglob('*'):
+                  if k.is_file():
+                      assert k.read_bytes()==(t/k.relative_to(q)).read_bytes()
+          (q/'recovery-status.json').write_text(json.dumps({'source':'DILA/AMF public category 023000 threshold notices','original_artifact_id':17878076365,'original_run_id':51861005132,'original_receipt_sha256':hashlib.sha256((p/'receipt.json').read_bytes()).hexdigest(),'restated_receipt_sha256':hashlib.sha256((q/'receipt.json').read_bytes()).hexdigest(),'retained_original_source_documents':11,'changed_documents':changes,'new_positions':1,'resolved_manually_flagged_partial_completeness_hold':1,'remaining_whole_holds':6,'quarantine_rows':6,'logical_source_requests':0,'canonical_eligible':0,'canonical_merge_performed':False,'offline_replayed_manifests':11,'license':'DILA Open Licence; attribution, correction and privacy duties','results':r['results']},indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch26-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-restatement/
+          if-no-files-found: error
+          retention-days: 90
