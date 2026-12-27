@@ -1,0 +1,118 @@
+name: Verify DILA AMF next anchored source notices
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch4.yml'
+      - 'scripts/fetch_amf_dila_threshold.py'
+      - 'tests/test_amf_dila_threshold.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: startsWith(github.head_ref, 'international-france-dila-batch4-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-issue-75-stage-51293845718
+          run-id: 51293845718
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-recovery-issue75-stage-51413246107
+          run-id: 51413246107
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/second-dila
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch3-issue75-stage-51424653860
+          run-id: 51424653860
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/third-dila
+      - name: Verify previous exact metadata indexes and source contract
+        run: |
+          set -euo pipefail
+          mkdir amf-handoff
+          cp "$RUNNER_TEMP/prior-dila/index.json" amf-handoff/earlier-index.json
+          cp "$RUNNER_TEMP/second-dila/index.json" amf-handoff/second-index.json
+          cp "$RUNNER_TEMP/third-dila/index.json" amf-handoff/prior-index.json
+          echo '7d2f5981b45d2f8cf2c520b97f93ba455816c6435119c5962cabd685a6c5868f  amf-handoff/earlier-index.json' | sha256sum -c -
+          echo '8bac0de7c95de8696f019ee6de4e241d2b2aa14264786bb7545fdfe6fe189145  amf-handoff/second-index.json' | sha256sum -c -
+          echo 'a2862abf907010825e7c07c8f147574a0a0b1922e30e1b61a9457d64083826ab  amf-handoff/prior-index.json' | sha256sum -c -
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: One bounded catalogue query with predecessor anchor and at most eleven new PDFs
+        run: |
+          python scripts/fetch_amf_dila_threshold.py amf-handoff --offset 26 --limit 12 --prior-index amf-handoff/prior-index.json --earlier-index amf-handoff/earlier-index.json --earlier-index amf-handoff/second-index.json
+      - name: Replay offline and prove nonoverlap and source file integrity
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f amf-handoff/receipt.json
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib
+          import fetch_amf_dila_threshold as f
+          p=Path('amf-handoff')
+          r=json.loads((p/'receipt.json').read_text())
+          assert r['anchor']['excluded_anchor_id']=='669428_20261217'
+          assert len(r['anchor']['previous_ids'])==27
+          assert not {x['source_record_id'] for x in r['results']}&set(r['anchor']['previous_ids'])
+          assert 0<len(r['results'])<=11
+          if all(x['status']=='staged' for x in r['results']):
+              with patch.object(f,'get',side_effect=AssertionError('offline replay prohibited source calls')):
+                  assert f.batch(p,offset=26,limit=12,prior_index=p/'prior-index.json',earlier_indexes=(p/'earlier-index.json',p/'second-index.json'))==r
+          results=[]
+          for x in r['results']:
+              if x['status']!='staged':
+                  results.append(x);continue
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              m=json.loads((d/'manifest.json').read_text())
+              assert hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()==x['manifest_sha256']
+              for name,e in m['files'].items():
+                  b=(d/name).read_bytes()
+                  assert len(b)==e['bytes'] and hashlib.sha256(b).hexdigest()==e['sha256']
+                  if e['rows'] is not None: assert len(b.splitlines())==e['rows']
+              doc=json.loads((d/'source_documents.jsonl').read_text())
+              rows=[json.loads(l) for l in (d/'positions.jsonl').read_text().splitlines()]
+              assert all(a['shares'] is None and a['trade_date'] is None and a['portfolio_as_of_date'] is None and a['original_public_filing_date'] is None and a['latest_position_specific_amendment_date'] is None and a['ultimate_parent_id'] is None for a in rows)
+              results.append({'source_record_id':x['source_record_id'],'source_sha256':x['sha256'],
+                              'manifest_sha256':x['manifest_sha256'],'notice_number':doc['amf_notice_number'],
+                              'counts':m['counts'],'notice_document_date':doc['amf_notice_document_date']})
+          status={'source':'DILA/AMF public category 023000 threshold notices','prior_artifacts':[17645714018,17696128308,17702140431],
+                  'source_category_document_denominator':r['source_category_document_denominator'],'anchor':r['anchor'],
+                  'canonical_eligible':0,'canonical_merge_performed':False,
+                  'source_budget':'one bounded public metadata query, eleven or fewer disjoint public PDFs, no predecessor refetch; one bounded transient retry',
+                  'license':'DILA Open Licence, attribution, correction and privacy duties; no individual personal holder data onward dissemination',
+                  'results':results}
+          (p/'amf-batch4-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - name: Retain exact open-source staging evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch4-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: error
+          retention-days: 90

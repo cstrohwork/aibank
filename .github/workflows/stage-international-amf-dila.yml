@@ -1,0 +1,67 @@
+name: Stage authorized DILA AMF threshold notices
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_amf_dila_threshold.py'
+      - 'scripts/fetch_amf_dila_threshold.py'
+      - 'tests/test_amf_dila_threshold.py'
+      - '.github/workflows/stage-international-amf-dila.yml'
+  workflow_dispatch:
+    inputs:
+      offset:
+        description: 'Zero-based source query offset (not a snapshot-stable cursor)'
+        required: false
+        default: '0'
+        type: string
+      limit:
+        description: 'Maximum documents (1–12)'
+        required: false
+        default: '5'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: international-amf-dila-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-amf-dila-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - name: Prepare evidence and PDF dependency
+        run: |
+          mkdir -p amf-handoff
+          printf '%s\n' '{"status":"runner_initialized","canonical_merge_performed":false}' > amf-handoff/runner-evidence.json
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+      - name: Validate contract
+        run: |
+          command -v pdftotext
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          python -m py_compile scripts/stage_amf_dila_threshold.py scripts/fetch_amf_dila_threshold.py
+      - name: Retrieve and stage bounded public notices
+        env:
+          OFFSET: ${{ inputs.offset }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          python scripts/fetch_amf_dila_threshold.py amf-handoff --offset "${OFFSET:-0}" --limit "${LIMIT:-5}"
+      - name: Retain source evidence and issue 75 handoff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-issue-75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: error
+          retention-days: 90

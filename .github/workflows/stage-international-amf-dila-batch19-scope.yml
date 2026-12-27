@@ -1,0 +1,111 @@
+name: DILA batch19 same-raw page instrument and named fund scope recovery
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-amf-dila-batch19-scope.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.head_ref == 'international-france-dila-batch19-scope-20261224-r31'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch19-issue75-stage-51580471947
+          run-id: 51580471947
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/original-batch19
+      - name: Exact same-vintage source scope correction and replay
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib,os,shutil,subprocess
+          import fetch_amf_dila_threshold as f
+          p=Path(os.environ['RUNNER_TEMP'])/'original-batch19';out=Path('recovery');out.mkdir()
+          h=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()
+          r=json.loads((p/'receipt.json').read_text())
+          assert h(p/'index.json')==r['index_sha256']=='77d6712d122e7f67d345ad90e39ffafab8fe2d92e790536d5cbbf3f56f124d3a'
+          assert len(r['anchor']['previous_ids'])==192 and r['anchor']['excluded_anchor_id']=='653215_20261103'
+          assert hashlib.sha256(('\n'.join(sorted(r['anchor']['previous_ids']))+'\n').encode()).hexdigest()=='2665e8f924d16a1ffe8f3750fa5ccabd550174a59c50ce3af2a8f68fbab21d48'
+          assert len(r['results'])==11 and not {x['source_record_id'] for x in r['results']}&set(r['anchor']['previous_ids'])
+          for x in r['results']:
+              assert x['status']=='staged'
+              raw=p/(x['source_record_id']+'-'+x['sha256']+'.pdf');d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              assert h(raw)==x['sha256'] and h(d/'manifest.json')==x['manifest_sha256'] and raw.read_bytes()==(d/'source.pdf').read_bytes()
+              for n,e in json.loads((d/'manifest.json').read_text())['files'].items():
+                  assert h(d/n)==e['sha256'] and (d/n).stat().st_size==e['bytes']
+                  if e['rows'] is not None: assert len((d/n).read_bytes().splitlines())==e['rows']
+          for src in p.iterdir():
+              if src.is_file(): shutil.copy2(src,out/src.name)
+          (out/'prior-receipt.json').write_bytes((p/'receipt.json').read_bytes())
+          names='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth'.split()
+          with patch.object(f,'get',side_effect=AssertionError('source network forbidden')):
+              replay=f.batch(out,offset=191,limit=12,prior_index=out/'prior-index.json',earlier_indexes=tuple(out/(n+'-index.json') for n in names))
+          assert replay['anchor']==r['anchor'] and replay['index_sha256']==r['index_sha256']
+          changed=[];unchanged=rows=contributors=held=whole=partial=0;isins=set()
+          for x,y in zip(r['results'],replay['results']):
+              rid=x['source_record_id'];assert all(x[k]==y[k] for k in x if k not in ('manifest_sha256','counts'))
+              old=p/'staged/amf_dila_threshold_notice'/x['sha256'];new=out/'staged/amf_dila_threshold_notice'/y['sha256']
+              assert (old/'source.pdf').read_bytes()==(new/'source.pdf').read_bytes()
+              assert (old/'source_documents.jsonl').read_bytes()==(new/'source_documents.jsonl').read_bytes()
+              delta={a.name for a in old.iterdir() if a.read_bytes()!=(new/a.name).read_bytes()}
+              arr=[json.loads(z) for z in (new/'positions.jsonl').read_text().splitlines()]
+              q=[json.loads(z) for z in (new/'quarantine.jsonl').read_text().splitlines()]
+              if rid=='653211_20261103':
+                  assert delta=={'positions.jsonl','entities.jsonl','manifest.json','quarantine.jsonl'}
+                  changed.append(rid)
+                  literal=subprocess.check_output(['pdftotext','-layout',str(new/'source.pdf'),'-'],text=True).split('\f')
+                  assert '226C1756-FR0012333284-FS0881' in literal[0] and '226C1756-FR0013183985-FS0881' in literal[1]
+                  assert len(arr)==1 and arr[0]['reported_threshold_share_equivalent_count']=='4420511' and arr[0]['reported_threshold_position_date']=='2026-10-06'
+                  assert len(q)==1 and q[0]['reason']=='declaration_page_footer_isin_conflicts_with_notice_header' and q[0]['source_pdf_page']==2
+                  assert q[0]['reported_page_footer_isins']==['FR0013183985']
+              elif rid=='653200_20261103':
+                  assert delta=={'positions.jsonl','entities.jsonl','manifest.json','quarantine.jsonl'}
+                  changed.append(rid)
+                  assert len(arr)==2 and [z['reported_threshold_share_equivalent_count'] for z in arr]==['4376844','4506844']
+                  assert [z['reported_threshold_position_date'] for z in arr]==['2026-09-24','2026-09-25']
+                  assert [z['declaration_received_date'] for z in arr]==['2026-10-01','2026-10-06']
+                  assert all(z['declaration_supplement_received_date']=='2026-10-08' and z['reported_notice_fund_scope_name']=='Helikon Long Short Equity Fund Master ICAV' for z in arr)
+                  assert len(q)==1 and q[0]['reason']=='additional_dated_non_crossing_holding_outside_threshold_adapter' and q[0]['reported_additional_position_dates']==['2026-10-08']
+              else:
+                  assert not delta and x['counts']==y['counts'];unchanged+=1
+              rows+=len(arr);contributors+=bool(arr);held+=len(q);whole+=bool(q and not arr);partial+=bool(q and arr)
+              for z in arr:
+                  isins.add(z['reported_isin'])
+                  assert z['aggregation_eligibility'].startswith('withheld_nonadditive')
+                  assert all(z[k] is None for k in ('shares','voting_rights','native_currency','market_value','reported_share_class','portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','ultimate_parent_id'))
+              for n,e in json.loads((new/'manifest.json').read_text())['files'].items():
+                  assert h(new/n)==e['sha256'] and (new/n).stat().st_size==e['bytes']
+                  if e['rows'] is not None: assert len((new/n).read_bytes().splitlines())==e['rows']
+          assert set(changed)=={'653211_20261103','653200_20261103'} and unchanged==9 and rows==7 and contributors==6 and len(isins)==4 and held==7 and whole==5 and partial==2
+          status={'prior_artifact_id':17765228320,'prior_artifact_sha256':'258e68e465d271ace308ae99fb01b3892fcecd2a3773647139c7b9b1d48ed24d','source_index_sha256':r['index_sha256'],'stage_documents':11,'source_position_rows':rows,'contributing_documents':contributors,'issuer_isins':len(isins),'quarantine_records':held,'quarantined_documents':whole+partial,'wholly_held_documents':whole,'partially_held_documents':partial,'prior_manifests_byte_identical':unchanged,'reinterpreted_record_ids':sorted(changed),'recovered_observations':1,'withdrawn_conflicting_footer_observations':1,'source_requests':0,'new_source_documents':0,'canonical_eligible':0,'canonical_merge_performed':False,'raw_vintage_unchanged':True}
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch19-scope-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
