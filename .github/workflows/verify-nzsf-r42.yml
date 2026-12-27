@@ -1,0 +1,31 @@
+name: NZSF r42 historical direct equity acquisition
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - 'scripts/acquire_nzsf_r42.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-nzsf-r42-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Focused guards
+        run: python -m unittest discover -s tests -p test_nzsf_r42.py -v
+      - name: License and index then one source workbook
+        run: python scripts/acquire_nzsf_r42.py /tmp/nzsf-r42
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nzsf-r42-source-issue75-${{ github.run_id }}
+          path: /tmp/nzsf-r42
+          if-no-files-found: warn
+          retention-days: 90
