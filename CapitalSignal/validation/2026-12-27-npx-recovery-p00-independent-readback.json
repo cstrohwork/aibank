@@ -1,0 +1,53 @@
+{
+  "raw_counts": {
+    "archive_inventory": 195,
+    "filings": 189,
+    "proposals": 211800,
+    "vote_splits": 198617,
+    "proposal_series": 178987,
+    "proposal_categories": 219642,
+    "annual_votes": 103464,
+    "ingestion_errors": 6
+  },
+  "baseline_exact": {
+    "filings": 0,
+    "proposals": 0,
+    "vote_splits": 0,
+    "proposal_categories": 0,
+    "proposal_series": 0,
+    "proposal_managers": 0,
+    "ingestion_errors": 0
+  },
+  "reader_counts": {
+    "proposal": 103464,
+    "category": 107649,
+    "classification": 208334,
+    "security_summary": 24867,
+    "investor_summary": 61,
+    "topic_summary": 38549,
+    "sources": 61
+  },
+  "source_eligible_proposals": 0,
+  "annual_2026_issuer_probes": {
+    "NVDA": 173,
+    "KDP": 86
+  },
+  "partition": 0,
+  "scope": "Actual published source and reader artifact pair; independently recomputed admission and vote metrics, not production",
+  "raw_manifest_sha256": "c27621fd75ee2616ab1846fd1699bae8bf70dc2c484468f807038a9c4b9c206e",
+  "read_manifest_sha256": "0f823440e1f7c00d6cb6e9e59ae3766cfcb4a90714b7b6f15df39e5a3d28d643",
+  "raw_database_sha256": "ffbe70b687ac9133eef2c32c98e58e3e292af46c2a9ea4e02c30438031c7937b",
+  "reader_database_sha256": "8ec93c3bd6b5699528caf6585f4797fe45bb691973b3ad3feb244f5395d6b6d3",
+  "raw_gzip_sha256": "a1cd32ae163a2ac636fccc3e820ff495683e2f03e0a975d5dde16f3d303ebcfe",
+  "reader_gzip_sha256": "c5f07d32c8b2ebff9d9ff176160ecafde801ac47096ebcfefcf0d8e245024ef5",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "archive_commit": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+  "source_commit": "bcd6a4ce8d271d367d28bd712374a8711ecc0781",
+  "archived": 195,
+  "held_error_accessions": 6,
+  "query_ms_single_shard": {
+    "NVDA": 28.171,
+    "KDP": 1.162
+  },
+  "verification_seconds": 16.026
+}
