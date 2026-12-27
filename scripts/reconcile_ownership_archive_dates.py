@@ -13,7 +13,7 @@ import tarfile
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from sec_history import POSITION_FORMS, documents, report_date
+from sec_history import POSITION_FORMS, documents
 
 
 REPORT_FIELDS = {
@@ -31,11 +31,18 @@ def header_value(header, pattern):
     return values[0].decode("ascii") if len(values) == 1 else None
 
 
-def portfolio_date_or_none(value):
+def xml_portfolio_date(node):
+    if len(node):
+        return None
+    value = (node.text or "").strip()
     try:
-        return report_date(value) if value is not None else None
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{8}", value):
+            return date.fromisoformat(value).isoformat()
+        if re.fullmatch(r"[0-9]{2}(?:-[0-9]{2}-|/[0-9]{2}/)[0-9]{4}", value):
+            return datetime.strptime(value.replace("/", "-"), "%m-%d-%Y").date().isoformat()
     except ValueError:
         return None
+    return None
 
 
 def acceptance_instant(value):
@@ -88,14 +95,21 @@ def inspect_original(record, raw):
     if (accession, form) != (record["accession"], record["form"]):
         raise ValueError(f"original accession or form differs for {record['accession']}")
     family = "firm" if form.startswith("13F-") else "fund"
-    period = header_value(header, rb"^CONFORMED PERIOD OF REPORT:[ \t]*(\d{8})\b")
     issues = []
+    # Include malformed copies in the cardinality check, even when a valid date is also present.
+    header_periods = re.findall(rb"^CONFORMED PERIOD OF REPORT:[ \t]*([^\r\n]*)", header, re.MULTILINE)
+    period = None
+    if len(header_periods) == 1 and re.fullmatch(rb"[0-9]{8}", header_periods[0].strip()):
+        try:
+            period = date.fromisoformat(header_periods[0].strip().decode("ascii")).isoformat()
+        except ValueError:
+            pass
     filed = header_date(header, rb"^FILED AS OF DATE:[ \t]*([^\r\n<]*)", "public_filing_date",
                         public_filing_date, issues, required=True)
     accepted = header_date(header, rb"<ACCEPTANCE-DATETIME>[ \t]*([^\r\n<]*)", "acceptance",
                            acceptance_instant, issues, required=False)
-    period = portfolio_date_or_none(period)
     primary_documents = 0
+    repeated_xml_field = False
     periods = []
     for kind, xml in documents(raw):
         if kind != form:
@@ -106,16 +120,18 @@ def inspect_original(record, raw):
         except ElementTree.ParseError:
             periods.append(None)
             continue
-        declared = [
-            node.text.strip() for node in tree.iter()
-            if (
-                node.tag.rsplit("}", 1)[-1].lower() in REPORT_FIELDS[family]
-                and node.text and node.text.strip()
-            )
-        ]
-        periods.extend(portfolio_date_or_none(value) for value in declared or [None])
+        seen = set()
+        declared = []
+        for node in tree.iter():
+            name = node.tag.rsplit("}", 1)[-1].lower()
+            if name in REPORT_FIELDS[family]:
+                # Distinct aliases can corroborate the date. A repeated field is ambiguous.
+                repeated_xml_field |= name in seen
+                seen.add(name)
+                declared.append(xml_portfolio_date(node))
+        periods.extend(declared or [None])
     periods = list(dict.fromkeys(periods))
-    verified_period = primary_documents == 1 and period is not None and periods == [period]
+    verified_period = primary_documents == 1 and not repeated_xml_field and period is not None and periods == [period]
     if verified_period:
         if filed is not None and filed.isoformat() < period:
             issues.append("public_filing_before_portfolio")

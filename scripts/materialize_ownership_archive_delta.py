@@ -238,13 +238,29 @@ def verify_firm_cover(raw, form, source_rows, source_usd):
 
 def reported_nport_predecessor(raw, accession):
     """Read the amendment's explicitly named predecessor from the primary header."""
-    primary, = [xml for kind, xml in documents(raw) if kind == "NPORT-P/A"]
-    nodes = ElementTree.fromstring(primary).findall("./{*}headerData/{*}accessionNumber")
+    primary = [xml for kind, xml in documents(raw) if kind == "NPORT-P/A"]
+    if len(primary) != 1:
+        raise PositionIdentityError("ambiguous N-PORT predecessor primary document")
+    try:
+        root = ElementTree.fromstring(primary[0])
+    except ElementTree.ParseError as error:
+        raise PositionIdentityError("invalid N-PORT predecessor primary XML") from error
+    root_name = "edgarSubmission"
+    if root.tag.rsplit("}", 1)[-1] != root_name:
+        raise PositionIdentityError("invalid N-PORT predecessor primary root")
+    namespace = root.tag[:-len(root_name)]
+    headers = root.findall("./{*}headerData")
+    if len(headers) != 1 or headers[0].tag != namespace + "headerData":
+        raise PositionIdentityError("ambiguous N-PORT predecessor primary header")
+    nodes = headers[0].findall("./{*}accessionNumber")
     if not nodes:
         return None
     if len(nodes) != 1:
         raise PositionIdentityError("ambiguous N-PORT predecessor accession in the primary header")
-    literal = (nodes[0].text or "").strip()
+    node = nodes[0]
+    if node.tag != namespace + "accessionNumber" or len(node):
+        raise PositionIdentityError("invalid N-PORT predecessor accession structure")
+    literal = (node.text or "").strip()
     if not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", literal) or literal == accession:
         raise PositionIdentityError("invalid N-PORT predecessor accession in the primary header")
     return literal
@@ -257,6 +273,10 @@ def source_document(archive, record, evidence, normalizer_root, floor, *, denomi
         raw = submission.read(record["raw_bytes"] + 1)
     if len(raw) != record["raw_bytes"] or sha256(raw).hexdigest() != evidence["source_sha256"]:
         raise ValueError("SEC original changed after date reconciliation")
+    if record["form"] == "NPORT-P/A":
+        predecessor = reported_nport_predecessor(raw, record["accession"])
+        if lineage_evidence is not None:
+            lineage_evidence["reported_predecessor_accession"] = predecessor
     catalog = {key: record[key] for key in ("accession", "form", "filing_date", "source", "cik", "name")}
     path, = normalize(catalog, raw, normalizer_root, floor)
     rebuilt = gzip.decompress((normalizer_root / path).read_bytes())
@@ -271,10 +291,6 @@ def source_document(archive, record, evidence, normalizer_root, floor, *, denomi
         cover = verify_firm_cover(raw, doc["form"], count, value)
         if firm_cover_evidence is not None:
             firm_cover_evidence.update(cover)
-    if doc["form"] == "NPORT-P/A":
-        predecessor = reported_nport_predecessor(raw, record["accession"])
-        if lineage_evidence is not None:
-            lineage_evidence["reported_predecessor_accession"] = predecessor
     doc["filing_date"] = evidence["public_filing_date"]
     doc["accepted_at"] = evidence["accepted_at"]
     prepared = (json.dumps(doc, default=str, sort_keys=True, separators=(",", ":")) + "\n").encode()

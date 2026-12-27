@@ -82,9 +82,26 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             with self.subTest(header=header), self.assertRaisesRegex(PositionIdentityError, "N-PORT predecessor"):
                 reported_nport_predecessor(xml(header), ACCESSION)
 
+    def test_reported_nport_predecessor_requires_canonical_primary_structure(self):
+        prior = "0000000123-26-000002"
+        node = f"<accessionNumber>{prior}</accessionNumber>"
+        header = f"<headerData>{node}</headerData>"
+        for root, body in (
+            ("wrongRoot", header),
+            ("edgarSubmission", header + "<headerData/>"),
+            ("edgarSubmission", "<formData/>"),
+            ("edgarSubmission", header.replace(prior, prior + "<child/>")),
+            ("edgarSubmission", header.replace("<headerData>", '<headerData xmlns="urn:foreign">')),
+            ("edgarSubmission", header.replace("<accessionNumber>", '<accessionNumber xmlns="urn:foreign">')),
+        ):
+            with self.subTest(root=root, body=body), self.assertRaisesRegex(PositionIdentityError, "N-PORT predecessor"):
+                raw = submission("NPORT-P/A", f'<{root} xmlns="urn:nport">{body}</{root}>')
+                reported_nport_predecessor(raw, ACCESSION)
+
     def test_nport_explicit_predecessor_survives_archive_receipt_and_replay(self):
         amendment = "0000000123-26-000002"
         invalid = "0000000123-26-000003"
+        duplicate_header = "0000000123-26-000004"
         body = ("<formData><repPdDate>2026-03-31</repPdDate><seriesId>S000000123</seriesId>"
                 "<seriesName>Example Fund</seriesName><invstOrSecs><invstOrSec>"
                 f"<name>Example</name><cusip>{CUSIP}</cusip><balance>7</balance><units>NS</units>"
@@ -98,10 +115,14 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             root = Path(tmp)
             ledger, shards = {}, {}
             for form, accession, reference in (("NPORT-P", ACCESSION, None), ("NPORT-P/A", amendment, ACCESSION),
-                                                ("NPORT-P/A", invalid, invalid)):
+                                                ("NPORT-P/A", invalid, invalid),
+                                                ("NPORT-P/A", duplicate_header, ACCESSION)):
                 folder = root / accession
                 folder.mkdir()
-                rows, raw_shards = write_archive(folder, raw(form, accession, reference), accession, form=form)
+                filing = raw(form, accession, reference)
+                if accession == duplicate_header:
+                    filing = filing.replace(b"</headerData>", b"</headerData><headerData/>")
+                rows, raw_shards = write_archive(folder, filing, accession, form=form)
                 ledger.update(rows)
                 shards.update(raw_shards)
             out = root / "snapshot"
@@ -110,6 +131,8 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             self.assertNotIn("reported_predecessor_accession", receipt["filing_evidence"][ACCESSION])
             self.assertEqual(receipt["filing_evidence"][amendment]["reported_predecessor_accession"], ACCESSION)
             self.assertIn("invalid N-PORT predecessor", receipt["unresolved_position_identity"][invalid]["reason"])
+            self.assertIn("N-PORT predecessor", receipt["unresolved_position_identity"][duplicate_header]["reason"])
+            self.assertNotIn(duplicate_header, receipt["filing_evidence"])
             sidecar = (out / "archive-source-evidence.json").read_bytes()
             self.assertEqual(sha256(sidecar).hexdigest(), receipt["archive_source_evidence_sha256"])
             self.assertEqual(json.loads(sidecar)["filing_evidence"][amendment]["reported_predecessor_accession"],
