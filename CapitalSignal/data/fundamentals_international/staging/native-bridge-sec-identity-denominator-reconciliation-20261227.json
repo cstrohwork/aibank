@@ -1,0 +1,2551 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-27T01:49:00-05:00",
+  "lease_issue_comment": 8114183649,
+  "scope": "Existing 42 primary foreign SEC staged CIKs: exact retained current ticker identity and listed-cache checkpoint reconciliation for Jan 5 denominator freeze; no original-source/eligibility or production approval.",
+  "pins": [
+    {
+      "path": "CapitalSignal/data/fundamentals/sec_listed_universe.json",
+      "ref": "59c1d1097a1ab9b4bc9513e618e29babaae5097b",
+      "blob": "4e8cd5e763710a458241974a581758f22464cc81"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals/sec_listed_status.json",
+      "ref": "59c1d1097a1ab9b4bc9513e618e29babaae5097b",
+      "blob": "06a141d21e10098287bfa0b08f8b2ab022502a2d"
+    },
+    {
+      "path": "CapitalSignal/data/issuers.json",
+      "ref": "59c1d1097a1ab9b4bc9513e618e29babaae5097b",
+      "blob": "08c8ba7c99b41010aa4398c138c11898f8e29413"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-stage-inventory-reconciliation-20261226-2352.json",
+      "ref": "bdea4ba3ec745a3522580b8840cf788e4f7f1ee9",
+      "blob": "e739be71e4d785d0d6ef2c9122ba4dbe59a74f51"
+    }
+  ],
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "source_directory": {
+    "source_url": "https://www.sec.gov/files/company_tickers_exchange.json",
+    "source_sha256": "960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
+    "retrieved_at": "2026-12-22T18:01:33.431383+00:00",
+    "checkpoint_at": "2026-12-27T01:30:24.953629+00:00",
+    "all_listed_ciks": 6026,
+    "all_listed_associations": 7603,
+    "all_listed_supported": 5511,
+    "all_listed_zero": 358,
+    "all_listed_missing": 157,
+    "foreign_eligible_denominator": null
+  },
+  "summary": {
+    "all": {
+      "ciks": 42,
+      "rows": 2010,
+      "periods": 118,
+      "listed_ciks": 42,
+      "shared_ciks": 42,
+      "listed_aliases": 42,
+      "shared_aliases": 77,
+      "cache_states": {
+        "outside_listed_checkpoint": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "missing_cache": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "cached_no_supported_observations": {
+          "ciks": 4,
+          "rows": 208
+        },
+        "cached_supported_observations": {
+          "ciks": 38,
+          "rows": 1802
+        }
+      }
+    },
+    "bridge": {
+      "ciks": 23,
+      "rows": 1120,
+      "periods": 65,
+      "listed_ciks": 23,
+      "shared_ciks": 23,
+      "listed_aliases": 23,
+      "shared_aliases": 47,
+      "cache_states": {
+        "outside_listed_checkpoint": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "missing_cache": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "cached_no_supported_observations": {
+          "ciks": 4,
+          "rows": 208
+        },
+        "cached_supported_observations": {
+          "ciks": 19,
+          "rows": 912
+        }
+      }
+    },
+    "priority": {
+      "ciks": 4,
+      "rows": 208,
+      "periods": 12,
+      "listed_ciks": 4,
+      "shared_ciks": 4,
+      "listed_aliases": 4,
+      "shared_aliases": 8,
+      "cache_states": {
+        "outside_listed_checkpoint": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "missing_cache": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "cached_no_supported_observations": {
+          "ciks": 4,
+          "rows": 208
+        },
+        "cached_supported_observations": {
+          "ciks": 0,
+          "rows": 0
+        }
+      }
+    },
+    "outside_bridge": {
+      "ciks": 19,
+      "rows": 890,
+      "periods": 53,
+      "listed_ciks": 19,
+      "shared_ciks": 19,
+      "listed_aliases": 19,
+      "shared_aliases": 30,
+      "cache_states": {
+        "outside_listed_checkpoint": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "missing_cache": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "cached_no_supported_observations": {
+          "ciks": 0,
+          "rows": 0
+        },
+        "cached_supported_observations": {
+          "ciks": 19,
+          "rows": 890
+        }
+      }
+    },
+    "country": {
+      "AU": {
+        "ciks": 1,
+        "rows": 47,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 47
+          }
+        }
+      },
+      "BR": {
+        "ciks": 1,
+        "rows": 60,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 1,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 60
+          }
+        }
+      },
+      "CA": {
+        "ciks": 8,
+        "rows": 326,
+        "periods": 18,
+        "listed_ciks": 8,
+        "shared_ciks": 8,
+        "listed_aliases": 8,
+        "shared_aliases": 18,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 8,
+            "rows": 326
+          }
+        }
+      },
+      "CH": {
+        "ciks": 1,
+        "rows": 47,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 47
+          }
+        }
+      },
+      "DE": {
+        "ciks": 1,
+        "rows": 44,
+        "periods": 2,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 44
+          }
+        }
+      },
+      "DK": {
+        "ciks": 2,
+        "rows": 108,
+        "periods": 6,
+        "listed_ciks": 2,
+        "shared_ciks": 2,
+        "listed_aliases": 2,
+        "shared_aliases": 3,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 1,
+            "rows": 54
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 54
+          }
+        }
+      },
+      "FI": {
+        "ciks": 1,
+        "rows": 47,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 47
+          }
+        }
+      },
+      "FR": {
+        "ciks": 2,
+        "rows": 87,
+        "periods": 6,
+        "listed_ciks": 2,
+        "shared_ciks": 2,
+        "listed_aliases": 2,
+        "shared_aliases": 3,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 2,
+            "rows": 87
+          }
+        }
+      },
+      "GB": {
+        "ciks": 9,
+        "rows": 430,
+        "periods": 27,
+        "listed_ciks": 9,
+        "shared_ciks": 9,
+        "listed_aliases": 9,
+        "shared_aliases": 17,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 2,
+            "rows": 105
+          },
+          "cached_supported_observations": {
+            "ciks": 7,
+            "rows": 325
+          }
+        }
+      },
+      "IN": {
+        "ciks": 1,
+        "rows": 56,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 1,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 56
+          }
+        }
+      },
+      "JP": {
+        "ciks": 4,
+        "rows": 223,
+        "periods": 12,
+        "listed_ciks": 4,
+        "shared_ciks": 4,
+        "listed_aliases": 4,
+        "shared_aliases": 8,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 4,
+            "rows": 223
+          }
+        }
+      },
+      "KR": {
+        "ciks": 1,
+        "rows": 52,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 1,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 52
+          }
+        }
+      },
+      "KY": {
+        "ciks": 2,
+        "rows": 81,
+        "periods": 6,
+        "listed_ciks": 2,
+        "shared_ciks": 2,
+        "listed_aliases": 2,
+        "shared_aliases": 4,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 2,
+            "rows": 81
+          }
+        }
+      },
+      "LU": {
+        "ciks": 1,
+        "rows": 51,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 1,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 51
+          }
+        }
+      },
+      "NL": {
+        "ciks": 3,
+        "rows": 145,
+        "periods": 9,
+        "listed_ciks": 3,
+        "shared_ciks": 3,
+        "listed_aliases": 3,
+        "shared_aliases": 5,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 3,
+            "rows": 145
+          }
+        }
+      },
+      "NO": {
+        "ciks": 1,
+        "rows": 53,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 1,
+            "rows": 53
+          }
+        }
+      },
+      "SE": {
+        "ciks": 1,
+        "rows": 49,
+        "periods": 3,
+        "listed_ciks": 1,
+        "shared_ciks": 1,
+        "listed_aliases": 1,
+        "shared_aliases": 2,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 1,
+            "rows": 49
+          },
+          "cached_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          }
+        }
+      },
+      "TW": {
+        "ciks": 2,
+        "rows": 104,
+        "periods": 5,
+        "listed_ciks": 2,
+        "shared_ciks": 2,
+        "listed_aliases": 2,
+        "shared_aliases": 3,
+        "cache_states": {
+          "outside_listed_checkpoint": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "missing_cache": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_no_supported_observations": {
+            "ciks": 0,
+            "rows": 0
+          },
+          "cached_supported_observations": {
+            "ciks": 2,
+            "rows": 104
+          }
+        }
+      }
+    },
+    "global_denominator": null,
+    "new_upstream_requests": 0,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0
+  },
+  "checks": {
+    "unique_ciks": true,
+    "source_digest_matches_checkpoint": true,
+    "checkpoint_partition_disjoint_and_complete": true,
+    "stage_row_totals_match": true,
+    "bridge_row_totals_match": true,
+    "priority_rows_match": true,
+    "missing_shared_ciks": [],
+    "listed_alias_gaps": [],
+    "multi_alias_ciks": [
+      "0000002809",
+      "0000217410",
+      "0000313216",
+      "0000313807",
+      "0000313838",
+      "0000353278",
+      "0000715153",
+      "0000717826",
+      "0000718940",
+      "0000811809",
+      "0000835403",
+      "0000863064",
+      "0000924613",
+      "0000937966",
+      "0001000184",
+      "0001000275",
+      "0001046179",
+      "0001089113",
+      "0001094517",
+      "0001114448",
+      "0001121404",
+      "0001131399",
+      "0001140625",
+      "0001306965",
+      "0001395064",
+      "0001577552"
+    ]
+  },
+  "rows": [
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000002809/0001104659-26-032153.json",
+      "blob": "d710ddefe9ae18fc65bafee20f58ebe252b7133f",
+      "cik": "0000002809",
+      "accession": "0001104659-26-032153",
+      "country": "CA",
+      "native_currency": "USD",
+      "rows": 38,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "AEM",
+          "name": "AGNICO EAGLE MINES LTD",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "AEM",
+          "name": "AGNICO EAGLE MINES LTD"
+        },
+        {
+          "ticker": "AEMRF",
+          "name": "AGNICO EAGLE MINES LTD"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "AEM"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000016868/0000016868-26-000011.json",
+      "blob": "84d084f3b913dd8450befec53a6e0ee5dc16e82c",
+      "cik": "0000016868",
+      "accession": "0000016868-26-000011",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 39,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "6-K",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "CNI",
+          "name": "CANADIAN NATIONAL RAILWAY CO",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "CNI",
+          "name": "CANADIAN NATIONAL RAILWAY CO"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "CNI"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000217410/0000217410-26-000007.json",
+      "blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "cik": "0000217410",
+      "accession": "0000217410-26-000007",
+      "country": "GB",
+      "native_currency": "EUR",
+      "rows": 44,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "UL",
+          "name": "UNILEVER PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "UL",
+          "name": "UNILEVER PLC"
+        },
+        {
+          "ticker": "UNLYF",
+          "name": "UNILEVER PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "UL"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000311337/0001104659-26-020411.json",
+      "blob": "4f8d4db4b71949a314fac6aed49435585feaf638",
+      "cik": "0000311337",
+      "accession": "0001104659-26-020411",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 32,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "actual_object_row_count_readback",
+      "in_124": false,
+      "in_prior_inventory": false,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SU",
+          "name": "SUNCOR ENERGY INC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SU",
+          "name": "SUNCOR ENERGY INC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SU"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000313216/0001628280-26-009470.json",
+      "blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "cik": "0000313216",
+      "accession": "0001628280-26-009470",
+      "country": "NL",
+      "native_currency": "EUR",
+      "rows": 35,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "PHG",
+          "name": "KONINKLIJKE PHILIPS NV",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "PHG",
+          "name": "KONINKLIJKE PHILIPS NV"
+        },
+        {
+          "ticker": "RYLPF",
+          "name": "KONINKLIJKE PHILIPS NV"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "PHG"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000313807/0000313807-26-000006.json",
+      "blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "cik": "0000313807",
+      "accession": "0000313807-26-000006",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 50,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "first_source_review_missing_supported_observations",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "BP",
+          "name": "BP PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "BP",
+          "name": "BP PLC"
+        },
+        {
+          "ticker": "BPAQF",
+          "name": "BP PLC"
+        },
+        {
+          "ticker": "BPPFF",
+          "name": "BP PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_no_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "BP"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000313838/0001193125-26-274893.json",
+      "blob": "54cdd23b21564d49261fe66ac1181cf29e64ceaa",
+      "cik": "0000313838",
+      "accession": "0001193125-26-274893",
+      "country": "JP",
+      "native_currency": "JPY",
+      "rows": 47,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SONY",
+          "name": "Sony Group Corp",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SONY",
+          "name": "Sony Group Corp"
+        },
+        {
+          "ticker": "SNEJF",
+          "name": "Sony Group Corp"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SONY"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+      "blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "cik": "0000353278",
+      "accession": "0000353278-26-000012",
+      "country": "DK",
+      "native_currency": "DKK",
+      "rows": 54,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "first_source_review_missing_supported_observations",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "NVO",
+          "name": "NOVO NORDISK A S",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "NVO",
+          "name": "NOVO NORDISK A S"
+        },
+        {
+          "ticker": "NONOF",
+          "name": "NOVO NORDISK A S"
+        }
+      ],
+      "checkpoint_cache_state": "cached_no_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "NVO"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000715153/0001193125-26-274991.json",
+      "blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "cik": "0000715153",
+      "accession": "0001193125-26-274991",
+      "country": "JP",
+      "native_currency": "JPY",
+      "rows": 56,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "HMC",
+          "name": "HONDA MOTOR CO LTD",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "HMC",
+          "name": "HONDA MOTOR CO LTD"
+        },
+        {
+          "ticker": "HNDAF",
+          "name": "HONDA MOTOR CO LTD"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "HMC"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000717826/0001193125-26-104149.json",
+      "blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "cik": "0000717826",
+      "accession": "0001193125-26-104149",
+      "country": "SE",
+      "native_currency": "SEK",
+      "rows": 49,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "first_source_review_missing_supported_observations",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "ERIC",
+          "name": "ERICSSON LM TELEPHONE CO",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "ERIC",
+          "name": "ERICSSON LM TELEPHONE CO"
+        },
+        {
+          "ticker": "ERIXF",
+          "name": "ERICSSON LM TELEPHONE CO"
+        }
+      ],
+      "checkpoint_cache_state": "cached_no_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "ERIC"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000718940/0001193125-26-095004.json",
+      "blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "cik": "0000718940",
+      "accession": "0001193125-26-095004",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 32,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "BCE",
+          "name": "BCE INC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "BCE",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BECEF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCEFF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCEPF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCEXF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCAEF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCENF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCEIF",
+          "name": "BCE INC"
+        },
+        {
+          "ticker": "BCPPF",
+          "name": "BCE INC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "BCE"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
+      "blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "cik": "0000756894",
+      "accession": "0001193125-26-079253",
+      "country": "CA",
+      "native_currency": "USD",
+      "rows": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "hold_later_6k",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "B",
+          "name": "BARRICK MINING CORP",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "B",
+          "name": "BARRICK MINING CORP"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "B"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000811809/0001193125-26-354647.json",
+      "blob": "f70e4107f47a38560d71b1995c554cdbca2335cc",
+      "cik": "0000811809",
+      "accession": "0001193125-26-354647",
+      "country": "AU",
+      "native_currency": "USD",
+      "rows": 47,
+      "periods": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "BHP",
+          "name": "BHP Group Ltd",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "BHP",
+          "name": "BHP Group Ltd"
+        },
+        {
+          "ticker": "BHPLF",
+          "name": "BHP Group Ltd"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "BHP"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000835403/0001628280-26-057529.json",
+      "blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "cik": "0000835403",
+      "accession": "0001628280-26-057529",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 40,
+      "periods": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "DEO",
+          "name": "DIAGEO PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "DEO",
+          "name": "DIAGEO PLC"
+        },
+        {
+          "ticker": "DGEAF",
+          "name": "DIAGEO PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "DEO"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000863064/0001628280-26-009531.json",
+      "blob": "1ce907eb76cb6f2f7ebb1ab1d519568f91fecbc3",
+      "cik": "0000863064",
+      "accession": "0001628280-26-009531",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 41,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "RIO",
+          "name": "RIO TINTO PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "RIO",
+          "name": "RIO TINTO PLC"
+        },
+        {
+          "ticker": "RTPPF",
+          "name": "RIO TINTO PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "RIO"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000879764/0001104659-26-035876.json",
+      "blob": "f7817c021f259323d6084f230371e3078bc65294",
+      "cik": "0000879764",
+      "accession": "0001104659-26-035876",
+      "country": "FR",
+      "native_currency": "USD",
+      "rows": 45,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "TTE",
+          "name": "TotalEnergies SE",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "TTE",
+          "name": "TotalEnergies SE"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "TTE"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000889132/0001193125-26-188766.json",
+      "blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "cik": "0000889132",
+      "accession": "0001193125-26-188766",
+      "country": "KR",
+      "native_currency": "KRW",
+      "rows": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "PKX",
+          "name": "POSCO HOLDINGS INC.",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "PKX",
+          "name": "POSCO HOLDINGS INC."
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "PKX"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+      "blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "cik": "0000901832",
+      "accession": "0001104659-26-019130",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 55,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "first_source_review_missing_supported_observations",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "AZN",
+          "name": "ASTRAZENECA PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "AZN",
+          "name": "ASTRAZENECA PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_no_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "AZN"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000917851/0001292814-26-001844.json",
+      "blob": "933839d16b87e08afdff3735e2f01299b13c259a",
+      "cik": "0000917851",
+      "accession": "0001292814-26-001844",
+      "country": "BR",
+      "native_currency": "USD",
+      "rows": 60,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "VALE",
+          "name": "Vale S.A.",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "VALE",
+          "name": "Vale S.A."
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "VALE"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000924613/0001628280-26-015034.json",
+      "blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "cik": "0000924613",
+      "accession": "0001628280-26-015034",
+      "country": "FI",
+      "native_currency": "EUR",
+      "rows": 47,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "NOK",
+          "name": "NOKIA CORP",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "NOK",
+          "name": "NOKIA CORP"
+        },
+        {
+          "ticker": "NOKBF",
+          "name": "NOKIA CORP"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "NOK"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000937966/0001628280-26-011378.json",
+      "blob": "21c123599c982d37189f04334d57f2454f791da3",
+      "cik": "0000937966",
+      "accession": "0001628280-26-011378",
+      "country": "NL",
+      "native_currency": "EUR",
+      "rows": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "ASML",
+          "name": "ASML HOLDING NV",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "ASML",
+          "name": "ASML HOLDING NV"
+        },
+        {
+          "ticker": "ASMLF",
+          "name": "ASML HOLDING NV"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "ASML"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001000184/0001104659-26-020058.json",
+      "blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "cik": "0001000184",
+      "accession": "0001104659-26-020058",
+      "country": "DE",
+      "native_currency": "EUR",
+      "rows": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SAP",
+          "name": "SAP SE",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SAP",
+          "name": "SAP SE"
+        },
+        {
+          "ticker": "SAPGF",
+          "name": "SAP SE"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SAP"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001000275/0001193125-26-485878.json",
+      "blob": "d4e448bac75154bef5fe3c4686b3060c13fbc176",
+      "cik": "0001000275",
+      "accession": "0001193125-26-485878",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 38,
+      "periods": [
+        "2025-10-31",
+        "2026-10-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "RY",
+          "name": "ROYAL BANK OF CANADA",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "RY",
+          "name": "ROYAL BANK OF CANADA"
+        },
+        {
+          "ticker": "RYLBF",
+          "name": "ROYAL BANK OF CANADA"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "RY"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001009001/0001193125-26-116229.json",
+      "blob": "0b551cb4b7c15528ade89589135768d3cab20add",
+      "cik": "0001009001",
+      "accession": "0001193125-26-116229",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 54,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "actual_object_row_count_readback",
+      "in_124": false,
+      "in_prior_inventory": false,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "CCJ",
+          "name": "CAMECO CORP",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "CCJ",
+          "name": "CAMECO CORP"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "CCJ"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001017413/0001017413-26-000018.json",
+      "blob": "e61a238151596761f44b2c3ec20761b7a6f54bf6",
+      "cik": "0001017413",
+      "accession": "0001017413-26-000018",
+      "country": "CA",
+      "native_currency": "CAD",
+      "rows": 49,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "40-F",
+      "metadata_basis": "actual_object_row_count_readback",
+      "in_124": false,
+      "in_prior_inventory": false,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "CNQ",
+          "name": "CANADIAN NATURAL RESOURCES Ltd",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "CNQ",
+          "name": "CANADIAN NATURAL RESOURCES Ltd"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "CNQ"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+      "blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "cik": "0001033767",
+      "accession": "0001193125-26-193757",
+      "country": "TW",
+      "native_currency": "TWD",
+      "rows": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "UMC",
+          "name": "UNITED MICROELECTRONICS CORP",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "UMC",
+          "name": "UNITED MICROELECTRONICS CORP"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "UMC"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
+      "blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "cik": "0001046179",
+      "accession": "0001628280-26-025362",
+      "country": "TW",
+      "native_currency": "TWD",
+      "rows": 52,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "TSM",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "TSM",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD"
+        },
+        {
+          "ticker": "TSMWF",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "TSM"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001067491/0001193125-26-270520.json",
+      "blob": "5e815a42c230d7b0ebfb1b4c266add39bb86168a",
+      "cik": "0001067491",
+      "accession": "0001193125-26-270520",
+      "country": "IN",
+      "native_currency": "USD",
+      "rows": 56,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "INFY",
+          "name": "Infosys Ltd",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "INFY",
+          "name": "Infosys Ltd"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "INFY"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001089113/0001089113-26-000010.json",
+      "blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "cik": "0001089113",
+      "accession": "0001089113-26-000010",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 35,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "HSBC",
+          "name": "HSBC HOLDINGS PLC",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "HSBC",
+          "name": "HSBC HOLDINGS PLC"
+        },
+        {
+          "ticker": "HBCYF",
+          "name": "HSBC HOLDINGS PLC"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "HSBC"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001094517/0001193125-26-264811.json",
+      "blob": "3b7388537e34a2e3b79d599fa14362a1dd7ccc61",
+      "cik": "0001094517",
+      "accession": "0001193125-26-264811",
+      "country": "JP",
+      "native_currency": "JPY",
+      "rows": 58,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "TM",
+          "name": "TOYOTA MOTOR CORP/",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "TM",
+          "name": "TOYOTA MOTOR CORP/"
+        },
+        {
+          "ticker": "TOYOF",
+          "name": "TOYOTA MOTOR CORP/"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "TM"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001114448/0001114448-26-000004.json",
+      "blob": "d36afd08a6b06e480c7f59d61fcfe8fbda391787",
+      "cik": "0001114448",
+      "accession": "0001114448-26-000004",
+      "country": "CH",
+      "native_currency": "USD",
+      "rows": 47,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "NVS",
+          "name": "NOVARTIS AG",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "NVS",
+          "name": "NOVARTIS AG"
+        },
+        {
+          "ticker": "NVSEF",
+          "name": "NOVARTIS AG"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "NVS"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+      "blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "cik": "0001121404",
+      "accession": "0001628280-26-008403",
+      "country": "FR",
+      "native_currency": "EUR",
+      "rows": 42,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SNY",
+          "name": "Sanofi",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SNY",
+          "name": "Sanofi"
+        },
+        {
+          "ticker": "SNYNF",
+          "name": "Sanofi"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SNY"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001131399/0001131399-26-000004.json",
+      "blob": "b843ae5d7e009cdde80c578fcf1dc35a71e2eb30",
+      "cik": "0001131399",
+      "accession": "0001131399-26-000004",
+      "country": "GB",
+      "native_currency": "GBP",
+      "rows": 55,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "GSK",
+          "name": "GSK plc",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "GSK",
+          "name": "GSK plc"
+        },
+        {
+          "ticker": "GLAXF",
+          "name": "GSK plc"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "GSK"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001140625/0001140625-26-000013.json",
+      "blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "cik": "0001140625",
+      "accession": "0001140625-26-000013",
+      "country": "NO",
+      "native_currency": "USD",
+      "rows": 53,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "EQNR",
+          "name": "EQUINOR ASA",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "EQNR",
+          "name": "EQUINOR ASA"
+        },
+        {
+          "ticker": "STOHF",
+          "name": "EQUINOR ASA"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "EQNR"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+      "blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "cik": "0001306965",
+      "accession": "0001628280-26-017024",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 59,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SHEL",
+          "name": "Shell plc",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SHEL",
+          "name": "Shell plc"
+        },
+        {
+          "ticker": "RYDAF",
+          "name": "Shell plc"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SHEL"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001395064/0001395064-26-000177.json",
+      "blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "cik": "0001395064",
+      "accession": "0001395064-26-000177",
+      "country": "JP",
+      "native_currency": "JPY",
+      "rows": 62,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "TAK",
+          "name": "TAKEDA PHARMACEUTICAL CO LTD",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "TAK",
+          "name": "TAKEDA PHARMACEUTICAL CO LTD"
+        },
+        {
+          "ticker": "TKPHF",
+          "name": "TAKEDA PHARMACEUTICAL CO LTD"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "TAK"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001577552/0001193125-26-231755.json",
+      "blob": "b382da5dc9edc8885e9a7513969720f966ebe5f7",
+      "cik": "0001577552",
+      "accession": "0001193125-26-231755",
+      "country": "KY",
+      "native_currency": "CNY",
+      "rows": 45,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "BABA",
+          "name": "Alibaba Group Holding Ltd",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "BABA",
+          "name": "Alibaba Group Holding Ltd"
+        },
+        {
+          "ticker": "BABAF",
+          "name": "Alibaba Group Holding Ltd"
+        },
+        {
+          "ticker": "BBAAY",
+          "name": "Alibaba Group Holding Ltd"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "BABA"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001612042/0001193125-26-046590.json",
+      "blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "cik": "0001612042",
+      "accession": "0001193125-26-046590",
+      "country": "DK",
+      "native_currency": "EUR",
+      "rows": 54,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "ASND",
+          "name": "Ascendis Pharma A/S",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "ASND",
+          "name": "Ascendis Pharma A/S"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "ASND"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001639920/0001628280-26-006874.json",
+      "blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "cik": "0001639920",
+      "accession": "0001628280-26-006874",
+      "country": "LU",
+      "native_currency": "EUR",
+      "rows": 51,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "SPOT",
+          "name": "Spotify Technology S.A.",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "SPOT",
+          "name": "Spotify Technology S.A."
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "SPOT"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
+      "blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "cik": "0001648416",
+      "accession": "0001648416-26-000024",
+      "country": "NL",
+      "native_currency": "EUR",
+      "rows": 58,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_124_fixture_and_prior_row_readback",
+      "in_124": true,
+      "in_prior_inventory": true,
+      "priority": "source_review_existing_cache_overlap",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "RACE",
+          "name": "Ferrari N.V.",
+          "exchange": "NYSE"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "RACE",
+          "name": "Ferrari N.V."
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "RACE"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001737806/0001104659-26-050727.json",
+      "blob": "7f7fa008839741fcaee64a58990e2eb6a74d28e0",
+      "cik": "0001737806",
+      "accession": "0001104659-26-050727",
+      "country": "KY",
+      "native_currency": "CNY",
+      "rows": 36,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "PDD",
+          "name": "PDD Holdings Inc.",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "PDD",
+          "name": "PDD Holdings Inc."
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "PDD"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001973239/0001973239-26-000097.json",
+      "blob": "7974d8643ddd8f7f086784d4255e312aa3e38b24",
+      "cik": "0001973239",
+      "accession": "0001973239-26-000097",
+      "country": "GB",
+      "native_currency": "USD",
+      "rows": 51,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "form": "20-F",
+      "metadata_basis": "exact_prior_inventory_blob_pin",
+      "in_124": false,
+      "in_prior_inventory": true,
+      "priority": "outside_current_bridge_hold",
+      "admitted": false,
+      "complete_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "listed_associations": [
+        {
+          "ticker": "ARM",
+          "name": "ARM HOLDINGS PLC /UK",
+          "exchange": "Nasdaq"
+        }
+      ],
+      "shared_directory_associations": [
+        {
+          "ticker": "ARM",
+          "name": "ARM HOLDINGS PLC /UK"
+        }
+      ],
+      "checkpoint_cache_state": "cached_supported_observations",
+      "matching_listed_aliases_in_shared": [
+        "ARM"
+      ],
+      "identity_status": "current_CIK_directory_link_only",
+      "canonical_admission": "HOLD"
+    }
+  ],
+  "limitations": [
+    "Current SEC ticker association is not verified historical identifier, domicile, primary listing, ordinary-share/ADS equivalence, instrument type, corporate action or canonical security ID.",
+    "Checkpoint cached-supported means any supported observation, not same metric/currency/period or raw-XBRL coverage; zero supported does not prove absence of raw data.",
+    "Country and native currency are carried from prior staged receipt, not independently reverified here. Do not infer foreign eligibility from ticker/name or currency. All canonical admissions held.",
+    "42 staged CIKs is a bounded roster, not foreign SEC or global universe. Listed directory denominator 6026 is all current exchange-tagged CIKs; do not use it as foreign denominator.",
+    "No fresh source requests; original bytes/digests, submissions chronology, semantic scope and actual native SQL/hosted query/rollback remain open."
+  ],
+  "deadlines": {
+    "dec24_miss": true,
+    "denominator_freeze": "2027-01-05",
+    "integration": "2027-01-26",
+    "joint": "2027-01-31"
+  },
+  "elapsed_ms": 642
+}
