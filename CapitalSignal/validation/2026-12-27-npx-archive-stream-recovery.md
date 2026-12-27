@@ -1,0 +1,17 @@
+# N-PX archive-stream hold recovery — December 27
+
+Isolated successor code on p3b/npx-governance-read-20261227. Active initial bulk job [52129888575](https://github.com/cstrohwork/aibank/actions/runs/52129888575) remains uninterrupted. Do not run a conflicting candidate before it finishes. Checkpoint source main archive commit 2f164f6e524e166c1359d4d034ffef931f473c2d.
+
+## Root cause independently proved
+
+First ten complete candidate asset pairs independently read from the [release](https://github.com/cstrohwork/aibank/releases/tag/npx-partition-candidate-52129888575-1), JSON and corresponding GitHub gzip asset SHA-256 matched; 1,960 assigned accessions, 1,954 archived, 1,745 committed filings/notices, 1,665,906 as-filed proposals, 911,046 annual-gated rows. 209 held errors; 130 failed the same shared archive retrieval size cap, 77 actual split mismatches and two malformed proposal rows. Verified against the pinned archive state: all 130 size-hold accessions map to one immutable release asset [sec-867f2311f3fc5cf7668750dd.tar](https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-867f2311f3fc5cf7668750dd.tar), 190,853,120 bytes, SHA-256 867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f. Older SEC archive retrieval has a 125MB in-memory limit; this is not an original SEC data discrepancy.
+
+## Actual recovered source witness
+
+Streamed the full 190,853,120-byte immutable archive to disk in 14.39 seconds; exact SHA-256 verified. No SEC reacquisition. Recovered all nine size-held N-PX accessions in a copy of actual p00 checkpoint from the live candidate, including real notice and voting filings: 180 -> 189 committed filings, 211,766 -> 211,800 proposals, 198,583 -> 198,617 splits, 15 -> 6 errors. The remaining six are numeric source-reconciliation holds, preserved exactly. All prior filing, proposal, split, category, series, manager, classification and metric rows matched via EXCEPT; zero altered/missing. Original p00 DB digest e948d4f84b52fb800164a2c550e0009f46d428fef26db2ac081e2266d58d705e; SQLite integrity and FK check passed. Recovery is isolated local proof, not a promoted checkpoint. The other size holds require successor recovery from immutable prior partitions; no blanket success claim.
+
+## Corrective code
+
+Bounded 1GB stream-to-disk per named public repository release asset, exact length if reported and SHA-256, read-only tar members, two-asset disk LRU and bounded free-space gate; no modification to the shared SEC retrieval cap or no-check bypass. Archive prefetch and fallback both use stream-to-disk; no repeated retrieval of the same archive per accession while cached. Resume from exact checkpoint, prefetch only retryable errors when prior full assigned inventory was already attempted and unchanged. Budget expiry is a deferral rather than manufactured source exception. Deterministic checksum, unsafe XML, immutable or numeric conflicts stay held; max 3 attempts for transient/transport issues. All 63 Python tests, four new archive-stream tests, and prior UI contract pass; actual nine-accession recovery provides source proof.
+
+Next: await completion of initial isolated run, then launch its successor on the same concurrency group, using previous release as resume input and explicitly passing --retry-errors. Current branch includes the tested full read model and governance UI; first p00 read-model proof separate. No production, ownership/fundamentals, registry, DNS, access or spending changes.
