@@ -151,11 +151,13 @@ def verify_release(metadata,accepted_receipt,out):
     pins={str(r["partition"]):r["reader_database_sha256"] for r in accepted["per_partition_receipts"]}
     source_counts={str(r["partition"]):r["reader_counts"] for r in accepted["per_partition_receipts"]}
     require(accepted["partitions_verified"]==64 and set(pins)==set(map(str,parts)),"full independently accepted reader roster required")
-    def actual(name,path,pin=None,size=None):
+    def descriptor(name,pin=None,size=None):
         a=assets[name]
-        require(a["browser_download_url"]==f"https://github.com/cstrohwork/aibank/releases/download/{tag}/{name}" and a.get("digest"),"unexpected release URL or absent pin")
+        require(a["browser_download_url"]==f"https://github.com/cstrohwork/aibank/releases/download/{tag}/{name}" and re.fullmatch(r"sha256:[0-9a-f]{64}",a.get("digest","")) is not None,"unexpected release URL or absent pin")
         if pin is not None:require(a["digest"]=="sha256:"+pin and a["size"]==size,"published asset descriptor conflict")
-        retrieve(a,path)
+        return a
+    def actual(name,path,pin=None,size=None):
+        retrieve(descriptor(name,pin,size),path)
     ip=out/"serving-index.json";actual(ip.name,ip)
     require(ip.stat().st_size<=index.MAX_ROOT_BYTES+1,"serving index oversized")
     d=json.loads(ip.read_text())
@@ -168,18 +170,24 @@ def verify_release(metadata,accepted_receipt,out):
         expected_names=[stem+x for x in (".bin",".json",".directory.bin",".root.json",".spool-receipts.json")]
         listed={a["name"]:a for a in desc["assets"]}
         require(set(listed)==set(expected_names) and len(desc["assets"])==len(expected_names),"route asset roster conflict")
+        for name,a in listed.items():descriptor(name,a["sha256"],a["bytes"])
         path=out/(stem+".verified.json")
+        def bind(r):
+            require(r["kind"]==desc["kind"] and r["scope"]==desc["scope"] and r["rows"]==desc["rows"] and r["groups"]==desc["group_count"] and r["root_sha256"]==desc["root_sha256"] and r["partitions"]==parts and {n:x["reader_sha256"] for n,x in r["partition_row_sequence_pins"].items()}==pins,"route result differs from accepted index")
+            require(sum(x["rows"] for x in r["partition_row_sequence_pins"].values())==r["rows"],"per-reader sequence census differs")
+            return {n:source_route_census(desc["kind"],desc["scope"],source_counts[n],x["rows"]) for n,x in r["partition_row_sequence_pins"].items()}
         if path.exists():
             old=json.loads(path.read_text());require(old["asset_pins"]==listed and old["release_tag"]==tag,"prior verified route changed")
-            old["unresolved_security_rows_excluded"]={n:source_route_census(desc["kind"],desc["scope"],source_counts[n],x["rows"]) for n,x in old["partition_row_sequence_pins"].items()}
+            old["unresolved_security_rows_excluded"]=bind(old)
             proofs.append(old);continue
         require(shutil.disk_usage(out).free>=sum(x["bytes"] for x in listed.values())+1_000_000_000,"bounded local readback disk unavailable")
         with tempfile.TemporaryDirectory(prefix=stem+"-",dir=out) as temp:
             td=Path(temp)
             for name,a in listed.items():actual(name,td/name,a["sha256"],a["bytes"])
+            root=json.loads((td/(stem+".root.json")).read_text())
+            require(root["source_commit"]==accepted["source_commit"] and root["archive_commit"]==accepted["archive_commit"] and root["reader_pins"]==pins,"route snapshot differs from accepted predecessor")
             r=verify_route(*(td/name for name in expected_names))
-            require(r["rows"]==desc["rows"] and r["groups"]==desc["group_count"] and r["root_sha256"]==desc["root_sha256"] and r["partitions"]==parts and {n:x["reader_sha256"] for n,x in r["partition_row_sequence_pins"].items()}==pins,"route result differs from accepted index")
-        r["unresolved_security_rows_excluded"]={n:source_route_census(desc["kind"],desc["scope"],source_counts[n],x["rows"]) for n,x in r["partition_row_sequence_pins"].items()}
+        r["unresolved_security_rows_excluded"]=bind(r)
         r.update(release_tag=tag,asset_pins=listed)
         with path.open("x") as f:json.dump(r,f,indent=2);f.write("\n")
         proofs.append(r);print("ACCEPTED",stem,r["rows"],flush=True)

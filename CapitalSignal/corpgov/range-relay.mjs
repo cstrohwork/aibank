@@ -27,14 +27,20 @@ export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
     const start=Number(m[1]),end=Number(m[2]),length=end-start+1;
     if(length<1||length>8e6||end>=asset.bytes)return error(416,"Range outside approved bounds");
     const headers={Range:range,"Accept-Encoding":"identity"};
+    // One deadline covers both origin hops and the bounded response body.
+    const controller=new AbortController(),signal=controller.signal;
+    const timer=setTimeout(()=>controller.abort(),30000);
+    const cancel=()=>controller.abort();
+    request.signal?.addEventListener("abort",cancel,{once:true});
+    if(request.signal?.aborted)cancel();
     try{
-      let r=await fetchOrigin(BASE+releaseTag+"/"+name,{method:"GET",headers,redirect:"manual"});
+      let r=await fetchOrigin(BASE+releaseTag+"/"+name,{method:"GET",headers,redirect:"manual",signal});
       if([301,302,303,307,308].includes(r.status)){
         const loc=new URL(r.headers.get("Location"));
         if(loc.protocol!=="https:"||loc.hostname!=="release-assets.githubusercontent.com"||loc.port||loc.username||loc.password||
             !loc.pathname.startsWith("/github-production-release-asset/"))return error(502,"Release origin unavailable");
         await r.body?.cancel();
-        r=await fetchOrigin(loc.toString(),{method:"GET",headers,redirect:"manual"});
+        r=await fetchOrigin(loc.toString(),{method:"GET",headers,redirect:"manual",signal});
       }
       // Neither credentials nor arbitrary request headers are forwarded. A range
       // fallback to the whole asset is rejected before any body is transmitted.
@@ -42,11 +48,27 @@ export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
          r.headers.get("Content-Length")!==String(length)||r.headers.get("Content-Encoding")&&r.headers.get("Content-Encoding")!=="identity"){
         await r.body?.cancel();return error(502,"Verified origin range unavailable");
       }
+      // Cloudflare Workers ignores manually specified Content-Length for
+      // ordinary ReadableStream bodies. A fixed-length TypedArray guarantees
+      // the range transport contract, with the already enforced 8 MB bound.
+      // Independently reject lying/mismatched upstream length before responding.
+      const body=new Uint8Array(length);let filled=0;
+      if(!r.body)return error(502,"Verified origin range unavailable");
+      const reader=r.body.getReader();
+      try{
+        while(true){
+          const {done,value}=await reader.read();if(done)break;
+          if(!(value instanceof Uint8Array)||filled+value.byteLength>length)return error(502,"Verified origin range unavailable");
+          body.set(value,filled);filled+=value.byteLength;
+        }
+      }finally{await reader.cancel().catch(()=>{});}
+      if(filled!==length)return error(502,"Verified origin range unavailable");
       // Browser reader independently verifies frame/root SHA-256. No public
       // CORS, no shared caching, no disclosure of signed redirect URLs.
-      return new Response(r.body,{status:206,headers:{"Content-Type":"application/octet-stream","Content-Range":r.headers.get("Content-Range"),
-        "Content-Length":String(length),"Accept-Ranges":"bytes","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
+      return new Response(body,{status:206,headers:{"Content-Type":"application/octet-stream","Content-Range":r.headers.get("Content-Range"),
+        "Content-Length":String(length),"Accept-Ranges":"bytes","Cache-Control":"private, no-store, no-transform","X-Content-Type-Options":"nosniff",
         "Content-Security-Policy":"default-src 'none'","Referrer-Policy":"no-referrer"}});
     }catch(_){return error(502,"Verified release origin unavailable");}
+    finally{clearTimeout(timer);request.signal?.removeEventListener("abort",cancel);}
   }
 }

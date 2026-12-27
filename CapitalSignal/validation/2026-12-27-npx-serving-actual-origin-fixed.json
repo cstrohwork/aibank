@@ -1,0 +1,63 @@
+{
+  "scope": "Actual retained public release origin, exact 206 range responses through actual candidate relay code with curl transport; no hosted Cloudflare or browser claim",
+  "release_tag": "npx-serving-candidate-52160609707-1",
+  "route": "investor/investor",
+  "first_group": {
+    "id": "cik:0001909617",
+    "report_period": "2025-09-30",
+    "count": 1
+  },
+  "rows": 1,
+  "root_sha256": "16ebc2b6f172c50b4cc1f084a231d0afb7548adc8f538b4b4cb29a8d2047f146",
+  "frame_sha256": "b70457d5778b593288aea174f1a799ca7b2abf33323d451992d24d5fe2deee2d",
+  "events": [
+    {
+      "origin": "github.com",
+      "status": 302,
+      "bytes": 0,
+      "elapsed_ms": 3105,
+      "content_range": null,
+      "cors": null
+    },
+    {
+      "origin": "release-assets.githubusercontent.com",
+      "status": 206,
+      "bytes": 75899,
+      "elapsed_ms": 3592,
+      "content_range": "bytes 0-75898/75899",
+      "cors": null
+    },
+    {
+      "origin": "github.com",
+      "status": 302,
+      "bytes": 0,
+      "elapsed_ms": 3476,
+      "content_range": null,
+      "cors": null
+    },
+    {
+      "origin": "release-assets.githubusercontent.com",
+      "status": 206,
+      "bytes": 1838,
+      "elapsed_ms": 3951,
+      "content_range": "bytes 26810-28647/443012",
+      "cors": null
+    },
+    {
+      "origin": "github.com",
+      "status": 302,
+      "bytes": 0,
+      "elapsed_ms": 3488,
+      "content_range": null,
+      "cors": null
+    },
+    {
+      "origin": "release-assets.githubusercontent.com",
+      "status": 206,
+      "bytes": 370,
+      "elapsed_ms": 4630,
+      "content_range": "bytes 38329-38698/1831864",
+      "cors": null
+    }
+  ]
+}

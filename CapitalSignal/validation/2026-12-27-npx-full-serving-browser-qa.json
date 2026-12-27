@@ -1,0 +1,318 @@
+{
+  "scope": "Actual Chromium full 64-partition range client against local pinned immutable packs; no WAN or production host claims",
+  "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+  "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "serving_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+  "queries": [
+    {
+      "args": {
+        "kind": "security",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 2190,
+      "page_rows": 100,
+      "ms": 73.97,
+      "range_requests": 4
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 19223,
+      "page_rows": 100,
+      "ms": 35.01,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "classifications",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 38959,
+      "page_rows": 100,
+      "ms": 22.82,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "topic",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 4969,
+      "page_rows": 100,
+      "ms": 37.37,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "activism",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 2190,
+      "page_rows": 100,
+      "ms": 24.23,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 100
+      },
+      "observed_rows": 19223,
+      "page_rows": 100,
+      "ms": 31.36,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "security",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 749,
+      "page_rows": 100,
+      "ms": 25.67,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 4446,
+      "page_rows": 100,
+      "ms": 38.96,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "classifications",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 8920,
+      "page_rows": 100,
+      "ms": 20.84,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "topic",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 1181,
+      "page_rows": 100,
+      "ms": 25.06,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "activism",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 749,
+      "page_rows": 100,
+      "ms": 21.56,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "security": "cusip:49271V100",
+        "limit": 100,
+        "offset": 100
+      },
+      "observed_rows": 4446,
+      "page_rows": 100,
+      "ms": 45.81,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 1000,
+        "offset": 0
+      },
+      "observed_rows": 19223,
+      "page_rows": 1000,
+      "ms": 278.85,
+      "range_requests": 11
+    },
+    {
+      "args": {
+        "kind": "investor",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 1,
+      "page_rows": 1,
+      "ms": 12.56,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "filings",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 1,
+      "page_rows": 1,
+      "ms": 8.44,
+      "range_requests": 4
+    },
+    {
+      "args": {
+        "kind": "security",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 90,
+      "page_rows": 90,
+      "ms": 19.71,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "classifications",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 2515,
+      "page_rows": 100,
+      "ms": 17.3,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "topic",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 410,
+      "page_rows": 100,
+      "ms": 21.64,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "activism",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 90,
+      "page_rows": 90,
+      "ms": 19.8,
+      "range_requests": 3
+    },
+    {
+      "args": {
+        "kind": "topic",
+        "period": "2026-06-30",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 4969,
+      "page_rows": 100,
+      "ms": 20.24,
+      "range_requests": 2
+    },
+    {
+      "args": {
+        "kind": "topic",
+        "period": "2026-06-30",
+        "topic": "AUDIT-RELATED",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 278007,
+      "page_rows": 100,
+      "ms": 23.9,
+      "range_requests": 4
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "topic": "AUDIT-RELATED",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 511888,
+      "page_rows": 100,
+      "ms": 31.51,
+      "range_requests": 4
+    },
+    {
+      "args": {
+        "kind": "proposals",
+        "period": "2026-06-30",
+        "investor": "cik:0000002230",
+        "security": "cusip:67066G104",
+        "limit": 100,
+        "offset": 0
+      },
+      "observed_rows": 16,
+      "page_rows": 16,
+      "ms": 45.27,
+      "range_requests": 16
+    }
+  ],
+  "search_probe_counts": {
+    "nvidia": 16,
+    "keurig dr pepper": 6
+  },
+  "KDP_filtered_CSV_rows": 4446,
+  "KDP_first_SEC_source": "https://www.sec.gov/Archives/edgar/data/4568/0001104659-26-102956.txt",
+  "browser_errors": [],
+  "mobile_no_overflow": true,
+  "range_requests": 152,
+  "range_transfer_bytes": 2965821
+}
