@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26T21:49:00-05:00",
+  "lease_issue_comment": 8110196587,
+  "cik": "0001306965",
+  "accession": "0001628280-26-017024",
+  "status": "retained_review_values_reconciled_to_corrected_fixture_not_admission",
+  "pins": [
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+      "ref": "7c5eb20caf8c112baa3f0515230846274e814a14",
+      "git_blob_sha": "de648c3f4758159a4a2774bcb28bdbebf0b8e16f"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+      "ref": "fundamentals/international-staging-20261222",
+      "git_blob_sha": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d"
+    },
+    {
+      "path": "tests/fixtures/reviewed_native_20261223/0001306965.json",
+      "ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "git_blob_sha": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d"
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-shell-reviewed-fundamentals.json",
+      "ref": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "git_blob_sha": "79cd7d4f27adbd67a2e39ee74abbb042dbed58a3"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-admission-queue-20261226-2050.json",
+      "ref": "b25032f2231854d5754e57ceaffe6b328e363ad3",
+      "git_blob_sha": "1efdb88d692b619454b828b59453690c0f1195bc"
+    }
+  ],
+  "exact_corrected_stage_fixture_text_match": true,
+  "checks": {
+    "rows": 59,
+    "matched_retained_values": 59,
+    "unchanged_rows": 45,
+    "instant_start_representation_changes": [
+      {
+        "index": 24,
+        "metric": "current_assets",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 25,
+        "metric": "current_assets",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 26,
+        "metric": "assets",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 27,
+        "metric": "assets",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 28,
+        "metric": "property_plant_equipment",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 29,
+        "metric": "property_plant_equipment",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 30,
+        "metric": "current_liabilities",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 31,
+        "metric": "current_liabilities",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 32,
+        "metric": "liabilities",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 33,
+        "metric": "liabilities",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 34,
+        "metric": "equity_attributable_to_parent",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 35,
+        "metric": "equity_attributable_to_parent",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 36,
+        "metric": "equity_including_noncontrolling",
+        "end_date": "2025-12-31",
+        "old": null,
+        "new": ""
+      },
+      {
+        "index": 37,
+        "metric": "equity_including_noncontrolling",
+        "end_date": "2024-12-31",
+        "old": null,
+        "new": ""
+      }
+    ],
+    "metrics": 22,
+    "periods": [
+      "2023-12-31",
+      "2024-12-31",
+      "2025-12-31"
+    ]
+  },
+  "negative_checks": [
+    {
+      "case": "financial_value",
+      "rejected": true,
+      "reason": "Error: unexpected row delta"
+    },
+    {
+      "case": "filing_date",
+      "rejected": true,
+      "reason": "Error: unexpected row delta"
+    },
+    {
+      "case": "source_page",
+      "rejected": true,
+      "reason": "Error: unexpected row delta"
+    },
+    {
+      "case": "instant_null",
+      "rejected": true,
+      "reason": "Error: bad instant/duration"
+    },
+    {
+      "case": "duration_null",
+      "rejected": true,
+      "reason": "Error: invalid delta"
+    },
+    {
+      "case": "duplicate",
+      "rejected": true,
+      "reason": "Error: unexpected row delta"
+    },
+    {
+      "case": "currency",
+      "rejected": true,
+      "reason": "Error: unexpected row delta"
+    }
+  ],
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
+  "source_review_scope": "Native USD annual, parent attribution and ordinary share EPS (not ADS); balance current subtotals include held-for-sale; no FY2023 balance in this accession.",
+  "withheld_metrics": [
+    "capital_expenditure",
+    "operating_income",
+    "gross_profit",
+    "cost_of_revenue"
+  ],
+  "source_digest_verified": false,
+  "full_submissions_verified": false,
+  "raw_overlap_cleared": false,
+  "sql_admission_verified": false,
+  "hosted_query_verified": false,
+  "admission_approved": false,
+  "coverage": {
+    "candidate_rows": 59,
+    "previous_roster_rows": 1120,
+    "additional_economic_rows": 0,
+    "additional_upstream_requests": 0,
+    "canonical_admissions": 0,
+    "global_accessible_denominator": null
+  },
+  "next": "#84 independent reviewer may use retained rendered-value equivalence at corrected fixture pin instead of repeating original source review; preserve actual original bytes/digest, complete chronology, raw overlap, SQL and hosted rollback gates. Do not treat 59 as additive or auto-approve the digest.",
+  "limits": "Exact connector-returned object equality and deterministic review value comparison; not fresh rendered-source, independent original-byte digest, full bridge execution or production. Existing source review explicitly blocked null instant starts; only representation correction verified."
+}
