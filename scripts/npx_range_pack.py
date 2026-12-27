@@ -27,8 +27,8 @@ MAX_FRAME_BYTES=8_000_000
 SCOPES={"security":"security_id","investor":"reporting_investor_id","topic":"category"}
 SUPPORTED={
     "security": {"security","topic","proposals","activism","classifications"},
-    "investor": {"security","investor","topic","proposals","activism","classifications"},
-    "topic":{"topic"},
+    "investor": {"security","investor","topic","proposals","activism","classifications","filings"},
+    "topic":{"topic","proposals"},
 }
 
 def encode(value):
@@ -42,6 +42,10 @@ def build(models, kind, scope, output):
     output=Path(output);manifest_path=output.with_suffix(".json")
     if output.exists() or manifest_path.exists():raise ValueError("pack output already exists")
     table,sort=TABLES[kind];field=SCOPES[scope]
+    source=("SELECT p.*,c.category AS category FROM proposal p JOIN category c USING(accession,ordinal)"
+            if kind=="proposals" and scope=="topic" else f"SELECT * FROM {table}")
+    if kind=="filings" and any(d["schema_version"]<2 for _,d in models.values()):
+        raise ValueError("filing ledger unavailable")
     columns=list(dict.fromkeys(["report_period",field,*sort]))
     numeric={"ordinal","split_ordinal"}
     order=", ".join("COALESCE("+c+",-1)" if c in numeric else "COALESCE("+c+",'')" for c in columns)
@@ -59,7 +63,7 @@ def build(models, kind, scope, output):
             for path,_ in models.values():
                 db=stack.enter_context(closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)))
                 db.row_factory=sqlite3.Row
-                streams.append(db.execute(f"SELECT * FROM {table} WHERE {field} IS NOT NULL ORDER BY {order}"))
+                streams.append(db.execute(f"SELECT * FROM ({source}) WHERE {field} IS NOT NULL ORDER BY {order}"))
             merged=heapq.merge(*streams,key=rowkey)
             for (period,key),group in itertools.groupby(merged,key=lambda r:(r["report_period"],r[field])):
                 record={"period":period,"id":key,"count":0,"pages":[]}

@@ -21,6 +21,6 @@ class PackTest(unittest.TestCase):
         with self.path.open("ab") as f:f.write(b"x")
         with self.assertRaises(ValueError):pack.local_read(self.path,m,"2026-06-30","cusip:67066G104")
     def test_unsupported_primary_scope_held(self):
-        with self.assertRaises(ValueError):pack.build(self.case.models,"proposals","topic",self.path)
+        with self.assertRaises(ValueError):pack.build(self.case.models,"classifications","topic",self.path)
         self.assertFalse(self.path.exists())
 if __name__=="__main__":unittest.main()

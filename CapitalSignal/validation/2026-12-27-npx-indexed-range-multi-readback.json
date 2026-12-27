@@ -1,0 +1,544 @@
+{
+  "scope": "Two actual v2 reader shards derived from independently verified published raw checkpoints; range index and primary-scope query parity, local transport only, not production",
+  "source_commit": "bcd6a4ce8d271d367d28bd712374a8711ecc0781",
+  "archive_commit": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+  "partition_ids": [
+    0,
+    44
+  ],
+  "partition_count": 64,
+  "reader_pins": {
+    "0": "942d4e6f897cf8cab01b38935f575b13bdb9ab4913ad8d263d7336126153caf2",
+    "44": "d37fec35d07af2ed0221f7150a53f98a518f410eee06e282f4d68dfe1f6c076a"
+  },
+  "routes": [
+    {
+      "kind": "proposals",
+      "scope": "security",
+      "pack_bytes": 20129851,
+      "pack_sha256": "0165a7a42f173628bffdcb5196b388ef5bb17d41ed5245ec928bf5016307c107",
+      "root_bytes": 53812,
+      "root_sha256": "94d16dee239b1ad3621c2a3b18cfefa9272850df40e1545c2d171e5038aaac0c",
+      "index_bytes": 907124,
+      "index_sha256": "860ac1365a642b1ec2a34c9b2bd2155b87390989675f9758f05c5f2fab8cbfb8",
+      "indexed_rows": 223114,
+      "groups": 8008,
+      "probes": [
+        {
+          "key": "cusip:67066G104",
+          "offset": 0,
+          "rows": 100,
+          "total": 481,
+          "range_requests": 2,
+          "range_bytes": 8879,
+          "milliseconds": 3.006
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 99,
+          "rows": 100,
+          "total": 481,
+          "range_requests": 3,
+          "range_bytes": 13307,
+          "milliseconds": 3.182
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 100,
+          "rows": 100,
+          "total": 481,
+          "range_requests": 2,
+          "range_bytes": 8477,
+          "milliseconds": 2.102
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 199,
+          "rows": 100,
+          "total": 481,
+          "range_requests": 3,
+          "range_bytes": 12753,
+          "milliseconds": 3.293
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 0,
+          "rows": 100,
+          "total": 139,
+          "range_requests": 2,
+          "range_bytes": 9790,
+          "milliseconds": 2.549
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 99,
+          "rows": 40,
+          "total": 139,
+          "range_requests": 3,
+          "range_bytes": 13359,
+          "milliseconds": 3.535
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 100,
+          "rows": 39,
+          "total": 139,
+          "range_requests": 2,
+          "range_bytes": 7051,
+          "milliseconds": 1.164
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 139,
+          "rows": 0,
+          "total": 139,
+          "range_requests": 1,
+          "range_bytes": 3482,
+          "milliseconds": 0.772
+        }
+      ],
+      "build_seconds": 9.39
+    },
+    {
+      "kind": "proposals",
+      "scope": "investor",
+      "pack_bytes": 15885485,
+      "pack_sha256": "78e105e409efeb5e0ed7abd974dac3969e06000769ae869b16f290160635a16e",
+      "root_bytes": 21856,
+      "root_sha256": "8a5e7e2721a980efd5d53f87f928933136efe9f27a48bfb86d9afe262c49ddb4",
+      "index_bytes": 231768,
+      "index_sha256": "fafd610382354fe9ec858e6ac29322af5c43fb8e6f4497e72d5dd0422a4c6aac",
+      "indexed_rows": 239056,
+      "groups": 128,
+      "probes": [
+        {
+          "key": "cik:0000003520",
+          "offset": 0,
+          "rows": 100,
+          "total": 577,
+          "range_requests": 2,
+          "range_bytes": 10947,
+          "milliseconds": 3.213
+        },
+        {
+          "key": "cik:0000003520",
+          "offset": 99,
+          "rows": 100,
+          "total": 577,
+          "range_requests": 3,
+          "range_bytes": 21313,
+          "milliseconds": 3.349
+        },
+        {
+          "key": "cik:0000003520",
+          "offset": 100,
+          "rows": 100,
+          "total": 577,
+          "range_requests": 2,
+          "range_bytes": 11014,
+          "milliseconds": 2.798
+        },
+        {
+          "key": "cik:0000003520",
+          "offset": 199,
+          "rows": 100,
+          "total": 577,
+          "range_requests": 3,
+          "range_bytes": 21308,
+          "milliseconds": 3.939
+        }
+      ],
+      "build_seconds": 10.156
+    },
+    {
+      "kind": "proposals",
+      "scope": "topic",
+      "pack_bytes": 17495130,
+      "pack_sha256": "13762bb9a084b55a37430afc86e633421373e9e7ba85d5c763a9c9a28b59d39f",
+      "root_bytes": 6826,
+      "root_sha256": "59fd6699a3a83459da5b5099d1fc96e633b3b8552049255c780aa29df010cfa2",
+      "index_bytes": 222920,
+      "index_sha256": "f5e2d9a14736d1a458f9fb2b85f1504b082e91cc92d35702480e57077acf7d21",
+      "indexed_rows": 244743,
+      "groups": 28,
+      "probes": [
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 0,
+          "rows": 100,
+          "total": 67539,
+          "range_requests": 2,
+          "range_bytes": 70572,
+          "milliseconds": 12.834
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 99,
+          "rows": 100,
+          "total": 67539,
+          "range_requests": 3,
+          "range_bytes": 81042,
+          "milliseconds": 21.514
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 100,
+          "rows": 100,
+          "total": 67539,
+          "range_requests": 2,
+          "range_bytes": 70559,
+          "milliseconds": 17.966
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 199,
+          "rows": 100,
+          "total": 67539,
+          "range_requests": 3,
+          "range_bytes": 80945,
+          "milliseconds": 19.574
+        }
+      ],
+      "build_seconds": 14.256
+    },
+    {
+      "kind": "security",
+      "scope": "security",
+      "pack_bytes": 6079527,
+      "pack_sha256": "6706e5143226cb280b34751b5a3f1761b988bb67c7a7907bd5e679dd66b6c312",
+      "root_bytes": 53807,
+      "root_sha256": "7d88733cbff044b14f01242b634ca6a4cce5d2822d17ca4fd71728a403fa176d",
+      "index_bytes": 833983,
+      "index_sha256": "d1b5aded1a32bc71c45ff8976417e4c4080edc89f97e38917888a85472ffce5a",
+      "indexed_rows": 48079,
+      "groups": 8008,
+      "probes": [
+        {
+          "key": "cusip:67066G104",
+          "offset": 0,
+          "rows": 73,
+          "total": 73,
+          "range_requests": 2,
+          "range_bytes": 8409,
+          "milliseconds": 3.664
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 73,
+          "rows": 0,
+          "total": 73,
+          "range_requests": 1,
+          "range_bytes": 3152,
+          "milliseconds": 1.18
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 0,
+          "rows": 25,
+          "total": 25,
+          "range_requests": 2,
+          "range_bytes": 5349,
+          "milliseconds": 1.181
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 25,
+          "rows": 0,
+          "total": 25,
+          "range_requests": 1,
+          "range_bytes": 3314,
+          "milliseconds": 1.165
+        }
+      ],
+      "build_seconds": 3.06
+    },
+    {
+      "kind": "investor",
+      "scope": "investor",
+      "pack_bytes": 54222,
+      "pack_sha256": "bddb4d5988acf33af733eed134c92bffe2bd17771b4214da749610693904cf10",
+      "root_bytes": 21719,
+      "root_sha256": "8ec1163e636cda9387cf21d5cbf79c23371b3f8d9572fd353cfed69ef0ea03b1",
+      "index_bytes": 23850,
+      "index_sha256": "27b794eabdc921413cc495140ae5a719b0d9becccc53422c054303688d242b87",
+      "indexed_rows": 128,
+      "groups": 128,
+      "probes": [
+        {
+          "key": "cik:0000003520",
+          "offset": 0,
+          "rows": 1,
+          "total": 1,
+          "range_requests": 2,
+          "range_bytes": 665,
+          "milliseconds": 0.42
+        },
+        {
+          "key": "cik:0000003520",
+          "offset": 1,
+          "rows": 0,
+          "total": 1,
+          "range_requests": 1,
+          "range_bytes": 208,
+          "milliseconds": 0.173
+        }
+      ],
+      "build_seconds": 0.031
+    },
+    {
+      "kind": "topic",
+      "scope": "topic",
+      "pack_bytes": 4548732,
+      "pack_sha256": "4377a74f19d54af11dc5f2e382fb1586d189b7e2cdb8bd681a6cf6b91225d79c",
+      "root_bytes": 6801,
+      "root_sha256": "1039db4da25baba2714410db83918fed4d5cae1cced1342abd70bb471045732c",
+      "index_bytes": 76717,
+      "index_sha256": "5e17408216ed901bcdc28f8102d5da311374e46b199a62f38d4250bcfa66a0d6",
+      "indexed_rows": 80170,
+      "groups": 28,
+      "probes": [
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 0,
+          "rows": 100,
+          "total": 42960,
+          "range_requests": 2,
+          "range_bytes": 44260,
+          "milliseconds": 6.1
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 99,
+          "rows": 100,
+          "total": 42960,
+          "range_requests": 3,
+          "range_bytes": 50120,
+          "milliseconds": 6.93
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 100,
+          "rows": 100,
+          "total": 42960,
+          "range_requests": 2,
+          "range_bytes": 44165,
+          "milliseconds": 6.213
+        },
+        {
+          "key": "SECTION 14A SAY-ON-PAY VOTES",
+          "offset": 199,
+          "rows": 100,
+          "total": 42960,
+          "range_requests": 3,
+          "range_bytes": 50039,
+          "milliseconds": 8.451
+        }
+      ],
+      "build_seconds": 3.332
+    },
+    {
+      "kind": "classifications",
+      "scope": "security",
+      "pack_bytes": 14967887,
+      "pack_sha256": "0adbe524b05a72f5ce194202e71f1823161f04f84a5d8c6613d9e6cd3589cc8a",
+      "root_bytes": 53831,
+      "root_sha256": "419bfeb3b20c328a43c5ad3e3f94bf19d5da680a7216df89b276018580361b61",
+      "index_bytes": 1041907,
+      "index_sha256": "05aaba62ad9f5fb221262f37f347d4841091944c4717dcd369b27c800af79bb6",
+      "indexed_rows": 448180,
+      "groups": 8008,
+      "probes": [
+        {
+          "key": "cusip:67066G104",
+          "offset": 0,
+          "rows": 100,
+          "total": 966,
+          "range_requests": 2,
+          "range_bytes": 7039,
+          "milliseconds": 5.146
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 99,
+          "rows": 100,
+          "total": 966,
+          "range_requests": 3,
+          "range_bytes": 9095,
+          "milliseconds": 8.485
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 100,
+          "rows": 100,
+          "total": 966,
+          "range_requests": 2,
+          "range_bytes": 7366,
+          "milliseconds": 3.669
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 199,
+          "rows": 100,
+          "total": 966,
+          "range_requests": 3,
+          "range_bytes": 9277,
+          "milliseconds": 2.736
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 0,
+          "rows": 100,
+          "total": 279,
+          "range_requests": 2,
+          "range_bytes": 5966,
+          "milliseconds": 1.276
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 99,
+          "rows": 100,
+          "total": 279,
+          "range_requests": 3,
+          "range_bytes": 9185,
+          "milliseconds": 5.32
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 100,
+          "rows": 100,
+          "total": 279,
+          "range_requests": 2,
+          "range_bytes": 7063,
+          "milliseconds": 3.837
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 199,
+          "rows": 80,
+          "total": 279,
+          "range_requests": 3,
+          "range_bytes": 9684,
+          "milliseconds": 2.239
+        }
+      ],
+      "build_seconds": 16.805
+    },
+    {
+      "kind": "activism",
+      "scope": "security",
+      "pack_bytes": 6569075,
+      "pack_sha256": "fdd05c2ec67a626f9026dd6037f9be75d371c14b3aab277a38a730a4ef7c4fe4",
+      "root_bytes": 53807,
+      "root_sha256": "0fc900e374b92c9b96084b1e22dbdcc4717cb92900b5de1ae381b6d23f1f07a6",
+      "index_bytes": 834163,
+      "index_sha256": "80c1cdd0520363f02ce4ce9f5e6206ec2eb2f3d15a2d6e227c7e807c11e6dab0",
+      "indexed_rows": 48079,
+      "groups": 8008,
+      "probes": [
+        {
+          "key": "cusip:67066G104",
+          "offset": 0,
+          "rows": 73,
+          "total": 73,
+          "range_requests": 2,
+          "range_bytes": 8646,
+          "milliseconds": 4.058
+        },
+        {
+          "key": "cusip:67066G104",
+          "offset": 73,
+          "rows": 0,
+          "total": 73,
+          "range_requests": 1,
+          "range_bytes": 3153,
+          "milliseconds": 2.766
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 0,
+          "rows": 25,
+          "total": 25,
+          "range_requests": 2,
+          "range_bytes": 5473,
+          "milliseconds": 5.56
+        },
+        {
+          "key": "cusip:49271V100",
+          "offset": 25,
+          "rows": 0,
+          "total": 25,
+          "range_requests": 1,
+          "range_bytes": 3323,
+          "milliseconds": 1.832
+        }
+      ],
+      "build_seconds": 4.057
+    },
+    {
+      "kind": "filings",
+      "scope": "investor",
+      "pack_bytes": 151027,
+      "pack_sha256": "4fd9f0b09f4ff27e682502318de397fda03c631169b79f20c8fa57af5cdd4802",
+      "root_bytes": 40916,
+      "root_sha256": "447e55bede252135afc4e6c7e50d70cfbe1ef07968c3e3c7dd2833f0b18d386a",
+      "index_bytes": 54619,
+      "index_sha256": "74f6a5395d11c8499f308d7acd89695d48847261529172028520f7f0f42bf876",
+      "indexed_rows": 380,
+      "groups": 335,
+      "probes": [
+        {
+          "key": "cik:0000003520",
+          "offset": 0,
+          "rows": 1,
+          "total": 1,
+          "range_requests": 3,
+          "range_bytes": 864,
+          "milliseconds": 0.643
+        },
+        {
+          "key": "cik:0000003520",
+          "offset": 1,
+          "rows": 0,
+          "total": 1,
+          "range_requests": 2,
+          "range_bytes": 418,
+          "milliseconds": 2.278
+        },
+        {
+          "key": "cik:0000806636",
+          "offset": 0,
+          "rows": 1,
+          "total": 1,
+          "range_requests": 3,
+          "range_bytes": 994,
+          "milliseconds": 0.637
+        },
+        {
+          "key": "cik:0000806636",
+          "offset": 1,
+          "rows": 0,
+          "total": 1,
+          "range_requests": 2,
+          "range_bytes": 524,
+          "milliseconds": 0.359
+        }
+      ],
+      "build_seconds": 0.079
+    }
+  ],
+  "bounded_spool_replay": {
+    "rows": 223114,
+    "shards": [
+      0,
+      44
+    ],
+    "spool_bytes": 15663893,
+    "spool_sha256": {
+      "0": "8e0698fb47f835c262acbe5ff7e734f6079032dc7185f98a9c30c0de666e4fcd",
+      "44": "a604bd38b547df0728c6ebe0d623f8ea2c278acf2ae1d9345feb73200c4168ce"
+    },
+    "merged_pack_sha256": "0165a7a42f173628bffdcb5196b388ef5bb17d41ed5245ec928bf5016307c107",
+    "elapsed_seconds": 22.557,
+    "exact_direct_pack_parity": true
+  }
+}

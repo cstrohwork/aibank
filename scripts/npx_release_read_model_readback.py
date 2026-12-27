@@ -7,6 +7,7 @@ No shared archive, production data, or live website writes. Missing assets are n
 import argparse
 import concurrent.futures
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -54,6 +55,19 @@ def inspect(raw,reader,baseline,mp,rm,number):
             assert db.execute(f"PRAGMA {schema}.quick_check").fetchone()==("ok",)
             assert db.execute(f"PRAGMA {schema}.foreign_key_check").fetchone() is None
         assert db.execute("SELECT count(*) FROM raw.archive_inventory WHERE CAST(filer_cik AS INTEGER)%64!=?",(number,)).fetchone()==(0,)
+        # Manifest fingerprints must also match the real SQLite inventory, not
+        # just the source-catalogue roster and row count. Source pins can then be
+        # compared independently across the full generation.
+        inventory=db.execute("SELECT * FROM raw.archive_inventory ORDER BY accession").fetchall()
+        census=hashlib.sha256(json.dumps(inventory,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+        assert census==mp["inventory_fingerprint"],"actual raw inventory differs from source roster pin"
+        quarters=[list(v) for v in db.execute("""SELECT substr(filing_date,1,4)||'-Q'||((cast(substr(filing_date,6,2) AS integer)-1)/3+1),
+             form,archive_status,count(*) FROM raw.archive_inventory GROUP BY 1,2,3 ORDER BY 1,2,3""")]
+        assert quarters==mp["inventory_by_quarter"],"actual quarterly/form archive coverage mismatch"
+        filing_states=[list(v) for v in db.execute("SELECT parse_state,count(*) FROM raw.filings GROUP BY 1")]
+        assert filing_states==mp["filing_states"]
+        report_cycles=[list(v) for v in db.execute("SELECT voting_year,report_type,count(*) FROM raw.as_filed_votes GROUP BY 1,2")]
+        assert report_cycles==mp["coverage_by_reporting_year"]
         for table in COUNT_TABLES:
             actual[table]=db.execute(f"SELECT count(*) FROM raw.{table}").fetchone()[0]
             assert actual[table]==mp[table],(table,actual[table],mp[table])
@@ -175,7 +189,9 @@ def inspect(raw,reader,baseline,mp,rm,number):
             assert db.execute("SELECT count(*) FROM raw.as_filed_votes WHERE security_id=?",("cusip:"+cusip,)).fetchone()==(mp["issuer_probe"][ticker],)
             probes[ticker]=db.execute("SELECT count(*) FROM main.proposal WHERE security_id=? AND report_period='2026-06-30'",("cusip:"+cusip,)).fetchone()[0]
         assert db.execute("SELECT count(*) FROM main.sources WHERE source_url NOT LIKE 'https://www.sec.gov/Archives/edgar/data/%/'||accession||'.txt'").fetchone()==(0,)
-    return {"raw_counts":actual,"baseline_exact":preserved,"reader_counts":readers,"source_eligible_proposals":elig,"annual_2026_issuer_probes":probes}
+    return {"raw_counts":actual,"baseline_exact":preserved,"reader_counts":readers,"source_eligible_proposals":elig,"annual_2026_issuer_probes":probes,
+            "raw_inventory_fingerprint":census,"actual_quarter_form_coverage":quarters,
+            "actual_filing_states":filing_states,"actual_reporting_year_report_type_counts":report_cycles}
 
 
 def verify(assets,number,out,baseline,source_commit,archive_commit):
