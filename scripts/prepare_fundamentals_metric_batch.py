@@ -19,6 +19,7 @@ import sqlite3
 import security_fundamentals_db as sf
 
 VERSION = "cs227-actual-metric-batch-1.0.0"
+FISCAL_VERSION = "cs227-actual-metric-batch-1.1.0"
 PILOT = ("0001045810", "0000320193", "0001418135", "0000064040")
 RAW = ("revenue", "gross_profit", "operating_income", "net_income",
        "eps_diluted", "operating_cash_flow", "capital_expenditure",
@@ -84,7 +85,10 @@ def point(value, unit, start, end, basis, refs, method=None):
             "start_date":start, "end_date":end, "unit":unit, "method":method}
 
 class Batch:
-    def __init__(self, asof):
+    def __init__(self, asof, *, fiscal_anchor=False):
+        self.fiscal_anchor = fiscal_anchor
+        self.version = FISCAL_VERSION if fiscal_anchor else VERSION
+        self.annual_anchors = {}
         self.asof = date(asof).isoformat()
         self.evidence = {}
         self.rows = []
@@ -167,7 +171,12 @@ class Batch:
     def observations(self, db,cik,frequency,end):
         v=sf.normalized_statements(db,cik,frequency,self.asof,end)
         source={r["metric"]:r["observation"] for t in v["statements"].values() for r in t}
-        return self.derive({m:self.raw(m,source.get(m),frequency,end) for m in RAW})
+        amounts={m:self.raw(m,source.get(m),frequency,end) for m in RAW}
+        if self.fiscal_anchor and frequency=="annual":
+            for m,p in amounts.items():
+                if p["value"] is not None and p["start_date"]!=self.annual_anchors[cik].get(end):
+                    amounts[m]=missing("not_exact_anchored_fiscal_year",p["input_ids"])
+        return self.derive(amounts)
 
     def comparison(self, current, prior, metric, years, *, qoq=False):
         refs=current["input_ids"]+prior["input_ids"]
@@ -309,7 +318,23 @@ class Batch:
     def add(self,cik,frequency,end,metric,calculation,x):
         self.rows.append({"cik":cik,"period_type":frequency,"period_end":end,
                           "metric":metric,"calculation":calculation,"as_of":self.asof,
-                          "currency":"USD","formula_version":VERSION,**x})
+                          "currency":"USD","formula_version":self.version,**x})
+
+    def fiscal_year_anchors(self,db,cik):
+        """An annual duration fact in a 10-Q may be TTM, never a FY anchor.
+        Require an exact unambiguous fiscal-year revenue period in a 10-K
+        vintage, including comparative years; do not infer from day count.
+        """
+        candidates={}
+        for start,end,filed in db.execute(
+            "SELECT DISTINCT start_date,end_date,filed FROM fact WHERE cik=? "
+            "AND metric='revenue' AND taxonomy='us-gaap' AND unit='USD' "
+            "AND form IN ('10-K','10-K/A') AND fiscal_period='FY' "
+            "AND start_date<>'' AND filed<=? AND end_date<=?",(cik,self.asof,self.asof)):
+            if not date(start)<=date(end)<=date(filed): continue
+            if 350<=(date(end)-date(start)).days+1<=380:
+                candidates.setdefault(end,set()).add(start)
+        return {end:next(iter(starts)) for end,starts in sorted(candidates.items()) if len(starts)==1}
 
     def issuer(self,db,cik):
         ends={"annual":set(),"quarterly":set()}
@@ -319,6 +344,9 @@ class Batch:
             if 65<=days<=110: ends["quarterly"].add(end)
         for f,end in db.execute("SELECT DISTINCT period_type,period_end FROM filed_statement WHERE cik=? AND filed<=? AND period_end<=?",(cik,self.asof,self.asof)):
             if f in ends: ends[f].add(end)
+        if self.fiscal_anchor:
+            self.annual_anchors[cik]=self.fiscal_year_anchors(db,cik)
+            ends["annual"]=set(self.annual_anchors[cik])
         ends["quarterly"].update(ends["annual"])
         latest={}
         records={}
@@ -405,14 +433,17 @@ class Batch:
         for m in VALUATION:
             self.add(cik,"ttm",qend,m,"point_in_time_valuation",
                      missing("no_authorized_point_in_time_price_actual_shares_and_ev_basis",share_refs))
-        return {f:{"latest":latest[f],"observed_periods":len(ends[f]),"evaluated_periods":len(records[f])} for f in ends}
+        result={f:{"latest":latest[f],"observed_periods":len(ends[f]),"evaluated_periods":len(records[f])} for f in ends}
+        if self.fiscal_anchor:
+            result["annual_anchor_start_by_end"]=self.annual_anchors[cik]
+        return result
 
-def prepare(folder,ciks,asof,source_revision):
+def prepare(folder,ciks,asof,source_revision, *, fiscal_anchor=False):
     if not re.fullmatch(r"[0-9a-f]{40}",source_revision):
         raise ValueError("exact source revision required")
     if not 1<=len(ciks)<=32 or len(set(ciks))!=len(ciks) or any(not re.fullmatch(r"\d{10}",c) for c in ciks):
         raise ValueError("bounded unique CIK cohort required")
-    batch=Batch(asof)
+    batch=Batch(asof,fiscal_anchor=fiscal_anchor)
     pins, issuers={},{}
     db=sqlite3.connect(":memory:")
     db.row_factory=sqlite3.Row
@@ -442,7 +473,9 @@ def prepare(folder,ciks,asof,source_revision):
         # by an actual or held row. All retained evidence is content-addressed.
         used={k for r in batch.rows for k in r["input_ids"]}
         return {"schema_version":1,"status":"candidate_for_independent_review_not_production",
-                "source_revision":source_revision,"as_of":asof,"catalog":CATALOG,
+                "source_revision":source_revision,"as_of":asof,
+                "catalog":({**CATALOG,"version":FISCAL_VERSION,
+                    "fiscal_anchor":"Exact unambiguous 350–380 day US-GAAP USD revenue period in retained 10-K/10-K/A FY; 10-Q rolling durations cannot anchor FY. All annual inputs must match exact anchored start/end; TTM full FY/bridge uses those periods."} if fiscal_anchor else CATALOG),
                 "normalization_version":sf.NORMALIZATION_VERSION,
                 "normalizer_pins": {name:bytes_pin(Path(__file__).resolve().parent/name) for name in ("security_fundamentals_db.py","ingest_sp1500_fundamentals.py")},
                 "source_pins":pins,"market_input_pin":market_pin,"issuers":issuers,
@@ -467,8 +500,13 @@ def main():
     p.add_argument("--source-revision",required=True)
     p.add_argument("--as-of",required=True)
     p.add_argument("--output",type=Path,required=True)
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument("--fiscal-anchor",dest="fiscal_anchor",action="store_true",default=True,
+                       help="Default v1.1 fiscal-year anchor for new candidates.")
+    modes.add_argument("--legacy-replay",dest="fiscal_anchor",action="store_false",
+                       help="Reproduce immutable v1.0 artifacts only; not a new admission candidate.")
     a=p.parse_args()
-    batch=prepare(a.cache,a.ciks,a.as_of,a.source_revision)
+    batch=prepare(a.cache,a.ciks,a.as_of,a.source_revision,fiscal_anchor=a.fiscal_anchor)
     # Exclusive path: cannot overwrite an existing immutable handoff.
     with a.output.open("x") as out:
         out.write(json.dumps(batch,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n")

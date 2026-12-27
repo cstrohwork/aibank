@@ -34,7 +34,9 @@ def near(a,b):
 
 def validate(path, cache, scripts):
     batch = json.loads(path.read_bytes())
-    require(batch["catalog"]["version"]=="cs227-actual-metric-batch-1.0.0","unexpected catalog")
+    require(batch["catalog"]["version"] in ("cs227-actual-metric-batch-1.0.0","cs227-actual-metric-batch-1.1.0"),"unexpected catalog")
+    strict=batch["catalog"]["version"].endswith("1.1.0")
+    anchors={}
     asof = batch["as_of"]
     require(batch["market_input_pin"]==pin(cache/"market_inputs.json"),"market pin mismatch")
     for n,p in batch["normalizer_pins"].items():
@@ -51,6 +53,18 @@ def validate(path, cache, scripts):
         d=json.loads(gzip.decompress(source.read_bytes()))
         require(d["cik"]==cik and d["source_url"]=="https://data.sec.gov/api/xbrl/companyfacts/CIK"+cik+".json","issuer source mismatch")
         sources[cik]={source_key(m,f) for m,fs in d["fields"].items() for f in fs}
+        if strict:
+            by_end=collections.defaultdict(set)
+            for r in d["fields"].get("revenue",[]):
+                start,end,filed=r.get("start"),r["end"],r["filed"]
+                if (start and r["taxonomy"]=="us-gaap" and r["unit"]=="USD"
+                    and r["form"] in ("10-K","10-K/A") and r.get("fp")=="FY"
+                    and start<=end<=filed<=asof and 350<=(day(end)-day(start)).days+1<=380):
+                    by_end[end].add(start)
+            anchors[cik]={end:next(iter(starts)) for end,starts in by_end.items() if len(starts)==1}
+            coverage=batch["issuers"][cik]["coverage"]
+            require(anchors[cik]==coverage["annual_anchor_start_by_end"],"fiscal anchor census mismatch")
+            require(coverage["annual"]["latest"]==max(anchors[cik],default=None),"latest fiscal year anchor mismatch")
     ev = batch["evidence"]
     references=0
     evid_math=0
@@ -129,6 +143,14 @@ def validate(path, cache, scripts):
         require(r["calculation"] not in ("historical_fiscal_pe","point_in_time_valuation"),"pricing must be separately reviewed")
         require(r["metric"]!="ebitda","EBITDA unavailable")
         ids=r["input_ids"]
+        if strict:
+            if r["period_type"]=="annual":
+                require(r["period_end"]==max(anchors[r["cik"]],default=None) and
+                        anchors[r["cik"]].get(r["period_end"])==r["start_date"],"unanchored annual row")
+            for ident in ids:
+                p=ev[ident]["payload"]
+                if ev[ident]["kind"]=="normalized_observation" and 350<=(day(p["end_date"])-day(p["start_date"])).days+1<=380:
+                    require(anchors[r["cik"]].get(p["end_date"])==p["start_date"],"unanchored FY evidence")
         if r["calculation"]=="actual":
             v=value(r["metric"],ids)
         else:
@@ -172,6 +194,16 @@ def negative_checks(path,cache,scripts):
     for row in r["rows"]:
         row["input_ids"]=[new if i==k else i for i in row["input_ids"]]
     cases.append(("input not in exact cache",r))
+    if base["catalog"]["version"].endswith("1.1.0"):
+        r=copy.deepcopy(base)
+        cik=next(iter(r["issuers"]))
+        a=r["issuers"][cik]["coverage"]["annual_anchor_start_by_end"]
+        a.pop(next(iter(a)))
+        cases.append(("fiscal anchor census mismatch",r))
+        r=copy.deepcopy(base)
+        row=next(z for z in r["rows"] if z["period_type"]=="annual" and z["status"]=="available" and z["calculation"]=="actual")
+        row["start_date"]="1900-01-01"
+        cases.append(("unanchored annual row",r))
     with tempfile.TemporaryDirectory() as td:
         path=Path(td)/"bad.json"
         for expected,doc in cases:
