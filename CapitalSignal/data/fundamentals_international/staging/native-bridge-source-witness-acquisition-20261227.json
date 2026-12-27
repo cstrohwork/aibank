@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "lease": 8120831177,
+  "scope": "Cache-first original-source and submissions witness acquisition queue; no admission",
+  "main": "0faf51cb3f6098caf87f77cc4335f70e607d405d",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "coverage_pin": "26c0a85b75668b8849cb015ca54b95fbadce7f05",
+  "adapter": {
+    "path": "scripts/verify_international_submissions_witness.mjs",
+    "commit": "33038dd1fc68f97d683152eafb2ff250cd2c0f08",
+    "blob": "0eeea0e1d37c9f7598bb9592c1c8179f8ceb689d"
+  },
+  "summary": {
+    "issuers": 23,
+    "held_rows": 1120,
+    "unique_document_urls": 31,
+    "unique_index_urls": 23,
+    "unique_root_submissions_urls": 23,
+    "actual_queue_mutation_rejections": 69,
+    "synthetic_chronology_checks": 12,
+    "original_bytes_retrieved": 0,
+    "upstream_network_attempts": 1,
+    "successful_upstream_requests": 0,
+    "new_economic_rows": 0,
+    "admissions": 0,
+    "global_denominator": null
+  },
+  "source_policy": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+  "cache_discovery": {
+    "main_fundamentals_cache_type": "companyfacts normalized/filtered gzip, not issuer submission chronology or original filed document",
+    "main_listed_worker": "scripts/ingest_sec_listed_fundamentals.py only requests companyfacts",
+    "private_authorized_archive_search": "bounded metadata discovery found no matching four priority CIK/submissions names; archive completeness not proven; no private locators published",
+    "prior_stage_priority_4": "208 held rows, no retained original or submissions bytes located in exact four prior directories",
+    "single_gap_attempt": {
+      "cik": "0000353278",
+      "url": "https://data.sec.gov/submissions/CIK0000353278.json",
+      "result": "local DNS temporary failure before HTTP; no bytes; do not infer SEC outage"
+    }
+  },
+  "queue": [
+    {
+      "cik": "0000353278",
+      "accession": "0000353278-26-000012",
+      "fixture_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "currency": "DKK",
+      "held_rows": 54,
+      "priority": true,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/0000353278-26-000012-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000353278.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000901832",
+      "accession": "0001104659-26-019130",
+      "fixture_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "currency": "USD",
+      "held_rows": 55,
+      "priority": true,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/0001104659-26-019130-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000901832.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000313807",
+      "accession": "0000313807-26-000006",
+      "fixture_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "currency": "USD",
+      "held_rows": 50,
+      "priority": true,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/0000313807-26-000006-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000313807.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000717826",
+      "accession": "0001193125-26-104149",
+      "fixture_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "currency": "SEK",
+      "held_rows": 49,
+      "priority": true,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/0001193125-26-104149-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000717826.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001046179",
+      "accession": "0001628280-26-025362",
+      "fixture_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "currency": "TWD",
+      "held_rows": 52,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/0001628280-26-025362-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001046179.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001000184",
+      "accession": "0001104659-26-020058",
+      "fixture_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "currency": "EUR",
+      "held_rows": 44,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/0001104659-26-020058-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001000184.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001306965",
+      "accession": "0001628280-26-017024",
+      "fixture_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "currency": "USD",
+      "held_rows": 59,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/0001628280-26-017024-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001306965.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001121404",
+      "accession": "0001628280-26-008403",
+      "fixture_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "currency": "EUR",
+      "held_rows": 42,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/0001628280-26-008403-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001121404.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000715153",
+      "accession": "0001193125-26-274991",
+      "fixture_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "currency": "JPY",
+      "held_rows": 56,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/0001193125-26-274991-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000715153.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000924613",
+      "accession": "0001628280-26-015034",
+      "fixture_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "currency": "EUR",
+      "held_rows": 47,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/0001628280-26-015034-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000924613.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000835403",
+      "accession": "0001628280-26-057529",
+      "fixture_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "currency": "USD",
+      "held_rows": 40,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R8.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/0001628280-26-057529-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000835403.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000313216",
+      "accession": "0001628280-26-009470",
+      "fixture_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "currency": "EUR",
+      "held_rows": 35,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/phg-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/0001628280-26-009470-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000313216.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000217410",
+      "accession": "0000217410-26-000007",
+      "fixture_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "currency": "EUR",
+      "held_rows": 44,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/0000217410-26-000007-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000217410.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001089113",
+      "accession": "0001089113-26-000010",
+      "fixture_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "currency": "USD",
+      "held_rows": 35,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R9.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/0001089113-26-000010-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001089113.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001612042",
+      "accession": "0001193125-26-046590",
+      "fixture_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "currency": "EUR",
+      "held_rows": 54,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/asnd-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/0001193125-26-046590-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001612042.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001639920",
+      "accession": "0001628280-26-006874",
+      "fixture_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "currency": "EUR",
+      "held_rows": 51,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/0001628280-26-006874-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001639920.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001140625",
+      "accession": "0001140625-26-000013",
+      "fixture_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "currency": "USD",
+      "held_rows": 53,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/0001140625-26-000013-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001140625.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001033767",
+      "accession": "0001193125-26-193757",
+      "fixture_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "currency": "TWD",
+      "held_rows": 52,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/0001193125-26-193757-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001033767.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000889132",
+      "accession": "0001193125-26-188766",
+      "fixture_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "currency": "KRW",
+      "held_rows": 52,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/0001193125-26-188766-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000889132.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001648416",
+      "accession": "0001648416-26-000024",
+      "fixture_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "currency": "EUR",
+      "held_rows": 58,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/0001648416-26-000024-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001648416.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0001395064",
+      "accession": "0001395064-26-000177",
+      "fixture_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "currency": "JPY",
+      "held_rows": 62,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/0001395064-26-000177-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0001395064.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000756894",
+      "accession": "0001193125-26-079253",
+      "fixture_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "currency": "USD",
+      "held_rows": 44,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/0001193125-26-079253-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000756894.json",
+      "admission": "held"
+    },
+    {
+      "cik": "0000718940",
+      "accession": "0001193125-26-095004",
+      "fixture_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "currency": "CAD",
+      "held_rows": 32,
+      "priority": false,
+      "document_urls": [
+        "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/0001193125-26-095004-index.htm",
+      "submission_url": "https://data.sec.gov/submissions/CIK0000718940.json",
+      "admission": "held"
+    }
+  ],
+  "limitations": [
+    "Actual source contents and SHA256 not verified; validator expects parsed retained issuer submissions and historical shard payloads, and does not certify bytes or cache completeness.",
+    "Synthetic chronology checks exercised pure validator, not original SEC documents, no SQL or CI or hosted readback.",
+    "Do not treat later foreign filings as amendments automatically; review scope and lineage separately.",
+    "All 1120 remain held; do not promote fixture rows based on this receipt."
+  ],
+  "next": "Acquisition owner resolves actual retained exact bytes or single authorized gap-only source retrieval for priority four; hash exact raw bytes, preserve retrieval time and provenance, use this validator to reject contradictory/missing history; #84 reviews semantic scope/raw overlap and owns canonical admission/release.",
+  "deadlines": {
+    "dec24": "miss remains visible",
+    "denominator": "2027-01-05",
+    "integration": "2027-01-26",
+    "acceptance": "2027-01-31"
+  }
+}
