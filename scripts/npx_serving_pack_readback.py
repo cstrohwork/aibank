@@ -128,6 +128,19 @@ def verify_search(data,root,source,archive,parts):
     require(total==r["rows"],"search census");exact_cover(intervals,r["pack_bytes"])
     return {"rows":total,"groups":len(seen),"frames":len(intervals),"pack_sha256":r["pack_sha256"],"root_sha256":pack.sha(root),"exact_prefix_probes":probes}
 
+def source_route_census(kind,scope,counts,actual):
+    """Cross-check published route membership against independently read SQLite.
+    The only permitted exclusion is unresolved security identity in two routes.
+    """
+    table={"security":"security_summary","investor":"investor_summary","topic":"topic_summary",
+           "proposals":"category" if scope=="topic" else "proposal",
+           "activism":"security_summary","classifications":"classification","filings":"filing_disposition"}[kind]
+    source=counts[table]
+    unknown_security=scope=="security" and kind in ("proposals","classifications")
+    require((0<=actual<=source) if unknown_security else actual==source,
+            "route row census differs from accepted reader "+kind+"/"+scope)
+    return source-actual
+
 def verify_release(metadata,accepted_receipt,out):
     """Download each route's actual assets in isolation; preserve checked receipts."""
     metadata,accepted_receipt,out=map(Path,(metadata,accepted_receipt,out));out.mkdir(parents=True,exist_ok=True)
@@ -136,6 +149,7 @@ def verify_release(metadata,accepted_receipt,out):
     assets={a["name"]:a for a in release["assets"]};require(len(assets)==len(release["assets"]),"ambiguous asset roster")
     accepted=json.loads(accepted_receipt.read_text());parts=list(range(64))
     pins={str(r["partition"]):r["reader_database_sha256"] for r in accepted["per_partition_receipts"]}
+    source_counts={str(r["partition"]):r["reader_counts"] for r in accepted["per_partition_receipts"]}
     require(accepted["partitions_verified"]==64 and set(pins)==set(map(str,parts)),"full independently accepted reader roster required")
     def actual(name,path,pin=None,size=None):
         a=assets[name]
@@ -157,6 +171,7 @@ def verify_release(metadata,accepted_receipt,out):
         path=out/(stem+".verified.json")
         if path.exists():
             old=json.loads(path.read_text());require(old["asset_pins"]==listed and old["release_tag"]==tag,"prior verified route changed")
+            old["unresolved_security_rows_excluded"]={n:source_route_census(desc["kind"],desc["scope"],source_counts[n],x["rows"]) for n,x in old["partition_row_sequence_pins"].items()}
             proofs.append(old);continue
         require(shutil.disk_usage(out).free>=sum(x["bytes"] for x in listed.values())+1_000_000_000,"bounded local readback disk unavailable")
         with tempfile.TemporaryDirectory(prefix=stem+"-",dir=out) as temp:
@@ -164,6 +179,7 @@ def verify_release(metadata,accepted_receipt,out):
             for name,a in listed.items():actual(name,td/name,a["sha256"],a["bytes"])
             r=verify_route(*(td/name for name in expected_names))
             require(r["rows"]==desc["rows"] and r["groups"]==desc["group_count"] and r["root_sha256"]==desc["root_sha256"] and r["partitions"]==parts and {n:x["reader_sha256"] for n,x in r["partition_row_sequence_pins"].items()}==pins,"route result differs from accepted index")
+        r["unresolved_security_rows_excluded"]={n:source_route_census(desc["kind"],desc["scope"],source_counts[n],x["rows"]) for n,x in r["partition_row_sequence_pins"].items()}
         r.update(release_tag=tag,asset_pins=listed)
         with path.open("x") as f:json.dump(r,f,indent=2);f.write("\n")
         proofs.append(r);print("ACCEPTED",stem,r["rows"],flush=True)

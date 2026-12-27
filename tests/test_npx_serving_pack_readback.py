@@ -8,6 +8,17 @@ import test_npx_governance_read_model as fixtures
 class ReadbackTest(unittest.TestCase):
     def setUp(self):
         self.case=fixtures.ReadModelTest();self.case.setUp();self.addCleanup(self.case.doCleanups)
+    def test_route_census_accepts_only_explicit_unknown_security_exclusion(self):
+        counts={"proposal":5,"category":7,"classification":11,"security_summary":3}
+        self.assertEqual(readback.source_route_census("proposals","security",counts,4),1)
+        self.assertEqual(readback.source_route_census("classifications","security",counts,9),2)
+        self.assertEqual(readback.source_route_census("proposals","topic",counts,7),0)
+        with self.assertRaisesRegex(ValueError,"route row census"):
+            readback.source_route_census("proposals","investor",counts,4)
+        with self.assertRaisesRegex(ValueError,"route row census"):
+            readback.source_route_census("security","security",counts,2)
+        with self.assertRaisesRegex(ValueError,"route row census"):
+            readback.source_route_census("classifications","security",counts,12)
     def test_route_reconstructs_exact_sequences_and_index(self):
         root=self.case.root;spools=root/"spools";pins={n:d["read_database_sha256"] for n,(_,d) in self.case.models.items()}
         for n,(path,d) in self.case.models.items():spool.stage(path,d,"proposals","security",spools)

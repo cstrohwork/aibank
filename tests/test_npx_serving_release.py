@@ -26,9 +26,9 @@ class ServingReleaseTest(unittest.TestCase):
             raw=b"tiny reader";pin=hashlib.sha256(raw).hexdigest();z=gzip.compress(raw,mtime=0)
             zp=hashlib.sha256(z).hexdigest();parts=[];assets=[];payload={}
             for n in range(64):
-                stem=f"npx-read-p{n:02d}";m={"schema_version":2,"partition":n,"partition_count":64,"source_commit":source,"archive_commit":archive,"read_database_sha256":pin,"gzip_sha256":zp,"rows":{}}
+                stem=f"npx-read-p{n:02d}";m={"schema_version":2,"partition":n,"partition_count":64,"source_commit":source,"archive_commit":archive,"read_database_sha256":pin,"gzip_sha256":zp,"rows":{"proposal":0}}
                 mb=json.dumps(m).encode();mp=hashlib.sha256(mb).hexdigest()
-                parts.append({"partition":n,"source_commit":source,"archive_commit":archive,"reader_database_sha256":pin,"reader_manifest_sha256":mp,"reader_gzip_sha256":zp,"reader_counts":{}})
+                parts.append({"partition":n,"source_commit":source,"archive_commit":archive,"reader_database_sha256":pin,"reader_manifest_sha256":mp,"reader_gzip_sha256":zp,"reader_counts":{"proposal":0}})
                 for ext,b,h in ((".json",mb,mp),(".sqlite.gz",z,zp)):
                     name=stem+ext;payload[name]=b;assets.append({"name":name,"digest":"sha256:"+h,"browser_download_url":f"https://github.com/cstrohwork/aibank/releases/download/{tag}/{name}"})
             receipt.write_text(json.dumps({"release_tag":tag,"source_commit":source,"archive_commit":archive,"partitions_verified":64,"per_partition_receipts":parts}))
@@ -44,7 +44,7 @@ class ServingReleaseTest(unittest.TestCase):
             def search_build(handle,data,root,*args):
                 self.assertIs(handle,stage)
                 data.write_bytes(b"search");root.write_bytes(b"root");return {"rows":0}
-            with patch.object(serving,"ROUTES",(("proposals","security"),)),patch.object(serving,"retrieve",side_effect=retrieve),patch.object(serving.search,"open_stage",return_value=stage),patch.object(serving.search,"stage") as stage_rows,patch.object(serving.search,"build",side_effect=search_build),patch.object(serving.s,"stage",return_value={"gzip_bytes":1}),patch.object(serving.s,"merge",side_effect=merge),patch.object(serving.i,"build",side_effect=index),patch.object(serving,"spool_receipts",side_effect=spool_receipts),patch("builtins.print"):
+            with patch.object(serving,"ROUTES",(("proposals","security"),)),patch.object(serving,"retrieve",side_effect=retrieve),patch.object(serving.search,"open_stage",return_value=stage),patch.object(serving.search,"stage") as stage_rows,patch.object(serving.search,"build",side_effect=search_build),patch.object(serving.s,"stage",return_value={"gzip_bytes":1,"rows":0}),patch.object(serving.s,"merge",side_effect=merge),patch.object(serving.i,"build",side_effect=index),patch.object(serving,"spool_receipts",side_effect=spool_receipts),patch("builtins.print"):
                 result=serving.run(receipt,metadata,root/"out")
             self.assertEqual(stage_rows.call_count,64);stage.close.assert_called_once();self.assertEqual(result["partitions"],64)
 if __name__=="__main__":unittest.main()

@@ -19,7 +19,7 @@ import npx_range_pack as p
 import npx_range_index as i
 import npx_range_spool as s
 import npx_search_pack as search
-from npx_serving_pack_readback import spool_receipts
+from npx_serving_pack_readback import spool_receipts, source_route_census
 from npx_checkpoint_readback import retrieve
 
 ROUTES=tuple((kind,scope) for scope in sorted(p.SUPPORTED) for kind in sorted(p.SUPPORTED[scope]))
@@ -64,7 +64,7 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
             search.stage(db,search_stage)
             for kind,scope in ROUTES:
                 if time.monotonic()>=deadline:raise ValueError("bounded stage deadline exceeded")
-                spool=s.stage(db,d,kind,scope,spools);total_spool+=spool["gzip_bytes"]
+                spool=s.stage(db,d,kind,scope,spools);source_route_census(kind,scope,r["reader_counts"],spool["rows"]);total_spool+=spool["gzip_bytes"]
                 if total_spool>spool_budget:raise ValueError("total spool budget exceeded")
             print(json.dumps({"partition":n,"reader_sha256":pins[n],"spool_bytes_total":total_spool}),flush=True)
     result={"schema":1,"scope":"Nonproduction range packs; hosted access and bounded compound queries require separate acceptance",
