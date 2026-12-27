@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26",
+  "purpose": "Final remaining roster stage object comparison, distinguish immutable original producer commit from current corrected stage branch object",
+  "pins": {
+    "roster": "728eabc1991a6f2f521e924be86b6c852fcbc1ef",
+    "bridge": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+    "prior_receipt": "3cd1c23c5d115f84c491136fe826bb889d560341"
+  },
+  "summary": {
+    "attempted": 4,
+    "matched": 4,
+    "matched_rows": 213,
+    "prior_matched_issuers": 19,
+    "prior_matched_rows": 907,
+    "elapsed_ms": 482,
+    "new_upstream_requests": 0,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0
+  },
+  "details": [
+    {
+      "cik": "0001648416",
+      "accession": "0001648416-26-000024",
+      "expected_rows": 58,
+      "expected_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "ref": "e14a81b37c1f0a84495348a531842dc3e1cc17f7",
+      "kind": "original_producer",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
+      "actual_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "actual_rows": 58,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Netherlands-incorporated foreign SEC issuer; operating base Italy, not a second issuer or jurisdiction denominator."
+      }
+    },
+    {
+      "cik": "0001046179",
+      "accession": "0001628280-26-025362",
+      "expected_rows": 52,
+      "expected_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "ref": "fundamentals/international-staging-20261222",
+      "kind": "corrected_stage_branch",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
+      "actual_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "actual_rows": 52,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One selected foreign SEC issuer with a confirmed filtered-cache gap; not global coverage."
+      }
+    },
+    {
+      "cik": "0001306965",
+      "accession": "0001628280-26-017024",
+      "expected_rows": 59,
+      "expected_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "ref": "fundamentals/international-staging-20261222",
+      "kind": "corrected_stage_branch",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+      "actual_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "actual_rows": 59,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One UK foreign SEC registrant, source presentation USD; not UK coverage."
+      }
+    },
+    {
+      "cik": "0000756894",
+      "accession": "0001193125-26-079253",
+      "expected_rows": 44,
+      "expected_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "ref": "fundamentals/international-staging-20261222",
+      "kind": "corrected_stage_branch_later_6K_hold",
+      "path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
+      "actual_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "actual_rows": 44,
+      "match": true,
+      "source_inventory": {
+        "reviewed_issuer_denominator": 1,
+        "reviewed_issuers": 1,
+        "global_denominator": null,
+        "global_denominator_target": "2027-01-05",
+        "scope": "One Canadian foreign SEC registrant, annual audited exhibit 99.3."
+      }
+    }
+  ],
+  "limitations": [
+    "Corrected stage branch ref is not a historical producer commit; matching blob is immutable but does not independently establish source authenticity. Barrick later 6-K hold remains.",
+    "No actual raw SEC bytes, full submissions chronology or canonical SQL admission verified."
+  ]
+}
