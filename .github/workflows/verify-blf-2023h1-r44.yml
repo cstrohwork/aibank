@@ -1,0 +1,35 @@
+name: Taiwan BLF r44 retirement historical ranked scopes
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - '.github/workflows/verify-blf-2023h1-r44.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'international-tw-blf-2023h1-r44-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Source scope guards
+        run: python -m unittest discover -s tests -p test_tw_blf_2023h1_r44.py -v
+      - name: Exactly two bounded source GETs then stage
+        run: |
+          if ! command -v pdftotext; then sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y -qq poppler-utils; fi
+          command -v pdftotext
+          python scripts/stage_tw_blf_2023h1_r44.py acquire /tmp/blf-r44
+          python scripts/stage_tw_blf_2023h1_r44.py stage /tmp/blf-r44
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blf-r44-issue75-${{ github.run_id }}
+          path: /tmp/blf-r44
+          if-no-files-found: warn
+          retention-days: 90
