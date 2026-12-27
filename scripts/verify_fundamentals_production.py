@@ -440,7 +440,7 @@ def check_compact_history(view, cutoff):
         require(url is None or (isinstance(url, str) and
                 ((source[3] != 'filed_table' and url == companyfacts) or
                  (url.startswith(prefix) and re.fullmatch(
-                  r'[A-Za-z0-9_.-]+\\.html?', url[len(prefix):], re.IGNORECASE)))),
+                  r'[A-Za-z0-9_.-]+\.html?', url[len(prefix):], re.IGNORECASE)))),
                 'compact source URL not bound to issuer/accession')
         require(source[3] != 'filed_table' or url is not None,
                 'filed table witness requires its document URL')
