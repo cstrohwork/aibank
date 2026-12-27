@@ -132,6 +132,42 @@ def check_filed_cutoff(value, cutoff):
             check_filed_cutoff(child, cutoff)
 
 
+def check_selected_fact(fact, cik, cutoff):
+    """Validate issuer-bound source provenance, not merely a nonempty URL."""
+    accession = fact.get('accession')
+    require(fact.get('cik') == cik and isinstance(accession, str) and
+            re.fullmatch(r'\d{10}-\d{2}-\d{6}', accession) and
+            valid_date(fact.get('end_date')) and valid_date(fact.get('filed')) and
+            fact['end_date'] <= fact['filed'] <= cutoff,
+            'selected fact issuer/accession/date mismatch')
+    url = fact.get('source_url')
+    companyfacts = f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json'
+    prefix = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/"
+    require(isinstance(url, str) and (url == companyfacts or
+            (url.startswith(prefix) and
+             re.fullmatch(r'[A-Za-z0-9_.-]+\.html?', url[len(prefix):], re.IGNORECASE))),
+            'selected fact source URL not bound to issuer/accession')
+
+
+def check_summary_selected(view):
+    """Reconcile published summary copies with the selected normalized witnesses."""
+    norm, summary = view['normalized'], view['summary']
+    require(summary.get('period_end') == norm['period_end'],
+            'summary selected period mismatch')
+    selected = {row['metric']: row['observation']
+                for rows in norm['statements'].values() for row in rows}
+    observations, facts = summary['observations'], summary['facts']
+    require(isinstance(observations, dict) and isinstance(facts, dict) and
+            observations and set(observations) == set(facts) and
+            set(observations) <= set(selected), 'summary selected metric keys mismatch')
+    for metric, obs in observations.items():
+        require(obs == selected[metric], 'summary observation differs from normalized witness')
+        fact = facts[metric]
+        if fact is not None:
+            require(obs is not None and fact in obs['inputs'],
+                    'summary fact differs from selected normalized input')
+
+
 def check_compact_history(view, cutoff):
     """Validate the published compact v1 matrix without expanding missing cells."""
     history = view['statement_history']
@@ -194,8 +230,9 @@ def check_compact_history(view, cutoff):
                 continue
             cells = groups[statement].get(row['metric'])
             require(cells is not None and cells[index] is not None and
-                    cells[index][0] == obs['value'] and cells[index][1] == obs['unit'],
-                    'normalized value/unit differs from matching history period')
+                    cells[index][0] == obs['value'] and cells[index][1] == obs['unit'] and
+                    cells[index][3] == obs['method'],
+                    'normalized value/unit/method differs from matching history period')
             cell = cells[index]
             def source_key(source):
                 return tuple('' if value is None else value for value in source[:9])
@@ -250,8 +287,13 @@ def check_bundle(entry, manifest, body):
                 require(row['status'] == 'available' and obs['unit'] and obs['inputs'] and
                         isinstance(obs['value'], (int, float)) and math.isfinite(obs['value']),
                         'invalid normalized observation')
-                require(all(x.get('accession') and x.get('source_url') and x.get('filed')
-                            for x in obs['inputs']), 'missing normalized lineage')
+                require(obs.get('end_date') == norm['period_end'] and
+                        obs.get('method') in ('reported', 'reported_discrete',
+                            'cumulative_difference', 'scope_aligned_cumulative_difference',
+                            'filed_income_statement_row', 'filed_annual_cash_flow_row'),
+                        'unsupported selected observation method or period')
+                for fact in obs['inputs']:
+                    check_selected_fact(fact, cik, cutoff)
                 available += 1
         require(available == norm['coverage']['available'] > 0 and
                 sum(len(rows) for rows in norm['statements'].values()) ==
@@ -272,6 +314,7 @@ def check_bundle(entry, manifest, body):
         # At the view root, 'filed' is a report collection, not a date.
         for child in view.values():
             check_filed_cutoff(child, cutoff)
+        check_summary_selected(view)
         history_evidence = check_history(view, cutoff)
         evidence[frequency] = {'coverage': norm['coverage'], 'filed_reports': 3,
                                'history': history_evidence,
@@ -396,13 +439,34 @@ def replay_retained(expected_bytes, directory):
         # Rehash deliberate semantic mutations so a digest rejection alone
         # cannot make this regression pass.
         for frequency in ('annual', 'quarterly'):
-            for field in ('cutoff', 'filed', 'history_index', 'history_order'):
+            for field in ('cutoff', 'filed', 'history_index', 'history_order',
+                          'input_cik', 'input_url', 'observation_period',
+                          'observation_method', 'summary_fact', 'summary_observation',
+                          'summary_period'):
                 mutated = json.loads(body)
                 view = mutated['views'][frequency]
                 if field == 'cutoff':
                     view['normalized'].pop('as_of')
                 elif field == 'filed':
                     view['filed'][0]['filed'] = '9999-12-31'
+                elif field in ('input_cik', 'input_url', 'observation_period', 'observation_method'):
+                    obs = next(row['observation'] for rows in view['normalized']['statements'].values()
+                               for row in rows if row['observation'] is not None)
+                    if field == 'input_cik':
+                        obs['inputs'][0]['cik'] = '0000000001'
+                    elif field == 'input_url':
+                        obs['inputs'][0]['source_url'] = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000000001.json'
+                    elif field == 'observation_period':
+                        obs['end_date'] = '1999-12-31'
+                    else:
+                        obs['method'] = 'unsupported_method'
+                elif field == 'summary_fact':
+                    next(f for f in view['summary']['facts'].values() if f is not None)['value'] += 1
+                elif field == 'summary_observation':
+                    next(o for o in view['summary']['observations'].values()
+                         if o is not None)['inputs'][0]['cik'] = '0000000001'
+                elif field == 'summary_period':
+                    view['summary']['period_end'] = '1999-12-31'
                 elif 'statement_history' not in view:
                     continue
                 elif field == 'history_order':
