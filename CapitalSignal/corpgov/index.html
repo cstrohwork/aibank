@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate Governance | Capital Signal Intelligence</title><link rel="stylesheet" href="opposition.css"></head>
+<body data-mode="governance" data-source="opposition-pilot.json">
+<header><strong>Capital Signal Intelligence</strong><nav aria-label="Analytics"><a aria-current="page" href="./">Corporate governance</a><a href="../activism/">Activism risk</a></nav></header>
+<main><h1>Institutional voting and corporate governance</h1>
+<p>Compare SEC-reported voting behavior by reporting investor, security, and proposal topic.</p>
+<div class="notice"><strong>Verified pilot, not full-market coverage.</strong> The sample includes two reporting managers' 2026 institutional-manager N-PX reports covering Section 14A say-on-pay votes. Other filers, fund-level ballots, and issuer-wide voting totals are not represented.</div>
+<div class="filters"><label>Security<select id="security"></select></label><label>Reporting investor<select id="investor"></select></label><label>Proposal topic<select id="topic"></select></label></div>
+<p id="status" role="status">Loading verified records…</p>
+<section><h2>Voting opposition and management alignment</h2><div id="summary" class="table-wrap"></div><p class="muted">Aggregates are share-weighted across reported proposal opportunities. Related managers are shown separately. Topics can overlap.</p></section>
+<section><h2>All reported securities — selected reporting investors</h2><div id="investor-summary" class="table-wrap"></div><p class="muted">Investor-wide rates use the entire admitted filing; security and topic filters do not apply to this table.</p></section>
+<section><h2>Proposal-level evidence</h2><div id="proposals" class="table-wrap"></div></section>
+<section><h2>Metric methodology</h2><dl><div><dt>Against proposal rate</dt><dd>Explicit AGAINST shares / reconciled cast shares, excluding frequency-choice ballots.</dd></div><div><dt>Against management rate</dt><dd>As-filed AGAINST management / shares with explicit FOR or AGAINST management alignment.</dd></div><div><dt>Management alignment rate</dt><dd>As-filed FOR management / shares with explicit FOR or AGAINST management alignment.</dd></div></dl><p class="muted">Abstain and withhold are separate directions and are cast shares, not non-votes. Missing or no management recommendation is excluded from management denominators. Zero voted, missing and unresolved directions do not become zero opposition. Management coverage is measured against reconciled cast shares; proposal coverage is shown separately.</p></section>
+<section><h2>SEC filing sources</h2><ul id="sources" class="source-list"></ul></section>
+<footer>Rates are not participation rates or percentages of owned shares. <a href="https://www.sec.gov/files/formn-px.pdf">SEC Form N-PX instructions</a>.</footer></main>
+<script src="opposition.js" defer></script></body></html>
