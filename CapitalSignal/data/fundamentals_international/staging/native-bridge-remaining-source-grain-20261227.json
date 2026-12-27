@@ -1,0 +1,1755 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-27T03:50:00-05:00",
+  "lease_issue_comment": 8116296998,
+  "main": "c0c53e33d6a3edfa42f9c1292337f5a104412c86",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "roster_test_blob": "6b5ecb744c020728a8b7a2c03d9760bd2bd59e90",
+  "previous_receipt_commit": "55f370752e871baa2862e9eb562c6357f18d6d99",
+  "scope": "Bounded subset of remaining exact #124 roster; nonadditive previously staged native annual rows, not original-document or SQL verification",
+  "summary": {
+    "rows": 253,
+    "issuers": 5,
+    "issuer_periods": 13,
+    "current": 105,
+    "comparative": 148,
+    "scale_exact": 253,
+    "mutation_rejections": 253,
+    "flagged_rows": 3,
+    "duplicate_keys": 0,
+    "duplicate_source_locator_keys": 3,
+    "source_digest_rows": 0,
+    "explicit_acceptance_timezone_rows": 0,
+    "source_urls": 7,
+    "global_denominator": null,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0,
+    "upstream_requests": 0,
+    "elapsed_ms": 1378,
+    "remaining_issuers": 14,
+    "remaining_rows": 659
+  },
+  "issuers": [
+    {
+      "cik": "0001046179",
+      "currency": "TWD",
+      "fixture_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "accession": "0001628280-26-025362",
+      "form": "20-F",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "rows": [
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|revenue|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|NET REVENUE|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|revenue|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|NET REVENUE|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cost_of_revenue|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|COST OF REVENUE|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cost_of_revenue|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|COST OF REVENUE|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|gross_profit|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|GROSS PROFIT|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|gross_profit|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|GROSS PROFIT|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|research_and_development|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|Research and development|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|research_and_development|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|Research and development|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|operating_income|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME FROM OPERATIONS|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|operating_income|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME FROM OPERATIONS|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|pretax_income|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME BEFORE INCOME TAX|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|pretax_income|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME BEFORE INCOME TAX|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|income_tax_expense|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME TAX EXPENSE|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|income_tax_expense|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|INCOME TAX EXPENSE|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|net_income_consolidated|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|NET INCOME|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|net_income_consolidated|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-7|NET INCOME|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|net_income_attributable_to_parent|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|NET INCOME (LOSS) ATTRIBUTABLE TO: Shareholders of the parent|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|net_income_attributable_to_parent|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|NET INCOME (LOSS) ATTRIBUTABLE TO: Shareholders of the parent|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|eps_basic|consolidated|TWD/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|Basic earnings per share (ordinary shares)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|eps_basic|consolidated|TWD/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|Basic earnings per share (ordinary shares)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|eps_diluted|consolidated|TWD/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|Diluted earnings per share (ordinary shares)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|eps_diluted|consolidated|TWD/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-8|Diluted earnings per share (ordinary shares)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|current_assets|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|Total current assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|current_assets|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|Total current assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|assets|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|TOTAL (assets)||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|assets|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|TOTAL (assets)||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|property_plant_equipment|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|Property, plant and equipment||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|property_plant_equipment|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-5|Property, plant and equipment||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|current_liabilities|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total current liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|current_liabilities|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total current liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|liabilities|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|liabilities|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|equity_attributable_to_parent|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Equity attributable to shareholders of the parent||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|equity_attributable_to_parent|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Equity attributable to shareholders of the parent||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|equity_including_noncontrolling|consolidated|TWD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total equity||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|equity_including_noncontrolling|consolidated|TWD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-6|Total equity||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|operating_cash_flow|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-11|Net cash generated by operating activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|operating_cash_flow|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-11|Net cash generated by operating activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|investing_cash_flow|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-12|Net cash used in investing activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|investing_cash_flow|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-12|Net cash used in investing activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|financing_cash_flow|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|Net cash used in financing activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|financing_cash_flow|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|Net cash used in financing activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|capital_expenditure|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-12|Acquisitions of: Property, plant and equipment|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|capital_expenditure|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-12|Acquisitions of: Property, plant and equipment|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_fx_effect|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|EFFECT OF EXCHANGE RATE CHANGES ON CASH AND CASH EQUIVALENTS|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_fx_effect|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|EFFECT OF EXCHANGE RATE CHANGES ON CASH AND CASH EQUIVALENTS|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_change|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|NET INCREASE IN CASH AND CASH EQUIVALENTS|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_change|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|NET INCREASE IN CASH AND CASH EQUIVALENTS|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_begin|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|CASH AND CASH EQUIVALENTS, BEGINNING OF YEAR|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_begin|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|CASH AND CASH EQUIVALENTS, BEGINNING OF YEAR|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_end|consolidated|TWD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|CASH AND CASH EQUIVALENTS, END OF YEAR|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001046179|0001628280-26-025362|2026-04-16|cash_end|consolidated|TWD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm|F-13|CASH AND CASH EQUIVALENTS, END OF YEAR|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "admission": "HOLD all rows pending original-document bytes/digest, complete submission chronology, raw overlap, semantic scope and independent canonical SQL/host/rollback acceptance"
+    },
+    {
+      "cik": "0001000184",
+      "currency": "EUR",
+      "fixture_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "accession": "0001104659-26-020058",
+      "form": "20-F",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "rows": [
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|revenue|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Total revenue|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|revenue|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Total revenue|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|gross_profit|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Gross profit|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|gross_profit|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Gross profit|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|operating_income|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Operating profit|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|operating_income|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Operating profit|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|pretax_income|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Profit before tax from continuing operations|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|pretax_income|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Profit before tax from continuing operations|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|net_income_consolidated|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Profit after tax (continuing and discontinued operations)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|net_income_consolidated|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Profit after tax (continuing and discontinued operations)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|net_income_attributable_to_parent|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Attributable to owners of parent (continuing and discontinued operations)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|net_income_attributable_to_parent|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Attributable to owners of parent (continuing and discontinued operations)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|eps_basic|consolidated|EUR/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Earnings per share, basic (in €), continuing and discontinued operations|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|eps_basic|consolidated|EUR/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Earnings per share, basic (in €), continuing and discontinued operations|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|eps_diluted|consolidated|EUR/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Earnings per share, diluted (in €), continuing and discontinued operations|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|eps_diluted|consolidated|EUR/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-5|Earnings per share, diluted (in €), continuing and discontinued operations|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|current_assets|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total current assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|current_assets|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total current assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|assets|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|assets|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|property_plant_equipment|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Property, plant, and equipment||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|property_plant_equipment|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Property, plant, and equipment||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|current_liabilities|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total current liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|current_liabilities|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total current liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|liabilities|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|liabilities|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|equity_attributable_to_parent|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Equity attributable to owners of parent||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|equity_attributable_to_parent|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Equity attributable to owners of parent||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|equity_including_noncontrolling|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total equity||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|equity_including_noncontrolling|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-7|Total equity||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|operating_cash_flow|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from operating activities (continuing and discontinued operations)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|operating_cash_flow|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from operating activities (continuing and discontinued operations)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|investing_cash_flow|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from investing activities (continuing and discontinued operations)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|investing_cash_flow|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from investing activities (continuing and discontinued operations)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|financing_cash_flow|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from financing activities (continuing and discontinued operations)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|financing_cash_flow|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net cash flows from financing activities (continuing and discontinued operations)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_fx_effect|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Effect of foreign currency rates on cash and cash equivalents|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_fx_effect|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Effect of foreign currency rates on cash and cash equivalents|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_change|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net increase/decrease in cash and cash equivalents|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_change|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Net increase/decrease in cash and cash equivalents|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_begin|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Cash and cash equivalents at the beginning of the period|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_begin|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Cash and cash equivalents at the beginning of the period|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_end|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Cash and cash equivalents at the end of the period|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001000184|0001104659-26-020058|2026-02-26|cash_end|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm|F-9|Cash and cash equivalents at the end of the period|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "admission": "HOLD all rows pending original-document bytes/digest, complete submission chronology, raw overlap, semantic scope and independent canonical SQL/host/rollback acceptance"
+    },
+    {
+      "cik": "0001306965",
+      "currency": "USD",
+      "fixture_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "accession": "0001628280-26-017024",
+      "form": "20-F",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "rows": [
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|revenue|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Revenue|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|revenue|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Revenue|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|revenue|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Revenue|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|research_and_development|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Research and development|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|research_and_development|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Research and development|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|research_and_development|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Research and development|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|pretax_income|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income before taxation|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|pretax_income|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income before taxation|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|pretax_income|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income before taxation|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|income_tax_expense|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Taxation charge|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|income_tax_expense|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Taxation charge|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|income_tax_expense|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Taxation charge|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_consolidated|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income for the period|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_consolidated|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income for the period|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_consolidated|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income for the period|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_attributable_to_parent|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income attributable to Shell plc shareholders|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_attributable_to_parent|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income attributable to Shell plc shareholders|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|net_income_attributable_to_parent|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Income attributable to Shell plc shareholders|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_basic|consolidated|USD/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Basic earnings per share ($)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_basic|consolidated|USD/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Basic earnings per share ($)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_basic|consolidated|USD/shares|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Basic earnings per share ($)|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_diluted|consolidated|USD/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Diluted earnings per share ($)|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_diluted|consolidated|USD/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Diluted earnings per share ($)|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|eps_diluted|consolidated|USD/shares|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|214|Diluted earnings per share ($)|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|current_assets|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Current assets (subtotal including assets classified as held for sale)||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|current_assets|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Current assets (subtotal including assets classified as held for sale)||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|assets|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|assets|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|property_plant_equipment|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Property, plant and equipment||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|property_plant_equipment|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Property, plant and equipment||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|current_liabilities|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Current liabilities (subtotal including liabilities directly associated with assets classified as held for sale)||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|current_liabilities|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Current liabilities (subtotal including liabilities directly associated with assets classified as held for sale)||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|liabilities|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|liabilities|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|equity_attributable_to_parent|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Equity attributable to Shell plc shareholders||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|equity_attributable_to_parent|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Equity attributable to Shell plc shareholders||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|equity_including_noncontrolling|consolidated|USD||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total equity||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|equity_including_noncontrolling|consolidated|USD||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|215|Total equity||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|operating_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from operating activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|operating_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from operating activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|operating_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from operating activities|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|investing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from investing activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|investing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from investing activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|investing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from investing activities|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|financing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from financing activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|financing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from financing activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|financing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash flow from financing activities|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_fx_effect|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Effects of exchange rate changes on cash and cash equivalents|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_fx_effect|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Effects of exchange rate changes on cash and cash equivalents|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_fx_effect|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Effects of exchange rate changes on cash and cash equivalents|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_change|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|(Decrease)/increase in cash and cash equivalents|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_change|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|(Decrease)/increase in cash and cash equivalents|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_change|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|(Decrease)/increase in cash and cash equivalents|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_begin|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at beginning of year|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_begin|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at beginning of year|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_begin|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at beginning of year|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_end|consolidated|USD|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at end of year|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_end|consolidated|USD|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at end of year|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001306965|0001628280-26-017024|2026-03-12|cash_end|consolidated|USD|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm|217|Cash and cash equivalents at end of year|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "admission": "HOLD all rows pending original-document bytes/digest, complete submission chronology, raw overlap, semantic scope and independent canonical SQL/host/rollback acceptance"
+    },
+    {
+      "cik": "0001121404",
+      "currency": "EUR",
+      "fixture_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "accession": "0001628280-26-008403",
+      "form": "20-F",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "rows": [
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_consolidated|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_consolidated|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_consolidated|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_attributable_to_parent|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income attributable to equity holders of Sanofi|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_attributable_to_parent|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income attributable to equity holders of Sanofi|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|net_income_attributable_to_parent|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Net income attributable to equity holders of Sanofi|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_basic|consolidated|EUR/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Basic earnings (loss) per share|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_basic|consolidated|EUR/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Basic earnings (loss) per share|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_basic|consolidated|EUR/shares|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Basic earnings (loss) per share|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_diluted|consolidated|EUR/shares|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Diluted earnings (loss) per share|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_diluted|consolidated|EUR/shares|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Diluted earnings (loss) per share|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|eps_diluted|consolidated|EUR/shares|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm|R4|Diluted earnings (loss) per share|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_assets|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_assets|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_assets|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current assets||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|assets|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total assets||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|assets|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total assets||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|assets|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total assets||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|property_plant_equipment|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Property, plant and equipment||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|property_plant_equipment|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Property, plant and equipment||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|property_plant_equipment|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Property, plant and equipment||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_liabilities|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current liabilities||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_liabilities|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current liabilities||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|current_liabilities|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Current liabilities||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_attributable_to_parent|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Equity attributable to equity holders of Sanofi||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_attributable_to_parent|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Equity attributable to equity holders of Sanofi||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_attributable_to_parent|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Equity attributable to equity holders of Sanofi||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_including_noncontrolling|consolidated|EUR||2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total equity||2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_including_noncontrolling|consolidated|EUR||2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total equity||2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|equity_including_noncontrolling|consolidated|EUR||2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm|R3|Total equity||2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|operating_cash_flow|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Net cash provided by/(used in) operating activities|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|operating_cash_flow|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Net cash provided by/(used in) operating activities|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|operating_cash_flow|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Net cash provided by/(used in) operating activities|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_fx_effect|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Impact of exchange rates on cash and cash equivalents|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_fx_effect|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Impact of exchange rates on cash and cash equivalents|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_fx_effect|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Impact of exchange rates on cash and cash equivalents|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_begin|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents, beginning of period|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_begin|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents, beginning of period|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_begin|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents, beginning of period|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_end|consolidated|EUR|2025-01-01|2025-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents at end of period|2025-01-01|2025-12-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_end|consolidated|EUR|2024-01-01|2024-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents at end of period|2024-01-01|2024-12-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0001121404|0001628280-26-008403|2026-02-17|cash_end|consolidated|EUR|2023-01-01|2023-12-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm|R8|Cash and cash equivalents at end of period|2023-01-01|2023-12-31",
+          "role": "comparative",
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "admission": "HOLD all rows pending original-document bytes/digest, complete submission chronology, raw overlap, semantic scope and independent canonical SQL/host/rollback acceptance"
+    },
+    {
+      "cik": "0000715153",
+      "currency": "JPY",
+      "fixture_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "accession": "0001193125-26-274991",
+      "form": "20-F",
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "rows": [
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|revenue|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Sales revenue|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|revenue|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Sales revenue|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|revenue|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Sales revenue|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_income|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Operating profit (loss)|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_income|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Operating profit (loss)|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_income|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Operating profit (loss)|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|pretax_income|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) before income taxes|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|pretax_income|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) before income taxes|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|pretax_income|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) before income taxes|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_consolidated|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) for the year|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_consolidated|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) for the year|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_consolidated|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Profit (loss) for the year|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_attributable_to_parent|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Owners of the parent|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_attributable_to_parent|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Owners of the parent|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|net_income_attributable_to_parent|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Owners of the parent|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_basic|consolidated|JPY/shares|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_basic|consolidated|JPY/shares|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_basic|consolidated|JPY/shares|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-9|Basic and diluted|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|current_assets|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total current assets||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|current_assets|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total current assets||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|assets|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total assets||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|assets|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total assets||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|property_plant_equipment|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Property, plant and equipment||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|property_plant_equipment|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Property, plant and equipment||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|current_liabilities|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total current liabilities||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|current_liabilities|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total current liabilities||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|liabilities|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total liabilities||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|liabilities|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total liabilities||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|equity_attributable_to_parent|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Equity attributable to owners of the parent||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|equity_attributable_to_parent|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Equity attributable to owners of the parent||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|equity_including_noncontrolling|consolidated|JPY||2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total equity||2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|equity_including_noncontrolling|consolidated|JPY||2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-8|Total equity||2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_cash_flow|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by operating activities|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_cash_flow|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by operating activities|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|operating_cash_flow|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by operating activities|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|investing_cash_flow|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash used in investing activities|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|investing_cash_flow|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash used in investing activities|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|investing_cash_flow|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash used in investing activities|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|financing_cash_flow|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by (used in) financing activities|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|financing_cash_flow|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by (used in) financing activities|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|financing_cash_flow|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net cash provided by (used in) financing activities|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_fx_effect|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Effect of exchange rate changes on cash and cash equivalents|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_fx_effect|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Effect of exchange rate changes on cash and cash equivalents|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_fx_effect|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Effect of exchange rate changes on cash and cash equivalents|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_change|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net change in cash and cash equivalents|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_change|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net change in cash and cash equivalents|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_change|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Net change in cash and cash equivalents|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_begin|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at beginning of year|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_begin|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at beginning of year|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_begin|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at beginning of year|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_end|consolidated|JPY|2023-04-01|2024-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at end of year|2023-04-01|2024-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_end|consolidated|JPY|2024-04-01|2025-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at end of year|2024-04-01|2025-03-31",
+          "role": "comparative",
+          "flags": []
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|cash_end|consolidated|JPY|2025-04-01|2026-03-31",
+          "source_locator": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm|F-12|Cash and cash equivalents at end of year|2025-04-01|2026-03-31",
+          "role": "current",
+          "flags": []
+        }
+      ],
+      "flags": [
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2023-04-01|2024-03-31",
+          "errors": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2024-04-01|2025-03-31",
+          "errors": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2025-04-01|2026-03-31",
+          "errors": [
+            "duplicate_source_locator"
+          ]
+        }
+      ],
+      "admission": "HOLD all rows pending original-document bytes/digest, complete submission chronology, raw overlap, semantic scope and independent canonical SQL/host/rollback acceptance"
+    }
+  ],
+  "remaining_roster": [
+    {
+      "cik": "0000924613",
+      "currency": "EUR",
+      "sha": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "n": 47
+    },
+    {
+      "cik": "0000835403",
+      "currency": "USD",
+      "sha": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "n": 40
+    },
+    {
+      "cik": "0000313216",
+      "currency": "EUR",
+      "sha": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "n": 35
+    },
+    {
+      "cik": "0000217410",
+      "currency": "EUR",
+      "sha": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "n": 44
+    },
+    {
+      "cik": "0001089113",
+      "currency": "USD",
+      "sha": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "n": 35
+    },
+    {
+      "cik": "0001612042",
+      "currency": "EUR",
+      "sha": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "n": 54
+    },
+    {
+      "cik": "0001639920",
+      "currency": "EUR",
+      "sha": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "n": 51
+    },
+    {
+      "cik": "0001140625",
+      "currency": "USD",
+      "sha": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "n": 53
+    },
+    {
+      "cik": "0001033767",
+      "currency": "TWD",
+      "sha": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "n": 52
+    },
+    {
+      "cik": "0000889132",
+      "currency": "KRW",
+      "sha": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "n": 52
+    },
+    {
+      "cik": "0001648416",
+      "currency": "EUR",
+      "sha": "2b9c25fa73548788893e13365d19378953a7f221",
+      "n": 58
+    },
+    {
+      "cik": "0001395064",
+      "currency": "JPY",
+      "sha": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "n": 62
+    },
+    {
+      "cik": "0000756894",
+      "currency": "USD",
+      "sha": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "n": 44
+    },
+    {
+      "cik": "0000718940",
+      "currency": "CAD",
+      "sha": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "n": 32
+    }
+  ],
+  "limitations": [
+    "Remote fixture blob pins checked against exact bridge roster; not original source digest.",
+    "Row keys preserve producer scope, not a substitute for canonical scope mapping.",
+    "All rows held: no source chronology/raw overlap/rights/production evidence.",
+    "42/2010 wider stage inventory and 23/1120 bridge roster are nonadditive. Global eligibility unknown.",
+    "Initial full 19-fixture call exceeded connector per-call budget; retried as bounded five-fixture subset."
+  ],
+  "deadlines": {
+    "source_freeze": "2027-01-05",
+    "international_integration": "2027-01-26",
+    "joint_acceptance": "2027-01-31",
+    "dec24_miss": "retained"
+  },
+  "next": "Lead #84 independently reconcile original bytes, submission captures, semantic scope and raw overlap, then exact SQL and hosted readback/rollback; remaining 14 exact fixtures pending; Completion Watch publishes evidence only."
+}
