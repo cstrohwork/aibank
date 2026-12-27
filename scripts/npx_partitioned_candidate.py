@@ -7,9 +7,11 @@ A published shard is a checkpoint, not a full-year or production release.
 import argparse
 import gzip
 import hashlib
-import io
 import tarfile
 import tempfile
+import urllib.request
+from urllib.parse import urlsplit
+from collections import OrderedDict
 from contextlib import contextmanager
 import json
 from pathlib import Path, PurePosixPath
@@ -23,6 +25,7 @@ import sec_history
 
 PARTITIONS = 64
 MAX_ASSET_BYTES = 1_500_000_000
+MAX_ARCHIVE_ASSET_BYTES = 1_000_000_000
 BASE_TABLES = ("filings", "proposals", "vote_splits", "proposal_categories",
                "proposal_series", "proposal_managers", "ingestion_errors")
 DERIVED_TABLES = ("proposal_vote_metrics", "vote_split_classifications", "vote_eligibility")
@@ -147,12 +150,78 @@ def recover_shard(path, compressed, checkpoint, entries, number, baseline_digest
         db.close()
         raise
 
+def download_archive_asset(url,digest,output,deadline=None,max_bytes=MAX_ARCHIVE_ASSET_BYTES):
+    """Stream immutable public archive shards to disk, independent of the shared parser cap."""
+    parsed=urlsplit(url)
+    if (parsed.scheme,parsed.hostname)!=("https","github.com") or not parsed.path.startswith("/cstrohwork/aibank/releases/download/"):
+        raise ValueError("unapproved archive release URL")
+    if len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("archive digest not SHA-256")
+    target=Path(output)
+    if target.exists(): raise ValueError("archive target must be new")
+    total=0;h=hashlib.sha256()
+    request=urllib.request.Request(url,headers={"Accept-Encoding":"identity","User-Agent":"CapitalSignal Research hello@ainvestmentbank.ai"})
+    try:
+        with sec_history.open_sec(request,deadline=deadline) as response,target.open("xb") as out:
+            expected=response.headers.get("Content-Length")
+            if expected is not None and int(expected)>max_bytes:
+                raise ValueError("archive exceeds bounded disk download limit")
+            while True:
+                if deadline is not None and time.monotonic()>=deadline:
+                    raise TimeoutError("archive stream deadline exceeded")
+                data=response.read(1024*1024)
+                if not data:break
+                total+=len(data)
+                if total>max_bytes: raise ValueError("archive exceeds bounded disk download limit")
+                h.update(data);out.write(data)
+        if expected is not None and total!=int(expected):
+            raise ValueError("archive length mismatch")
+        if h.hexdigest()!=digest: raise ValueError("archive release checksum mismatch")
+        return total
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+
+class ReleaseArchiveCache:
+    """Small verified disk LRU. Never repeatedly fetch the same oversized archive per accession."""
+    def __init__(self,root):
+        self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
+        self.files=OrderedDict()
+    def get(self,url,digest,deadline=None):
+        key=(url,digest)
+        if key in self.files:
+            self.files.move_to_end(key)
+            return self.files[key]
+        while len(self.files)>=2:
+            _,old=self.files.popitem(last=False);old.unlink()
+        if shutil.disk_usage(self.root).free<MAX_ARCHIVE_ASSET_BYTES+2_000_000_000:
+            raise ValueError("insufficient bounded archive cache disk")
+        target=self.root/(digest+".tar")
+        download_archive_asset(url,digest,target,deadline)
+        self.files[key]=target
+        return target
+    def close(self):
+        for path in self.files.values():path.unlink(missing_ok=True)
+        self.files.clear()
+
 @contextmanager
-def original(root, record):
+def original(root, record, archive_cache=None, deadline=None):
     """Read a cached/released original, or fetch the exact archived git blob."""
-    if (root/record["raw_file"]).is_file() or record.get("release_asset_url"):
+    if (root/record["raw_file"]).is_file():
         with npx.original_stream(root,record) as source:
             yield source
+        return
+    if record.get("release_asset_url"):
+        if archive_cache is None:
+            with npx.original_stream(root,record) as source:
+                yield source
+        else:
+            path=archive_cache.get(record["release_asset_url"],record["release_asset_sha256"],deadline)
+            with tarfile.open(path) as archive:
+                member=archive.extractfile(record["raw_file"])
+                if member is None: raise ValueError("SEC submission missing from verified release shard")
+                with member,gzip.GzipFile(fileobj=member,mode="rb") as source:
+                    yield source
         return
     raw_path=PurePosixPath(record["raw_file"])
     if raw_path.is_absolute() or ".." in raw_path.parts:
@@ -165,7 +234,7 @@ def original(root, record):
         with gzip.GzipFile(fileobj=raw,mode="rb") as source:
             yield source
 
-def stage_originals(root, entries, baseline_done, cache, max_bytes, deadline):
+def stage_originals(root, entries, baseline_done, cache, max_bytes, deadline, archive_cache):
     """Group by immutable release asset; extract each archive once within a disk cap."""
     cache.mkdir(parents=True,exist_ok=True)
     grouped={}
@@ -179,8 +248,8 @@ def stage_originals(root, entries, baseline_done, cache, max_bytes, deadline):
             break
         wanted={r["raw_file"]:(a,r) for a,r in items}
         try:
-            payload=sec_history.release_bytes(*key)
-            with tarfile.open(fileobj=io.BytesIO(payload)) as archive:
+            path=archive_cache.get(*key,deadline=deadline)
+            with tarfile.open(path) as archive:
                 for member in archive:
                     if member.name not in wanted or not member.isfile(): continue
                     a,r=wanted.pop(member.name)
@@ -200,9 +269,16 @@ def stage_originals(root, entries, baseline_done, cache, max_bytes, deadline):
                     count+=1
                     if time.monotonic()>=deadline: break
         except Exception as e:
+            if time.monotonic()>=deadline:
+                break  # budget expiration is a deferral, not a source failure
             failures[key[0]]=str(e)[:400]
             print(json.dumps({"archive_prefetch_hold":key[0],"error":str(e)[:400]}),flush=True)
     return {"cached_originals":count,"cached_bytes":used,"failed_archive_assets":failures}
+
+def retryable_error(error,attempts):
+    text=error.lower()
+    return (attempts<3 and any(term in text for term in ("timeout","timed out","connection","http error 5","http error 429","archive prefetch failed"))
+            and not any(term in text for term in ("checksum","reconcile","unsafe xml","immutable")))
 
 def queue(db, entries, retry_errors=False):
     done={r[0] for r in db.execute("SELECT accession FROM filings")}
@@ -212,11 +288,11 @@ def queue(db, entries, retry_errors=False):
     # never enter annual analytics without a separately reviewed correction.
     return sorted(((a,r) for a,r in entries.items()
                    if r["status"]=="archived" and a not in done
-                   and (a not in failures or (retry_errors and failures[a][0]<3 and any(term in failures[a][1].lower() for term in ("timeout","timed out","connection","http error 5","http error 429","archive prefetch failed")) and not any(term in failures[a][1].lower() for term in ("checksum","reconcile","unsafe xml","immutable"))))),
+                   and (a not in failures or (retry_errors and retryable_error(failures[a][1],failures[a][0])))),
                   key=lambda ar:(not ("2026-07-01"<=ar[1]["filing_date"]<="2026-09-30"),
                                  ar[1].get("release_asset_url",""),ar[0]))
 
-def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=None):
+def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=None, archive_cache=None):
     start=time.monotonic()
     attempted=success=0
     for a,r in queue(db,entries,retry_errors)[:max_new]:
@@ -226,9 +302,11 @@ def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=No
         try:
             if failed_assets and r.get("release_asset_url") in failed_assets and not (root/r["raw_file"]).is_file():
                 raise ValueError("archive prefetch failed: "+failed_assets[r["release_asset_url"]])
-            with original(root,r) as source:
+            with original(root,r,archive_cache,deadline) as source:
                 success+=int(npx.ingest_stream(db,a,source))
         except Exception as exc:
+            if isinstance(exc,TimeoutError) and time.monotonic()>=deadline:
+                break  # no deterministic ingestion error on a time-budget deferral
             with db:
                 db.execute("""INSERT INTO ingestion_errors VALUES(?,?,?,1) ON CONFLICT(accession)
                    DO UPDATE SET attempted_at=excluded.attempted_at,error=excluded.error,attempts=attempts+1""",
@@ -303,14 +381,36 @@ def main():
         groups[partition(r["cik"])][a]=r
     args.out.mkdir(parents=True,exist_ok=True)
     resume_assets=set()
+    resume_manifests={}
     if args.resume_release:
         resume_assets={a["name"] for a in json.loads(gh("release","view",args.resume_release,"--json","assets"))["assets"]}
+        resume_dir=args.out/"resume-manifests"
+        resume_dir.mkdir(exist_ok=True)
+        if any(x.startswith("npx-p") and x.endswith(".json") for x in resume_assets):
+            gh("release","download",args.resume_release,"--pattern","npx-p*.json","--dir",resume_dir)
+        for i in range(args.partition_start,args.partition_stop):
+            name=f"npx-p{i:02d}.json"
+            if name in resume_assets and f"npx-p{i:02d}.sqlite.gz" in resume_assets:
+                previous=json.loads((resume_dir/name).read_text())
+                if previous["partition"]!=i or previous["baseline_sha256"]!=args.baseline_sha256:
+                    raise ValueError("resume manifest identity mismatch")
+                resume_manifests[i]=previous
     deadline=time.monotonic()+args.seconds
     summaries=[]
+    archive_cache=ReleaseArchiveCache(args.out/"archive-cache")
     cache_report={"cached_originals":0,"cached_bytes":0,"failed_archive_assets":{}}
-    selected={a:r for i in range(args.partition_start,args.partition_stop) for a,r in groups[i].items()}
+    selected={}
+    for i in range(args.partition_start,args.partition_stop):
+        existing=resume_manifests.get(i)
+        if existing and existing["inventory_fingerprint"]==inventory_fingerprint(groups[i]) and existing["unattempted_archived"]==0:
+            # Exact inventory already attempted: prefetch only eligible error accessions,
+            # not every successful original again. The DB is still verified on resume.
+            retry={a for a,e,attempts in existing["error_detail"] if args.retry_errors and retryable_error(e,attempts)}
+            selected.update((a,r) for a,r in groups[i].items() if a in retry)
+        else:
+            selected.update(groups[i])
     if args.cache_bytes>0 and args.cache_seconds>0:
-        cache_report=stage_originals(args.archive_root,selected,baseline_done,args.out/"raw-cache",args.cache_bytes,min(deadline,time.monotonic()+args.cache_seconds))
+        cache_report=stage_originals(args.archive_root,selected,baseline_done,args.out/"raw-cache",args.cache_bytes,min(deadline,time.monotonic()+args.cache_seconds),archive_cache)
         print(json.dumps({"prefetch":cache_report}),flush=True)
     for i in range(args.partition_start,args.partition_stop):
         if time.monotonic()>=deadline or shutil.disk_usage(args.out).free<2_000_000_000:
@@ -321,15 +421,14 @@ def main():
         resume_json=stem+".json"
         resume_gzip=stem+".sqlite.gz"
         if args.resume_release and {resume_json,resume_gzip}<=resume_assets:
-            gh("release","download",args.resume_release,"--pattern",resume_json,"--dir",args.out)
-            previous=json.loads((args.out/resume_json).read_text())
+            previous=resume_manifests[i]
             gh("release","download",args.resume_release,"--pattern",resume_gzip,"--dir",args.out)
             db,counts=recover_shard(path,args.out/resume_gzip,previous,entries,i,args.baseline_sha256)
             (args.out/resume_gzip).unlink()
         else:
             db,counts=seed_shard(path,args.baseline,entries,i)
         shard_deadline=min(deadline,time.monotonic()+args.per_partition_seconds) if args.per_partition_seconds>0 else deadline
-        progress=process(db,entries,args.archive_root,shard_deadline,args.max_new_per_partition,args.retry_errors,cache_report["failed_archive_assets"])
+        progress=process(db,entries,args.archive_root,shard_deadline,args.max_new_per_partition,args.retry_errors,cache_report["failed_archive_assets"],archive_cache)
         report,compressed,manifest=checkpoint(db,path,entries,i,args.source_commit,args.archive_commit,args.baseline_sha256,counts,progress)
         # Retain each independently verified shard before proceeding. No replacement
         # of a prior release asset and no single monolithic database size ceiling.
@@ -339,6 +438,7 @@ def main():
             path.unlink()
         summaries.append({k:report[k] for k in ("partition","archive_inventory","archived","unarchived","filings","proposals","vote_splits","annual_votes","unattempted_archived","held_error_accessions","filing_states","vote_metric_coverage","baseline_preserved","gzip_sha256","database_sha256","gzip_bytes","progress")})
         print(json.dumps(summaries[-1]),flush=True)
+    archive_cache.close()
     manifest={"partition_count":PARTITIONS,"archive_commit":args.archive_commit,"source_commit":args.source_commit,
               "baseline_sha256":args.baseline_sha256,"baseline_counts":baseline_counts,
               "catalogue_accessions":len(source),"catalogue_archived":sum(r["status"]=="archived" for r in source.values()),
