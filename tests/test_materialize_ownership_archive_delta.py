@@ -312,12 +312,32 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             root = Path(path)
             after, shards = write_archive(root, raw)
             first, second = root / "first", root / "second"
-            receipt = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, first)
+            observations = {
+                "collection": "security_issuer_observations",
+                "records": [{
+                    "security_id": "cusip:" + CUSIP,
+                    "entity_id": "cik:0001418135",
+                    "observed_on": "2026-03-31",
+                    "source": "fixture/issuer-observations",
+                    "resolution_status": "observed_mapping_only",
+                }],
+            }
+            identity = root / "identity.json"
+            identity.write_text(json.dumps(observations))
+            identity_pin = sha256(identity.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "issuer observations do not match"):
+                stage({}, after, shards, "2025-12-31", {PORTFOLIO}, first,
+                      issuer_observations=(identity, "0" * 64))
+            self.assertFalse(first.exists())
+            receipt = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, first,
+                            issuer_observations=(identity, identity_pin))
             pin = receipt["snapshot_manifest_sha256"]
             archived_evidence = (first / "archive-source-evidence.json").read_bytes()
             self.assertEqual(sha256(archived_evidence).hexdigest(), receipt["archive_source_evidence_sha256"])
             signed = json.loads(archived_evidence)
             self.assertEqual(signed["snapshot_manifest_sha256"], pin)
+            self.assertEqual(signed["issuer_observations_sha256"], identity_pin)
+            self.assertEqual(receipt["issuer_observations_sha256"], identity_pin)
             self.assertEqual(signed["filing_evidence"][ACCESSION]["source_sha256"], after[ACCESSION]["sha256"])
             self.assertEqual(receipt["inserted_by_family"], {"firm": 1})
             self.assertEqual(receipt["unchanged_on_replay"], {"firm": 1})
@@ -332,7 +352,10 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             with open_snapshot_reader(first, pin) as db:
                 actual = db.execute("SELECT filing_date,report_date,source_position_count FROM filings").fetchone()
                 self.assertEqual(tuple(map(str, actual)), ("2026-05-28", PORTFOLIO, "1"))
-            replay = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, second, first, pin)
+                mapping = db.execute("SELECT security_id, issuer_id, resolution_status FROM issuer_observations").fetchall()
+                self.assertEqual(mapping, [("cusip:" + CUSIP, "cik:0001418135", "observed_mapping_only")])
+            replay = stage({}, after, shards, "2025-12-31", {PORTFOLIO}, second, first, pin,
+                           issuer_observations=(identity, identity_pin))
             self.assertEqual(replay["snapshot_manifest_sha256"], pin)
             self.assertEqual(replay["inserted_by_family"], {"firm": 0})
             self.assertEqual(replay["unchanged_on_replay"], {"firm": 1})

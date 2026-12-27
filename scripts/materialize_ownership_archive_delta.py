@@ -16,7 +16,7 @@ from time import perf_counter
 from xml.etree import ElementTree
 
 from build_identity_master import cusip_valid
-from ownership_store import export_snapshot, filing_totals, load_filing, open_store, revision_query
+from ownership_store import export_snapshot, filing_totals, load_filing, load_issuer_observations, open_store, revision_query
 from reconcile_ownership_archive_dates import reconcile
 from restore_ownership_snapshot import restore_snapshot
 from sec_history import documents, field, normalize
@@ -331,7 +331,12 @@ def snapshot_acceptance_coverage(db):
 
 
 def stage(before, after, shards, start, periods, output, base=None, base_pin=None, *,
-          max_filings=None, max_position_rows=None, input_ledger_sha256=None):
+          max_filings=None, max_position_rows=None, input_ledger_sha256=None, issuer_observations=None):
+    if issuer_observations is not None:
+        identity_path, identity_pin = issuer_observations
+        identity_bytes = Path(identity_path).read_bytes()
+        if not re.fullmatch(r"[0-9a-f]{64}", identity_pin) or sha256(identity_bytes).hexdigest() != identity_pin:
+            raise ValueError("issuer observations do not match the reviewed SHA-256")
     for name, limit in (("max_filings", max_filings), ("max_position_rows", max_position_rows)):
         if limit is not None and (type(limit) is not int or limit < 1):
             raise ValueError(f"{name} must be a positive integer")
@@ -405,6 +410,10 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                             evidence[accession]["firm_cover"] = cover
             if not evidence:
                 raise ValueError("the archive delta contains no selected priority filings")
+            if issuer_observations is not None:
+                identity_input = root / "issuer-observations.json"
+                identity_input.write_bytes(identity_bytes)
+                load_issuer_observations(db, identity_input)
             snapshot = root / "verified"
             export_snapshot(db, snapshot)
         manifest_pin = sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
@@ -437,6 +446,8 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             "filing_evidence": evidence, "unresolved_portfolio_dates": holds,
             "unresolved_filing_chronology": chronology, "unresolved_position_identity": identity_holds,
         }
+        if issuer_observations is not None:
+            provenance["issuer_observations_sha256"] = identity_pin
         provenance_bytes = (json.dumps(provenance, sort_keys=True, indent=2) + "\n").encode()
         (snapshot / "archive-source-evidence.json").write_bytes(provenance_bytes)
         snapshot.rename(output)
@@ -449,6 +460,8 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
             "archive_source_evidence_sha256": sha256(provenance_bytes).hexdigest(),
             "snapshot_acceptance_coverage": acceptance,
             "elapsed_seconds": round(perf_counter() - started, 3), "filing_evidence": evidence}
+    if issuer_observations is not None:
+        receipt["issuer_observations_sha256"] = identity_pin
     if max_filings is not None or max_position_rows is not None:
         receipt["batch_bounds"] = {"max_filings": max_filings, "max_position_rows": max_position_rows,
                                    "selected_filings": selected_filings, "source_position_rows": position_rows}
@@ -467,6 +480,8 @@ def main():
     parser.add_argument("--base-manifest-sha256")
     parser.add_argument("--max-filings", type=int, help="maximum priority accessions allowed in this batch")
     parser.add_argument("--max-position-rows", type=int, help="maximum source positions allowed in this batch")
+    parser.add_argument("--issuer-observations", nargs=2, metavar=("FILE", "SHA256"),
+                        help="reviewed identity master observations to include in the archive snapshot")
     args = parser.parse_args()
     if (args.base_snapshot is None) != (args.base_manifest_sha256 is None):
         parser.error("base snapshot and manifest SHA-256 must be supplied together")
@@ -489,7 +504,7 @@ def main():
                    args.from_portfolio_date.isoformat(), {day.isoformat() for day in args.portfolio_date},
                    args.output, args.base_snapshot, args.base_manifest_sha256,
                    max_filings=args.max_filings, max_position_rows=args.max_position_rows,
-                   input_ledger_sha256=ledger_pins)
+                   input_ledger_sha256=ledger_pins, issuer_observations=args.issuer_observations)
     result["input_ledger_sha256"] = ledger_pins
     print(json.dumps(result, default=str, sort_keys=True, indent=2))
 
