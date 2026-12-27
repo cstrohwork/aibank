@@ -28,6 +28,7 @@ jobs:
             /scripts/sec_history.py
             /tests/test_npx_*.py
             /tests/npx_browser_response.py
+            /tests/npx_full_range_browser_acceptance.py
             /tests/fixtures/
             /CapitalSignal/corpgov/
             /CapitalSignal/validation/npx-serving-resume.json
@@ -69,11 +70,23 @@ jobs:
           gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "N-PX read-only serving candidate $GITHUB_RUN_ID" --notes "Nonproduction immutable range assets from separately read-back accepted predecessor. No hosting or production modification. Independent range/readback and release authorization required."
           python scripts/npx_serving_release.py --accepted-receipt CapitalSignal/validation/npx-v2-full-independent-acceptance.json --release-metadata candidate/predecessor-assets.json --out candidate --seconds 9000 --spool-budget 6000000000 --release-tag "$TAG"
           gh release view "$TAG" --json url,assets
+      - name: Actual Chromium full range candidate acceptance on loopback
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$CHROME" --version
+          python -m pip install --quiet --retries 1 --timeout 30 'playwright==1.62.0'
+          python tests/npx_full_range_browser_acceptance.py --packs candidate --accepted CapitalSignal/validation/npx-v2-full-independent-acceptance.json --chrome "$CHROME" --out candidate/npx-serving-browser-qa.json
+          TAG="npx-serving-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release upload "$TAG" candidate/npx-serving-browser-qa.json
       - name: Retain diagnostics only
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: npx-serving-candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
-          path: candidate/serving-index.json
+          path: |
+            candidate/serving-index.json
+            candidate/npx-serving-browser-qa.json
           if-no-files-found: ignore
           retention-days: 3

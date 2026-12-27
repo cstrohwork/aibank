@@ -1,0 +1,6600 @@
+{
+  "scope": "Actual independently read-back successor raw/reader SQLite quartets only; partial roster, not full candidate acceptance or hosted coverage",
+  "prior_run_id": 52145596191,
+  "release_tag": "npx-partition-candidate-52145596191-1",
+  "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+  "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "partitions_verified": 55,
+  "missing_partitions": [
+    54,
+    55,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "raw_counts": {
+    "archive_inventory": 10574,
+    "filings": 10211,
+    "proposals": 16378226,
+    "vote_splits": 16190367,
+    "proposal_series": 14697789,
+    "proposal_categories": 16877249,
+    "annual_votes": 6585742,
+    "ingestion_errors": 363
+  },
+  "reader_counts": {
+    "proposal": 6585742,
+    "category": 6751314,
+    "classification": 13312137,
+    "security_summary": 1120236,
+    "investor_summary": 3740,
+    "topic_summary": 1948424,
+    "sources": 3740,
+    "filing_disposition": 10574,
+    "entity_directory": 556646
+  },
+  "baseline_exact_partial": {
+    "filings": 98,
+    "proposals": 322983,
+    "vote_splits": 365421,
+    "proposal_categories": 329626,
+    "proposal_series": 307970,
+    "proposal_managers": 0,
+    "ingestion_errors": 3
+  },
+  "per_partition_receipts": [
+    {
+      "raw_counts": {
+        "archive_inventory": 195,
+        "filings": 189,
+        "proposals": 211800,
+        "vote_splits": 198617,
+        "proposal_series": 178987,
+        "proposal_categories": 219642,
+        "annual_votes": 103464,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 103464,
+        "category": 107649,
+        "classification": 208334,
+        "security_summary": 24867,
+        "investor_summary": 61,
+        "topic_summary": 38549,
+        "sources": 61,
+        "filing_disposition": 195,
+        "entity_directory": 10742
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 173,
+        "KDP": 86
+      },
+      "raw_inventory_fingerprint": "c3c466c4c1fc3e0826b77f2ece2830e1666462ced7f1bc35f31d7c932b720dab",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          189
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          98
+        ],
+        [
+          "parsed",
+          91
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          185155
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          6122
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20523
+        ]
+      ],
+      "partition": 0,
+      "raw_manifest_sha256": "1ab8f1c7d1fe808603fa3d0f56b8dbc0ef4d38afa083e1dfadcb6a92a84a46c4",
+      "reader_manifest_sha256": "025c15a61c5947b759bbcab6abb5feb739b0389dc8a233b872801be298d7b545",
+      "raw_database_sha256": "ffbe70b687ac9133eef2c32c98e58e3e292af46c2a9ea4e02c30438031c7937b",
+      "reader_database_sha256": "79ff8f2b33bc1e291809250d8899bfa93f9ea7aa3efc5cee56e0018eee229fc7",
+      "raw_gzip_sha256": "a1cd32ae163a2ac636fccc3e820ff495683e2f03e0a975d5dde16f3d303ebcfe",
+      "reader_gzip_sha256": "8bd346adf5b36c366aec5482799445ceda2a4b266e2e1b8b68a43c12d9c75dc9",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 195,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 5.44,
+        "KDP": 1.947
+      },
+      "verification_seconds": 42.427
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 189,
+        "filings": 178,
+        "proposals": 201457,
+        "vote_splits": 197850,
+        "proposal_series": 179614,
+        "proposal_categories": 208937,
+        "annual_votes": 153763,
+        "ingestion_errors": 11
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 153763,
+        "category": 158909,
+        "classification": 307702,
+        "security_summary": 15460,
+        "investor_summary": 59,
+        "topic_summary": 37814,
+        "sources": 59,
+        "filing_disposition": 189,
+        "entity_directory": 9669
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 358,
+        "KDP": 20
+      },
+      "raw_inventory_fingerprint": "3c88e2d0efa73b76ac1c5c8656da44d8af0e8dcf1e0e9ea8753f64d6ccec51aa",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          182
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          105
+        ],
+        [
+          "parsed",
+          73
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          189513
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          131
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          11812
+        ]
+      ],
+      "partition": 1,
+      "raw_manifest_sha256": "37e5894430b743b7893b939fb5e5f401b8204cde5c3400bd0a24872b950d3075",
+      "reader_manifest_sha256": "9258daa5dca69beb89f5c6b930774d4ce4a59883f24ae33879904abc753fea43",
+      "raw_database_sha256": "c465358162c385908614a4523d6e92595337026159ceadce27933dc20d68027f",
+      "reader_database_sha256": "7be7c58080e1a2ddda06ce20a805f482aa8a572f7605a6a3b2aa32839304a2ab",
+      "raw_gzip_sha256": "f7fc5c4a79f7a2c1487ddbc5f438f2ddae5bbfd6967c4780e7666d79756ffda8",
+      "reader_gzip_sha256": "1c752fe98b3bfc6466f143438a0754b850557a46d700c33ec7eef966d941ab26",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 189,
+      "unarchived": 0,
+      "held_error_accessions": 11,
+      "query_ms_single_shard": {
+        "NVDA": 2.327,
+        "KDP": 1.035
+      },
+      "verification_seconds": 45.743
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 179,
+        "filings": 170,
+        "proposals": 310907,
+        "vote_splits": 389330,
+        "proposal_series": 290260,
+        "proposal_categories": 317816,
+        "annual_votes": 39553,
+        "ingestion_errors": 9
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 39553,
+        "category": 40647,
+        "classification": 81216,
+        "security_summary": 13067,
+        "investor_summary": 67,
+        "topic_summary": 18687,
+        "sources": 67,
+        "filing_disposition": 179,
+        "entity_directory": 9378
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 126,
+        "KDP": 6
+      },
+      "raw_inventory_fingerprint": "e76f4553199e6d8211358d8aed1802c6790f39d9f35538955bc22883a6b3d3fe",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          166
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          5
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          89
+        ],
+        [
+          "parsed",
+          81
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          440
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1300
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          295985
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          548
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          12634
+        ]
+      ],
+      "partition": 2,
+      "raw_manifest_sha256": "846ddb8d6932b7381d9d039616a7b1cc785b05d8bdf95a1730ecae1db4412985",
+      "reader_manifest_sha256": "7c27bca80224556a9c71bb6eb3f6a3c591414fc23e9e7068578aa8d9fef1695f",
+      "raw_database_sha256": "9c6c4de68ad42d42086568a48552378d00710e730579f641ea1127f6a48a01db",
+      "reader_database_sha256": "326898b24f35c1350008ee3ebb82f142abce59118793dae205deb24c487d8395",
+      "raw_gzip_sha256": "70dc8dd561ac86e26e8f1c78e3f293b4b2ec9fd394cf5348344061a0f8990253",
+      "reader_gzip_sha256": "c9132bbaac568798e011e260d358529fb54a96278a2ee1e33fe0866e300c1911",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 179,
+      "unarchived": 0,
+      "held_error_accessions": 9,
+      "query_ms_single_shard": {
+        "NVDA": 3.296,
+        "KDP": 0.906
+      },
+      "verification_seconds": 39.821
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 192,
+        "filings": 181,
+        "proposals": 152982,
+        "vote_splits": 144172,
+        "proposal_series": 122308,
+        "proposal_categories": 157263,
+        "annual_votes": 149966,
+        "ingestion_errors": 11
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 149966,
+        "category": 154230,
+        "classification": 300964,
+        "security_summary": 23842,
+        "investor_summary": 74,
+        "topic_summary": 49599,
+        "sources": 74,
+        "filing_disposition": 192,
+        "entity_directory": 9585
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 406,
+        "KDP": 129
+      },
+      "raw_inventory_fingerprint": "5be10438809f7f135265bc1e5c654e32d078560c99fa72f393e2e00ee89070cf",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          180
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          98
+        ],
+        [
+          "parsed",
+          83
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          12
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          129369
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          23601
+        ]
+      ],
+      "partition": 3,
+      "raw_manifest_sha256": "52c192a4a8a694dece2269980f918241303fea78a436f6bbd4246573d52dca55",
+      "reader_manifest_sha256": "b6ef430baedf2ebf43102354ac442265de1be418a7e5078fd914a92c2c45e1c3",
+      "raw_database_sha256": "593d83e3b1145c52cd9e338c08634af4c7bd2ed8b14add386657ba71d0ab60f4",
+      "reader_database_sha256": "26c22ec0e5d16f4f738625ef16618ee8a5cbaf89d7ae1ecc44413bbfcd6dd8ac",
+      "raw_gzip_sha256": "cbd991cfbb4d5d645501bb46a015b9271b539265354c60f8ca74e6b658a2bb70",
+      "reader_gzip_sha256": "ab1923d9bee36a8bd801c873e9799059af0b29043e756b652f6282eb1220066c",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 192,
+      "unarchived": 0,
+      "held_error_accessions": 11,
+      "query_ms_single_shard": {
+        "NVDA": 2.066,
+        "KDP": 1.907
+      },
+      "verification_seconds": 48.308
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 254,
+        "filings": 246,
+        "proposals": 303829,
+        "vote_splits": 311846,
+        "proposal_series": 261612,
+        "proposal_categories": 308970,
+        "annual_votes": 164104,
+        "ingestion_errors": 8
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 164104,
+        "category": 166847,
+        "classification": 328754,
+        "security_summary": 22850,
+        "investor_summary": 75,
+        "topic_summary": 48601,
+        "sources": 75,
+        "filing_disposition": 254,
+        "entity_directory": 8482
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 611,
+        "KDP": 57
+      },
+      "raw_inventory_fingerprint": "90f0d4e2a12afb375166f7a9490b4e15ef50e9c1563a8be76cfd33004da50c14",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          242
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          137
+        ],
+        [
+          "parsed",
+          109
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1135
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          986
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          264581
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          37127
+        ]
+      ],
+      "partition": 4,
+      "raw_manifest_sha256": "4d00e542f58fcbc46a45281ec75946c8712d8ace154e6f767beab15c30ed0732",
+      "reader_manifest_sha256": "db104bcda85b0487444cfcd60342a393c08e8f55cc02eea0198e5f3cb56ce65d",
+      "raw_database_sha256": "109bc915af4a7db0b79f2022dd3bacf1e6712e777a9c582c4e0e4c7edaf1bc59",
+      "reader_database_sha256": "a2a04eab766d3c348e76f7baa36935d970a6080650fe14bae13fbbce6fe0e019",
+      "raw_gzip_sha256": "8f007bd77e3ced2209b3209e2880e8069a70e30fa79653393e6a448cb2b7483e",
+      "reader_gzip_sha256": "d67d1a6fdb9e2a32b25f58eec93780b2aa9dd5407f7c03b734832e84c0f68d6a",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 254,
+      "unarchived": 0,
+      "held_error_accessions": 8,
+      "query_ms_single_shard": {
+        "NVDA": 8.247,
+        "KDP": 1.47
+      },
+      "verification_seconds": 59.634
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 202,
+        "filings": 198,
+        "proposals": 208391,
+        "vote_splits": 195270,
+        "proposal_series": 175170,
+        "proposal_categories": 214367,
+        "annual_votes": 83437,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 83437,
+        "category": 86144,
+        "classification": 167528,
+        "security_summary": 23287,
+        "investor_summary": 74,
+        "topic_summary": 34933,
+        "sources": 74,
+        "filing_disposition": 202,
+        "entity_directory": 11024
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 198,
+        "KDP": 49
+      },
+      "raw_inventory_fingerprint": "4a8eefcf0f441641f15d0f412073180977d2510094f27d7617dd8a1a3dfce3e2",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          197
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          111
+        ],
+        [
+          "parsed",
+          87
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          183293
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          1169
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          23929
+        ]
+      ],
+      "partition": 5,
+      "raw_manifest_sha256": "6cb2e30b2d2b47ca7525d17381990e5ef78fadbeaf97ccf0e9ea348f9df39b58",
+      "reader_manifest_sha256": "be0137b6776145a075657e7cc46d0481c8a0130173b51e592181f34aac2cc425",
+      "raw_database_sha256": "b0fbc70385967d8bde47d18c01c401b6fa2013ca7c437b7ba6243354042f8a67",
+      "reader_database_sha256": "3d441dd0aeead5c5bb8e4d42e51f46e948c4869d9c4d64595bd78b3721123864",
+      "raw_gzip_sha256": "58bfbcbfbe3465439865ac74406e74289a9678e76452d94b5dd815510f7a0549",
+      "reader_gzip_sha256": "1f1117f0a3f5a65786dd230a4e0f5427c62beeea341ac91b028825383676444e",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 202,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 1.534,
+        "KDP": 1.309
+      },
+      "verification_seconds": 37.737
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 189,
+        "filings": 176,
+        "proposals": 95826,
+        "vote_splits": 94677,
+        "proposal_series": 71480,
+        "proposal_categories": 99449,
+        "annual_votes": 74830,
+        "ingestion_errors": 13
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 1890,
+        "vote_splits": 1842,
+        "proposal_categories": 1890,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "reader_counts": {
+        "proposal": 74830,
+        "category": 77976,
+        "classification": 149823,
+        "security_summary": 18573,
+        "investor_summary": 56,
+        "topic_summary": 28478,
+        "sources": 56,
+        "filing_disposition": 189,
+        "entity_directory": 7936
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 156,
+        "KDP": 25
+      },
+      "raw_inventory_fingerprint": "422f9c5c275e1cacd5d70f86ae82b69c8fe1ce9b0cdfcab6466f5fee31fc886d",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          180
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          96
+        ],
+        [
+          "parsed",
+          80
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          74836
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          11
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20979
+        ]
+      ],
+      "partition": 6,
+      "raw_manifest_sha256": "91210e8558c802fb32a705effd260f6811cf4a52591a53ef5c33abbfd579e862",
+      "reader_manifest_sha256": "96efd96bd317b12ae4e2d557a20b567a918c69aa2bfb9104be6ec5bb89b45a0c",
+      "raw_database_sha256": "a05da017efd76863d1f8bfc6dd0b74c7b5f8d34ac240c5c3ebf8bc9838167b9a",
+      "reader_database_sha256": "c9d8e1e945e2ce4111e68af7b04f1ce47bcfdf264da171743b0f5b8949bc89d5",
+      "raw_gzip_sha256": "4267f1c3ef06913dc06aa0cccdaebfe1dd49007d4e0e68f6180dd0eac7629f22",
+      "reader_gzip_sha256": "4bc283f38ffee63bec29ec67c39b1f277cfd2d6fc62ab6861ab37f7806398f4b",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 189,
+      "unarchived": 0,
+      "held_error_accessions": 13,
+      "query_ms_single_shard": {
+        "NVDA": 4.894,
+        "KDP": 3.114
+      },
+      "verification_seconds": 36.786
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 188,
+        "filings": 185,
+        "proposals": 143380,
+        "vote_splits": 140603,
+        "proposal_series": 108959,
+        "proposal_categories": 145547,
+        "annual_votes": 135134,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 135134,
+        "category": 137124,
+        "classification": 270813,
+        "security_summary": 22857,
+        "investor_summary": 75,
+        "topic_summary": 39586,
+        "sources": 75,
+        "filing_disposition": 188,
+        "entity_directory": 7676
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 300,
+        "KDP": 78
+      },
+      "raw_inventory_fingerprint": "2ddafe2f02d199b2619d4ba54d077fc9e733e1b601a291ca96d7b5d5fcfa956a",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          182
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          104
+        ],
+        [
+          "parsed",
+          81
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          291
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          112161
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          3312
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          27616
+        ]
+      ],
+      "partition": 7,
+      "raw_manifest_sha256": "51f0f36551d259a17fae7597f4faa66cbef659ad613abe1ecf38333e4abf3c78",
+      "reader_manifest_sha256": "1624767a352386ab98799e4636b258b9184aedaed93613e2b5d0404cc70d34c4",
+      "raw_database_sha256": "c40b1eb5924e25484be8f82c655df51f8bb99ea86e93356fa510c92dcf292436",
+      "reader_database_sha256": "c7ac2096574267069999c1872d43e5ba6fce6a0703e70177182486d77df8b891",
+      "raw_gzip_sha256": "a804a4744568905dcd282097f292b40f6d7373af6a80c9993655a817681d225d",
+      "reader_gzip_sha256": "d111510061e4d0c7149dce2025c21fcc58ff7f60b4a5702c0c9546a5c49a8541",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 188,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 2.053,
+        "KDP": 2.172
+      },
+      "verification_seconds": 52.486
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 203,
+        "filings": 194,
+        "proposals": 137474,
+        "vote_splits": 134840,
+        "proposal_series": 100536,
+        "proposal_categories": 139248,
+        "annual_votes": 94563,
+        "ingestion_errors": 9
+      },
+      "baseline_exact": {
+        "filings": 14,
+        "proposals": 3181,
+        "vote_splits": 1190,
+        "proposal_categories": 3181,
+        "proposal_series": 3181,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 94563,
+        "category": 95701,
+        "classification": 189333,
+        "security_summary": 17157,
+        "investor_summary": 67,
+        "topic_summary": 26184,
+        "sources": 67,
+        "filing_disposition": 203,
+        "entity_directory": 7096
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 223,
+        "KDP": 82
+      },
+      "raw_inventory_fingerprint": "8bd82726b8f5fd2f9a9b0d2559a007377e71d000016cd5ff5955e373716d6694",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          194
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          107
+        ],
+        [
+          "parsed",
+          87
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          483
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          107189
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          783
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          29019
+        ]
+      ],
+      "partition": 8,
+      "raw_manifest_sha256": "61069b10c05a1ad050d0110f14fed7592a9a6e353838c457a336b49fb892c1f4",
+      "reader_manifest_sha256": "c9c741c5d9dbe859fe612e75585e7f68d51cb1aa7dd62a6fec173a73500c5421",
+      "raw_database_sha256": "39120dd7fc619fda48b7e97996c22573f28e67c71edb793919709c0da026412a",
+      "reader_database_sha256": "2d2c1efb51aa1c39ae3c6f9ff8f23849cc09f64660f1ee3b5572ba330f507292",
+      "raw_gzip_sha256": "bd7eed5ff54ac8e8304489fd58be9fe0e45a36058c7d4a933ac8839883a9c21c",
+      "reader_gzip_sha256": "4490823a55b483799741d3d3d22396a593f188361542d49a3b0e661e57a43c58",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 203,
+      "unarchived": 0,
+      "held_error_accessions": 9,
+      "query_ms_single_shard": {
+        "NVDA": 4.994,
+        "KDP": 1.101
+      },
+      "verification_seconds": 43.913
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 169,
+        "filings": 162,
+        "proposals": 71852,
+        "vote_splits": 70061,
+        "proposal_series": 26838,
+        "proposal_categories": 73409,
+        "annual_votes": 68884,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 68884,
+        "category": 70439,
+        "classification": 139885,
+        "security_summary": 21523,
+        "investor_summary": 75,
+        "topic_summary": 28098,
+        "sources": 75,
+        "filing_disposition": 169,
+        "entity_directory": 6549
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 251,
+        "KDP": 31
+      },
+      "raw_inventory_fingerprint": "c5f8759fdfa2c38a2bee3d0a4a39af71495d6cb70643518f3219f1d6f528fe11",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          163
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          83
+        ],
+        [
+          "parsed",
+          79
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          100
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          116
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          30579
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          198
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          40859
+        ]
+      ],
+      "partition": 9,
+      "raw_manifest_sha256": "7eb13db40901d156b8314bfaaaf1f3d0b6d15cd5b907ba7aaea17344b641573b",
+      "reader_manifest_sha256": "fb8c3ef895b270dedb7264e7157e95fee42fb67d3d8f8ece6a0e3912bff265ca",
+      "raw_database_sha256": "30439b46d11d9ea4bef7450b0c1cb45a845c432025ded53032a8c3b489030ef1",
+      "reader_database_sha256": "ac4bcb011eb07ce24eb5b5fb661dc982d9f3f5d55784bf5da98ca88e0a705b06",
+      "raw_gzip_sha256": "f549651f9c3e9e11e565ffef6af6df54ba340c289244e27077620cef67b55073",
+      "reader_gzip_sha256": "430d89eb6ebf8cc303f5e954d22e66b3b7b0e05bb546dc6fbb7a9aeea55e93cb",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 169,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 3.277,
+        "KDP": 2.846
+      },
+      "verification_seconds": 31.141
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 234,
+        "filings": 220,
+        "proposals": 282721,
+        "vote_splits": 280228,
+        "proposal_series": 261382,
+        "proposal_categories": 292229,
+        "annual_votes": 65647,
+        "ingestion_errors": 14
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 65647,
+        "category": 66518,
+        "classification": 132256,
+        "security_summary": 16798,
+        "investor_summary": 64,
+        "topic_summary": 24690,
+        "sources": 64,
+        "filing_disposition": 234,
+        "entity_directory": 12583
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 170,
+        "KDP": 19
+      },
+      "raw_inventory_fingerprint": "9572de24b0c23dc2712885139e49fe3c7c0ca3e97b687cb24080b7527fff6af0",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          220
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          6
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          114
+        ],
+        [
+          "parsed",
+          106
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          72
+        ],
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          85
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          50
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          266581
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          15933
+        ]
+      ],
+      "partition": 10,
+      "raw_manifest_sha256": "19acf5adb2b29942c26ccb5af7b92a7c5cab0c56f183dea50c28d00fe05f0463",
+      "reader_manifest_sha256": "e6c0dc82aa82b5fadc108e37ece07f247209e5850f8a9f3f86ba95ec2499bc6c",
+      "raw_database_sha256": "c91a4e061fdbdaf6a6544c2d400e1a8462f988ffad911a567b7257539d7075d5",
+      "reader_database_sha256": "3ea68c93fa711e6657990b06c016063bd68c89510254bad4331952ead871dc7a",
+      "raw_gzip_sha256": "ffd7f13c8dbd5a15f4b6d45c65bd727e30dcb10ad3813109b9542c8687c85a3c",
+      "reader_gzip_sha256": "672f6b7e8d9da33cd36c8c205dbd61315fe3534f5f0d7141ff0ed57692d602d8",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 234,
+      "unarchived": 0,
+      "held_error_accessions": 14,
+      "query_ms_single_shard": {
+        "NVDA": 3.488,
+        "KDP": 1.367
+      },
+      "verification_seconds": 39.686
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 205,
+        "filings": 197,
+        "proposals": 125947,
+        "vote_splits": 126232,
+        "proposal_series": 91432,
+        "proposal_categories": 128152,
+        "annual_votes": 46150,
+        "ingestion_errors": 8
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 46150,
+        "category": 46835,
+        "classification": 92560,
+        "security_summary": 12753,
+        "investor_summary": 63,
+        "topic_summary": 21188,
+        "sources": 63,
+        "filing_disposition": 205,
+        "entity_directory": 8137
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 155,
+        "KDP": 42
+      },
+      "raw_inventory_fingerprint": "98b834ac60686a14c279b360073945b935f87845090fcca0d00e9e43e8afa4a8",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          190
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          108
+        ],
+        [
+          "parsed",
+          89
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          8061
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          2450
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          96109
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          565
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          18762
+        ]
+      ],
+      "partition": 11,
+      "raw_manifest_sha256": "b15fc9aa40f708dfe10bc08843376e0a9144851578cbe0118d87634fa2d15764",
+      "reader_manifest_sha256": "0d557bd7b298ac13722cbcd62d548d3f79aa886fde0ae31c87d209037311f337",
+      "raw_database_sha256": "ef496faf5e46dfcf52d0afd5f5ca9f1686e8b99931039de524861ce0e7d1c79c",
+      "reader_database_sha256": "9070c5e86e40e3b4c836a2e19f269b8596736e4bd8641123fb329b04f379705e",
+      "raw_gzip_sha256": "27e3304faf6e027c916882e38f3119be48e6297c33ab074502fc2ce2d1b1e325",
+      "reader_gzip_sha256": "e356398529f80a7426370ffc85b1d57c8553039629a5a027c66f70cdf6e16cb6",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 205,
+      "unarchived": 0,
+      "held_error_accessions": 8,
+      "query_ms_single_shard": {
+        "NVDA": 18.68,
+        "KDP": 0.988
+      },
+      "verification_seconds": 30.494
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 192,
+        "filings": 187,
+        "proposals": 586182,
+        "vote_splits": 552245,
+        "proposal_series": 547349,
+        "proposal_categories": 603176,
+        "annual_votes": 369660,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 369660,
+        "category": 380083,
+        "classification": 740326,
+        "security_summary": 32400,
+        "investor_summary": 57,
+        "topic_summary": 75275,
+        "sources": 57,
+        "filing_disposition": 192,
+        "entity_directory": 14928
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 521,
+        "KDP": 173
+      },
+      "raw_inventory_fingerprint": "30636f492c73144c37f1b678add3500b2cc68df522c73ccbd960bb23425162a3",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          186
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          111
+        ],
+        [
+          "parsed",
+          76
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          62
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          547889
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          38231
+        ]
+      ],
+      "partition": 12,
+      "raw_manifest_sha256": "60e12aab89fc68c38d36ffbc64bf45953e15e84ec1aea45eb6d0f0132909068b",
+      "reader_manifest_sha256": "0b7449a44b4795d7554133a01cdff57100532963b92b2e327739a9e2dcb7824e",
+      "raw_database_sha256": "74311da1d9b767186281644e5d476f16bdc558d72ffe30f011b0de54e61ebc71",
+      "reader_database_sha256": "4f352a4ba574a86f53da61d83c7b272a58ac49a6190ab1583e7988791008b9db",
+      "raw_gzip_sha256": "3e1353c62714aa828bac79bc0b301fbe255b6c0603cf0bbdc7167d6786bdb94e",
+      "reader_gzip_sha256": "9d091bb34262d230e477a658d42ebb4ac6110ee2c649562dba818342bc056afe",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 192,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 2.666,
+        "KDP": 1.022
+      },
+      "verification_seconds": 134.894
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 191,
+        "filings": 188,
+        "proposals": 294589,
+        "vote_splits": 292784,
+        "proposal_series": 264443,
+        "proposal_categories": 296016,
+        "annual_votes": 70916,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 70916,
+        "category": 72095,
+        "classification": 143409,
+        "security_summary": 17944,
+        "investor_summary": 69,
+        "topic_summary": 25705,
+        "sources": 69,
+        "filing_disposition": 191,
+        "entity_directory": 7204
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 189,
+        "KDP": 105
+      },
+      "raw_inventory_fingerprint": "d7b907973b0365095d65c1cb20ba4ad5fdc8d21d67f3f48f4e7089940ea95ca1",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          183
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          99
+        ],
+        [
+          "parsed",
+          89
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          128
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          180
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          270194
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          493
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          23594
+        ]
+      ],
+      "partition": 13,
+      "raw_manifest_sha256": "780bfae8d18e5204b78557c98d7650e2c65b071a7df071e188d71658aa2ba199",
+      "reader_manifest_sha256": "44de852252f4fb542470944915c42b922fd76d46d518e0a6a50a80e67b83afa7",
+      "raw_database_sha256": "57f68e34034050a387c06cb72da4eb52679a1df38f8bb2977385ce5b16c54814",
+      "reader_database_sha256": "d17eb9b4004542c55829f1c0196e881c6f29322c5fb14289e7ab5205130e729f",
+      "raw_gzip_sha256": "a8c6bef27f40400e15a2b7580d9ba6b063f904689ab26324943f1b13e84013dc",
+      "reader_gzip_sha256": "a54d164f9d900b7be20ebfcb6d3bace75b295d7a2f6b428f5d20e406780395bc",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 191,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 3.382,
+        "KDP": 0.98
+      },
+      "verification_seconds": 38.825
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 212,
+        "filings": 202,
+        "proposals": 185695,
+        "vote_splits": 183110,
+        "proposal_series": 159369,
+        "proposal_categories": 190076,
+        "annual_votes": 118813,
+        "ingestion_errors": 10
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 118813,
+        "category": 121831,
+        "classification": 238202,
+        "security_summary": 20237,
+        "investor_summary": 74,
+        "topic_summary": 36360,
+        "sources": 74,
+        "filing_disposition": 212,
+        "entity_directory": 8005
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 428,
+        "KDP": 104
+      },
+      "raw_inventory_fingerprint": "c55959e639c256a5c0e5c30653e6a90ec9303dc828bb00127a71b9ecfc5e3726",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          198
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          114
+        ],
+        [
+          "parsed",
+          88
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          167846
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          69
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          17780
+        ]
+      ],
+      "partition": 14,
+      "raw_manifest_sha256": "69e95576c5d30c99ca21f0c96b9fb4b510b72e2b274bc38a986d0c028cebb1c4",
+      "reader_manifest_sha256": "25f92ed5a7a15518821899d60eb4a43da486e47567f243a68f96657aef392081",
+      "raw_database_sha256": "10be8c3195350b80221188e4937ce014c8d293b3e5877ce15d06c7cefa14c9c4",
+      "reader_database_sha256": "f1b1e39fea8db9d8a13237bfbeb84990530038dbb2058d6f3bd6ba54ce6b8a1b",
+      "raw_gzip_sha256": "2cbb6085e02f4cdc799112724c401d7bf2f2237fb26694407e22c51ac2c22ae3",
+      "reader_gzip_sha256": "05ec8e26fafc53545121f0417929306f9bb5b2c6378aadd3fb0cb0b6db8502ee",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 212,
+      "unarchived": 0,
+      "held_error_accessions": 10,
+      "query_ms_single_shard": {
+        "NVDA": 1.953,
+        "KDP": 0.813
+      },
+      "verification_seconds": 46.272
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 203,
+        "filings": 196,
+        "proposals": 747854,
+        "vote_splits": 736880,
+        "proposal_series": 721637,
+        "proposal_categories": 778530,
+        "annual_votes": 65069,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 65069,
+        "category": 66050,
+        "classification": 130346,
+        "security_summary": 13161,
+        "investor_summary": 65,
+        "topic_summary": 22574,
+        "sources": 65,
+        "filing_disposition": 203,
+        "entity_directory": 15581
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 293,
+        "KDP": 32
+      },
+      "raw_inventory_fingerprint": "ba25a5bb129d9abf772c55df23e801280e0f29aa34e860fc7acc73c593e80762",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          197
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          5
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          105
+        ],
+        [
+          "parsed",
+          91
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          15
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          727099
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20740
+        ]
+      ],
+      "partition": 15,
+      "raw_manifest_sha256": "4c1d5151e31a5bdaaedfb73425fa8ed84051522fcd2a30bfe397618414ff2adb",
+      "reader_manifest_sha256": "88ae1ea815df11ba647ed355bf133d201c0c2bc782124f224394c5f8f5142a14",
+      "raw_database_sha256": "8ebd164ac64b46c300fb0e7a3b2737441fc7b4f99c0a7a17d88d44f02cf824bd",
+      "reader_database_sha256": "6d8c78c7477fc4b741b967717d4216f8e5f436d3a1e087fdeb5f9588a9bbee92",
+      "raw_gzip_sha256": "9be0929a3a97333a112da7dd97301ea945e69772baab7022ef69f842b6b39bd4",
+      "reader_gzip_sha256": "649a79602f21d10a5446705f39ddc5b90cfdf7f6415f0e05e069c91a07226e18",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 203,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 1.611,
+        "KDP": 1.165
+      },
+      "verification_seconds": 56.278
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 156,
+        "filings": 152,
+        "proposals": 73787,
+        "vote_splits": 72557,
+        "proposal_series": 53204,
+        "proposal_categories": 74652,
+        "annual_votes": 46687,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 2597,
+        "vote_splits": 2581,
+        "proposal_categories": 2597,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 46687,
+        "category": 47462,
+        "classification": 93660,
+        "security_summary": 10574,
+        "investor_summary": 59,
+        "topic_summary": 18035,
+        "sources": 59,
+        "filing_disposition": 156,
+        "entity_directory": 4265
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 157,
+        "KDP": 28
+      },
+      "raw_inventory_fingerprint": "52b83df58a1785893f6eff42887b673352c31ee5bd803c0e362abb5fce2f9a08",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          150
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          89
+        ],
+        [
+          "parsed",
+          63
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          76
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          64102
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          7
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          9602
+        ]
+      ],
+      "partition": 16,
+      "raw_manifest_sha256": "049865c5d74565f7f345d0e99511e828180fba111a73a9e027216b6260c2bb56",
+      "reader_manifest_sha256": "d2b1181d6edd669164fd291425c19d05f9c8af051a48b396f65cbe62508c99d7",
+      "raw_database_sha256": "f4f3c1a9f7d6705d8dda2eb9ceb6d6739120d320f5f0125365bec325e8c6c306",
+      "reader_database_sha256": "d24cc54b8e64bb1bcf0666daf21e075cab1d8178c62b1a08a4e218aee5fb8a48",
+      "raw_gzip_sha256": "81a249b9c7390c30b22d71581b5606ca6f6ac63a00f5a808a62f70ecd88ddde0",
+      "reader_gzip_sha256": "089d02bc838d44f9ec91ee7bcc96104aa134cf7bf3cbcb36027f41931f149381",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 156,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 20.029,
+        "KDP": 2.703
+      },
+      "verification_seconds": 24.565
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 206,
+        "filings": 203,
+        "proposals": 529048,
+        "vote_splits": 521460,
+        "proposal_series": 510298,
+        "proposal_categories": 560087,
+        "annual_votes": 35712,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 3,
+        "proposals": 52,
+        "vote_splits": 49,
+        "proposal_categories": 52,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 35712,
+        "category": 35876,
+        "classification": 72779,
+        "security_summary": 14067,
+        "investor_summary": 63,
+        "topic_summary": 15337,
+        "sources": 63,
+        "filing_disposition": 206,
+        "entity_directory": 15621
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 69,
+        "KDP": 12
+      },
+      "raw_inventory_fingerprint": "c3e30341060c5618d1891d1de22dcc95908150e1746bd429a326e506a72c6daa",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          202
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          105
+        ],
+        [
+          "parsed",
+          98
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          2
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          512524
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          311
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          16211
+        ]
+      ],
+      "partition": 17,
+      "raw_manifest_sha256": "cebc5dc4dcdba4d7f37170c23f0577e8e6ca5197a9fd460fc188c8886455a1f2",
+      "reader_manifest_sha256": "5cb4b643f4d91ada1d7ce4ca7c4069b670995dab9acfd1ba61f06e2e264e8ce3",
+      "raw_database_sha256": "887e7af40a90e73f8ff2cd99647d18156cfd2854da6001d11d407cc876b0c34a",
+      "reader_database_sha256": "86d30a0e382424c613a53e672e16d0972780687419bc35a5e0391c9ed4dd7b90",
+      "raw_gzip_sha256": "246c07c58eb4310df9f7e3dfca99371065c8b5857afe078ca1c37a0f70de41ea",
+      "reader_gzip_sha256": "f1330dc43c5f016e75b1f833db1111f257941306f0e6a2010e0a021b39423415",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 206,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 5.333,
+        "KDP": 4.347
+      },
+      "verification_seconds": 44.849
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 182,
+        "filings": 176,
+        "proposals": 300865,
+        "vote_splits": 295156,
+        "proposal_series": 281180,
+        "proposal_categories": 305541,
+        "annual_votes": 80602,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 14,
+        "proposals": 13462,
+        "vote_splits": 13421,
+        "proposal_categories": 13520,
+        "proposal_series": 13317,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 80602,
+        "category": 82076,
+        "classification": 161488,
+        "security_summary": 15573,
+        "investor_summary": 58,
+        "topic_summary": 28608,
+        "sources": 58,
+        "filing_disposition": 182,
+        "entity_directory": 8792
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 146,
+        "KDP": 18
+      },
+      "raw_inventory_fingerprint": "b8cebbe96b99d70b96bc645883964d59810837a925741685ed03d7487a766234",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          179
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          105
+        ],
+        [
+          "parsed",
+          71
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          286662
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          14203
+        ]
+      ],
+      "partition": 18,
+      "raw_manifest_sha256": "86e80da5d0fd0001d207ccd6ae7945935a4787138b08d3eb71010a2b2cd24c29",
+      "reader_manifest_sha256": "319f3c5ec660bf276639f36ed4ea7eba9bd4c24243f31e828da85f918a483e0b",
+      "raw_database_sha256": "8bc52bd6dd23da1d8eca6e022e8827238e1c563eb01f669522c51c8a3e7165c9",
+      "reader_database_sha256": "fee687c010760e39d60f95ee93d99a3ba6d8184c05311d5f6b27adc8ea88f482",
+      "raw_gzip_sha256": "0f3768383fd226510030bc50f9e00c23983f28790c8cce35aaa21c9f5d11eadb",
+      "reader_gzip_sha256": "fdf47dd8b1843d0539297b490bebb850cb0551aab028969f62be6bbc60c5472e",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 182,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.431,
+        "KDP": 2.178
+      },
+      "verification_seconds": 41.648
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 201,
+        "filings": 196,
+        "proposals": 261340,
+        "vote_splits": 257142,
+        "proposal_series": 227096,
+        "proposal_categories": 273609,
+        "annual_votes": 32982,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 32982,
+        "category": 33199,
+        "classification": 66239,
+        "security_summary": 16989,
+        "investor_summary": 68,
+        "topic_summary": 19051,
+        "sources": 68,
+        "filing_disposition": 201,
+        "entity_directory": 10618
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 109,
+        "KDP": 22
+      },
+      "raw_inventory_fingerprint": "879ec6ac2070ef3082992920378fe80416eb6fb4363042fc43eeba770a0944ce",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          190
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          106
+        ],
+        [
+          "parsed",
+          90
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          135
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          818
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          232986
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          1753
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          25648
+        ]
+      ],
+      "partition": 19,
+      "raw_manifest_sha256": "80811a72f1f21faa54ea9e40a622e15e1f133cb78c5d809c1bd3eb834870a21e",
+      "reader_manifest_sha256": "dcba3ebaaab2099c43e07e906e6f42d65b5cab22a0e0ec6d0206dac5eb67e195",
+      "raw_database_sha256": "b6d9a37da556995dc7d2e968380fa2b8651c1f9c279eca10ff1cbbd6efe50829",
+      "reader_database_sha256": "cef2c86a3d1e793aa53464a2f2ea43754734fcfeb6c2fbc1d8c43a03b08d124e",
+      "raw_gzip_sha256": "3c7b0a3b0a428c3616b36652a1b4742ad325f801c849756d0c7c0787a8d3c03b",
+      "reader_gzip_sha256": "fbe33863e0afe9901cc72c94307776abc879e5fe19f1dd09b5690e83b9467e32",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 201,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 9.186,
+        "KDP": 1.715
+      },
+      "verification_seconds": 35.143
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 244,
+        "filings": 239,
+        "proposals": 278598,
+        "vote_splits": 274652,
+        "proposal_series": 245500,
+        "proposal_categories": 286733,
+        "annual_votes": 84560,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 2573,
+        "vote_splits": 2557,
+        "proposal_categories": 2573,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 84560,
+        "category": 86830,
+        "classification": 169367,
+        "security_summary": 15930,
+        "investor_summary": 78,
+        "topic_summary": 28585,
+        "sources": 78,
+        "filing_disposition": 244,
+        "entity_directory": 10399
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 288,
+        "KDP": 44
+      },
+      "raw_inventory_fingerprint": "39c2437e0f85e0ca5dfbe3e9e7ffb5992816abc04f8726d8507e666812727c68",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          236
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          141
+        ],
+        [
+          "parsed",
+          98
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          10950
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          183
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          242229
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          585
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          24651
+        ]
+      ],
+      "partition": 20,
+      "raw_manifest_sha256": "1ae3a4e78bc0020726e0a7fec6823a685b572f8b32a9686159ce84c49a17a876",
+      "reader_manifest_sha256": "cb202cdc1763b28609322c64f887449c59bbab45edae95ae0ba002eebbe52ecb",
+      "raw_database_sha256": "0d5117f5f2152e1781d9059fb5113b5701620f75e594a291f51512500b88a532",
+      "reader_database_sha256": "45af5b39f6cf087361d7ae53e4f6aae929cd8d4f28a14fb8d212143735ed55c5",
+      "raw_gzip_sha256": "f32b5b465164173a136ebd15917ed9bff40f8910ae34ff29898b904cb4bed2a1",
+      "reader_gzip_sha256": "8eeece928b228106c069179f743b7adb03fadedddee3d83c89c3d7ee013b9950",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 244,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 24.34,
+        "KDP": 0.989
+      },
+      "verification_seconds": 39.354
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 163,
+        "filings": 155,
+        "proposals": 167778,
+        "vote_splits": 163978,
+        "proposal_series": 147004,
+        "proposal_categories": 170456,
+        "annual_votes": 134765,
+        "ingestion_errors": 8
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 134765,
+        "category": 136545,
+        "classification": 269938,
+        "security_summary": 20039,
+        "investor_summary": 65,
+        "topic_summary": 40345,
+        "sources": 65,
+        "filing_disposition": 163,
+        "entity_directory": 7711
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 265,
+        "KDP": 73
+      },
+      "raw_inventory_fingerprint": "8b0e9a33bb570b87e795e762be8e21e8897db00741bc0a9408043cca63678f0d",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          160
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          86
+        ],
+        [
+          "parsed",
+          69
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          6799
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          407
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          141809
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          781
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          17982
+        ]
+      ],
+      "partition": 21,
+      "raw_manifest_sha256": "ad256ede26aacda41e317fa296c7cbcd3b8e19cdb9c84444e8af0ea1bfbdbebe",
+      "reader_manifest_sha256": "ffa9ca76d6af2590c0e079e922ebc859293715e32065cfb2207dcb116940d403",
+      "raw_database_sha256": "aa43af24d73a51a58475c8724a4290e96763ff286f7d7e4e459f62fb2607e982",
+      "reader_database_sha256": "3acd68720c04403eb42da418dc85b02447e5a8aa01256f4c17212ddc451bfa9c",
+      "raw_gzip_sha256": "bd9cc9140af89f7672f7c1ce2752ea3f7da9b864fb73661c35b04407f413c3f5",
+      "reader_gzip_sha256": "eac3a73b6d67c90bb49e6a52205f7164d8fd1d0ccb4312025b807e4e881fa834",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 163,
+      "unarchived": 0,
+      "held_error_accessions": 8,
+      "query_ms_single_shard": {
+        "NVDA": 2.28,
+        "KDP": 1.063
+      },
+      "verification_seconds": 42.549
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 179,
+        "filings": 176,
+        "proposals": 537327,
+        "vote_splits": 519618,
+        "proposal_series": 507114,
+        "proposal_categories": 556502,
+        "annual_votes": 231420,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 2,
+        "proposals": 5418,
+        "vote_splits": 5325,
+        "proposal_categories": 5549,
+        "proposal_series": 5418,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 231420,
+        "category": 238699,
+        "classification": 463454,
+        "security_summary": 25049,
+        "investor_summary": 68,
+        "topic_summary": 39875,
+        "sources": 68,
+        "filing_disposition": 179,
+        "entity_directory": 12595
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 417,
+        "KDP": 36
+      },
+      "raw_inventory_fingerprint": "0383d6ade96ccc1c3c7dc5a28cd422b2d476bcb87f9a14f4e48b72d83f93e8ae",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          169
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          87
+        ],
+        [
+          "parsed",
+          88
+        ],
+        [
+          "review",
+          1
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          431
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          508384
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          471
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          28040
+        ]
+      ],
+      "partition": 22,
+      "raw_manifest_sha256": "6aab58cc023f212b13ddc7df20cce9ab01c47e60e78bfd8f3497b55f51218237",
+      "reader_manifest_sha256": "93f17247dce34709aeba3fe7994ff197db2f945d3203e6e220ddda21135b0e0b",
+      "raw_database_sha256": "79cb93cf44499cb564f4bc61da11fc865cb56ed09695288c35b5002967a36586",
+      "reader_database_sha256": "cbaa3b46e129352b51633aa4f7023d486486c96d060e4f0c44f811e4d425cb15",
+      "raw_gzip_sha256": "231fae263bcb37413380201ebca126e665be5d7e3ac7d1ed81edd8f0850f2def",
+      "reader_gzip_sha256": "277561c5286536cfcdcc4f93b61017200eea845bd61a02a45157c4e82295b649",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 179,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 2.528,
+        "KDP": 1.065
+      },
+      "verification_seconds": 57.965
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 166,
+        "filings": 159,
+        "proposals": 1185762,
+        "vote_splits": 1145641,
+        "proposal_series": 1162677,
+        "proposal_categories": 1224122,
+        "annual_votes": 188706,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 188706,
+        "category": 193896,
+        "classification": 378663,
+        "security_summary": 16309,
+        "investor_summary": 58,
+        "topic_summary": 38723,
+        "sources": 58,
+        "filing_disposition": 166,
+        "entity_directory": 11991
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 723,
+        "KDP": 126
+      },
+      "raw_inventory_fingerprint": "ee64464370a8d7acd4e1e651f5b522ad657effa922a4a3cee439f724ac1f5611",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          160
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          90
+        ],
+        [
+          "parsed",
+          69
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          1166558
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          617
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          18586
+        ]
+      ],
+      "partition": 23,
+      "raw_manifest_sha256": "ccd700abbff1ec5a9ed9c9d2f004ae35f0bd13902ccda95f3a3c06330d04d47f",
+      "reader_manifest_sha256": "bb69cdabb7e2aa740245ae2faf67eaa581a5ec11b6d2146f8addd3d76489f439",
+      "raw_database_sha256": "7359efb99145b81fc7c302a802516d9202e213c9918e57827656fabee4f5111d",
+      "reader_database_sha256": "50a47199be9776ad7dd04e4b74fad209dbe508d30d0832ffe5c2a6368f3eefe5",
+      "raw_gzip_sha256": "ee2aef8db72c12791f65e898aaf4ed9c83bcb13ecc8c56dd57d770fde9fb2607",
+      "reader_gzip_sha256": "24d54d17dd0822c4062022bddeae319655d7845dbe5c2adf4a041977c926e832",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 166,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 4.729,
+        "KDP": 1.345
+      },
+      "verification_seconds": 73.534
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 191,
+        "filings": 185,
+        "proposals": 136506,
+        "vote_splits": 165445,
+        "proposal_series": 111861,
+        "proposal_categories": 139994,
+        "annual_votes": 100900,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 100900,
+        "category": 103598,
+        "classification": 232291,
+        "security_summary": 22329,
+        "investor_summary": 67,
+        "topic_summary": 36299,
+        "sources": 67,
+        "filing_disposition": 191,
+        "entity_directory": 7663
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 271,
+        "KDP": 82
+      },
+      "raw_inventory_fingerprint": "21387dbbb639568c049c5fbbc034c215686658a66084fba031ec90983d3779ec",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          178
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          7
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          103
+        ],
+        [
+          "parsed",
+          82
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          128
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          70
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1244
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          112271
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          83
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          22710
+        ]
+      ],
+      "partition": 24,
+      "raw_manifest_sha256": "1d53fc02d3e0b2bfea8e0b71f4028c65850c15670194bb4bce121a2ec2c279b5",
+      "reader_manifest_sha256": "67a9b051dfa518b24fb19513896e9ce0a2b39dd8cdf32901e8a3c84def968184",
+      "raw_database_sha256": "39f7fe94a691d16449a9d6595ebb9310d3706dc1b0daf93d515e3fcf1324bd32",
+      "reader_database_sha256": "566e7fdc84287438c5e9fa6ee71ad334d8804f0a906b4aaed3e908d5f6a1e98b",
+      "raw_gzip_sha256": "a2dc1b6a15d5c5d6dac5af0cefb01b9ef7132742a16981a8544ec2e480e87d3f",
+      "reader_gzip_sha256": "fb8936f4dd8ffab9fd7a755dc288ffd659e51e5d2922eef4a301cd458cdc708a",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 191,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.31,
+        "KDP": 0.764
+      },
+      "verification_seconds": 29.271
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 178,
+        "filings": 171,
+        "proposals": 74562,
+        "vote_splits": 71396,
+        "proposal_series": 57911,
+        "proposal_categories": 76677,
+        "annual_votes": 68258,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 68258,
+        "category": 70012,
+        "classification": 136650,
+        "security_summary": 16302,
+        "investor_summary": 55,
+        "topic_summary": 26976,
+        "sources": 55,
+        "filing_disposition": 178,
+        "entity_directory": 6746
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 190,
+        "KDP": 54
+      },
+      "raw_inventory_fingerprint": "09a534d16f5a1d962e761ba9e51a96a739aac245eb6ca3ae5e863609beaeaab7",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          172
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          111
+        ],
+        [
+          "parsed",
+          60
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          47
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          58655
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          758
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          15102
+        ]
+      ],
+      "partition": 25,
+      "raw_manifest_sha256": "1b5c9aae939f4d534f12bc7ab7351f8985e1e84d66ee682088adfae936467630",
+      "reader_manifest_sha256": "6cdf10786d266380e1dfec01624e489f63a8c9e9d34559b76a14d4fc1af02280",
+      "raw_database_sha256": "2d9b1b1670c99bd6ac190d436a148f0972b3b9a0818d47af13dd4b4eddb16789",
+      "reader_database_sha256": "3afc216f7627782d20b5188cb128220e4ea6ff79a7b96c983525cc65f834932f",
+      "raw_gzip_sha256": "4f2f8b86bcec74a2698387a1a76c53456036a1a903218e8e32fa9bffb9b243de",
+      "reader_gzip_sha256": "c273e64d71ac2864e5717451b3ca2a5fb95e7be6aa464cc7fcbc07787640ee4e",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 178,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 1.589,
+        "KDP": 1.199
+      },
+      "verification_seconds": 28.193
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 198,
+        "filings": 192,
+        "proposals": 142192,
+        "vote_splits": 140440,
+        "proposal_series": 112260,
+        "proposal_categories": 146158,
+        "annual_votes": 84915,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 84915,
+        "category": 87047,
+        "classification": 171984,
+        "security_summary": 20463,
+        "investor_summary": 75,
+        "topic_summary": 34496,
+        "sources": 75,
+        "filing_disposition": 198,
+        "entity_directory": 7893
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 186,
+        "KDP": 33
+      },
+      "raw_inventory_fingerprint": "c4f1e62248439fa2c0a64573faba738c5f0b88bc21578b81da68296416091cd9",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          190
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          102
+        ],
+        [
+          "parsed",
+          90
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          1581
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          120565
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20046
+        ]
+      ],
+      "partition": 26,
+      "raw_manifest_sha256": "a1026925b32a881201d8029822e3959431a5e50cf49641d2618d7e3b2e0f4442",
+      "reader_manifest_sha256": "9f8c072f695954d7524a8f3f8fa5576738f071cae96b4c3024bbdbdc185460a3",
+      "raw_database_sha256": "829721ea9e22569a2043a17965018e68429b9e7a9ad5f47a21849d7c2b9d08a8",
+      "reader_database_sha256": "a3709d1bbbb5d8f1ee81c80e8eaec295ca46eb0c31310d52af1fd10233e9b113",
+      "raw_gzip_sha256": "b04e63dfb2bdf740489a05b6c94b3bb4de70c5e72a85134f894321494388e1bc",
+      "reader_gzip_sha256": "5bed4e8cb33982806e5520734875626c7d7abb4aa753bb1b90d905099afd1e7a",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 198,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 3.943,
+        "KDP": 0.923
+      },
+      "verification_seconds": 26.326
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 204,
+        "filings": 201,
+        "proposals": 116609,
+        "vote_splits": 116273,
+        "proposal_series": 79182,
+        "proposal_categories": 119485,
+        "annual_votes": 40305,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 8,
+        "proposals": 36301,
+        "vote_splits": 36166,
+        "proposal_categories": 36654,
+        "proposal_series": 36301,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 40305,
+        "category": 40498,
+        "classification": 81573,
+        "security_summary": 24301,
+        "investor_summary": 67,
+        "topic_summary": 26224,
+        "sources": 67,
+        "filing_disposition": 204,
+        "entity_directory": 8021
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 93,
+        "KDP": 15
+      },
+      "raw_inventory_fingerprint": "72d543981ec28e85806f3466dbea3ed80f370a2c9422abf7d74286f91641aba2",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          199
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          118
+        ],
+        [
+          "parsed",
+          82
+        ],
+        [
+          "review",
+          1
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          21116
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          26
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          60931
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          335
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          34201
+        ]
+      ],
+      "partition": 27,
+      "raw_manifest_sha256": "8f2364efed5bea04f5ddf2e28fd44087fbd9cb87a8beaad57c64a791ad0a69eb",
+      "reader_manifest_sha256": "1c460d30a4093a46ea7c11f239f3aa241cb5b5322132f825dbd567070d08b271",
+      "raw_database_sha256": "7b93ec0c9064f3b8463774ac11326f791cf9309ea507c06904d10c7648f86e5b",
+      "reader_database_sha256": "90fb206e36bedac3b54664171ca85a06955bbf62747639826415e3b445067b6b",
+      "raw_gzip_sha256": "bc411dcd7cb9ffcfa411c7b29ec4a3d409a2cd70bb1f4b5d3433313e7cbff181",
+      "reader_gzip_sha256": "6947ac914a2a4cac5f26d3365bf2ae583547d036a6c2817a9cb7f49248c04c77",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 204,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 2.177,
+        "KDP": 2.346
+      },
+      "verification_seconds": 23.868
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 198,
+        "filings": 193,
+        "proposals": 348763,
+        "vote_splits": 335286,
+        "proposal_series": 315065,
+        "proposal_categories": 358218,
+        "annual_votes": 328148,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 10,
+        "vote_splits": 10,
+        "proposal_categories": 10,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 328148,
+        "category": 336947,
+        "classification": 663637,
+        "security_summary": 39760,
+        "investor_summary": 92,
+        "topic_summary": 77292,
+        "sources": 92,
+        "filing_disposition": 198,
+        "entity_directory": 12892
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 617,
+        "KDP": 192
+      },
+      "raw_inventory_fingerprint": "2c5b0ad5bb81e012c8ceeb7167fcedf0dbbf5eeaf18750697cdc0b3015b2399b",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          186
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          94
+        ],
+        [
+          "parsed",
+          99
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          110
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          137
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          316151
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          4525
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          27840
+        ]
+      ],
+      "partition": 28,
+      "raw_manifest_sha256": "529eb1265d18336114b958af5ae1e7ea7ecf42d354170d9dac50d5ca68f9f998",
+      "reader_manifest_sha256": "455737e2b2e7dda0f9c7692dbd20d3d9adcf6592688c279045211bed4ed470b4",
+      "raw_database_sha256": "c807194cf84003d143e34242d8c0fafcc9a91316c0a68f0292a8aa58daf886b5",
+      "reader_database_sha256": "c1aed40c6bc52418d6bf9c74c76df7b2ce6e0524affa2f8fcc645bdfdb6cceab",
+      "raw_gzip_sha256": "b06c9059946698791483f4b9b47f47edefa7b311bee21fd16749a6167dbf39ec",
+      "reader_gzip_sha256": "aac67f9073eb02ecb50144984997cd02b506588536785f6388c494bda43c712c",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 198,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 2.692,
+        "KDP": 2.028
+      },
+      "verification_seconds": 85.344
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 185,
+        "filings": 178,
+        "proposals": 318208,
+        "vote_splits": 315316,
+        "proposal_series": 300953,
+        "proposal_categories": 327018,
+        "annual_votes": 205569,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 205569,
+        "category": 211528,
+        "classification": 411260,
+        "security_summary": 19890,
+        "investor_summary": 54,
+        "topic_summary": 51211,
+        "sources": 54,
+        "filing_disposition": 185,
+        "entity_directory": 8316
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 201,
+        "KDP": 79
+      },
+      "raw_inventory_fingerprint": "ea043d92e6999a5fb79066713bc78debc5e68a3c7d73366f793eeee03c851b58",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          175
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          4
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          100
+        ],
+        [
+          "parsed",
+          78
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          392
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1534
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          302864
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          207
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          13211
+        ]
+      ],
+      "partition": 29,
+      "raw_manifest_sha256": "450167f6c27694224d86c784f5e236cb8a598406602fd36c6ed097415bf7b189",
+      "reader_manifest_sha256": "682df926b82e957b352eb4d1260bc0b1d48722f127a3e480ae9a5236712b5ea0",
+      "raw_database_sha256": "ba8de98ad99ff8d3832d95d08f6dc4a46b1bf8dd954473e151dd0d7e3c910777",
+      "reader_database_sha256": "8ac2f34f417e6765a5cfe76d844d1ca219c5eb35ef8077aed60a390495e33d5e",
+      "raw_gzip_sha256": "c052d8ccb837898270a1e39ca5a3659f5b4bc4952d397476377cb31c36b4f3b6",
+      "reader_gzip_sha256": "32c517bcd7791e095bfb9c11e8adad311e9515a4acd7f47bf6190b0b286e28e0",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 185,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 3.826,
+        "KDP": 1.006
+      },
+      "verification_seconds": 63.766
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 189,
+        "filings": 183,
+        "proposals": 66569,
+        "vote_splits": 64546,
+        "proposal_series": 48169,
+        "proposal_categories": 68328,
+        "annual_votes": 29247,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 29247,
+        "category": 29840,
+        "classification": 58547,
+        "security_summary": 11856,
+        "investor_summary": 66,
+        "topic_summary": 15381,
+        "sources": 66,
+        "filing_disposition": 189,
+        "entity_directory": 5876
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 110,
+        "KDP": 20
+      },
+      "raw_inventory_fingerprint": "426448cb1b8b1db071df9fc334412547d61e1721102cca42c6f975ee62a5ae1e",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          183
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          113
+        ],
+        [
+          "parsed",
+          70
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          291
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          52592
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          1004
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          12682
+        ]
+      ],
+      "partition": 30,
+      "raw_manifest_sha256": "7b3289e7e9e5ddd3db587133e985d5d7de640644d0a3c062aff405fe53f5f242",
+      "reader_manifest_sha256": "a4bdc449fe8316862450084be4ab4ab38c87f7eb2e70aaf9d8a5cc40536748b1",
+      "raw_database_sha256": "c769bc471b935cd0b69377a08733b0d950ee5b00570117c4267f5b33ef24ad0b",
+      "reader_database_sha256": "d07fb04fe299ee1fda7b5f65566aae26129345a307241e698c3fa1dc05436c4c",
+      "raw_gzip_sha256": "d60f32dfae2ec60d19b11d3b33f5a25bdb093e245f42c10811e6821e70a38315",
+      "reader_gzip_sha256": "029585572f4f1a7e8452a9f55d535dec5ac24c8719f87fbf30ba921a5d0e3aff",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 189,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.356,
+        "KDP": 1.212
+      },
+      "verification_seconds": 18.942
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 185,
+        "filings": 176,
+        "proposals": 172941,
+        "vote_splits": 170023,
+        "proposal_series": 147790,
+        "proposal_categories": 177463,
+        "annual_votes": 62129,
+        "ingestion_errors": 9
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 62129,
+        "category": 63101,
+        "classification": 127474,
+        "security_summary": 22058,
+        "investor_summary": 68,
+        "topic_summary": 29535,
+        "sources": 68,
+        "filing_disposition": 185,
+        "entity_directory": 7413
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 165,
+        "KDP": 49
+      },
+      "raw_inventory_fingerprint": "5a2084b32f5f7cb1955f3569b37158d10c5f768682e01c2f0f129f5459cc3aa8",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          174
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          101
+        ],
+        [
+          "parsed",
+          75
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          2
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          149514
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          408
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          23017
+        ]
+      ],
+      "partition": 31,
+      "raw_manifest_sha256": "e5dd49c8a0e49d46f6934ff7dea2d27975d86497517afc40a5a328d6112b4e3b",
+      "reader_manifest_sha256": "b7475c7eb5ce1b6a2f691b507dcfcf3e7d98195ddd75aee986bb221cfd0dc568",
+      "raw_database_sha256": "64336b9d907b9e410778a08396be0cab7bc04d980ddbede252978fc79748a6e3",
+      "reader_database_sha256": "6a124b639c1c7285bb28ab6540018b9632977fdaef56cc9d70ce894364616599",
+      "raw_gzip_sha256": "a17904faa7f25f25d4be72696a2da12a3187c62388740e36d87964408c85d8b8",
+      "reader_gzip_sha256": "62c09e435241c96e5445dadbc3b51c0b1551e20160eec338f0596c00ff802bcb",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 185,
+      "unarchived": 0,
+      "held_error_accessions": 9,
+      "query_ms_single_shard": {
+        "NVDA": 1.579,
+        "KDP": 0.814
+      },
+      "verification_seconds": 28.091
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 219,
+        "filings": 202,
+        "proposals": 155201,
+        "vote_splits": 153495,
+        "proposal_series": 125781,
+        "proposal_categories": 159079,
+        "annual_votes": 108126,
+        "ingestion_errors": 17
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 108126,
+        "category": 111377,
+        "classification": 216496,
+        "security_summary": 17333,
+        "investor_summary": 71,
+        "topic_summary": 29393,
+        "sources": 71,
+        "filing_disposition": 219,
+        "entity_directory": 7430
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 397,
+        "KDP": 82
+      },
+      "raw_inventory_fingerprint": "ead453704ccc29a162c60feb2c2e6c2ca164160aa3f93d905f12ab8b735bbae3",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          211
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          6
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          112
+        ],
+        [
+          "parsed",
+          88
+        ],
+        [
+          "review",
+          2
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          132285
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          5044
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          17872
+        ]
+      ],
+      "partition": 32,
+      "raw_manifest_sha256": "30d738daff2a510e958e174636e2819dfdcc499ab81cc9a6594bed34207ce707",
+      "reader_manifest_sha256": "aad07aa45dc8d83edc9e3ba3e72d192fb20e8f6b704e7d5552ab97df23279e7f",
+      "raw_database_sha256": "224fd3dff32aa44a678fe5c5eaa0f536212f46608c6aab0a036d8eab80f09931",
+      "reader_database_sha256": "455d47b6db8e46f94e3bbd53951c89e2fba759826d3f5975e75e28cb83c1ff62",
+      "raw_gzip_sha256": "693f9f60b97bafb383587b873e71f82945d8d7b6bc74797b68fe426aa0100bbe",
+      "reader_gzip_sha256": "4e7f94525448ca2cae64e4e223025ab1a0ba3954689a2bfdce23dcaf9f0f973b",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 219,
+      "unarchived": 0,
+      "held_error_accessions": 17,
+      "query_ms_single_shard": {
+        "NVDA": 3.454,
+        "KDP": 1.189
+      },
+      "verification_seconds": 31.247
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 183,
+        "filings": 173,
+        "proposals": 191909,
+        "vote_splits": 184582,
+        "proposal_series": 154119,
+        "proposal_categories": 198278,
+        "annual_votes": 154877,
+        "ingestion_errors": 10
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 154877,
+        "category": 160259,
+        "classification": 310422,
+        "security_summary": 20579,
+        "investor_summary": 62,
+        "topic_summary": 35245,
+        "sources": 62,
+        "filing_disposition": 183,
+        "entity_directory": 8243
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 393,
+        "KDP": 78
+      },
+      "raw_inventory_fingerprint": "721fc6e1695423c4c5c7420196ea5c897e386e35f3b4367d14d817a690afa819",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          166
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          6
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          95
+        ],
+        [
+          "parsed",
+          78
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          6564
+        ],
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          6004
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          2863
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          152815
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          1704
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          21959
+        ]
+      ],
+      "partition": 33,
+      "raw_manifest_sha256": "18e96316ef208580decd2fa8f5562a040002ee4ba30dc68f9a93b698c2347d7f",
+      "reader_manifest_sha256": "e7374777e04689f7dc071a8c7a60b7685a8d12a75418fbf4ca5bf227d015c390",
+      "raw_database_sha256": "34163fa7bee8f3fe15b2ded8a144d811227fe382bd8df7e1e77135ff6b68401e",
+      "reader_database_sha256": "a5d464f91de7e6ea21cf3e2720b32be87ca1ffceae17e8299296ea03bc1b104a",
+      "raw_gzip_sha256": "fb3fbfe4b0a242e0dc8e1442a63297547e660b787094747ab4efa0499e2bb1cc",
+      "reader_gzip_sha256": "fba7ecf86cf5a73622e74e67e77de886aa847f90f4d7e640a79a154f763e7751",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 183,
+      "unarchived": 0,
+      "held_error_accessions": 10,
+      "query_ms_single_shard": {
+        "NVDA": 4.581,
+        "KDP": 1.038
+      },
+      "verification_seconds": 38.822
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 157,
+        "filings": 152,
+        "proposals": 201345,
+        "vote_splits": 196352,
+        "proposal_series": 177082,
+        "proposal_categories": 211824,
+        "annual_votes": 57827,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "reader_counts": {
+        "proposal": 57827,
+        "category": 58612,
+        "classification": 116047,
+        "security_summary": 18821,
+        "investor_summary": 58,
+        "topic_summary": 26350,
+        "sources": 58,
+        "filing_disposition": 157,
+        "entity_directory": 15659
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 172,
+        "KDP": 14
+      },
+      "raw_inventory_fingerprint": "34a7649b82eef72cbb47199b484ffec26283bfb8dba6d8073ecac73f88e07af4",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          144
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          6
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          89
+        ],
+        [
+          "parsed",
+          63
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          434
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          412
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          177263
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          388
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          22848
+        ]
+      ],
+      "partition": 34,
+      "raw_manifest_sha256": "ba241647c9e489efd4af30511e4ef40c650bd32c0d0587d3c127f3b23f7edcfd",
+      "reader_manifest_sha256": "976421e1db431acc6bccb26514e2b18d2c1f2bd4878a59ce5a96f177490704b6",
+      "raw_database_sha256": "0d7d125290fc0b0e1793c2cfba4fdba033a75786a29676550750857079b9af4a",
+      "reader_database_sha256": "5ebf8e2d54aa1372f4669bb23e929420e362ab34bb47806e0c8db09f30a8e4bb",
+      "raw_gzip_sha256": "c81ce63e47cef957730127ad05b442532f20aaf1dac79dec4b9041033a86a2c1",
+      "reader_gzip_sha256": "98c575429d69afdb2dcf9f315bbee38de51df2fadbb06eb4d38ac012cf67336a",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 157,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 8.212,
+        "KDP": 1.076
+      },
+      "verification_seconds": 24.617
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 189,
+        "filings": 180,
+        "proposals": 108807,
+        "vote_splits": 104132,
+        "proposal_series": 77301,
+        "proposal_categories": 113810,
+        "annual_votes": 98389,
+        "ingestion_errors": 9
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "reader_counts": {
+        "proposal": 98389,
+        "category": 103237,
+        "classification": 197109,
+        "security_summary": 26744,
+        "investor_summary": 76,
+        "topic_summary": 42754,
+        "sources": 76,
+        "filing_disposition": 189,
+        "entity_directory": 10759
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 167,
+        "KDP": 28
+      },
+      "raw_inventory_fingerprint": "9ed45b968d90fb0ac9edc1bc33101f0bbe66f843e855bf8e576f2b5371a1832c",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          186
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          97
+        ],
+        [
+          "parsed",
+          83
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          80168
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          706
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          27933
+        ]
+      ],
+      "partition": 35,
+      "raw_manifest_sha256": "d0ba34c129417171b5add944e0fc7df0b4ce26d5553de2eb4516fe2e0bd815be",
+      "reader_manifest_sha256": "f7be8274f8dfd3b8cc0642221d9b52b6f8bffc16f97588dec4b71c246e1f0635",
+      "raw_database_sha256": "77e730344b09b16b1b42029b1198a4a7a0a5e22f5b09483a1976b37e43f97343",
+      "reader_database_sha256": "48f404ff666cedcc046777cca8a0e204b40d153f3e22878d69f75e146d9e7d87",
+      "raw_gzip_sha256": "f7c3c168707830af21c16984f19e243d0965f8a21bb00e510024c5a5f7a6abb6",
+      "reader_gzip_sha256": "99553a265a13d24520e452b51dfffa8c3acf2742f52f78cd0dbab7588b1a3723",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 189,
+      "unarchived": 0,
+      "held_error_accessions": 9,
+      "query_ms_single_shard": {
+        "NVDA": 14.023,
+        "KDP": 2.295
+      },
+      "verification_seconds": 27.491
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 200,
+        "filings": 194,
+        "proposals": 627888,
+        "vote_splits": 620668,
+        "proposal_series": 593747,
+        "proposal_categories": 659935,
+        "annual_votes": 105168,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 105168,
+        "category": 106925,
+        "classification": 212750,
+        "security_summary": 20803,
+        "investor_summary": 71,
+        "topic_summary": 35755,
+        "sources": 71,
+        "filing_disposition": 200,
+        "entity_directory": 17456
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 192,
+        "KDP": 45
+      },
+      "raw_inventory_fingerprint": "45d8bd9fed2cd4e82dccd46dd6125a802d1f3b5ea30369724d94e135427b5510",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          192
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          106
+        ],
+        [
+          "parsed",
+          88
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          26746
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          254
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          576784
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          506
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          23598
+        ]
+      ],
+      "partition": 36,
+      "raw_manifest_sha256": "a57fd05d2705c1e5d41b1b13c5082d38d3a6c509f3693510e40c7ce34e563c95",
+      "reader_manifest_sha256": "ef6906c8c357b8e3a6725b1765e2566b0d9086c988a70551ad5e7c12bf4e2fb7",
+      "raw_database_sha256": "869f1ecd084668040687d44476af67bb4678f869a53e714d609b38069554344d",
+      "reader_database_sha256": "25f7fd679ca6b7a8df75c00497db48926fb74d87880a273194dfeac78c8f38f6",
+      "raw_gzip_sha256": "f5871f0da2f37f0d8f19a0a44679b0a2bfdfa84fe28317fb010f5e70dd14de2f",
+      "reader_gzip_sha256": "6e5ea963b679a3bbac9c31a8191882aece314971a4eab8e6828e65e0aa3621fb",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 200,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.833,
+        "KDP": 2.307
+      },
+      "verification_seconds": 50.701
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 197,
+        "filings": 193,
+        "proposals": 504395,
+        "vote_splits": 501079,
+        "proposal_series": 441763,
+        "proposal_categories": 525248,
+        "annual_votes": 78036,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 78036,
+        "category": 78927,
+        "classification": 156574,
+        "security_summary": 23926,
+        "investor_summary": 69,
+        "topic_summary": 36621,
+        "sources": 69,
+        "filing_disposition": 197,
+        "entity_directory": 10996
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 254,
+        "KDP": 38
+      },
+      "raw_inventory_fingerprint": "1c347093a071de88daf5f4b4657de561a514e337955412982b8d289ce9875312",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          191
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          4
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          92
+        ],
+        [
+          "parsed",
+          101
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          444662
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          508
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          59225
+        ]
+      ],
+      "partition": 37,
+      "raw_manifest_sha256": "e9b82ce13ae2f38b71ac041977089fcb9ad1e349cfb46c0411835e61216127ba",
+      "reader_manifest_sha256": "069fa909f8ec34821de3e629cefc767cee2e11ce809b62603e019e3eca76ea63",
+      "raw_database_sha256": "9e8371f5f17f60bc06014d6fe9ec07e45f40b87d46bf52f171249e2b62ee9319",
+      "reader_database_sha256": "a41771e8b3c75d8bc01614cf136ed651849a25f4d3be3e8356d27e08a8cdfacb",
+      "raw_gzip_sha256": "06526d862e009b4f839e1a3863479472d8367d5b2a11f4ac955ecc235b8c306a",
+      "reader_gzip_sha256": "30f0abe73d6137d6444f47e53336a71b7ae632b3405f0200b03d5edbbfacecf4",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 197,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 5.875,
+        "KDP": 1.382
+      },
+      "verification_seconds": 37.646
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 189,
+        "filings": 186,
+        "proposals": 206464,
+        "vote_splits": 203993,
+        "proposal_series": 174563,
+        "proposal_categories": 211190,
+        "annual_votes": 195295,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 3579,
+        "vote_splits": 3605,
+        "proposal_categories": 3579,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 195295,
+        "category": 199946,
+        "classification": 391271,
+        "security_summary": 26471,
+        "investor_summary": 80,
+        "topic_summary": 47549,
+        "sources": 80,
+        "filing_disposition": 189,
+        "entity_directory": 7922
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 538,
+        "KDP": 137
+      },
+      "raw_inventory_fingerprint": "93c8659ddeea564f3b3fa7b82a573f28607fca37018bfbdab22c76bf7c0e7777",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          176
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          92
+        ],
+        [
+          "parsed",
+          94
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          1267
+        ],
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          33
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          28
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          179396
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          395
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          25345
+        ]
+      ],
+      "partition": 38,
+      "raw_manifest_sha256": "fbbd3a6a075ca3eb87b4b21b1a384fb96b2c3a8cf438600c404a21514b253990",
+      "reader_manifest_sha256": "0281df6f49fbb7e59cb10ed171ba27d008fad3c59a34a182a599dfbf675b6248",
+      "raw_database_sha256": "17cdc2a7d9439809f2afe7a5ef03e17323f828f4074e41c5bc633ef343f49892",
+      "reader_database_sha256": "e62719d19a76e1610f2668353b7adbb670e1d8d5e13c0cada981f4823e8e00f0",
+      "raw_gzip_sha256": "79283d10c3db548a265f7c1168f06c95fafa983fde4353015b0f4e7f2d0fc6f5",
+      "reader_gzip_sha256": "f49a1fa44f749defcdccb9f81edc6874431dc850c8430472aff3fbeb2d23cb79",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 189,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 8.204,
+        "KDP": 1.43
+      },
+      "verification_seconds": 50.955
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 192,
+        "filings": 186,
+        "proposals": 208268,
+        "vote_splits": 207857,
+        "proposal_series": 182677,
+        "proposal_categories": 214902,
+        "annual_votes": 67228,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 53447,
+        "vote_splits": 53120,
+        "proposal_categories": 54850,
+        "proposal_series": 53447,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 67228,
+        "category": 70020,
+        "classification": 136468,
+        "security_summary": 24614,
+        "investor_summary": 66,
+        "topic_summary": 34194,
+        "sources": 66,
+        "filing_disposition": 192,
+        "entity_directory": 10066
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 98,
+        "KDP": 15
+      },
+      "raw_inventory_fingerprint": "4d6b0e19e534156e7b59a387a95895e287f8df7eac7f9b765427e846961fe074",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          184
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          5
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          115
+        ],
+        [
+          "parsed",
+          71
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          183718
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          24550
+        ]
+      ],
+      "partition": 39,
+      "raw_manifest_sha256": "f889eb0a3ca37840a55d31f268d6d300ed3ca80d067a25df9bd004282154df88",
+      "reader_manifest_sha256": "6fa155085434132c20bd7b814c60553559e838168866cf022334cf4ea7f5a6da",
+      "raw_database_sha256": "dbff2848fe3eae3b22d2847b25ee832f37acbc6179e11fffd0f7738fa325f6ae",
+      "reader_database_sha256": "2b599ac2bbf7bce8fe974216895e9374c1dd0f81619e24077a097bfb80501089",
+      "raw_gzip_sha256": "5bd50344018cd2c8c251b74f00a35cd3a6924cbbdefce672b761a29f38eabd35",
+      "reader_gzip_sha256": "d7df5051970177ecab767304d15219de647389126fc0d4e6e9fab02a64dbc861",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 192,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.39,
+        "KDP": 0.758
+      },
+      "verification_seconds": 29.278
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 167,
+        "filings": 163,
+        "proposals": 218847,
+        "vote_splits": 213319,
+        "proposal_series": 185994,
+        "proposal_categories": 225469,
+        "annual_votes": 208740,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 208740,
+        "category": 215296,
+        "classification": 418024,
+        "security_summary": 26108,
+        "investor_summary": 63,
+        "topic_summary": 55191,
+        "sources": 63,
+        "filing_disposition": 167,
+        "entity_directory": 7934
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 464,
+        "KDP": 99
+      },
+      "raw_inventory_fingerprint": "9393f77dfc50fafc3426d8214ce1caae8dff8bb1cec2d4cae2b9c2a877d1b4fa",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          162
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          95
+        ],
+        [
+          "parsed",
+          68
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          9
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          195631
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          1504
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          21703
+        ]
+      ],
+      "partition": 40,
+      "raw_manifest_sha256": "889bee33702873b562b4dc324828e8935d1e73dd26b461239fea5720eb8d1760",
+      "reader_manifest_sha256": "6727e223e42dc49e7e940209696a39360372bac21cd3481aba1808b52858f8f0",
+      "raw_database_sha256": "0a524e8a4d6c45b88cc5214e519e8d1c94b4ac263b077c466f3c7faab4b10b1a",
+      "reader_database_sha256": "1e3d38eda6d84e2f8e975eb558cd0993916bfe920b6149d7487ca4ce04b01051",
+      "raw_gzip_sha256": "da61a5a8f02ce32d692734267df79586732d0c064acd75a9b0659c20f6c4ca56",
+      "reader_gzip_sha256": "d5c5a7ba3b038b65053d1d1328a6e4b06e87313884620e7d32c18d37550360b6",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 167,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 2.414,
+        "KDP": 1.018
+      },
+      "verification_seconds": 44.634
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 180,
+        "filings": 176,
+        "proposals": 289104,
+        "vote_splits": 284220,
+        "proposal_series": 263311,
+        "proposal_categories": 291010,
+        "annual_votes": 40700,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 5,
+        "vote_splits": 5,
+        "proposal_categories": 10,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 40700,
+        "category": 41236,
+        "classification": 81669,
+        "security_summary": 22157,
+        "investor_summary": 76,
+        "topic_summary": 25885,
+        "sources": 76,
+        "filing_disposition": 180,
+        "entity_directory": 8519
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 86,
+        "KDP": 11
+      },
+      "raw_inventory_fingerprint": "83a555ddb5b67a5375578b6ecab2d6482f20550c1c9f58084ca5079c5270acff",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          176
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          92
+        ],
+        [
+          "parsed",
+          84
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          418
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          263362
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          3073
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          22251
+        ]
+      ],
+      "partition": 41,
+      "raw_manifest_sha256": "431963e400b10d77766d9264781cf295222fcdc4dba3f8f70c5522044456de3f",
+      "reader_manifest_sha256": "4fe293ca889bf6748cabd3448b9080b5bbc7774635fc208c1a29755bf192e2af",
+      "raw_database_sha256": "c173907dbcd1d9bc6b855b9d50fe973960f02b7c0b4e597af8a330e8060155f1",
+      "reader_database_sha256": "8d3295eb7496f82db63558b723ccae8a2115f253d0d31b168f22fb3bbbd6a99c",
+      "raw_gzip_sha256": "ccbdc32d94a98ee9fda0c1ccbf06eac9257ffce79f152b51e0aa527032dbf5d9",
+      "reader_gzip_sha256": "d38f8506306f80932dc89eba0fbd094986e2b88ef75ab35d7a83811b8deaf4f1",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 180,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 5.52,
+        "KDP": 1.677
+      },
+      "verification_seconds": 28.019
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 192,
+        "filings": 186,
+        "proposals": 190882,
+        "vote_splits": 184946,
+        "proposal_series": 164977,
+        "proposal_categories": 196624,
+        "annual_votes": 101487,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 3,
+        "proposals": 3925,
+        "vote_splits": 3907,
+        "proposal_categories": 3925,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 101487,
+        "category": 102971,
+        "classification": 204233,
+        "security_summary": 21244,
+        "investor_summary": 68,
+        "topic_summary": 31779,
+        "sources": 68,
+        "filing_disposition": 192,
+        "entity_directory": 9162
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 336,
+        "KDP": 106
+      },
+      "raw_inventory_fingerprint": "3687e3055cb1f86eae7e4c9276ce0438df0428ea73b6553f013a384276e34c02",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          183
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          113
+        ],
+        [
+          "parsed",
+          73
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          409
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          167550
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          244
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          22678
+        ]
+      ],
+      "partition": 42,
+      "raw_manifest_sha256": "ea71f6adacd6d00f2a2f6c055c697f2ed255eb34b75d83e17dd1709c2a79e470",
+      "reader_manifest_sha256": "816ca8f706b3958ae3fe67495e7524b9deec5f871d81c5600b06407c3e0f7830",
+      "raw_database_sha256": "3ddc7099c3b1698898c57feb49ba0bc399a4183c910c8d8dffa06013da66e808",
+      "reader_database_sha256": "d752fd1a0edf0d04ab116657a52fe74ef8580157e1a4605eb419ce6fdd1499c2",
+      "raw_gzip_sha256": "a48bd89830bd9b12f5fd59f14c708856adfa9c5fa82cfe2e23e2dd801fb6a54f",
+      "reader_gzip_sha256": "4d38da7ee319ab97d3bc8221cd88a76450e67fcad603a4ef7d7edff966279239",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 192,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 3.102,
+        "KDP": 2.213
+      },
+      "verification_seconds": 30.351
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 201,
+        "filings": 196,
+        "proposals": 474834,
+        "vote_splits": 469906,
+        "proposal_series": 443488,
+        "proposal_categories": 486111,
+        "annual_votes": 65414,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 65414,
+        "category": 67103,
+        "classification": 130992,
+        "security_summary": 19760,
+        "investor_summary": 74,
+        "topic_summary": 28582,
+        "sources": 74,
+        "filing_disposition": 201,
+        "entity_directory": 13841
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 199,
+        "KDP": 33
+      },
+      "raw_inventory_fingerprint": "5db35e7dc0b416d23ad624b45a298a12579b6da9a9574d9233d5f497ab541a7b",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          193
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          3
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          103
+        ],
+        [
+          "parsed",
+          93
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          744
+        ],
+        [
+          "2025",
+          "FUND VOTING REPORT",
+          50
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          655
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          446449
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          546
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          26390
+        ]
+      ],
+      "partition": 43,
+      "raw_manifest_sha256": "6f54be90196bc97d85c504c7b252531d7d059a62e34cb5e1c08b3cc51e8ea8ab",
+      "reader_manifest_sha256": "cd9a4318ba6133be725023a0bc9b3de427e0380885b5ce5376032effeeb7621d",
+      "raw_database_sha256": "48088f263c51f202f6b012706e1e7671d121dcefa157c9988834c6a4e34eb9eb",
+      "reader_database_sha256": "a21d2b16fb8dfa50a97c2a890a3d3ff268b985c788c61584f6fbb371260a6bd9",
+      "raw_gzip_sha256": "e99d69d19c78f043a7f18e11c9b84e800613962bafc07c00eeed2198d42af099",
+      "reader_gzip_sha256": "3e3e5b6893d5b44a8381fc4cb9c8fe645c7c62c567b42aa83a73c84d6d7aafbe",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 201,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 4.276,
+        "KDP": 0.897
+      },
+      "verification_seconds": 37.629
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 185,
+        "filings": 178,
+        "proposals": 169025,
+        "vote_splits": 165174,
+        "proposal_series": 135375,
+        "proposal_categories": 171469,
+        "annual_votes": 135592,
+        "ingestion_errors": 7
+      },
+      "baseline_exact": {
+        "filings": 2,
+        "proposals": 216,
+        "vote_splits": 215,
+        "proposal_categories": 216,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 135592,
+        "category": 137094,
+        "classification": 271765,
+        "security_summary": 23212,
+        "investor_summary": 67,
+        "topic_summary": 41621,
+        "sources": 67,
+        "filing_disposition": 185,
+        "entity_directory": 8585
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 308,
+        "KDP": 53
+      },
+      "raw_inventory_fingerprint": "3adcf5c07054116ea6c4e84997db335b073b4e88f7bf8f3054386c7df5704abf",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          178
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          99
+        ],
+        [
+          "parsed",
+          79
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          837
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          735
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          137466
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          220
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          29767
+        ]
+      ],
+      "partition": 44,
+      "raw_manifest_sha256": "d51593376666c3a9b24cb13c2d1fa1f22172564073b5a073759fe231c7abe2dc",
+      "reader_manifest_sha256": "54f474d53fcc8528f5daed9c30e6b5571d1a8385c680984e9c4e2ec93a306603",
+      "raw_database_sha256": "ff201617519f11883f542f10b99cd0c3238fa4b179089c210fa019d43a788453",
+      "reader_database_sha256": "f9bf693e89d4a2c5009301776ef8a07795551e8594184737c1b62e2675d9ce9a",
+      "raw_gzip_sha256": "f5da7dc499bed4faeb35b04c9b4187357d0deacb7d010bfba6176c9d17a6d5c9",
+      "reader_gzip_sha256": "b5d37abdace30cd1e40242ac524d2fb5e90db4eb425fed6d0f5ce68fa47e604c",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 185,
+      "unarchived": 0,
+      "held_error_accessions": 7,
+      "query_ms_single_shard": {
+        "NVDA": 2.348,
+        "KDP": 0.9
+      },
+      "verification_seconds": 29.946
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 176,
+        "filings": 170,
+        "proposals": 545945,
+        "vote_splits": 488803,
+        "proposal_series": 515956,
+        "proposal_categories": 566445,
+        "annual_votes": 43613,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 43613,
+        "category": 44292,
+        "classification": 87365,
+        "security_summary": 13056,
+        "investor_summary": 76,
+        "topic_summary": 19437,
+        "sources": 76,
+        "filing_disposition": 176,
+        "entity_directory": 18937
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 169,
+        "KDP": 34
+      },
+      "raw_inventory_fingerprint": "670a024501656610b9aa5fdb13ae79450aa1d3661485d815f0540ed687c3de2b",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          173
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          88
+        ],
+        [
+          "parsed",
+          82
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          98
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          525372
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          346
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20129
+        ]
+      ],
+      "partition": 45,
+      "raw_manifest_sha256": "fbf285a98b66ca165caa35c07e2c359645a882e2255b6deb14897f49222d4ba0",
+      "reader_manifest_sha256": "bf385a9a1e8d93e60397721acde541ae39886d602b346cafe99c7e3bd271be34",
+      "raw_database_sha256": "60da60bab7b00bfe21c137e32036f92617f755fb18ac1e0fef2f21925c4fb7e9",
+      "reader_database_sha256": "1447e7145ed88ef7bdd4dd83b30a77fc4a9a45bab3c10eeb03f09eb19374188f",
+      "raw_gzip_sha256": "9713b6db9b79a4c6daaffe7c9d1e0ff1eb3d3fb3da6df34544c1e2de50f98aa1",
+      "reader_gzip_sha256": "aaa625c3cd4fd78aa3ede27057e52636b1d4a423ee91413864e0c7645e7936da",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 176,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 3.343,
+        "KDP": 1.152
+      },
+      "verification_seconds": 37.827
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 183,
+        "filings": 180,
+        "proposals": 537988,
+        "vote_splits": 494209,
+        "proposal_series": 492150,
+        "proposal_categories": 550218,
+        "annual_votes": 208812,
+        "ingestion_errors": 3
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 208812,
+        "category": 212696,
+        "classification": 418839,
+        "security_summary": 32866,
+        "investor_summary": 77,
+        "topic_summary": 57855,
+        "sources": 77,
+        "filing_disposition": 183,
+        "entity_directory": 14628
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 602,
+        "KDP": 173
+      },
+      "raw_inventory_fingerprint": "31c56b82d431733ca2d67306a09c59ff3fbd5614303f15c3203ff63fe7bac84e",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          175
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          89
+        ],
+        [
+          "parsed",
+          90
+        ],
+        [
+          "review",
+          1
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          7
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          494763
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          69
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          43149
+        ]
+      ],
+      "partition": 46,
+      "raw_manifest_sha256": "c0b8aaff242009782946a8c09d6d672e771372f5b14c7620429f762ac70a1625",
+      "reader_manifest_sha256": "5ae297029bdc4d811f6b6b2bebc2e41562e4d924e89e08a8b5da197d15bf0d85",
+      "raw_database_sha256": "2f32cb2036d25b5d9d2d932443adc8eb0ea6291f5ff930c025202a52f7da8d4b",
+      "reader_database_sha256": "ad498fc8d1d8e2d78249546ac200f3b57b8f963224f019e1144a5619b4bf586b",
+      "raw_gzip_sha256": "9d5a3f465b02ab8651b045d7249a99fd7f3ca5c3d45231e7ca9554d12621c03b",
+      "reader_gzip_sha256": "63adf582f35712c8d07f82058aae3ca6c18ddb56312325e1b50b7ddf7ed205c1",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 183,
+      "unarchived": 0,
+      "held_error_accessions": 3,
+      "query_ms_single_shard": {
+        "NVDA": 2.318,
+        "KDP": 1.432
+      },
+      "verification_seconds": 55.369
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 203,
+        "filings": 197,
+        "proposals": 406221,
+        "vote_splits": 415121,
+        "proposal_series": 392671,
+        "proposal_categories": 414268,
+        "annual_votes": 73425,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 12,
+        "proposals": 79973,
+        "vote_splits": 93782,
+        "proposal_categories": 82760,
+        "proposal_series": 79973,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 73425,
+        "category": 75190,
+        "classification": 146895,
+        "security_summary": 11438,
+        "investor_summary": 70,
+        "topic_summary": 22121,
+        "sources": 70,
+        "filing_disposition": 203,
+        "entity_directory": 9496
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 341,
+        "KDP": 54
+      },
+      "raw_inventory_fingerprint": "3e68bcc5c43029a72a5ecdfb4f224dc3da2a5a408d870cbbdde4fdd5cb20c843",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          194
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          4
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          99
+        ],
+        [
+          "parsed",
+          97
+        ],
+        [
+          "review",
+          1
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          1200
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          395451
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          597
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          8953
+        ]
+      ],
+      "partition": 47,
+      "raw_manifest_sha256": "c4f39b7d6aa333d29594ce26150ae819926fffeeb93c6f47f2a98cbece3f2309",
+      "reader_manifest_sha256": "6833481fea57085c3710b21557e89ec2b8cbdf246bafaf4d56c9b87ed49aa426",
+      "raw_database_sha256": "60d9d166f9ce6d7f5f0a87f65d892ba59cde6974571e97d8db1c09646b680633",
+      "reader_database_sha256": "8323c197b9e69b5e12f37438b9490dbf3880f5ee25ab4cbbc49b5fdc22d9224b",
+      "raw_gzip_sha256": "0c1ca161a23a9925fe97454c53520012a0ab2cc06376041cdd025acd801f1418",
+      "reader_gzip_sha256": "2b8c2ff1578c1914f5fa7d2db5091208f4f01f89954196156db24565fc340e71",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 203,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.977,
+        "KDP": 0.866
+      },
+      "verification_seconds": 42.177
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 194,
+        "filings": 185,
+        "proposals": 439712,
+        "vote_splits": 478314,
+        "proposal_series": 355490,
+        "proposal_categories": 451996,
+        "annual_votes": 182077,
+        "ingestion_errors": 9
+      },
+      "baseline_exact": {
+        "filings": 18,
+        "proposals": 116333,
+        "vote_splits": 147625,
+        "proposal_categories": 118239,
+        "proposal_series": 116333,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 182077,
+        "category": 184869,
+        "classification": 423655,
+        "security_summary": 21293,
+        "investor_summary": 68,
+        "topic_summary": 38719,
+        "sources": 68,
+        "filing_disposition": 194,
+        "entity_directory": 14200
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 299,
+        "KDP": 45
+      },
+      "raw_inventory_fingerprint": "67de585b8936a075881517137bcc050a88394361bd807f058ab695474440a04e",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          189
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          91
+        ],
+        [
+          "parsed",
+          94
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          4339
+        ],
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          316
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          270
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          351500
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          15
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          83272
+        ]
+      ],
+      "partition": 48,
+      "raw_manifest_sha256": "e7dd2e3f057cbbd4f468ef3c3cebb51d4854d31bc154bc5991da9208cb36ae15",
+      "reader_manifest_sha256": "d10ef3e44d2feec082e6a11ce3dfd75571fb2f4acb05eef390495e788932949e",
+      "raw_database_sha256": "85fd32b747ee5a300509df180d385ad11805f122edfe00bf294794578c6ef60a",
+      "reader_database_sha256": "834f834c3504618ff7666bf1570d38318072d419e6d030f480e35d5e2e54842c",
+      "raw_gzip_sha256": "8d1a3bc701a9bc8a41b1a8c8a7872de28f6eefa5030d50fd9954a79da997bbe6",
+      "reader_gzip_sha256": "45a6fbda370ee1ce4bc0c6cb8af9e64a1a1b5ea4ed5db9e1332458547d15e756",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 194,
+      "unarchived": 0,
+      "held_error_accessions": 9,
+      "query_ms_single_shard": {
+        "NVDA": 1.355,
+        "KDP": 0.836
+      },
+      "verification_seconds": 55.7
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 207,
+        "filings": 202,
+        "proposals": 388338,
+        "vote_splits": 373813,
+        "proposal_series": 346710,
+        "proposal_categories": 393618,
+        "annual_votes": 221883,
+        "ingestion_errors": 5
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 221883,
+        "category": 226454,
+        "classification": 447306,
+        "security_summary": 25098,
+        "investor_summary": 71,
+        "topic_summary": 54781,
+        "sources": 71,
+        "filing_disposition": 207,
+        "entity_directory": 13145
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 558,
+        "KDP": 141
+      },
+      "raw_inventory_fingerprint": "681956bedd89adffda0d7348d0105e76ff9ce46941842a9321646f62d39f1183",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          199
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          117
+        ],
+        [
+          "parsed",
+          85
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          2
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          347238
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          3399
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          37699
+        ]
+      ],
+      "partition": 49,
+      "raw_manifest_sha256": "8e8fb1440f3e84fe3213d1caaf835190acfde42265ada1f86867ec5feda82ca0",
+      "reader_manifest_sha256": "fff925364f184e4efa353ce0fe83617687cc16e589320da0c8e78f6ee86f82b2",
+      "raw_database_sha256": "b451b24d6e3d5acb89101df6e138d1fb888b7ffbc6ad1971d7aa8f7e62bd85c7",
+      "reader_database_sha256": "11025caecf0ca3702e41b02a0178c21470836d013ecf679f2d1b5a7b6822f666",
+      "raw_gzip_sha256": "460e73bb47f78f92b0aa862261a89e694f1be34227565d0121d6a19219abac9f",
+      "reader_gzip_sha256": "6cd18b49b1cfbee5d2a6da09dc7bfb8e2b7afdab4b322ca5354c1d1bbfb7495f",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 207,
+      "unarchived": 0,
+      "held_error_accessions": 5,
+      "query_ms_single_shard": {
+        "NVDA": 3.371,
+        "KDP": 1.669
+      },
+      "verification_seconds": 49.154
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 197,
+        "filings": 193,
+        "proposals": 265460,
+        "vote_splits": 261915,
+        "proposal_series": 244376,
+        "proposal_categories": 276021,
+        "annual_votes": 204367,
+        "ingestion_errors": 4
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 204367,
+        "category": 212060,
+        "classification": 410263,
+        "security_summary": 24642,
+        "investor_summary": 75,
+        "topic_summary": 54926,
+        "sources": 75,
+        "filing_disposition": 197,
+        "entity_directory": 10333
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 410,
+        "KDP": 81
+      },
+      "raw_inventory_fingerprint": "611bb21f17dcd6f3b3c16c5fc756470675f8cda89db9971da68e38abceb289b5",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          192
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          111
+        ],
+        [
+          "parsed",
+          82
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          7
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          12
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          244751
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          193
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          20497
+        ]
+      ],
+      "partition": 50,
+      "raw_manifest_sha256": "9f87ec69b9e7f3be94fab6ca8c093967e6ff2c5ea7c06e67cacd009e233dc2a1",
+      "reader_manifest_sha256": "a5005465a7e469842e4fe505a7e6e218725cfcd38db8320de2577eb1664a2581",
+      "raw_database_sha256": "5cc5b80a4854a92d06a191adb76cafe46cda9e3d009c7d5218f5ccab0b2ee966",
+      "reader_database_sha256": "2f54dfac115e129622ad1386c019c9affe7e06e946d22d7bb1825f3030a3efff",
+      "raw_gzip_sha256": "d1b6641a8fb09002d67c2f52dbf2dd8cf64ac81907ca970c7e7ebc0ad7a834da",
+      "reader_gzip_sha256": "a3bda6cd5b9e2f3ab0439a88cd95ed26098f2bb168d7d1c397c2126a0e80d0cf",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 197,
+      "unarchived": 0,
+      "held_error_accessions": 4,
+      "query_ms_single_shard": {
+        "NVDA": 5.174,
+        "KDP": 1.394
+      },
+      "verification_seconds": 45.507
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 206,
+        "filings": 200,
+        "proposals": 551027,
+        "vote_splits": 518677,
+        "proposal_series": 530347,
+        "proposal_categories": 576230,
+        "annual_votes": 63355,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 63355,
+        "category": 65139,
+        "classification": 126967,
+        "security_summary": 12645,
+        "investor_summary": 75,
+        "topic_summary": 20425,
+        "sources": 75,
+        "filing_disposition": 206,
+        "entity_directory": 11428
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 143,
+        "KDP": 45
+      },
+      "raw_inventory_fingerprint": "1b9c1c6a40a99addf2f8761f49d5b1a9dff4e9c21a1f1f432a60b268e18607fa",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q1",
+          "N-PX/A",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX/A",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          192
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          5
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          1
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          103
+        ],
+        [
+          "parsed",
+          97
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "FUND VOTING REPORT",
+          27748
+        ],
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          28
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          24
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          508110
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          481
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          14636
+        ]
+      ],
+      "partition": 51,
+      "raw_manifest_sha256": "c47c0b23f4fb186aafce55311f080da0994f527ff3d4af5292ddab220f6a3f4b",
+      "reader_manifest_sha256": "b90cd7dacee61a57def0f716640ace23495a1d3934c29a39ff66bb155aad7fda",
+      "raw_database_sha256": "585102476de69d8d83fd94b59e1bba848bcac09d1e978053a1d668ad4abacb6a",
+      "reader_database_sha256": "bf2dcd0721c41604308711500eaa7212afb8acb00dcd687c742e4a88f71e6b56",
+      "raw_gzip_sha256": "bbbb2c50b7b9b6266df01089df98bbb8b8da05bd0a2a999927f57b8b9e88ffee",
+      "reader_gzip_sha256": "416f525c4461c5b60d2a705c047e1a6582fac1c1de4e63fca963e0b925589f92",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 206,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.837,
+        "KDP": 1.312
+      },
+      "verification_seconds": 37.528
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 142,
+        "filings": 136,
+        "proposals": 193956,
+        "vote_splits": 190283,
+        "proposal_series": 132047,
+        "proposal_categories": 197741,
+        "annual_votes": 189830,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 189830,
+        "category": 193522,
+        "classification": 380108,
+        "security_summary": 20208,
+        "investor_summary": 54,
+        "topic_summary": 36480,
+        "sources": 54,
+        "filing_disposition": 142,
+        "entity_directory": 6877
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 580,
+        "KDP": 154
+      },
+      "raw_inventory_fingerprint": "eb34d620214e41a1e301a9d5e6df2c8c72a16ffd79d1603454522e12aead538b",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          138
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          78
+        ],
+        [
+          "parsed",
+          58
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          134620
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          2698
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          56638
+        ]
+      ],
+      "partition": 52,
+      "raw_manifest_sha256": "2a5dbda6fd4447dc3fd85563f0444881311ff5b888a1eb51b544c526616b8698",
+      "reader_manifest_sha256": "f6b208e325037d6da4f9a18810a2e1d81904a666d1fa557db8325f3f435c93e0",
+      "raw_database_sha256": "82ce3d7a584a9c71608360bc5efed57187b442398a92745ad75e85271cc3799f",
+      "reader_database_sha256": "795806a1849ff4507f86dd4665fc1c89386d5b958919602a12f501fea2fc5586",
+      "raw_gzip_sha256": "0787b484c6ae6182e81a10cec4b3f694f2cdd558f289a8a64ed2248ef8a371ac",
+      "reader_gzip_sha256": "b9f2938b2d71c308c5376b4150eedd7531d62d2ead37e6a10b4552e88d1e3490",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 142,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 2.613,
+        "KDP": 0.88
+      },
+      "verification_seconds": 46.879
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 193,
+        "filings": 187,
+        "proposals": 380967,
+        "vote_splits": 458976,
+        "proposal_series": 360887,
+        "proposal_categories": 384847,
+        "annual_votes": 98125,
+        "ingestion_errors": 6
+      },
+      "baseline_exact": {
+        "filings": 2,
+        "proposals": 21,
+        "vote_splits": 21,
+        "proposal_categories": 21,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 98125,
+        "category": 101061,
+        "classification": 196413,
+        "security_summary": 17281,
+        "investor_summary": 61,
+        "topic_summary": 30370,
+        "sources": 61,
+        "filing_disposition": 193,
+        "entity_directory": 9425
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 316,
+        "KDP": 104
+      },
+      "raw_inventory_fingerprint": "143425575df6b54d5e3b6ec71eec251d035d22903efcda33f2ee3846de37ac55",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q2",
+          "N-PX",
+          "archived",
+          2
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          182
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          6
+        ],
+        [
+          "2026-Q4",
+          "N-PX/A",
+          "archived",
+          1
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          106
+        ],
+        [
+          "parsed",
+          80
+        ],
+        [
+          "review",
+          1
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          280
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          364908
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          169
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          15610
+        ]
+      ],
+      "partition": 53,
+      "raw_manifest_sha256": "e25c6cde03fc640bf048f03e11361c9a807e60028d0fd5eb604e7630557400ac",
+      "reader_manifest_sha256": "2cd6edb1765d2739cfb3ddb19779549da1b4f48fa7a48938e999d71f500a0025",
+      "raw_database_sha256": "30e033b17054b87bb21fb1edd9f9beed4979ac9cd5887cdf75f9019fe465dff8",
+      "reader_database_sha256": "759d151e4e57b94a844d01f68b5c104371f7b8fe42d9e79d5ef969c5c3101e83",
+      "raw_gzip_sha256": "d9bed8a6329549a15064050d76845981484ce39998ad68987e6a4cde95fc6c01",
+      "reader_gzip_sha256": "e64da5472f13cd9103bc8158bc00c1f30e294492580f8407e52b749f21d1b908",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 193,
+      "unarchived": 0,
+      "held_error_accessions": 6,
+      "query_ms_single_shard": {
+        "NVDA": 1.174,
+        "KDP": 0.973
+      },
+      "verification_seconds": 40.098
+    },
+    {
+      "raw_counts": {
+        "archive_inventory": 200,
+        "filings": 192,
+        "proposals": 349902,
+        "vote_splits": 342859,
+        "proposal_series": 338337,
+        "proposal_categories": 363046,
+        "annual_votes": 324518,
+        "ingestion_errors": 8
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "reader_counts": {
+        "proposal": 324518,
+        "category": 336796,
+        "classification": 650051,
+        "security_summary": 21672,
+        "investor_summary": 76,
+        "topic_summary": 60097,
+        "sources": 76,
+        "filing_disposition": 200,
+        "entity_directory": 10218
+      },
+      "source_eligible_proposals": 0,
+      "annual_2026_issuer_probes": {
+        "NVDA": 789,
+        "KDP": 235
+      },
+      "raw_inventory_fingerprint": "613efb2700f943c8fa5922811345eddf6734f47fa0767c559b0c54ede8755e0d",
+      "actual_quarter_form_coverage": [
+        [
+          "2026-Q1",
+          "N-PX",
+          "archived",
+          4
+        ],
+        [
+          "2026-Q3",
+          "N-PX",
+          "archived",
+          191
+        ],
+        [
+          "2026-Q3",
+          "N-PX/A",
+          "archived",
+          3
+        ],
+        [
+          "2026-Q4",
+          "N-PX",
+          "archived",
+          2
+        ]
+      ],
+      "actual_filing_states": [
+        [
+          "notice",
+          109
+        ],
+        [
+          "parsed",
+          83
+        ]
+      ],
+      "actual_reporting_year_report_type_counts": [
+        [
+          "2024",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          226
+        ],
+        [
+          "2025",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          368
+        ],
+        [
+          "2026",
+          "FUND VOTING REPORT",
+          338934
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER COMBINATION REPORT",
+          125
+        ],
+        [
+          "2026",
+          "INSTITUTIONAL MANAGER VOTING REPORT",
+          10249
+        ]
+      ],
+      "partition": 56,
+      "raw_manifest_sha256": "107a42ae8fa794c7f4e03e29ad180392fc504d862cc95f9a7ab93c8ec6daf147",
+      "reader_manifest_sha256": "1722b6eb337e9e47de23cbdd103f38b5bcff1e3b0c7500d32b72d4df95289cec",
+      "raw_database_sha256": "80afb0abfa935a01077bfd47239f83ac866592de073b7090bddbcaecd45d873a",
+      "reader_database_sha256": "cf72ed72774883b06df3a0b385046540eb92a54286398de88f65255be83a84df",
+      "raw_gzip_sha256": "d37af1b43b052545771822ed4c34d4aa9a1b6cd7fdd7a12e7da936c8b1ef725f",
+      "reader_gzip_sha256": "058fecac0cb4862b015a85b8f0926f54f9517ec3a4c9b018b0cb1f212b94f4c5",
+      "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+      "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "archived": 200,
+      "unarchived": 0,
+      "held_error_accessions": 8,
+      "query_ms_single_shard": {
+        "NVDA": 9.221,
+        "KDP": 1.074
+      },
+      "verification_seconds": 108.572
+    }
+  ]
+}

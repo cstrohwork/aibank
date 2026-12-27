@@ -1,0 +1,77 @@
+{
+  "scope": "Actual two-reader prior v2-derived local pack, every proposal page and index frame reconstructed, exact per-reader ordered source spool digest verified; search exact prefix full asset readback. Not successor full release or production.",
+  "route": {
+    "kind": "proposals",
+    "scope": "security",
+    "partitions": [
+      0,
+      44
+    ],
+    "rows": 223114,
+    "groups": 8008,
+    "page_frames": 8584,
+    "directory_frames": 256,
+    "pack_sha256": "12233c9ba1dbcdeebd51b33ac58ca94b4fb4f7d9ae20884875030016a51020db",
+    "manifest_sha256": "8fc6edd60a954ebc2864f67d159b32d3d30c3292e2fc00b741247bb6aed6671e",
+    "directory_sha256": "d008e8ccef6d94b0f3ae48f6e299b62cedb717c81b61222801fbe8fed6dcdefe",
+    "root_sha256": "fe6d02f703253e45db204e833c9d209ead651faee718aa8cd17cc03cb233e48d",
+    "spool_receipts_sha256": "910dc433782b596645efea0294dc1123885579fbf12cda302d82e60cff58889d",
+    "partition_row_sequence_pins": {
+      "0": {
+        "rows": 102723,
+        "sha256": "378ba5474701e3fe20de02f2daa925827122649dbd76ea57b6463b2302502092",
+        "reader_sha256": "942d4e6f897cf8cab01b38935f575b13bdb9ab4913ad8d263d7336126153caf2"
+      },
+      "44": {
+        "rows": 120391,
+        "sha256": "e23656f0cb4be19747533cb0d730bd1833afcd0957a745269cf07c041ebd1364",
+        "reader_sha256": "d37fec35d07af2ed0221f7150a53f98a518f410eee06e282f4d68dfe1f6c076a"
+      }
+    }
+  },
+  "search": {
+    "rows": 13422,
+    "groups": 720,
+    "frames": 957,
+    "pack_sha256": "5a25cb132278bd27afcf926ae1e228c6594ad70738707e5880551b8ff0145d91",
+    "root_sha256": "a231d0e6fe17035d3c7e20d5b3413a38efdc8e1cbca3c1d476f4f0a28f1ceb9a",
+    "exact_prefix_probes": {
+      "nvidia": [
+        {
+          "id": "cusip:67066G104",
+          "label": "NVIDIA Corp"
+        },
+        {
+          "id": "cusip:67066G104",
+          "label": "NVIDIA Corp."
+        },
+        {
+          "id": "cusip:67066G104",
+          "label": "NVIDIA CORPORATION"
+        },
+        {
+          "id": "cusip:67066G104",
+          "label": "NVIDIA Corporation"
+        }
+      ],
+      "keurig dr pepper": [
+        {
+          "id": "cusip:49271V100",
+          "label": "KEURIG DR PEPPER INC"
+        },
+        {
+          "id": "cusip:49271V100",
+          "label": "Keurig Dr Pepper Inc"
+        },
+        {
+          "id": "cusip:49271V100",
+          "label": "KEURIG DR PEPPER INC."
+        },
+        {
+          "id": "cusip:49271V100",
+          "label": "Keurig Dr Pepper Inc."
+        }
+      ]
+    }
+  }
+}

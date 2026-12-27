@@ -6,6 +6,7 @@ No shared archive, production data, or live website writes. Missing assets are n
 """
 import argparse
 import concurrent.futures
+from contextlib import closing
 import gzip
 import hashlib
 import json
@@ -48,7 +49,9 @@ def inspect(raw,reader,baseline,mp,rm,number):
     """Independent SQLite assertions, including recomputed annual admission keys."""
     actual={}; preserved={}; readers={}
     uri=lambda p:p.resolve().as_uri()+"?mode=ro&immutable=1"
-    with sqlite3.connect(uri(reader),uri=True) as db:
+    # Explicitly close each connection and its parity TEMP store; sqlite3
+    # connection context managers commit/rollback but do not close.
+    with closing(sqlite3.connect(uri(reader),uri=True)) as db:
         db.execute("ATTACH DATABASE ? AS raw",(uri(raw),))
         db.execute("ATTACH DATABASE ? AS base",(uri(baseline),))
         for schema in ("main","raw"):

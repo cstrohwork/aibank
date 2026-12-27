@@ -19,6 +19,7 @@ import npx_range_pack as p
 import npx_range_index as i
 import npx_range_spool as s
 import npx_search_pack as search
+from npx_serving_pack_readback import spool_receipts
 from npx_checkpoint_readback import retrieve
 
 ROUTES=tuple((kind,scope) for scope in sorted(p.SUPPORTED) for kind in sorted(p.SUPPORTED[scope]))
@@ -37,7 +38,7 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
     pins={n:r["reader_database_sha256"] for n,r in parts.items()}
     deadline=time.monotonic()+seconds;spools=out/"spools";spools.mkdir(exist_ok=True)
     total_spool=0
-    directory=search.open_stage(out/"search-stage.sqlite")
+    search_stage=search.open_stage(out/"search-stage.sqlite")
     for n in range(64):
         if time.monotonic()>=deadline or shutil.disk_usage(out).free<s.MIN_FREE:raise ValueError("bounded serving preparation stopped; predecessor preserved")
         r=parts[n];stem=f"npx-read-p{n:02d}"
@@ -60,7 +61,7 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
                     if dst.tell()>MAX_READER_BYTES or (dst.tell()%(32*1024*1024)==0 and shutil.disk_usage(out).free<s.MIN_FREE):
                         raise ValueError("bounded decompressed reader storage exceeded")
             if p.sha(db)!=pins[n]:raise ValueError("decompressed reader differs from acceptance")
-            search.stage(db,directory)
+            search.stage(db,search_stage)
             for kind,scope in ROUTES:
                 if time.monotonic()>=deadline:raise ValueError("bounded stage deadline exceeded")
                 spool=s.stage(db,d,kind,scope,spools);total_spool+=spool["gzip_bytes"]
@@ -76,18 +77,21 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
         directory=out/(stem+".directory.bin");root=out/(stem+".root.json")
         m=s.merge(spools,kind,scope,pack,list(pins),pins)
         idx=i.build(pack,manifest,directory,root)
+        spool_receipt=out/(stem+".spool-receipts.json")
+        spool_census=spool_receipts(spools,kind,scope,list(pins),pins,spool_receipt)
+        if spool_census["rows"]!=m["rows"]:raise ValueError("spool/pack census differs")
         desc={"kind":kind,"scope":scope,"rows":m["rows"],"group_count":m["group_count"],"root_sha256":p.sha(root),
-              "assets":[{"name":f.name,"sha256":p.sha(f),"bytes":f.stat().st_size} for f in (pack,manifest,directory,root)]}
+              "assets":[{"name":f.name,"sha256":p.sha(f),"bytes":f.stat().st_size} for f in (pack,manifest,directory,root,spool_receipt)]}
         result["routes"].append(desc)
         if release_tag:
-            subprocess.run(["gh","release","upload",release_tag,*map(str,(pack,manifest,directory,root))],check=True)
+            subprocess.run(["gh","release","upload",release_tag,*map(str,(pack,manifest,directory,root,spool_receipt))],check=True)
         # Source-checkpoint and accepted spool pins are preserved in manifests;
         # only temporary route-specific spools are deleted after bounded pack.
         for f in spools.glob(f"{kind}-{scope}-p*.jsonl.*"):f.unlink()
         print(json.dumps(desc),flush=True)
     search_data=out/"npx-search.bin";search_root=out/"npx-search.root.json"
-    search_manifest=search.build(directory,search_data,search_root,source["source_commit"],source["archive_commit"],list(pins))
-    directory.close()
+    search_manifest=search.build(search_stage,search_data,search_root,source["source_commit"],source["archive_commit"],list(pins))
+    search_stage.close()
     result["search"]={"rows":search_manifest["rows"],"root_sha256":p.sha(search_root),
         "assets":[{"name":f.name,"sha256":p.sha(f),"bytes":f.stat().st_size} for f in (search_data,search_root)]}
     if release_tag:subprocess.run(["gh","release","upload",release_tag,str(search_data),str(search_root)],check=True)
