@@ -1,0 +1,113 @@
+name: N-PX isolated partition recovery
+on:
+  push:
+    branches: ['p3b/npx-governance-read-20261227']
+    paths: ['CapitalSignal/validation/npx-partition-resume.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: npx-partitioned-candidate
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASELINE: npx-voting-candidate-51510467249-1
+      BASELINE_SHA256: 42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/npx_*.py
+            /scripts/npx_voting.sql
+            /scripts/sec_history.py
+            /tests/test_npx_*.py
+            /tests/test_npx_opposition_ui.cjs
+            /tests/fixtures/
+            /CapitalSignal/corpgov/
+            /CapitalSignal/validation/npx-partition-resume.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate prior completed isolated run and exact resume configuration
+        id: config
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,re,pathlib,os,subprocess
+          d=json.loads(pathlib.Path('CapitalSignal/validation/npx-partition-resume.json').read_text())
+          assert set(d)=={'prior_run_id','resume_release','archive_commit','partition_start','partition_stop'}
+          prior=str(d['prior_run_id'])
+          assert re.fullmatch(r'[0-9]+',prior)
+          tag=d['resume_release'];assert re.fullmatch(r'npx-partition-candidate-'+prior+r'-[0-9]+',tag)
+          commit=d['archive_commit'];assert re.fullmatch(r'[0-9a-f]{40}',commit)
+          start,stop=d['partition_start'],d['partition_stop'];assert type(start) is int and type(stop) is int and 0<=start<stop<=64
+          run=json.loads(subprocess.check_output(['gh','run','view',prior,'--json','status,conclusion,headSha']))
+          assert run['status']=='completed','prior candidate still in progress'
+          assets=json.loads(subprocess.check_output(['gh','release','view',tag,'--json','assets']))['assets']
+          names={a['name'] for a in assets}
+          assert any(n.startswith('npx-p') and n.endswith('.json') and n.replace('.json','.sqlite.gz') in names for n in names),'no complete prior checkpoint pairs'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in [('resume_release',tag),('archive_commit',commit),('partition_start',start),('partition_stop',stop)]:f.write(f'{k}={v}\n')
+          PY
+      - name: Verify isolated recovery, parser and reader regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_npx_*.py' -v
+          node tests/test_npx_opposition_ui.cjs
+          node --check CapitalSignal/corpgov/research.js
+      - name: Read exact prior archive snapshot without changing shared intake
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.config.outputs.archive_commit }}
+          path: archive-snapshot
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CapitalSignal/data/history/catalogue/2026*
+            /CapitalSignal/data/history/archive_state.json.gz
+      - name: Verify prior baseline and source pin
+        env:
+          ARCHIVE_COMMIT: ${{ steps.config.outputs.archive_commit }}
+        run: |
+          set -euo pipefail
+          test "$(git -C archive-snapshot rev-parse HEAD)" = "$ARCHIVE_COMMIT"
+          mkdir -p baseline output
+          gh release download "$BASELINE" --pattern 'voting.sqlite' --pattern 'manifest.json' --dir baseline
+          echo "$BASELINE_SHA256  baseline/voting.sqlite" | sha256sum -c -
+          python - <<'PY'
+          import json,os,pathlib,sqlite3
+          p=pathlib.Path('baseline')
+          m=json.loads((p/'manifest.json').read_text());assert m['database_sha256']==os.environ['BASELINE_SHA256']
+          db=sqlite3.connect((p/'voting.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True)
+          assert db.execute('PRAGMA quick_check').fetchone()==('ok',)
+          assert db.execute('SELECT count(*) FROM filings').fetchone()==(107,)
+          assert db.execute('SELECT count(*) FROM proposals').fetchone()==(619817,)
+          assert db.execute('SELECT count(*) FROM ingestion_errors').fetchone()==(3,)
+          PY
+      - name: Resume verified previous CIK checkpoints and bounded transport recovery
+        env:
+          RESUME_RELEASE: ${{ steps.config.outputs.resume_release }}
+          ARCHIVE_COMMIT: ${{ steps.config.outputs.archive_commit }}
+          PART_START: ${{ steps.config.outputs.partition_start }}
+          PART_STOP: ${{ steps.config.outputs.partition_stop }}
+        run: |
+          set -euo pipefail
+          TAG="npx-partition-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "N-PX CIK recovery checkpoints $GITHUB_RUN_ID" --notes "Nonproduction transport recovery from verified prior partition checkpoints; deterministic source discrepancies retained."
+          python scripts/npx_partitioned_candidate.py --archive-root archive-snapshot/CapitalSignal/data --baseline baseline/voting.sqlite --baseline-sha256 "$BASELINE_SHA256" --source-commit "$GITHUB_SHA" --archive-commit "$ARCHIVE_COMMIT" --out output --partition-start "$PART_START" --partition-stop "$PART_STOP" --seconds 14400 --per-partition-seconds 180 --cache-bytes 3000000000 --cache-seconds 1200 --resume-release "$RESUME_RELEASE" --retry-errors --release-tag "$TAG"
+          gh release view "$TAG" --json url,assets
+      - name: Retain small diagnostics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npx-partition-recovery-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/*.json
+          retention-days: 3
+          if-no-files-found: ignore
