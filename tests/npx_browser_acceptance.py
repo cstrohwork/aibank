@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real Chromium acceptance for the isolated, checksummed governance reader."""
 from pathlib import Path
-import argparse,sys,time,json,threading
+import argparse,sys,time,json,threading,csv,io
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -48,9 +48,14 @@ try:
   click_query("NVDA second page",lambda:page.locator("#next").click())
   assert page.locator("#pages").inner_text().startswith("Rows 101")
   with page.expect_download() as download:page.locator("#csv").click()
-  csv=Path(download.value.path()).read_text()
-  assert "SEC source" in csv and "https://www.sec.gov/Archives/" in csv
-  receipt["CSV_rows"]=len(csv.splitlines())-1
+  page_csv=Path(download.value.path()).read_text()
+  assert "SEC source" in page_csv and "https://www.sec.gov/Archives/" in page_csv
+  receipt["CSV_rows"]=len(page_csv.splitlines())-1
+  if next(iter(models.values()))[1]["schema_version"]>=2:
+   with page.expect_download() as full_download:page.locator("#full-csv").click()
+   exported=list(csv.DictReader(io.StringIO(Path(full_download.value.path()).read_text())))
+   assert len(exported)==ballot["total_observed_rows"] and all(r["_partitions_required"]=="64" and r["source_url"].startswith("https://www.sec.gov/Archives/") for r in exported)
+   receipt["filtered_CSV_rows"]=len(exported)
   page.locator("#kind").select_option("classifications")
   click_query("NVDA classifications",lambda:page.locator("#search button[type=submit]").click())
   page.locator("#kind").select_option("topic")
@@ -63,6 +68,21 @@ try:
   page.locator("#investor").fill(ballot["rows"][0]["reporting_investor_id"])
   investor=click_query("reporting investor",lambda:page.locator("#search button[type=submit]").click())
   assert investor["partitions_required"]==1 and investor["partitions_available"]==1
+  if next(iter(models.values()))[1]["schema_version"]>=2:
+   page.locator("#kind").select_option("filings")
+   filing=click_query("reporting investor filing ledger",lambda:page.locator("#search button[type=submit]").click())
+   assert filing["rows"] and all(r["reporting_investor_id"]==ballot["rows"][0]["reporting_investor_id"] for r in filing["rows"])
+   assert all("disposition" in r and "form" in r for r in filing["rows"])
+   assert "unknown reporting periods shown" in page.locator("#status").inner_text()
+   page.locator("#kind").select_option("security")
+   with page.expect_response(lambda r:"/api/npx/v1/search?" in r.url) as directory_response:
+    page.locator("#security").fill("NVIDIA")
+   assert directory_response.value.status==200
+   found=directory_response.value.json()
+   assert any(r["id"]=="cusip:67066G104" for r in found["rows"])
+   page.wait_for_function("Array.from(document.querySelector('#security-list').options).some(o=>o.value==='67066G104')")
+   receipt["counts"]["NVIDIA directory"]=len(found["rows"])
+   page.locator("#security").fill("67066G104")
   page.locator("#kind").select_option("activism")
   page.locator("#investor").fill("")
   act=click_query("NVDA historical dissent",lambda:page.locator("#search button[type=submit]").click())

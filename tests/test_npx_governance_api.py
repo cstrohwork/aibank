@@ -1,4 +1,4 @@
-import json,pathlib,sys,threading,unittest,urllib.error,urllib.request
+import csv,io,json,pathlib,sys,threading,unittest,urllib.error,urllib.request
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"scripts"))
 import npx_governance_api as api
 # Import the module rather than a TestCase into this module's discovery namespace.
@@ -26,6 +26,25 @@ class PreviewApiTest(unittest.TestCase):
         status,data,headers=self.get("/")
         self.assertEqual(status,200);self.assertIn(b"Institutional voting research",data);self.assertIn("default-src",headers["Content-Security-Policy"])
         self.assertEqual(self.get("/CapitalSignal/corpgov/research.js")[0],200)
+    def test_search_and_filing_disposition(self):
+        status,data,_=self.get("/api/npx/v1/search?kind=investor&q=Filer")
+        self.assertEqual(status,200)
+        self.assertEqual(len(json.loads(data)["rows"]),3)
+        status,data,_=self.get("/api/npx/v1/query?kind=filings&period=2026-06-30&investor=cik:0000000003")
+        self.assertEqual(status,200)
+        self.assertEqual(json.loads(data)["total_observed_rows"],2)
+    def test_complete_filtered_export_provenance_and_formula_guard(self):
+        status,body,headers=self.get("/api/npx/v1/export.csv?kind=proposals&period=2026-06-30&security=cusip:67066G104")
+        rows=list(csv.DictReader(io.StringIO(body.decode())))
+        self.assertEqual(status,200)
+        self.assertEqual(len(rows),2)
+        self.assertEqual(headers["Content-Disposition"],'attachment; filename="npx-filtered.csv"')
+        self.assertTrue(all(r["_partitions_available"]=="3" and r["_partitions_required"]=="64" and r["source_url"].startswith("https://www.sec.gov/") for r in rows))
+        self.assertEqual(api.csv_cell("  =CMD()"),"'  =CMD()")
+        self.assertEqual(api.csv_cell("\tdata"),"'\tdata")
+        self.assertEqual(api.csv_cell(-1),-1)
+        with self.assertRaises(urllib.error.HTTPError) as e:self.get("/api/npx/v1/export.csv?kind=proposals&period=2026-06-30&security=cusip:67066G104&offset=1")
+        self.assertEqual(e.exception.code,400)
     def test_invalid_query_and_read_only(self):
         for path in ["/api/npx/v1/query?kind=security&period=2026-06-30",
                      "/api/npx/v1/query?kind=security&kind=topic&period=2026-06-30&security=cusip:67066G104",

@@ -51,6 +51,26 @@ class ReadModelTest(unittest.TestCase):
         unknown=read.query(self.models,"investor","2026-06-30",investor="cik:0000000004")
         self.assertEqual(unknown["partitions_available"],0)
         self.assertFalse(unknown["processing_coverage_complete"])
+    def test_filing_ledger_preserves_unknown_reporting_period_and_amendment_hold(self):
+        j=read.query(self.models,"filings","2026-06-30",investor="cik:0000000003")
+        self.assertEqual(j["total_observed_rows"],2)
+        rows={r["form"]:r for r in j["rows"]}
+        self.assertEqual(rows["N-PX"]["disposition"],"amendment_review")
+        self.assertEqual(rows["N-PX"]["as_filed_proposals"],1)
+        self.assertEqual(rows["N-PX"]["annual_proposals"],0)
+        self.assertEqual(rows["N-PX/A"]["disposition"],"unarchived")
+        self.assertIsNone(rows["N-PX/A"]["report_period"])
+        self.assertIsNone(rows["N-PX/A"]["as_filed_proposals"])
+        with self.assertRaises(ValueError):read.query(self.models,"filings","2026-06-30",security="cusip:67066G104")
+    def test_as_filed_directory_includes_held_investor_and_literal_prefix(self):
+        j=read.search_directory(self.models,"investor","Filer")
+        self.assertEqual([r["id"] for r in j["rows"]],["cik:0000000001","cik:0000000002","cik:0000000003"])
+        self.assertEqual(j["partitions_available"],3)
+        self.assertEqual(read.search_directory(self.models,"investor","Filer%")["rows"],[])
+        self.assertEqual(read.search_directory(self.models,"topic","COM")["rows"][0]["id"],"COMPENSATION")
+        old={k:(f,dict(m,schema_version=1)) for k,(f,m) in self.models.items()}
+        with self.assertRaisesRegex(ValueError,"older"):read.search_directory(old,"investor","Filer")
+        with self.assertRaisesRegex(ValueError,"older"):read.query(old,"filings","2026-06-30",investor="cik:0000000001")
     def test_topics_classifications_and_activism(self):
         q=read.query(self.models,"topic","2026-06-30",topic="COMPENSATION")
         self.assertEqual(q["total_observed_rows"],2)

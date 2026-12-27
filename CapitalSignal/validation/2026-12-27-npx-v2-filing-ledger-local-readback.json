@@ -1,0 +1,140 @@
+{
+  "raw_counts": {
+    "archive_inventory": 195,
+    "filings": 189,
+    "proposals": 211800,
+    "vote_splits": 198617,
+    "proposal_series": 178987,
+    "proposal_categories": 219642,
+    "annual_votes": 103464,
+    "ingestion_errors": 6
+  },
+  "baseline_exact": {
+    "filings": 0,
+    "proposals": 0,
+    "vote_splits": 0,
+    "proposal_categories": 0,
+    "proposal_series": 0,
+    "proposal_managers": 0,
+    "ingestion_errors": 0
+  },
+  "reader_counts": {
+    "proposal": 103464,
+    "category": 107649,
+    "classification": 208334,
+    "security_summary": 24867,
+    "investor_summary": 61,
+    "topic_summary": 38549,
+    "sources": 61,
+    "filing_disposition": 195,
+    "entity_directory": 10742
+  },
+  "source_eligible_proposals": 0,
+  "annual_2026_issuer_probes": {
+    "NVDA": 173,
+    "KDP": 86
+  },
+  "filing_dispositions": {
+    "amendment_review": 5,
+    "annual_admitted": 61,
+    "filer_unresolved": 2,
+    "ingestion_held": 6,
+    "notice_no_ballot": 98,
+    "same_cycle_multiple_reports": 23
+  },
+  "forms": {
+    "N-PX": 192,
+    "N-PX/A": 3
+  },
+  "report_periods": [
+    [
+      null,
+      6
+    ],
+    [
+      "2024-06-30",
+      1
+    ],
+    [
+      "2025-06-30",
+      1
+    ],
+    [
+      "2026-06-18",
+      1
+    ],
+    [
+      "2026-06-30",
+      181
+    ],
+    [
+      "2026-07-15",
+      1
+    ],
+    [
+      "2026-07-22",
+      1
+    ],
+    [
+      "2026-08-31",
+      2
+    ],
+    [
+      "2026-09-10",
+      1
+    ]
+  ],
+  "directory_counts": {
+    "investor": 158,
+    "security": 10570,
+    "topic": 14
+  },
+  "unknown_reporting_periods": 6,
+  "raw_held_source_rows_unknown": 6,
+  "known_amendment_file_rows": 6,
+  "held_investor_probe": {
+    "reporting_investor_id": "cik:0001591744",
+    "rows": [
+      {
+        "accession": "0000902664-26-003689",
+        "reporting_investor_id": "cik:0001591744",
+        "filer_name": "Shellback Capital, LP",
+        "form": "N-PX",
+        "filing_date": "2026-08-31",
+        "report_period": null,
+        "report_type": null,
+        "amendment_type": null,
+        "archive_status": "archived",
+        "parse_state": null,
+        "as_filed_proposals": null,
+        "annual_proposals": null,
+        "filer_has_amendment": 0,
+        "filer_has_unresolved": 1,
+        "same_period_filing_count": null,
+        "disposition": "ingestion_held",
+        "source_error": "split shares do not reconcile with proposal shares (source row 10, reported 0, split sum 200)",
+        "attempts": 1,
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1591744/0000902664-26-003689.txt",
+        "source_raw_sha256": "1188b48b3e3ec0cdb78a6acfb0de4ea58ec23745f8fbf0c1872003fb0d7a8323"
+      }
+    ]
+  },
+  "actual_local_http_ms": {
+    "NVDA directory": 20.728,
+    "NVDA CSV": 12.637,
+    "KDP directory": 2.201,
+    "KDP CSV": 9.593,
+    "held investor filing history": 1.901
+  },
+  "scope": "Actual p00 published raw SQLite independently verified; new locally derived v2 reader not published or production. Exact full annual row parity, filing disposition and identifier directory, actual local HTTP filtered CSV counts. Single shard only.",
+  "raw_sha256": "ffbe70b687ac9133eef2c32c98e58e3e292af46c2a9ea4e02c30438031c7937b",
+  "reader_sha256": "942d4e6f897cf8cab01b38935f575b13bdb9ab4913ad8d263d7336126153caf2",
+  "raw_manifest_sha256": "c27621fd75ee2616ab1846fd1699bae8bf70dc2c484468f807038a9c4b9c206e",
+  "derived_reader_manifest_sha256": "7b42c5b9872bf5d8efd762a13e044788592a9981dcc2426031f01e3fa03e0649",
+  "verification_seconds": 24.725,
+  "archive_commit": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+  "source_commit": "bcd6a4ce8d271d367d28bd712374a8711ecc0781",
+  "reader_builder_sha256": "0de77dd721ea01f834348d04497e3824b007248f64e1947c2c2825ec8a7575e5",
+  "api_sha256": "bf1b407778c9e16649e9431e5855275e168cd4d19880d15c59abd561201e0450",
+  "verifier_sha256": "c01b996f99e8cdd1a57e774ec8aa87a0a0b8b42fbf38967ad9f7af8c2a23fdc7"
+}

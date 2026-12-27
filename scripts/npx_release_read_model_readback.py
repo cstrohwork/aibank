@@ -66,7 +66,8 @@ def inspect(raw,reader,baseline,mp,rm,number):
             preserved[table]=db.execute("SELECT count(*) FROM ("+src+")").fetchone()[0]
             assert preserved[table]==mp["baseline_preserved"][table],(table,preserved[table])
             assert db.execute(src+f" EXCEPT SELECT * FROM raw.{table} LIMIT 1").fetchone() is None,(table,"baseline")
-        for table in READER_TABLES:
+        extra=("filing_disposition","entity_directory") if rm["schema_version"]>=2 else ()
+        for table in READER_TABLES+extra:
             readers[table]=db.execute(f"SELECT count(*) FROM main.{table}").fetchone()[0]
             assert readers[table]==rm["rows"][table],(table,readers[table])
         # Recompute eligible filing keys without relying on the annual_votes view.
@@ -138,6 +139,34 @@ def inspect(raw,reader,baseline,mp,rm,number):
             names=columns+",reported_proposals,reconciled_cast_proposals,applicable_proposals,management_covered_proposals"
             rates=",ROUND(against_proposal_rate,12),ROUND(against_management_rate,12),ROUND(management_alignment_rate,12),ROUND(management_alignment_coverage,12)"
             parity(db,f"SELECT {names}{rates} FROM main.{table}",f"SELECT {columns},{metrics}{ratios} FROM {source} {where} GROUP BY {columns}",table)
+        if rm["schema_version"]>=2:
+            cols="accession,reporting_investor_id,filer_name,form,filing_date,report_period,report_type,amendment_type,archive_status,parse_state,as_filed_proposals,source_error,attempts,source_url,source_raw_sha256"
+            parity(db,"SELECT "+cols+" FROM main.filing_disposition",
+                """SELECT i.accession,'cik:'||i.filer_cik,i.filer_name,i.form,i.filing_date,
+                f.report_period,f.report_type,f.amendment_type,i.archive_status,f.parse_state,
+                f.proposal_count,e.error,e.attempts,i.source_url,i.raw_sha256
+                FROM raw.archive_inventory i LEFT JOIN raw.filings f USING(accession)
+                LEFT JOIN raw.ingestion_errors e USING(accession)""","full calendar filing provenance")
+            parity(db,"SELECT accession,annual_proposals FROM main.filing_disposition",
+                  """SELECT d.accession,CASE WHEN d.parse_state IS NOT NULL
+                  THEN (SELECT count(*) FROM main.proposal p WHERE p.accession=d.accession) END
+                  FROM main.filing_disposition d""","per-filing annual count")
+            parity(db,"SELECT accession,filer_has_amendment,filer_has_unresolved,same_period_filing_count FROM main.filing_disposition",
+                  """SELECT i.accession, EXISTS(SELECT 1 FROM raw.archive_inventory x WHERE x.filer_cik=i.filer_cik AND x.form='N-PX/A'),
+                  EXISTS(SELECT 1 FROM raw.archive_inventory x LEFT JOIN raw.filings f USING(accession) WHERE x.filer_cik=i.filer_cik AND (f.accession IS NULL OR f.parse_state='review')),
+                  CASE WHEN z.report_period IS NOT NULL THEN (SELECT count(*) FROM raw.archive_inventory a JOIN raw.filings f USING(accession) WHERE a.filer_cik=i.filer_cik AND f.report_period=z.report_period) END
+                  FROM raw.archive_inventory i LEFT JOIN raw.filings z USING(accession)""","independent amendment/identity flags")
+            assert db.execute("""SELECT count(*) FROM main.filing_disposition WHERE disposition !=
+                 CASE WHEN archive_status!='archived' THEN 'unarchived'
+                      WHEN source_error IS NOT NULL THEN 'ingestion_held' WHEN parse_state IS NULL THEN 'unattempted'
+                      WHEN parse_state='review' THEN 'cover_review' WHEN parse_state='notice' THEN 'notice_no_ballot'
+                      WHEN filer_has_amendment THEN 'amendment_review' WHEN filer_has_unresolved THEN 'filer_unresolved'
+                      WHEN same_period_filing_count!=1 THEN 'same_cycle_multiple_reports'
+                      WHEN annual_proposals=as_filed_proposals THEN 'annual_admitted' ELSE 'annual_unresolved' END""").fetchone()==(0,)
+            parity(db,"SELECT entity_type,entity_id,label FROM main.entity_directory",
+                  """SELECT DISTINCT 'security',security_id,issuer_name FROM raw.proposals WHERE security_id IS NOT NULL AND issuer_name!=''
+                  UNION SELECT DISTINCT 'investor','cik:'||filer_cik,filer_name FROM raw.archive_inventory WHERE filer_name!=''
+                  UNION SELECT DISTINCT 'topic',category,category FROM raw.proposal_categories""","as-filed entity directory")
         assert db.execute("SELECT count(*) FROM main.activism_signal WHERE activism_risk_status!='not_scored' OR signal_status!=CASE WHEN against_management_shares>0 THEN 'historical_dissent_observed' WHEN management_alignment_denominator>0 THEN 'no_dissent_in_covered_votes' ELSE 'management_alignment_unavailable' END").fetchone()==(0,)
         elig=db.execute("SELECT count(*) FROM main.proposal WHERE eligible_shares IS NOT NULL").fetchone()[0]
         assert db.execute("SELECT count(*) FROM main.proposal WHERE eligible_shares IS NULL AND (participation_rate IS NOT NULL OR eligible_not_voted IS NOT NULL OR eligible_non_vote_rate IS NOT NULL)").fetchone()==(0,)
@@ -212,7 +241,7 @@ def main():
         for f in concurrent.futures.as_completed([pool.submit(verify,assets,n,args.out,args.baseline,args.source_commit,args.archive_commit) for n in nums]):
             r=f.result();assert r["baseline_sha256"]==baseline_sha
             results.append(r);print(json.dumps(r),flush=True)
-    total={t:sum(r["reader_counts"][t] for r in results) for t in READER_TABLES}
+    total={t:sum(r["reader_counts"].get(t,0) for r in results) for t in sorted({key for r in results for key in r["reader_counts"]})}
     rollup={"partitions":len(results),"partition_ids":sorted(r["partition"] for r in results),"reader_counts":total,
             "source_eligible_proposals":sum(r["source_eligible_proposals"] for r in results),"archive_count":sum(r["archived"] for r in results),
             "held_error_accessions":sum(r["held_error_accessions"] for r in results),"scope":"Independently read exact released raw and reader assets; incomplete until 64 partitions verified; not production."}

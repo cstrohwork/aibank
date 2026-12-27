@@ -6,7 +6,7 @@ the same CIK partition and annual amendment/reconciliation gate. No holdings joi
 or issuer-wide vote claims. Aggregate REAL share opportunities are not owned shares.
 """
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 import heapq
 import itertools
 import json
@@ -18,7 +18,7 @@ import npx_voting as npx
 
 from npx_partitioned_candidate import PARTITIONS, partition, sha
 
-SCHEMA_VERSION=1
+SCHEMA_VERSION=2
 MAX_LIMIT=1000
 MAX_OFFSET=10000
 
@@ -115,8 +115,58 @@ def build(source, checkpoint_path, output):
                p.report_period,p.report_type,p.filing_date,p.source_url,f.raw_sha256
                FROM proposal p JOIN src.filings f USING(accession)""")
             db.execute("CREATE UNIQUE INDEX source_lookup ON sources(accession)")
+            # Calendar filing ledger retains notices, errors, amendments and exact
+            # unknown report periods. It does not grant annual analytics admission.
+            db.execute("""CREATE TABLE filing_disposition AS
+                WITH filer AS (
+                  SELECT i.filer_cik,MAX(i.form='N-PX/A') AS has_amendment,
+                         MAX(f.accession IS NULL OR f.parse_state='review') AS has_unresolved
+                  FROM src.archive_inventory i LEFT JOIN src.filings f USING(accession) GROUP BY i.filer_cik),
+                cycle AS (SELECT i.filer_cik,f.report_period,count(*) AS reports
+                  FROM src.filings f JOIN src.archive_inventory i USING(accession) GROUP BY i.filer_cik,f.report_period),
+                admitted AS (SELECT accession,count(*) AS annual_proposals FROM main.proposal GROUP BY accession)
+                SELECT i.accession,'cik:'||i.filer_cik AS reporting_investor_id,i.filer_name,i.form,i.filing_date,
+                  f.report_period,f.report_type,f.amendment_type,i.archive_status,
+                  f.parse_state, f.proposal_count AS as_filed_proposals,
+                  CASE WHEN f.accession IS NOT NULL THEN COALESCE(a.annual_proposals,0) END AS annual_proposals,
+                  x.has_amendment AS filer_has_amendment,x.has_unresolved AS filer_has_unresolved,
+                  c.reports AS same_period_filing_count,
+                  CASE WHEN i.archive_status!='archived' THEN 'unarchived'
+                       WHEN e.accession IS NOT NULL THEN 'ingestion_held'
+                       WHEN f.accession IS NULL THEN 'unattempted'
+                       WHEN f.parse_state='review' THEN 'cover_review'
+                       WHEN f.parse_state='notice' THEN 'notice_no_ballot'
+                       WHEN x.has_amendment THEN 'amendment_review'
+                       WHEN x.has_unresolved THEN 'filer_unresolved'
+                       WHEN c.reports!=1 THEN 'same_cycle_multiple_reports'
+                       WHEN COALESCE(a.annual_proposals,0)=f.proposal_count THEN 'annual_admitted'
+                       ELSE 'annual_unresolved' END AS disposition,
+                  e.error AS source_error,e.attempts AS attempts,i.source_url,
+                  i.raw_sha256 AS source_raw_sha256
+                FROM src.archive_inventory i LEFT JOIN src.filings f USING(accession)
+                LEFT JOIN src.ingestion_errors e USING(accession) JOIN filer x USING(filer_cik)
+                LEFT JOIN cycle c ON c.filer_cik=i.filer_cik AND c.report_period=f.report_period
+                LEFT JOIN admitted a USING(accession)""")
+            db.execute("CREATE UNIQUE INDEX filing_disposition_key ON filing_disposition(accession)")
+            db.execute("CREATE INDEX filing_disposition_lookup ON filing_disposition(reporting_investor_id,report_period,filing_date,accession)")
+            # Exact as-filed names, not entity roll-up, ticker inference or
+            # automatic security-name matching. Include held investors and issuers.
+            db.execute("""CREATE TABLE entity_directory AS
+                SELECT 'security' AS entity_type,security_id AS entity_id,issuer_name AS label
+                FROM src.proposals WHERE security_id IS NOT NULL AND issuer_name!='' GROUP BY security_id,issuer_name
+                UNION ALL SELECT 'investor','cik:'||filer_cik,filer_name FROM src.archive_inventory
+                WHERE filer_name!='' GROUP BY filer_cik,filer_name
+                UNION ALL SELECT 'topic',category,category FROM src.proposal_categories GROUP BY category""")
+            db.execute("CREATE UNIQUE INDEX entity_directory_key ON entity_directory(entity_type,entity_id,label)")
+            db.execute("CREATE INDEX entity_directory_label ON entity_directory(entity_type,label COLLATE NOCASE,entity_id)")
+            if db.execute("SELECT count(*) FROM filing_disposition").fetchone()[0]!=checkpoint["archive_inventory"]:
+                raise ValueError("filing ledger lost inventory accession")
+            if db.execute("SELECT COALESCE(sum(annual_proposals),0) FROM filing_disposition").fetchone()[0]!=checkpoint["annual_votes"]:
+                raise ValueError("filing ledger annual row count mismatch")
+            if db.execute("SELECT count(*) FROM filing_disposition WHERE disposition='annual_admitted' AND (filer_has_amendment OR filer_has_unresolved OR same_period_filing_count!=1)").fetchone()[0]:
+                raise ValueError("filing disposition contradicts annual admission gates")
         rows={table:db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-              for table in ("proposal","category","classification","security_summary","investor_summary","topic_summary","sources")}
+              for table in ("proposal","category","classification","security_summary","investor_summary","topic_summary","sources","filing_disposition","entity_directory")}
         if rows["proposal"]!=checkpoint["annual_votes"]:
             raise ValueError("annual gate row preservation failed")
         # Independently compare aggregate outputs to source SQL views, with exact
@@ -156,6 +206,7 @@ TABLES={
     "topic":("topic_summary",["reporting_investor_id","report_type","filer_name","security_id","category"]),
     "proposals":("proposal",["reporting_investor_id","report_type","security_id","meeting_date","accession","ordinal"]),
     "activism":("activism_signal",["reporting_investor_id","report_type","filer_name","security_id"]),
+    "filings":("filing_disposition",["reporting_investor_id","report_period","filing_date","accession"]),
     "classifications":("classification",["reporting_investor_id","report_type","security_id","accession","ordinal","evidence_kind","classification","split_ordinal"])
 }
 def validate_models(root):
@@ -165,11 +216,11 @@ def validate_models(root):
     for p in sorted(Path(root).glob("npx-read-p*.json")):
         d=json.loads(p.read_text())
         part=d["partition"]; db=p.with_suffix(".sqlite")
-        if d["schema_version"]!=SCHEMA_VERSION or d["partition_count"]!=PARTITIONS or not 0<=part<PARTITIONS or part in paths:
+        if d["schema_version"] not in (1,SCHEMA_VERSION) or d["partition_count"]!=PARTITIONS or not 0<=part<PARTITIONS or part in paths:
             raise ValueError("inconsistent, duplicate or unsupported read manifest")
         if p.name!=f"npx-read-p{part:02d}.json" or not db.is_file() or sha(db)!=d["read_database_sha256"]:
             raise ValueError("read-model file name or digest mismatch")
-        identity=(d["archive_commit"],d["source_commit"],d["baseline_sha256"])
+        identity=(d["archive_commit"],d["source_commit"],d["baseline_sha256"],d["schema_version"])
         if common is None: common=identity
         if common!=identity: raise ValueError("read snapshots have mixed source or archive vintages")
         paths[part]=(db,d)
@@ -181,7 +232,7 @@ def query(models, kind, period, security=None, investor=None, topic=None, limit=
         raise ValueError("invalid query or pagination")
     if not (security or investor or topic):
         raise ValueError("explicit security, reporting investor or topic scope required")
-    if kind=="investor" and (security or topic) or kind!="topic" and kind!="proposals" and topic:
+    if kind in ("investor","filings") and (security or topic) or kind!="topic" and kind!="proposals" and topic:
         raise ValueError("filter incompatible with query type")
     try:
         if date.fromisoformat(period).isoformat()!=period: raise ValueError
@@ -189,10 +240,13 @@ def query(models, kind, period, security=None, investor=None, topic=None, limit=
     if security and (not security.startswith("cusip:") or npx.cusip_id(security[6:])!=security): raise ValueError("canonical checksum-valid security ID required")
     if investor and (not investor.startswith("cik:") or len(investor)!=14 or not investor[4:].isdigit()):
         raise ValueError("canonical reporting CIK required")
+    if kind=="filings" and not investor:raise ValueError("filing coverage requires an exact reporting CIK")
     parts=[partition(investor)] if investor else list(range(PARTITIONS))
     available={p:models[p] for p in parts if p in models}
     table,sort=TABLES[kind]
-    predicates=["report_period=?"];args=[period]
+    if kind=="filings" and any(d["schema_version"]<2 for _,d in available.values()):
+        raise ValueError("filing ledger unavailable in older reader generation")
+    predicates=["(report_period=? OR report_period IS NULL)" if kind=="filings" else "report_period=?"];args=[period]
     if security: predicates.append("security_id=?");args.append(security)
     if investor: predicates.append("reporting_investor_id=?");args.append(investor)
     if topic:
@@ -222,14 +276,34 @@ def query(models, kind, period, security=None, investor=None, topic=None, limit=
     for _,d in available.values():
         for name,n in d["coverage"]["vote_metric_coverage"].items(): classes[name]=classes.get(name,0)+n
     cover["vote_metric_coverage"]=classes
-    return {"schema_version":SCHEMA_VERSION,"kind":kind,"report_period":period,
+    return {"schema_version":next(iter(models.values()))[1]["schema_version"],"kind":kind,"report_period":period,
             "security_id":security,"reporting_investor_id":investor,"topic":topic,
             "partitions_required":len(parts),"partitions_available":len(available),
             "coverage":cover,"processing_coverage_complete":len(available)==len(parts) and not cover["unarchived"] and not cover["unattempted_archived"] and not cover["held_error_accessions"],
-            "scope":"Verified annual-gated CIK shards only; not issuer-wide holdings or all shareholder votes",
+            "scope":"Calendar 2026 filing ledger; unparsed period unknown, not guessed" if kind=="filings" else "Verified annual-gated CIK shards only; not issuer-wide holdings or all shareholder votes",
             "offset":offset,"limit":limit,"total_observed_rows":count,
             "next_offset":offset+limit if offset+limit<count and offset+limit<=MAX_OFFSET else None,
             "rows":rows}
+
+def search_directory(models,kind,prefix,limit=20):
+    if kind not in ("security","investor","topic") or not isinstance(prefix,str) or not 2<=len(prefix.strip())<=80 or not 1<=limit<=50:
+        raise ValueError("explicit bounded directory search required")
+    if any(d["schema_version"]<2 for _,d in models.values()):
+        raise ValueError("search directory unavailable in older generation")
+    literal=prefix.strip().replace("!","!!").replace("%","!%").replace("_","!_")+"%"
+    candidates=set()
+    for path,meta in models.values():
+        with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)) as db:
+            # Indexed prefix; parameterized literal wildcard escaping. No fuzzy
+            # identity mapping, no list of unverified ticker synonyms.
+            rows=db.execute("""SELECT entity_id,label FROM entity_directory
+              WHERE entity_type=? AND label LIKE ? ESCAPE '!' ORDER BY label COLLATE NOCASE,entity_id LIMIT ?""",(kind,literal,limit))
+            candidates.update(rows)
+    ordered=sorted(candidates,key=lambda x:(x[1].casefold(),x[0]))[:limit]
+    return {"kind":kind,"partitions_available":len(models),"partitions_required":PARTITIONS,
+            "scope":"Exact as-filed names in available CIK shards; results may be partial; no identity roll-up",
+            "rows":[{"id":a,"label":b} for a,b in ordered]}
+
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
