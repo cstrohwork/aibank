@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from xml.etree import ElementTree
 
+from build_identity_master import cusip_valid
 from ownership_store import export_snapshot, filing_totals, load_filing, open_store, revision_query
 from reconcile_ownership_archive_dates import reconcile
 from restore_ownership_snapshot import restore_snapshot
@@ -31,6 +32,22 @@ UTC_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 class PositionIdentityError(ValueError):
     """A raw position identity cannot be matched unambiguously to its normalized row."""
+
+
+class ReportedIdentifierConflict(PositionIdentityError):
+    """Two checksum-valid native identifiers contradict each other."""
+
+    def __init__(self, ordinal, cusip, isin):
+        super().__init__(f"reported CUSIP and ISIN contradict at ordinal {ordinal}")
+        self.evidence = {"source_row": ordinal, "reported_cusip": cusip, "reported_isin": isin}
+
+
+def valid_isin(value):
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
+        return False
+    digits = "".join(str(ord(char) - 55) if char.isalpha() else char for char in value)
+    products = (int(char) * (1 + index % 2) for index, char in enumerate(reversed(digits)))
+    return sum(product // 10 + product % 10 for product in products) % 10 == 0
 
 
 def position_values(node, *names):
@@ -62,7 +79,8 @@ def verify_position_identity(position, row, family, ordinal):
         value = value.upper()
         return value if re.fullmatch(r"[A-Z0-9]{9}", value) else ""
 
-    match(position_values(position, "cusip"), "cusip", str.upper if family == "firm" else fund_cusip)
+    cusips = position_values(position, "cusip")
+    match(cusips, "cusip", str.upper if family == "firm" else fund_cusip)
     if family == "firm":
         match(position_values(position, "nameofissuer"), "issuer")
         match(position_values(position, "titleofclass"), "class")
@@ -76,7 +94,14 @@ def verify_position_identity(position, row, family, ordinal):
     if len(identifiers) > 1 or (current and current not in identifiers):
         raise PositionIdentityError(f"source position identity differs: isin at ordinal {ordinal}")
     if identifiers:
-        row["isin"] = next(iter(identifiers))
+        isin, = identifiers
+        cusip = next(iter(cusips), "").upper()
+        # Only US and Canadian ISINs embed the reported CUSIP. Keep both source
+        # literals on conflict and stop before the holdings store assigns an ID.
+        if (isin[:2] in {"US", "CA"} and cusip != "000000000" and cusip_valid(cusip)
+                and valid_isin(isin) and isin[2:11] != cusip):
+            raise ReportedIdentifierConflict(ordinal, cusip, isin)
+        row["isin"] = isin
     return bool(identifiers) and not current
 
 
@@ -228,6 +253,10 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                         try:
                             doc, totals, adjusted, recovered = source_document(
                                 archive, after[accession], record, root / "normalize", start)
+                        except ReportedIdentifierConflict as error:
+                            identity_holds[accession] = {**record, "reason": str(error),
+                                                         "identifier_conflict": error.evidence}
+                            continue
                         except PositionIdentityError as error:
                             identity_holds[accession] = {**record, "reason": str(error)}
                             continue

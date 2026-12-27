@@ -13,7 +13,9 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import duckdb
-    from materialize_ownership_archive_delta import PositionIdentityError, exact_positions, snapshot_acceptance_coverage, stage
+    from materialize_ownership_archive_delta import (
+        PositionIdentityError, ReportedIdentifierConflict, exact_positions, snapshot_acceptance_coverage, stage,
+    )
     from verify_ownership_snapshot import open_snapshot_reader
 except ModuleNotFoundError as exc:
     if exc.name != "duckdb":
@@ -102,6 +104,34 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
         self.assertEqual(exact_positions(raw, hold, "fund"), (1, Decimal(50), [], [1]))
         self.assertEqual(row["isin"], native)
         self.assertIsNone(row["cusip"])
+
+    def test_fund_native_identifiers_hold_only_valid_us_and_canadian_contradictions(self):
+        for cusip, isin, conflicting in (
+            ("037833100", "US0378331005", False),
+            ("49271V100", "US0378331005", True),
+            ("49271V100", "CA82509L1076", True),
+            ("82509L107", "CA82509L1076", False),
+            ("49271V100", "US0378331004", False),
+            ("49271V100", "GB0002634946", False),
+            ("49271V101", "US0378331005", False),
+            ("000000000", "US0378331005", False),
+        ):
+            with self.subTest(cusip=cusip, isin=isin):
+                raw = submission("NPORT-P", f"<filing><invstOrSec><cusip>{cusip}</cusip>"
+                                 f"<identifiers><isin value='{isin}'/></identifiers>"
+                                 "<balance>2</balance><units>NS</units><valUSD>50</valUSD></invstOrSec></filing>")
+                row = {"cusip": cusip, "isin": "", "balance": "2", "balance_units": "NS",
+                       "reported_value_usd": "50"}
+                filing = {"form": "NPORT-P", "holdings": [row]}
+                if conflicting:
+                    with self.assertRaises(ReportedIdentifierConflict) as caught:
+                        exact_positions(raw, filing, "fund")
+                    self.assertEqual(caught.exception.evidence,
+                                     {"source_row": 1, "reported_cusip": cusip, "reported_isin": isin})
+                    self.assertEqual(row["isin"], "")
+                else:
+                    self.assertEqual(exact_positions(raw, filing, "fund"), (1, Decimal(50), [], [1]))
+                    self.assertEqual((row["cusip"], row["isin"]), (cusip, isin))
 
     def test_distinct_public_acceptance_dates_survive_snapshot_and_replay(self):
         cover = '<edgarSubmission><reportCalendarOrQuarter>03-31-2026</reportCalendarOrQuarter><filingManager><name>Test Advisor</name></filingManager></edgarSubmission>'
