@@ -89,10 +89,27 @@ def verify_archive_evidence(chain, audit, cutoff, view):
         accepted = acceptance(filing.get("accepted_at"))
         if accepted is None or (accepted - UTC_EPOCH) // timedelta(microseconds=1) != audit["accepted_at_epoch_us"][accession]:
             raise ValueError("historical filing acceptance differs from original archive evidence")
-    return pins
+    return pins, included
 
 
-def history_rows(db, audit, cutoff):
+def reviewed_position_dates(history, lane, period, approved, archive_filings):
+    for filing in history["filings"]:
+        raw = archive_filings.get(filing["accession"], {})
+        if ((raw.get("family"), raw.get("portfolio_date"), raw.get("source"), raw.get("canonical_sha256"))
+                != (lane, str(period), filing["source_url"], filing["normalized_sha256"])
+                or raw.get("public_filing_date") != str(filing["public_filing_date"])
+                or acceptance(raw.get("accepted_at")) != filing["accepted_at"]
+                or any(not SHA256_PATTERN.fullmatch(raw.get(key) or "") for key in ("source_sha256", "shard_sha256"))):
+            return None, None, None
+    if any((lane, row["accession"], row["source_row"]) not in approved
+           for event in history["history"] for row in event["positions"]):
+        return None, None, None
+    event = history["latest"]
+    return (event["initial_public_filing_date"], event["initial_public_filing_accession"],
+            event["last_position_update_filing_date"])
+
+
+def history_rows(db, audit, cutoff, approved, archive_filings):
     period = date.fromisoformat(audit["period"])
     filings = {accession: (accepted, revision, digest, filed, source, knowledge)
                for accession, accepted, revision, digest, filed, source, knowledge in db.execute(f"""
@@ -113,16 +130,17 @@ def history_rows(db, audit, cutoff):
             raise ValueError(f"staged publication evidence differs for {accession}")
         key = lane, reporter, security
         if key not in histories:
-            histories[key] = position_history(db, *key, period, known_through=cutoff)["latest"]
-        event = histories[key]
+            history = position_history(db, *key, period, known_through=cutoff)
+            event = history["latest"]
+            dates = reviewed_position_dates(history, lane, period, approved, archive_filings) if event else None
+            histories[key] = event, dates
+        event, dates = histories[key]
         if event is None or not any(
                 row["accession"] == accession and row["source_row"] == ordinal
                 and row["shares"] == shares and row["value_usd"] == value for row in event["positions"]):
             raise ValueError(f"staged position does not match pinned history for {accession}/{ordinal}")
         accepted_at = UTC_EPOCH + timedelta(microseconds=accepted)
-        yield position, (accepted_at.isoformat(), knowledge, revision, digest,
-                         event["initial_public_filing_date"], event["initial_public_filing_accession"],
-                         event["last_position_update_filing_date"])
+        yield position, (accepted_at.isoformat(), knowledge, revision, digest, *dates)
 
 
 def verify_snapshot_selection(db, audit, cutoff, max_rows):
@@ -156,8 +174,11 @@ def verify_source_disposition(receipt, audit, audit_pin, archive_pins, view):
         raise ValueError("source disposition does not match the candidate audit, archive chain and view")
 
     selected = {position_key(row) for row in audit["rows"]}
-    decisions = set()
-    for decision in reviewed["positions"]:
+    lineage = reviewed.get("lineage_positions", [])
+    if not isinstance(lineage, list):
+        raise ValueError("malformed source disposition lineage")
+    decisions = {}
+    for index, decision in enumerate([*reviewed["positions"], *lineage]):
         if not isinstance(decision, list) or len(decision) != 4:
             raise ValueError("malformed source disposition row")
         lane, accession, ordinal, status = decision
@@ -165,14 +186,15 @@ def verify_source_disposition(receipt, audit, audit_pin, archive_pins, view):
                 or type(ordinal) is not int or ordinal < 1 or status not in ("approved", "held")):
             raise ValueError("malformed source disposition row")
         key = lane, accession, ordinal
-        if key not in selected or key in decisions:
+        is_current = index < len(reviewed["positions"])
+        if key in decisions or (key in selected) != is_current:
             raise ValueError("source disposition contains an unexpected or duplicate position")
-        if status != "approved":
+        if key in selected and status != "approved":
             raise ValueError("held source disposition blocks historical staging")
-        decisions.add(key)
-    if decisions != selected:
+        decisions[key] = status
+    if not selected <= decisions.keys():
         raise ValueError("historical audit includes unreviewed source positions")
-    return pin
+    return pin, {key for key, status in decisions.items() if status == "approved"}
 
 
 def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence,
@@ -185,8 +207,8 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
     if "known_through" not in audit or view not in {"knowledge_as_of", "latest_restated"}:
         raise ValueError("history sidecar requires a knowledge-date D1 audit and a supported view")
     cutoff = date.fromisoformat(audit["known_through"])
-    archive_pins = verify_archive_evidence(archive_evidence, audit, cutoff, view)
-    disposition_pin = verify_source_disposition(source_disposition, audit, audit_pin, archive_pins, view)
+    archive_pins, archive_filings = verify_archive_evidence(archive_evidence, audit, cutoff, view)
+    disposition_pin, approved = verify_source_disposition(source_disposition, audit, audit_pin, archive_pins, view)
     archive_digest = evidence_digest([*archive_pins, disposition_pin])
     release = "canonical-" + audit_pin
     release_sql = quoted(release)
@@ -211,7 +233,7 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         disabled = (f"EXISTS (SELECT 1 FROM ownership_history_releases WHERE release_id={release_sql}"
                     f" AND view_name={quoted(view)} AND cutoff_date={quoted(cutoff)} AND enabled=0"
                     f" AND metadata_sha256={quoted(metadata)} AND archive_evidence_sha256={quoted(archive_digest)})")
-        for position, dates in history_rows(db, audit, cutoff):
+        for position, dates in history_rows(db, audit, cutoff, approved, archive_filings):
             lane, accession, ordinal = position[0], position[7], position[8]
             values = ",".join(map(quoted, (release, lane, accession, ordinal, *dates)))
             matches = " AND ".join(f"{column} IS {quoted(value)}"

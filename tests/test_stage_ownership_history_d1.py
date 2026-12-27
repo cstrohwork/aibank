@@ -77,11 +77,14 @@ class HistorySidecarTests(unittest.TestCase):
                 "archive_evidence_pins": [pin for _, pin in chain],
                 "positions": [[row[0], row[7], row[8], "approved"] for row in audit["rows"]]}
 
-    def history(self, folder, pin, output, *, view="knowledge_as_of", archive_evidence=None):
+    def history(self, folder, pin, output, *, view="knowledge_as_of", archive_evidence=None, lineage=()):
         if archive_evidence is None:
             archive_evidence = [self.receipt("archive")]
         path = folder / "audit.json"
-        disposition = self.receipt("disposition", self.disposition(path, pin, archive_evidence, view))
+        review = self.disposition(path, pin, archive_evidence, view)
+        if lineage:
+            review["lineage_positions"] = list(lineage)
+        disposition = self.receipt("disposition", review)
         return stage(self.snapshot, path, pin, output, view=view, max_rows=1, max_chunk_bytes=80_000,
                      archive_evidence=archive_evidence, source_disposition=disposition)
 
@@ -100,12 +103,13 @@ class HistorySidecarTests(unittest.TestCase):
                 db.executescript((ROOT / "scripts" / schema).read_text())
             for folder, pin, view in [(before, early, "knowledge_as_of"), (after, late, "latest_restated")]:
                 out = self.root / view
-                receipt = self.history(folder, pin, out, view=view)
+                lineage = [["firm", "0000000123-26-000001", 1, "approved"]] if folder == after else []
+                receipt = self.history(folder, pin, out, view=view, lineage=lineage)
                 self.assertFalse(receipt["enabled"])
                 self.assertEqual(receipt["source_rows"], 1)
                 self.assertEqual(receipt["archive_evidence_sha256"], evidence_digest(
                     [*receipt["archive_evidence_pins"], receipt["source_disposition_sha256"]]))
-                self.assertEqual(receipt, self.history(folder, pin, out, view=view))
+                self.assertEqual(receipt, self.history(folder, pin, out, view=view, lineage=lineage))
                 for path in sorted(folder.glob("stage-*.sql")):
                     db.executescript(path.read_text())
                 for path in sorted(out.glob("history-*.sql")):
@@ -122,6 +126,32 @@ class HistorySidecarTests(unittest.TestCase):
             ])
             self.assertEqual(db.execute("SELECT COUNT(*) FROM ownership_releases WHERE status='active'").fetchone(),
                              (0,))
+
+    def test_unreviewed_or_unpinned_predecessor_keeps_derived_dates_unavailable(self):
+        folder, pin = self.create_stage("restated", date(2026, 8, 5))
+        original = "0000000123-26-000001"
+        replacement = "0000000123-26-000002"
+        approved = [["firm", original, 1, "approved"]]
+        wrong_filing = {**self.evidence["filing_evidence"][original], "accepted_at": "2026-05-27T20:31:00+00:00"}
+        wrong_archive = {**self.evidence, "filing_evidence": {**self.evidence["filing_evidence"], original: wrong_filing}}
+        normal_chain = [self.receipt("normal-archive")]
+        for name, lineage, chain in (
+            ("missing", [], normal_chain),
+            ("held", [["firm", original, 1, "held"]], normal_chain),
+            ("wrong-ordinal", [["firm", original, 2, "approved"]], normal_chain),
+            ("wrong-acceptance", approved, [self.receipt("mismatch", wrong_archive)]),
+        ):
+            with self.subTest(name=name), sqlite3.connect(":memory:") as db:
+                output = self.root / name
+                self.history(folder, pin, output, view="latest_restated", lineage=lineage, archive_evidence=chain)
+                for schema in ("ownership_d1_pilot.sql", "ownership_d1_history.sql"):
+                    db.executescript((ROOT / "scripts" / schema).read_text())
+                for path in [*sorted(folder.glob("stage-*.sql")), *sorted(output.glob("history-*.sql"))]:
+                    db.executescript(path.read_text())
+                self.assertEqual(db.execute("""
+                    SELECT accession, accepted_at, initial_public_filing_date, initial_public_filing_accession,
+                           last_position_update_filing_date FROM ownership_history_source_dates
+                """).fetchall(), [(replacement, "2026-08-05T13:02:00+00:00", None, None, None)])
 
     def test_stale_latest_and_mismatched_acceptance_leave_no_sidecar(self):
         early, pin = self.create_stage("early", date(2026, 5, 27))
