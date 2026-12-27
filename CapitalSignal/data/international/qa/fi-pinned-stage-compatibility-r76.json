@@ -1,0 +1,35 @@
+{
+  "canonical_admitted": 0,
+  "canonical_writes": 0,
+  "exact_source_stage_counts": {
+    "entities": 793,
+    "positions": 116720,
+    "quarantined": 40381,
+    "securities": 116720,
+    "source_documents": 1
+  },
+  "guard_commit": "b97426fae92ee40ce99171fa36b8f8c3e90b5352",
+  "marketwide_denominator": null,
+  "negative_rejections": {
+    "jointly_rehashed_position_manifest_pin": "existing vintage differs from independently pinned manifest SHA-256",
+    "jointly_rehashed_position_manifest_unpinned_parse": "existing vintage manifest or replay payload differs; immutable vintage held",
+    "replayed_wrong_portfolio": "existing vintage manifest or replay payload differs; immutable vintage held",
+    "same_length_position_mutation": "existing vintage payload integrity mismatch: positions.jsonl",
+    "wrong_external_pin": "existing vintage differs from independently pinned manifest SHA-256"
+  },
+  "new_source_gets": 0,
+  "new_source_rows": 0,
+  "payloads_original_restored": 7,
+  "pins": {
+    "artifact": "e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2",
+    "fi_code_git": "ddb155a7bc73eedf5a662902ff0d9875c450c83e",
+    "guard_code_git": "c024371747bea66929445ad72147be07dd44729c",
+    "manifest": "f27c3a3e23035b1619770da5be4cc66760e8c5634f0a49e8bf45a0a4cce472ee"
+  },
+  "portfolio_as_of_date": "2026-03-31",
+  "positive_actual_full_replay": true,
+  "schema": "fi_cross_pr_pinned_stage_acceptance_r76",
+  "scope": "Read-only actual parser and #469 external-pin compatibility gate for one retained March FI artifact. Mutations affect only disposable local copies; no new source acquisition or canonical loader approval. Native legal/security master, shares and production unverified.",
+  "source_artifact_id": 17680581748,
+  "source_parser_commit": "fe45b82ca838528ee9eb2818d580b64b51073062"
+}
