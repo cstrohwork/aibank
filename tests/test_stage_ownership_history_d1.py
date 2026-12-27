@@ -95,6 +95,69 @@ class HistorySidecarTests(unittest.TestCase):
                             tickers=["KDP"], max_rows=10, max_chunk_bytes=80_000)
         return output, audit["audit_sha256"]
 
+    def test_fund_predecessor_must_match_retained_filing_at_the_cutoff(self):
+        original = "0000000123-26-000001"
+        amendment = "0000000123-26-000002"
+        other = "0000000123-26-000003"
+        self.snapshot = self.root / "fund-snapshot"
+        filings = {}
+        with open_store(":memory:") as db:
+            for accession, form, day, series, balance in (
+                (original, "NPORT-P", "2026-05-27", "S000000123", "64"),
+                (amendment, "NPORT-P/A", "2026-06-25", "S000000123", "72"),
+                (other, "NPORT-P", "2026-05-26", "S000000124", None),
+            ):
+                accepted = day + "T19:02:00+00:00"
+                source = f"https://www.sec.gov/Archives/edgar/data/123/{accession}.txt"
+                digest = sha256(accession.encode()).hexdigest()
+                load_filing(db, {
+                    "accession": accession, "form": form, "report_date": self.period.isoformat(),
+                    "filing_date": day, "accepted_at": accepted, "source": source,
+                    "registrant_cik": "0000000123", "registrant_name": "Fixture registrant",
+                    "series_id": series, "fund_name": "Fixture fund",
+                    "holdings": [] if balance is None else [{
+                        "cusip": "49271V100", "issuer": "KDP", "asset_category": "EC", "balance": balance,
+                        "balance_units": "NS", "currency_code": "USD", "reported_value_usd": "340",
+                    }],
+                }, digest)
+                filings[accession] = {"family": "fund", "form": form, "portfolio_date": self.period.isoformat(),
+                                      "public_filing_date": day, "accepted_at": accepted, "source": source,
+                                      "canonical_sha256": digest, "source_sha256": "a" * 64,
+                                      "shard_sha256": "b" * 64}
+            db.execute("INSERT INTO entities VALUES ('cik:0001418135')")
+            db.execute("""
+                INSERT INTO issuer_observations VALUES
+                    ('cusip:49271V100','cik:0001418135',DATE '2026-04-01','fixture','observed_mapping_only')
+            """)
+            export_snapshot(db, self.snapshot)
+        self.source = sha256((self.snapshot / "manifest.json").read_bytes()).hexdigest()
+        self.evidence = {**self.evidence, "snapshot_manifest_sha256": self.source, "filing_evidence": filings}
+        early, early_pin = self.create_stage("fund-early", date(2026, 5, 27))
+        late, late_pin = self.create_stage("fund-late", date(2026, 6, 25))
+        lineage = [["fund", original, 1, "approved"]]
+
+        for label, predecessor, prior_changes in (
+            ("another-series", other, {}),
+            ("missing", "0000000123-26-000004", {}),
+            ("self", amendment, {}),
+            ("wrong-prior-time", original, {"accepted_at": "2026-05-27T19:03:00+00:00"}),
+            ("wrong-prior-form", original, {"form": "NPORT-P/A"}),
+        ):
+            with self.subTest(label=label):
+                records = {**filings, amendment: {**filings[amendment], "reported_predecessor_accession": predecessor},
+                           original: {**filings[original], **prior_changes}}
+                chain = [self.receipt(label, {**self.evidence, "filing_evidence": records})]
+                blocked = self.root / label
+                with self.assertRaisesRegex(ValueError, "reported N-PORT predecessor"):
+                    self.history(late, late_pin, blocked, view="latest_restated", archive_evidence=chain, lineage=lineage)
+                self.assertFalse(blocked.exists())
+
+        filings[amendment]["reported_predecessor_accession"] = other
+        self.assertEqual(self.history(early, early_pin, self.root / "as-of")["source_rows"], 1)
+        filings[amendment]["reported_predecessor_accession"] = original
+        self.assertEqual(self.history(late, late_pin, self.root / "latest", view="latest_restated",
+                                      lineage=lineage)["source_rows"], 1)
+
     def test_disabled_replay_preserves_original_and_amended_dates(self):
         before, early = self.create_stage("before", date(2026, 5, 27))
         after, late = self.create_stage("after", date(2026, 8, 5))

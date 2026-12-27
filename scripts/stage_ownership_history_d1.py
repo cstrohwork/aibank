@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from build_reported_ownership_view import ISSUERS, format_value
 from materialize_ownership_d1 import publish_stage, select_positions, sql_literal, stage_chunks
 from ownership_store import knowledge_date_sql
-from query_ownership_position_history import UTC_EPOCH, position_history
+from query_ownership_position_history import UTC_EPOCH, position_history, source_filing
 from verify_ownership_d1_readback import POSITION_COLUMNS, audit_pages, position_key, read_audit, verify_audit_coverage
 from verify_ownership_snapshot import open_snapshot_reader
 
@@ -92,14 +92,51 @@ def verify_archive_evidence(chain, audit, cutoff, view):
     return pins, included
 
 
+def matches_archive_filing(raw, filing, lane, period):
+    return ((raw.get("family"), raw.get("portfolio_date"), raw.get("source"), raw.get("canonical_sha256"))
+            == (lane, str(period), filing["source_url"], filing["normalized_sha256"])
+            and raw.get("public_filing_date") == str(filing["public_filing_date"])
+            and acceptance(raw.get("accepted_at")) == filing["accepted_at"]
+            and all(SHA256_PATTERN.fullmatch(raw.get(key) or "") for key in ("source_sha256", "shard_sha256")))
+
+
+def verify_fund_predecessors(db, audit, cutoff, archive_filings):
+    """Validate reported links in the replay before deriving or staging position dates."""
+    reporters = sorted({row[2] for row in audit["rows"] if row[0] == "fund"})
+    if not reporters:
+        return
+    period = date.fromisoformat(audit["period"])
+    filings = {row[0]: (source_filing(row[:6]), *row[6:]) for row in db.execute(f"""
+        SELECT accession, filing_date, epoch_us(accepted_at), revision, source_url, normalized_sha256,
+               form, reporter_id, registrant_id
+        FROM filings f
+        WHERE family='fund' AND report_date=? AND reporter_id IN (SELECT unnest(?))
+              AND {knowledge_date_sql('f.')} <= ?
+    """, [period, reporters, cutoff]).fetchall()}
+    for accession, (filing, form, reporter, registrant) in filings.items():
+        raw = archive_filings.get(accession, {})
+        link = raw.get("reported_predecessor_accession")
+        if link is None:
+            continue
+        predecessor = filings.get(link) if isinstance(link, str) else None
+        if predecessor is None:
+            raise ValueError("reported N-PORT predecessor is missing from the retained portfolio at the cutoff")
+        prior, prior_form, prior_reporter, prior_registrant = predecessor
+        prior_raw = archive_filings.get(link, {})
+        if (form != "NPORT-P/A" or prior_form not in {"NPORT-P", "NPORT-P/A"}
+                or (reporter, registrant) != (prior_reporter, prior_registrant)
+                or prior["accepted_at"] >= filing["accepted_at"]
+                or prior["public_filing_date"] > filing["public_filing_date"]
+                or raw.get("form") != form or prior_raw.get("form") != prior_form
+                or not matches_archive_filing(raw, filing, "fund", period)
+                or not matches_archive_filing(prior_raw, prior, "fund", period)):
+            raise ValueError("reported N-PORT predecessor disagrees with retained identity, chronology or source evidence")
+
+
 def reviewed_position_dates(history, lane, period, approved, archive_filings):
     for filing in history["filings"]:
         raw = archive_filings.get(filing["accession"], {})
-        if ((raw.get("family"), raw.get("portfolio_date"), raw.get("source"), raw.get("canonical_sha256"))
-                != (lane, str(period), filing["source_url"], filing["normalized_sha256"])
-                or raw.get("public_filing_date") != str(filing["public_filing_date"])
-                or acceptance(raw.get("accepted_at")) != filing["accepted_at"]
-                or any(not SHA256_PATTERN.fullmatch(raw.get(key) or "") for key in ("source_sha256", "shard_sha256"))):
+        if not matches_archive_filing(raw, filing, lane, period):
             return None, None, None
     if any((lane, row["accession"], row["source_row"]) not in approved
            for event in history["history"] for row in event["positions"]):
@@ -257,6 +294,7 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         ):
             raise ValueError("latest-restated requires the latest complete knowledge day at the snapshot pin")
         verify_snapshot_selection(db, audit, cutoff, max_rows)
+        verify_fund_predecessors(db, audit, cutoff, archive_filings)
         files = {f"history-{i:08d}.sql": chunk
                  for i, chunk in enumerate(stage_chunks(statements(db), max_chunk_bytes), start=1)}
     receipt = {"release_id": release, "view": view, "source_cutoff_date": cutoff.isoformat(),
