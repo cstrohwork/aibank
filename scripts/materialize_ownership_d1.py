@@ -127,16 +127,21 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
               {filing_filter} {accession_filter} {reporter_filter}
     """
     if lane == "firm":
-        # Some NEW HOLDINGS accessions repeat effective lines from the original filing.
-        # Preserve both archive rows and withhold the ambiguous public matches.
+        # Several otherwise eligible share lines with the same source accession and
+        # security need verified reporting scope before they can be served together.
+        # An additive filing can also repeat a position from another accession.
         scope = f"""
             SELECT * EXCLUDE (revision, share_class, outcome),
                    CASE WHEN outcome = 'published'
+                        AND count(*) FILTER (WHERE outcome = 'published') OVER same_source > 1
+                        THEN 'multiple_same_source_instrument_lines'
+                        WHEN outcome = 'published'
                         AND count(DISTINCT accession) FILTER (WHERE outcome = 'published') OVER same_position > 1
                         AND bool_or(revision = 'add' AND outcome = 'published') OVER same_position
                         THEN 'ambiguous_additive_overlap' ELSE outcome END AS outcome
             FROM ({scope})
-            WINDOW same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
+            WINDOW same_source AS (PARTITION BY accession, security_id),
+                   same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
         """
     else:
         # CUSIP alone cannot show whether repeated lines are disjoint lots or

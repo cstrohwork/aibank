@@ -159,6 +159,45 @@ class MaterializeOwnershipTests(unittest.TestCase):
         self.assertEqual(audit["scope_reconciliation"]["fund:KDP"]["multiple_same_source_instrument_lines"], 2)
         self.assertEqual(verify_export(output, receipt["audit_sha256"])["rows"], 2)
 
+    def test_repeated_firm_lines_hold_only_the_affected_filing_and_security(self):
+        original, restated, other = ("0000000001-26-000001", "0000000001-26-000002", "0000000002-26-000001")
+        kdp, nvda = "cusip:49271V100", "cusip:67066G104"
+        earlier, later = date(2026, 11, 2), date(2026, 11, 3)
+        common = {"cusip": "49271V100", "class": "COM", "share_type": "SH", "shares": "10", "value_usd": "500"}
+        with open_store(":memory:") as db:
+            for accession, cik, form, filed, positions in (
+                (original, "1", "13F-HR", earlier, [common]),
+                (restated, "1", "13F-HR/A", later, [
+                    common, dict(common, shares="8", value_usd="400", investment_discretion="DFND"),
+                    dict(common, cusip="67066G104"), dict(common, cusip="67066G104", put_call="CALL"),
+                ]),
+                (other, "2", "13F-HR", later, [common]),
+            ):
+                load_filing(db, {
+                    "accession": accession, "manager_cik": cik, "manager_name": "Scope fixture " + cik,
+                    "form": form, "amendment_type": "RESTATEMENT", "report_date": str(self.period),
+                    "filing_date": str(filed), "accepted_at": f"{filed}T18:00:00Z",
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession}.txt",
+                    "holdings": positions,
+                }, hashlib.sha256(accession.encode()).hexdigest())
+            early, _ = select_positions(db, "firm", self.period, [kdp], 10, known_through=earlier)
+            self.assertEqual([r[6] for r in early], [original])
+            for cutoff in ({}, {"known_through": later}, {"filed_through": later}):
+                rows, counts = select_positions(db, "firm", self.period, [kdp, nvda], 10, **cutoff)
+                self.assertEqual({(row[0], row[6], row[7]) for row in rows}, {(kdp, other, 1), (nvda, restated, 3)})
+                self.assertIn((kdp, "multiple_same_source_instrument_lines", 2), counts)
+                self.assertIn((nvda, "ineligible_instrument", 1), counts)
+            self.assertEqual(db.execute("""
+                SELECT source_row, quantity, value_usd FROM firm_holdings
+                WHERE accession = ? AND security_id = ? ORDER BY source_row
+            """, [restated, kdp]).fetchall(), [(1, Decimal(10), Decimal(500)), (2, Decimal(8), Decimal(400))])
+            result = position_history(db, "firm", "cik:0000000001", kdp, self.period, known_through=later)
+            self.assertEqual(result["history"][0]["initial_public_filing_accession"], original)
+            self.assertEqual(result["latest"]["positions"], [])
+            self.assertEqual(result["latest"]["lineage_limits"], ["multiple_same_source_instrument_lines"])
+            self.assertIsNone(result["latest"]["initial_public_filing_date"])
+            self.assertIsNone(result["latest"]["last_position_update_filing_date"])
+
     def test_backdated_export_requires_recomputing_amendments_at_a_cutoff(self):
         self.release_date = date(2026, 11, 2)
         with self.assertRaisesRegex(ValueError, "snapshot has filings after the release date"):
