@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-12-23T04:05:00-05:00",
+  "source": "amf_dila_threshold_notice",
+  "jurisdiction": "FR",
+  "adapter": "candidate_implemented_locally_validated",
+  "source_url": "https://www.data.gouv.fr/datasets/info-financiere",
+  "source_api_url": "https://www.info-financiere.gouv.fr/explore/dataset/flux-amf-new-prod/",
+  "license_status": "DILA INFO-FINANCIERE dataset Open Licence; metadata and attached content covered by catalogue; preserve DILA/AMF source, latest update date, privacy/correction duties; direct AMF website commercial reuse excluded",
+  "license_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
+  "source_budget": "one bounded JSON index + 5 PDFs by default, maximum 12 attachments, serial, one bounded transient retry; immutable checkpoint",
+  "frequency": "event-driven regulatory notices; not real-time",
+  "source_category_metadata_denominator": 1117,
+  "denominator_basis": "category 023000, 2026 AMF technical transmission window, observed 2026-12-23, not unique holdings or market",
+  "local_source_documents": 5,
+  "local_notices_with_positions": 3,
+  "local_staged_nonadditive_threshold_totals": 4,
+  "local_quarantine_records": 2,
+  "source_index_sha256": "7d2f5981b45d2f8cf2c520b97f93ba455816c6435119c5962cabd685a6c5868f",
+  "date_contract": "threshold position date, declaration receipt date, notice document date, and technical transmission timestamps preserved separately; actual initial public date, position-specific amendment, trade, portfolio as-of, ordinary shares and native value/currency remain null",
+  "canonical_merge_owner": "issue-75",
+  "canonical_merge_performed": false,
+  "production_rows_verified": 0,
+  "blockers": [
+    "Michelin index ISIN vs PDF ISIN disagreement, withheld",
+    "Ubisoft mixed holder concert deferred, no normalized personal rows",
+    "Derivative/ADR/security-class and parent attribution not resolved; nonadditive source total only",
+    "Broader CI, durable Action artifact, release QA and #75 canonical import pending"
+  ],
+  "evidence": "CapitalSignal/validation/2026-12-23-amf-dila-local-stage.json",
+  "dashboard_registry_owner": "issue-21 supervisory consolidation; no shared path competition"
+}
