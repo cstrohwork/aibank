@@ -1,0 +1,1743 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-27T00:52:00-05:00",
+  "lease_issue_comment": 8113276337,
+  "scope": "Independent arithmetic recomputation on exact existing priority staging objects only; not original-source verification or SQL approval",
+  "main": "b849893865a5c65f31a80a29553f1c96555e1617",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "queue": {
+    "commit": "b25032f2231854d5754e57ceaffe6b328e363ad3",
+    "blob": "1efdb88d692b619454b828b59453690c0f1195bc"
+  },
+  "retained_filed_statement_tree": {
+    "sha": "ecf02de0c08d4a9a820f8d63dc049f1a9f03496b",
+    "paths": [
+      "0000064040.json",
+      "0000320193.json",
+      "0001045810.json",
+      "0001418135.json"
+    ],
+    "priority_matches": 0,
+    "limitation": "Bounded main filed_statements directory only, not proof other archives lack originals."
+  },
+  "method": "Recompute signed identities directly from values with exact native integer units, do not trust producer QA checks; no missing values filled. Perturb first input by one million native currency units; no upstream requests.",
+  "summary": {
+    "issuers": 4,
+    "candidate_rows": 208,
+    "issuer_periods": 12,
+    "checks": 31,
+    "passed": 31,
+    "failed": 0,
+    "adjacent_cash_continuity_checks": 6,
+    "mutation_checks_passed": 31,
+    "untestable_formula_periods": 35,
+    "new_economic_rows": 0,
+    "new_upstream_requests": 0,
+    "canonical_admissions": 0,
+    "global_denominator": null,
+    "elapsed_retrieval_and_computation_ms": 1383
+  },
+  "issuers": [
+    {
+      "cik": "0000313807",
+      "accession": "0000313807-26-000006",
+      "currency": "USD",
+      "stage_ref": "bf0c07888a9b5d5d6852429bab5da3278217b62a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000313807/0000313807-26-000006.json",
+      "blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "rows": 50,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "checks": [
+        {
+          "period": "2025-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "inputs": [
+            {
+              "metric": "assets",
+              "coefficient": 1,
+              "value": 278526000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total assets"
+            },
+            {
+              "metric": "liabilities",
+              "coefficient": -1,
+              "value": 204526000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total liabilities"
+            },
+            {
+              "metric": "equity_including_noncontrolling",
+              "coefficient": -1,
+              "value": 74000000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total equity"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "income_pretax_less_tax",
+          "inputs": [
+            {
+              "metric": "pretax_income",
+              "coefficient": 1,
+              "value": 7746000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) before taxation"
+            },
+            {
+              "metric": "income_tax_expense",
+              "coefficient": -1,
+              "value": 6451000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Taxation"
+            },
+            {
+              "metric": "net_income_consolidated",
+              "coefficient": -1,
+              "value": 1295000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) for the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 24493000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Cash flows from (used in) operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -11504000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash used in investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -15880000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash provided by (used in) financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 246000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Currency translation differences relating to cash and cash equivalents"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": -2645000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Increase (decrease) in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "inputs": [
+            {
+              "metric": "assets",
+              "coefficient": 1,
+              "value": 282228000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total assets"
+            },
+            {
+              "metric": "liabilities",
+              "coefficient": -1,
+              "value": 203910000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total liabilities"
+            },
+            {
+              "metric": "equity_including_noncontrolling",
+              "coefficient": -1,
+              "value": 78318000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+              "source_label": "Total equity"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "income_pretax_less_tax",
+          "inputs": [
+            {
+              "metric": "pretax_income",
+              "coefficient": 1,
+              "value": 6782000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) before taxation"
+            },
+            {
+              "metric": "income_tax_expense",
+              "coefficient": -1,
+              "value": 5553000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Taxation"
+            },
+            {
+              "metric": "net_income_consolidated",
+              "coefficient": -1,
+              "value": 1229000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) for the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 27297000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Cash flows from (used in) operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -13250000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash used in investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -7297000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash provided by (used in) financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -511000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Currency translation differences relating to cash and cash equivalents"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": 6239000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Increase (decrease) in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "income_pretax_less_tax",
+          "inputs": [
+            {
+              "metric": "pretax_income",
+              "coefficient": 1,
+              "value": 23749000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) before taxation"
+            },
+            {
+              "metric": "income_tax_expense",
+              "coefficient": -1,
+              "value": 7869000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Taxation"
+            },
+            {
+              "metric": "net_income_consolidated",
+              "coefficient": -1,
+              "value": 15880000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+              "source_label": "Profit (loss) for the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 32039000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Cash flows from (used in) operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -14872000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash used in investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -13359000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Net cash provided by (used in) financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 27000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Currency translation differences relating to cash and cash equivalents"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": 3835000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm",
+              "source_label": "Increase (decrease) in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        }
+      ],
+      "unavailable": [
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "assets",
+            "liabilities",
+            "equity_including_noncontrolling"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "missing": [
+            "cash_begin",
+            "cash_end"
+          ]
+        }
+      ],
+      "withheld_source_lines": [
+        {
+          "metric": "operating_income",
+          "reason": "Reported EBIT includes interest and other income; not substituted for operating income."
+        },
+        {
+          "metric": "capital_expenditure",
+          "reason": "Reported cash capital expenditure includes acquisitions and investments; PPE-only scope not established."
+        },
+        {
+          "metric": "cash_begin/cash_end",
+          "reason": "R6 displayed balance cash differs from cash-flow totals including held-for-sale cash in 2024 and 2025. Withhold opening/closing values pending scope review."
+        }
+      ],
+      "source_limitations": null
+    },
+    {
+      "cik": "0000353278",
+      "accession": "0000353278-26-000012",
+      "currency": "DKK",
+      "stage_ref": "22d08fab25efa9ac72da4b9122b8b32363dba423",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+      "blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "rows": 54,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "checks": [
+        {
+          "period": "2025-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "inputs": [
+            {
+              "metric": "assets",
+              "coefficient": 1,
+              "value": 542902000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total assets"
+            },
+            {
+              "metric": "liabilities",
+              "coefficient": -1,
+              "value": 348855000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total liabilities"
+            },
+            {
+              "metric": "equity_including_noncontrolling",
+              "coefficient": -1,
+              "value": 194047000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total equity"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 15655000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the year"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 119102000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -79158000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -28408000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -727000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Exchange gains/(losses) on cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 26464000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the end of the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "inputs": [
+            {
+              "metric": "assets",
+              "coefficient": 1,
+              "value": 465630000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total assets"
+            },
+            {
+              "metric": "liabilities",
+              "coefficient": -1,
+              "value": 322144000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total liabilities"
+            },
+            {
+              "metric": "equity_including_noncontrolling",
+              "coefficient": -1,
+              "value": 143486000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Total equity"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 14392000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the year"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 120968000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -128895000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": 8735000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 455000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Exchange gains/(losses) on cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 15655000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the end of the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 12653000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the year"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 108908000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -43892000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -63158000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Net cash flows from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -119000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Exchange gains/(losses) on cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 14392000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+              "source_label": "Cash and cash equivalents at the end of the year"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "prior_period": "2023-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 14392000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 14392000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "prior_period": "2024-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 15655000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 15655000000,
+              "unit": "DKK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        }
+      ],
+      "unavailable": [
+        {
+          "period": "2025-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "assets",
+            "liabilities",
+            "equity_including_noncontrolling"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        }
+      ],
+      "withheld_source_lines": [
+        {
+          "metrics": [
+            "cost_of_revenue",
+            "research_and_development",
+            "income_tax_expense"
+          ],
+          "reason": "signed expense canonical semantics pending"
+        },
+        {
+          "metrics": [
+            "net_income_attributable_to_parent",
+            "equity_attributable_to_parent"
+          ],
+          "reason": "no separate explicit attributable-to-parent line on selected consolidated statements; do not infer"
+        },
+        {
+          "metric": "cash_change",
+          "reason": "source net cash generated excludes FX; no separately printed inclusive change; do not conflate"
+        },
+        {
+          "metric": "intangible_asset_purchases",
+          "reason": "separate from PPE capex; no combined capex substitution"
+        }
+      ],
+      "source_limitations": [
+        "2023 balance not presented in selected FY2025 balance table",
+        "2025 reporting presentation reclassifications disclosed; comparisons are 2025 accession vintage",
+        "Company non-IFRS adjusted EPS/free cash flow not used."
+      ]
+    },
+    {
+      "cik": "0000717826",
+      "accession": "0001193125-26-104149",
+      "currency": "SEK",
+      "stage_ref": "1d729c6059db502f458291bd91e80a42d5aed53a",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000717826/0001193125-26-104149.json",
+      "blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "rows": 49,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "checks": [
+        {
+          "period": "2025-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 32954000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -11437000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -14223000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -7253000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": 41000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": 1,
+              "value": 41000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 43926000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 32954000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -11437000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -14223000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -7253000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 43926000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 46261000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -15952000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -23865000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 2251000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": 8695000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": 1,
+              "value": 8695000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 46261000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -15952000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -23865000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 2251000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_change_including_fx",
+          "inputs": [
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 7177000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -8713000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": 1007000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -2630000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": -1,
+              "value": -3159000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 38349000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "cash_change",
+              "coefficient": 1,
+              "value": -3159000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Net change in cash and cash equivalents"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 38349000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, beginning of period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 7177000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -8713000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": 1007000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash flow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -2630000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Effect of exchange rate changes on cash"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm",
+              "source_label": "Cash and cash equivalents, end of period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "prior_period": "2023-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 35190000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "prior_period": "2024-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 43885000000,
+              "unit": "SEK",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        }
+      ],
+      "unavailable": [
+        {
+          "period": "2025-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "liabilities"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "liabilities"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "assets",
+            "liabilities",
+            "equity_including_noncontrolling"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        }
+      ],
+      "withheld_source_lines": null,
+      "source_limitations": [
+        "EBIT includes associate earnings and is not substituted for operating income. Signed expenses and broad capital expenditure withheld pending metric scope review. Total liabilities not presented as a separate line; no inferred value. Cash flow change includes FX; cash closing matches balance cash for FY24/25. EPS ordinary shares not ADS; no FX. XBRL tags not independently extracted."
+      ]
+    },
+    {
+      "cik": "0000901832",
+      "accession": "0001104659-26-019130",
+      "currency": "USD",
+      "stage_ref": "7fd07523b0afe6210fefe7157c0e83eaa1009487",
+      "stage_path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+      "blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "rows": 55,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "checks": [
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 5429000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 14575000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash inflow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -6808000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -7544000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": 46000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Exchange rate effects"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 5698000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the end of the period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 5637000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 11861000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash inflow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -7980000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -3996000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -93000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Exchange rate effects"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 5429000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the end of the period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_flows_fx",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "coefficient": 1,
+              "value": 5983000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the beginning of the period"
+            },
+            {
+              "metric": "operating_cash_flow",
+              "coefficient": 1,
+              "value": 10345000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash inflow from operating activities"
+            },
+            {
+              "metric": "investing_cash_flow",
+              "coefficient": 1,
+              "value": -4064000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from investing activities"
+            },
+            {
+              "metric": "financing_cash_flow",
+              "coefficient": 1,
+              "value": -6567000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Net cash outflow from financing activities"
+            },
+            {
+              "metric": "cash_fx_effect",
+              "coefficient": 1,
+              "value": -60000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Exchange rate effects"
+            },
+            {
+              "metric": "cash_end",
+              "coefficient": -1,
+              "value": 5637000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+              "source_label": "Cash and cash equivalents at the end of the period"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "one_million_native_unit_mutation_residual": 1000000,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2024-12-31",
+          "prior_period": "2023-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 5637000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 5637000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        },
+        {
+          "period": "2025-12-31",
+          "prior_period": "2024-12-31",
+          "formula": "cash_opening_vs_prior_closing_same_accession",
+          "inputs": [
+            {
+              "metric": "cash_begin",
+              "value": 5429000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+            },
+            {
+              "metric": "cash_end",
+              "value": 5429000000,
+              "unit": "USD",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+            }
+          ],
+          "residual": 0,
+          "pass": true,
+          "mutation_rejected": true
+        }
+      ],
+      "unavailable": [
+        {
+          "period": "2025-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "liabilities"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2025-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "liabilities"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2024-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "balance_assets_liabilities_equity",
+          "missing": [
+            "assets",
+            "liabilities",
+            "equity_including_noncontrolling"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "income_pretax_less_tax",
+          "missing": [
+            "income_tax_expense"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_change_including_fx",
+          "missing": [
+            "cash_change"
+          ]
+        },
+        {
+          "period": "2023-12-31",
+          "formula": "cash_end_from_begin_and_change",
+          "missing": [
+            "cash_change"
+          ]
+        }
+      ],
+      "withheld_source_lines": [
+        {
+          "metrics": [
+            "liabilities",
+            "current_liabilities",
+            "cost_of_revenue",
+            "research_and_development",
+            "income_tax_expense"
+          ],
+          "reason": "Source reports signed negative values; canonical positive sign transform not supported by current #124 bridge."
+        },
+        {
+          "metric": "cash_change",
+          "reason": "Reported movement excludes FX; no conflation with inclusive change."
+        }
+      ],
+      "source_limitations": [
+        "Cash flow closing cash differs from balance-sheet cash; preserve statement scope, do not force equality.",
+        "2023 balance sheet not included in selected filing.",
+        "No Core/adjusted EPS, ADS conversion or combined intangible+PPE capex."
+      ]
+    }
+  ],
+  "limitations": [
+    "These are internal consistency checks on staged rows, not independent source value comparison.",
+    "Absent metrics not inferred; same-accession comparative continuity is not full vintage chronology.",
+    "Original source bytes and digest, complete submissions chronology, raw XBRL overlap and semantic scope/identity, canonical SQL, hosted query and rollback remain held."
+  ],
+  "next": "Give #84 exact inputs and failures/untestable cases; do not repeat stage arithmetic or re-request originals without checking cache/source ownership. Dec24 missed; Jan5 denominator, Jan26 integration, Jan31 joint acceptance."
+}
