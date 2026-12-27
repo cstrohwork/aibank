@@ -26,6 +26,7 @@ class HistorySidecarTests(unittest.TestCase):
         self.root = Path(directory.name)
         self.period = date(2026, 3, 31)
         self.snapshot = self.root / "snapshot"
+        filings = {}
         with open_store(":memory:") as db:
             for day, acceptance, form, suffix, value in (
                 ("2026-05-27", "2026-05-27T20:30:00.123456+00:00", "13F-HR", "000001", "64"),
@@ -41,6 +42,10 @@ class HistorySidecarTests(unittest.TestCase):
                                   "value_usd": "340", "share_type": "SH", "issuer": "KDP"}],
                 }
                 load_filing(db, document, sha256(accession.encode()).hexdigest())
+                filings[accession] = {"family": "firm", "portfolio_date": self.period.isoformat(),
+                                      "public_filing_date": day, "accepted_at": acceptance, "source": document["source"],
+                                      "canonical_sha256": sha256(accession.encode()).hexdigest(),
+                                      "source_sha256": "a" * 64, "shard_sha256": "b" * 64}
             db.execute("INSERT INTO entities VALUES ('cik:0001418135')")
             db.execute("""
                 INSERT INTO issuer_observations VALUES
@@ -48,6 +53,23 @@ class HistorySidecarTests(unittest.TestCase):
             """)
             export_snapshot(db, self.snapshot)
         self.source = sha256((self.snapshot / "manifest.json").read_bytes()).hexdigest()
+        self.evidence = {
+            "schema_version": 1, "snapshot_manifest_sha256": self.source, "base_manifest_sha256": None,
+            "filing_evidence": filings, "unresolved_portfolio_dates": {},
+            "unresolved_filing_chronology": {}, "unresolved_position_identity": {},
+        }
+
+    def receipt(self, name, evidence=None):
+        encoded = json.dumps(self.evidence if evidence is None else evidence, sort_keys=True).encode()
+        path = self.root / (name + ".json")
+        path.write_bytes(encoded)
+        return path, sha256(encoded).hexdigest()
+
+    def history(self, folder, pin, output, *, view="knowledge_as_of", archive_evidence=None):
+        if archive_evidence is None:
+            archive_evidence = [self.receipt("archive")]
+        return stage(self.snapshot, folder / "audit.json", pin, output, view=view,
+                     max_rows=1, max_chunk_bytes=80_000, archive_evidence=archive_evidence)
 
     def create_stage(self, label, cutoff):
         output = self.root / label
@@ -64,12 +86,10 @@ class HistorySidecarTests(unittest.TestCase):
                 db.executescript((ROOT / "scripts" / schema).read_text())
             for folder, pin, view in [(before, early, "knowledge_as_of"), (after, late, "latest_restated")]:
                 out = self.root / view
-                receipt = stage(self.snapshot, folder / "audit.json", pin, out, view=view,
-                                max_rows=1, max_chunk_bytes=80_000)
+                receipt = self.history(folder, pin, out, view=view)
                 self.assertFalse(receipt["enabled"])
                 self.assertEqual(receipt["source_rows"], 1)
-                self.assertEqual(receipt, stage(self.snapshot, folder / "audit.json", pin, out, view=view,
-                                               max_rows=1, max_chunk_bytes=80_000))
+                self.assertEqual(receipt, self.history(folder, pin, out, view=view))
                 for path in sorted(folder.glob("stage-*.sql")):
                     db.executescript(path.read_text())
                 for path in sorted(out.glob("history-*.sql")):
@@ -91,24 +111,22 @@ class HistorySidecarTests(unittest.TestCase):
         early, pin = self.create_stage("early", date(2026, 5, 27))
         out = self.root / "sidecar"
         with self.assertRaisesRegex(ValueError, "latest complete knowledge day"):
-            stage(self.snapshot, early / "audit.json", pin, out, view="latest_restated",
-                  max_rows=1, max_chunk_bytes=80_000)
+            self.history(early, pin, out, view="latest_restated")
         audit = json.loads((early / "audit.json").read_bytes())
         key, = audit["accepted_at_epoch_us"]
         audit["accepted_at_epoch_us"][key] += 1
         changed = json.dumps(audit, sort_keys=True).encode()
         path = self.root / "changed.json"
         path.write_bytes(changed)
-        with self.assertRaisesRegex(ValueError, "acceptance instants differ"):
+        with self.assertRaisesRegex(ValueError, "acceptance differs from original archive evidence"):
             stage(self.snapshot, path, sha256(changed).hexdigest(), out, view="knowledge_as_of",
-                  max_rows=1, max_chunk_bytes=80_000)
+                  max_rows=1, max_chunk_bytes=80_000, archive_evidence=[self.receipt("archive")])
         self.assertFalse(out.exists())
 
     def test_sidecar_replay_rejects_drift_in_positions_evidence_and_release(self):
         folder, pin = self.create_stage("before", date(2026, 5, 27))
         output = self.root / "history"
-        receipt = stage(self.snapshot, folder / "audit.json", pin, output, view="knowledge_as_of",
-                        max_rows=1, max_chunk_bytes=80_000)
+        receipt = self.history(folder, pin, output)
         candidate = "".join(path.read_text() for path in sorted(output.glob("history-*.sql")))
         for change, preload in [
             ("UPDATE ownership_positions SET value_usd='341'", False),
@@ -116,6 +134,7 @@ class HistorySidecarTests(unittest.TestCase):
             ("UPDATE ownership_releases SET audit_sha256='other'", False),
             ("UPDATE ownership_history_source_dates SET accepted_at='2026-05-27T20:31:00Z'", True),
             ("UPDATE ownership_history_releases SET cutoff_date='2026-05-28'", True),
+            ("UPDATE ownership_history_releases SET archive_evidence_sha256='" + "d"*64 + "'", True),
             ("UPDATE ownership_history_releases SET enabled=1", True),
         ]:
             with self.subTest(change=change), sqlite3.connect(":memory:") as db:
@@ -132,6 +151,48 @@ class HistorySidecarTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT * FROM ownership_history_source_dates").fetchall(), before)
                 self.assertEqual(db.execute("SELECT release_id FROM ownership_releases").fetchone(),
                                  (receipt["release_id"],))
+
+    def test_archive_holds_block_visible_cutoff_but_do_not_leak_later_events(self):
+        early, early_pin = self.create_stage("early", date(2026, 5, 27))
+        later, later_pin = self.create_stage("later", date(2026, 8, 5))
+        amendment = {"portfolio_date": self.period.isoformat(), "public_filing_date": "2026-05-27",
+                     "accepted_at": "2026-05-28T04:00:00Z"}
+        receipt = self.receipt("held", {**self.evidence, "unresolved_position_identity": {"held": amendment}})
+        allowed = self.history(early, early_pin, self.root / "allowed", archive_evidence=[receipt])
+        self.assertEqual(allowed["archive_evidence_pins"], [receipt[1]])
+        for view in ("knowledge_as_of", "latest_restated"):
+            with self.subTest(view=view), self.assertRaisesRegex(ValueError, "archive hold blocks historical coverage"):
+                self.history(later, later_pin, self.root / "blocked", view=view, archive_evidence=[receipt])
+        self.assertFalse((self.root / "blocked").exists())
+        self.history(later, later_pin, self.root / "other-period", view="latest_restated",
+                     archive_evidence=[self.receipt("other", {**self.evidence, "unresolved_filing_chronology": {
+                         "held": {**amendment, "portfolio_date": "2025-12-31"},
+                     }})])
+
+    def test_parent_receipts_pins_and_exact_filing_provenance_are_required(self):
+        folder, pin = self.create_stage("positions", date(2026, 5, 27))
+        base = {**self.evidence, "snapshot_manifest_sha256": "1" * 64}
+        tip = {**self.evidence, "base_manifest_sha256": "1" * 64, "filing_evidence": {}}
+        first, parent = self.receipt("tip", tip), self.receipt("parent", base)
+        result = self.history(folder, pin, self.root / "full-chain", archive_evidence=[first, parent])
+        self.assertEqual(result["archive_evidence_pins"], [first[1], parent[1]])
+        blocked = self.root / "blocked"
+        for chain, message in [
+            ([], "complete pinned archive evidence"),
+            ([first], "complete pinned archive evidence"),
+            ([first, self.receipt("unknown", {**base, "unresolved_portfolio_dates": {"held": "unknown"}})],
+             "no verified portfolio date"),
+            ([first, self.receipt("undated", {**base, "unresolved_filing_chronology": {
+                "held": {"portfolio_date": self.period.isoformat(), "public_filing_date": None, "accepted_at": None},
+            }})], "archive hold blocks historical coverage"),
+            ([(first[0], "f"*64), parent], "checksum differs"),
+            ([parent], "does not match the snapshot chain"),
+            ([first, self.receipt("no-filings", {**base, "filing_evidence": {}})],
+             "lacks matching original archive evidence"),
+        ]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.history(folder, pin, blocked, archive_evidence=chain)
+        self.assertFalse(blocked.exists())
 
 
 if __name__ == "__main__":

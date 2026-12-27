@@ -279,9 +279,49 @@ class PositionHistoryTests(unittest.TestCase):
                   accepted_at="2026-11-12T17:00:00+00:00")
         result = self.read(lane="fund", known="2026-11-12")
         self.assertEqual(result["excluded_missing_acceptance"], 1)
-        self.assertEqual(result["latest"]["first_public_filing_date"], date(2026, 11, 12))
+        self.assertIsNone(result["latest"]["first_public_filing_date"])
         self.assertIsNone(result["latest"]["initial_public_filing_date"])
         self.assertIsNone(result["latest"]["initial_public_filing_accession"])
+
+    def test_intervening_undated_amendment_withholds_cutoff_lineage_in_json_and_csv(self):
+        self.load(1, "2026-11-10", [(KDP, "3", "90")], accepted_at="2026-11-10T17:00:00Z")
+        self.load(2, "2026-11-12", [(NVDA, "8", "90")], revision="RESTATEMENT")
+        self.load(3, "2026-11-15", [(KDP, "4", "105")], revision="RESTATEMENT",
+                  accepted_at="2026-11-15T17:00:00Z")
+        for cutoff, ordinal in [("2026-11-13", 1), ("2026-11-15", 3)]:
+            with self.subTest(cutoff=cutoff):
+                result = self.read(known=cutoff)
+                latest = result["latest"]
+                self.assertEqual(result["excluded_missing_acceptance"], 1)
+                self.assertIn("missing_acceptance_in_lineage", latest["lineage_limits"])
+                self.assertEqual(latest["positions"][0]["accession"], f"0000000001-26-{ordinal:06d}")
+                for field in ("initial_public_filing_date", "initial_public_filing_accession",
+                              "first_public_filing_date", "last_position_update_filing_date"):
+                    self.assertIsNone(latest[field])
+                stream = StringIO()
+                write_history_csv(result, "b" * 64, stream)
+                last = list(csv.DictReader(StringIO(stream.getvalue())))[-1]
+                self.assertIn("missing_acceptance_in_lineage", json.loads(last["lineage_limits"]))
+                self.assertEqual(last["last_position_update_filing_date"], "")
+                self.assertEqual(last["initial_public_filing_date"], "")
+                self.assertEqual(result["history"][0]["initial_public_filing_date"], date(2026, 11, 10))
+        self.assertEqual(self.read()["latest"]["first_public_filing_date"], date(2026, 11, 15))
+
+    def test_daily_collapsed_removal_and_reappearance_does_not_assert_continuity(self):
+        self.load(1, "2026-11-10", [(KDP, "3", "90")], accepted_at="2026-11-10T17:00:00Z")
+        self.load(2, "2026-11-12", [(NVDA, "3", "90")], revision="RESTATEMENT",
+                  accepted_at="2026-11-12T16:00:00Z")
+        self.load(3, "2026-11-12", [(KDP, "3", "90")], revision="RESTATEMENT",
+                  accepted_at="2026-11-12T17:00:00Z")
+        self.load(4, "2026-11-15", [(KDP, "4", "99")], revision="RESTATEMENT",
+                  accepted_at="2026-11-15T17:00:00Z")
+        result = self.read(known="2026-11-15")
+        self.assertIn("same_knowledge_day_states_collapsed", result["history"][1]["lineage_limits"])
+        self.assertIn("earlier_daily_states_collapsed", result["latest"]["lineage_limits"])
+        self.assertEqual(result["latest"]["positions"][0]["accession"], "0000000001-26-000004")
+        self.assertIsNone(result["latest"]["first_public_filing_date"])
+        self.assertIsNone(result["latest"]["initial_public_filing_date"])
+        self.assertIsNone(result["latest"]["last_position_update_filing_date"])
 
 
 if __name__ == "__main__":

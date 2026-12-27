@@ -10,9 +10,12 @@ Apply `scripts/ownership_d1_history.sql` after the existing D1 schema and page i
 
 ```sh
 python scripts/stage_ownership_history_d1.py SNAPSHOT AUDIT.json AUDIT_SHA256 HISTORY_STAGE \
-  --view knowledge_as_of --max-rows 200 --max-chunk-bytes 75000
+  --view knowledge_as_of --max-rows 200 --max-chunk-bytes 75000 \
+  --archive-evidence ARCHIVE_SOURCE_EVIDENCE.json EVIDENCE_SHA256
 ```
 
 Use a separate candidate for each view. A latest-restated candidate needs a knowledge-date audit at the snapshot's latest complete publication cutoff. Every staged row must match the same audited source position and acceptance instant. Prior position-specific or initial dates remain unavailable when the source chronology cannot verify them.
+
+Use independently retained archive receipt SHA-256 values. Repeat `--archive-evidence` in newest-to-oldest order for every parent linked by `base_manifest_sha256`. The complete chain must match the staged snapshot. Each selected filing must match its raw archive receipt, source URL, canonical digest and acceptance instant. A hold with an unknown portfolio blocks the candidate, and a chronology or identity hold in the requested portfolio blocks latest-restated serving. A distinct portfolio or a source date that conclusively follows the knowledge cutoff does not block a point-in-time view. An older snapshot without this evidence needs source reconciliation before it can produce serving SQL. The release metadata and JSON/CSV carry the archive chain digest. Retain the original pinned receipts privately for release verification.
 
 Apply the generated sidecar after the positions SQL. It registers a disabled release and verifies the staged release pins and every audited field of each position before inserting provenance. Exact disabled replay is safe. Conflicting or enabled replay fails. Each response verifies the release metadata checksum, the returned position and provenance checksums, and the cutoff using the later of the official public filing day and the SEC acceptance day in New York. These checks cover the selected page. Independently compare all staged positions and source dates with the externally pinned inputs before enabling a historical slice. The current active release pointer is separate. To roll back a historical slice, disable its exact history release ID and retain its immutable positions and provenance for follow-up review.

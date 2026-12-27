@@ -2,9 +2,11 @@
 """Prepare immutable provenance for an audited historical D1 release without enabling it."""
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 import json
+import re
+from zoneinfo import ZoneInfo
 
 from materialize_ownership_d1 import publish_stage, sql_literal, stage_chunks
 from ownership_store import knowledge_date_sql
@@ -28,6 +30,65 @@ SOURCE_DATE_COLUMNS = (
     "accepted_at", "knowledge_date", "source_revision", "normalized_sha256",
     "initial_public_filing_date", "initial_public_filing_accession", "last_position_update_filing_date",
 )
+ARCHIVE_HOLD_FIELDS = ("unresolved_portfolio_dates", "unresolved_filing_chronology", "unresolved_position_identity")
+SEC_TIME_ZONE = ZoneInfo("America/New_York")
+SHA256_PATTERN = re.compile(r"[0-9a-f]{64}")
+
+
+def acceptance(value):
+    instant = datetime.fromisoformat(value) if value else None
+    if instant is not None and instant.utcoffset() is None:
+        raise ValueError("timezone-aware archive acceptance is required")
+    return instant
+
+
+def verify_archive_evidence(chain, audit, cutoff, view):
+    """Use only externally pinned receipts and require an unbroken snapshot chain."""
+    snapshot_pin = audit["manifest_sha256"]
+    pins = []
+    included = {}
+    period = audit["period"]
+    for path, pin in chain:
+        evidence = read_audit(path, pin)
+        if (snapshot_pin is None or evidence.get("schema_version") != 1
+                or evidence.get("snapshot_manifest_sha256") != snapshot_pin
+                or any(not isinstance(evidence.get(key), dict) for key in ("filing_evidence", *ARCHIVE_HOLD_FIELDS))):
+            raise ValueError("archive evidence does not match the snapshot chain")
+        pins.append(pin)
+        snapshot_pin = evidence["base_manifest_sha256"]
+        if evidence["unresolved_portfolio_dates"]:
+            raise ValueError("archive hold has no verified portfolio date")
+        for category in ARCHIVE_HOLD_FIELDS[1:]:
+            for hold in evidence[category].values():
+                held_period = hold.get("portfolio_date")
+                if not held_period:
+                    raise ValueError("archive hold has no verified portfolio date")
+                if date.fromisoformat(held_period) != date.fromisoformat(period):
+                    continue
+                filed = hold.get("public_filing_date")
+                accepted = acceptance(hold.get("accepted_at"))
+                lower_bounds = ([date.fromisoformat(filed)] if filed else [])
+                if accepted is not None:
+                    lower_bounds.append(accepted.astimezone(SEC_TIME_ZONE).date())
+                if view == "latest_restated" or not lower_bounds or max(lower_bounds) <= cutoff:
+                    raise ValueError(f"archive hold blocks historical coverage: {category}")
+        for accession, row in evidence["filing_evidence"].items():
+            included.setdefault(accession, row)
+    if not pins or snapshot_pin is not None:
+        raise ValueError("complete pinned archive evidence is required")
+
+    for row in audit["rows"]:
+        lane, _, _, _, _, _, _, accession, _, filed, source = row
+        filing = included.get(accession)
+        if (not filing or filing.get("canonical_sha256") != audit["filings"][accession]
+                or (filing.get("family"), filing.get("portfolio_date"), filing.get("public_filing_date"),
+                    filing.get("source")) != (lane, period, filed, source)
+                or any(not SHA256_PATTERN.fullmatch(filing.get(key) or "") for key in ("source_sha256", "shard_sha256"))):
+            raise ValueError("historical filing lacks matching original archive evidence")
+        accepted = acceptance(filing.get("accepted_at"))
+        if accepted is None or (accepted - UTC_EPOCH) // timedelta(microseconds=1) != audit["accepted_at_epoch_us"][accession]:
+            raise ValueError("historical filing acceptance differs from original archive evidence")
+    return pins
 
 
 def history_rows(db, audit, cutoff):
@@ -63,7 +124,7 @@ def history_rows(db, audit, cutoff):
                          event["last_position_update_filing_date"])
 
 
-def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes):
+def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence):
     audit = read_audit(audit_path, audit_pin)
     if not 0 < len(audit["rows"]) <= max_rows or max_chunk_bytes < 1:
         raise ValueError("historical sidecar exceeds the declared batch budget")
@@ -72,9 +133,12 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
     if "known_through" not in audit or view not in {"knowledge_as_of", "latest_restated"}:
         raise ValueError("history sidecar requires a knowledge-date D1 audit and a supported view")
     cutoff = date.fromisoformat(audit["known_through"])
+    archive_pins = verify_archive_evidence(archive_evidence, audit, cutoff, view)
+    archive_digest = evidence_digest(archive_pins)
     release = "canonical-" + audit_pin
     release_sql = quoted(release)
-    metadata = evidence_digest((release, audit["period"], view, cutoff, audit["manifest_sha256"], audit_pin))
+    metadata = evidence_digest((release, audit["period"], view, cutoff, audit["manifest_sha256"], audit_pin,
+                                archive_digest))
     pinned = (
         f"release_id={release_sql} AND audit_sha256={quoted(audit_pin)}"
         f" AND source_database_sha256={quoted(audit['manifest_sha256'])} AND status='staged'"
@@ -86,13 +150,14 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         values = ",".join(map(quoted, (release, view, cutoff, 0)))
         # A NULL in the required digest aborts invalid or conflicting replay.
         yield ("INSERT INTO ownership_history_releases SELECT " + values
-               + f",CASE WHEN {staged} THEN {quoted(metadata)} ELSE NULL END "
+               + f",CASE WHEN {staged} THEN {quoted(metadata)} ELSE NULL END,{quoted(archive_digest)} "
                + "ON CONFLICT(release_id) DO UPDATE SET metadata_sha256=NULL "
                + "WHERE enabled<>0 OR view_name<>excluded.view_name OR cutoff_date<>excluded.cutoff_date "
-               + "OR metadata_sha256<>excluded.metadata_sha256;")
+               + "OR metadata_sha256<>excluded.metadata_sha256 "
+               + "OR archive_evidence_sha256<>excluded.archive_evidence_sha256;")
         disabled = (f"EXISTS (SELECT 1 FROM ownership_history_releases WHERE release_id={release_sql}"
                     f" AND view_name={quoted(view)} AND cutoff_date={quoted(cutoff)} AND enabled=0"
-                    f" AND metadata_sha256={quoted(metadata)})")
+                    f" AND metadata_sha256={quoted(metadata)} AND archive_evidence_sha256={quoted(archive_digest)})")
         for position, dates in history_rows(db, audit, cutoff):
             lane, accession, ordinal = position[0], position[7], position[8]
             values = ",".join(map(quoted, (release, lane, accession, ordinal, *dates)))
@@ -120,6 +185,7 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
                  for i, chunk in enumerate(stage_chunks(statements(db), max_chunk_bytes), start=1)}
     receipt = {"release_id": release, "view": view, "source_cutoff_date": cutoff.isoformat(),
                "source_database_sha256": audit["manifest_sha256"], "audit_sha256": audit_pin,
+               "archive_evidence_sha256": archive_digest, "archive_evidence_pins": archive_pins,
                "metadata_sha256": metadata,
                "source_rows": len(audit["rows"]), "enabled": False,
                "files": {name: sha256(content).hexdigest() for name, content in files.items()}}
@@ -139,9 +205,12 @@ def main():
     parser.add_argument("--view", required=True, choices=("knowledge_as_of", "latest_restated"))
     parser.add_argument("--max-rows", required=True, type=int)
     parser.add_argument("--max-chunk-bytes", required=True, type=int)
+    parser.add_argument("--archive-evidence", action="append", nargs=2, metavar=("FILE", "SHA256"), required=True,
+                        help="pinned source receipt, newest snapshot first, repeat for each parent")
     args = parser.parse_args()
     receipt = stage(args.snapshot, args.audit, args.audit_sha256, args.output, view=args.view,
-                    max_rows=args.max_rows, max_chunk_bytes=args.max_chunk_bytes)
+                    max_rows=args.max_rows, max_chunk_bytes=args.max_chunk_bytes,
+                    archive_evidence=[(Path(path), pin) for path, pin in args.archive_evidence])
     print(json.dumps(receipt, sort_keys=True))
 
 

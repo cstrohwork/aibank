@@ -130,8 +130,9 @@ const url = 'https://www.sec.gov/Archives/edgar/data/1/document.txt';
 
 const evidenceDigest = values => createHash('sha256').update(JSON.stringify(values)).digest('hex');
 const period = '2026-03-31';
+const archiveEvidence = 'e'.repeat(64);
 function signedMetadata(release, view, cutoff) {
-  return evidenceDigest([release,period,view,cutoff,digest,release.slice(10)]);
+  return evidenceDigest([release,period,view,cutoff,digest,release.slice(10),archiveEvidence]);
 }
 
 function database() {
@@ -143,11 +144,11 @@ function database() {
   for (const [id,status] of [[pin,'staged'],[latest,'staged'],['current','active']]) {
     releases.run(id,digest,id.slice(10),id === 'current' ? '2026-09-30' : '2026-03-31','2026-08-05',status);
   }
-  const slices = db.prepare('INSERT INTO ownership_history_releases VALUES (?,?,?,1,?)');
+  const slices = db.prepare('INSERT INTO ownership_history_releases VALUES (?,?,?,1,?,?)');
   const metadata = new Map();
   for (const [release,view,cutoff] of [[pin,'knowledge_as_of','2026-05-27'],[latest,'latest_restated','2026-08-05']]) {
     metadata.set(release,signedMetadata(release,view,cutoff));
-    slices.run(release,view,cutoff,metadata.get(release));
+    slices.run(release,view,cutoff,metadata.get(release),archiveEvidence);
   }
   const positions = db.prepare('INSERT INTO ownership_positions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
   const evidence = db.prepare('INSERT INTO ownership_history_source_dates VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
@@ -189,6 +190,7 @@ test('private history metadata preserves knowledge and latest-restated dates sep
     assert.equal(first.status,200);
     const a=await first.json();
     assert.equal(a.portfolio_date,'2026-03-31');
+    assert.equal(a.archive_evidence_sha256,archiveEvidence);
     assert.equal(a.positions[0].source_row,2);
     assert.equal(a.positions[0].accession,original);
     assert.equal(a.positions[0].last_position_update_filing_date,null);
@@ -216,6 +218,8 @@ test('history CSV exports the same fund page and isolates rollback from current'
     assert.match(csv.headers.get('Content-Type'),/^text\/csv/);
     const text=await csv.text();
     assert.match(text,/initial_public_filing_date/);
+    assert.match(text,/archive_evidence_sha256/);
+    assert.match(text,new RegExp(archiveEvidence));
     assert.match(text,/"'=Example report"/);
     assert.match(text,/series:S000000001/);
     const page=await worker.fetch(request({},'history.csv'),env);
@@ -291,6 +295,7 @@ test('history JSON and CSV fail closed on inconsistent chronology, release pins 
     ['ownership_releases','audit_sha256','bad',''],
     ['ownership_releases','audit_sha256','f'.repeat(64),''],
     ['ownership_releases','source_database_sha256','f'.repeat(64),''],
+    ['ownership_history_releases','archive_evidence_sha256','f'.repeat(64),''],
     ['ownership_positions','value_usd','11'," AND lane='firm' AND source_row=10"],
   ]) {
     await t.test(column+' '+value.slice(0,3),async()=>{

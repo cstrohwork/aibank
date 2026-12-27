@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS ownership_history_releases (
   view_name TEXT NOT NULL CHECK (view_name IN ('knowledge_as_of', 'latest_restated')),
   cutoff_date TEXT NOT NULL,
   enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
-  metadata_sha256 TEXT NOT NULL CHECK (length(metadata_sha256) = 64)
+  metadata_sha256 TEXT NOT NULL CHECK (length(metadata_sha256) = 64),
+  archive_evidence_sha256 TEXT NOT NULL CHECK (length(archive_evidence_sha256) = 64)
 );
 
 CREATE TABLE IF NOT EXISTS ownership_history_source_dates (

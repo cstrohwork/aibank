@@ -46,6 +46,16 @@ def source_filing(row):
     }
 
 
+def hold_incomplete_knowledge(event):
+    return {**event,
+            "status": "lineage_unresolved" if event["positions"] else "unresolved",
+            "lineage_limits": [*event["lineage_limits"], "missing_acceptance_in_lineage"],
+            "initial_public_filing_date": None,
+            "initial_public_filing_accession": None,
+            "first_public_filing_date": None,
+            "last_position_update_filing_date": None}
+
+
 def position_history(db, lane, reporter_id, security_id, portfolio_date, *, filed_through=None,
                      known_through=None):
     """Replay official filing days or conservative knowledge days for one position."""
@@ -101,6 +111,7 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     uncertain = False
     initial_source = initial_instrument = None
     initial_gap = False
+    collapsed_earlier = False
     visible = set()
     for day, same_day in sorted(filings_by_date.items()):
         visible.update(same_day)
@@ -174,10 +185,20 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
                 status = "unchanged_amounts"
             previous = instrument, amounts, row[6]
 
+        if collapsed_earlier:
+            blocked.append("earlier_daily_states_collapsed")
+        if len(same_day) > 1:
+            blocked.append("same_knowledge_day_states_collapsed" if knowledge else "same_day_states_collapsed")
+            collapsed_earlier = initial_gap = True
+            if sources and status != "unresolved":
+                first = last_update = None
+                uncertain = True
+                status = "lineage_unresolved"
+
         unresolved = status in {"unresolved", "lineage_unresolved"}
         if initial_source is None:
             # A prior unresolved state could already contain this position.
-            if unresolved or len(same_day) > 1 or (first_undated_filing and first_undated_filing <= day):
+            if unresolved:
                 initial_gap = True
             if status == "first_disclosed" and not initial_gap and all(instrument):
                 initial_source, initial_instrument = sources[0], instrument
@@ -189,9 +210,6 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
 
         if sources and not starts_with_original:
             blocked.append("missing_original_filing")
-        if len(same_day) > 1:
-            blocked.append("same_knowledge_day_states_collapsed" if knowledge else "same_day_states_collapsed")
-
         official_dates = {by_accession[accession]["public_filing_date"] for accession in same_day}
         event = {
             "filing_date": next(iter(official_dates)) if len(official_dates) == 1 else None,
@@ -208,6 +226,8 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
         }
         if knowledge:
             event["knowledge_date"] = day
+            if first_undated_filing and first_undated_filing <= day:
+                event = hold_incomplete_knowledge(event)
         history.append(event)
 
     result = {
@@ -223,6 +243,9 @@ def position_history(db, lane, reporter_id, security_id, portfolio_date, *, file
     if knowledge:
         result["known_through"] = known_through
         result["excluded_missing_acceptance"] = undated_count
+        if history and first_undated_filing and history[-1]["knowledge_date"] < first_undated_filing:
+            # Apply the cutoff warning even when no newer acceptance-verified event is visible.
+            result["latest"] = hold_incomplete_knowledge(result["latest"])
     return result
 
 
@@ -242,7 +265,8 @@ def write_history_csv(result, manifest_sha256, output):
         "excluded_missing_acceptance": result.get("excluded_missing_acceptance"),
     }
     by_accession = {filing["accession"]: filing for filing in result["filings"]}
-    events = result["history"] or [{"status": "no_filing_evidence"}]
+    events = ([*result["history"][:-1], result["latest"]] if result["history"]
+              else [{"status": "no_filing_evidence"}])
     for event in events:
         event_filings = [by_accession[accession] for accession in event.get("filing_accessions", [])]
         metadata = {

@@ -120,7 +120,7 @@ async function marketResponse(url,headers,reply) {
 const historicalFields = [...queryFields, 'portfolio_date', 'view', 'known_through'];
 const historicalColumns = [
   'lane', 'security_id', 'reporter_id', 'reporter_name', 'portfolio_date', 'release_id',
-  'view', 'source_cutoff_date', 'source_database_sha256', 'audit_sha256', 'coverage',
+  'view', 'source_cutoff_date', 'source_database_sha256', 'audit_sha256', 'archive_evidence_sha256', 'coverage',
   'shares', 'value_usd', 'accession', 'source_row', 'public_filing_date', 'source_url',
   'accepted_at', 'knowledge_date', 'source_revision', 'normalized_sha256', 'initial_public_filing_date',
   'initial_public_filing_accession', 'last_position_update_filing_date',
@@ -204,7 +204,7 @@ async function historyResponse(url, db, headers, reply) {
     const found = await db.prepare(`
       WITH released AS (
         SELECT r.release_id,r.report_period AS portfolio_date,r.source_database_sha256,r.audit_sha256,
-               h.view_name AS view,h.cutoff_date AS source_cutoff_date,h.metadata_sha256
+               h.view_name AS view,h.cutoff_date AS source_cutoff_date,h.metadata_sha256,h.archive_evidence_sha256
         FROM ownership_releases r JOIN ownership_history_releases h USING (release_id)
         WHERE r.release_id=? AND r.report_period=? AND h.view_name=?
           AND (? IS NULL OR h.cutoff_date=?) AND h.enabled=1 AND r.status<>'active'
@@ -225,13 +225,14 @@ async function historyResponse(url, db, headers, reply) {
     `).bind(...bound,limit + 1).all();
     if (!found.results.length) return reply({error:'historical release unavailable'},404);
     const {release_id,portfolio_date,view: resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
-      metadata_sha256} = found.results[0];
+      archive_evidence_sha256,metadata_sha256} = found.results[0];
     const meta = {release_id,portfolio_date,view:resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
-      coverage:historicalCoverage};
+      archive_evidence_sha256,coverage:historicalCoverage};
     if (!calendarDate(source_cutoff_date) || source_cutoff_date < portfolio ||
         audit_sha256 !== pin.slice('canonical-'.length) || !digestPattern.test(source_database_sha256 ?? '') ||
+        !digestPattern.test(archive_evidence_sha256 ?? '') ||
         metadata_sha256 !== await evidenceDigest([pin,portfolio,resolvedView,source_cutoff_date,
-          source_database_sha256,audit_sha256]) ||
+          source_database_sha256,audit_sha256,archive_evidence_sha256]) ||
         (await Promise.all(found.results.filter(row => row.accession !== null)
           .map(row => validHistoryRow(row,meta,metadata_sha256)))).includes(false)) {
       return reply({error:'historical provenance incomplete'},503);
@@ -250,7 +251,7 @@ async function historyResponse(url, db, headers, reply) {
     }
     const positions = page.map(row => {
       const {release_id,portfolio_date,view,source_cutoff_date,source_database_sha256,audit_sha256,
-        metadata_sha256,position_evidence_sha256,...fields} = row;
+        archive_evidence_sha256,metadata_sha256,position_evidence_sha256,...fields} = row;
       return fields;
     });
     const selection = ticker === null ? {reporter_id:reporterId} : {ticker};
