@@ -1,0 +1,24 @@
+{
+  "actual_raw_gzip_and_original_checks": 8,
+  "conflict_categories": {
+    "EC": 2,
+    "LON": 1,
+    "STIV": 1
+  },
+  "conflict_subset_count": 4,
+  "counts": {
+    "attribute_restored": 4,
+    "conflicting_cusip_selected_as_security_id": 4,
+    "row_identity_passed": 4,
+    "witness_rows": 59815
+  },
+  "exact_head": "40c10184c0e3d418a7f1e7e7266f195c1c1b0bd9",
+  "normalized_git_blob_checks": 4,
+  "opaque_conflict_pointer_digest": "f81c05d0f4ffea23af00fb5276018912c54c4c97dc867a0c62e452de8a6698df",
+  "package_manifest_checks": 244,
+  "scope": "Actual retained four known conflicting valid US/CA native ISIN+literal CUSIP rows, exact #147 verification and existing store projection; no DB/canonical/production writes; full original parser replay, no new acquisition.",
+  "whole_document_results": {
+    "conflicting_security_id_projected": 4,
+    "exact_positions_passed": 4
+  }
+}
