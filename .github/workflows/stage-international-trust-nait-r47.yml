@@ -1,0 +1,39 @@
+name: Verify R47 North American Income Trust source-only schedule
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/stage-international-trust-nait-r47.yml'
+      - 'scripts/stage_trust_nait_r47.py'
+      - 'tests/test_trust_nait_r47.py'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.head_ref == 'international-trust-nait-r47-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fca_tr1_sample.py
+            scripts/stage_trust_nait_r47.py
+            tests/test_trust_nait_r47.py
+      - name: Test exact source schedule and dates
+        run: python -m unittest discover -s tests -p 'test_trust_nait_r47.py' -v
+      - name: Acquire one exact source document, replay immutable stage
+        run: |
+          python scripts/stage_trust_nait_r47.py nait-handoff
+          python scripts/stage_trust_nait_r47.py nait-handoff
+      - name: Retain only factual receipt and staged output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uk-trust-nait-r47-source-only-stage-${{ github.run_id }}
+          path: nait-handoff
+          retention-days: 90
