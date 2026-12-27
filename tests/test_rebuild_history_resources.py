@@ -258,6 +258,28 @@ class ResourceTests(unittest.TestCase):
                 writer.assert_not_called()
             self.assertEqual(outputs(root), before)
 
+    def test_duplicate_fund_seed_reads_preserve_last_file_precedence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            first = root/'funds'/'first.json'
+            alternate = root/'funds'/'alternate.json'
+            save(first, fund('S1', 'f01', 10))
+            save(alternate, fund('S1', 'f02', 20))
+            save(root/'funds'/'history_index.json',
+                 {'funds': [{'file': first.name}, {'file': alternate.name}]})
+            save(root/'funds'/'index.json', {'funds': [{'file': first.name}]})
+            with mock.patch.object(rebuild, 'load', wraps=load) as reader:
+                rebuild.rebuild(root)
+            # Once during seed collection, once during selected materialization.
+            self.assertEqual(sum(c.args[0] == first for c in reader.call_args_list), 2)
+            self.assertEqual(sum(c.args[0] == alternate for c in reader.call_args_list), 1)
+            selected = load(root/'funds'/'S1-2026-06-30.json')
+            self.assertEqual(selected['accession'], 'f01')
+            self.assertEqual(load(root/'history'/'registrants'/'2026-06-30.json')['firms'][0]['equity_assets_usd'], 10)
+            before = outputs(root)
+            rebuild.rebuild(root)
+            self.assertEqual(outputs(root), before)
+
     def test_actual_retained_sample_matches_pinned_legacy_bytes(self):
         # Read-only repository source; both writers operate only in temp dirs.
         # Select bounded, evenly spaced paths across both retained source kinds.

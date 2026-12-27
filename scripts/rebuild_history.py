@@ -111,8 +111,15 @@ def rebuild(root=ROOT):
         'value_unit': 'USD', 'limitations': 'Incomplete backfill. Latest-restated periods; original accessions retained separately. Legacy value_thousands field contains USD for this 2025+ history. See history/status.json.'})
 
     funds = {}
-    for entry in load(root / 'funds' / 'history_index.json', {}).get('funds', []) + load(root / 'funds' / 'index.json', {}).get('funds', []):
-        data = load(root / 'funds' / entry['file'])
+    seed_entries = (load(root / 'funds' / 'history_index.json', {}).get('funds', []) +
+                    load(root / 'funds' / 'index.json', {}).get('funds', []))
+    # The latest index usually points to files already in the history index.
+    # Keep each file's LAST occurrence, not its first, so alternate filenames
+    # for the same fund-period retain the original last-wins seed precedence.
+    seed_files = list(dict.fromkeys(entry['file'] for entry in reversed(seed_entries)))
+    progress('fund-seed-duplicates-skipped', len(seed_entries) - len(seed_files), start)
+    for filename in reversed(seed_files):
+        data = load(root / 'funds' / filename)
         if data:
             funds[(data.get('fund_id') or data['series_id'], data['report_date'])] = (
                 data.get('filing_date', ''), data.get('accession', ''), root / 'funds' / entry['file'])
