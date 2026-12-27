@@ -12,12 +12,12 @@
 <label>Reporting investor or CIK<input type="search" id="investor" list="investor-list" placeholder="Name prefix or CIK" maxlength="80"><datalist id="investor-list"></datalist></label>
 <label>SEC proposal category<input type="search" id="topic" list="topic-list" placeholder="Exact category" maxlength="120" disabled><datalist id="topic-list"></datalist></label>
 <div class="actions"><button type="submit">Search</button><button type="button" id="nvda">NVDA</button><button type="button" id="kdp">KDP</button></div>
-</form></section>
+</form><div id="security-matches" class="security-matches" aria-live="polite"></div></section>
 <p id="status" role="status">Enter a search scope and select Search.</p>
 <section><div class="result-header"><h2 id="result-title">Results</h2><div class="actions"><button id="csv" disabled>Export this page (CSV)</button><button id="full-csv" disabled>Export filtered CSV</button></div></div>
 <div id="results" class="table-wrap"></div>
 <div class="pager"><button id="prev" disabled>Previous</button><span id="pages"></span><button id="next" disabled>Next</button></div></section>
 <section><h2>Methodology</h2><dl><div><dt>Against proposal</dt><dd>Explicit AGAINST shares divided by applicable reconciled cast share opportunities.</dd></div><div><dt>Against management</dt><dd>Explicit as-filed opposition to management divided by known FOR/AGAINST management alignment.</dd></div><div><dt>Management alignment</dt><dd>Explicit as-filed alignment divided by the same known-management denominator.</dd></div><div><dt>Participation</dt><dd>Voted shares divided by independently verified eligible shares. Unknown eligibility remains unavailable; abstentions and withholds are distinct cast directions.</dd></div></dl>
 <p class="muted">All rates are reporting-investor evidence, not all-shareholder turnout or holdings. Historical dissent is not an activism risk score. Annual amendment and reconciliation holds are preserved; topic categories can overlap.</p></section>
-<footer>Source: <a href="https://www.sec.gov/files/formn-px.pdf">SEC Form N-PX</a>. No market-wide coverage claim. Search suggestions use exact as-filed names; select a matching identifier.</footer></main>
+<footer>Source: <a href="https://www.sec.gov/files/formn-px.pdf">SEC Form N-PX</a>. No market-wide coverage claim. Search suggestions show as-filed names and exact CUSIPs separately. Conflicting labels are not verified issuer aliases or ownership.</footer></main>
 <script defer src="/CapitalSignal/corpgov/research.js"></script></body></html>

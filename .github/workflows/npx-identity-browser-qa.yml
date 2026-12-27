@@ -1,0 +1,91 @@
+name: N-PX targeted retained identity Chromium QA
+on:
+  push:
+    branches: ['p3b/npx-governance-read-20261227']
+    paths: ['CapitalSignal/validation/npx-identity-browser-resume.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: npx-partitioned-candidate
+  cancel-in-progress: false
+jobs:
+  identity-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/npx_*.py
+            /scripts/npx_voting.sql
+            /scripts/sec_history.py
+            /tests/test_npx_*.py
+            /tests/npx_browser_response.py
+            /tests/npx_identity_browser_acceptance.py
+            /tests/fixtures/
+            /CapitalSignal/corpgov/
+            /CapitalSignal/validation/npx-identity-browser-resume.json
+            /CapitalSignal/validation/2026-12-27-npx-identity-exact-scope-proof.json
+            /CapitalSignal/validation/2026-12-27-npx-identity-original-proof.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact terminal predecessor and retained small range bytes
+        run: |
+          set -euo pipefail
+          mkdir -p identity-data/identity-ranges identity-evidence
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess,re,shutil
+          D=pathlib.Path('identity-data');base=pathlib.Path('CapitalSignal/validation')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          cfg=json.loads((base/'npx-identity-browser-resume.json').read_text())
+          assert cfg['prior_run']==52160609707 and cfg['release_id']==499930384
+          tag=cfg['tag'];assert tag=='npx-serving-candidate-52160609707-1'
+          prior=json.loads(subprocess.check_output(['gh','run','view',str(cfg['prior_run']),'--json','status,conclusion,headSha']))
+          assert prior['status']=='completed' and prior['conclusion']=='success' and prior['headSha']==cfg['prior_head']
+          rel=json.loads(subprocess.check_output(['gh','api',f'repos/cstrohwork/aibank/releases/tags/{tag}']))
+          assert rel['id']==cfg['release_id'];assets={x['name']:x for x in rel['assets']}
+          for n,k in [('identity-exact-scope-proof.json','scope_sha256'),('identity-original-proof.json','original_sha256')]:
+              p=base/('2026-12-27-npx-'+n);assert sha(p)==cfg[k];shutil.copyfile(p,D/n)
+          for n in ('serving-index.json','npx-search.bin','npx-search.root.json'):
+              a=assets[n];assert 0<a['size']<=2_000_000
+              subprocess.run(['gh','release','download',tag,'--pattern',n,'--dir',str(D)],check=True)
+              assert sha(D/n)==a['digest'].removeprefix('sha256:') and (D/n).stat().st_size==a['size']
+          assert sha(D/'serving-index.json')==cfg['index_sha256']
+          idx=json.loads((D/'serving-index.json').read_text());proof=json.loads((D/'identity-exact-scope-proof.json').read_text());assert proof['serving_index_sha256']==cfg['index_sha256']
+          allowed={a['name']:a for r in idx['routes'] if (r['kind'],r['scope'])==('proposals','security') for a in r['assets']}
+          assert len(proof['origin_ranges'])<=12 and sum(e['bytes'] for e in proof['origin_ranges'])<=6_000_000
+          for e in proof['origin_ranges']:
+              n,o,b=e['asset'],e['offset'],e['bytes'];a=allowed[n];assert n.endswith(('.bin','.root.json')) and 0<=o<o+b<=a['bytes'] and b<=2_000_000
+              assert assets[n]['digest']=='sha256:'+a['sha256'] and assets[n]['size']==a['bytes']
+              url=f'https://github.com/cstrohwork/aibank/releases/download/{tag}/{n}'
+              dst=D/'identity-ranges'/f'{n}.{o}.{b}.range';headers=D/'headers.tmp'
+              subprocess.run(['curl','-fsSL','--max-time','40','--retry','1','--max-filesize','2000000','-H','Accept-Encoding: identity','-H',f'Range: bytes={o}-{o+b-1}','-D',str(headers),'-o',str(dst),url],check=True)
+              final=headers.read_text().strip().split('\n\n')[-1]
+              assert re.search(r'^HTTP/\S+ 206\b',final,re.I) and re.search(fr'^content-range: bytes {o}-{o+b-1}/{a["bytes"]}\s*$',final,re.I|re.M)
+              assert dst.stat().st_size==b and sha(dst)==e['sha256']
+          print('exact small retained ranges and search pins verified')
+          PY
+      - name: Identity regression, actual Chromium source scope and export
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_npx_*.py' -v
+          node --check CapitalSignal/corpgov/research.js
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$CHROME" --version
+          python -m pip install --quiet --retries 1 --timeout 30 'playwright==1.62.0'
+          python tests/npx_identity_browser_acceptance.py --data identity-data --chrome "$CHROME" --out identity-evidence/identity-browser-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npx-identity-browser-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: identity-evidence/identity-browser-proof.json
+          if-no-files-found: ignore
+          retention-days: 7
