@@ -85,8 +85,23 @@ jobs:
           pin = os.environ['PIN']
           raw_bytes = raw.read_bytes()
           review_bytes = (review / 'manifest.json').read_bytes()
-          original, candidate = json.loads(raw_bytes), json.loads(review_bytes)
-          snapshot = json.loads((db / 'current.json').read_bytes())
+          def strict_json(data):
+              def pairs(items):
+                  result = {}
+                  for key, value in items:
+                      if key in result:
+                          raise ValueError('duplicate JSON key')
+                      result[key] = value
+                  return result
+              def invalid_constant(value):
+                  raise ValueError('non-finite JSON constant')
+              return json.loads(data, object_pairs_hook=pairs, parse_constant=invalid_constant)
+          def same_json(left, right):
+              def encoded(value):
+                  return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+              return encoded(left) == encoded(right)
+          original, candidate = strict_json(raw_bytes), strict_json(review_bytes)
+          snapshot = strict_json((db / 'current.json').read_bytes())
           digest = snapshot['sha256']
           revision = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
           def require(condition, message):
@@ -96,13 +111,14 @@ jobs:
               return hashlib.sha256(data).hexdigest()
           require(re.fullmatch(r'[0-9a-f]{64}', pin), 'invalid source pin')
           require(re.fullmatch(r'[0-9a-f]{64}', digest), 'invalid SQL digest')
-          require(candidate.get('transport_schema_version') == 1 and
+          require(type(candidate.get('transport_schema_version')) is int and
+                  candidate['transport_schema_version'] == 1 and
                   candidate.get('transport_status') == 'verified_gzip' and
                   'transport_publication_status' not in candidate,
                   'not an unapproved verified review')
           require(original['source_input_fingerprint'] == candidate['source_input_fingerprint'] == pin,
                   'review and raw source fingerprint differ')
-          require(original['generation'] == candidate['generation'] and
+          require(same_json(original['generation'], candidate['generation']) and
                   candidate['generation']['sha256'] == digest and
                   candidate['generation']['source_revision'] == snapshot['source_revision'] == revision,
                   'review, raw and SQL generations differ')
@@ -113,12 +129,12 @@ jobs:
           transport_keys = {'transport_file','transport_bytes','transport_sha256','transport_encoding'}
           # The retained manifest may add exactly the transport declaration
           # and per-issuer transport fields, but may not rewrite raw metadata.
-          require({k:v for k,v in candidate.items()
-                   if k not in {'transport_schema_version','transport_status','issuers'}}
-                  == {k:v for k,v in original.items() if k != 'issuers'},
+          require(same_json({k:v for k,v in candidate.items()
+                   if k not in {'transport_schema_version','transport_status','issuers'}},
+                  {k:v for k,v in original.items() if k != 'issuers'}),
                   'review manifest metadata differs')
-          require([{k:v for k,v in row.items() if k not in transport_keys} for row in rows]
-                  == original['issuers'], 'raw issuer references differ')
+          require(same_json([{k:v for k,v in row.items() if k not in transport_keys} for row in rows],
+                  original['issuers']), 'raw issuer references differ')
           expected = {'manifest.json'}
           raw_expected = {'manifest.json'}
           seen = set()

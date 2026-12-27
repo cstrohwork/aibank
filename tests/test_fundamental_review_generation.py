@@ -126,7 +126,12 @@ class ReviewGenerationTests(unittest.TestCase):
         gate = compile(textwrap.dedent(workflow[start:end]), "<retention gate>", "exec")
         raw = self.source / "manifest.json"
         review = self.target
-        original = json.loads(raw.read_bytes())
+        parser_start = workflow.index("          def strict_json(data):")
+        parser_end = workflow.index("          original, candidate = ", parser_start)
+        parser = {"json": json}
+        exec(compile(textwrap.dedent(workflow[parser_start:parser_end]),
+                     "<retention JSON parser>", "exec"), parser)
+        original = parser["strict_json"](raw.read_bytes())
         pristine = (review / "manifest.json").read_bytes()
 
         def require(condition, message):
@@ -134,12 +139,35 @@ class ReviewGenerationTests(unittest.TestCase):
                 raise RuntimeError(message)
 
         def verify():
-            candidate = json.loads((review / "manifest.json").read_bytes())
-            exec(gate, dict(gzip=gzip, io=io, re=re, original=original,
+            candidate = parser["strict_json"]((review / "manifest.json").read_bytes())
+            exec(gate, dict(gzip=gzip, io=io, re=re, same_json=parser["same_json"], original=original,
                             candidate=candidate, rows=candidate["issuers"],
                             raw=raw, review=review, require=require,
                             sha=transport.sha))
 
+        verify()
+        # Ordinary Python equality treats bool/int/float as interchangeable.
+        for key, replacement in (("schema_version", True), ("selected_issuer_count", 4.0)):
+            with self.subTest(key=key):
+                candidate = json.loads(pristine)
+                self.assertEqual(candidate[key], replacement)
+                candidate[key] = replacement
+                (review / "manifest.json").write_bytes(transport.encoded(candidate))
+                with self.assertRaisesRegex(RuntimeError, "manifest metadata differs"):
+                    verify()
+        candidate = json.loads(pristine)
+        candidate["issuers"][0]["bytes"] = float(candidate["issuers"][0]["bytes"])
+        (review / "manifest.json").write_bytes(transport.encoded(candidate))
+        with self.assertRaisesRegex(RuntimeError, "raw issuer references differ"):
+            verify()
+        for malformed in (pristine.replace(b'"as_of":', b'"as_of":"wrong","as_of":', 1),
+                          pristine.replace(b'"bytes":', b'"bytes":0,"bytes":', 1),
+                          pristine.replace(b'"schema_version":1', b'"schema_version":NaN', 1)):
+            self.assertNotEqual(malformed, pristine)
+            (review / "manifest.json").write_bytes(malformed)
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key|non-finite JSON"):
+                verify()
+        (review / "manifest.json").write_bytes(pristine)
         verify()
         candidate = json.loads(pristine)
         row = candidate["issuers"][0]
