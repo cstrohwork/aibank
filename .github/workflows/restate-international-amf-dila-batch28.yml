@@ -1,0 +1,52 @@
+name: FR DILA batch28 exact-raw interpretation
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/restate-international-amf-dila-batch28.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  same-raw-stage:
+    if: github.head_ref == 'international-france-dila-batch28-restate-20261225-r40'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_amf_dila_threshold.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_batch27.py
+            scripts/stage_amf_dila_batch28.py
+            scripts/restate_amf_dila_batch28.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch28-issue75-stage-51874371211
+          run-id: 51874371211
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/batch28
+      - name: Prerequisite and focused regression
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+      - name: Exact source review and immutable replay
+        run: PYTHONPATH=scripts python scripts/restate_amf_dila_batch28.py "$RUNNER_TEMP/batch28" amf-restated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch28-restatement-issue75-stage-${{ github.run_id }}
+          path: amf-restated/
+          if-no-files-found: error
+          retention-days: 90
