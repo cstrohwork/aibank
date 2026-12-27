@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "lease": 8117406083,
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "roster_test_blob": "6b5ecb744c020728a8b7a2c03d9760bd2bd59e90",
+  "summary": {
+    "issuer_count": 23,
+    "roster_count": 23,
+    "rows": 1120,
+    "unique_keys": 1120,
+    "issuer_periods": 65,
+    "exact_roster_match": true,
+    "unique_source_urls": 31,
+    "source_digest_rows": 0,
+    "explicit_timezone_rows": 0,
+    "canonical_admissions": 0,
+    "global_denominator": null,
+    "upstream_requests": 0
+  },
+  "receipt_pins": [
+    {
+      "commit": "55f370752e871baa2862e9eb562c6357f18d6d99",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-fiscal-source-grain-reconciliation-20261227.json",
+      "blob": "3b719cc97e3ac7ecd5843a5deeb98ec9c040225b"
+    },
+    {
+      "commit": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-remaining-source-grain-20261227.json",
+      "blob": "15bee15abdc265ffa139429638a97098d6e549d2"
+    },
+    {
+      "commit": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-source-grain-final-20261227-1.json",
+      "blob": "25aabfdfd5554a280db002521fbb4b40e4853ac1"
+    },
+    {
+      "commit": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-source-grain-final-20261227-2.json",
+      "blob": "72595384ad8d2f7453b6146912c5f29064a04a1c"
+    },
+    {
+      "commit": "b5cacbf6d887d213336321be7f121b304ae8a501",
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-source-grain-final-20261227-3.json",
+      "blob": "5f39eccb5387ef23d0d7fa608ce86057552515cf"
+    }
+  ],
+  "source_request_queue": [
+    {
+      "cik": "0000353278",
+      "currency": "DKK",
+      "accession": "0000353278-26-000012",
+      "blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "count": 54,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+      ],
+      "receipt": "55f370752e871baa2862e9eb562c6357f18d6d99",
+      "priority": true,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000901832",
+      "currency": "USD",
+      "accession": "0001104659-26-019130",
+      "blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "count": 55,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+      ],
+      "receipt": "55f370752e871baa2862e9eb562c6357f18d6d99",
+      "priority": true,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000313807",
+      "currency": "USD",
+      "accession": "0000313807-26-000006",
+      "blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "count": 50,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "receipt": "55f370752e871baa2862e9eb562c6357f18d6d99",
+      "priority": true,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000717826",
+      "currency": "SEK",
+      "accession": "0001193125-26-104149",
+      "blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "count": 49,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "receipt": "55f370752e871baa2862e9eb562c6357f18d6d99",
+      "priority": true,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001046179",
+      "currency": "TWD",
+      "accession": "0001628280-26-025362",
+      "blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "count": 52,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      ],
+      "receipt": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001000184",
+      "currency": "EUR",
+      "accession": "0001104659-26-020058",
+      "blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "count": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+      ],
+      "receipt": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001306965",
+      "currency": "USD",
+      "accession": "0001628280-26-017024",
+      "blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "count": 59,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm"
+      ],
+      "receipt": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001121404",
+      "currency": "EUR",
+      "accession": "0001628280-26-008403",
+      "blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "count": 42,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm"
+      ],
+      "receipt": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000715153",
+      "currency": "JPY",
+      "accession": "0001193125-26-274991",
+      "blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "count": 56,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm"
+      ],
+      "receipt": "eff8c31fc1f8ddb36cb4ab4a9f3a2aa0a53c555a",
+      "priority": false,
+      "flags": [
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2023-04-01|2024-03-31",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2024-04-01|2025-03-31",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        },
+        {
+          "key": "0000715153|0001193125-26-274991|2026-06-18|eps_diluted|consolidated|JPY/shares|2025-04-01|2026-03-31",
+          "flags": [
+            "duplicate_source_locator"
+          ]
+        }
+      ],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000924613",
+      "currency": "EUR",
+      "accession": "0001628280-26-015034",
+      "blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "count": 47,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm"
+      ],
+      "receipt": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000835403",
+      "currency": "USD",
+      "accession": "0001628280-26-057529",
+      "blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "count": 40,
+      "periods": [
+        "2026-06-30",
+        "2025-06-30",
+        "2024-06-30"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R8.htm"
+      ],
+      "receipt": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000313216",
+      "currency": "EUR",
+      "accession": "0001628280-26-009470",
+      "blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "count": 35,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/phg-20251231.htm"
+      ],
+      "receipt": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000217410",
+      "currency": "EUR",
+      "accession": "0000217410-26-000007",
+      "blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "count": 44,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm"
+      ],
+      "receipt": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001089113",
+      "currency": "USD",
+      "accession": "0001089113-26-000010",
+      "blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "count": 35,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R9.htm"
+      ],
+      "receipt": "99d966ea654ea4b4db323a3e89b1850b65840a03",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001612042",
+      "currency": "EUR",
+      "accession": "0001193125-26-046590",
+      "blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "count": 54,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/asnd-20251231.htm"
+      ],
+      "receipt": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001639920",
+      "currency": "EUR",
+      "accession": "0001628280-26-006874",
+      "blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "count": 51,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm"
+      ],
+      "receipt": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001140625",
+      "currency": "USD",
+      "accession": "0001140625-26-000013",
+      "blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "count": 53,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm"
+      ],
+      "receipt": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001033767",
+      "currency": "TWD",
+      "accession": "0001193125-26-193757",
+      "blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "count": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm"
+      ],
+      "receipt": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000889132",
+      "currency": "KRW",
+      "accession": "0001193125-26-188766",
+      "blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "count": 52,
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm"
+      ],
+      "receipt": "19ada0591ba296710c55f5af87e14a4e4cbd4e3f",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001648416",
+      "currency": "EUR",
+      "accession": "0001648416-26-000024",
+      "blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "count": 58,
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm"
+      ],
+      "receipt": "b5cacbf6d887d213336321be7f121b304ae8a501",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0001395064",
+      "currency": "JPY",
+      "accession": "0001395064-26-000177",
+      "blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "count": 62,
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm"
+      ],
+      "receipt": "b5cacbf6d887d213336321be7f121b304ae8a501",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000756894",
+      "currency": "USD",
+      "accession": "0001193125-26-079253",
+      "blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "count": 44,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm"
+      ],
+      "receipt": "b5cacbf6d887d213336321be7f121b304ae8a501",
+      "priority": false,
+      "flags": [],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    },
+    {
+      "cik": "0000718940",
+      "currency": "CAD",
+      "accession": "0001193125-26-095004",
+      "blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "count": 32,
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm"
+      ],
+      "receipt": "b5cacbf6d887d213336321be7f121b304ae8a501",
+      "priority": false,
+      "flags": [
+        {
+          "key": "0000718940|0001193125-26-095004|2026-03-06|eps_basic|consolidated|CAD/shares|2024-01-01|2024-12-31",
+          "flags": [
+            "shared_source_locator_semantic_review"
+          ]
+        },
+        {
+          "key": "0000718940|0001193125-26-095004|2026-03-06|eps_diluted|consolidated|CAD/shares|2024-01-01|2024-12-31",
+          "flags": [
+            "shared_source_locator_semantic_review"
+          ]
+        },
+        {
+          "key": "0000718940|0001193125-26-095004|2026-03-06|eps_basic|consolidated|CAD/shares|2025-01-01|2025-12-31",
+          "flags": [
+            "shared_source_locator_semantic_review"
+          ]
+        },
+        {
+          "key": "0000718940|0001193125-26-095004|2026-03-06|eps_diluted|consolidated|CAD/shares|2025-01-01|2025-12-31",
+          "flags": [
+            "shared_source_locator_semantic_review"
+          ]
+        }
+      ],
+      "admission": "HOLD; original source bytes/digest, submissions chronology, raw overlap/scope, canonical SQL and hosted readback/rollback required"
+    }
+  ],
+  "next": "Deduplicate original document requests by exact URL/accession and first consult existing acquisition cache/receipt registry; do not use rendered text as original digest. Obtain exact issuer-bound submissions chronology via existing acquisition owner; hold absent originals. #84 lead owns admission and hosted verification. No new requests dispatched by this receipt.",
+  "limitations": "Bounded 23-issuer reviewed annual stage only, nonadditive to 42/2010 or 2418 lane vintages. No global eligible coverage fraction. Existing checks are fixture/receipt consistency, not independent original bytes or SQL/host. Preserve Dec24 miss and Jan5/26/31 gates."
+}
