@@ -29,6 +29,7 @@ jobs:
             /tests/test_npx_*.py
             /tests/npx_browser_response.py
             /tests/npx_identity_browser_acceptance.py
+            /tests/npx_range_transport_retained.mjs
             /tests/fixtures/
             /CapitalSignal/corpgov/
             /CapitalSignal/validation/npx-identity-browser-resume.json
@@ -71,6 +72,13 @@ jobs:
               final=headers.read_text().strip().split('\n\n')[-1]
               assert re.search(r'^HTTP/\S+ 206\b',final,re.I) and re.search(fr'^content-range: bytes {o}-{o+b-1}/{a["bytes"]}\s*$',final,re.I|re.M)
               assert dst.stat().st_size==b and sha(dst)==e['sha256']
+          assert cfg['predecessor_identity_run']==52173313356
+          predecessor=json.loads(subprocess.check_output(['gh','run','view',str(cfg['predecessor_identity_run']),'--json','status,conclusion']))
+          assert predecessor=={'conclusion':'success','status':'completed'}
+          import base64
+          prior_client=json.loads(subprocess.check_output(['gh','api',f'repos/cstrohwork/aibank/contents/CapitalSignal/corpgov/range-client.mjs?ref={cfg["prior_transport_head"]}']))
+          before=base64.b64decode(prior_client['content']);assert hashlib.sha256(before).hexdigest()==cfg['prior_range_client_sha256']
+          (D/'prior-range-client.mjs').write_bytes(before)
           print('exact small retained ranges and search pins verified')
           PY
       - name: Identity regression, actual Chromium source scope and export
@@ -78,6 +86,7 @@ jobs:
           set -euo pipefail
           python -m unittest discover -s tests -p 'test_npx_*.py' -v
           node --check CapitalSignal/corpgov/research.js
+          node tests/npx_range_transport_retained.mjs identity-data identity-data/prior-range-client.mjs > identity-evidence/transport-proof.json
           CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           "$CHROME" --version
           python -m pip install --quiet --retries 1 --timeout 30 'playwright==1.62.0'
@@ -86,6 +95,6 @@ jobs:
         if: always()
         with:
           name: npx-identity-browser-proof-${{ github.run_id }}-${{ github.run_attempt }}
-          path: identity-evidence/identity-browser-proof.json
+          path: identity-evidence/*.json
           if-no-files-found: ignore
           retention-days: 7

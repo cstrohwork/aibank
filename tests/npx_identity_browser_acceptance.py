@@ -107,7 +107,8 @@ def main():
    page.set_viewport_size({"width":390,"height":844});assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
    receipt["mobile_no_overflow"]=True;assert not errors,errors;receipt["browser_errors"]=errors;browser.close()
  finally:server.shutdown();server.server_close()
- receipt.update(range_requests=len(requests),range_bytes=sum(n for _,n in requests))
+ receipt.update(range_requests=len(requests),range_bytes=sum(n for _,n in requests),prior_same_workload_range_requests=82,prior_same_workload_range_bytes=1315647)
+ assert receipt["range_requests"]<41 and receipt["range_bytes"]<1315647,receipt
  with a.out.open("x") as f:json.dump(receipt,f,indent=2);f.write("\n")
  print(json.dumps(receipt,indent=2))
 if __name__=="__main__":main()

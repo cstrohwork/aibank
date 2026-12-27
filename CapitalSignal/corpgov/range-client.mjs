@@ -2,7 +2,8 @@
 // Exact row counts for bounded primary or compound queries; missing coverage is never zero.
 const enc=new TextEncoder(),dec=new TextDecoder("utf-8",{fatal:true});
 const PAGE=100, MAX_ROOT=256001, MAX_INDEX=4e6, MAX_FRAME=8e6,
-  MAX_TRANSFER=24e6, MAX_SCAN=10000, MAX_OFFSET=10000, MAX_LIMIT=1000;
+  MAX_TRANSFER=24e6, MAX_SCAN=10000, MAX_OFFSET=10000, MAX_LIMIT=1000,
+  MAX_META_CACHE=4e6, MAX_META_ENTRIES=128;
 const fields={security:"security_id",investor:"reporting_investor_id",topic:"category"};
 const supported={security:["security","topic","proposals","activism","classifications"],
   investor:["security","investor","topic","proposals","activism","classifications","filings"],topic:["topic","proposals"]};
@@ -55,17 +56,38 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
   const index=parse(indexBytes);
   if(index.schema!==1||!Number.isSafeInteger(index.partitions)||index.partitions<1||index.partitions>64)fail("Serving index unsupported");
   const routes=routeMap(index),roots=new Map();
-  function bounded(asset,off,len,state){
+  // Per-reader-instance compressed directory/search metadata only. No row,
+  // credential, redirect URL, persistent browser storage, or shared cache.
+  const metadata=new Map();let metadataBytes=0,searchRoot=null;
+  function cacheMetadata(key,comp){
+    if(comp.byteLength>MAX_META_CACHE/2)return;
+    if(metadata.has(key)){metadataBytes-=metadata.get(key).byteLength;metadata.delete(key);}
+    while(metadata.size&&(metadata.size>=MAX_META_ENTRIES||metadataBytes+comp.byteLength>MAX_META_CACHE)){
+      const oldest=metadata.keys().next().value;metadataBytes-=metadata.get(oldest).byteLength;metadata.delete(oldest);
+    }
+    metadata.set(key,new Uint8Array(comp));metadataBytes+=comp.byteLength;
+  }
+  function metaKey(asset,d){return JSON.stringify([asset.name,asset.sha256,d.offset,d.length,hex(d.sha256),hex(d.raw_sha256)]);}
+  function rangeBounds(asset,off,len){
     if(!assetNameOK(asset.name))fail("Unapproved asset");
     integer(asset.bytes,1,1500000000);integer(off,0,asset.bytes-1);integer(len,1,Math.min(MAX_FRAME,asset.bytes-off));
+  }
+  function bounded(asset,off,len,state){
+    rangeBounds(asset,off,len);
     state.bytes+=len;if(state.bytes>MAX_TRANSFER)throw new ScopeLimit("Query exceeds bounded transfer; narrow filters.");
     return read(asset.name,off,len,asset.bytes).then(b=>{if(b.byteLength!==len)fail("Short range");return b;});
   }
-  async function frame(asset,d,max,state){
-    const comp=await bounded(asset,d.offset,d.length,state);
-    if(await digest(comp)!==hex(d.sha256))fail("Compressed pin mismatch");
+  async function decodeFrame(comp,d,max,state){
+    if(comp.byteLength!==d.length||await digest(comp)!==hex(d.sha256))fail("Compressed pin mismatch");
     const raw=await gunzip(comp,max);state.raw=(state.raw||0)+raw.length;if(state.raw>48e6)throw new ScopeLimit("Query exceeds bounded decompression; narrow filters.");if(await digest(raw)!==hex(d.raw_sha256))fail("Raw pin mismatch");
     return parse(raw);
+  }
+  async function frame(asset,d,max,state){
+    rangeBounds(asset,d.offset,d.length);
+    const key=metaKey(asset,d),hit=metadata.get(key);
+    if(hit){metadata.delete(key);metadata.set(key,hit);return decodeFrame(hit,d,max,state);}
+    const comp=await bounded(asset,d.offset,d.length,state),value=await decodeFrame(comp,d,max,state);
+    cacheMetadata(key,comp);return value;
   }
   async function root(kind,scope,state){
     const r=routes.get(kind+"/"+scope);if(!r)fail("Route not present in verified release");
@@ -110,13 +132,28 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     if(!wanted)return [];
     const first=Math.floor(skip/PAGE),last=Math.ceil((skip+wanted)/PAGE),descriptors=await pages(r,g,first,last,state);
     if(descriptors.length!==last-first)fail("Missing page descriptors");
-    let rows=[];
+    // Coalesce only adjacent, already-pinned requested pages. No gap bytes,
+    // no multi-range headers and no read beyond the 8 MB relay cap. Every
+    // subframe is checked independently (compressed and raw SHA, size, scope).
+    const batches=[];let batch=null;
     for(let i=0;i<descriptors.length;i++){
-      const d=descriptors[i], expected=Math.min(PAGE,g.count-(first+i)*PAGE);
+      const d=descriptors[i],expected=Math.min(PAGE,g.count-(first+i)*PAGE);
+      rangeBounds(r.data,d.offset,d.length);hex(d.sha256);hex(d.raw_sha256);
       if(d.rows!==expected)fail("Page count mismatch");
-      const values=await frame(r.data,d,MAX_FRAME,state);
-      if(!Array.isArray(values)||values.length!==d.rows||values.some(x=>x.report_period!==g.period||x[r.v.key_field]!==g.id))fail("Page scope mismatch");
-      rows=rows.concat(values);
+      if(batch&&d.offset<batch.end)fail("Overlapping or unordered page ranges");
+      if(!batch||d.offset!==batch.end||d.offset+d.length-batch.start>MAX_FRAME){
+        batch={start:d.offset,end:d.offset,frames:[]};batches.push(batch);
+      }
+      batch.frames.push(d);batch.end=d.offset+d.length;
+    }
+    let rows=[];
+    for(const b of batches){
+      const comp=await bounded(r.data,b.start,b.end-b.start,state);
+      for(const d of b.frames){
+        const off=d.offset-b.start,values=await decodeFrame(comp.subarray(off,off+d.length),d,MAX_FRAME,state);
+        if(!Array.isArray(values)||values.length!==d.rows||values.some(x=>x.report_period!==g.period||x[r.v.key_field]!==g.id))fail("Page scope mismatch");
+        rows=rows.concat(values);
+      }
     }
     return rows.slice(skip%PAGE,skip%PAGE+wanted);
   }
@@ -177,12 +214,16 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     const state={bytes:0},desc=index.search;
     if(!desc)fail("No search directory in this generation");
     const asset=desc.assets.find(x=>x.name==="npx-search.root.json"),data=desc.assets.find(x=>x.name==="npx-search.bin");
-    integer(asset.bytes,1,MAX_ROOT);const bytes=await bounded(asset,0,asset.bytes,state);
-    if(await digest(bytes)!==hex(desc.root_sha256)||desc.root_sha256!==asset.sha256)fail("Search root mismatch");
-    const root=parse(bytes);
-    if(root.schema!==1||root.source_commit!==index.source_commit||root.archive_commit!==index.archive_commit||
-       root.pack_sha256!==data.sha256||root.pack_bytes!==data.bytes||root.partitions.length!==index.partitions||
-       root.partitions.some(n=>!Object.hasOwn(index.reader_pins,n)))fail("Search snapshot mismatch");
+    if(!searchRoot){
+      integer(asset.bytes,1,MAX_ROOT);const bytes=await bounded(asset,0,asset.bytes,state);
+      if(await digest(bytes)!==hex(desc.root_sha256)||desc.root_sha256!==asset.sha256)fail("Search root mismatch");
+      const root=parse(bytes);
+      if(root.schema!==1||root.source_commit!==index.source_commit||root.archive_commit!==index.archive_commit||
+         root.pack_sha256!==data.sha256||root.pack_bytes!==data.bytes||root.partitions.length!==index.partitions||
+         root.partitions.some(n=>!Object.hasOwn(index.reader_pins,n)))fail("Search snapshot mismatch");
+      searchRoot=root;
+    }
+    const root=searchRoot;
     const prefix=Array.from(asciiFold(q.trim())).slice(0,2).join(""),id=await bucket([kind,prefix]),bd=root.buckets[id];
     let rows=[];
     if(bd){const groups=await frame(data,bd,MAX_INDEX,state);if(groups.length!==bd.groups)fail("Search directory count mismatch");
