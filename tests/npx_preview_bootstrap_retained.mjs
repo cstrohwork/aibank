@@ -33,14 +33,21 @@ const router=(cfg,m)=>makeNpxPreviewRouter({...cfg,authorize:r=>{m.auth++;return
  const b=p.b.slice(start-p.o,end-p.o+1);m.origin.push({name,bytes:len});
  return new Response(b,{status:206,headers:{'Content-Length':String(len),'Content-Range':`bytes ${start}-${end}/${a.bytes}`}});
 });
-const local=measure(),newRouter=router(complete,local);
+const local=measure(),newRouter=router(complete,local),embeddedElapsed=[];
 for(const n of Object.keys(bootstrap)){
- const a=pins.get(n);const r=await newRouter(req(n,0,a.bytes-1));
+ const a=pins.get(n),start=performance.now();const r=await newRouter(req(n,0,a.bytes-1));
  assert.equal(r.status,206);assert.equal(r.headers.get('Content-Length'),String(a.bytes));assert.match(r.headers.get('Cache-Control'),/private, no-store, no-transform/);
- assert.equal(r.headers.get('Access-Control-Allow-Origin'),null);assert.equal(await digest(new Uint8Array(await r.arrayBuffer())),a.sha256);
+ assert.equal(r.headers.get('Access-Control-Allow-Origin'),null);assert.equal(await digest(new Uint8Array(await r.arrayBuffer())),a.sha256);embeddedElapsed.push({asset:n,full_response_hash_check_ms:Math.round((performance.now()-start)*1000)/1000});
  const sub=await newRouter(req(n,1,13));assert.equal(sub.status,206);assert.deepEqual(new Uint8Array(await sub.arrayBuffer()),pieces.get(n)[0].b.slice(1,14));
  assert.equal((await newRouter(req(n,0,1,false))).status,403);
 }
+assert.equal(local.origin.length,0);
+const fast=Uint8Array.fromBase64;
+try{
+ Uint8Array.fromBase64=undefined;
+ const fallback=await newRouter(req('npx-search.bin',123,321));
+ assert.equal(fallback.status,206);assert.deepEqual(new Uint8Array(await fallback.arrayBuffer()),pieces.get('npx-search.bin')[0].b.slice(123,322));
+}finally{Uint8Array.fromBase64=fast;}
 assert.equal(local.origin.length,0);
 let bad={...bootstrap};delete bad['serving-index.json'];
 assert.throws(()=>router({...baseline,bootstrap:bad},measure()),/roster/);
@@ -56,7 +63,7 @@ assert.equal((await newRouter(req('serving-index.json?foo=bar',0,0))).status,404
 const ctrl=new AbortController();ctrl.abort();
 assert.equal((await newRouter(new Request(host+api+'serving-index.json',{signal:ctrl.signal,headers:{Range:'bytes=0-0','X-Synthetic-Auth':'fixture'}}))).status,502);
 assert.equal(local.origin.length,0);
-async function workload(cfg){
+async function workload(cfg,batch=500){
  const m=measure(),route=router(cfg,m),read=assetTransport(async(url,init)=>{
   const n=url.split('/').pop();m.client.push(n);
   return route(new Request(host+url,{...init,headers:{...init.headers,'X-Synthetic-Auth':'fixture'}}));
@@ -71,15 +78,17 @@ async function workload(cfg){
   if(g.security_id!=='cusip:49271V100')result.push(await client.query({kind,period,security:g.security_id,limit:100,offset:9500}));
  }
  const full=[];
- for(let offset=0;offset<4446;offset+=500){
-  const r=await client.query({kind,period,security:'cusip:49271V100',limit:500,offset});
+ for(let offset=0;offset<4446;offset+=batch){
+  const r=await client.query({kind,period,security:'cusip:49271V100',limit:batch,offset});
   assert(r.rows.every(x=>x.security_id==='cusip:49271V100'&&/^[a-f0-9]{64}$/.test(x.source_raw_sha256)&&x.source_url.startsWith('https://www.sec.gov/Archives/')));
   full.push(...r.rows);result.push(r);
  }
- assert.equal(full.length,4446);return {m,result};
+ assert.equal(full.length,4446);return {m,result,full};
 }
 const prior=await workload(baseline),next=await workload(complete);
 assert.deepEqual(next.result,prior.result);assert.deepEqual(next.m.client,prior.m.client);assert.equal(next.m.auth,prior.m.auth);
 assert(next.m.origin.every(e=>!Object.hasOwn(bootstrap,e.name)));assert(prior.m.origin.length>next.m.origin.length);
+const batched=await workload(complete,1000);assert.deepEqual(batched.full,next.full);
+assert(batched.m.origin.length<next.m.origin.length);
 const summary=x=>({client_ranges:x.m.client.length,origin_ranges:x.m.origin.length,origin_bytes:x.m.origin.reduce((s,e)=>s+e.bytes,0),authorization_checks:x.m.auth});
-console.log(JSON.stringify({scope:'Nonproduction exact independently retained asset bytes; local router and real range client; synthetic auth predicate only, no hosted performance',index_sha256:proof.serving_index_sha256,exact_embedded_full_asset_hash_checks:17,embedded_partial_range_checks:17,anonymous_denials:17,other_negative_checks:8,identical_payloads:next.result.length,complete_KDP_export_rows:4446,prior:summary(prior),bootstrap:summary(next)},null,2));
+console.log(JSON.stringify({scope:'Nonproduction exact independently retained asset bytes; local router and real range client; synthetic auth predicate only, no hosted performance',index_sha256:proof.serving_index_sha256,exact_embedded_full_asset_hash_checks:17,embedded_partial_range_checks:17,anonymous_denials:17,other_negative_checks:8,native_base64_compatibility_fallback_verified:true,identical_payloads:next.result.length,complete_KDP_export_rows:4446,prior:summary(prior),bootstrap:summary(next),bootstrap_1000_export:summary(batched),exact_500_vs_1000_KDP_row_sequence_sha256:await digest(new TextEncoder().encode(JSON.stringify(batched.full))),local_embedded_full_response_hash_check_ms:embeddedElapsed},null,2));

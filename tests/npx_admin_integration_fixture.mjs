@@ -8,7 +8,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {makeNpxPreviewRouter,isNpxPreviewPath} from '../CapitalSignal/corpgov/hosted-preview-router.mjs';
-const [workerFile,candidateFile,indexFile]=process.argv.slice(2);
+const [workerFile,candidateFile,indexFile,templateFile]=process.argv.slice(2);
 assert(workerFile&&candidateFile&&indexFile,'Provide exact main worker, gated candidate module, and exact retained index');
 const original=await readFile(workerFile),gitHash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 assert.equal(gitHash(original),'c8d92dafed9d74997cffae572f72a27a855eb76f','Read exact reviewed shared source; do not adapt unknown source automatically');
@@ -18,7 +18,9 @@ const idx=await readFile(indexFile);
 const asset=PREVIEW_CANDIDATE.assets.find(a=>a.name==='serving-index.json');assert.equal(idx.length,asset.bytes);assert.equal(createHash('sha256').update(idx).digest('hex'),asset.sha256);
 const dir=await mkdtemp(path.join(tmpdir(),'npx-admin-fixture-'));
 try {
- await writeFile(path.join(dir,'dashboard-template.mjs'),'export default "<html>synthetic unrelated dashboard fixture</html>";\n');
+ const template=templateFile?await readFile(templateFile):Buffer.from('export default "<html>synthetic unrelated dashboard fixture</html>";\n');
+ if(templateFile)assert.equal(gitHash(template),'cfc3648b4411ef46b45c811090bfed2df46347c4','Exact reviewed dashboard template required');
+ await writeFile(path.join(dir,'dashboard-template.mjs'),template);
  await writeFile(path.join(dir,'baseline.mjs'),original);
  const routerURL=new URL('../CapitalSignal/corpgov/hosted-preview-router.mjs',import.meta.url).href;
  const candidateURL=pathToFileURL(path.resolve(candidateFile)).href;
@@ -78,5 +80,5 @@ try {
  assert.equal((await proposed.fetch(req(site+'?x=1'),enabled,fetcher)).status,404);
  assert.equal((await proposed.fetch(new Request(host+api,{method:'POST'}),enabled,fetcher)).status,405);
  assert.equal((await proposed.fetch(new Request('https://www.ainvestmentbank.ai'+site),enabled,fetcher)).status,404);
- console.log(JSON.stringify({scope:'Exact existing main router + synthetic dashboard template, ephemeral fixture JWT, actual immutable index bytes; local opt-in rehearsal, no deployment, no real credentials and no live auth or WAN claim',main_worker_git_blob:gitHash(original),candidate_index_sha256:asset.sha256,legacy_route_response_parity_cases:legacyCases,invalid_assertion_denials:invalid.length*3,authorized_static_cases:3,authorized_exact_index_bytes:idx.length,method_host_query_denial:true,no_auth_forwarding:true,rollback:'Remove opt-in or leave flag absent; exact old routes matched'},null,2));
+ console.log(JSON.stringify({scope:'Exact existing main router + '+(templateFile?'exact retained dashboard template':'synthetic dashboard template')+', synthetic investor remote response, ephemeral fixture JWT, actual immutable index bytes; local opt-in rehearsal, no deployment, no real credentials and no live auth or WAN claim',main_worker_git_blob:gitHash(original),dashboard_template_git_blob:templateFile?gitHash(template):null,candidate_index_sha256:asset.sha256,legacy_route_response_parity_cases:legacyCases,invalid_assertion_denials:invalid.length*3,authorized_static_cases:3,authorized_exact_index_bytes:idx.length,method_host_query_denial:true,no_auth_forwarding:true,rollback:'Remove opt-in or leave flag absent; exact old routes matched'},null,2));
 }finally{await rm(dir,{recursive:true,force:true});}

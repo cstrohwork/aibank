@@ -51,9 +51,15 @@ export function makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin=fetch){
         // Decode only the requested immutable metadata asset, validate the
         // complete pinned hash before returning even a partial range. This
         // is not an auth cache, network cache or unverified fallback.
-        const raw=atob(embedded.get(name)),bytes=new Uint8Array(raw.length);
-        if(raw.length!==asset.bytes)return error(502,"Verified embedded metadata unavailable");
-        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        const encoded=embedded.get(name);
+        let bytes;
+        if(typeof Uint8Array.fromBase64==="function")bytes=Uint8Array.fromBase64(encoded);
+        else{
+          const raw=atob(encoded);bytes=new Uint8Array(raw.length);
+          if(raw.length!==asset.bytes)return error(502,"Verified embedded metadata unavailable");
+          for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        }
+        if(bytes.byteLength!==asset.bytes)return error(502,"Verified embedded metadata unavailable");
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
         if(digest!==asset.sha256||request.signal?.aborted)return error(502,"Verified embedded metadata unavailable");
         return byteResponse(bytes.slice(start,end+1),start,end,asset.bytes);
