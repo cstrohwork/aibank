@@ -82,6 +82,29 @@ class ArchivePortfolioDateTests(unittest.TestCase):
         record.update(raw_bytes=len(raw), sha256=sha256(raw).hexdigest(), release_asset_sha256="example")
         self.assertEqual(inspect_original(record, raw)["portfolio_date"], "2026-03-31")
 
+    def test_portfolio_date_requires_complete_scalar_source_fields(self):
+        cases = (
+            (b"2026-03-31Tjunk", b"", b"20260331"),
+            (b"2026-03-31junk", b"", b"20260331"),
+            (b"2026-03-31<child/>", b"", b"20260331"),
+            (b"2026-03-31", b"<reportingPeriod/>", b"20260331"),
+            (b"2026-03-31", b"<reportingPeriod>2026-03-31junk</reportingPeriod>", b"20260331"),
+            (b"2026-03-31", b"<repPdDate>2026-03-31</repPdDate>", b"20260331"),
+            (b"2026-03-31", b"", b"20260331 trailing"),
+            (b"2026-03-31", b"", b"20260331\nCONFORMED PERIOD OF REPORT:\tbroken"),
+        )
+        record, original, _ = fixture("0000000123-26-000001", "NPORT-P/A", "20260331")
+        for xml, extra, header in cases:
+            with self.subTest(xml=xml, extra=extra, header=header):
+                changed = original.replace(b"2026-03-31", xml).replace(b"20260331", header)
+                changed = changed.replace(b"</filing>", extra + b"</filing>")
+                candidate, raw, _ = repackage(record, changed)
+                candidate["release_asset_sha256"] = "example"
+                actual = inspect_original(candidate, raw)
+                self.assertIsNone(actual["portfolio_date"])
+                self.assertEqual(actual["public_filing_date"], "2026-06-16")
+                self.assertEqual(actual["accepted_at"], "2026-06-15T18:00:00-04:00")
+
     def test_impossible_header_calendar_date_does_not_abort_original_review(self):
         record, raw, _ = fixture("0000000123-26-000001", "13F-HR", "20260331")
         raw = raw.replace(b"20260331", b"20260230")
