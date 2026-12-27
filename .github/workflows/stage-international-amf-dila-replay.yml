@@ -1,0 +1,119 @@
+name: Verify DILA grammar recovery offline
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-amf-dila-replay.yml'
+      - 'scripts/stage_amf_dila_threshold.py'
+      - 'tests/test_amf_dila_threshold.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'international-france-dila-recovery-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-issue-75-stage-51293845718
+          run-id: 51293845718
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/baseline-dila
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch2-issue75-stage-51412223019
+          run-id: 51412223019
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/prior-dila
+      - name: Regression and independent immutable input comparison
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          import os,json,hashlib,pathlib,shutil,tempfile
+          from unittest.mock import patch
+          import fetch_amf_dila_threshold as f
+          from stage_amf_dila_threshold import stage
+          parent=pathlib.Path(os.environ['RUNNER_TEMP'])
+          baseline=parent/'baseline-dila'; prior=parent/'prior-dila'
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest(baseline/'index.json')==digest(prior/'prior-index.json')=='7d2f5981b45d2f8cf2c520b97f93ba455816c6435119c5962cabd685a6c5868f'
+          base=json.loads((baseline/'receipt.json').read_text())
+          idx=json.loads((baseline/'index.json').read_text())
+          with tempfile.TemporaryDirectory() as tmp:
+              for x,row in zip(base['results'],idx['results'],strict=True):
+                  src=baseline/(x['source_record_id']+'-'+x['sha256']+'.pdf')
+                  assert digest(src)==x['sha256']
+                  out=stage(src,pathlib.Path(tmp),row,x['retrieved_at'],base['index_sha256'])
+                  old=baseline/'staged/amf_dila_threshold_notice'/x['sha256']
+                  assert digest(old/'manifest.json')==x['manifest_sha256']
+                  assert {z.name:z.read_bytes() for z in out.iterdir()}=={z.name:z.read_bytes() for z in old.iterdir()}
+          old=json.loads((prior/'receipt.json').read_text())
+          assert len(old['results'])==11 and sum(x['status']=='staged' for x in old['results'])==10
+          assert digest(prior/'index.json')==old['index_sha256']
+          p=pathlib.Path('amf-handoff');p.mkdir()
+          for z in prior.iterdir():
+              if z.is_file() and z.name not in ('receipt.json','amf-batch2-status.json'):
+                  shutil.copy2(z,p/z.name)
+          with patch.object(f,'get',side_effect=AssertionError('network prohibited in recovery')):
+              r=f.batch(p,limit=12,offset=4,prior_index=p/'prior-index.json')
+              assert f.batch(p,limit=12,offset=4,prior_index=p/'prior-index.json')==r
+          assert r['anchor']==old['anchor'] and r['index_sha256']==old['index_sha256']
+          assert len(r['results'])==11 and all(x['status']=='staged' for x in r['results'])
+          results=[]
+          for a,b in zip(old['results'],r['results'],strict=True):
+              assert a['source_record_id']==b['source_record_id']
+              cp=json.loads((prior/(a['source_record_id']+'.json')).read_text())
+              assert cp['sha256']==b['sha256'] and cp['retrieved_at']==b['retrieved_at']
+              src=prior/(a['source_record_id']+'-'+b['sha256']+'.pdf')
+              assert digest(src)==b['sha256']
+              d=p/'staged/amf_dila_threshold_notice'/b['sha256'];m=json.loads((d/'manifest.json').read_text())
+              assert digest(d/'manifest.json')==b['manifest_sha256'] and (d/'source.pdf').read_bytes()==src.read_bytes()
+              if a['status']=='staged':
+                  prev=prior/'staged/amf_dila_threshold_notice'/a['sha256']
+                  assert digest(prev/'manifest.json')==a['manifest_sha256']
+                  for name,e in json.loads((prev/'manifest.json').read_text())['files'].items():
+                      buf=(prev/name).read_bytes()
+                      assert len(buf)==e['bytes'] and hashlib.sha256(buf).hexdigest()==e['sha256']
+                      if e['rows'] is not None: assert len(buf.splitlines())==e['rows']
+                  if a['counts']['positions'] or a['counts']==b['counts']:
+                      assert a['manifest_sha256']==b['manifest_sha256']
+              for name,e in m['files'].items():
+                  buf=(d/name).read_bytes()
+                  assert len(buf)==e['bytes'] and hashlib.sha256(buf).hexdigest()==e['sha256']
+                  if e['rows'] is not None: assert len(buf.splitlines())==e['rows']
+              rows=[json.loads(x) for x in (d/'positions.jsonl').read_text().splitlines()]
+              assert all(x['shares'] is None and x['portfolio_as_of_date'] is None and x['trade_date'] is None and x['original_public_filing_date'] is None and x['latest_position_specific_amendment_date'] is None and x['ultimate_parent_id'] is None for x in rows)
+              results.append({'id':b['source_record_id'],'sha256':b['sha256'],'prior_status':a['status'],'prior_counts':a.get('counts'),'counts':b['counts'],'manifest_sha256':b['manifest_sha256']})
+          assert sum(x['counts']['positions'] for x in results)==8
+          assert sum(x['counts']['quarantined'] for x in results)==3
+          status={'source':'DILA AMF Open Licence','prior_artifact':17696521419,'baseline_artifact':17645714018,'previous_five_byte_identical':True,
+                  'source_requests':0,'source_doc_count':11,'positions':8,'quarantine_entries':3,'canonical_eligible':0,'canonical_merge_performed':False,
+                  'correction':'Same raw bytes; support explicitly equal votes and capital denominator/percentage, footnote spacing and indirect-crossing wording; hold complex notice header whole; preserve prior interpretation history.',
+                  'results':results}
+          (p/'amf-recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-recovery-issue75-stage-${{ github.run_id }}
+          path: amf-handoff/
+          if-no-files-found: error
+          retention-days: 90
