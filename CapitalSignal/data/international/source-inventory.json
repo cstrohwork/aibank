@@ -73,28 +73,163 @@
             "issuers": 130,
             "notifying_persons": 1199
           }
+        },
+        {
+          "adapter": "fsma-shareholding-pdf",
+          "jurisdiction": "BE",
+          "source": "https://www.fsma.be/en/shareholding",
+          "license_status": "FSMA CC BY 4.0; acknowledge source, maintain accuracy and inform paid recipients data are free from FSMA; external linked source terms separate",
+          "license_url": "https://www.fsma.be/en/disclaimer-copyright",
+          "frequency": "daily overview of still-valid threshold filings; not a historical archive, not full portfolio",
+          "coverage": "107 distinct issuer PDF URLs in index snapshot of 2026-12-23; 3 locally staged; full market/issuer denominator not implied",
+          "source_index_sha256": "5e8e3918ed460deafaf524ff59861148fed680b408fc0dbd651f0f64b3b9ac32",
+          "source_budget": "one index + at most 12 documents, serial, one bounded retry for transient failure; immutable checkpoint",
+          "status": "adapter and 3 actual public PDFs locally validated; 118 reported quantified voting-right components (99 attached, 19 instruments), 11/11 notification totals reconciled, 25 quarantine records (16 quantified components, 9 unquantified name/layout groups); durable raw/stage Action artifact and #75 canonical import pending",
+          "source_records": [
+            {
+              "issuer_registry_number": "0417497106",
+              "source_sha256": "39eeeb78eef9177805e50a63a578652073e807415090866c3327261f6791546c",
+              "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0417497106_en.pdf",
+              "counts": {
+                "entities": 27,
+                "positions": 34,
+                "quarantined": 7,
+                "securities": 1,
+                "source_documents": 1
+              }
+            },
+            {
+              "issuer_registry_number": "0451406524",
+              "source_sha256": "70f80ffbd24228bc7911d68b1948ccd860d8f1a982b809b9b7c3ac0a044729d5",
+              "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0451406524_en.pdf",
+              "counts": {
+                "entities": 17,
+                "positions": 22,
+                "quarantined": 6,
+                "securities": 1,
+                "source_documents": 1
+              }
+            },
+            {
+              "issuer_registry_number": "0403227515",
+              "source_sha256": "02f3acfecd819348235cbd514cb103f351a3764313fccaa0df125c544e818e5c",
+              "source_url": "https://www.fsma.be/sites/default/files/issuers/files/0403227515_en.pdf",
+              "counts": {
+                "entities": 58,
+                "positions": 62,
+                "quarantined": 12,
+                "securities": 1,
+                "source_documents": 1
+              }
+            }
+          ],
+          "production_rows": 0,
+          "attribution": "Source: Financial Services and Markets Authority (FSMA), Belgium"
+        },
+        {
+          "adapter": null,
+          "jurisdiction": "FR",
+          "source": "https://www.data.gouv.fr/datasets/info-financiere",
+          "dataset": "https://www.info-financiere.gouv.fr/explore/dataset/flux-amf-new-prod/",
+          "license_status": "DILA Open Licence; source attribution, privacy and correction duties; attached documents/source scope to be verified before bulk stage",
+          "status": "official AMF/DILA XML+attachment or public Explore API candidate; source category 023000 threshold decision; document delivery and category-specific denominator unverified",
+          "source_budget": "not acquired yet"
+        },
+        {
+          "adapter": null,
+          "jurisdiction": "NO",
+          "source": "https://www.nbim.no/en/disclaimer/",
+          "license_status": "excluded: site reproduction personal/non-commercial only and repeated/automatic copying prohibited",
+          "status": "no acquisition; Snowflake account route out of scope"
         }
       ]
     },
     "CA": {
       "priority": 3,
-      "status": "source and licensing inventory pending"
+      "status": "SEDAR+ production reuse excluded; seek independently reusable issuer/asset-owner publications",
+      "sources": [
+        {
+          "adapter": null,
+          "source": "https://systems.securities-administrators.ca/terms-of-use/",
+          "coverage": "SEDAR+ public filings including early warning reports",
+          "license_status": "excluded; sections on use/prohibitions restrict database construction, commercial products and scraping",
+          "status": "no retrieval or ingestion; alternate authorized issuer/pension disclosures pending"
+        }
+      ]
     },
     "JP": {
       "priority": 4,
-      "status": "source and licensing inventory pending"
+      "status": "EDINET API and GPIF site not currently authorized for production reuse; seek public permitted issuer disclosures",
+      "sources": [
+        {
+          "adapter": null,
+          "source": "https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/WZEK0090_001.html",
+          "license_status": "API v2 requires key; account/MFA registration prohibited under owner constraints",
+          "status": "no API calls; public manual source route requires bounded access/licensing verification"
+        },
+        {
+          "adapter": null,
+          "source": "https://www.gpif.go.jp/en/performance/last-years-results.html",
+          "license_url": "https://www.gpif.go.jp/en/disclaimer/",
+          "license_status": "non-personal copying restricted unless otherwise permitted by law; no affirmative dataset licence verified",
+          "coverage": "FY2025 portfolio holdings as of 2026-03-31 offered as Excel; annual",
+          "status": "excluded until reuse authority established"
+        }
+      ]
     },
     "AU": {
       "priority": 5,
-      "status": "source and licensing inventory pending"
+      "status": "statutory semiannual fund disclosures identified; workbook-specific reusable licence not verified",
+      "sources": [
+        {
+          "adapter": null,
+          "source": "https://www.csc.gov.au/members/investment/how-we-invest/what-we-invest-in?scheme=pssap",
+          "license_url": "https://www.csc.gov.au/Disclaimer",
+          "coverage": "five public PSSap option downloads as of 2026-06-30; option-specific holdings, possible overlap",
+          "license_status": "pending explicit workbook licence; unrelated CC-licensed publication is not permission for contents of these files",
+          "status": "no acquisition or staging"
+        },
+        {
+          "adapter": null,
+          "source": "https://www.australiansuper.com/investments/what-we-invest-in",
+          "coverage": "semiannual downloadable fund options",
+          "license_status": "dataset-specific production reuse not confirmed",
+          "status": "no acquisition"
+        }
+      ]
     },
     "HK": {
       "priority": 6,
-      "status": "source and licensing inventory pending"
+      "status": "public HKEX DION filing search identified; licensing pending, no scraping",
+      "sources": [
+        {
+          "adapter": null,
+          "source": "https://di.hkex.com.hk/di/notes/NSSumMenu.htm",
+          "coverage": "daily summary and separate threshold notices",
+          "license_url": "https://www2.hkexnews.hk/-/media/HKEXnews/Homepage/Listed-Company-Publications/Search-Guide/SearchDisclaimer_e.pdf",
+          "license_status": "HKEXnews publication disclaimer requires consent for reproduction/use; verify separate DION-specific licence before any retrieval",
+          "status": "excluded pending explicit permitted reuse; no account"
+        }
+      ]
     },
     "SG": {
       "priority": 7,
-      "status": "source and licensing inventory pending"
+      "status": "SGX production reuse excluded; MAS OPERA is fund prospectus discovery, not positions",
+      "sources": [
+        {
+          "adapter": null,
+          "source": "https://www.sgx.com/terms-use",
+          "license_status": "SGX site materials personal/non-commercial, no storage/derivative reuse absent prior permission",
+          "status": "excluded"
+        },
+        {
+          "adapter": null,
+          "source": "https://eservices.mas.gov.sg/opera/Public/CIS/ViewProspectus.aspx",
+          "coverage": "public prospectus index, not full holding positions",
+          "license_status": "position-level reuse not established",
+          "status": "discovery candidate only, no ingestion"
+        }
+      ]
     }
   },
   "schema_version": "international-source-inventory-v1"

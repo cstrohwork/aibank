@@ -1,0 +1,68 @@
+name: Stage authorized FSMA ownership source
+on:
+  pull_request:
+    paths:
+      - 'scripts/stage_fsma_shareholding.py'
+      - 'scripts/fetch_fsma_shareholding.py'
+      - 'tests/test_fsma_shareholding_stage.py'
+      - '.github/workflows/stage-international-fsma.yml'
+  workflow_dispatch:
+    inputs:
+      offset:
+        description: 'Optional zero-based issuer offset; blank for fixed pilot'
+        required: false
+        type: string
+      limit:
+        description: 'Maximum issuer documents in offset mode (1–12)'
+        required: false
+        default: '3'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: international-fsma-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'international-fsma-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_fsma_shareholding.py
+            scripts/fetch_fsma_shareholding.py
+            tests/test_fsma_shareholding_stage.py
+      - name: Prepare evidence and PDF dependency
+        run: |
+          mkdir -p fsma-handoff
+          printf "%s\n" '{"status":"runner_initialized","canonical_merge_performed":false}' > fsma-handoff/runner-evidence.json
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+      - name: Validate contract
+        run: |
+          command -v pdftotext
+          python -m unittest discover -s tests -p test_fsma_shareholding_stage.py -v
+          python -m py_compile scripts/stage_fsma_shareholding.py scripts/fetch_fsma_shareholding.py
+      - name: Retrieve and stage bounded public disclosures
+        env:
+          OFFSET: ${{ inputs.offset }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          args=()
+          if [[ -n "$OFFSET" ]]; then args=(--offset "$OFFSET" --limit "${LIMIT:-3}"); fi
+          python scripts/fetch_fsma_shareholding.py fsma-handoff "${args[@]}"
+      - name: Retain source evidence and issue 75 handoff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsma-issue-75-stage-${{ github.run_id }}
+          path: fsma-handoff/
+          if-no-files-found: error
+          retention-days: 90
