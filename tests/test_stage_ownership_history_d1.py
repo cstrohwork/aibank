@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 try:
     from materialize_ownership_d1 import materialize
     from ownership_store import export_snapshot, load_filing, open_store
-    from stage_ownership_history_d1 import stage
+    from stage_ownership_history_d1 import evidence_digest, stage
 except ModuleNotFoundError as error:
     if error.name != "duckdb":
         raise
@@ -71,11 +71,19 @@ class HistorySidecarTests(unittest.TestCase):
         path.write_bytes(encoded)
         return path, sha256(encoded).hexdigest()
 
+    def disposition(self, audit_path, audit_pin, chain, view):
+        audit = json.loads(audit_path.read_bytes())
+        return {"schema_version": 1, "audit_sha256": audit_pin, "view": view,
+                "archive_evidence_pins": [pin for _, pin in chain],
+                "positions": [[row[0], row[7], row[8], "approved"] for row in audit["rows"]]}
+
     def history(self, folder, pin, output, *, view="knowledge_as_of", archive_evidence=None):
         if archive_evidence is None:
             archive_evidence = [self.receipt("archive")]
-        return stage(self.snapshot, folder / "audit.json", pin, output, view=view,
-                     max_rows=1, max_chunk_bytes=80_000, archive_evidence=archive_evidence)
+        path = folder / "audit.json"
+        disposition = self.receipt("disposition", self.disposition(path, pin, archive_evidence, view))
+        return stage(self.snapshot, path, pin, output, view=view, max_rows=1, max_chunk_bytes=80_000,
+                     archive_evidence=archive_evidence, source_disposition=disposition)
 
     def create_stage(self, label, cutoff):
         output = self.root / label
@@ -95,6 +103,8 @@ class HistorySidecarTests(unittest.TestCase):
                 receipt = self.history(folder, pin, out, view=view)
                 self.assertFalse(receipt["enabled"])
                 self.assertEqual(receipt["source_rows"], 1)
+                self.assertEqual(receipt["archive_evidence_sha256"], evidence_digest(
+                    [*receipt["archive_evidence_pins"], receipt["source_disposition_sha256"]]))
                 self.assertEqual(receipt, self.history(folder, pin, out, view=view))
                 for path in sorted(folder.glob("stage-*.sql")):
                     db.executescript(path.read_text())
@@ -124,10 +134,43 @@ class HistorySidecarTests(unittest.TestCase):
         changed = json.dumps(audit, sort_keys=True).encode()
         path = self.root / "changed.json"
         path.write_bytes(changed)
+        chain = [self.receipt("archive")]
+        pin = sha256(changed).hexdigest()
+        disposition = self.receipt("changed-disposition", self.disposition(path, pin, chain, "knowledge_as_of"))
         with self.assertRaisesRegex(ValueError, "acceptance differs from original archive evidence"):
-            stage(self.snapshot, path, sha256(changed).hexdigest(), out, view="knowledge_as_of",
-                  max_rows=1, max_chunk_bytes=80_000, archive_evidence=[self.receipt("archive")])
+            stage(self.snapshot, path, pin, out, view="knowledge_as_of", max_rows=1, max_chunk_bytes=80_000,
+                  archive_evidence=chain, source_disposition=disposition)
         self.assertFalse(out.exists())
+
+    def test_source_holds_and_unreviewed_positions_block_before_staging(self):
+        folder, pin = self.create_stage("review", date(2026, 8, 5))
+        audit_path = folder / "audit.json"
+        chain = [self.receipt("archive")]
+        view = "latest_restated"
+        approved = self.disposition(audit_path, pin, chain, view)
+        lane, accession, ordinal, _ = approved["positions"][0]
+        def row(status):
+            return [lane, accession, ordinal, status]
+        releases = [
+            ("held", {"positions": [row("held")]}, "held source disposition"),
+            ("missing", {"positions": []}, "unreviewed source positions"),
+            ("duplicate", {"positions": [row("approved"), row("approved")]}, "unexpected or duplicate"),
+            ("other-ordinal", {"positions": [[lane, accession, ordinal + 1, "approved"]]}, "unexpected or duplicate"),
+            ("wrong-audit", {"audit_sha256": "a" * 64}, "does not match"),
+            ("wrong-archive", {"archive_evidence_pins": ["a" * 64]}, "does not match"),
+            ("wrong-view", {"view": "knowledge_as_of"}, "does not match"),
+            ("source-only", {"positions": [row("source_witness")]}, "malformed source disposition"),
+        ]
+        for label, fields, message in releases:
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, message):
+                path = self.receipt(label, {**approved, **fields})
+                stage(self.snapshot, audit_path, pin, self.root / "blocked", view=view, max_rows=1,
+                      max_chunk_bytes=80_000, archive_evidence=chain, source_disposition=path)
+        path, _ = self.receipt("valid-disposition", approved)
+        with self.assertRaisesRegex(ValueError, "checksum differs"):
+            stage(self.snapshot, audit_path, pin, self.root / "blocked", view=view, max_rows=1,
+                  max_chunk_bytes=80_000, archive_evidence=chain, source_disposition=(path, "a" * 64))
+        self.assertFalse((self.root / "blocked").exists())
 
     def test_sidecar_replay_rejects_drift_in_positions_evidence_and_release(self):
         folder, pin = self.create_stage("before", date(2026, 5, 27))
@@ -182,11 +225,14 @@ class HistorySidecarTests(unittest.TestCase):
                 path = self.root / f"{label}-{mutation}.json"
                 encoded = json.dumps(audit, sort_keys=True).encode()
                 path.write_bytes(encoded)
+                pin = sha256(encoded).hexdigest()
+                chain = [self.receipt("archive")]
+                disposition = self.receipt("changed-disposition", self.disposition(path, pin, chain, view))
                 out = self.root / f"{label}-{mutation}"
                 with self.subTest(view=view, mutation=mutation):
                     with self.assertRaisesRegex(ValueError, "complete pinned position selection"):
-                        stage(self.snapshot, path, sha256(encoded).hexdigest(), out, view=view, max_rows=2,
-                              max_chunk_bytes=80_000, archive_evidence=[self.receipt("archive")])
+                        stage(self.snapshot, path, pin, out, view=view, max_rows=2, max_chunk_bytes=80_000,
+                              archive_evidence=chain, source_disposition=disposition)
                     self.assertFalse(out.exists())
 
     def test_archive_holds_block_visible_cutoff_but_do_not_leak_later_events(self):

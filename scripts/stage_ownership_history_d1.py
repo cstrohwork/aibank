@@ -12,7 +12,7 @@ from build_reported_ownership_view import ISSUERS, format_value
 from materialize_ownership_d1 import publish_stage, select_positions, sql_literal, stage_chunks
 from ownership_store import knowledge_date_sql
 from query_ownership_position_history import UTC_EPOCH, position_history
-from verify_ownership_d1_readback import POSITION_COLUMNS, audit_pages, read_audit, verify_audit_coverage
+from verify_ownership_d1_readback import POSITION_COLUMNS, audit_pages, position_key, read_audit, verify_audit_coverage
 from verify_ownership_snapshot import open_snapshot_reader
 
 
@@ -143,7 +143,40 @@ def verify_snapshot_selection(db, audit, cutoff, max_rows):
         raise ValueError("historical audit differs from the complete pinned position selection")
 
 
-def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence):
+def verify_source_disposition(receipt, audit, audit_pin, archive_pins, view):
+    """Require explicit canonical approval of every selected source ordinal."""
+    path, pin = receipt
+    reviewed = read_audit(path, pin)
+    if (not isinstance(reviewed, dict)
+            or reviewed.get("schema_version") != 1
+            or reviewed.get("audit_sha256") != audit_pin
+            or reviewed.get("archive_evidence_pins") != archive_pins
+            or reviewed.get("view") != view
+            or not isinstance(reviewed.get("positions"), list)):
+        raise ValueError("source disposition does not match the candidate audit, archive chain and view")
+
+    selected = {position_key(row) for row in audit["rows"]}
+    decisions = set()
+    for decision in reviewed["positions"]:
+        if not isinstance(decision, list) or len(decision) != 4:
+            raise ValueError("malformed source disposition row")
+        lane, accession, ordinal, status = decision
+        if (lane not in ("firm", "fund") or not isinstance(accession, str)
+                or type(ordinal) is not int or ordinal < 1 or status not in ("approved", "held")):
+            raise ValueError("malformed source disposition row")
+        key = lane, accession, ordinal
+        if key not in selected or key in decisions:
+            raise ValueError("source disposition contains an unexpected or duplicate position")
+        if status != "approved":
+            raise ValueError("held source disposition blocks historical staging")
+        decisions.add(key)
+    if decisions != selected:
+        raise ValueError("historical audit includes unreviewed source positions")
+    return pin
+
+
+def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence,
+          source_disposition):
     audit = read_audit(audit_path, audit_pin)
     if not 0 < len(audit["rows"]) <= max_rows or max_chunk_bytes < 1:
         raise ValueError("historical sidecar exceeds the declared batch budget")
@@ -153,7 +186,8 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         raise ValueError("history sidecar requires a knowledge-date D1 audit and a supported view")
     cutoff = date.fromisoformat(audit["known_through"])
     archive_pins = verify_archive_evidence(archive_evidence, audit, cutoff, view)
-    archive_digest = evidence_digest(archive_pins)
+    disposition_pin = verify_source_disposition(source_disposition, audit, audit_pin, archive_pins, view)
+    archive_digest = evidence_digest([*archive_pins, disposition_pin])
     release = "canonical-" + audit_pin
     release_sql = quoted(release)
     metadata = evidence_digest((release, audit["period"], view, cutoff, audit["manifest_sha256"], audit_pin,
@@ -206,6 +240,7 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
     receipt = {"release_id": release, "view": view, "source_cutoff_date": cutoff.isoformat(),
                "source_database_sha256": audit["manifest_sha256"], "audit_sha256": audit_pin,
                "archive_evidence_sha256": archive_digest, "archive_evidence_pins": archive_pins,
+               "source_disposition_sha256": disposition_pin,
                "metadata_sha256": metadata,
                "source_rows": len(audit["rows"]), "enabled": False,
                "files": {name: sha256(content).hexdigest() for name, content in files.items()}}
@@ -227,10 +262,13 @@ def main():
     parser.add_argument("--max-chunk-bytes", required=True, type=int)
     parser.add_argument("--archive-evidence", action="append", nargs=2, metavar=("FILE", "SHA256"), required=True,
                         help="pinned source receipt, newest snapshot first, repeat for each parent")
+    parser.add_argument("--source-disposition", nargs=2, metavar=("FILE", "SHA256"), required=True,
+                        help="independently pinned canonical admission decisions for the candidate audit")
     args = parser.parse_args()
     receipt = stage(args.snapshot, args.audit, args.audit_sha256, args.output, view=args.view,
                     max_rows=args.max_rows, max_chunk_bytes=args.max_chunk_bytes,
-                    archive_evidence=[(Path(path), pin) for path, pin in args.archive_evidence])
+                    archive_evidence=[(Path(path), pin) for path, pin in args.archive_evidence],
+                    source_disposition=(Path(args.source_disposition[0]), args.source_disposition[1]))
     print(json.dumps(receipt, sort_keys=True))
 
 
