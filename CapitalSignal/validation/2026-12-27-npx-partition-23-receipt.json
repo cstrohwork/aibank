@@ -1,0 +1,63 @@
+{
+  "archive_inventory": 4528,
+  "archived": 4513,
+  "unarchived": 15,
+  "filings": 4022,
+  "proposals": 5624269,
+  "vote_splits": 5583309,
+  "annual_votes": 2113609,
+  "unattempted_archived": 0,
+  "held_error_accessions": 491,
+  "verified_manifest_pairs": 23,
+  "baseline_preserved_proposals": 29173,
+  "new_proposals": 5595096,
+  "new_filings": 3984,
+  "error_breakdown": [
+    [
+      "archive prefetch failed: Response exceeds configured byte limit; requires larger archive storage",
+      340
+    ],
+    [
+      "split shares do not reconcile with proposal shares",
+      149
+    ],
+    [
+      "proposal 1 lacks issuer, description or valid date",
+      1
+    ],
+    [
+      "proposal 37 lacks issuer, description or valid date",
+      1
+    ]
+  ],
+  "archive_commit": "2f164f6e524e166c1359d4d034ffef931f473c2d",
+  "source_commit": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+  "release": "https://github.com/cstrohwork/aibank/releases/tag/npx-partition-candidate-52129888575-1",
+  "verification_scope": "23 manifest JSON SHA-256 vs GitHub release metadata; each corresponding gzip digest matches manifest; one fully downloaded p00 gzip and decompressed SQLite independently integrity/FK/row checked; all other counts manifest evidence only",
+  "p00_recovery_witness": {
+    "archive_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+    "archive_bytes": 190853120,
+    "partition": 0,
+    "before": {
+      "filings": 180,
+      "proposals": 211766,
+      "vote_splits": 198583,
+      "ingestion_errors": 15
+    },
+    "after": {
+      "filings": 189,
+      "proposals": 211800,
+      "vote_splits": 198617,
+      "ingestion_errors": 6
+    },
+    "recovery": {
+      "attempted": 9,
+      "new_filings": 9,
+      "elapsed_seconds": 0.84
+    },
+    "source_checkpoint_sha256": "e948d4f84b52fb800164a2c550e0009f46d428fef26db2ac081e2266d58d705e",
+    "recovered_db_sha256": "98a306d2c5df5e50b7be9270f92ec55f099dc186f73b1703676a18a250e036ba",
+    "source_archive_commit": "2f164f6e524e166c1359d4d034ffef931f473c2d",
+    "source_scope": "independent local clone, not production or promoted partition"
+  }
+}
