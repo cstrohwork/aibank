@@ -444,7 +444,8 @@ def replay_retained(expected_bytes, directory):
                 if mutation == 'selected_source':
                     cell = next(history['statements'][statement][row['metric']][selected]
                                 for statement, rows in view['normalized']['statements'].items()
-                                for row in rows if row['observation'] is not None)
+                                for row in rows if row['observation'] is not None and
+                                len(history['statements'][statement][row['metric']][selected][4]) > 1)
                     original = history['sources'][cell[4][0]]
                     cell[4][0] = next(i for i, source in enumerate(history['sources'])
                                       if source[:9] != original[:9] and i not in cell[4])
