@@ -15,8 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from build_reported_ownership_view import ISSUERS
     from compare_ownership_d1_audits import compare_audits
-    from materialize_ownership_d1 import D1_MAX_SQL_STATEMENT_BYTES, materialize, stage_chunks, stage_files
+    from materialize_ownership_d1 import D1_MAX_SQL_STATEMENT_BYTES, materialize, select_positions, stage_chunks, stage_files
     from ownership_store import export_snapshot, load_filing, open_store
+    from query_ownership_position_history import position_history
     from verify_ownership_d1_export import verify_export
     from verify_ownership_d1_readback import verify_audit_coverage
 except ModuleNotFoundError as error:
@@ -104,6 +105,59 @@ class MaterializeOwnershipTests(unittest.TestCase):
             release_date=self.release_date, tickers=tickers, max_rows=max_rows,
             max_chunk_bytes=max_chunk_bytes,
         )
+
+    def test_same_source_fund_lots_are_held_in_history_and_audit_without_deduplication(self):
+        first = "0000000002-26-000001"
+        amendment = "0000000002-26-000002"
+        other = "0000000003-26-000001"
+        kdp, nvda = "cusip:49271V100", "cusip:67066G104"
+        snapshot = self.root / "fund-lots"
+        with open_store(":memory:") as db:
+            common = {"report_date": str(self.period), "registrant_name": "Registrant", "fund_name": "Fund"}
+            holding = {"cusip": "49271V100", "balance": "11", "balance_units": "NS", "asset_category": "EC",
+                       "currency_code": "USD", "reported_value_usd": "20"}
+            for accession, registrant, series, form, day, positions in (
+                (first, "2", "S000000123", "NPORT-P", "2026-11-02", [holding]),
+                (amendment, "2", "S000000123", "NPORT-P/A", "2026-11-03", [
+                    holding, dict(holding, currency_code="CAD", balance="14", reported_value_usd="29"),
+                    dict(holding, cusip="67066G104"),
+                ]),
+                (other, "3", "S000000124", "NPORT-P", "2026-11-03", [holding]),
+            ):
+                load_filing(db, {**common, "accession": accession, "registrant_cik": registrant,
+                                "series_id": series, "form": form, "filing_date": day,
+                                "accepted_at": day + "T16:00:00Z",
+                                "source": f"https://www.sec.gov/Archives/edgar/data/{registrant}/{accession}.txt",
+                                "holdings": positions}, hashlib.sha256(accession.encode()).hexdigest())
+            for ticker in ("KDP", "NVDA"):
+                _, cusip, cik = ISSUERS[ticker]
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            self.assertEqual(db.execute("""
+                SELECT source_row,denomination_currency FROM fund_holdings WHERE accession=? ORDER BY source_row
+            """, [amendment]).fetchall(), [(1, "USD"), (2, "CAD"), (3, "USD")])
+            for filter_date in ({}, {"known_through": date(2026, 11, 3)}, {"filed_through": date(2026, 11, 3)}):
+                admitted, counts = select_positions(db, "fund", self.period, [kdp, nvda], 10, **filter_date)
+                self.assertIn((kdp, "multiple_same_source_instrument_lines", 2), counts)
+                self.assertEqual({(r[0], r[6], r[7]) for r in admitted}, {(kdp, other, 1), (nvda, amendment, 3)})
+            replay = position_history(db, "fund", "series:S000000123", kdp, self.period,
+                                      known_through=date(2026, 11, 3))
+            self.assertEqual(replay["history"][0]["positions"][0]["accession"], first)
+            self.assertEqual(replay["latest"]["positions"], [])
+            self.assertIsNone(replay["latest"]["last_position_update_filing_date"])
+            self.assertEqual(replay["latest"]["lineage_limits"], ["multiple_same_source_instrument_lines"])
+            export_snapshot(db, snapshot)
+
+        cutoff = date(2026, 11, 3)
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        output = self.root / "lots-audit"
+        receipt = materialize(snapshot, pin, output, period=self.period, release_date=cutoff,
+                              known_through=cutoff, tickers=("KDP", "NVDA"), max_rows=10)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual(verify_audit_coverage(audit)["fund:KDP"], 1)
+        self.assertEqual(audit["scope_reconciliation"]["fund:KDP"]["multiple_same_source_instrument_lines"], 2)
+        self.assertEqual(verify_export(output, receipt["audit_sha256"])["rows"], 2)
 
     def test_backdated_export_requires_recomputing_amendments_at_a_cutoff(self):
         self.release_date = date(2026, 11, 2)

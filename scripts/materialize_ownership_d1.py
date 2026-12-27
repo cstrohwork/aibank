@@ -25,7 +25,7 @@ D1_MAX_SQL_STATEMENT_BYTES = 100_000
 OUTCOMES = (
     "published", "superseded", "missing_baseline", "ambiguous_revision",
     "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
-    "ambiguous_additive_overlap", "ambiguous_additive_identity_change",
+    "ambiguous_additive_overlap", "ambiguous_additive_identity_change", "multiple_same_source_instrument_lines",
 )
 
 
@@ -137,6 +137,17 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
                         THEN 'ambiguous_additive_overlap' ELSE outcome END AS outcome
             FROM ({scope})
             WINDOW same_position AS (PARTITION BY security_id, reporter_id, quantity, value_usd, share_class)
+        """
+    else:
+        # CUSIP alone cannot show whether repeated lines are disjoint lots or
+        # overlapping observations. Keep the raw ordinals and withhold the
+        # otherwise eligible rows until the source scope is reconciled.
+        scope = f"""
+            SELECT * EXCLUDE (outcome),
+                   CASE WHEN outcome = 'published'
+                        AND count(*) OVER (PARTITION BY accession, security_id) > 1
+                        THEN 'multiple_same_source_instrument_lines' ELSE outcome END AS outcome
+            FROM ({scope})
         """
     args = [SEC_FILE, *dates, role, period, securities]
     if cutoff is not None:
@@ -345,7 +356,8 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
     for scope, outcomes in reconciliation.items():
         if outcomes["published"] != coverage[scope]:
             raise ValueError("published row count differs from scoped archive reconciliation")
-        for optional in ("ambiguous_additive_overlap", "ambiguous_additive_identity_change"):
+        for optional in ("ambiguous_additive_overlap", "ambiguous_additive_identity_change",
+                         "multiple_same_source_instrument_lines"):
             if not outcomes[optional]:
                 del outcomes[optional]
         outcomes["normalized_rows"] = sum(outcomes.values())
