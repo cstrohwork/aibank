@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only production static projection acceptance probe; no SEC requests or writes."""
 import argparse
+import datetime
 import gzip
 import hashlib
 import io
@@ -107,6 +108,101 @@ def fetch(path, cap, *, raw_gzip=False):
     elapsed = (time.perf_counter() - start) * 1000
     return (body, elapsed, headers) if raw_gzip else (body, elapsed)
 
+
+def valid_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+        return False
+    try:
+        return datetime.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def check_filed_cutoff(value, cutoff):
+    """Check structured filed dates recursively; compact source tuples are separate."""
+    if isinstance(value, dict):
+        if 'filed' in value:
+            filed = value['filed']
+            require(valid_date(filed) and filed <= cutoff,
+                    'missing, invalid or post-cutoff filing date')
+        for child in value.values():
+            check_filed_cutoff(child, cutoff)
+    elif isinstance(value, list):
+        for child in value:
+            check_filed_cutoff(child, cutoff)
+
+
+def check_compact_history(view, cutoff):
+    """Validate the published compact v1 matrix without expanding missing cells."""
+    history = view['statement_history']
+    require(type(history.get('schema_version')) is int and
+            history['schema_version'] == 1, 'unsupported compact history schema')
+    periods, sources = history['periods'], history['sources']
+    require(isinstance(periods, list) and 0 < len(periods) <= 8 and
+            all(valid_date(date) and date <= cutoff for date in periods) and
+            periods == sorted(set(periods), reverse=True),
+            'invalid or unordered compact periods')
+    require(isinstance(sources, list) and sources, 'missing compact source catalog')
+    for source in sources:
+        require(isinstance(source, list) and len(source) in (10, 11) and
+                isinstance(source[0], str) and
+                re.fullmatch(r'\d{10}-\d{2}-\d{6}', source[0]) and
+                valid_date(source[1]) and source[1] <= cutoff and
+                all(isinstance(source[i], str) and source[i] for i in (2, 3, 4, 8)) and
+                valid_date(source[6]) and source[6] <= source[1] and
+                (source[5] in (None, '') or
+                 valid_date(source[5]) and source[5] <= source[6]) and
+                type(source[7]) in (int, float) and math.isfinite(source[7]),
+                'invalid compact source lineage or cutoff')
+        # The compact format may omit the redundant URL: the UI derives the
+        # SEC index link from the issuer CIK and immutable source accession.
+    groups = history['statements']
+    require(set(groups) == STATEMENTS and isinstance(history['derived'], dict),
+            'compact statement groups mismatch')
+    available = 0
+    for group in [*groups.values(), history['derived']]:
+        require(isinstance(group, dict), 'invalid compact metric group')
+        for cells in group.values():
+            require(isinstance(cells, list) and len(cells) == len(periods),
+                    'compact metric period alignment mismatch')
+            for cell in cells:
+                if cell is None:
+                    continue
+                require(isinstance(cell, list) and len(cell) == 5 and
+                        type(cell[0]) in (int, float) and math.isfinite(cell[0]) and
+                        isinstance(cell[1], str) and cell[1] and
+                        isinstance(cell[3], str) and cell[3] and
+                        isinstance(cell[4], list) and cell[4] and
+                        all(type(index) is int and 0 <= index < len(sources)
+                            for index in cell[4]), 'invalid compact observation/source index')
+                available += 1
+    norm = view['normalized']
+    require(norm['period_end'] in periods, 'normalized period missing from history')
+    index = periods.index(norm['period_end'])
+    # A fiscal-year-end instant may precede the latest discrete quarter in the
+    # history axis (e.g. AAPL); reconcile at the actual selected period, not col 0.
+    for statement, rows in norm['statements'].items():
+        for row in rows:
+            obs = row['observation']
+            if obs is None:
+                continue
+            cells = groups[statement].get(row['metric'])
+            require(cells is not None and cells[index] is not None and
+                    cells[index][0] == obs['value'] and cells[index][1] == obs['unit'],
+                    'normalized value/unit differs from matching history period')
+    require(available > 0, 'empty compact history')
+    return {'schema': 'compact-v1', 'periods': len(periods),
+            'source_records': len(sources), 'available_history_cells': available}
+
+
+def check_history(view, cutoff):
+    if 'statement_history' in view:
+        return check_compact_history(view, cutoff)
+    require(bool(view.get('history')) and bool(view.get('cash_flow_history')),
+            'missing legacy history')
+    return {'schema': 'legacy'}
+
+
 def check_bundle(entry, manifest, body):
     cik = entry['cik']
     require(len(body) == entry['bytes'] and digest(body) == entry['sha256'],
@@ -116,11 +212,15 @@ def check_bundle(entry, manifest, body):
             bundle['as_of'] == manifest['as_of'] and
             bundle['issuer']['cik'] == cik and
             bundle['issuer']['ticker'] == entry['ticker'], f'identity mismatch: {cik}')
+    cutoff = manifest['as_of']
+    require(valid_date(cutoff), 'invalid manifest cutoff')
     evidence = {}
     for frequency in ('annual', 'quarterly'):
         view = bundle['views'][frequency]
         norm = view['normalized']
         require(norm['cik'] == cik and norm['period_type'] == frequency and
+                norm.get('as_of') == cutoff and
+                valid_date(norm.get('period_end')) and norm['period_end'] <= cutoff and
                 norm['coverage'] == entry['coverage'][frequency] and
                 set(norm['statements']) == STATEMENTS, f'normalized mismatch: {cik}/{frequency}')
         available = 0
@@ -145,12 +245,17 @@ def check_bundle(entry, manifest, body):
         for row in filed:
             accession = row['accession'].replace('-', '')
             prefix = f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}/'
-            require(row['cik'] == cik and row['source_url'].startswith(prefix) and
-                    row['rows'] and row['period_end'] and row['filed'],
+            require(row['cik'] == cik and row['period_type'] == frequency and
+                    row['source_url'].startswith(prefix) and row['rows'] and
+                    valid_date(row['period_end']) and valid_date(row['filed']) and
+                    row['period_end'] <= row['filed'] <= cutoff,
                     'invalid filed report provenance')
-        require(view['summary']['cik'] == cik and bool(view['history']) and
-                bool(view['cash_flow_history']), 'missing summary/history')
+        require(view['summary']['cik'] == cik and view['summary'].get('as_of') == cutoff and
+                view['summary'].get('frequency') == frequency, 'summary identity/cutoff mismatch')
+        check_filed_cutoff(view, cutoff)
+        history_evidence = check_history(view, cutoff)
         evidence[frequency] = {'coverage': norm['coverage'], 'filed_reports': 3,
+                               'history': history_evidence,
                                'normalized_period': norm['period_end'],
                                'filed_periods': sorted({x['period_end'] for x in filed})}
     multiple = bundle['historical_fiscal_multiples']
@@ -212,12 +317,79 @@ def probe(expected_bytes, reader=fetch):
             'bundle_http_p95_ms': samples[math.ceil(.95 * len(samples)) - 1],
             'scope': 'live static HTTP transport and exact pinned data readback; not browser interaction, dynamic API latency or full financial statement coverage'}
 
+
+def replay_retained(expected_bytes, directory):
+    """Offline exact-bundle regression; never reports hosted availability."""
+    manifest = json.loads(expected_bytes)
+    mode = transport_mode(manifest)
+    entries = {x['ticker']: x for x in manifest['issuers'] if x['ticker'] in PILOTS}
+    require({k: v['cik'] for k, v in entries.items()} == PILOTS, 'pilot coverage missing')
+    evidence = {}
+    negative_count = 0
+    for ticker, entry in sorted(entries.items()):
+        filename = bundle_filename(entry, mode)
+        with (directory / filename).open('rb') as stream:
+            packed = stream.read(MAX_BUNDLE + 1)
+        body = decode_bundle(entry, manifest, packed,
+                             {'content-type': 'application/gzip'} if mode == 'gzip' else {})
+        evidence[ticker] = check_bundle(entry, manifest, body)
+        # Replay raw bytes through the gzip verifier with an in-memory test-only
+        # declaration. This does not authorize or publish any generation.
+        gzip_bytes = gzip.compress(body, mtime=0)
+        rehearsal_manifest = dict(manifest, transport_schema_version=1,
+                                  transport_status='verified_gzip',
+                                  transport_publication_status='approved')
+        rehearsal_entry = dict(entry, transport_file=entry['file'] + '.gz',
+                               transport_encoding='gzip', transport_bytes=len(gzip_bytes),
+                               transport_sha256=digest(gzip_bytes))
+        require(check_bundle(entry, manifest, decode_bundle(
+            rehearsal_entry, rehearsal_manifest, gzip_bytes,
+            {'content-type': 'application/gzip'})) == evidence[ticker],
+            'raw/gzip semantic replay differs')
+        # Rehash deliberate semantic mutations so a digest rejection alone
+        # cannot make this regression pass.
+        for frequency in ('annual', 'quarterly'):
+            for field in ('cutoff', 'filed', 'history_index', 'history_order'):
+                mutated = json.loads(body)
+                view = mutated['views'][frequency]
+                if field == 'cutoff':
+                    view['normalized'].pop('as_of')
+                elif field == 'filed':
+                    view['filed'][0]['filed'] = '9999-12-31'
+                elif 'statement_history' not in view:
+                    continue
+                elif field == 'history_order':
+                    view['statement_history']['periods'].reverse()
+                else:
+                    cells = next(cells for group in view['statement_history']['statements'].values()
+                                 for cells in group.values() if any(c is not None for c in cells))
+                    next(c for c in cells if c is not None)[4] = [-1]
+                changed = json.dumps(mutated).encode()
+                try:
+                    check_bundle(dict(entry, bytes=len(changed), sha256=digest(changed)),
+                                 manifest, changed)
+                except ValueError:
+                    negative_count += 1
+                else:
+                    raise ValueError(f'semantic mutation accepted: {ticker}/{frequency}/{field}')
+    return {'scope': 'offline retained bundle regression; no hosted/production claim',
+            'manifest_sha256': digest(expected_bytes), 'generation': manifest['generation'],
+            'transport_mode': mode, 'pilot_evidence': evidence,
+            'negative_semantic_checks': negative_count}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('expected_manifest', type=pathlib.Path)
+    parser.add_argument('--replay-directory', type=pathlib.Path,
+                        help='offline retained immutable bundle directory; no HTTP requests')
     args = parser.parse_args()
     expected = args.expected_manifest.read_bytes()
     require(len(expected) <= MAX_MANIFEST, 'oversize expected manifest')
+    if args.replay_directory is not None:
+        print('FUNDAMENTALS_OFFLINE_REPLAY ' + json.dumps(
+            replay_retained(expected, args.replay_directory)), flush=True)
+        return
     # One bounded retry permits deployment propagation or a transient network
     # error; stale or inconsistent data is never reported as successful.
     for attempt in range(2):
