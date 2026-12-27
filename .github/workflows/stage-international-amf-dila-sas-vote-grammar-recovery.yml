@@ -1,0 +1,109 @@
+name: Recover DILA eighth batch explicit SAS and literal vote grammar offline
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage-international-amf-dila-sas-vote-grammar-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: startsWith(github.head_ref, 'international-france-dila-sas-vote-grammar-recovery-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/international_ownership_stage.py
+            scripts/stage_amf_dila_threshold.py
+            scripts/fetch_amf_dila_threshold.py
+            tests/test_amf_dila_threshold.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: amf-dila-batch8-issue75-stage-51477189340
+          run-id: 51477189340
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/original-batch8
+      - name: Replay exact source bytes without new requests
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext; then
+            sudo apt-get -o Acquire::Retries=2 update
+            sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends poppler-utils
+          fi
+          python -m unittest discover -s tests -p test_amf_dila_threshold.py -v
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from unittest.mock import patch
+          import json,hashlib,os,shutil
+          import fetch_amf_dila_threshold as f
+          p=Path(os.environ['RUNNER_TEMP'])/'original-batch8'
+          out=Path('recovery');out.mkdir()
+          h=lambda x: hashlib.sha256(x.read_bytes()).hexdigest()
+          r=json.loads((p/'receipt.json').read_text())
+          assert h(p/'index.json')==r['index_sha256']=='3522dc4aa715d460429f3be32af3ca554b45803da4e1cdac60ce09c64e723c18'
+          expected={'657604_20261203','657600_20261203','657599_20261203'}
+          for x in r['results']:
+              assert x['status']=='staged'
+              raw=p/(x['source_record_id']+'-'+x['sha256']+'.pdf')
+              assert h(raw)==x['sha256']
+              d=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              assert h(d/'manifest.json')==x['manifest_sha256']
+              for n,e in json.loads((d/'manifest.json').read_text())['files'].items():
+                  assert h(d/n)==e['sha256'] and (d/n).stat().st_size==e['bytes']
+          for src in p.iterdir():
+              if src.is_file():
+                  shutil.copy2(src,out/src.name)
+          (out/'prior-receipt.json').write_bytes((p/'receipt.json').read_bytes())
+          with patch.object(f,'get',side_effect=AssertionError('no source requests permitted')):
+              replay=f.batch(out,offset=70,limit=12,prior_index=out/'prior-index.json',
+                             earlier_indexes=(out/'first-index.json',out/'second-index.json',out/'third-index.json',out/'fourth-index.json',out/'fifth-index.json',out/'sixth-index.json'))
+          assert replay['anchor']==r['anchor']
+          assert replay['index_sha256']==r['index_sha256']
+          assert len(r['results'])==len(replay['results'])==11
+          changes=[];unchanged=0;held=0;rows=0;held_docs=0;whole=0;partial=0
+          for x,y in zip(r['results'],replay['results']):
+              rid=x['source_record_id']
+              assert x['source_record_id']==y['source_record_id'] and x['sha256']==y['sha256'] and x['retrieved_at']==y['retrieved_at']
+              assert y['status']=='staged'
+              old=p/'staged/amf_dila_threshold_notice'/x['sha256']
+              new=out/'staged/amf_dila_threshold_notice'/y['sha256']
+              assert (old/'source.pdf').read_bytes()==(new/'source.pdf').read_bytes()
+              assert (old/'source_documents.jsonl').read_bytes()==(new/'source_documents.jsonl').read_bytes()
+              if rid not in expected:
+                  assert {a.name for a in old.iterdir()}=={a.name for a in new.iterdir()}
+                  assert all(a.read_bytes()==(new/a.name).read_bytes() for a in old.iterdir())
+                  unchanged+=1
+              else:
+                  assert x['counts']['positions']==0 and x['counts']['quarantined']==1
+                  assert y['counts']['positions']==1
+                  assert y['counts']['quarantined']==0
+                  rec=json.loads((new/'positions.jsonl').read_text())
+                  if rid=='657604_20261203':
+                      assert rec['reported_voting_rights_pct']=='9.89' and rec['reported_threshold_voting_rights_total']=='14932395'
+                  else:
+                      assert rec['reported_holder_legal_form']=='société par actions simplifiée'
+                  if rid=='657600_20261203':
+                      assert rec['reported_notice_fund_scope_name']=='Sofinnova Crossover I SLP' and rec['reported_holder_name']=='Sofinnova Partners'
+                  changes.append(rid)
+              rows+=y['counts']['positions'];held+=y['counts']['quarantined']
+              held_docs+=bool(y['counts']['quarantined']);whole+=bool(y['counts']['quarantined'] and not y['counts']['positions']);partial+=bool(y['counts']['quarantined'] and y['counts']['positions'])
+              for line in (new/'positions.jsonl').read_text().splitlines():
+                  a=json.loads(line)
+                  assert a['aggregation_eligibility'].startswith('withheld_nonadditive')
+                  assert all(a[k] is None for k in ('shares','voting_rights','native_currency','market_value','reported_share_class','portfolio_as_of_date','original_public_filing_date','latest_position_specific_amendment_date','trade_date','ultimate_parent_id'))
+          assert set(changes)==expected and unchanged==8 and rows==6 and held==7 and held_docs==6 and whole==5 and partial==1
+          status={'prior_artifact_id':17723661191,'prior_artifact_sha256':'a675d6cc4624b1cc31bce20fec84c103d96b147c7026585a689a181603a8b4b9','source_index_sha256':r['index_sha256'],'stage_documents':11,'source_position_rows':rows,'quarantine_records':held,'quarantined_documents':held_docs,'wholly_held_documents':whole,'partially_held_documents':partial,'prior_manifests_byte_identical':unchanged,'changed_interpretation_ids':sorted(changes),'new_positions_from_prior_holds':3,'source_requests':0,'canonical_eligible':0,'canonical_merge_performed':False,'raw_vintage_unchanged':True}
+          (out/'recovery-status.json').write_text(json.dumps(status,indent=2,sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amf-dila-batch8-sas-vote-grammar-recovery-issue75-stage-${{ github.run_id }}
+          path: recovery/
+          retention-days: 90
+          if-no-files-found: error
