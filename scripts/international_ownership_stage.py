@@ -986,7 +986,7 @@ def parse_eapf_workbook(path: Path, source_id: str, as_of: str) -> tuple[list[di
     return positions, list(entities.values()), list(securities.values()), quarantines
 
 
-def stage_eapf(args: argparse.Namespace) -> Path:
+def _legacy_eapf_payload(args: argparse.Namespace) -> tuple:
     input_path = Path(args.input_xlsx)
     source_bytes = input_path.read_bytes()
     if source_bytes.lstrip().lower().startswith((b"<html", b"<!doctype html")):
@@ -1017,11 +1017,34 @@ def stage_eapf(args: argparse.Namespace) -> Path:
         "coverage_type": "full_disclosed_fund_holdings",
         "source_record_id": args.source_record_id,
     }
-    return finalized_bundle(
-        Path(args.output_root), EAPF_SOURCE, source_bytes, ".xlsx", source_document,
-        positions, entities, securities, quarantines, retrieved_at,
-        expected_manifest_sha256=getattr(args, "expected_manifest_sha256", None),
+    return (source_bytes, source_document, positions, entities, securities, quarantines, retrieved_at)
+
+
+def stage_eapf(args: argparse.Namespace) -> Path:
+    """Verify a legacy v1 vintage only; never stage a new generic EAPF workbook.
+
+    The old generic mapping treats mixed-instrument quantity as shares and
+    valuation currency as native currency, and retained the unredacted XLSX.
+    Its historical bytes remain immutable, not eligible for canonical use.
+    Fresh EAPF acquisition requires the source-specific factual/redacted stage.
+    """
+    source_bytes = Path(args.input_xlsx).read_bytes()
+    if source_bytes.lstrip().lower().startswith((b"<html", b"<!doctype html")):
+        raise StageError("EAPF download returned HTML instead of XLSX; access is blocked, not ingested")
+    destination = Path(args.output_root) / EAPF_SOURCE / sha256_bytes(source_bytes)
+    if not destination.is_dir() or destination.is_symlink():
+        raise StageError("generic EAPF adapter is legacy replay only; fresh mixed-instrument stage held; use audited source-specific factual/redacted producer")
+    pin = getattr(args, "expected_manifest_sha256", None)
+    if pin is not None and (not isinstance(pin, str) or re.fullmatch(r"[a-f0-9]{64}", pin) is None):
+        raise StageError("expected manifest SHA-256 must be 64 lowercase hexadecimal characters")
+    raw, document, positions, entities, securities, quarantines, _ = _legacy_eapf_payload(args)
+    if raw != source_bytes:
+        raise StageError("EAPF source changed during legacy replay")
+    verify_existing_vintage(
+        destination, EAPF_SOURCE, raw, ".xlsx", document, positions,
+        entities, securities, quarantines, pin, SCHEMA_VERSION,
     )
+    return destination
 
 
 AFM_HEADERS = {
@@ -1266,7 +1289,7 @@ def parser() -> argparse.ArgumentParser:
     fca_html.add_argument("--latest-amendment-date")
     fca_html.add_argument("--retrieved-at")
     fca_html.set_defaults(handler=stage_fca_html)
-    eapf = commands.add_parser("eapf-xlsx", help="stage the OGL EAPF full-holdings workbook")
+    eapf = commands.add_parser("eapf-xlsx", help="verify an existing legacy EAPF workbook vintage; fresh acquisition is held")
     eapf.add_argument("input_xlsx")
     eapf.add_argument("output_root")
     eapf.add_argument("--source-url", required=True)

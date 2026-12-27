@@ -96,10 +96,27 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             publication_date="2026-09-18", retrieved_at="2026-12-22T23:00:00Z",
         )
 
+    def create_legacy_eapf_fixture(self, args):
+        # Synthetic pre-existing v1 fixture only. The public EAPF adapter must
+        # never call finalized_bundle to create a fresh generic workbook stage.
+        raw, document, positions, entities, securities, quarantines, retrieved = MODULE._legacy_eapf_payload(args)
+        return MODULE.finalized_bundle(
+            Path(args.output_root), MODULE.EAPF_SOURCE, raw, ".xlsx", document,
+            positions, entities, securities, quarantines, retrieved,
+        )
+
+    def test_fresh_eapf_generic_stage_fails_closed_before_parser_or_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.replay_fixture(tmp)
+            with patch.object(MODULE, "parse_eapf_workbook", side_effect=AssertionError("must not parse fresh XLSX")):
+                with self.assertRaisesRegex(MODULE.StageError, "legacy replay only"):
+                    MODULE.stage_eapf(args)
+            self.assertFalse(Path(args.output_root).exists())
+
     def test_replay_preserves_first_retrieval_and_all_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             first = {p.name: p.read_bytes() for p in d.iterdir()}
             args.retrieved_at = "2026-12-23T00:00:00Z"
             self.assertEqual(MODULE.stage_eapf(args), d)
@@ -108,7 +125,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_pinned_replay_preserves_original_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             original = {p.name: p.read_bytes() for p in d.iterdir()}
             args.expected_manifest_sha256 = MODULE.sha256_bytes(original["manifest.json"])
             args.retrieved_at = "2026-12-23T00:00:00Z"
@@ -118,7 +135,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_pinned_replay_rejects_jointly_rehashed_retrieval_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             manifest_path = d / "manifest.json"
             args.expected_manifest_sha256 = MODULE.sha256_bytes(manifest_path.read_bytes())
             manifest = json.loads(manifest_path.read_text())
@@ -140,7 +157,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_pinned_replay_rejects_wrong_or_malformed_digest(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             original = {p.name: p.read_bytes() for p in d.iterdir()}
             for pin in ("0" * 64, "not-a-digest", ""):
                 with self.subTest(pin=pin):
@@ -169,7 +186,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_replay_holds_same_length_modified_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             p = d / "positions.jsonl"
             changed = p.read_bytes().replace(b"1250.50", b"2250.50")
             self.assertNotEqual(changed, p.read_bytes())
@@ -181,7 +198,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_replay_holds_missing_payload_without_recreating_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             (d / "entities.jsonl").unlink()
             with self.assertRaises(MODULE.StageError):
                 MODULE.stage_eapf(args)
@@ -190,7 +207,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_replay_holds_changed_reported_portfolio_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             original = (d / "positions.jsonl").read_bytes()
             args.as_of = "2026-09-30"
             with self.assertRaises(MODULE.StageError):
@@ -200,7 +217,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
     def test_replay_holds_rehashed_payload_even_if_manifest_changed(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = self.replay_fixture(tmp)
-            d = MODULE.stage_eapf(args)
+            d = self.create_legacy_eapf_fixture(args)
             p = d / "positions.jsonl"
             data = p.read_bytes().replace(b"1250.50", b"2250.50")
             self.assertNotEqual(data, p.read_bytes())
@@ -341,7 +358,7 @@ class InternationalOwnershipStageTests(unittest.TestCase):
             "direct_asset_owner_only_no_manager_or_parent_rollup",
         )
 
-    def test_eapf_stage_writes_checksum_addressed_idempotent_handoff(self):
+    def test_eapf_stage_verifies_legacy_checksum_addressed_idempotent_handoff(self):
         with tempfile.TemporaryDirectory() as tmp:
             workbook = Path(tmp) / "holdings.xlsx"
             output = Path(tmp) / "out"
@@ -352,8 +369,8 @@ class InternationalOwnershipStageTests(unittest.TestCase):
                 source_record_id="eapf-2026-06-30", as_of="2026-06-30",
                 publication_date="2026-09-18", retrieved_at="2026-12-22T23:00:00Z",
             )
-            first = MODULE.stage_eapf(args)
-            second = MODULE.stage_eapf(args)
+            first = self.create_legacy_eapf_fixture(args)
+            second = self.create_legacy_eapf_fixture(args)
             manifest = json.loads((first / "manifest.json").read_text())
             source = json.loads((first / "source_documents.jsonl").read_text())
             position = json.loads((first / "positions.jsonl").read_text())
