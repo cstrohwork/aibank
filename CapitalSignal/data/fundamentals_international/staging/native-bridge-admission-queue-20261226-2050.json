@@ -1,0 +1,1468 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-26T20:50:00-05:00",
+  "purpose": "Single exact admission work queue for #84. Joins immutable existing receipts, not new economic rows, original source validation or approval.",
+  "lease_issue_comment": 8109096224,
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "source_receipts": [
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-producer-provenance-20261226.json",
+      "commit": "ed51ef7bba02afe0ca90b28b9a5d7bfa5b7e8ae7",
+      "blob": "a8ca81c87a5167ee8a9345a74761d15a956543b5"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-producer-provenance-batch2-20261226.json",
+      "commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+      "blob": "a1009ad60d45158a54097b2cf0038215aabd5d41"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-producer-provenance-batch3-20261226.json",
+      "commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+      "blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-producer-provenance-batch4-20261226.json",
+      "commit": "d5aca8fa75929228beb0312e8613798d27c6883e",
+      "blob": "6064372cfa1a21e376f1c301fd5429ac5907c683"
+    },
+    {
+      "path": "CapitalSignal/data/fundamentals_international/staging/native-bridge-listed-coverage-20261226.json",
+      "commit": "5fbfd1f7e9c301076cfd72e807e65b23ed148956",
+      "blob": "6c5912de8a0cc7eb134e10530e60cbb695c95771"
+    }
+  ],
+  "review_receipts": [
+    {
+      "path": "CapitalSignal/validation/2026-12-23-honda-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "459cf2b97f44d676d4dadf6f488e5a70dbc67455",
+      "cik": "0000715153",
+      "accession": "0001193125-26-274991",
+      "roster_match": true
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-infosys-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "64afc0ac54ff1881f2b212d01bcabbe50254de37",
+      "cik": "0001067491",
+      "accession": "0001193125-26-270520",
+      "roster_match": false
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-rio-tinto-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "d4baa47928b8c8d8b19bdd1561cc562cb16654e1",
+      "cik": "0000863064",
+      "accession": "0001628280-26-009531",
+      "roster_match": false
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-sanofi-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "e3c0fabfeeb67f8da5e2e648c1530bf2ee5c0f42",
+      "cik": "0001121404",
+      "accession": "0001628280-26-008403",
+      "roster_match": true
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-sap-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "1cd2f1d8ec7d7752be96c9b6eed5a2dd689a6afa",
+      "cik": "0001000184",
+      "accession": "0001104659-26-020058",
+      "roster_match": true
+    },
+    {
+      "path": "CapitalSignal/validation/2026-12-23-shell-reviewed-fundamentals.json",
+      "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+      "blob": "79cd7d4f27adbd67a2e39ee74abbb042dbed58a3",
+      "cik": "0001306965",
+      "accession": "0001628280-26-017024",
+      "roster_match": true
+    }
+  ],
+  "summary": {
+    "issuer_count": 23,
+    "rows": 1120,
+    "issuer_periods": 65,
+    "priority_issuers": 4,
+    "priority_rows": 208,
+    "exact_retained_review_issuers": 3,
+    "exact_retained_review_rows": 142,
+    "stale_review_issuers": 1,
+    "stale_review_rows": 59,
+    "review_receipts_outside_roster": 2,
+    "negative_checks_passed": 8,
+    "new_upstream_requests": 0,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0,
+    "global_accessible_denominator": null,
+    "denominator_target": "2027-01-05",
+    "production_target": "2027-01-26",
+    "joint_acceptance": "2027-01-31",
+    "dec24_missed": true
+  },
+  "queue": [
+    {
+      "cik": "0000313807",
+      "country_reported": "GB",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0000313807-26-000006",
+      "filed": "2026-03-06",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 50,
+      "fixture_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "cache_blob": "b8c7461c64d4358be99824e40b3550388ab9c98c",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "BP",
+          "name": "BP PLC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_without_supported_observations",
+      "admission_priority": "first_source_review_missing_supported_observations",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000313807",
+        "accession": "0000313807-26-000006",
+        "source_ref": "bf0c07888a9b5d5d6852429bab5da3278217b62a",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000313807/0000313807-26-000006.json",
+        "actual_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+        "expected_blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+        "actual_rows": 50,
+        "expected_rows": 50,
+        "kind": "original_producer",
+        "receipt_commit": "ed51ef7bba02afe0ca90b28b9a5d7bfa5b7e8ae7",
+        "receipt_blob": "a8ca81c87a5167ee8a9345a74761d15a956543b5",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000353278",
+      "country_reported": "DK",
+      "native_currency": "DKK",
+      "form": "20-F",
+      "accession": "0000353278-26-000012",
+      "filed": "2026-02-04",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 54,
+      "fixture_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "cache_blob": "6af434e50dacaf37d596b176c7609907f8c77cc1",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "NVO",
+          "name": "NOVO NORDISK A S",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_without_supported_observations",
+      "admission_priority": "first_source_review_missing_supported_observations",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000353278",
+        "accession": "0000353278-26-000012",
+        "source_ref": "22d08fab25efa9ac72da4b9122b8b32363dba423",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000353278/0000353278-26-000012.json",
+        "actual_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+        "expected_blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+        "actual_rows": 54,
+        "expected_rows": 54,
+        "kind": "original_producer",
+        "receipt_commit": "ed51ef7bba02afe0ca90b28b9a5d7bfa5b7e8ae7",
+        "receipt_blob": "a8ca81c87a5167ee8a9345a74761d15a956543b5",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000717826",
+      "country_reported": "SE",
+      "native_currency": "SEK",
+      "form": "20-F",
+      "accession": "0001193125-26-104149",
+      "filed": "2026-03-12",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 49,
+      "fixture_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "cache_blob": "329c4cfe19ed51ee232a663f6b7b39a08aae59e1",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "ERIC",
+          "name": "ERICSSON LM TELEPHONE CO",
+          "exchange": "Nasdaq",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_without_supported_observations",
+      "admission_priority": "first_source_review_missing_supported_observations",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000717826",
+        "accession": "0001193125-26-104149",
+        "source_ref": "1d729c6059db502f458291bd91e80a42d5aed53a",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000717826/0001193125-26-104149.json",
+        "actual_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+        "expected_blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+        "actual_rows": 49,
+        "expected_rows": 49,
+        "kind": "original_producer",
+        "receipt_commit": "ed51ef7bba02afe0ca90b28b9a5d7bfa5b7e8ae7",
+        "receipt_blob": "a8ca81c87a5167ee8a9345a74761d15a956543b5",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000901832",
+      "country_reported": "GB",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0001104659-26-019130",
+      "filed": "2026-02-24",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 55,
+      "fixture_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "cache_blob": "e127ed36c33c6f57c9bf0e8ffaa1b8e9b725dc64",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "AZN",
+          "name": "ASTRAZENECA PLC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_without_supported_observations",
+      "admission_priority": "first_source_review_missing_supported_observations",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000901832",
+        "accession": "0001104659-26-019130",
+        "source_ref": "7fd07523b0afe6210fefe7157c0e83eaa1009487",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000901832/0001104659-26-019130.json",
+        "actual_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+        "expected_blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+        "actual_rows": 55,
+        "expected_rows": 55,
+        "kind": "original_producer",
+        "receipt_commit": "ed51ef7bba02afe0ca90b28b9a5d7bfa5b7e8ae7",
+        "receipt_blob": "a8ca81c87a5167ee8a9345a74761d15a956543b5",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000715153",
+      "country_reported": "JP",
+      "native_currency": "JPY",
+      "form": "20-F",
+      "accession": "0001193125-26-274991",
+      "filed": "2026-06-18",
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "candidate_rows": 56,
+      "fixture_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+      "cache_blob": "39e3b56b334a5886042cb3e55b4366b289e29706",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "HMC",
+          "name": "HONDA MOTOR CO LTD",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000715153",
+        "accession": "0001193125-26-274991",
+        "source_ref": "1d5099bbf6bd610c41e592512e37b9ffbbf2df34",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000715153/0001193125-26-274991.json",
+        "actual_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+        "expected_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+        "actual_rows": 56,
+        "expected_rows": 56,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": {
+        "path": "CapitalSignal/validation/2026-12-23-honda-reviewed-fundamentals.json",
+        "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+        "blob": "459cf2b97f44d676d4dadf6f488e5a70dbc67455",
+        "reviewed_stage_blob": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c",
+        "rows_reported_matched": 56,
+        "exact_stage_match": true,
+        "status": "retained_independent_rendered_source_review_exact_stage_not_raw_digest",
+        "source_digest_verified": false,
+        "admission_approved": false
+      },
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001000184",
+      "country_reported": "DE",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001104659-26-020058",
+      "filed": "2026-02-26",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 44,
+      "fixture_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+      "cache_blob": "a98ea81df86dca62405f07f7ae67b864f6a2c874",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "SAP",
+          "name": "SAP SE",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001000184",
+        "accession": "0001104659-26-020058",
+        "source_ref": "1c1351af1da25f2c42cc48844354d7c06b2b6bad",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001000184/0001104659-26-020058.json",
+        "actual_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+        "expected_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+        "actual_rows": 44,
+        "expected_rows": 44,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": {
+        "path": "CapitalSignal/validation/2026-12-23-sap-reviewed-fundamentals.json",
+        "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+        "blob": "1cd2f1d8ec7d7752be96c9b6eed5a2dd689a6afa",
+        "reviewed_stage_blob": "a5c41aaae48fac3a6c40f4cd01a7baa2bffdca0f",
+        "rows_reported_matched": 44,
+        "exact_stage_match": true,
+        "status": "retained_independent_rendered_source_review_exact_stage_not_raw_digest",
+        "source_digest_verified": false,
+        "admission_approved": false
+      },
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001121404",
+      "country_reported": "FR",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-008403",
+      "filed": "2026-02-17",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 42,
+      "fixture_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+      "cache_blob": "8f579a81fcd5e43fd2361f58fe136366b550297f",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R4.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1121404/000162828026008403/R8.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "SNY",
+          "name": "Sanofi",
+          "exchange": "Nasdaq",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001121404",
+        "accession": "0001628280-26-008403",
+        "source_ref": "1ec807961d0d55d3570c69a67e3bd1d7a8d8e0d8",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001121404/0001628280-26-008403.json",
+        "actual_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+        "expected_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+        "actual_rows": 42,
+        "expected_rows": 42,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": {
+        "path": "CapitalSignal/validation/2026-12-23-sanofi-reviewed-fundamentals.json",
+        "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+        "blob": "e3c0fabfeeb67f8da5e2e648c1530bf2ee5c0f42",
+        "reviewed_stage_blob": "ff70c8f0c8f2ed88b1b9261b1c8aa680abb02dd0",
+        "rows_reported_matched": 42,
+        "exact_stage_match": true,
+        "status": "retained_independent_rendered_source_review_exact_stage_not_raw_digest",
+        "source_digest_verified": false,
+        "admission_approved": false
+      },
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000217410",
+      "country_reported": "GB",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0000217410-26-000007",
+      "filed": "2026-03-12",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 44,
+      "fixture_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+      "cache_blob": "ac814a87655693890a10aba1b9472fb5635e28d7",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/217410/000021741026000007/ul-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "UL",
+          "name": "UNILEVER PLC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000217410",
+        "accession": "0000217410-26-000007",
+        "source_ref": "02ba533cfab4fe44afbb4ccd25bb35e289113414",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000217410/0000217410-26-000007.json",
+        "actual_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+        "expected_blob": "0b0a7c0fbe619e532826d2c4d377428f586df28a",
+        "actual_rows": 44,
+        "expected_rows": 44,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000313216",
+      "country_reported": "NL",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-009470",
+      "filed": "2026-02-19",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 35,
+      "fixture_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+      "cache_blob": "66bb63139952c3c34c6a1464b3ea172381a23559",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313216/000162828026009470/phg-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "PHG",
+          "name": "KONINKLIJKE PHILIPS NV",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000313216",
+        "accession": "0001628280-26-009470",
+        "source_ref": "c7197a0f442e861a643966383688c0bfbf22bc55",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000313216/0001628280-26-009470.json",
+        "actual_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+        "expected_blob": "c95d6c44ccaf32a662e54a4e3bd6e0a219f36368",
+        "actual_rows": 35,
+        "expected_rows": 35,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000718940",
+      "country_reported": "CA",
+      "native_currency": "CAD",
+      "form": "40-F",
+      "accession": "0001193125-26-095004",
+      "filed": "2026-03-06",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 32,
+      "fixture_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+      "cache_blob": "2bf11039d34bb38f1ea7426eb7910e144393fee4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/718940/000119312526095004/d86374dex993.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "BCE",
+          "name": "BCE INC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000718940",
+        "accession": "0001193125-26-095004",
+        "source_ref": "d2013e60adc0b69ef10f44fc9544d5ce56ff6ec1",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000718940/0001193125-26-095004.json",
+        "actual_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+        "expected_blob": "2fba691bf35b4fee5188bc02e573e6d9ebfa0bd6",
+        "actual_rows": 32,
+        "expected_rows": 32,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000756894",
+      "country_reported": "CA",
+      "native_currency": "USD",
+      "form": "40-F",
+      "accession": "0001193125-26-079253",
+      "filed": "2026-02-27",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 44,
+      "fixture_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+      "cache_blob": "d8601ecc1095d3f14f207cf026f01f344528ce74",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex993.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "B",
+          "name": "BARRICK MINING CORP",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "hold_later_6k",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000756894",
+        "accession": "0001193125-26-079253",
+        "source_ref": "fundamentals/international-staging-20261222",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000756894/0001193125-26-079253.json",
+        "actual_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+        "expected_blob": "c15c6c32ccbc58c5ecbedc0f8b5384c24ae3b6f9",
+        "actual_rows": 44,
+        "expected_rows": 44,
+        "kind": "corrected_stage_branch_later_6K_hold",
+        "receipt_commit": "d5aca8fa75929228beb0312e8613798d27c6883e",
+        "receipt_blob": "6064372cfa1a21e376f1c301fd5429ac5907c683",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": "later_6K"
+    },
+    {
+      "cik": "0000835403",
+      "country_reported": "GB",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0001628280-26-057529",
+      "filed": "2026-08-18",
+      "periods": [
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "candidate_rows": 40,
+      "fixture_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+      "cache_blob": "500f277eb44a58d3aefdec5d47201267f9ca0e68",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/R8.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "DEO",
+          "name": "DIAGEO PLC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000835403",
+        "accession": "0001628280-26-057529",
+        "source_ref": "fefbc06c89006cd43214376905caa32611a030dd",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000835403/0001628280-26-057529.json",
+        "actual_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+        "expected_blob": "6d7c20bd1002d507e10018376c8c6d63cf34fbe3",
+        "actual_rows": 40,
+        "expected_rows": 40,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000889132",
+      "country_reported": "KR",
+      "native_currency": "KRW",
+      "form": "20-F",
+      "accession": "0001193125-26-188766",
+      "filed": "2026-04-29",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 52,
+      "fixture_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+      "cache_blob": "082386eb8e6a2faf4ae1f5884ed84265c25623f5",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/889132/000119312526188766/d26797d20f.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "PKX",
+          "name": "POSCO HOLDINGS INC.",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000889132",
+        "accession": "0001193125-26-188766",
+        "source_ref": "1495c45edfbf299c9a933850c8e688c0aad974a2",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000889132/0001193125-26-188766.json",
+        "actual_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+        "expected_blob": "be0722ee9c131be649a0b3ad4b8dd1329fddc284",
+        "actual_rows": 52,
+        "expected_rows": 52,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0000924613",
+      "country_reported": "FI",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-015034",
+      "filed": "2026-03-05",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 47,
+      "fixture_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+      "cache_blob": "c7a98366cd81906367225100fa15fca7e0f99456",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/nok-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "NOK",
+          "name": "NOKIA CORP",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0000924613",
+        "accession": "0001628280-26-015034",
+        "source_ref": "89a7458bbb01d2da5354b5abe4e63042741db21b",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0000924613/0001628280-26-015034.json",
+        "actual_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+        "expected_blob": "dd42f935fd64be62dddc62a1a0a033907f67cd9a",
+        "actual_rows": 47,
+        "expected_rows": 47,
+        "kind": "original_producer",
+        "receipt_commit": "9e960ff89bc63045fd5a4a620b9abe557780cc82",
+        "receipt_blob": "a1009ad60d45158a54097b2cf0038215aabd5d41",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001033767",
+      "country_reported": "TW",
+      "native_currency": "TWD",
+      "form": "20-F",
+      "accession": "0001193125-26-193757",
+      "filed": "2026-04-30",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 52,
+      "fixture_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+      "cache_blob": "c1c6bd24d5715b020097421f3c6a85a90452d4d7",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1033767/000119312526193757/d91630d20f.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "UMC",
+          "name": "UNITED MICROELECTRONICS CORP",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001033767",
+        "accession": "0001193125-26-193757",
+        "source_ref": "ca51e69fb78648b907b06c739a3ded96d8d01a20",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001033767/0001193125-26-193757.json",
+        "actual_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+        "expected_blob": "926d091ec46e47dad37c05828441b72128f7a8da",
+        "actual_rows": 52,
+        "expected_rows": 52,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001046179",
+      "country_reported": "TW",
+      "native_currency": "TWD",
+      "form": "20-F",
+      "accession": "0001628280-26-025362",
+      "filed": "2026-04-16",
+      "periods": [
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 52,
+      "fixture_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+      "cache_blob": "5f4c8e9af5a7f4a5278e0159ab8ea0cf6cf3a5be",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "TSM",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001046179",
+        "accession": "0001628280-26-025362",
+        "source_ref": "fundamentals/international-staging-20261222",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001046179/0001628280-26-025362.json",
+        "actual_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+        "expected_blob": "480ace6f8b519fc1060bb70fc1817667613f62db",
+        "actual_rows": 52,
+        "expected_rows": 52,
+        "kind": "corrected_stage_branch",
+        "receipt_commit": "d5aca8fa75929228beb0312e8613798d27c6883e",
+        "receipt_blob": "6064372cfa1a21e376f1c301fd5429ac5907c683",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001089113",
+      "country_reported": "GB",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0001089113-26-000010",
+      "filed": "2026-02-26",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 35,
+      "fixture_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+      "cache_blob": "e41743eb29ebddc5b3b629b4b359909dc108c8e1",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R3.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R6.htm",
+        "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/R9.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "HSBC",
+          "name": "HSBC HOLDINGS PLC",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001089113",
+        "accession": "0001089113-26-000010",
+        "source_ref": "4184ed996c07386d6a11ad6de5f10ae944f7f16e",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001089113/0001089113-26-000010.json",
+        "actual_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+        "expected_blob": "3a8bc51ea8399b1058cf3ec3113cefea0b1fdd2a",
+        "actual_rows": 35,
+        "expected_rows": 35,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001140625",
+      "country_reported": "NO",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0001140625-26-000013",
+      "filed": "2026-03-19",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 53,
+      "fixture_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+      "cache_blob": "a79d5dab55a553548f8c651a5909d2791e5d7f2c",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/eqnr-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "EQNR",
+          "name": "EQUINOR ASA",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001140625",
+        "accession": "0001140625-26-000013",
+        "source_ref": "0a427c9302b0ad474cd9fd042d497a334a7f3f0d",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001140625/0001140625-26-000013.json",
+        "actual_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+        "expected_blob": "3a077b1f86644dc4085a3bfcf010773c7223feb8",
+        "actual_rows": 53,
+        "expected_rows": 53,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001306965",
+      "country_reported": "GB",
+      "native_currency": "USD",
+      "form": "20-F",
+      "accession": "0001628280-26-017024",
+      "filed": "2026-03-12",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 59,
+      "fixture_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+      "cache_blob": "38c7f8ccb5767f15b0f8d84ca489a80553405ccf",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "SHEL",
+          "name": "Shell plc",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001306965",
+        "accession": "0001628280-26-017024",
+        "source_ref": "fundamentals/international-staging-20261222",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001306965/0001628280-26-017024.json",
+        "actual_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+        "expected_blob": "d37783ec2c3cdb7d5dee7bdb3059f5d4b597112d",
+        "actual_rows": 59,
+        "expected_rows": 59,
+        "kind": "corrected_stage_branch",
+        "receipt_commit": "d5aca8fa75929228beb0312e8613798d27c6883e",
+        "receipt_blob": "6064372cfa1a21e376f1c301fd5429ac5907c683",
+        "match": true
+      },
+      "retained_review": {
+        "path": "CapitalSignal/validation/2026-12-23-shell-reviewed-fundamentals.json",
+        "commit": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+        "blob": "79cd7d4f27adbd67a2e39ee74abbb042dbed58a3",
+        "reviewed_stage_blob": "de648c3f4758159a4a2774bcb28bdbebf0b8e16f",
+        "rows_reported_matched": 59,
+        "exact_stage_match": false,
+        "status": "stale_stage_pin_requires_reconciliation",
+        "source_digest_verified": false,
+        "admission_approved": false
+      },
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001395064",
+      "country_reported": "JP",
+      "native_currency": "JPY",
+      "form": "20-F",
+      "accession": "0001395064-26-000177",
+      "filed": "2026-06-17",
+      "periods": [
+        "2024-03-31",
+        "2025-03-31",
+        "2026-03-31"
+      ],
+      "candidate_rows": 62,
+      "fixture_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+      "cache_blob": "a4828b5f7c06e67bc88f7eb00223e6ac1d1501a4",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1395064/000139506426000177/tak-20260331.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "TAK",
+          "name": "TAKEDA PHARMACEUTICAL CO LTD",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001395064",
+        "accession": "0001395064-26-000177",
+        "source_ref": "323fc27a7b40573ca4eb1d29c9e64ae95acfe6ab",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001395064/0001395064-26-000177.json",
+        "actual_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+        "expected_blob": "f7d3eee13ce00586afeee86700a1f77c2f64010c",
+        "actual_rows": 62,
+        "expected_rows": 62,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001612042",
+      "country_reported": "DK",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001193125-26-046590",
+      "filed": "2026-02-11",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 54,
+      "fixture_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+      "cache_blob": "842657ce96ebfe9d2ddad1def5c44c2ce20584c8",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1612042/000119312526046590/asnd-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "ASND",
+          "name": "Ascendis Pharma A/S",
+          "exchange": "Nasdaq",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001612042",
+        "accession": "0001193125-26-046590",
+        "source_ref": "4c4d6ab53fb4bc8c5140671cf0f857dcd2d5b948",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001612042/0001193125-26-046590.json",
+        "actual_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+        "expected_blob": "184939cf900b041a8ba72880310c550cb8f06ad9",
+        "actual_rows": 54,
+        "expected_rows": 54,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001639920",
+      "country_reported": "LU",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001628280-26-006874",
+      "filed": "2026-02-10",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 51,
+      "fixture_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+      "cache_blob": "c84e9c57cd24a885bba26b67db86bf923b199e46",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "SPOT",
+          "name": "Spotify Technology S.A.",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001639920",
+        "accession": "0001628280-26-006874",
+        "source_ref": "cbdfada8866fb5213147f1fe948a5958c0f703cc",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001639920/0001628280-26-006874.json",
+        "actual_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+        "expected_blob": "2a4a59d1b9294dfc66c3780902c3d9a2d1d24e6e",
+        "actual_rows": 51,
+        "expected_rows": 51,
+        "kind": "original_producer",
+        "receipt_commit": "3cd1c23c5d115f84c491136fe826bb889d560341",
+        "receipt_blob": "c2b7579e2d52942e38279e44d2a4e5f5b5e938ab",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    },
+    {
+      "cik": "0001648416",
+      "country_reported": "NL",
+      "native_currency": "EUR",
+      "form": "20-F",
+      "accession": "0001648416-26-000024",
+      "filed": "2026-02-19",
+      "periods": [
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "candidate_rows": 58,
+      "fixture_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+      "cache_blob": "2669d3672b7308ddca9c5e1f461f24f3a6ffcdf5",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm"
+      ],
+      "source_url_accession_path_matches": true,
+      "current_aliases": [
+        {
+          "ticker": "RACE",
+          "name": "Ferrari N.V.",
+          "exchange": "NYSE",
+          "mapping_status": "unique_sec_exchange_ticker_match_current"
+        }
+      ],
+      "cache_status": "cached_not_on_unsupported_list",
+      "admission_priority": "source_review_existing_cache_overlap",
+      "canonical_admitted": false,
+      "full_submissions_verified": false,
+      "original_source_digest_verified": false,
+      "stage_provenance": {
+        "cik": "0001648416",
+        "accession": "0001648416-26-000024",
+        "source_ref": "e14a81b37c1f0a84495348a531842dc3e1cc17f7",
+        "path": "CapitalSignal/data/fundamentals_international/staging/0001648416/0001648416-26-000024.json",
+        "actual_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+        "expected_blob": "2b9c25fa73548788893e13365d19378953a7f221",
+        "actual_rows": 58,
+        "expected_rows": 58,
+        "kind": "original_producer",
+        "receipt_commit": "d5aca8fa75929228beb0312e8613798d27c6883e",
+        "receipt_blob": "6064372cfa1a21e376f1c301fd5429ac5907c683",
+        "match": true
+      },
+      "retained_review": null,
+      "disposition": "held_not_admitted",
+      "required_gates": [
+        "original_source_bytes_digest",
+        "complete_submissions_vintage",
+        "independent_semantic_scope_and_raw_overlap",
+        "canonical_sql_admission",
+        "hosted_query_and_rollback"
+      ],
+      "special_hold": null
+    }
+  ],
+  "limitations": [
+    "Not a complete source-capture inventory or actual source byte digest. No new original SEC requests.",
+    "Existing review receipts are rendered source witnesses, not complete chronology or approval; stale Shell receipt must not silently attach to corrected object.",
+    "Cameco and out-of-roster review receipts excluded from denominator; jurisdiction coverage not inferred.",
+    "#84 owns production admission and rollback; Completion Watch owns shared dashboard/registry."
+  ]
+}
