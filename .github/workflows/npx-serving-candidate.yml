@@ -1,0 +1,78 @@
+name: N-PX isolated serving pack candidate
+on:
+  push:
+    branches: ['p3b/npx-governance-read-20261227']
+    paths: ['CapitalSignal/validation/npx-serving-resume.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: npx-partitioned-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/npx_*.py
+            /scripts/npx_voting.sql
+            /scripts/sec_history.py
+            /tests/test_npx_*.py
+            /tests/fixtures/
+            /CapitalSignal/corpgov/
+            /CapitalSignal/validation/npx-serving-resume.json
+            /CapitalSignal/validation/npx-v2-full-independent-acceptance.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check predecessor acceptance and exclusive completed candidate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess
+          base=pathlib.Path('CapitalSignal/validation')
+          cfg=json.loads((base/'npx-serving-resume.json').read_text())
+          assert set(cfg)=={'prior_run_id','prior_release','receipt_sha256'}
+          run=str(cfg['prior_run_id']);tag=cfg['prior_release']
+          assert re.fullmatch(r'[0-9]+',run) and re.fullmatch(r'npx-partition-candidate-'+run+r'-[0-9]+',tag)
+          receipt=base/'npx-v2-full-independent-acceptance.json'
+          assert hashlib.sha256(receipt.read_bytes()).hexdigest()==cfg['receipt_sha256']
+          d=json.loads(receipt.read_text())
+          assert d['partitions_verified']==64 and len(d['per_partition_receipts'])==64 and d['release_tag']==tag
+          assert {r['partition'] for r in d['per_partition_receipts']}==set(range(64))
+          prior=json.loads(subprocess.check_output(['gh','run','view',run,'--json','status,headSha']))
+          assert prior['status']=='completed' and prior['headSha']==d['source_commit']
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('PRIOR_TAG='+tag+'\n')
+          PY
+      - name: Verify scoped data and query regressions
+        run: |
+          python -m unittest discover -s tests -p 'test_npx_*.py' -v
+          node --check CapitalSignal/corpgov/range-client.mjs
+          node --check CapitalSignal/corpgov/range-relay.mjs
+          node --check CapitalSignal/corpgov/research.js
+      - name: Verify predecessor release metadata and publish bounded nonproduction packs
+        run: |
+          set -euo pipefail
+          mkdir -p candidate
+          gh api "repos/$GH_REPO/releases/tags/$PRIOR_TAG" > candidate/predecessor-assets.json
+          TAG="npx-serving-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "N-PX read-only serving candidate $GITHUB_RUN_ID" --notes "Nonproduction immutable range assets from separately read-back accepted predecessor. No hosting or production modification. Independent range/readback and release authorization required."
+          python scripts/npx_serving_release.py --accepted-receipt CapitalSignal/validation/npx-v2-full-independent-acceptance.json --release-metadata candidate/predecessor-assets.json --out candidate --seconds 9000 --spool-budget 6000000000 --release-tag "$TAG"
+          gh release view "$TAG" --json url,assets
+      - name: Retain diagnostics only
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npx-serving-candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate/serving-index.json
+          if-no-files-found: ignore
+          retention-days: 3

@@ -19,6 +19,7 @@ import re
 import npx_range_pack as p
 from npx_voting import cusip_id
 
+PAGE_DIRECTORY_CHUNK=500
 MAX_ROOT_BYTES=256_000
 MAX_BUCKET_RAW_BYTES=4_000_000
 MAX_INDEX_PACK_BYTES=64_000_000
@@ -89,16 +90,31 @@ def build(pack,manifest_path,index,root_path):
     if total!=m["rows"] or last!=m["pack_bytes"] or len(keys)!=m["group_count"]:
         raise ValueError("global pack coverage mismatch")
     root={k:m[k] for k in ("schema","kind","scope","key_field","page_size","partitions","partition_count","source_commit","archive_commit","reader_pins","coverage_by_partition","pack_sha256","pack_bytes","rows","group_count")}
-    root.update({"index_schema":1,"source_manifest_sha256":p.sha(manifest_path),"buckets":{}})
+    root.update({"index_schema":2,"source_manifest_sha256":p.sha(manifest_path),"buckets":{}})
     try:
         with index.open("xb") as out:
-            for bucket,groups in sorted(buckets.items()):
-                raw=p.encode(groups)
-                if len(raw)>MAX_BUCKET_RAW_BYTES:raise ValueError("directory bucket exceeds bounded size")
+            def frame_write(value):
+                raw=p.encode(value)
+                if len(raw)>MAX_BUCKET_RAW_BYTES:raise ValueError("directory frame exceeds bounded size")
                 frame=gzip.compress(raw,compresslevel=6,mtime=0)
                 if out.tell()+len(frame)>MAX_INDEX_PACK_BYTES:raise ValueError("directory pack exceeds bounded size")
-                root["buckets"][bucket]={"offset":out.tell(),"length":len(frame),"sha256":p.digest(frame),"raw_sha256":p.digest(raw),"groups":len(groups)}
+                result={"offset":out.tell(),"length":len(frame),"sha256":p.digest(frame),"raw_sha256":p.digest(raw)}
                 out.write(frame)
+                return result
+            for bucket,groups in sorted(buckets.items()):
+                descriptors=[]
+                for g in groups:
+                    if len(g["pages"])<=PAGE_DIRECTORY_CHUNK:
+                        descriptors.append(g)
+                        continue
+                    # Keep the full hot key addressable without decompressing
+                    # its entire page directory. Each window has its own pin.
+                    chunks=[]
+                    for start in range(0,len(g["pages"]),PAGE_DIRECTORY_CHUNK):
+                        pages=g["pages"][start:start+PAGE_DIRECTORY_CHUNK]
+                        chunks.append({**frame_write(pages),"first_page":start,"pages":len(pages)})
+                    descriptors.append({k:g[k] for k in ("period","id","count")}|{"page_count":len(g["pages"]),"chunks":chunks})
+                root["buckets"][bucket]={**frame_write(descriptors),"groups":len(groups)}
         root["index_bytes"]=index.stat().st_size;root["index_sha256"]=p.sha(index)
         raw=p.encode(root)
         if len(raw)>MAX_ROOT_BYTES:raise ValueError("root exceeds bounded size")
@@ -111,7 +127,7 @@ def root_open(raw,expected_sha):
     if len(raw)>MAX_ROOT_BYTES+1 or p.digest(raw)!=checkhash(expected_sha):
         raise ValueError("root bytes differ from trusted release pin")
     r=json.loads(raw)
-    if r["index_schema"]!=1 or r["partition_count"]!=64 or r["page_size"]!=p.PAGE_SIZE:
+    if r["index_schema"] not in (1,2) or r["partition_count"]!=64 or r["page_size"]!=p.PAGE_SIZE:
         raise ValueError("unsupported directory version")
     if r["kind"] not in p.SUPPORTED.get(r["scope"],set()) or r["key_field"]!=p.SCOPES[r["scope"]]:
         raise ValueError("unsupported route")
@@ -122,25 +138,59 @@ def root_open(raw,expected_sha):
     if len(r["buckets"])>256:raise ValueError("too many index buckets")
     return r
 
-def read_bucket(root,period,key,read_range):
-    bucket=bucket_id(period,key);b=root["buckets"].get(bucket)
-    if b is None:return None
+def directory_frame(root,b,read_range):
     off=checked_int(b["offset"],0,root["index_bytes"]-1)
     length=checked_int(b["length"],1,min(MAX_BUCKET_RAW_BYTES,root["index_bytes"]-off))
     data=read_range("index",off,length)
     if len(data)!=length or p.digest(data)!=checkhash(b["sha256"]):raise ValueError("index range mismatch")
     with gzip.GzipFile(fileobj=io.BytesIO(data),mode="rb") as stream:raw=stream.read(MAX_BUCKET_RAW_BYTES+1)
     if len(raw)>MAX_BUCKET_RAW_BYTES or p.digest(raw)!=checkhash(b["raw_sha256"]):raise ValueError("directory decompression/hash mismatch")
-    groups=json.loads(raw)
+    return json.loads(raw)
+
+def read_bucket(root,period,key,read_range):
+    bucket=bucket_id(period,key);b=root["buckets"].get(bucket)
+    if b is None:return None
+    groups=directory_frame(root,b,read_range)
     if len(groups)!=b["groups"]:raise ValueError("directory bucket group count mismatch")
     seen=set();matched=None
     for g in groups:
-        verify_group(g,root["pack_bytes"])
+        if "chunks" in g:
+            if root["index_schema"]!=2 or not isinstance(g["id"],str) or not g["id"] or len(g["id"])>256:raise ValueError("invalid chunked group")
+            if g["period"] is not None and date.fromisoformat(g["period"]).isoformat()!=g["period"]:raise ValueError("invalid group period")
+            count=checked_int(g["count"],1,100_000_000);n=(count+p.PAGE_SIZE-1)//p.PAGE_SIZE
+            if g["page_count"]!=n or n<=PAGE_DIRECTORY_CHUNK:raise ValueError("invalid chunked page count")
+            next_page=0
+            for chunk in g["chunks"]:
+                if chunk["first_page"]!=next_page or chunk["pages"]!=min(PAGE_DIRECTORY_CHUNK,n-next_page):raise ValueError("invalid chunk directory coverage")
+                next_page+=chunk["pages"]
+                checked_int(chunk["offset"],0,root["index_bytes"]-1)
+                checked_int(chunk["length"],1,min(MAX_BUCKET_RAW_BYTES,root["index_bytes"]-chunk["offset"]))
+                checkhash(chunk["sha256"]);checkhash(chunk["raw_sha256"])
+            if next_page!=n:raise ValueError("incomplete chunk directory")
+        else:verify_group(g,root["pack_bytes"])
         ident=(g["period"],g["id"])
         if bucket_id(*ident)!=bucket or ident in seen:raise ValueError("directory key misroute")
         seen.add(ident)
         if ident==(period,key):matched=g
     return matched
+
+def group_pages(root,g,first,last,read_range):
+    if "pages" in g:return g["pages"][first:last]
+    pages=[]
+    for chunk in g["chunks"]:
+        start=chunk["first_page"];end=start+chunk["pages"]
+        if end<=first or start>=last:continue
+        group=directory_frame(root,chunk,read_range)
+        if len(group)!=chunk["pages"]:raise ValueError("directory chunk count mismatch")
+        prev=None
+        for j,page in enumerate(group):
+            off,length=checkpage(page,root["pack_bytes"])
+            if prev is not None and prev!=off:raise ValueError("noncontiguous chunk pages")
+            if page["rows"]!=min(p.PAGE_SIZE,g["count"]-(start+j)*p.PAGE_SIZE):raise ValueError("chunk page row count mismatch")
+            prev=off+length
+        pages.extend(group[max(first,start)-start:min(last,end)-start])
+    if len(pages)!=last-first:raise ValueError("requested directory page missing")
+    return pages
 
 def query(root,period,key,read_range,limit=100,offset=0):
     """Exact primary key, bounded pagination. No implicit whole-market queries."""
@@ -173,17 +223,17 @@ def query(root,period,key,read_range,limit=100,offset=0):
         if skip>=g["count"]:skip-=g["count"];continue
         wanted=min(limit-len(rows),g["count"]-skip)
         if not wanted:break
-        first=skip//p.PAGE_SIZE;last=min(len(g["pages"]),(skip+wanted+p.PAGE_SIZE-1)//p.PAGE_SIZE)
+        first=skip//p.PAGE_SIZE;last=min((g["count"]+p.PAGE_SIZE-1)//p.PAGE_SIZE,(skip+wanted+p.PAGE_SIZE-1)//p.PAGE_SIZE)
         chunk=[]
-        for page in g["pages"][first:last]:
+        for page in group_pages(root,g,first,last,read_range):
             transfer+=page["length"]
             if transfer>MAX_REQUEST_BYTES:raise ValueError("requested bounded page transfer too large")
             data=read_range("data",page["offset"],page["length"])
             chunk.extend(p.decode_frame(data,page,r,key,root["key_field"]))
         rows.extend(chunk[skip%p.PAGE_SIZE:skip%p.PAGE_SIZE+wanted]);skip=0
     if len(rows)!=max(0,min(limit,total-offset)):raise ValueError("paged result count mismatch")
-    if root["kind"]=="proposals" and scope=="topic":
-        for row in rows:row.pop("category")
+    if root["kind"]=="proposals":
+        for row in rows:row.pop("category",None);row.pop("topic_memberships",None)
     return {"kind":root["kind"],"report_period":period,"scope":("Calendar filing ledger; unknown report periods not inferred" if root["kind"]=="filings" else "Verified annual-gated N-PX primary scope; partial data is not all shareholder votes"),
             "security_id":key if scope=="security" else None,"reporting_investor_id":key if scope=="investor" else None,"topic":key if scope=="topic" else None,
             "partitions_available":len(parts),"partitions_required":len(req),"coverage":counts,

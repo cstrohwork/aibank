@@ -28,7 +28,9 @@ def route(kind,scope):
     if kind not in p.SUPPORTED.get(scope,set()):raise ValueError("unsupported route")
     table,sort=TABLES[kind];field=p.SCOPES[scope]
     source=("SELECT p.*,c.category AS category FROM proposal p JOIN category c USING(accession,ordinal)"
-            if kind=="proposals" and scope=="topic" else f"SELECT * FROM {table}")
+            if kind=="proposals" and scope=="topic" else
+            "SELECT p.*,(SELECT json_group_array(category) FROM (SELECT category FROM category c WHERE c.accession=p.accession AND c.ordinal=p.ordinal ORDER BY category)) AS topic_memberships FROM proposal p"
+            if kind=="proposals" else f"SELECT * FROM {table}")
     columns=list(dict.fromkeys(["report_period",field,*sort]))
     numeric={"ordinal","split_ordinal"}
     order=", ".join("COALESCE("+c+",-1)" if c in numeric else "COALESCE("+c+",'')" for c in columns)

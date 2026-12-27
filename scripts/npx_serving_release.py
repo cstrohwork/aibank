@@ -18,11 +18,10 @@ import time
 import npx_range_pack as p
 import npx_range_index as i
 import npx_range_spool as s
+import npx_search_pack as search
 from npx_checkpoint_readback import retrieve
 
-ROUTES=(("proposals","security"),("proposals","investor"),("proposals","topic"),
-        ("security","security"),("investor","investor"),("topic","topic"),
-        ("classifications","security"),("activism","security"),("filings","investor"))
+ROUTES=tuple((kind,scope) for scope in sorted(p.SUPPORTED) for kind in sorted(p.SUPPORTED[scope]))
 MAX_READER_BYTES=3_000_000_000
 
 def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag=None):
@@ -38,6 +37,7 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
     pins={n:r["reader_database_sha256"] for n,r in parts.items()}
     deadline=time.monotonic()+seconds;spools=out/"spools";spools.mkdir(exist_ok=True)
     total_spool=0
+    directory=search.open_stage(out/"search-stage.sqlite")
     for n in range(64):
         if time.monotonic()>=deadline or shutil.disk_usage(out).free<s.MIN_FREE:raise ValueError("bounded serving preparation stopped; predecessor preserved")
         r=parts[n];stem=f"npx-read-p{n:02d}"
@@ -60,12 +60,13 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
                     if dst.tell()>MAX_READER_BYTES or (dst.tell()%(32*1024*1024)==0 and shutil.disk_usage(out).free<s.MIN_FREE):
                         raise ValueError("bounded decompressed reader storage exceeded")
             if p.sha(db)!=pins[n]:raise ValueError("decompressed reader differs from acceptance")
+            search.stage(db,directory)
             for kind,scope in ROUTES:
                 if time.monotonic()>=deadline:raise ValueError("bounded stage deadline exceeded")
                 spool=s.stage(db,d,kind,scope,spools);total_spool+=spool["gzip_bytes"]
                 if total_spool>spool_budget:raise ValueError("total spool budget exceeded")
             print(json.dumps({"partition":n,"reader_sha256":pins[n],"spool_bytes_total":total_spool}),flush=True)
-    result={"schema":1,"scope":"Nonproduction, exact primary-scope range packs; compound filters and hosted access require separate acceptance",
+    result={"schema":1,"scope":"Nonproduction range packs; hosted access and bounded compound queries require separate acceptance",
             "predecessor_release":tag,"predecessor_receipt_sha256":p.sha(receipt),
             "source_commit":source["source_commit"],"archive_commit":source["archive_commit"],"partitions":64,"reader_pins":{str(k):v for k,v in pins.items()},
             "spool_bytes":total_spool,"routes":[]}
@@ -84,6 +85,12 @@ def run(receipt,metadata,out,seconds=5400,spool_budget=6_000_000_000,release_tag
         # only temporary route-specific spools are deleted after bounded pack.
         for f in spools.glob(f"{kind}-{scope}-p*.jsonl.*"):f.unlink()
         print(json.dumps(desc),flush=True)
+    search_data=out/"npx-search.bin";search_root=out/"npx-search.root.json"
+    search_manifest=search.build(directory,search_data,search_root,source["source_commit"],source["archive_commit"],list(pins))
+    directory.close()
+    result["search"]={"rows":search_manifest["rows"],"root_sha256":p.sha(search_root),
+        "assets":[{"name":f.name,"sha256":p.sha(f),"bytes":f.stat().st_size} for f in (search_data,search_root)]}
+    if release_tag:subprocess.run(["gh","release","upload",release_tag,str(search_data),str(search_root)],check=True)
     index=out/"serving-index.json"
     with index.open("xb") as f:f.write(p.encode(result)+b"\n")
     if release_tag:subprocess.run(["gh","release","upload",release_tag,str(index)],check=True)

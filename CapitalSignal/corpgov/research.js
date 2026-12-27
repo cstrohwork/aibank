@@ -11,6 +11,51 @@ const sourceLink=r=>{
   return element("span",val(r.accession));
 };
 let current=null,params=null,request=0;
+const rangeReady=(async()=>{
+ const {RELEASE_PIN}=await import("./range-release-pin.mjs");
+ if(RELEASE_PIN===null)return null; // loopback preview only
+ const {createRangeClient,assetTransport}=await import("./range-client.mjs");
+ const read=assetTransport();
+ const bytes=await read("serving-index.json",0,RELEASE_PIN.bytes,RELEASE_PIN.bytes);
+ return createRangeClient(bytes,RELEASE_PIN.sha256,read);
+})();
+rangeReady.catch(()=>{});
+async function queryResult(p){
+ const client=await rangeReady;
+ if(client){const a=Object.fromEntries(p);a.limit=Number(a.limit||100);a.offset=Number(a.offset||0);return client.query(a);}
+ const response=await fetch("/api/npx/v1/query?"+p.toString(),{credentials:"same-origin"});
+ if(!response.ok)throw Error("Query unavailable. Check the reporting period, CUSIP, CIK or category and verified data access.");
+ return response.json();
+}
+async function searchResult(kind,q){
+ const client=await rangeReady;
+ if(client)return client.search(kind,q,20);
+ const r=await fetch("/api/npx/v1/search?"+new URLSearchParams({kind,q,limit:"20"}),{credentials:"same-origin"});
+ if(!r.ok)throw Error("Search unavailable");return r.json();
+}
+function safeCSV(v){
+ let s=v==null?"":String(v);
+ if(typeof v==="string"&&(/^[\t\r\n]/.test(s)||/^[=+@-]/.test(s.trimStart())))s="'"+s;
+ return '"'+s.replaceAll('"','""')+'"';
+}
+async function boundedExport(client,p){
+ const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0;
+ for(;;){
+   const d=await client.query({...args,offset,limit:500});
+   if(total===null)total=d.total_observed_rows;
+   if(total!==d.total_observed_rows||!total||total>10000)throw Error("Filtered export must include 1–10,000 observed rows in a pinned generation.");
+   const ctx={_report_period:d.report_period,_partitions_available:d.partitions_available,_partitions_required:d.partitions_required,
+     _processing_coverage_complete:d.processing_coverage_complete,_held_error_accessions:d.coverage.held_error_accessions,
+     _annual_gate_excluded_proposals:d.coverage.annual_gate_excluded_proposals,
+     _source_commit:client.index.source_commit,_archive_commit:client.index.archive_commit,_scope:d.scope};
+   if(fields===null){fields=[...Object.keys(ctx),...Object.keys(d.rows[0])];lines.push(fields.map(safeCSV).join(","));}
+   for(const row of d.rows){const values={...ctx,...row},line=fields.map(k=>safeCSV(values[k])).join(",");
+     bytes+=new TextEncoder().encode(line).length+2;if(bytes>24000000)throw Error("Filtered export exceeds bounded size; narrow the scope.");lines.push(line);}
+   if(d.next_offset==null)break;offset=d.next_offset;
+ }
+ if(lines.length!==total+1)throw Error("Export row count mismatch");
+ return new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+}
 const common=[["Issuer","issuer_name",val],["Reporting investor","filer_name",val],["Report type","report_type",val]];
 const metrics=[["Against proposal","against_proposal_rate",percent],["Against management","against_management_rate",percent],
  ["Management alignment","management_alignment_rate",percent],["Management coverage","management_alignment_coverage",percent],
@@ -66,9 +111,7 @@ async function load(offset=0){
  if(!params)return;
  const ticket=++request;params.set("offset",String(offset));$("status").textContent="Loading verified voting records…";
  $("prev").disabled=$("next").disabled=$("csv").disabled=$("full-csv").disabled=true;
- try{const response=await fetch("/api/npx/v1/query?"+params.toString(),{credentials:"same-origin"});
-   if(!response.ok)throw Error("Query unavailable. Check the reporting period, CUSIP, CIK or category and verified data access.");
-   const d=await response.json();if(ticket!==request)return;render(d);
+ try{const d=await queryResult(params);if(ticket!==request)return;render(d);
  }catch(e){if(ticket!==request)return;current=null;$("results").replaceChildren();$("pages").textContent="";$("status").textContent=e.message;$("coverage").textContent="No verified result available; missing data is not zero.";}
 }
 $("kind").addEventListener("change",()=>{const kind=$("kind").value;$("security").disabled=kind==="investor"||kind==="filings";$("topic").disabled=kind!=="topic"&&kind!=="proposals";});
@@ -80,9 +123,7 @@ for(const [id,kind] of [["security","security"],["investor","investor"],["topic"
     if(q.length<2||q.length>80){$(id+"-list").replaceChildren();return;}
     lookupTimers[id]=setTimeout(async()=>{
       try {
-        const r=await fetch("/api/npx/v1/search?"+new URLSearchParams({kind,q,limit:"20"}),{credentials:"same-origin"});
-        if(!r.ok||ticket!==generation)return;
-        const d=await r.json();if(ticket!==generation)return;
+        const d=await searchResult(kind,q);if(ticket!==generation)return;
         const opts=d.rows.map(x=>{const o=element("option");o.value=kind==="security"?x.id.replace(/^cusip:/,""):kind==="investor"?x.id.replace(/^cik:/,""):x.id;o.label=x.label;return o;});
         $(id+"-list").replaceChildren(...opts);
       }catch(_){if(ticket===generation)$(id+"-list").replaceChildren();}
@@ -105,9 +146,11 @@ $("full-csv").addEventListener("click",async()=>{
  const p=new URLSearchParams(params);p.delete("limit");p.delete("offset");
  $("full-csv").disabled=true;
  try {
-   const r=await fetch("/api/npx/v1/export.csv?"+p.toString(),{credentials:"same-origin"});
-   if(!r.ok){const d=await r.json();throw Error(d.error||"Filtered export unavailable");}
-   const url=URL.createObjectURL(await r.blob());const a=element("a");a.href=url;a.download="npx-filtered.csv";a.click();URL.revokeObjectURL(url);
+   const client=await rangeReady;let blob;
+   if(client)blob=await boundedExport(client,p);
+   else {const r=await fetch("/api/npx/v1/export.csv?"+p.toString(),{credentials:"same-origin"});
+     if(!r.ok){const d=await r.json();throw Error(d.error||"Filtered export unavailable");}blob=await r.blob();}
+   const url=URL.createObjectURL(blob);const a=element("a");a.href=url;a.download="npx-filtered.csv";a.click();URL.revokeObjectURL(url);
  }catch(e){$("status").textContent=e.message;}
  finally{$("full-csv").disabled=!current||current.total_observed_rows>10000;}
 });

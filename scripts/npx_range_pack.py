@@ -43,7 +43,9 @@ def build(models, kind, scope, output):
     if output.exists() or manifest_path.exists():raise ValueError("pack output already exists")
     table,sort=TABLES[kind];field=SCOPES[scope]
     source=("SELECT p.*,c.category AS category FROM proposal p JOIN category c USING(accession,ordinal)"
-            if kind=="proposals" and scope=="topic" else f"SELECT * FROM {table}")
+            if kind=="proposals" and scope=="topic" else
+            "SELECT p.*,(SELECT json_group_array(category) FROM (SELECT category FROM category c WHERE c.accession=p.accession AND c.ordinal=p.ordinal ORDER BY category)) AS topic_memberships FROM proposal p"
+            if kind=="proposals" else f"SELECT * FROM {table}")
     if kind=="filings" and any(d["schema_version"]<2 for _,d in models.values()):
         raise ValueError("filing ledger unavailable")
     columns=list(dict.fromkeys(["report_period",field,*sort]))
@@ -105,6 +107,8 @@ def local_read(pack,manifest,period,key):
         for page in g["pages"]:
             src.seek(page["offset"]);rows.extend(decode_frame(src.read(page["length"]),page,period,key,manifest["key_field"]))
     if len(rows)!=g["count"]:raise ValueError("group count mismatch")
+    if manifest["kind"]=="proposals":
+        for row in rows:row.pop("topic_memberships",None);row.pop("category",None)
     return rows
 
 def main():

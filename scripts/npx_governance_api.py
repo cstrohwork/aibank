@@ -15,8 +15,10 @@ from npx_governance_read_model import validate_models,query,search_directory
 
 ROUTES={"/":"research.html","/CapitalSignal/corpgov/research.html":"research.html",
         "/CapitalSignal/corpgov/research.js":"research.js","/CapitalSignal/corpgov/research.css":"research.css",
-        "/CapitalSignal/corpgov/opposition.css":"opposition.css"}
-MIME={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8"}
+        "/CapitalSignal/corpgov/opposition.css":"opposition.css",
+        "/CapitalSignal/corpgov/range-release-pin.mjs":"range-release-pin.mjs",
+        "/CapitalSignal/corpgov/range-client.mjs":"range-client.mjs"}
+MIME={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".mjs":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8"}
 
 MAX_EXPORT_ROWS=10_000
 MAX_EXPORT_BYTES=24_000_000

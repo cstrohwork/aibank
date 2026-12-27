@@ -37,6 +37,30 @@ class RangeIndexTest(unittest.TestCase):
         d=index.query(self.r,"2025-06-30","cusip:67066G104",self.fetch)
         self.assertEqual(d["rows"],[]);self.assertFalse(d["processing_coverage_complete"])
         self.assertEqual(d["partitions_required"],64)
+    def test_hot_key_directory_chunk_pagination(self):
+        # Synthetic directory-only census: >500 pages, one pinned byte per
+        # descriptor. This tests addressing and pin checks, not ballot data.
+        import json
+        data=self.case.root/"hot.bin";manifest=data.with_suffix(".json")
+        directory=data.with_suffix(".idx");root=data.with_suffix(".root.json")
+        n=502;data.write_bytes(b"x"*n)
+        m=json.loads(self.data.with_suffix(".json").read_text())
+        m.update({"rows":n*pack.PAGE_SIZE,"group_count":1,"pack_bytes":n,"pack_sha256":pack.sha(data),
+                  "groups":[{"period":"2026-06-30","id":"cusip:67066G104","count":n*pack.PAGE_SIZE,
+                    "pages":[{"offset":j,"length":1,"sha256":pack.digest(b"x"),"raw_sha256":pack.digest(b"x"),"rows":pack.PAGE_SIZE} for j in range(n)]}]})
+        manifest.write_bytes(pack.encode(m))
+        index.build(data,manifest,directory,root)
+        opened=index.root_open(root.read_bytes(),pack.sha(root))
+        calls=[];read=index.local_range(data,directory)
+        def fetch(asset,off,length):
+            calls.append((asset,off,length));return read(asset,off,length)
+        group=index.read_bucket(opened,"2026-06-30","cusip:67066G104",fetch)
+        self.assertEqual(group["page_count"],502)
+        pages=index.group_pages(opened,group,499,502,fetch)
+        self.assertEqual([p["offset"] for p in pages],[499,500,501])
+        self.assertEqual(len(calls),3) # bucket and two independently pinned windows
+        with self.assertRaises(ValueError):
+            index.group_pages(opened,group,500,502,lambda a,o,l:b"q"*l)
     def test_topic_proposal_and_investor_ledger(self):
         # Topic membership does not duplicate or modify the returned ballot row.
         topic=read.query(self.case.models,"topic","2026-06-30",security="cusip:67066G104")["rows"][0]["category"]

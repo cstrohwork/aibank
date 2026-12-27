@@ -297,9 +297,10 @@ def search_directory(models,kind,prefix,limit=20):
             # Indexed prefix; parameterized literal wildcard escaping. No fuzzy
             # identity mapping, no list of unverified ticker synonyms.
             rows=db.execute("""SELECT entity_id,label FROM entity_directory
-              WHERE entity_type=? AND label LIKE ? ESCAPE '!' ORDER BY label COLLATE NOCASE,entity_id LIMIT ?""",(kind,literal,limit))
+              WHERE entity_type=? AND label LIKE ? ESCAPE '!' ORDER BY label COLLATE NOCASE,entity_id,label LIMIT ?""",(kind,literal,limit))
             candidates.update(rows)
-    ordered=sorted(candidates,key=lambda x:(x[1].casefold(),x[0]))[:limit]
+    fold=lambda x:x.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"))
+    ordered=sorted(candidates,key=lambda x:(fold(x[1]),x[0],x[1]))[:limit]
     return {"kind":kind,"partitions_available":len(models),"partitions_required":PARTITIONS,
             "scope":"Exact as-filed names in available CIK shards; results may be partial; no identity roll-up",
             "rows":[{"id":a,"label":b} for a,b in ordered]}
