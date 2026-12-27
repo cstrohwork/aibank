@@ -111,6 +111,94 @@ class ReviewGenerationTests(unittest.TestCase):
                     "b" * 40, "d" * 64, self.target)
             self.assertFalse(self.target.exists())
 
+    def test_retention_generation_and_sql_count_metadata(self):
+        # Execute the exact workflow gates against the API's generation shape.
+        # Coherent edits to both manifests and snapshot must not bypass count types.
+        import copy
+        import textwrap
+        workflow = (pathlib.Path(__file__).resolve().parents[1] /
+                    ".github/workflows/publish-fundamentals-read-model.yml").read_text()
+        start = workflow.index("          generation_fields = ")
+        end = workflow.index("          transport_keys = ", start)
+        gate = compile(textwrap.dedent(workflow[start:end]), "<generation gate>", "exec")
+        parser_start = workflow.index("          def strict_json(data):")
+        parser_end = workflow.index("          original, candidate = ", parser_start)
+        parser = {"json": json}
+        exec(compile(textwrap.dedent(workflow[parser_start:parser_end]),
+                     "<retention JSON parser>", "exec"), parser)
+        generation = dict(self.generation, published_at="2026-12-26T00:00:00+00:00",
+                          normalization_version="test", cache_issuer_denominator=4,
+                          counts={"issuers": 4, "stored_facts": 120,
+                                  "stored_statements": 24, "stored_market_inputs": 0,
+                                  "stored_archived_facts": 0}, scope="cache")
+        raw = {"generation": generation, "selected_issuer_count": 4,
+               "issuers": [{"cik": cik} for cik in self.ciks]}
+        snapshot = dict(generation, database="fundamentals-" + generation["sha256"] + ".sqlite",
+                        bytes=100, previous_database=None)
+
+        def require(condition, message):
+            if not condition:
+                raise RuntimeError(message)
+
+        def verify(original, candidate, current):
+            # Re-encode all three mutated documents, just as the workflow reads them.
+            original, candidate, current = [parser["strict_json"](transport.encoded(v))
+                                            for v in (original, candidate, current)]
+            exec(gate, dict(original=original, candidate=candidate, snapshot=current,
+                            digest=generation["sha256"], revision=generation["source_revision"],
+                            require=require, same_json=parser["same_json"]))
+
+        verify(raw, raw, snapshot)
+        for key, replacement in (("cache_issuer_denominator", 4.0),
+                                 ("cache_issuer_denominator", 0),
+                                 ("cache_issuer_denominator", True)):
+            mutated, current = copy.deepcopy(raw), copy.deepcopy(snapshot)
+            mutated["generation"][key] = current[key] = replacement
+            with self.assertRaisesRegex(RuntimeError, "review coverage differs"):
+                verify(mutated, mutated, current)
+        for key, replacement in (("issuers", 4.0), ("stored_facts", 120.0),
+                                 ("stored_market_inputs", False), ("stored_statements", -1)):
+            mutated, current = copy.deepcopy(raw), copy.deepcopy(snapshot)
+            mutated["generation"]["counts"][key] = current["counts"][key] = replacement
+            with self.assertRaisesRegex(RuntimeError, "review coverage differs"):
+                verify(mutated, mutated, current)
+        mutated = copy.deepcopy(raw)
+        mutated["selected_issuer_count"] = 4.0
+        with self.assertRaisesRegex(RuntimeError, "review coverage differs"):
+            verify(mutated, mutated, snapshot)
+        for key, replacement in (("scope", "other"), ("published_at", "2026-12-27"),
+                                 ("normalization_version", "other")):
+            current = dict(snapshot, **{key: replacement})
+            with self.assertRaisesRegex(RuntimeError, "generations differ"):
+                verify(raw, raw, current)
+        current = copy.deepcopy(snapshot)
+        current["counts"]["stored_facts"] = 121
+        with self.assertRaisesRegex(RuntimeError, "generations differ"):
+            verify(raw, raw, current)
+        current = copy.deepcopy(snapshot)
+        mutated = copy.deepcopy(raw)
+        current["counts"].pop("stored_facts")
+        mutated["generation"]["counts"].pop("stored_facts")
+        with self.assertRaisesRegex(RuntimeError, "review coverage differs"):
+            verify(mutated, mutated, current)
+
+        start = workflow.index("          require(same_json(sql_manifest['database'],")
+        end = workflow.index("          receipt = ", start)
+        package_gate = compile(textwrap.dedent(workflow[start:end]), "<package gate>", "exec")
+        identity = {k:v for k,v in snapshot.items() if k not in ("published_at", "previous_database")}
+        pin = "d" * 64
+        def check_package(database, fingerprint=pin):
+            exec(package_gate, dict(sql_manifest={"database": database,
+                                                   "source_input_fingerprint": fingerprint},
+                                    snapshot=snapshot, pin=pin, require=require,
+                                    same_json=parser["same_json"]))
+        check_package(identity)
+        for key, replacement in (("bytes", 100.0), ("scope", "other")):
+            with self.assertRaisesRegex(RuntimeError, "offline SQL package differs"):
+                check_package(dict(identity, **{key: replacement}))
+        with self.assertRaisesRegex(RuntimeError, "offline SQL package differs"):
+            check_package(identity, "e" * 64)
+
     def test_retention_gate_rejects_rehashed_wrong_inflated_bytes(self):
         # Exercise the exact retention verification block from the workflow;
         # no upload, network, SQL packaging, or release approval.

@@ -118,14 +118,23 @@ jobs:
                   'not an unapproved verified review')
           require(original['source_input_fingerprint'] == candidate['source_input_fingerprint'] == pin,
                   'review and raw source fingerprint differ')
+          generation_fields = ('sha256', 'source_revision', 'published_at',
+                               'normalization_version', 'cache_issuer_denominator', 'counts', 'scope')
           require(same_json(original['generation'], candidate['generation']) and
-                  candidate['generation']['sha256'] == digest and
-                  candidate['generation']['source_revision'] == snapshot['source_revision'] == revision,
+                  same_json(candidate['generation'], {k:snapshot[k] for k in generation_fields}) and
+                  snapshot['sha256'] == digest and snapshot['source_revision'] == revision,
                   'review, raw and SQL generations differ')
           rows = candidate['issuers']
-          require(len(rows) == len(original['issuers']) == candidate['selected_issuer_count'] ==
-                  snapshot['cache_issuer_denominator'] == snapshot['counts']['issuers'],
-                  'review coverage differs')
+          count_fields = {'issuers', 'stored_facts', 'stored_statements',
+                          'stored_market_inputs', 'stored_archived_facts'}
+          require(type(snapshot['counts']) is dict and set(snapshot['counts']) == count_fields and
+                  all(type(v) is int and v >= 0 for v in snapshot['counts'].values()) and
+                  all(type(v) is int and v > 0 for v in
+                      (original['selected_issuer_count'], candidate['selected_issuer_count'],
+                       snapshot['cache_issuer_denominator'], snapshot['counts']['issuers'])) and
+                  len(rows) == len(original['issuers']) == original['selected_issuer_count'] ==
+                  candidate['selected_issuer_count'] == snapshot['cache_issuer_denominator'] ==
+                  snapshot['counts']['issuers'], 'review coverage differs')
           transport_keys = {'transport_file','transport_bytes','transport_sha256','transport_encoding'}
           # The retained manifest may add exactly the transport declaration
           # and per-issuer transport fields, but may not rewrite raw metadata.
@@ -180,8 +189,9 @@ jobs:
           sql = retained / 'sql'
           sql.mkdir()
           sql_manifest = package(db, sql, pin)
-          require(sql_manifest['database']['sha256'] == digest and
-                  sql_manifest['database']['source_revision'] == revision,
+          require(same_json(sql_manifest['database'],
+                            {k:v for k,v in snapshot.items() if k not in ('published_at','previous_database')}) and
+                  sql_manifest['source_input_fingerprint'] == pin,
                   'offline SQL package differs')
           receipt = {'publication_allowed':False,'payload_retention':'runner_local_only',
                      'source_input_fingerprint':pin,
