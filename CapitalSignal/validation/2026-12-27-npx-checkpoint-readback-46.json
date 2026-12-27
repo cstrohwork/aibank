@@ -1,0 +1,1775 @@
+{
+  "verified_at": "2026-12-27T16:02:51.079602+00:00",
+  "scope": "Independent readback of actual published candidate bytes, not a complete or promoted release",
+  "candidate_commit": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+  "archive_commit": "2f164f6e524e166c1359d4d034ffef931f473c2d",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "workflow_run": "https://github.com/cstrohwork/aibank/actions/runs/52129888575",
+  "workflow_job": "https://github.com/cstrohwork/aibank/actions/runs/52129888575/job/161193985906",
+  "release": "https://github.com/cstrohwork/aibank/releases/tag/npx-partition-candidate-52129888575-1",
+  "workflow_status": "in_progress at step 7 at last independently read job",
+  "rollup": {
+    "partitions": 46,
+    "partition_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "sqlite_counts": {
+      "archive_inventory": 8849,
+      "filings": 7849,
+      "proposals": 11531364,
+      "vote_splits": 11347964,
+      "proposal_series": 10273987,
+      "proposal_categories": 11895685,
+      "annual_votes": 4351142,
+      "ingestion_errors": 972
+    },
+    "baseline_exact": {
+      "filings": 64,
+      "proposals": 126656,
+      "vote_splits": 123993,
+      "proposal_categories": 128606,
+      "proposal_series": 111664,
+      "proposal_managers": 0,
+      "ingestion_errors": 3
+    },
+    "archived": 8821,
+    "unarchived": 28,
+    "unattempted_archived": 0,
+    "held_error_accessions": 972
+  },
+  "filing_states": {
+    "notice": 4322,
+    "parsed": 3523,
+    "review": 4
+  },
+  "error_classes": {
+    "archive_oversize_transport": 682,
+    "source_share_reconciliation": 286,
+    "source_missing_or_invalid_fields": 4
+  },
+  "issuer_as_filed_probes": {
+    "NVDA": 20870,
+    "KDP": 5348
+  },
+  "vote_metric_coverage": {
+    "missing_vote_detail": 66727,
+    "reconciled": 11153481,
+    "unresolved_direction": 25150,
+    "zero_voted": 286006
+  },
+  "reporting_year_and_type": [
+    [
+      "2024",
+      "FUND VOTING REPORT",
+      73442
+    ],
+    [
+      "2024",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      17783
+    ],
+    [
+      "2025",
+      "FUND VOTING REPORT",
+      1851
+    ],
+    [
+      "2025",
+      "INSTITUTIONAL MANAGER COMBINATION REPORT",
+      70
+    ],
+    [
+      "2025",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      15122
+    ],
+    [
+      "2026",
+      "FUND VOTING REPORT",
+      10374888
+    ],
+    [
+      "2026",
+      "INSTITUTIONAL MANAGER COMBINATION REPORT",
+      38643
+    ],
+    [
+      "2026",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      1009565
+    ]
+  ],
+  "eligible_denominator_proposals": 0,
+  "latest_shared_archive_comparison": {
+    "pin": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+    "discovered": 12306,
+    "archived": 12267,
+    "missing": 39,
+    "new_accessions": 0,
+    "lost_accessions": 0,
+    "digest_conflicts": 0,
+    "newly_archived": 0,
+    "remaining_gaps": {
+      "N-PX": 36,
+      "N-PX/A": 3
+    }
+  },
+  "verification": "Read every manifest and gzip asset, separately SHA-256 verify both release bytes and decompressed SQLite, PRAGMA quick_check/foreign_key_check, each table count and classification/error/issuer probe, CIK isolation, and exact baseline-row EXCEPT for each table in the corresponding shard. Baseline independently downloaded and hashed, 107 filings, 619817 proposals, 660390 splits, 3 errors.",
+  "partitions": [
+    {
+      "partition": 0,
+      "manifest_sha256": "fbbf1a88ac26c20763e17d29ffe4e058ecb88f4f42e586167f2e7084e7266742",
+      "gzip_sha256": "9db5dbf741e50dbb8680fd6fa5af4da5fc2766fb03464eb367fcd7226c416574",
+      "database_sha256": "e948d4f84b52fb800164a2c550e0009f46d428fef26db2ac081e2266d58d705e",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 195,
+        "filings": 180,
+        "proposals": 211766,
+        "vote_splits": 198583,
+        "proposal_series": 178987,
+        "proposal_categories": 219608,
+        "annual_votes": 103430,
+        "ingestion_errors": 15
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 195,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 15,
+      "issuer_probe": {
+        "NVDA": 511,
+        "KDP": 148
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 1,
+      "manifest_sha256": "dbbdac00b7e6bce257970349297ca5432035b9f0198c525d6560233853962bb9",
+      "gzip_sha256": "21686e9ff50be649615f5a10f92746e332f580bc16394661d0c6c2df0e7dcc61",
+      "database_sha256": "9d4e778da39a0bb5e4750c5d1e41c1bda0e91ad541a559c913564541c3a10ffa",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 189,
+        "filings": 161,
+        "proposals": 190564,
+        "vote_splits": 187036,
+        "proposal_series": 173228,
+        "proposal_categories": 197728,
+        "annual_votes": 146354,
+        "ingestion_errors": 28
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 189,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 28,
+      "issuer_probe": {
+        "NVDA": 372,
+        "KDP": 32
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 2,
+      "manifest_sha256": "12b7c557c60b28192f2dc482279d1ef52978de2cf593b527c5733e5ee0239634",
+      "gzip_sha256": "604b3c672c63a9e83c69f8e1e8cf4ed0cc82356206657de3f8cf4ca6581c88cd",
+      "database_sha256": "58e40d410da19bb3943d830c4025e9b47137a7f752e5eea0d25790eab24c5818",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 179,
+        "filings": 160,
+        "proposals": 308225,
+        "vote_splits": 386663,
+        "proposal_series": 290260,
+        "proposal_categories": 315134,
+        "annual_votes": 36871,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 179,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 516,
+        "KDP": 198
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 3,
+      "manifest_sha256": "68a0556b6837e45d94b45c6415ce7b928d8b3145e94679cc821d2248eb76af0a",
+      "gzip_sha256": "23b80cbc359238b9828037cbb5e51117fc4e4db3a43262d035080fe20ceeb51a",
+      "database_sha256": "299f7d3374471da01e25ead3b72166cba74252e49c5459673d2f2ee3414d79ce",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 192,
+        "filings": 164,
+        "proposals": 83467,
+        "vote_splits": 83359,
+        "proposal_series": 54099,
+        "proposal_categories": 85324,
+        "annual_votes": 82027,
+        "ingestion_errors": 25
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 189,
+      "unarchived": 3,
+      "unattempted_archived": 0,
+      "held_error_accessions": 25,
+      "issuer_probe": {
+        "NVDA": 357,
+        "KDP": 92
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 4,
+      "manifest_sha256": "4d4ba18c36ac4ca7b9e0f99611c6f96d9113e307e71be9d897f465da63710820",
+      "gzip_sha256": "3ebb3bc1ec5fd8a2c9e3f02f2ccf851cbef3cafa644af3c5274f1beab8f65a68",
+      "database_sha256": "c06c92572f3954c135f0333ec404990a628548537b153845818168564ebb97b2",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 254,
+        "filings": 236,
+        "proposals": 243176,
+        "vote_splits": 251554,
+        "proposal_series": 201186,
+        "proposal_categories": 247312,
+        "annual_votes": 103451,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 254,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 1078,
+        "KDP": 179
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 5,
+      "manifest_sha256": "90d96d4476ffc0d4cbab41f3b4b17ac4572899ee5f82c2761908c2db74795e47",
+      "gzip_sha256": "b91faac620db859b8a4e6a289f2bf9b014ee4da60336c97db5e565707c5e01c2",
+      "database_sha256": "f797d414707215db97093689499a4d1c5dfd9a2f745193275f748301b7dd5ecf",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 202,
+        "filings": 182,
+        "proposals": 199276,
+        "vote_splits": 186268,
+        "proposal_series": 166348,
+        "proposal_categories": 204972,
+        "annual_votes": 83144,
+        "ingestion_errors": 20
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 202,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 20,
+      "issuer_probe": {
+        "NVDA": 468,
+        "KDP": 168
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 6,
+      "manifest_sha256": "5675fd4c7a2b6754e791f251e0dbbe1e0dfbf6406af72133a147a5e43594323b",
+      "gzip_sha256": "4f31d2a5b0990bb65606e8baef7eb5eb456b829506e564aff13cf308bb27c2cb",
+      "database_sha256": "8e0d1294b97ed173dff4fed63bba14d3c924b0e80e1bc0ee31db4bf846889eae",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 189,
+        "filings": 165,
+        "proposals": 94552,
+        "vote_splits": 93461,
+        "proposal_series": 70630,
+        "proposal_categories": 98163,
+        "annual_votes": 74830,
+        "ingestion_errors": 24
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 1890,
+        "vote_splits": 1842,
+        "proposal_categories": 1890,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "archived": 189,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 24,
+      "issuer_probe": {
+        "NVDA": 188,
+        "KDP": 25
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 7,
+      "manifest_sha256": "94097e6b6b2522ddb270289d0a4f5e21e6677877aac46f903ed0cf77ce2b5744",
+      "gzip_sha256": "1ba091564ca21f0f82b9cd38326b95c79a08af3a4b0a055b934770ae57ced96d",
+      "database_sha256": "93a41ab4c74e2b29d346833582fe9c9b80ceda62d5831edecfb710692440f673",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 188,
+        "filings": 167,
+        "proposals": 141017,
+        "vote_splits": 138256,
+        "proposal_series": 107395,
+        "proposal_categories": 143089,
+        "annual_votes": 132955,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 185,
+      "unarchived": 3,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 381,
+        "KDP": 78
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 8,
+      "manifest_sha256": "b232a05da762ecf1513a6b53771b19e41ae2632ba390a57e8929b15b535412a9",
+      "gzip_sha256": "b8bf9f9e194ec7eab510ab8bd11670e263b23eaf2fedd4d7cbd6790a039c6522",
+      "database_sha256": "34eb61fab83fd4707bcdc53bb7fc36ca1d8e6ff70b3422af3ed2718301320643",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 203,
+        "filings": 179,
+        "proposals": 127736,
+        "vote_splits": 125171,
+        "proposal_series": 98109,
+        "proposal_categories": 129196,
+        "annual_votes": 84825,
+        "ingestion_errors": 24
+      },
+      "baseline_exact": {
+        "filings": 14,
+        "proposals": 3181,
+        "vote_splits": 1190,
+        "proposal_categories": 3181,
+        "proposal_series": 3181,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 203,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 24,
+      "issuer_probe": {
+        "NVDA": 287,
+        "KDP": 100
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 9,
+      "manifest_sha256": "616a7799d5f9937af4fbd5f8979fa4d04cd15b0038d54b5a0d80356da24d817c",
+      "gzip_sha256": "04c846a57078272f171b618da5152e11aa22a7d91c0965370c8969890b4fca6f",
+      "database_sha256": "c407c3d460e494af49a532d7aa9cdaa65c58cfd81a457e07bfbaf20df44ab20a",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 169,
+        "filings": 151,
+        "proposals": 66127,
+        "vote_splits": 64387,
+        "proposal_series": 22677,
+        "proposal_categories": 67476,
+        "annual_votes": 63159,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 169,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 221,
+        "KDP": 58
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 10,
+      "manifest_sha256": "b0a12181a50e798f969c61bc372dd143ec25ae0a578693fc00e9598ba06c2c25",
+      "gzip_sha256": "b791004e84e9d1685b4070bcb0773992ccd416efa6f919b9c773c27ebc45a2fe",
+      "database_sha256": "e2dee792ea1b06b0c237c2826111869ac2f072d554ed0d15a15151a019b57239",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 234,
+        "filings": 196,
+        "proposals": 276524,
+        "vote_splits": 274117,
+        "proposal_series": 256575,
+        "proposal_categories": 285955,
+        "annual_votes": 63414,
+        "ingestion_errors": 38
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 234,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 38,
+      "issuer_probe": {
+        "NVDA": 521,
+        "KDP": 90
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 11,
+      "manifest_sha256": "019e43c3ef71f650e9396f92f5237455eeb6132990ccedca75edfba3178bfd92",
+      "gzip_sha256": "df7fa1bbde08fa6e3cd019e1dee186e7aef7509511df31b23a7a85841bb218a7",
+      "database_sha256": "355aaeeb082c9ef750e363e8cb599cf5d59bbe89d84165189ec26894aab9cc7c",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 205,
+        "filings": 181,
+        "proposals": 123164,
+        "vote_splits": 123449,
+        "proposal_series": 90788,
+        "proposal_categories": 125315,
+        "annual_votes": 44011,
+        "ingestion_errors": 20
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 201,
+      "unarchived": 4,
+      "unattempted_archived": 0,
+      "held_error_accessions": 20,
+      "issuer_probe": {
+        "NVDA": 287,
+        "KDP": 71
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 12,
+      "manifest_sha256": "3a88218a09df65a2d9c6623683c24e81bb9d92c8b41574ce94d0c7443dbdfd57",
+      "gzip_sha256": "8d87a16d96d92b1745602d62a780f7555ad86de24d239ffcf6aa9235d709ccbd",
+      "database_sha256": "78932eff8bbde762f3d72deb3134e5c9dabdcbc4e17051884be707289bd458c3",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 192,
+        "filings": 172,
+        "proposals": 505620,
+        "vote_splits": 471502,
+        "proposal_series": 468395,
+        "proposal_categories": 521428,
+        "annual_votes": 289098,
+        "ingestion_errors": 20
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 192,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 20,
+      "issuer_probe": {
+        "NVDA": 664,
+        "KDP": 196
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 13,
+      "manifest_sha256": "9ac9d10cf77e5423c6880aac135a4a0ec4a01936804e600969b48d79d213352f",
+      "gzip_sha256": "3a69f3c44a68948d93cb606f30bccef7347a627035ce8373ff77befeadc765c0",
+      "database_sha256": "8b3108caf77108ffba51f52cd892858c1c8c5afb87103a7a18636f69a8a41901",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 191,
+        "filings": 179,
+        "proposals": 255021,
+        "vote_splits": 253215,
+        "proposal_series": 225065,
+        "proposal_categories": 256448,
+        "annual_votes": 70726,
+        "ingestion_errors": 12
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 191,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 12,
+      "issuer_probe": {
+        "NVDA": 354,
+        "KDP": 179
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 14,
+      "manifest_sha256": "39627b4271d444007a7b046a26af8335a7e1868e96b882239f1f893288c46d4b",
+      "gzip_sha256": "962b6e8fc7f157b48c2fe6b1ec3e781111f2279ca52949fd9fd8b75d05179a7f",
+      "database_sha256": "f59c452442fc67978df8bdf23358245ff8e769651c3818dc5a09a07903457a16",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 212,
+        "filings": 183,
+        "proposals": 159980,
+        "vote_splits": 157279,
+        "proposal_series": 138724,
+        "proposal_categories": 164249,
+        "annual_votes": 113740,
+        "ingestion_errors": 28
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 211,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 28,
+      "issuer_probe": {
+        "NVDA": 503,
+        "KDP": 126
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 15,
+      "manifest_sha256": "e7756a3f8010bbe2a2cb29b4ac89b6a964693b96bce058778ca10ca7f95017ab",
+      "gzip_sha256": "5400949e307041ae6632ce0c2bf00fea9095b0a2acf139587680625a5a74c7ab",
+      "database_sha256": "a83d5a913d9c757d48dfa3b8013ac6f2e5b1533ab3d07e8102096755c52b3dac",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 203,
+        "filings": 180,
+        "proposals": 614958,
+        "vote_splits": 605113,
+        "proposal_series": 590341,
+        "proposal_categories": 644576,
+        "annual_votes": 48560,
+        "ingestion_errors": 22
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 202,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 22,
+      "issuer_probe": {
+        "NVDA": 549,
+        "KDP": 166
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 16,
+      "manifest_sha256": "69fcccad0c89fb87a07a9ad2ddf6ee65ef973e0d5d13df9c06d2fc23726a76dd",
+      "gzip_sha256": "557c2245e2264964dc248c54ddc7708adfba143e1b2e181cd5982053d641256e",
+      "database_sha256": "a9e752fc295f3608bcb491b34c1afc1cec30b0f40e1b8a4cb4b5068326aa96ff",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 156,
+        "filings": 137,
+        "proposals": 40584,
+        "vote_splits": 39613,
+        "proposal_series": 28986,
+        "proposal_categories": 41295,
+        "annual_votes": 36859,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 2597,
+        "vote_splits": 2581,
+        "proposal_categories": 2597,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 156,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 203,
+        "KDP": 15
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 17,
+      "manifest_sha256": "a7273962ae54843f42d33f86abfa67f38fcb9275c9cf3813e7973ec1613a7c85",
+      "gzip_sha256": "043792d86e46dc783f71c032824b20f870861f5959463e4510fd81ec4e138f54",
+      "database_sha256": "125e0b5ab851f1f63a350c37b45cdfae0bc82e5f6d413edb38d0bf6d9c88e60a",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 206,
+        "filings": 181,
+        "proposals": 521047,
+        "vote_splits": 515172,
+        "proposal_series": 506324,
+        "proposal_categories": 551980,
+        "annual_votes": 31685,
+        "ingestion_errors": 25
+      },
+      "baseline_exact": {
+        "filings": 3,
+        "proposals": 52,
+        "vote_splits": 49,
+        "proposal_categories": 52,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 206,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 25,
+      "issuer_probe": {
+        "NVDA": 340,
+        "KDP": 60
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 18,
+      "manifest_sha256": "a36000c9d3319b68460f95975e3d0a6d92119985681dbdd6089e8bc0161d5671",
+      "gzip_sha256": "33a0919f81e0a9f43f50c7967657bb8868cb2473abb2dea286534a87b972fbee",
+      "database_sha256": "fd7729eebf5fbdeabdcde5015ca2cab5146ff04edd9431bf378a756ddf61e558",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 182,
+        "filings": 165,
+        "proposals": 300038,
+        "vote_splits": 294329,
+        "proposal_series": 280368,
+        "proposal_categories": 304702,
+        "annual_votes": 79776,
+        "ingestion_errors": 17
+      },
+      "baseline_exact": {
+        "filings": 14,
+        "proposals": 13462,
+        "vote_splits": 13421,
+        "proposal_categories": 13520,
+        "proposal_series": 13317,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 182,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 17,
+      "issuer_probe": {
+        "NVDA": 647,
+        "KDP": 262
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 19,
+      "manifest_sha256": "6960752863f0dc0cc35296d69583990e474dcaf0f39366e5398e9ff6f0872c9d",
+      "gzip_sha256": "4f8683b321e95f6cc73d6cad607cd5c8eb2b13f9686fedaaa3a6f2ad19c9368e",
+      "database_sha256": "de9110dc50c78f292b5d41eda3a72a27fe21db386e581f57172cafcbfeb1afd5",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 201,
+        "filings": 181,
+        "proposals": 259940,
+        "vote_splits": 255759,
+        "proposal_series": 227035,
+        "proposal_categories": 272206,
+        "annual_votes": 31582,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 199,
+      "unarchived": 2,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 392,
+        "KDP": 110
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 20,
+      "manifest_sha256": "507f14e77ba22d1d58343665165919d85d830c30432d677034bbe1a0db152b71",
+      "gzip_sha256": "3843c4f472b383f4725561c763a4e2f5cdac2ad9f3cf8822e9ee2c9b65cfc7c3",
+      "database_sha256": "f727534bc1e097b38076c35ae2898c2b05b429c3836ac15eabfd5e7c5183eda1",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 244,
+        "filings": 218,
+        "proposals": 252112,
+        "vote_splits": 248409,
+        "proposal_series": 227133,
+        "proposal_categories": 259168,
+        "annual_votes": 76441,
+        "ingestion_errors": 25
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 2573,
+        "vote_splits": 2557,
+        "proposal_categories": 2573,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 243,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 25,
+      "issuer_probe": {
+        "NVDA": 658,
+        "KDP": 92
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 21,
+      "manifest_sha256": "9825cd74af558534030a8dacf203a5395506669f025c9a30fb22ff8301e78048",
+      "gzip_sha256": "ae59767e977955cc6a8dfb73d7987facdacd33aa1a8944228c57669575f7e3b2",
+      "database_sha256": "adef6345c557c8deb568aa3e37a743b84b8f34c86a4ed085b644c3130b51af48",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 163,
+        "filings": 138,
+        "proposals": 112474,
+        "vote_splits": 111422,
+        "proposal_series": 94917,
+        "proposal_categories": 114170,
+        "annual_votes": 86107,
+        "ingestion_errors": 25
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 163,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 25,
+      "issuer_probe": {
+        "NVDA": 294,
+        "KDP": 99
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 22,
+      "manifest_sha256": "34f4a6933af18edc0997009658b1cf5752ea78abd7a6260f835daffb01d4bec2",
+      "gzip_sha256": "a22f83b55b344924e3f75d5cf16a47cbede29fe6c736096d2f8380a77edd0f87",
+      "database_sha256": "57a4d425df8c4eb04f92abe7419e15b05a0d01635d24fd0d62a944b452c4bd51",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 179,
+        "filings": 166,
+        "proposals": 536901,
+        "vote_splits": 519192,
+        "proposal_series": 507114,
+        "proposal_categories": 556076,
+        "annual_votes": 230564,
+        "ingestion_errors": 13
+      },
+      "baseline_exact": {
+        "filings": 2,
+        "proposals": 5418,
+        "vote_splits": 5325,
+        "proposal_categories": 5549,
+        "proposal_series": 5418,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 179,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 13,
+      "issuer_probe": {
+        "NVDA": 772,
+        "KDP": 209
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 23,
+      "manifest_sha256": "865623a9f9dbff7bd9b97996b27b7b4d49757b8f07c7d5689cf6283537880e75",
+      "gzip_sha256": "49084eab9400c0f5f8be48e526530dba11efa38787226d910e3b5b63d7817e40",
+      "database_sha256": "8e82ee660f9539553048d215804b9d1284f7bf14d5410f53fc482ebdb79139ec",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 166,
+        "filings": 150,
+        "proposals": 1184555,
+        "vote_splits": 1144443,
+        "proposal_series": 1162677,
+        "proposal_categories": 1222915,
+        "annual_votes": 187499,
+        "ingestion_errors": 15
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 165,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 15,
+      "issuer_probe": {
+        "NVDA": 2069,
+        "KDP": 461
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 24,
+      "manifest_sha256": "53cb5e57de770d9942d9836cebdc5f436f31a814e0c9fc7a2fba795a53aad258",
+      "gzip_sha256": "d4401fdd580fb391c115a329dbbca507500835432b861dd52d70539a4767f592",
+      "database_sha256": "b1dfab201ba8114c1962f884a94338635d9d015d71566946d9d40e5aa2c08a38",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 191,
+        "filings": 175,
+        "proposals": 135911,
+        "vote_splits": 164875,
+        "proposal_series": 111861,
+        "proposal_categories": 139399,
+        "annual_votes": 100267,
+        "ingestion_errors": 14
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 189,
+      "unarchived": 2,
+      "unattempted_archived": 0,
+      "held_error_accessions": 14,
+      "issuer_probe": {
+        "NVDA": 403,
+        "KDP": 118
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 25,
+      "manifest_sha256": "22d8c835a85d645af1ef9a1d16de9da9451ab57e0e1092730692ee961fda823d",
+      "gzip_sha256": "0afad0edaac40352e3789a70b2f58800ed217cf1015cc713cfe0dee44eb1cfeb",
+      "database_sha256": "f81779703110111425efa42ad45f2a06907ff95aafa1b3d956935c827c3e59da",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 178,
+        "filings": 156,
+        "proposals": 66878,
+        "vote_splits": 63736,
+        "proposal_series": 55693,
+        "proposal_categories": 68939,
+        "annual_votes": 60574,
+        "ingestion_errors": 22
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 178,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 22,
+      "issuer_probe": {
+        "NVDA": 205,
+        "KDP": 52
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 26,
+      "manifest_sha256": "76aa32f4f354ce672b7272974244cc815f56855188fcf0af9e28c61d927a24a2",
+      "gzip_sha256": "197adaacdb47c73ee325fe843f57fc33d44b2fcac46c91dc97dfc4dbd50625e2",
+      "database_sha256": "d7f98a103fcd2b58fb313e0d9ab6e93bd704e733febb4c6354d8dfca8b58713e",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 198,
+        "filings": 178,
+        "proposals": 109457,
+        "vote_splits": 108066,
+        "proposal_series": 79577,
+        "proposal_categories": 111978,
+        "annual_votes": 80962,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 196,
+      "unarchived": 2,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 235,
+        "KDP": 33
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 27,
+      "manifest_sha256": "31c63f56988747757cde9a69b104e2e9bacbd8376ab5a65284e613ff0e012d24",
+      "gzip_sha256": "679735cadad63a83cb99460178a614d0fae157735b3903b286ff8cec845bd725",
+      "database_sha256": "fe6d3649e70ee9968c35df7efd6469439d36fa05affb2546254f44156a7ff5ec",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 204,
+        "filings": 190,
+        "proposals": 99099,
+        "vote_splits": 99117,
+        "proposal_series": 62955,
+        "proposal_categories": 100921,
+        "annual_votes": 39022,
+        "ingestion_errors": 14
+      },
+      "baseline_exact": {
+        "filings": 8,
+        "proposals": 36301,
+        "vote_splits": 36166,
+        "proposal_categories": 36654,
+        "proposal_series": 36301,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 204,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 14,
+      "issuer_probe": {
+        "NVDA": 181,
+        "KDP": 28
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 28,
+      "manifest_sha256": "891d9c5525adcc700017e99a79118b8500754c6c90bcc07a4c354156bed007fe",
+      "gzip_sha256": "eb2e7804d3f4e9365df3de6a1920ff1ee96fbec307c50e4eaf6ca57acffe7a2d",
+      "database_sha256": "9338a9087b51ba1b06afe93f41237d927e563de697aee964feff7a898e12f646",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 198,
+        "filings": 184,
+        "proposals": 216483,
+        "vote_splits": 203626,
+        "proposal_series": 183015,
+        "proposal_categories": 221530,
+        "annual_votes": 195868,
+        "ingestion_errors": 14
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 10,
+        "vote_splits": 10,
+        "proposal_categories": 10,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 198,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 14,
+      "issuer_probe": {
+        "NVDA": 542,
+        "KDP": 169
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 29,
+      "manifest_sha256": "08d167750f55afa7118554a7c8966cc2c44d2df235347e568d5ddc7ed98cff75",
+      "gzip_sha256": "4c37d2325aa6aecaebe226b6077c4e0b03f9dc4d6fc6bb6bf11f659b2322436c",
+      "database_sha256": "81897fe3c6650258d52309dfff45035a03287551c9ceee36c65240b7a7e927a2",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 185,
+        "filings": 165,
+        "proposals": 313882,
+        "vote_splits": 311054,
+        "proposal_series": 299143,
+        "proposal_categories": 322641,
+        "annual_votes": 202113,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 184,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 363,
+        "KDP": 181
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 30,
+      "manifest_sha256": "088abf3337fc3e2741811c728a002c41b96154362bb8178871bc712e4b63baf3",
+      "gzip_sha256": "3af9b15a74f8f9506225292648d2918e9c97c668d28036833fe33fc0086213ef",
+      "database_sha256": "746602dac300775116036e14d100065f36bb17ea9c466e5dd0116094725ea2c1",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 189,
+        "filings": 169,
+        "proposals": 65474,
+        "vote_splits": 63752,
+        "proposal_series": 48169,
+        "proposal_categories": 67233,
+        "annual_votes": 27954,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 188,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 189,
+        "KDP": 19
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 31,
+      "manifest_sha256": "94998a8aed3a201d5c13e6aa403206ab24ffc9dc661d4130ba10e7e8d9a73245",
+      "gzip_sha256": "9c10da4d325a793e25953b6e938b9022aecc0ab3cc6a23bd8202117e8e2bf405",
+      "database_sha256": "97d430e4992dd3c084086e0e7c8d6b72f640440e95f82e3fa0d0f0e7ae003b5e",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 185,
+        "filings": 164,
+        "proposals": 172381,
+        "vote_splits": 169485,
+        "proposal_series": 147749,
+        "proposal_categories": 176902,
+        "annual_votes": 61569,
+        "ingestion_errors": 20
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 184,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 20,
+      "issuer_probe": {
+        "NVDA": 518,
+        "KDP": 156
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 32,
+      "manifest_sha256": "89636bd8f84a9b3433563db3325ecb142aba85d074992ec8d9f98a3559555ba2",
+      "gzip_sha256": "5f5a67581daec28a76d4e0f2a9e261207381617453ec57818faa0295a3eb5727",
+      "database_sha256": "a388428389b1d7d8e05d4e6aeef231c455d343592e5665badc0ea4e5a8bbbb47",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 219,
+        "filings": 183,
+        "proposals": 98331,
+        "vote_splits": 97014,
+        "proposal_series": 70495,
+        "proposal_categories": 100272,
+        "annual_votes": 52318,
+        "ingestion_errors": 36
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 219,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 36,
+      "issuer_probe": {
+        "NVDA": 383,
+        "KDP": 71
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 33,
+      "manifest_sha256": "9aa6c98c0022e0121156c9c0ee7b422c5c12b8f920cbf2a5482c390fb1e9716c",
+      "gzip_sha256": "46b58c02401a4a010f0ce1a134036873f000e38d39668f17d5a296d7e45dd598",
+      "database_sha256": "1a8ac8e121661728bde36bfe500d89bf68e93caf9d5a6e74775b1ab33b2c2f9d",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 183,
+        "filings": 163,
+        "proposals": 142598,
+        "vote_splits": 138034,
+        "proposal_series": 105564,
+        "proposal_categories": 147324,
+        "annual_votes": 111706,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 182,
+      "unarchived": 1,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 504,
+        "KDP": 81
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 34,
+      "manifest_sha256": "582a74a85796e42ad904509a411aa1eff14097c3cf3a79f0416983403c1d4d95",
+      "gzip_sha256": "aa37b0594ac042e085658ac0ef3fe4cdac5cd2e8ede0444b2b867f499963a1a7",
+      "database_sha256": "8fb6876a681f5b8e61c5c4da81191ddc2fd45ae8b7e55a1069cd4273a8d73f38",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 157,
+        "filings": 139,
+        "proposals": 193982,
+        "vote_splits": 189410,
+        "proposal_series": 174620,
+        "proposal_categories": 204461,
+        "annual_votes": 50464,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "archived": 157,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 170,
+        "KDP": 35
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 35,
+      "manifest_sha256": "f0ac390ec94836fd998e2a2d1af6ac84038d20b3f490c29a95e38963b1d1d31a",
+      "gzip_sha256": "4ca9e2e86f35b4bae0bebe555aefa5eb5944e55d9a5c3031ae46be56cad49479",
+      "database_sha256": "000848308b9570b791998696defcdd2924471b93e67fa59e6b6f3a18167b7afa",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 189,
+        "filings": 158,
+        "proposals": 101161,
+        "vote_splits": 96604,
+        "proposal_series": 72540,
+        "proposal_categories": 106091,
+        "annual_votes": 90743,
+        "ingestion_errors": 31
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 1
+      },
+      "archived": 189,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 31,
+      "issuer_probe": {
+        "NVDA": 183,
+        "KDP": 28
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 36,
+      "manifest_sha256": "12013d9ec76da8a723f7e3db5eab4227f705afdf7e782fe22af2037a5b7ffa17",
+      "gzip_sha256": "48684317fc2a22202a5829b96b859ee95bcfc7c253441548fa12e7296f5c4c1d",
+      "database_sha256": "d60a6cbc21f171d55c6b477f417e751e72647d30bdcb79c826c70ea9df300f38",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 200,
+        "filings": 181,
+        "proposals": 625660,
+        "vote_splits": 618440,
+        "proposal_series": 591534,
+        "proposal_categories": 657683,
+        "annual_votes": 102940,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 200,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 670,
+        "KDP": 197
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 37,
+      "manifest_sha256": "b712d508c85b736c9e695f892cd52f239e742e57ded85f31eb89ce622dece342",
+      "gzip_sha256": "58f7ac2fa045b2bf99ae74afc68aee8561de9f3daee12971607f5ed31cc85898",
+      "database_sha256": "167a87031488c1af3f3ab93e299260a89da1febd48a2ea88d4de596503adbb86",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 197,
+        "filings": 164,
+        "proposals": 171103,
+        "vote_splits": 170208,
+        "proposal_series": 119151,
+        "proposal_categories": 173829,
+        "annual_votes": 74479,
+        "ingestion_errors": 33
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 197,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 33,
+      "issuer_probe": {
+        "NVDA": 520,
+        "KDP": 101
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 38,
+      "manifest_sha256": "b32c216795dbf39935fc6a95f17076c8b72774dd0d8011e7478b09e2db545a1b",
+      "gzip_sha256": "b415de6d4443fd10a63e361a6629c05ae5900040fec91ae255c224d66376ef1f",
+      "database_sha256": "9e8b02f7e9f10751393c10d2187a25114501c0011fc5526d92cfcafadfe160a9",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 189,
+        "filings": 161,
+        "proposals": 200076,
+        "vote_splits": 197776,
+        "proposal_series": 169227,
+        "proposal_categories": 204581,
+        "annual_votes": 191204,
+        "ingestion_errors": 28
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 3579,
+        "vote_splits": 3605,
+        "proposal_categories": 3579,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 189,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 28,
+      "issuer_probe": {
+        "NVDA": 540,
+        "KDP": 139
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 39,
+      "manifest_sha256": "f554f0467cf4b7cf6ff831c4237f17af666c6c8e8eae4ac784a243ddb50e39ce",
+      "gzip_sha256": "44c621f0da9c4ed2e270c6f0e785fc7a9d316bae4da7748d6c76a87b3e62dca3",
+      "database_sha256": "09066583789ac2dee54869f267a3cd453435d38cf2ce5c13c03b1d14b849f780",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 192,
+        "filings": 177,
+        "proposals": 203546,
+        "vote_splits": 203158,
+        "proposal_series": 178346,
+        "proposal_categories": 209957,
+        "annual_votes": 62506,
+        "ingestion_errors": 15
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 53447,
+        "vote_splits": 53120,
+        "proposal_categories": 54850,
+        "proposal_series": 53447,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 192,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 15,
+      "issuer_probe": {
+        "NVDA": 354,
+        "KDP": 111
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 40,
+      "manifest_sha256": "621cdbed4ca0fd2fffb26d13b0db468c309158c67d9c0ecbdba88fb86911dab7",
+      "gzip_sha256": "febcda0af1b7ab65bbc668fb969ec114d79cf499b42fea49a73fb568a63b535d",
+      "database_sha256": "1d1025691bd4ea33bdc2b7cd5e48f64c73604ba18d32324b27a14e85c5b0729e",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 167,
+        "filings": 148,
+        "proposals": 217466,
+        "vote_splits": 212025,
+        "proposal_series": 185013,
+        "proposal_categories": 224037,
+        "annual_votes": 207359,
+        "ingestion_errors": 19
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 167,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 19,
+      "issuer_probe": {
+        "NVDA": 514,
+        "KDP": 100
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 41,
+      "manifest_sha256": "e7a674fee1f40624c116b17fb68d5d36c64b18caa37a38705ec426ab3433513d",
+      "gzip_sha256": "ae031c146b4a4007761c40a59f9310d35cbcc02afc1cfedff2c72e1540511f31",
+      "database_sha256": "96c29cd6ff3acbe64fa3f77fa166c8421c96aafc79eda038df8642f29a1dd509",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 180,
+        "filings": 163,
+        "proposals": 287032,
+        "vote_splits": 282617,
+        "proposal_series": 263256,
+        "proposal_categories": 288938,
+        "annual_votes": 38628,
+        "ingestion_errors": 17
+      },
+      "baseline_exact": {
+        "filings": 1,
+        "proposals": 5,
+        "vote_splits": 5,
+        "proposal_categories": 10,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 180,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 17,
+      "issuer_probe": {
+        "NVDA": 212,
+        "KDP": 97
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 42,
+      "manifest_sha256": "a257ab129317eee5e9e606b21a37c9f37fd061402171fef4747572f0b3a4b708",
+      "gzip_sha256": "2171372ba2e31365e755c75cf2359d80c65dc7138e80d07210856a226b8cae0b",
+      "database_sha256": "8234bf2eb0c414f24a80d3c42f255f4ae3e3bcab8d75e53f018be463a864695b",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 192,
+        "filings": 174,
+        "proposals": 189444,
+        "vote_splits": 183513,
+        "proposal_series": 164976,
+        "proposal_categories": 195177,
+        "annual_votes": 100049,
+        "ingestion_errors": 18
+      },
+      "baseline_exact": {
+        "filings": 3,
+        "proposals": 3925,
+        "vote_splits": 3907,
+        "proposal_categories": 3925,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 192,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 18,
+      "issuer_probe": {
+        "NVDA": 431,
+        "KDP": 106
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 43,
+      "manifest_sha256": "cc5ff405245d2320e8af50a9a7512435cb14199aa00e466aaf3f64049977f40e",
+      "gzip_sha256": "c11a0ec0dc89d562382bb76dc78b44fc6c9d1aad9654cf2440a6497cb094e933",
+      "database_sha256": "fcce27c80c0490152ad85bcdfddcbc37e67ada8f1bf0cbe7e8549980a211e553",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 201,
+        "filings": 177,
+        "proposals": 439978,
+        "vote_splits": 435223,
+        "proposal_series": 409874,
+        "proposal_categories": 450396,
+        "annual_votes": 60429,
+        "ingestion_errors": 24
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 201,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 24,
+      "issuer_probe": {
+        "NVDA": 434,
+        "KDP": 123
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 44,
+      "manifest_sha256": "cfa9093d74cadb888c7355210b816fd36f226beb529fa20dce15e2a3a7336f97",
+      "gzip_sha256": "b9db65a529ce4271f1edb16b17569160db7325be04746c566659f8cad0008850",
+      "database_sha256": "48cdb6c725a483c4a87ddac42159fb1da027814f281846f4056068eeae996b71",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 185,
+        "filings": 158,
+        "proposals": 130086,
+        "vote_splits": 127109,
+        "proposal_series": 100611,
+        "proposal_categories": 131922,
+        "annual_votes": 97103,
+        "ingestion_errors": 23
+      },
+      "baseline_exact": {
+        "filings": 2,
+        "proposals": 216,
+        "vote_splits": 215,
+        "proposal_categories": 216,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 181,
+      "unarchived": 4,
+      "unattempted_archived": 0,
+      "held_error_accessions": 23,
+      "issuer_probe": {
+        "NVDA": 417,
+        "KDP": 76
+      },
+      "eligible_denominator_proposals": 0
+    },
+    {
+      "partition": 45,
+      "manifest_sha256": "c0f0fec1cf201e22a7008a539a1dc03f73b062358f93bd6df32bd575761d9324",
+      "gzip_sha256": "8aa42df0e8d312ff636cc5f87de46a2162c1b4f94b020af2c6bacacf9e9daefc",
+      "database_sha256": "4d216735de0597890a7f5f5e683c8750499f0193d8b698f655590325a63a1c06",
+      "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "sqlite_counts": {
+        "archive_inventory": 176,
+        "filings": 150,
+        "proposals": 542512,
+        "vote_splits": 485370,
+        "proposal_series": 513257,
+        "proposal_categories": 562989,
+        "annual_votes": 41777,
+        "ingestion_errors": 26
+      },
+      "baseline_exact": {
+        "filings": 0,
+        "proposals": 0,
+        "vote_splits": 0,
+        "proposal_categories": 0,
+        "proposal_series": 0,
+        "proposal_managers": 0,
+        "ingestion_errors": 0
+      },
+      "archived": 176,
+      "unarchived": 0,
+      "unattempted_archived": 0,
+      "held_error_accessions": 26,
+      "issuer_probe": {
+        "NVDA": 270,
+        "KDP": 113
+      },
+      "eligible_denominator_proposals": 0
+    }
+  ]
+}
