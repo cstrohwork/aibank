@@ -1,0 +1,75 @@
+{
+  "run_id": 52180216698,
+  "commit": "20fdd63a6718520fd0be40a01cc2528d0762742b",
+  "job_id": 161355617232,
+  "artifact_id": 18003682203,
+  "zip_bytes": 1509,
+  "zip_sha256": "acf8156989e6982ce25f1ba4c9be89f49ac74b70df632fb62bc801fcc0011022",
+  "members": {
+    "identity-browser-proof.json": "7fa8519a19a409dff6d761bb93f2737390b682559baab35438d0ffd077f6b865",
+    "transport-proof.json": "b892e6aa46e7afc2a8bfd5dc6e051eda8fd1be88cc9c66f95ccd9a4121f2f7e7"
+  },
+  "receipt": {
+    "scope": "Actual Chromium against individually pinned, independently read back actual retained exact CUSIP ranges and search assets; local candidate, not hosted.",
+    "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+    "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+    "serving_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "identity_scope_receipt_sha256": "648362012551bb9bef15c336e1cf77bdb40334248e509c0f9aa9011769c28c23",
+    "identity_original_receipt_sha256": "24e41aa49d3b6e3b533911015110919cb1f43466ab142a347da5d61bcf21b26f",
+    "static_sha256": {
+      "research.html": "8608177dbc8250f0e87c9c0f7ffdcc8e6a669b63b3c793eb59e8c16a22d0af45",
+      "research.js": "1647f376b4f2a6dd48f2dcd5fa05ee67aac74384ef6eab6f8d7b5db4d2ef8c71",
+      "research.css": "d615e14d8ccd1114a9df7b137dafb7dc88ff16bd0add61793b1c9b0368fb6512",
+      "opposition.css": "3d03667e0794d756e9e1c8bc9bb098f7d05dba09b5945821b34809d2bcdcdcf3",
+      "range-client.mjs": "22bf5aefaf0f6e972fec99e648523a95eec33afbbd55002f1ad51c3e9bef671f"
+    },
+    "issuer_probes": {
+      "cusip:67066G104": {
+        "observed_rows": 19223,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": false
+      },
+      "cusip:57636Q104": {
+        "observed_rows": 12910,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": true
+      },
+      "cusip:88160R101": {
+        "observed_rows": 11187,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": true
+      }
+    },
+    "search_distinct_ids": [
+      "cusip:67066G104",
+      "cusip:57636Q104",
+      "cusip:88160R101"
+    ],
+    "KDP_filtered_CSV_rows": 4446,
+    "mixed_scope_rejected": true,
+    "mobile_no_overflow": true,
+    "browser_errors": [],
+    "range_requests": 25,
+    "range_bytes": 682438,
+    "prior_same_workload_range_requests": 82,
+    "prior_same_workload_range_bytes": 1315647
+  },
+  "transport_receipt": {
+    "scope": "Actual retained exact issuer ranges and search asset bytes; no hosted latency claim",
+    "index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "exact_payload_parity": true,
+    "identical_response_count": 19,
+    "KDP_full_rows": 4446,
+    "prior": {
+      "requests": 78,
+      "bytes": 1259356,
+      "proposal_data_requests": 52
+    },
+    "optimized": {
+      "requests": 24,
+      "bytes": 667563,
+      "proposal_data_requests": 16
+    },
+    "negative_checks": 3
+  }
+}
