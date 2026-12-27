@@ -206,3 +206,129 @@ CREATE VIEW IF NOT EXISTS annual_proposal_direction_rates AS
  WHERE p.reconciliation_status='reconciled' AND CAST(p.trusted_voted AS REAL)>0
  GROUP BY p.accession,p.ordinal
  HAVING SUM(CASE WHEN c.classification IN ('ONE_YEAR','TWO_YEARS','THREE_YEARS') THEN 1 ELSE 0 END)=0;
+
+-- ManagementRecommendation is the filer-reported alignment with management
+-- (Form N-PX Item 1(l)), NOT the direction management recommended. Never compare
+-- how_voted to management_alignment to infer alignment. Only explicit FOR/AGAINST
+-- on reconciled, classified, positive voted-share splits enters its denominator.
+-- Frequency choices are valid for management alignment, not binary opposition.
+CREATE VIEW IF NOT EXISTS as_filed_proposal_opposition_counts AS
+ WITH splits AS (
+   SELECT p.accession,p.ordinal,
+     SUM(CASE WHEN c.classification IN ('ONE_YEAR','TWO_YEARS','THREE_YEARS') THEN 1 ELSE 0 END) AS frequency_splits,
+     SUM(CASE WHEN c.classification='AGAINST' THEN CAST(s.shares_voted AS REAL) ELSE 0 END) AS against_proposal,
+     SUM(CASE WHEN c.classification IN ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS')
+       AND UPPER(TRIM(s.management_alignment))='AGAINST' THEN CAST(s.shares_voted AS REAL) ELSE 0 END) AS against_management,
+     SUM(CASE WHEN c.classification IN ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS')
+       AND UPPER(TRIM(s.management_alignment))='FOR' THEN CAST(s.shares_voted AS REAL) ELSE 0 END) AS aligned_management,
+     SUM(CASE WHEN c.classification IN ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS')
+       AND UPPER(TRIM(s.management_alignment))='NONE' THEN CAST(s.shares_voted AS REAL) ELSE 0 END) AS no_recommendation,
+     SUM(CASE WHEN c.classification IN ('FOR','AGAINST','ABSTAIN','WITHHOLD','ONE_YEAR','TWO_YEARS','THREE_YEARS')
+       AND COALESCE(UPPER(TRIM(s.management_alignment)),'') NOT IN ('FOR','AGAINST','NONE')
+       THEN CAST(s.shares_voted AS REAL) ELSE 0 END) AS unknown_management
+   FROM as_filed_vote_participation p JOIN vote_splits s USING(accession,ordinal)
+   JOIN vote_split_classifications c USING(accession,ordinal,split_ordinal)
+   WHERE p.reconciliation_status='reconciled' AND CAST(p.trusted_voted AS REAL)>0
+   GROUP BY p.accession,p.ordinal
+   HAVING count(*)=(SELECT count(*) FROM vote_splits vs WHERE vs.accession=p.accession AND vs.ordinal=p.ordinal)
+ )
+ SELECT p.accession,p.ordinal,p.reporting_investor_id,p.filer_name,p.report_type,p.security_id,p.issuer_name,
+        p.report_period,p.voting_year,p.meeting_date,p.filing_date,p.source_url,p.description,p.sponsor,
+        p.reconciliation_status,p.trusted_voted AS exact_trusted_voted,
+        CASE WHEN s.accession IS NOT NULL THEN CAST(p.trusted_voted AS REAL) END AS reconciled_cast_shares,
+        CASE WHEN s.frequency_splits=0 THEN CAST(p.trusted_voted AS REAL) END AS proposal_opposition_denominator,
+        CASE WHEN s.frequency_splits=0 THEN s.against_proposal END AS against_proposal_shares,
+        s.against_management AS against_management_shares,
+        s.aligned_management AS aligned_management_shares,
+        s.against_management+s.aligned_management AS management_alignment_denominator,
+        s.no_recommendation AS no_recommendation_shares,s.unknown_management AS unknown_management_shares
+ FROM as_filed_vote_participation p LEFT JOIN splits s USING(accession,ordinal);
+
+CREATE VIEW IF NOT EXISTS as_filed_proposal_opposition AS
+ SELECT c.*,
+  against_proposal_shares/NULLIF(proposal_opposition_denominator,0) AS against_proposal_rate,
+  against_management_shares/NULLIF(management_alignment_denominator,0) AS against_management_rate,
+  aligned_management_shares/NULLIF(management_alignment_denominator,0) AS management_alignment_rate,
+  management_alignment_denominator/NULLIF(reconciled_cast_shares,0) AS management_alignment_coverage
+ FROM as_filed_proposal_opposition_counts c;
+
+CREATE VIEW IF NOT EXISTS annual_governance_proposal_opposition AS
+ SELECT p.* FROM as_filed_proposal_opposition p JOIN annual_votes a USING(accession,ordinal);
+
+-- Rates are share-weighted proposal opportunities, not unique portfolio shares or
+-- issuer turnout; report period and reporting CIK/type stay separate. No rows are
+-- combined across filers, joint reports, related managers or multiple fund series.
+CREATE VIEW IF NOT EXISTS annual_governance_opposition_by_investor_security AS
+ SELECT report_period,voting_year,reporting_investor_id,filer_name,report_type,security_id,
+  count(*) AS reported_proposals,
+  count(reconciled_cast_shares) AS reconciled_cast_proposals,
+  count(proposal_opposition_denominator) AS applicable_proposals,
+  count(CASE WHEN management_alignment_denominator>0 THEN 1 END) AS management_covered_proposals,
+  SUM(reconciled_cast_shares) AS reconciled_cast_shares,
+  SUM(proposal_opposition_denominator) AS proposal_opposition_denominator,
+  SUM(against_proposal_shares) AS against_proposal_shares,
+  SUM(management_alignment_denominator) AS management_alignment_denominator,
+  SUM(against_management_shares) AS against_management_shares,
+  SUM(aligned_management_shares) AS aligned_management_shares,
+  SUM(no_recommendation_shares) AS no_recommendation_shares,
+  SUM(unknown_management_shares) AS unknown_management_shares,
+  SUM(against_proposal_shares)/NULLIF(SUM(proposal_opposition_denominator),0) AS against_proposal_rate,
+  SUM(against_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS against_management_rate,
+  SUM(aligned_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS management_alignment_rate,
+  SUM(management_alignment_denominator)/NULLIF(SUM(reconciled_cast_shares),0) AS management_alignment_coverage,
+  MAX(meeting_date) AS latest_meeting_date,MAX(filing_date) AS latest_filing_date
+ FROM annual_governance_proposal_opposition WHERE security_id IS NOT NULL
+ GROUP BY report_period,voting_year,reporting_investor_id,filer_name,report_type,security_id;
+
+CREATE VIEW IF NOT EXISTS annual_governance_opposition_by_investor AS
+ SELECT report_period,voting_year,reporting_investor_id,filer_name,report_type,
+  count(*) AS reported_proposals,count(reconciled_cast_shares) AS reconciled_cast_proposals,
+  count(proposal_opposition_denominator) AS applicable_proposals,
+  count(CASE WHEN management_alignment_denominator>0 THEN 1 END) AS management_covered_proposals,
+  SUM(reconciled_cast_shares) AS reconciled_cast_shares,
+  SUM(proposal_opposition_denominator) AS proposal_opposition_denominator,
+  SUM(management_alignment_denominator) AS management_alignment_denominator,
+  SUM(against_proposal_shares) AS against_proposal_shares,
+  SUM(against_management_shares) AS against_management_shares,
+  SUM(aligned_management_shares) AS aligned_management_shares,
+  SUM(against_proposal_shares)/NULLIF(SUM(proposal_opposition_denominator),0) AS against_proposal_rate,
+  SUM(against_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS against_management_rate,
+  SUM(aligned_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS management_alignment_rate,
+  SUM(management_alignment_denominator)/NULLIF(SUM(reconciled_cast_shares),0) AS management_alignment_coverage,
+  MAX(meeting_date) AS latest_meeting_date,MAX(filing_date) AS latest_filing_date
+ FROM annual_governance_proposal_opposition
+ GROUP BY report_period,voting_year,reporting_investor_id,filer_name,report_type;
+
+-- Topic views are overlapping: a ballot with multiple categories appears once
+-- in each category. Never sum across categories to recreate investor totals.
+CREATE VIEW IF NOT EXISTS annual_governance_opposition_by_topic AS
+ SELECT p.report_period,p.voting_year,p.reporting_investor_id,p.filer_name,p.report_type,p.security_id,t.category,
+  count(*) AS reported_proposals,count(reconciled_cast_shares) AS reconciled_cast_proposals,
+  count(proposal_opposition_denominator) AS applicable_proposals,
+  count(CASE WHEN management_alignment_denominator>0 THEN 1 END) AS management_covered_proposals,
+  SUM(reconciled_cast_shares) AS reconciled_cast_shares,
+  SUM(proposal_opposition_denominator) AS proposal_opposition_denominator,
+  SUM(management_alignment_denominator) AS management_alignment_denominator,
+  SUM(against_proposal_shares) AS against_proposal_shares,
+  SUM(against_management_shares) AS against_management_shares,
+  SUM(aligned_management_shares) AS aligned_management_shares,
+  SUM(no_recommendation_shares) AS no_recommendation_shares,
+  SUM(unknown_management_shares) AS unknown_management_shares,
+  SUM(against_proposal_shares)/NULLIF(SUM(proposal_opposition_denominator),0) AS against_proposal_rate,
+  SUM(against_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS against_management_rate,
+  SUM(aligned_management_shares)/NULLIF(SUM(management_alignment_denominator),0) AS management_alignment_rate,
+  SUM(management_alignment_denominator)/NULLIF(SUM(reconciled_cast_shares),0) AS management_alignment_coverage,
+  MAX(meeting_date) AS latest_meeting_date,MAX(filing_date) AS latest_filing_date
+ FROM annual_governance_proposal_opposition p JOIN proposal_categories t USING(accession,ordinal)
+ WHERE p.security_id IS NOT NULL GROUP BY p.report_period,p.voting_year,p.reporting_investor_id,p.filer_name,p.report_type,p.security_id,t.category;
+
+-- A historical voting signal only, never inferred activism, coordination, holdings,
+-- probability, or issuer risk score. Downstream models must verify campaign,
+-- point-in-time holdings and financial inputs separately. No missing -> zero.
+CREATE VIEW IF NOT EXISTS annual_activism_governance_signal AS
+ SELECT g.*,
+   CASE WHEN against_management_shares>0 THEN 'historical_dissent_observed'
+        WHEN management_alignment_denominator>0 THEN 'no_dissent_in_covered_votes'
+        ELSE 'management_alignment_unavailable' END AS signal_status,
+   'not_scored' AS activism_risk_status
+ FROM annual_governance_opposition_by_investor_security g;
