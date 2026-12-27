@@ -199,6 +199,67 @@ class HistorySidecarTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM ownership_releases WHERE status='active'").fetchone(),
                              (0,))
 
+    def test_atomic_dated_transition_rejects_drift_and_overlap_and_preserves_current(self):
+        folder, pin = self.create_stage("transition-source", date(2026, 8, 5))
+        output = self.root / "transition"
+        audit_path = folder / "audit.json"
+        chain = [self.receipt("archive")]
+        review = self.disposition(audit_path, pin, chain, "latest_restated")
+        receipt = stage(self.snapshot, audit_path, pin, output, view="latest_restated",
+                        max_rows=1, max_chunk_bytes=80_000, archive_evidence=chain,
+                        source_disposition=self.receipt("disposition", review),
+                        retain_active="sept-retained")
+        key = receipt["release_id"]
+        self.assertEqual(receipt["retained_active_release_id"], "sept-retained")
+        commands = {}
+        for operation in ("enable", "rollback"):
+            name = f"transition-{operation}.sql"
+            raw = (output / name).read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), receipt["files"][name])
+            commands[operation] = raw.decode()
+        with sqlite3.connect(":memory:") as db:
+            for schema in ("ownership_d1_pilot.sql", "ownership_d1_history.sql"):
+                db.executescript((ROOT / "scripts" / schema).read_text())
+            for path in [*sorted(folder.glob("stage-*.sql")), *sorted(output.glob("history-*.sql"))]:
+                db.executescript(path.read_text())
+            enable, rollback = commands["enable"], commands["rollback"]
+            self.assertEqual(db.execute(enable).fetchall(), [])
+            db.execute("INSERT INTO ownership_releases VALUES "
+                       "('sept-retained','db','audit','2026-09-30','2026-12-27','active')")
+            drifts = (
+                "UPDATE ownership_positions SET shares='111' WHERE release_id=?",
+                "UPDATE ownership_history_source_dates SET accepted_at='2026-08-06T12:00:00+00:00' WHERE release_id=?",
+                "DELETE FROM ownership_history_source_dates WHERE release_id=?",
+                "UPDATE ownership_history_scopes SET position_rows=2 WHERE release_id=? AND position_rows=1",
+                "UPDATE ownership_history_releases SET cutoff_date='2026-08-06' WHERE release_id=?",
+            )
+            for sql in drifts:
+                with self.subTest(sql=sql):
+                    db.execute("SAVEPOINT drift")
+                    db.execute(sql, [key])
+                    self.assertEqual(db.execute(enable).fetchall(), [])
+                    db.execute("ROLLBACK TO drift")
+                    db.execute("RELEASE drift")
+            db.execute("""INSERT INTO ownership_releases
+                          SELECT 'other', source_database_sha256,audit_sha256,report_period,published_at,status
+                          FROM ownership_releases WHERE release_id=?""", [key])
+            db.execute("""INSERT INTO ownership_history_releases
+                          SELECT 'other',view_name,cutoff_date,1,metadata_sha256,archive_evidence_sha256
+                          FROM ownership_history_releases WHERE release_id=?""", [key])
+            db.execute("""INSERT INTO ownership_history_scopes
+                          SELECT 'other',lane,scope_type,scope_id,position_rows,scope_evidence_sha256
+                          FROM ownership_history_scopes WHERE release_id=?""", [key])
+            self.assertEqual(db.execute(enable).fetchall(), [])
+            db.execute("UPDATE ownership_history_releases SET enabled=0 WHERE release_id='other'")
+            self.assertEqual(db.execute(enable).fetchall(), [(key, 1)])
+            self.assertEqual(db.execute(enable).fetchall(), [])
+            self.assertEqual(db.execute(rollback).fetchall(), [(key, 0)])
+            self.assertEqual(db.execute(rollback).fetchall(), [])
+            self.assertEqual(db.execute("SELECT release_id FROM ownership_releases WHERE status='active'").fetchall(),
+                             [("sept-retained",)])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ownership_positions WHERE release_id=?", [key]).fetchone(),
+                             (1,))
+
     def test_unreviewed_or_unpinned_predecessor_keeps_derived_dates_unavailable(self):
         folder, pin = self.create_stage("restated", date(2026, 8, 5))
         original = "0000000123-26-000001"

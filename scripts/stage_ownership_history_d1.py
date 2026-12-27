@@ -247,8 +247,56 @@ def verify_source_disposition(receipt, audit, audit_pin, archive_pins, view):
     return pin, {key for key, status in decisions.items() if status == "approved"}
 
 
+def transition_files(release, metadata, archive_digest, audit, view, cutoff, retain_active, checks):
+    release_sql = quoted(release)
+    ctes, guards = [], []
+    for table, columns, rows in checks:
+        expected = "expected_" + table
+        values = ",\n".join("(" + ",".join(map(quoted, row)) + ")" for row in rows)
+        ctes.append(f"{expected} AS (VALUES {values})")
+        selected = f"FROM {table} WHERE release_id={release_sql}"
+        guards.append(f"(SELECT COUNT(*) {selected})=(SELECT COUNT(*) FROM {expected})")
+        guards.append(f"NOT EXISTS (SELECT {','.join(columns)} {selected} EXCEPT SELECT * FROM {expected})")
+    selector = (
+        f"release_id={release_sql} AND metadata_sha256={quoted(metadata)}"
+        f" AND archive_evidence_sha256={quoted(archive_digest)}"
+        f" AND view_name={quoted(view)} AND cutoff_date={quoted(cutoff)}"
+    )
+    guards.extend([
+        f"""EXISTS (
+          SELECT 1 FROM ownership_releases
+          WHERE release_id={release_sql} AND status='staged' AND report_period={quoted(audit['period'])}
+            AND audit_sha256={quoted(release.removeprefix('canonical-'))}
+            AND source_database_sha256={quoted(audit['manifest_sha256'])}
+        )""",
+        "EXISTS (SELECT 1 FROM ownership_releases WHERE status='active'"
+        f" AND release_id={quoted(retain_active)})",
+    ])
+    if view == "latest_restated":
+        guards.append(f"""NOT EXISTS (
+          SELECT 1 FROM ownership_history_scopes candidate
+          JOIN ownership_history_scopes other
+            USING (lane,scope_type,scope_id)
+          JOIN ownership_history_releases h ON h.release_id=other.release_id
+          JOIN ownership_releases r ON r.release_id=other.release_id
+          WHERE candidate.release_id={release_sql} AND other.release_id<>candidate.release_id
+            AND h.enabled=1 AND h.view_name='latest_restated' AND r.status<>'active'
+            AND r.report_period={quoted(audit['period'])}
+        )""")
+    # Each state change is a single guarded statement. A stale or incomplete
+    # candidate returns zero rows. No statement writes to the current table.
+    enable = ("WITH " + ",\n".join(ctes)
+              + f"\nUPDATE ownership_history_releases SET enabled=1 WHERE enabled=0 AND {selector} AND "
+              + " AND ".join(guards) + " RETURNING release_id,enabled;\n")
+    rollback = ("UPDATE ownership_history_releases SET enabled=0 WHERE enabled=1 AND "
+                + selector + " RETURNING release_id,enabled;\n")
+    return {"transition-enable.sql": enable.encode(), "transition-rollback.sql": rollback.encode()}
+
+
 def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_bytes, archive_evidence,
-          source_disposition):
+          source_disposition, retain_active=None):
+    if retain_active is not None and not re.fullmatch(r"[A-Za-z0-9-]{1,128}", retain_active):
+        raise ValueError("invalid retained active release ID")
     audit = read_audit(audit_path, audit_pin)
     if not 0 < len(audit["rows"]) <= max_rows or max_chunk_bytes < 1:
         raise ValueError("historical sidecar exceeds the declared batch budget")
@@ -275,7 +323,12 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         lane, ticker = key.split(":")
         scopes[lane, "security", "cusip:" + ISSUERS[ticker][1]] = count
 
-    def statements(db):
+    scope_rows = []
+    for keys, count in sorted(scopes.items()):
+        scope = (*keys, count)
+        scope_rows.append((*scope, evidence_digest((metadata, *scope))))
+
+    def statements(rows):
         values = ",".join(map(quoted, (release, view, cutoff, 0)))
         # A NULL in the required digest aborts invalid or conflicting replay.
         yield ("INSERT INTO ownership_history_releases SELECT " + values
@@ -287,25 +340,23 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
         disabled = (f"EXISTS (SELECT 1 FROM ownership_history_releases WHERE release_id={release_sql}"
                     f" AND view_name={quoted(view)} AND cutoff_date={quoted(cutoff)} AND enabled=0"
                     f" AND metadata_sha256={quoted(metadata)} AND archive_evidence_sha256={quoted(archive_digest)})")
-        for (lane, kind, identifier), count in sorted(scopes.items()):
+        for lane, kind, identifier, count, row_hash in scope_rows:
             values = (lane, kind, identifier, count)
             column = "security_id" if kind == "security" else "reporter_id"
             observed = (f"(SELECT COUNT(*) FROM ownership_positions WHERE release_id={release_sql}"
                         f" AND report_period={quoted(audit['period'])} AND lane={quoted(lane)}"
                         f" AND {column}={quoted(identifier)})")
-            row_hash = evidence_digest((metadata, *values))
             yield ("INSERT INTO ownership_history_scopes SELECT " + ",".join(map(quoted, (release, *values)))
                    + f",CASE WHEN {staged} AND {disabled} AND {observed}={count} THEN {quoted(row_hash)} ELSE NULL END "
                    + "ON CONFLICT(release_id,lane,scope_type,scope_id) DO UPDATE SET scope_evidence_sha256=NULL "
                    + "WHERE position_rows<>excluded.position_rows OR scope_evidence_sha256<>excluded.scope_evidence_sha256;")
-        for position, dates in history_rows(db, audit, cutoff, approved, archive_filings):
+        for position, dates, row_hash in rows:
             lane, accession, ordinal = position[0], position[7], position[8]
             values = ",".join(map(quoted, (release, lane, accession, ordinal, *dates)))
             matches = " AND ".join(f"{column} IS {quoted(value)}"
                                    for column, value in zip(POSITION_COLUMNS, position))
             present = (f"EXISTS (SELECT 1 FROM ownership_positions WHERE release_id={release_sql}"
                        f" AND {matches})")
-            row_hash = evidence_digest((metadata, *position, *dates))
             differs = " OR ".join(f"{column} IS NOT excluded.{column}"
                                   for column in (*SOURCE_DATE_COLUMNS, "position_evidence_sha256"))
             yield ("INSERT INTO ownership_history_source_dates SELECT " + values
@@ -323,8 +374,22 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
             raise ValueError("latest-restated requires the latest complete knowledge day at the snapshot pin")
         verify_snapshot_selection(db, audit, cutoff, max_rows)
         verify_fund_predecessors(db, audit, cutoff, archive_filings)
+        rows = [(position, dates, evidence_digest((metadata, *position, *dates)))
+                for position, dates in history_rows(db, audit, cutoff, approved, archive_filings)]
         files = {f"history-{i:08d}.sql": chunk
-                 for i, chunk in enumerate(stage_chunks(statements(db), max_chunk_bytes), start=1)}
+                 for i, chunk in enumerate(stage_chunks(statements(rows), max_chunk_bytes), start=1)}
+    if retain_active is not None:
+        transitions = transition_files(release, metadata, archive_digest, audit, view, cutoff, retain_active, [
+            ("ownership_positions", POSITION_COLUMNS, audit["rows"]),
+            ("ownership_history_scopes", ("lane", "scope_type", "scope_id", "position_rows",
+                                          "scope_evidence_sha256"), scope_rows),
+            ("ownership_history_source_dates", ("lane", "accession", "source_row", *SOURCE_DATE_COLUMNS,
+                                                "position_evidence_sha256"),
+             [(p[0], p[7], p[8], *dates, row_hash) for p, dates, row_hash in rows]),
+        ])
+        if any(len(sql) > max_chunk_bytes for sql in transitions.values()):
+            raise ValueError("guarded history transition exceeds the declared SQL byte budget")
+        files.update(transitions)
     receipt = {"release_id": release, "view": view, "source_cutoff_date": cutoff.isoformat(),
                "source_database_sha256": audit["manifest_sha256"], "audit_sha256": audit_pin,
                "archive_evidence_sha256": archive_digest, "archive_evidence_pins": archive_pins,
@@ -332,6 +397,8 @@ def stage(snapshot, audit_path, audit_pin, output, *, view, max_rows, max_chunk_
                "metadata_sha256": metadata,
                "source_rows": len(audit["rows"]), "enabled": False,
                "files": {name: sha256(content).hexdigest() for name, content in files.items()}}
+    if retain_active is not None:
+        receipt["retained_active_release_id"] = retain_active
     files["history-audit.json"] = (json.dumps(receipt, sort_keys=True, indent=2) + "\n").encode()
     publish_stage(output, files)
     return receipt
@@ -352,11 +419,14 @@ def main():
                         help="pinned source receipt, newest snapshot first, repeat for each parent")
     parser.add_argument("--source-disposition", nargs=2, metavar=("FILE", "SHA256"), required=True,
                         help="independently pinned canonical admission decisions for the candidate audit")
+    parser.add_argument("--retain-active", metavar="RELEASE_ID",
+                        help="prepare guarded transition SQL for the current active release pin")
     args = parser.parse_args()
     receipt = stage(args.snapshot, args.audit, args.audit_sha256, args.output, view=args.view,
                     max_rows=args.max_rows, max_chunk_bytes=args.max_chunk_bytes,
                     archive_evidence=[(Path(path), pin) for path, pin in args.archive_evidence],
-                    source_disposition=(Path(args.source_disposition[0]), args.source_disposition[1]))
+                    source_disposition=(Path(args.source_disposition[0]), args.source_disposition[1]),
+                    retain_active=args.retain_active)
     print(json.dumps(receipt, sort_keys=True))
 
 
