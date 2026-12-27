@@ -1,0 +1,1200 @@
+{
+  "as_of": "2026-12-27",
+  "candidate_methods": {
+    "reported": 1192,
+    "reported_discrete": 26
+  },
+  "code_pins": {
+    "scripts/ingest_sp1500_fundamentals.py": {
+      "bytes": 32519,
+      "git_blob": "3c42841c58903f4aab744dc015a37f16d2b3b6bb",
+      "sha256": "f299ba4f15eb669c234f3d49491b7ebca2172b988c355edd5d32e118e1717979"
+    },
+    "scripts/prepare_us_fundamental_statement_handoff.py": {
+      "bytes": 18692,
+      "git_blob": "523b39b17417b6c59855cd4f336c16f1841f0ffb",
+      "sha256": "6bc980fa6beeed0b0179ba56e68fd5a6fbc21933fa157b856384cbb80aabca2f"
+    },
+    "scripts/security_fundamentals_db.py": {
+      "bytes": 96243,
+      "git_blob": "9695026ab1c2b0fc12e259d93bd4f21c33508e2d",
+      "sha256": "e1c9be80a0562f1683fdc5345f03a0e97c8364effd3b42b3415b9595e525ef76"
+    },
+    "tests/test_prepare_us_fundamental_statement_handoff.py": {
+      "bytes": 8672,
+      "git_blob": "740917ada86f068c7d560e2c9132d0512524320c",
+      "sha256": "39d19ad55bb65435a4d5de7c82847c802eef724e6dd07bc9c54f507aa95710bd"
+    }
+  },
+  "cohorts": [
+    {
+      "bytes": 229858,
+      "ciks": [
+        "0000765880",
+        "0000912593",
+        "0001501585",
+        "0001552033"
+      ],
+      "counts": {
+        "candidate": 157,
+        "review_hold": 23,
+        "source_hold": 140
+      },
+      "git_blob": "5f356b2202b65717eccd26edd7a881af7efd7576",
+      "members": [
+        {
+          "cik": "0000912593",
+          "name": "SUN COMMUNITIES INC",
+          "ticker": "SUI",
+          "weight_pct": 0.020885
+        },
+        {
+          "cik": "0000765880",
+          "name": "HEALTHPEAK PROPERTIES INC",
+          "ticker": "DOC",
+          "weight_pct": 0.020768
+        },
+        {
+          "cik": "0001552033",
+          "name": "TRANSUNION",
+          "ticker": "TRU",
+          "weight_pct": 0.020685
+        },
+        {
+          "cik": "0001501585",
+          "name": "HUNTINGTON INGALLS INDUSTRIE",
+          "ticker": "HII",
+          "weight_pct": 0.020515
+        }
+      ],
+      "metric_prior_cohort": 109,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-05.json",
+      "sha256": "05bf442af4cad05bf1c194e2626d393be9cd87945ec3d87cf9ec14cd5d7deae2"
+    },
+    {
+      "bytes": 257241,
+      "ciks": [
+        "0000010456",
+        "0000062996",
+        "0001090425",
+        "0001915657"
+      ],
+      "counts": {
+        "candidate": 201,
+        "review_hold": 22,
+        "source_hold": 97
+      },
+      "git_blob": "f32797abb27d3cf6c6c210bc048ace7101cb79d0",
+      "members": [
+        {
+          "cik": "0000062996",
+          "name": "MASCO CORP",
+          "ticker": "MAS",
+          "weight_pct": 0.020443
+        },
+        {
+          "cik": "0001090425",
+          "name": "LAMAR ADVERTISING CO A",
+          "ticker": "LAMR",
+          "weight_pct": 0.020426
+        },
+        {
+          "cik": "0000010456",
+          "name": "BAXTER INTERNATIONAL INC",
+          "ticker": "BAX",
+          "weight_pct": 0.02025
+        },
+        {
+          "cik": "0001915657",
+          "name": "HF SINCLAIR CORP",
+          "ticker": "DINO",
+          "weight_pct": 0.020175
+        }
+      ],
+      "metric_prior_cohort": 110,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-06.json",
+      "sha256": "c968720e13d9fc1697718d4536b0a5494c3ab38a409ee09a4e2707e91c7aab57"
+    },
+    {
+      "bytes": 246391,
+      "ciks": [
+        "0000110621",
+        "0001618732",
+        "0001769628",
+        "0001818874"
+      ],
+      "counts": {
+        "candidate": 190,
+        "review_hold": 11,
+        "source_hold": 119
+      },
+      "git_blob": "66d812657feaeafff760ae05b5eb514960256f7f",
+      "members": [
+        {
+          "cik": "0000110621",
+          "name": "RPM INTERNATIONAL INC",
+          "ticker": "RPM",
+          "weight_pct": 0.020082
+        },
+        {
+          "cik": "0001618732",
+          "name": "NUTANIX INC   A",
+          "ticker": "NTNX",
+          "weight_pct": 0.020068
+        },
+        {
+          "cik": "0001769628",
+          "name": "COREWEAVE CLASS A",
+          "ticker": "CRWV",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001818874",
+          "name": "SOFI TECHNOLOGIES",
+          "ticker": "SOFI",
+          "weight_pct": 0.02
+        }
+      ],
+      "metric_prior_cohort": 111,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-07.json",
+      "sha256": "5fbd676e957298d529cf43d1e535026bfaacc709028f08ae44b6fe04d02629e5"
+    },
+    {
+      "bytes": 234250,
+      "ciks": [
+        "0000798941",
+        "0001642896",
+        "0001743881",
+        "0001758730"
+      ],
+      "counts": {
+        "candidate": 165,
+        "review_hold": 21,
+        "source_hold": 134
+      },
+      "git_blob": "2cd90b07503ffaa458fa84c223a52194a5095d5b",
+      "members": [
+        {
+          "cik": "0000798941",
+          "name": "FIRST CITIZENS BANCSHARES CLASS A",
+          "ticker": "FCNCA",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001743881",
+          "name": "BRIDGEBIO PHARMA",
+          "ticker": "BBIO",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001642896",
+          "name": "SAMSARA CLASS A",
+          "ticker": "IOT",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001758730",
+          "name": "TRADEWEB MARKETS INC CLASS A",
+          "ticker": "TW",
+          "weight_pct": 0.02
+        }
+      ],
+      "metric_prior_cohort": 112,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-08.json",
+      "sha256": "cde9702c8b70d534597daef7775184d48869449887d25bd84eee120da6487b46"
+    },
+    {
+      "bytes": 253848,
+      "ciks": [
+        "0000067347",
+        "0001001838",
+        "0001824920",
+        "0001874178"
+      ],
+      "counts": {
+        "candidate": 199,
+        "review_hold": 16,
+        "source_hold": 105
+      },
+      "git_blob": "4b4b72ea461d742b86df2e79468081f3f9ca0028",
+      "members": [
+        {
+          "cik": "0000067347",
+          "name": "MODINE MANUFACTURING",
+          "ticker": "MOD",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001001838",
+          "name": "SOUTHERN COPPER CORP",
+          "ticker": "SCCO",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001824920",
+          "name": "IONQ",
+          "ticker": "IONQ",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001874178",
+          "name": "RIVIAN AUTOMOTIVE CLASS A",
+          "ticker": "RIVN",
+          "weight_pct": 0.02
+        }
+      ],
+      "metric_prior_cohort": 113,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-09.json",
+      "sha256": "1c89dbda6b670a3651f44a869511bcb4cd8495b67eed2183c7ac6d60ed90e844"
+    },
+    {
+      "bytes": 222746,
+      "ciks": [
+        "0001583708",
+        "0001739104",
+        "0001815442",
+        "0002082866"
+      ],
+      "counts": {
+        "candidate": 149,
+        "review_hold": 29,
+        "source_hold": 142
+      },
+      "git_blob": "c57090ef4c7c03a5be3ee1b3320bad3a1ca0702c",
+      "members": [
+        {
+          "cik": "0001815442",
+          "name": "KYMERA THERAPEUTICS",
+          "ticker": "KYMR",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001583708",
+          "name": "SENTINELONE INC CLASS A",
+          "ticker": "S",
+          "weight_pct": 0.02
+        },
+        {
+          "cik": "0001739104",
+          "name": "ELANCO ANIMAL HEALTH INC",
+          "ticker": "ELAN",
+          "weight_pct": 0.019812
+        },
+        {
+          "cik": "0002082866",
+          "name": "PINNACLE FINANCIAL PARTNERS",
+          "ticker": "PNFP",
+          "weight_pct": 0.019743
+        }
+      ],
+      "metric_prior_cohort": 114,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-10.json",
+      "sha256": "1fe3a864dab2dc960941da6e58edbdc311c5eb8fdca4b35fcfffb971f86fa3db"
+    },
+    {
+      "bytes": 196485,
+      "ciks": [
+        "0001159036",
+        "0001493594",
+        "0001773383"
+      ],
+      "counts": {
+        "candidate": 157,
+        "review_hold": 16,
+        "source_hold": 67
+      },
+      "git_blob": "1863f41a2f8e18f444a8198c3934598916a89bff",
+      "members": [
+        {
+          "cik": "0001159036",
+          "name": "HALOZYME THERAPEUTICS INC",
+          "ticker": "HALO",
+          "weight_pct": 0.01967
+        },
+        {
+          "cik": "0001493594",
+          "name": "MACOM TECHNOLOGY SOLUTIONS H",
+          "ticker": "MTSI",
+          "weight_pct": 0.01964
+        },
+        {
+          "cik": "0001773383",
+          "name": "DYNATRACE INC",
+          "ticker": "DT",
+          "weight_pct": 0.019583
+        }
+      ],
+      "metric_prior_cohort": 115,
+      "path": "CapitalSignal/validation/2026-12-27-us-current-statement-admission-11.json",
+      "sha256": "ce037ef13ff17b3cfe11f9ce7a6556898ede7d949cfd1bab6a1820a522336601"
+    }
+  ],
+  "counts": {
+    "candidate": 1218,
+    "review_hold": 138,
+    "source_hold": 804
+  },
+  "denominator": {
+    "approved_global_denominator": null,
+    "approved_us_eligible_denominator": null,
+    "candidate_issuers_this_run": 27,
+    "candidates": 1218,
+    "canonical_admitted": 0,
+    "cumulative_candidate_rows": 1966,
+    "cumulative_held_rows": 1474,
+    "cumulative_statement_issuers": 43,
+    "cumulative_statement_slots": 3440,
+    "held": 942,
+    "other_prepared_metric_ciks_not_examined_in_statement_lane": 417,
+    "prior_metric_slots": 69920,
+    "prior_metric_unique_candidates": 460,
+    "prior_statement_issuers": 16,
+    "production_admission_throughput": null,
+    "rejected_batches": 0,
+    "rejected_structural_slots": 0,
+    "remaining_from_502": "1 (BG pending eligibility; not assumed US)",
+    "slots_this_run": 2160,
+    "statement_slots_nonadditive_to_metric_rows": true,
+    "unprocessed_claimed_ciks": 0
+  },
+  "distinct_issuer_accessions": 55,
+  "expected_source_tree_pins": {
+    "companyfacts": [
+      {
+        "path": "0000010456.json.gz",
+        "sha": "ef172797179258acc06dece0b14841f48607a02d",
+        "size": 75332
+      },
+      {
+        "path": "0000062996.json.gz",
+        "sha": "ab1f66ac3e300631e6d91c5fab782c8dc8617917",
+        "size": 69700
+      },
+      {
+        "path": "0000067347.json.gz",
+        "sha": "9b7914023d695b7f830daa237e0d54522e558396",
+        "size": 54233
+      },
+      {
+        "path": "0000110621.json.gz",
+        "sha": "4bd66791f2beb707323c0195b72de7919daf14b4",
+        "size": 63079
+      },
+      {
+        "path": "0000765880.json.gz",
+        "sha": "1ca6a68bd03de470b6d3e2646ffc99ea6a724da4",
+        "size": 57112
+      },
+      {
+        "path": "0000798941.json.gz",
+        "sha": "1cf3c621ed4db90366c817cd7ade74417056ce31",
+        "size": 34799
+      },
+      {
+        "path": "0000912593.json.gz",
+        "sha": "b91cdfa1d6d499e350aab39e05970e63d9e77614",
+        "size": 41235
+      },
+      {
+        "path": "0001001838.json.gz",
+        "sha": "602c8d1fb6aae49b151b9b36257f14e3a3d39237",
+        "size": 62332
+      },
+      {
+        "path": "0001090425.json.gz",
+        "sha": "dd26508b86a9c300098601ad5bcf2409ef4c7a6d",
+        "size": 54231
+      },
+      {
+        "path": "0001159036.json.gz",
+        "sha": "cbd0bb860797a1c29c2b29f8866f830ee5dca076",
+        "size": 49893
+      },
+      {
+        "path": "0001493594.json.gz",
+        "sha": "1f593f82758c6c36ea7d9c9bbc28276e98102e85",
+        "size": 58523
+      },
+      {
+        "path": "0001501585.json.gz",
+        "sha": "9b650163c285951dc5fc38b009f9682a46c5d83d",
+        "size": 51612
+      },
+      {
+        "path": "0001552033.json.gz",
+        "sha": "7dbeea5658f06984f603509a17a75c437a0d2405",
+        "size": 44762
+      },
+      {
+        "path": "0001583708.json.gz",
+        "sha": "60c06c31fea0500dc3d19535998e510506c191a0",
+        "size": 15708
+      },
+      {
+        "path": "0001618732.json.gz",
+        "sha": "40828e6902ed55352132e0f710b4a0332153d65c",
+        "size": 30140
+      },
+      {
+        "path": "0001642896.json.gz",
+        "sha": "b43fba0435df0cc4c923a60f22109ac007830184",
+        "size": 14259
+      },
+      {
+        "path": "0001739104.json.gz",
+        "sha": "8b580a0fc0ebec98bcd60c884733305aede4dc5a",
+        "size": 24196
+      },
+      {
+        "path": "0001743881.json.gz",
+        "sha": "70cfc009d430c0752d4d1f4973565abd5f9d0a73",
+        "size": 20507
+      },
+      {
+        "path": "0001758730.json.gz",
+        "sha": "725b5405c9e0cb5a4fa4eabc744a151c9dee0e95",
+        "size": 19189
+      },
+      {
+        "path": "0001769628.json.gz",
+        "sha": "18f0eba59668f941229abd5f09991395c22cabfc",
+        "size": 6127
+      },
+      {
+        "path": "0001773383.json.gz",
+        "sha": "bc773e3d5f0087c61700372a3f6305c4bba63cbf",
+        "size": 20291
+      },
+      {
+        "path": "0001815442.json.gz",
+        "sha": "3d05badc2244c60e2dbde42d3c436694e3caf694",
+        "size": 15128
+      },
+      {
+        "path": "0001818874.json.gz",
+        "sha": "4bc7211435a3b4c9dbcd1a4df8507a7e009a00bc",
+        "size": 14630
+      },
+      {
+        "path": "0001824920.json.gz",
+        "sha": "77b75334d52eb03ee70d880edf9f5332982be938",
+        "size": 15005
+      },
+      {
+        "path": "0001874178.json.gz",
+        "sha": "c6383402b092c4a9449cbf08550c49a953025ef8",
+        "size": 15424
+      },
+      {
+        "path": "0001915657.json.gz",
+        "sha": "3d4ca478221f3285694c08f12e4eef3988b595de",
+        "size": 16367
+      },
+      {
+        "path": "0002082866.json.gz",
+        "sha": "29d7e677608539d8f491089ca34229259d1cba7f",
+        "size": 3860
+      }
+    ],
+    "filed_statements": []
+  },
+  "forecast": "Dec31 materially at risk pending source-scope, #84 canonical approval/SQL/host/independent QA; Jan5 denominator/source freeze and Jan26/31 integration remain conditional. No admission ETA from local throughput.",
+  "hold_reasons": {
+    "missing_or_conflicting_fiscal_anchor": 8,
+    "mixed_ytd_filing_vintages_review": 123,
+    "normalizer_unavailable_missing_or_ambiguous": 804,
+    "proxy_10k_value_disagreement": 6,
+    "proxy_without_matching_10k_period": 1
+  },
+  "issuer_periods": {
+    "0000010456": {
+      "annual": {
+        "counts": {
+          "candidate": 32,
+          "source_hold": 8
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "review_hold": 8,
+          "source_hold": 9
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0000062996": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "source_hold": 14
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 4,
+          "source_hold": 14
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0000067347": {
+      "annual": {
+        "counts": {
+          "candidate": 29,
+          "source_hold": 11
+        },
+        "days_since_period_end": 271,
+        "fiscal_anchor_start": "2025-04-01",
+        "period_end": "2026-03-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "review_hold": 5,
+          "source_hold": 12
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0000110621": {
+      "annual": {
+        "counts": {
+          "candidate": 28,
+          "review_hold": 1,
+          "source_hold": 11
+        },
+        "days_since_period_end": 210,
+        "fiscal_anchor_start": "2025-06-01",
+        "period_end": "2026-05-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 28,
+          "source_hold": 12
+        },
+        "days_since_period_end": 118,
+        "fiscal_anchor_start": "2026-06-01",
+        "period_end": "2026-08-31"
+      }
+    },
+    "0000765880": {
+      "annual": {
+        "counts": {
+          "candidate": 17,
+          "source_hold": 23
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 12,
+          "review_hold": 5,
+          "source_hold": 23
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0000798941": {
+      "annual": {
+        "counts": {
+          "candidate": 19,
+          "source_hold": 21
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 12,
+          "review_hold": 6,
+          "source_hold": 22
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0000912593": {
+      "annual": {
+        "counts": {
+          "candidate": 23,
+          "source_hold": 17
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 10,
+          "review_hold": 10,
+          "source_hold": 20
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001001838": {
+      "annual": {
+        "counts": {
+          "candidate": 25,
+          "review_hold": 1,
+          "source_hold": 14
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "source_hold": 17
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001090425": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "source_hold": 14
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 5,
+          "source_hold": 13
+        },
+        "days_since_period_end": 180,
+        "fiscal_anchor_start": "2026-04-01",
+        "period_end": "2026-06-30"
+      }
+    },
+    "0001159036": {
+      "annual": {
+        "counts": {
+          "candidate": 29,
+          "source_hold": 11
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 25,
+          "review_hold": 5,
+          "source_hold": 10
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001493594": {
+      "annual": {
+        "counts": {
+          "candidate": 31,
+          "source_hold": 9
+        },
+        "days_since_period_end": 86,
+        "fiscal_anchor_start": "2025-10-04",
+        "period_end": "2026-10-02"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 25,
+          "review_hold": 5,
+          "source_hold": 10
+        },
+        "days_since_period_end": 177,
+        "fiscal_anchor_start": "2026-04-04",
+        "period_end": "2026-07-03"
+      }
+    },
+    "0001501585": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "source_hold": 14
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 21,
+          "review_hold": 4,
+          "source_hold": 15
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001552033": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 21,
+          "review_hold": 4,
+          "source_hold": 15
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001583708": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "review_hold": 1,
+          "source_hold": 13
+        },
+        "days_since_period_end": 330,
+        "fiscal_anchor_start": "2025-02-01",
+        "period_end": "2026-01-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 5,
+          "source_hold": 13
+        },
+        "days_since_period_end": 57,
+        "fiscal_anchor_start": "2026-08-01",
+        "period_end": "2026-10-31"
+      }
+    },
+    "0001618732": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 149,
+        "fiscal_anchor_start": "2025-08-01",
+        "period_end": "2026-07-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 57,
+        "fiscal_anchor_start": "2026-08-01",
+        "period_end": "2026-10-31"
+      }
+    },
+    "0001642896": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 330,
+        "fiscal_anchor_start": "2025-02-02",
+        "period_end": "2026-01-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 23,
+          "review_hold": 4,
+          "source_hold": 13
+        },
+        "days_since_period_end": 57,
+        "fiscal_anchor_start": "2026-08-02",
+        "period_end": "2026-10-31"
+      }
+    },
+    "0001739104": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 5,
+          "source_hold": 13
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001743881": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 6,
+          "source_hold": 12
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001758730": {
+      "annual": {
+        "counts": {
+          "candidate": 20,
+          "source_hold": 20
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 15,
+          "review_hold": 5,
+          "source_hold": 20
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001769628": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "review_hold": 1,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 20,
+          "review_hold": 5,
+          "source_hold": 15
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001773383": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "review_hold": 1,
+          "source_hold": 13
+        },
+        "days_since_period_end": 271,
+        "fiscal_anchor_start": "2025-04-01",
+        "period_end": "2026-03-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 21,
+          "review_hold": 5,
+          "source_hold": 14
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001815442": {
+      "annual": {
+        "counts": {
+          "candidate": 24,
+          "review_hold": 1,
+          "source_hold": 15
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 17,
+          "review_hold": 5,
+          "source_hold": 18
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001818874": {
+      "annual": {
+        "counts": {
+          "candidate": 19,
+          "source_hold": 21
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 15,
+          "review_hold": 4,
+          "source_hold": 21
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001824920": {
+      "annual": {
+        "counts": {
+          "candidate": 26,
+          "review_hold": 1,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 24,
+          "review_hold": 4,
+          "source_hold": 12
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001874178": {
+      "annual": {
+        "counts": {
+          "candidate": 27,
+          "source_hold": 13
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 5,
+          "source_hold": 13
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0001915657": {
+      "annual": {
+        "counts": {
+          "candidate": 28,
+          "source_hold": 12
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": "2025-01-01",
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 22,
+          "review_hold": 5,
+          "source_hold": 13
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    },
+    "0002082866": {
+      "annual": {
+        "counts": {
+          "review_hold": 8,
+          "source_hold": 32
+        },
+        "days_since_period_end": 361,
+        "fiscal_anchor_start": null,
+        "period_end": "2025-12-31"
+      },
+      "quarterly": {
+        "counts": {
+          "candidate": 11,
+          "review_hold": 4,
+          "source_hold": 25
+        },
+        "days_since_period_end": 88,
+        "fiscal_anchor_start": "2026-07-01",
+        "period_end": "2026-09-30"
+      }
+    }
+  },
+  "lease_comments": {
+    "21": 8127328101,
+    "227": 8127328342
+  },
+  "limitations": [
+    "These 27 are prior mapped domestic-form USD proxy candidates; no definitive issuer domicile, source rights, original filing authenticity or eligible universe claim. Exact 23 foreign queue CIK intersection zero; BG excluded pending scope.",
+    "No new original filed-table cache for these 27. No sourcing, market/estimate fills or release acceptance. Only latest supported FY and latest discrete interim, no invented Q4.",
+    "This is release preparation, not independent QA or canonical SQL/transport/hosting."
+  ],
+  "main_source_revision": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "next": "#84 review and admit safe rows with exact original filing/context/eligible roster evidence; retain 942 new held slots and prior 532; prioritize cached original-context and mixed-vintage source-reconciliation blockers on separate lease.",
+  "parent_commit": "c87f4420dfa093d96c71d32bcf36c8599c968f4c",
+  "parent_pr": 503,
+  "parent_tree": "5a658b93f46218aa2a4fa9aab06bf8c0351b80ee",
+  "period_counts": {
+    "annual": {
+      "candidate": 668,
+      "review_hold": 15,
+      "source_hold": 397
+    },
+    "quarterly": {
+      "candidate": 550,
+      "review_hold": 123,
+      "source_hold": 407
+    }
+  },
+  "prior_metric_receipt": {
+    "bytes": 231694,
+    "git_blob": "d711b8d6300ecbe5613fc69cc69b50f381b59864",
+    "sha256": "d05a156f788f4a6d0772338a30ee454fa2963524d9acf292ac71e85fe827dcdf"
+  },
+  "prior_receipt": {
+    "bytes": 19849,
+    "git_blob": "2462ac5fc23596eb601dbd4d7a11936602295939",
+    "sha256": "3e80b7deef05d76ee4fe7a2dbf8493b7e22bd666cbe64d80e28fd847d265f210"
+  },
+  "proxy_to_10k_repaired_rows": [
+    {
+      "accession": "0000062996-26-000005",
+      "cik": "0000062996",
+      "end": "2025-12-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": 810000000
+    },
+    {
+      "accession": "0001193125-26-394793",
+      "cik": "0001618732",
+      "end": "2026-07-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": 1506837000
+    },
+    {
+      "accession": "0001818874-26-000013",
+      "cik": "0001818874",
+      "end": "2025-12-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": 481320000
+    },
+    {
+      "accession": "0001628280-26-018167",
+      "cik": "0001642896",
+      "end": "2026-01-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": -9117000
+    },
+    {
+      "accession": "0001104659-26-066795",
+      "cik": "0000067347",
+      "end": "2026-03-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": 121500000
+    },
+    {
+      "accession": "0001739104-26-000012",
+      "cik": "0001739104",
+      "end": "2025-12-31",
+      "metric": "net_income",
+      "period": "annual",
+      "value": -232000000
+    }
+  ],
+  "raw_input_exact_references": 1218,
+  "registry_git_blob": "15e2760aa931c940df9265668e094cb50f4a11ff",
+  "reproduction": {
+    "command": "python scripts/prepare_us_fundamental_statement_handoff.py --cache CapitalSignal/data/fundamentals --pins /tmp/us-statement-pins.json --revision 54ca353f091ed93e0c672bf37ccc2898c00fc351 --as-of 2026-12-27 [--cik CIK for each cohort] --output /tmp/output.json ; repeat same path to verify exact immutability",
+    "setup": "Use exact parent #503 gate/test code plus main source pins in this receipt. Write expected_source_tree_pins to /tmp/us-statement-pins.json. Retained source only.",
+    "test": "python -m unittest discover -s tests -p test_prepare_us_fundamental_statement_handoff.py -v"
+  },
+  "schema_version": 1,
+  "source_trees": {
+    "companyfacts": "a74c7bc994a90bf4a6bd850b24d6b09c1adb0890",
+    "filed_statements": "6eb2ec544db2e192e912e655873e32a76c2bf281"
+  },
+  "status": "candidate_for_independent_review_not_production",
+  "units": {
+    "USD": 1059,
+    "USD/shares": 106,
+    "shares": 53
+  },
+  "validation": {
+    "candidate_rows_per_second": 97.35484395163895,
+    "companyfacts_tree_reconstructed_blobs": 5890,
+    "current_exact_issuer_source_blobs": 27,
+    "deterministic_replays": 7,
+    "filed_cache_available_for_scope": 0,
+    "first_run_seconds": 12.510933720001049,
+    "initial_local_failure": "/usr/bin/time absent after 9 tests passed; corrected the caller to Python monotonic timer only; no generation gate changed.",
+    "issuer_views_per_second": 4.316224608693353,
+    "repeat_run_seconds": 12.751011479002045,
+    "same_source_refs_exact": 1218,
+    "unit_tests_passed": 9,
+    "unit_tests_total": 9
+  }
+}
