@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from collections import OrderedDict
 from contextlib import contextmanager
 import json
+import re
 from pathlib import Path, PurePosixPath
 import shutil
 import sqlite3
@@ -283,46 +284,53 @@ def retryable_error(error,attempts):
 def reviewed_retry(accession, record, error, attempts, reviewed):
     """Only exact independently reviewed date repairs, never generic source mismatch retries."""
     r=(reviewed or {}).get(accession)
-    return bool(r and attempts<3 and r["repair_kind"]=="unambiguous_day_first_meeting_date"
+    return bool(r and attempts<3 and r["repair_kind"]=="source_reviewed_meeting_dates"
         and record.get("sha256")==r["source_raw_sha256"] and record.get("source")==r["source_url"]
         and error==r["expected_error"]==f'proposal {r["source_ordinal"]} lacks issuer, description or valid date')
 
 
 def load_reviewed_repairs(path, source, baseline_done):
-    if path is None:
-        return {}
+    if path is None:return {}
     data=json.loads(path.read_text())
-    if data.get("schema")!=1 or not isinstance(data.get("repairs"),list) or len(data["repairs"])>20:
+    if data.get("schema")!=2 or not isinstance(data.get("repairs"),list) or len(data["repairs"])>20:
         raise ValueError("invalid bounded reviewed repair inventory")
     reviewed={}
     for r in data["repairs"]:
-        accession=r["accession"]
+        accession=r["accession"];ws=r["witnesses"];patterns=r["date_patterns"]
+        witness_ordinals={w["ordinal"] for w in ws}
         if (accession in reviewed or accession in baseline_done or accession not in source
-            or r["repair_kind"]!="unambiguous_day_first_meeting_date"
+            or r["repair_kind"]!="source_reviewed_meeting_dates"
             or source[accession].get("sha256")!=r["source_raw_sha256"]
             or source[accession].get("source")!=r["source_url"]
             or r["expected_error"]!=f'proposal {r["source_ordinal"]} lacks issuer, description or valid date'
-            or not 1<=r["source_ordinal"]<=r["expected_proposals"]
-            or npx.parse_date(r["raw_meeting_date"]) is not None
-            or npx.parse_meeting_date(r["raw_meeting_date"])!=r["normalized_meeting_date"]
-            or not r["evidence_url"].startswith("https://www.sec.gov/Archives/")):
+            or not 1<=r["source_ordinal"]<=r["expected_proposals"]<=10000
+            or r["date_policy"] not in ("homogeneous_day_first","explicit_mixed")
+            or len(ws)!=len(witness_ordinals) or len(ws)<2 or r["source_ordinal"] not in witness_ordinals
+            or not re.fullmatch(r"[0-9a-f]{64}",r["date_vector_sha256"])
+            or sum(patterns.values())!=r["expected_proposals"]
+            or set(patterns)-{"day_first","month_first","ambiguous","symmetric"}
+            or npx.parse_date(r["report_period"])!=r["report_period"] or npx.parse_date(r["report_start"])!=r["report_start"]
+            or r["report_start"]>=r["report_period"]
+            or any(not 1<=w["ordinal"]<=r["expected_proposals"] or not w["issuer"] or not w["cusip"]
+                or not w["evidence_url"].startswith("https://www.sec.gov/Archives/") or npx.parse_date(w["normalized"])!=w["normalized"] for w in ws)):
             raise ValueError("reviewed repair identity, evidence or baseline gate failed: "+accession)
+        first=next(w for w in ws if w["ordinal"]==r["source_ordinal"])
+        if npx.parse_date(first["raw"]) is not None or npx.parse_meeting_date(first["raw"])!=first["normalized"]:
+            raise ValueError("prior date error is not explained by reviewed source witness")
+        if r["date_policy"]=="homogeneous_day_first":
+            if patterns.get("month_first") or not patterns.get("day_first") or not any(
+                npx.parse_date(w["raw"]) and npx.parse_date(w["raw"])!=w["normalized"] for w in ws):
+                raise ValueError("homogeneous day-first convention lacks ambiguous-date witness")
         reviewed[accession]=r
     return reviewed
 
 
 def verify_reviewed_replay(root, record, r, archive_cache, deadline):
-    """Read the exact original in isolation and confirm all expected rows before admission."""
-    observed=[]
-    def accept(i,row):
-        # Accepted ordinal equals source ordinal for this reviewed no-placeholder filing;
-        # exact proposal date/raw field also checked against source-backed receipt.
-        if i==r["source_ordinal"]:
-            observed.append((row[0].get("meetingDate"),row[1]))
+    """Read the exact original with the full pinned date policy before admission."""
     with original(root,record,archive_cache,deadline) as source:
-        period,report_type,amendment,state,count,digest=npx.parse_stream(source,accept)
+        period,report_type,amendment,state,count,digest=npx.parse_stream(source,lambda i,row:None,r)
     if (digest!=r["source_raw_sha256"] or count!=r["expected_proposals"]
-        or observed!=[(r["raw_meeting_date"],r["normalized_meeting_date"])] or state!="parsed"):
+        or period!=r["report_period"] or state!="parsed"):
         raise ValueError("reviewed repair replay did not match exact admitted source evidence")
 
 
@@ -356,7 +364,7 @@ def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=No
             if repair:
                 verify_reviewed_replay(root,r,reviewed[a],archive_cache,deadline)
             with original(root,r,archive_cache,deadline) as source:
-                admitted=npx.ingest_stream(db,a,source)
+                admitted=npx.ingest_stream(db,a,source,reviewed[a] if repair else None)
                 success+=int(admitted)
             if repair and admitted:
                 repaired.append({"accession":a,"previous_error":failure[0],"previous_attempts":failure[1],

@@ -116,11 +116,9 @@ class DatabaseTest(unittest.TestCase):
             self.assertIsNone(n.parse_meeting_date(invalid),invalid)
         actual=self.raw.replace(b"06/15/2026",b"14/10/2025")
         n.inventory(self.db,[(self.a,dict(self.record,sha256=hashlib.sha256(actual).hexdigest()))])
-        self.assertTrue(n.ingest(self.db,self.a,actual))
-        meeting,raw=self.db.execute("SELECT meeting_date,raw_fields FROM proposals WHERE accession=?",(self.a,)).fetchone()
-        import json
-        self.assertEqual(meeting,"2025-10-14")
-        self.assertEqual(json.loads(raw)["meetingDate"],"14/10/2025")
+        with self.assertRaisesRegex(ValueError,"proposal 1 lacks"):
+            n.ingest(self.db,self.a,actual)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM proposals").fetchone(),(0,))
 
     def test_invalid_cusip(self):
         self.assertIsNone(n.cusip_id("000000000"))

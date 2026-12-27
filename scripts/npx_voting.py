@@ -208,11 +208,11 @@ def cusip_id(value):
         s += n//10 + n%10
     return "cusip:"+value if value[-1] == str((-s)%10) else None
 
-def proposal(node, ordinal):
+def proposal(node, ordinal, reviewed_meeting=None):
     d = direct(node)
     issuer = d.get("issuerName", "").strip()
     description = d.get("voteDescription", "").strip()
-    meeting = parse_meeting_date(d.get("meetingDate"))
+    meeting = reviewed_meeting if reviewed_meeting is not None else parse_date(d.get("meetingDate"))
     if issuer.upper() in {"NONE", "0", "N/A", ""} and description.upper() in {"NONE", "0", "N/A", ""}:
         return None
     if not issuer or not description or not meeting:
@@ -260,11 +260,75 @@ class SubmissionScanner:
             self.buf += chunk
 
 
-def parse_stream(source, accept):
+class ReviewedMeetingDates:
+    """Exact accession-scoped source date policy; no heuristic global date switch."""
+    def __init__(self, policy):
+        self.policy=policy
+        self.mode=policy["date_policy"]
+        self.witnesses={w["ordinal"]:w for w in policy["witnesses"]}
+        self.seen=set()
+        self.digest=hashlib.sha256()
+        self.patterns=Counter()
+        self.dates=[]
+        self.rows=0
+
+    def normalize(self,node,ordinal):
+        if self.rows>=self.policy["expected_proposals"]:
+            raise ValueError("reviewed date row count exceeds exact source bound")
+        d=direct(node); raw=d.get("meetingDate")
+        m=re.fullmatch(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})",raw or "")
+        if not m:
+            raise ValueError("reviewed date policy requires exact slash-date source row")
+        a,b=map(int,m.groups()[:2])
+        pattern="day_first" if a>12 else "month_first" if b>12 else "ambiguous" if a!=b else "symmetric"
+        self.patterns[pattern]+=1
+        if self.mode=="homogeneous_day_first":
+            if pattern=="month_first":
+                raise ValueError("contradictory month-first source date")
+            try: normalized=datetime.strptime(raw,"%d/%m/%Y").date().isoformat()
+            except ValueError:raise ValueError("invalid reviewed day-first source date")
+        elif self.mode=="explicit_mixed":
+            normalized=parse_meeting_date(raw)
+            if pattern in ("ambiguous","day_first") and ordinal not in self.witnesses:
+                raise ValueError("mixed date source row lacks issuer evidence")
+            if ordinal in self.witnesses:normalized=self.witnesses[ordinal]["normalized"]
+        else:raise ValueError("unsupported reviewed date policy")
+        if normalized is None or normalized not in (parse_date(raw),self._day(raw)):
+            raise ValueError("reviewed date is not an exact interpretation of raw date")
+        if ordinal in self.witnesses:
+            w=self.witnesses[ordinal]
+            if (w["issuer"],w["cusip"],w["raw"],w["normalized"])!=(d.get("issuerName"),d.get("cusip"),raw,normalized):
+                raise ValueError("reviewed issuer-date witness mismatch")
+            self.seen.add(ordinal)
+        record=[ordinal,d.get("issuerName"),d.get("cusip"),raw,normalized]
+        self.digest.update((json.dumps(record,ensure_ascii=False,separators=(",",":"))+"\n").encode())
+        self.dates.append(normalized)
+        self.rows+=1
+        return normalized
+
+    @staticmethod
+    def _day(raw):
+        try:return datetime.strptime(raw,"%d/%m/%Y").date().isoformat()
+        except ValueError:return None
+
+    def finish(self,period,accepted_count):
+        p=self.policy
+        if (self.rows!=p["expected_proposals"] or accepted_count!=self.rows or period!=p["report_period"]
+            or self.seen!=set(self.witnesses) or dict(self.patterns)!=p["date_patterns"]
+            or self.digest.hexdigest()!=p["date_vector_sha256"]):
+            raise ValueError("reviewed complete date vector or source census mismatch")
+        if self.mode=="homogeneous_day_first" and not self.patterns["day_first"]:
+            raise ValueError("no unambiguous day-first source evidence")
+        if not all(p["report_start"]<=d<=period for d in self.dates):
+            raise ValueError("reviewed meeting date outside reporting cycle")
+
+
+def parse_stream(source, accept, date_review=None):
     """Spool one XML document at a time; keep at most one proposal tree in memory."""
     scan = SubmissionScanner(source)
     period = cover = None
     count = source_ordinal = 0
+    dates=ReviewedMeetingDates(date_review) if date_review is not None else None
     opening = re.compile(rb"<SEC-HEADER>|<XML>", re.I)
     while (tag := scan.until(opening, required=False)) is not None:
         if tag == b"<SEC-HEADER>":
@@ -311,7 +375,7 @@ def parse_stream(source, accept):
                 if len(stack) == 2 and kind != "edgarSubmission":
                     if kind == "proxyVoteTable" and local(node.tag) == "proxyTable":
                         source_ordinal += 1
-                        row = proposal(node, source_ordinal)
+                        row = proposal(node, source_ordinal, dates.normalize(node,source_ordinal) if dates else None)
                         if row is not None:
                             count += 1
                             accept(count, row)
@@ -336,6 +400,7 @@ def parse_stream(source, accept):
     if notice and count:
         raise ValueError("notice contains voting records; review")
     state = "parsed" if count else "notice" if notice else "review"
+    if dates:dates.finish(period,count)
     return period, report_type, cover[2], state, count, scan.digest.hexdigest()
 
 
@@ -389,7 +454,7 @@ def insert_proposal(db, accession, ordinal, row):
     for table, vals in (("proposal_categories",categories),("proposal_series",series),("proposal_managers",managers)):
         db.executemany("INSERT INTO "+table+" VALUES (?,?,?)",[(*key,v) for v in vals])
 
-def ingest_stream(db, accession, source):
+def ingest_stream(db, accession, source, date_review=None):
     expected = db.execute("SELECT raw_sha256 FROM archive_inventory WHERE accession=?", (accession,)).fetchone()
     if not expected or not expected[0]:
         raise ValueError("archive checksum absent")
@@ -405,7 +470,7 @@ def ingest_stream(db, accession, source):
         db.execute("INSERT INTO filings VALUES (?,?,?,?,?,?,?,?)",
                    (accession, "pending", "pending", None, expected[0], "review", 0, now()))
         period, kind, amend, state, count, digest = parse_stream(
-            source, lambda ordinal, row: insert_proposal(db, accession, ordinal, row))
+            source, lambda ordinal, row: insert_proposal(db, accession, ordinal, row), date_review)
         if digest != expected[0]:
             raise ValueError("archive checksum mismatch")
         db.execute("UPDATE filings SET report_period=?,report_type=?,amendment_type=?,parse_state=?,proposal_count=? WHERE accession=?",
