@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "lease": 8124253118,
+  "main": "2f164f6e524e166c1359d4d034ffef931f473c2d",
+  "parent": "7fb584be435699fb645bd1e05fa9420c93daa82a",
+  "active_pr_heads": {
+    "88": "e13f2cdeedc98dd4b3be6281494f94d2e51b5e1d",
+    "124": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+    "155": "b09067582db08990913a8ef672cdaba37c685afe",
+    "420": "76da2a993e269f539bb94645b24a656301e8a5cc",
+    "464": "934ec4291613c0c775e4c667e9df583e36340a81"
+  },
+  "scope": "Offline exact byte pin before extraction; no source authenticity, new economic rows or admission",
+  "adapter": {
+    "path": "scripts/extract_international_submissions_archive.py",
+    "commit": "92f7b369aa51e3abac60ad461ae867efdcedb400",
+    "git_blob": "8ffe5668e3b5d5c1dd0b37d45055b7bab927e609",
+    "sha256": "dcbb1951d08a4917b97c6cc8441783de27a7ca0f74ae2b85767c5df16b2848c5",
+    "local_git_blob_match": true,
+    "invocation": "python scripts/extract_international_submissions_archive.py QUEUE ZIP NEW_OUT --queue-sha256 EXPECTED_QUEUE_SHA256 --archive-sha256 EXPECTED_ARCHIVE_SHA256"
+  },
+  "test": {
+    "kind": "local exact committed Python bytes, synthetic ZIP and queue using NVO actual CIK/accession only",
+    "positive": 1,
+    "negative": 11,
+    "elapsed_seconds": 0.0076,
+    "negative_classes": [
+      "wrong queue digest",
+      "wrong ZIP digest",
+      "malformed pin",
+      "changed queue bytes",
+      "uppercase pin",
+      "duplicate queue key",
+      "queue NaN",
+      "queue Infinity",
+      "duplicate root key",
+      "root NaN",
+      "root -Infinity"
+    ],
+    "admissions": 0,
+    "full_ci": false
+  },
+  "cache_search": {
+    "main_fundamentals_tree": "d52f23f890e7e3e1c9e9c68acafb9938af13b068",
+    "companyfacts_tree": "a74c7bc994a90bf4a6bd850b24d6b09c1adb0890",
+    "named_action_artifact_queries": {
+      "sec-submissions": 0,
+      "submissions": 0,
+      "sec-submissions-archive": 0,
+      "companyfacts": 0,
+      "sec-archive": 0,
+      "standalone-fundamentals-pilot-db": 6
+    },
+    "first_action_artifact_page_total": 2557,
+    "library_recent_metadata_items": 100,
+    "library_relevant_matches": 0,
+    "library_warning": "Recursive Google Drive listing not supported; bounded metadata only",
+    "gap_retry": "NVO issuer submissions root unavailable via public web retrieval; local DNS lookup returned no address. No source bytes; not evidence of upstream outage."
+  },
+  "held_issuers": 23,
+  "held_rows": 1120,
+  "queue_blob": "afbc524173a5e6d8a199a408bc569fd520775f51",
+  "original_bytes": 0,
+  "new_economic_rows": 0,
+  "admissions": 0,
+  "global_eligible_denominator": null,
+  "source_policy": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+  "limits": "4 GiB ZIP/2 MiB queue, existing 100 issuers/200 members/256 MiB extracted; exact pins required from independent authenticated retained source receipt; same open descriptor and stat-change rejection, not cryptographic origin authentication; no actual archive or full chronology/live/SQL/CI tested. Metadata search not exhaustive. Existing staged outputs remain held.",
+  "next": "Locate existing authenticated retained archive or one permitted gap-only retrieval when available, run pinned extractor and chronology verifier, verify actual source originals and overlap before #84 admission; Completion Watch sole registry/dashboard writer.",
+  "deadlines": {
+    "missed": "2026-12-24",
+    "freeze": "2027-01-05",
+    "integration": "2027-01-26",
+    "owner": "2027-01-31"
+  }
+}
