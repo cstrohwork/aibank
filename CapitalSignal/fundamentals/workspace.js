@@ -78,8 +78,9 @@ const shaPattern=/^[a-f0-9]{64}$/;
 // A future compressed release must be explicitly selected by its reviewed manifest.
 // Experimental indexes and partially specified transports never activate this path.
 function projectionTransport(m){
-  if(m.transport_schema_version===undefined&&m.transport_status===undefined)return "raw";
-  if(m.transport_schema_version===1&&m.transport_status==="verified_gzip")return "gzip";
+  const keys=["transport_schema_version","transport_status","transport_publication_status"];
+  if(!keys.some(k=>Object.prototype.hasOwnProperty.call(m,k)))return "raw";
+  if(m.transport_schema_version===1&&m.transport_status==="verified_gzip"&&m.transport_publication_status==="approved")return "gzip";
   throw Error("Unsupported projection transport manifest");
 }
 function transportEntryValid(e,transport){
@@ -119,6 +120,9 @@ async function loadProjection(cik){
   if(transport==="gzip"){
     // No raw retry on gzip failure: a different representation must not bypass integrity checks.
     const response=await fetch(projectionBase+e.transport_file);
+    if(!response.ok||response.headers.get("content-encoding"))throw Error("Raw gzip HTTP response required");
+    const mime=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+    if(!["application/gzip","application/x-gzip"].includes(mime))throw Error("Raw gzip HTTP MIME required");
     v=await loadVerifiedTransport(response,e,m);
   }else{
     const res=await fetch(projectionBase+e.file);
