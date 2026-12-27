@@ -179,15 +179,17 @@ function exportCell(value) {
   return '"' + String(value ?? '').replace(/^[\s]*[=+\-@\t\r]/, "'$&").replaceAll('"','""') + '"';
 }
 
-async function historyResponse(url, db, headers, reply) {
+async function historyResponse(url, db, headers, reply, {latestReported = false} = {}) {
   const params = url.searchParams;
-  if ([...params.keys()].some(key => !historicalFields.includes(key) || params.getAll(key).length !== 1)) {
+  if ([...params.keys()].some(key => !historicalFields.includes(key) || params.getAll(key).length !== 1) ||
+      (latestReported && (params.has('view') || params.has('known_through')))) {
     return reply({error:'invalid history query'},400);
   }
   const pin = params.get('release_id'), portfolio = params.get('portfolio_date');
-  const view = params.get('view'), known = params.get('known_through');
+  const view = latestReported ? 'latest_restated' : params.get('view'), known = params.get('known_through');
   const position = positionRequest(params, pin);
-  if (!/^canonical-[a-f0-9]{64}$/.test(pin ?? '') || !calendarDate(portfolio) || portfolio < '2025-12-31' ||
+  const resolve = latestReported && pin === null;
+  if ((!resolve && !/^canonical-[a-f0-9]{64}$/.test(pin ?? '')) || !calendarDate(portfolio) || portfolio < '2025-12-31' ||
       !position || !['knowledge_as_of','latest_restated'].includes(view) ||
       (view === 'knowledge_as_of' ? !calendarDate(known) || known < portfolio : known !== null)) {
     return reply({error:'invalid historical scope'},400);
@@ -198,7 +200,12 @@ async function historyResponse(url, db, headers, reply) {
   const scopeId = ticker === null ? reporterId : securities[ticker];
   const filter = scopeType + '_id';
   const after = cursor ? 'WHERE (p.accession,p.source_row) > (?,?)' : '';
-  const bound = [pin, portfolio, view, known, known, lane, scopeType, scopeId];
+  const scopeValues = [lane, scopeType, scopeId];
+  const bound = [...(resolve ? [] : [pin]), portfolio, view, known, known,
+    ...(resolve ? scopeValues : []), ...scopeValues];
+  const releaseGuard = resolve ? '' : 'r.release_id=? AND';
+  const scopeGuard = resolve ? `AND EXISTS (SELECT 1 FROM ownership_history_scopes s
+    WHERE s.release_id=r.release_id AND s.lane=? AND s.scope_type=? AND s.scope_id=?)` : '';
   if (cursor) bound.push(cursor[1], Number(cursor[2]));
 
   // Compare the whole scope and read its page in the same database snapshot.
@@ -208,8 +215,12 @@ async function historyResponse(url, db, headers, reply) {
         SELECT r.release_id,r.report_period AS portfolio_date,r.source_database_sha256,r.audit_sha256,
                h.view_name AS view,h.cutoff_date AS source_cutoff_date,h.metadata_sha256,h.archive_evidence_sha256
         FROM ownership_releases r JOIN ownership_history_releases h USING (release_id)
-        WHERE r.release_id=? AND r.report_period=? AND h.view_name=?
+        WHERE ${releaseGuard} r.report_period=? AND h.view_name=?
           AND (? IS NULL OR h.cutoff_date=?) AND h.enabled=1 AND r.status<>'active'
+          ${scopeGuard}
+        LIMIT 2
+      ), identified AS (
+        SELECT COUNT(*) AS release_matches FROM released
       ), selected_scope AS (
         SELECT s.release_id,s.lane,s.scope_id,s.position_rows AS scope_expected_rows,s.scope_evidence_sha256,
                (SELECT COUNT(*) FROM ownership_positions p
@@ -224,6 +235,7 @@ async function historyResponse(url, db, headers, reply) {
                s.initial_public_filing_accession,s.last_position_update_filing_date,s.position_evidence_sha256
         FROM released r JOIN ownership_positions p
           ON p.release_id=r.release_id AND p.report_period=r.portfolio_date
+        JOIN identified i ON i.release_matches=1
         JOIN selected_scope proof
           ON proof.release_id=p.release_id AND proof.lane=p.lane AND proof.scope_id=p.${filter}
         LEFT JOIN ownership_history_source_dates s
@@ -231,12 +243,13 @@ async function historyResponse(url, db, headers, reply) {
         ${after}
         ORDER BY p.accession,p.source_row LIMIT ?
       )
-      SELECT released.*, selected_scope.scope_expected_rows, selected_scope.scope_observed_rows,
+      SELECT released.*, identified.release_matches, selected_scope.scope_expected_rows, selected_scope.scope_observed_rows,
              selected_scope.scope_evidence_sha256, page.*
-      FROM released LEFT JOIN selected_scope USING (release_id) LEFT JOIN page ON 1
+      FROM released CROSS JOIN identified LEFT JOIN selected_scope USING (release_id) LEFT JOIN page ON 1
       ORDER BY page.accession,page.source_row
     `).bind(...bound,limit + 1).all();
     if (!found.results.length) return reply({error:'historical release unavailable'},404);
+    if (found.results[0].release_matches !== 1) return reply({error:'multiple reviewed releases require a release_id'},409);
     const {release_id,portfolio_date,view: resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
       archive_evidence_sha256,metadata_sha256,scope_expected_rows,scope_observed_rows,
       scope_evidence_sha256} = found.results[0];
@@ -244,9 +257,10 @@ async function historyResponse(url, db, headers, reply) {
     const meta = {release_id,portfolio_date,view:resolvedView,source_cutoff_date,source_database_sha256,audit_sha256,
       archive_evidence_sha256,coverage:historicalCoverage};
     if (!calendarDate(source_cutoff_date) || source_cutoff_date < portfolio ||
-        audit_sha256 !== pin.slice('canonical-'.length) || !digestPattern.test(source_database_sha256 ?? '') ||
+        !/^canonical-[a-f0-9]{64}$/.test(release_id) || audit_sha256 !== release_id.slice('canonical-'.length) ||
+        !digestPattern.test(source_database_sha256 ?? '') ||
         !digestPattern.test(archive_evidence_sha256 ?? '') ||
-        metadata_sha256 !== await evidenceDigest([pin,portfolio,resolvedView,source_cutoff_date,
+        metadata_sha256 !== await evidenceDigest([release_id,portfolio,resolvedView,source_cutoff_date,
           source_database_sha256,audit_sha256,archive_evidence_sha256]) ||
         !Number.isSafeInteger(scope_expected_rows) || scope_expected_rows < 0 ||
         scope_expected_rows !== scope_observed_rows ||
@@ -257,11 +271,15 @@ async function historyResponse(url, db, headers, reply) {
     }
     const page = found.results.filter(row => row.accession !== null).slice(0,limit);
     const last = page.at(-1);
-    const next_cursor = found.results.length > limit ? pin + '/' + scope + last.accession + ':' + last.source_row : null;
+    const next_cursor = found.results.length > limit ? release_id + '/' + scope + last.accession + ':' + last.source_row : null;
     if (url.pathname.endsWith('.csv')) {
       const csvHeaders = {...headers,'Content-Type':'text/csv; charset=utf-8',
         'Content-Disposition':'attachment; filename="ownership-history.csv"',
         'Access-Control-Expose-Headers':'X-Ownership-Next-Cursor'};
+      if (latestReported) {
+        csvHeaders['X-Ownership-Release-Id'] = release_id;
+        csvHeaders['Access-Control-Expose-Headers'] += ', X-Ownership-Release-Id';
+      }
       if (next_cursor) csvHeaders['X-Ownership-Next-Cursor'] = next_cursor;
       return new Response([historicalColumns.join(','),...page.map(row =>
         historicalColumns.map(key => exportCell(meta[key] ?? row[key])).join(','))].join('\r\n') + '\r\n',
@@ -270,7 +288,7 @@ async function historyResponse(url, db, headers, reply) {
     const positions = page.map(row => {
       const {release_id,portfolio_date,view,source_cutoff_date,source_database_sha256,audit_sha256,
         archive_evidence_sha256,metadata_sha256,position_evidence_sha256,scope_expected_rows,scope_observed_rows,
-        scope_evidence_sha256,...fields} = row;
+        scope_evidence_sha256,release_matches,...fields} = row;
       return fields;
     });
     const selection = ticker === null ? {reporter_id:reporterId} : {ticker};
@@ -291,6 +309,9 @@ export default {
     if (url.pathname === '/ownership/v2/manifest' || url.pathname === '/ownership/v2/asset') return marketResponse(url,headers,reply);
     if (url.pathname === '/ownership/v1/history' || url.pathname === '/ownership/v1/history.csv') {
       return historyResponse(url,env.OWNERSHIP_DB,headers,reply);
+    }
+    if (url.pathname === '/ownership/v1/latest-reported' || url.pathname === '/ownership/v1/latest-reported.csv') {
+      return historyResponse(url,env.OWNERSHIP_DB,headers,reply,{latestReported:true});
     }
     const coverageRoute = url.pathname === '/ownership/v1/coverage';
     const reporterRoute = url.pathname === '/ownership/v1/reporters';

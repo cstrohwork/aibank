@@ -2,6 +2,8 @@
 
 The existing ownership Worker supports bounded historical JSON and CSV pages at `/ownership/v1/history` and `/ownership/v1/history.csv` once a reviewed historical release is enabled in D1. Each request requires an immutable `release_id`, a `portfolio_date`, one `ticker` or `reporter_id`, a `lane`, and a `view`. Use `knowledge_as_of` with an exact `known_through` date. Use `latest_restated` without that parameter. Both return the source cutoff date, snapshot and audit pins, and the immutable source accession, row, and provenance. Unresolved position dates are blank in CSV and null in JSON.
 
+The same Worker serves separately dated latest-reported slices at `/ownership/v1/latest-reported` and `/ownership/v1/latest-reported.csv`. Specify `portfolio_date`, `lane`, and one `ticker` or `reporter_id`. The view is implicitly latest restated. An unpinned first page resolves only if exactly one enabled release covers that scope. A missing scope returns 404 and multiple matching releases return 409. Use the returned `release_id` or CSV `X-Ownership-Release-Id` header to pin subsequent requests and their cursors. Activation or rollback of a dated slice uses the existing history enablement flag. The current issuer/firm/fund pointer stays independent.
+
 Pages use the current Worker’s release-scoped cursor and row limit. Copy `next_cursor` from JSON or `X-Ownership-Next-Cursor` from CSV and preserve the release and query selection. Missing or withdrawn slices return 404. A selected page with incomplete source provenance fails closed. Counts in this bounded release remain separate from the full-market denominator.
 
 ## Prepare an isolated release

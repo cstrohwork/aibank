@@ -282,6 +282,62 @@ test('history distinguishes reviewed empty, unsupported and incomplete scopes',a
   } finally {db.close();}
 });
 
+test('latest reported resolves only one enabled reviewed release and preserves the current pointer', async () => {
+  const {db,env}=database();
+  const options={release_id:null,view:null,known_through:null,lane:'fund'};
+  try {
+    const page=await worker.fetch(request(options,'latest-reported'),env);
+    assert.equal(page.status,200);
+    const first=await page.json();
+    assert.equal(first.release_id,latest);
+    assert.equal(first.portfolio_date,period);
+    assert.equal(first.view,'latest_restated');
+    assert.equal(first.positions[0].reporter_id,'series:S000000001');
+    const fund=await worker.fetch(request({...options,ticker:null,reporter_id:'series:S000000001'},'latest-reported.csv'),env);
+    assert.equal(fund.status,200);
+    assert.equal(fund.headers.get('X-Ownership-Release-Id'),latest);
+    assert.match(await fund.text(),/series:S000000001/);
+    for (const invalid of [{portfolio_date:null},{view:'knowledge_as_of'},{known_through:'2026-05-27'},
+      {cursor:latest+'/fund/KDP/'+original+':1'}]) {
+      assert.equal((await worker.fetch(request({...options,...invalid},'latest-reported'),env)).status,400);
+    }
+    assert.equal((await worker.fetch(request({...options,ticker:'AAPL'},'latest-reported'),env)).status,404);
+    assert.equal((await worker.fetch(request({...options,view:'latest_restated'}),env)).status,400);
+
+    const second=['fund',securities.KDP,'series:S000000001','=Example report',period,'2','10',original,2,'2026-05-27',url];
+    const dateFields=['2026-05-27T18:00:00+00:00','2026-05-27','original',digest,'2026-05-27',original,null];
+    const latestMetadata=signedMetadata(latest,'latest_restated','2026-08-05');
+    db.prepare('INSERT INTO ownership_positions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(latest,...second);
+    db.prepare('INSERT INTO ownership_history_source_dates VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(latest,'fund',original,2,...dateFields,evidenceDigest([latestMetadata,...second,...dateFields]));
+    const scopeUpdate=db.prepare(`UPDATE ownership_history_scopes SET position_rows=2,scope_evidence_sha256=?
+      WHERE release_id=? AND lane='fund' AND scope_type=? AND scope_id=?`);
+    for (const [type,id] of [['security',securities.KDP],['reporter','series:S000000001']]) {
+      scopeUpdate.run(evidenceDigest([latestMetadata,'fund',type,id,2]),latest,type,id);
+    }
+    const pinnedPage=await (await worker.fetch(request(options,'latest-reported'),env)).json();
+    assert.equal(pinnedPage.next_cursor,latest+'/fund/KDP/'+original+':1');
+    const next=await worker.fetch(request({...options,release_id:latest,cursor:pinnedPage.next_cursor},'latest-reported'),env);
+    assert.equal(next.status,200);
+    assert.deepEqual((await next.json()).positions.map(row=>row.source_row),[2]);
+
+    const another='canonical-'+'d'.repeat(64);
+    const anotherMetadata=signedMetadata(another,'latest_restated','2026-08-05');
+    db.prepare("INSERT INTO ownership_releases VALUES (?,?,?,?,?,'staged')")
+      .run(another,digest,another.slice(10),period,'2026-08-05');
+    db.prepare("INSERT INTO ownership_history_releases VALUES (?,'latest_restated',?,1,?,?)")
+      .run(another,'2026-08-05',anotherMetadata,archiveEvidence);
+    db.prepare('INSERT INTO ownership_history_scopes VALUES (?,?,?,?,?,?)')
+      .run(another,'fund','security',securities.KDP,0,evidenceDigest([anotherMetadata,'fund','security',securities.KDP,0]));
+    assert.equal((await worker.fetch(request(options,'latest-reported'),env)).status,409);
+    assert.equal((await worker.fetch(request({...options,release_id:latest},'latest-reported'),env)).status,200);
+
+    db.prepare('UPDATE ownership_history_releases SET enabled=0 WHERE release_id IN (?,?)').run(latest,another);
+    assert.equal((await worker.fetch(request(options,'latest-reported'),env)).status,404);
+    assert.equal(db.prepare("SELECT release_id FROM ownership_releases WHERE status='active'").get().release_id,'current');
+  } finally {db.close();}
+});
+
 function rehashFirstRow(db) {
   const row = db.prepare(`
     SELECT p.lane,p.security_id,p.reporter_id,p.reporter_name,p.report_period,p.shares,p.value_usd,
