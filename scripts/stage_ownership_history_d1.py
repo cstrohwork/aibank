@@ -32,6 +32,10 @@ SOURCE_DATE_COLUMNS = (
     "initial_public_filing_date", "initial_public_filing_accession", "last_position_update_filing_date",
 )
 ARCHIVE_HOLD_FIELDS = ("unresolved_portfolio_dates", "unresolved_filing_chronology", "unresolved_position_identity")
+IMMUTABLE_ARCHIVE_FIELDS = (
+    "family", "form", "portfolio_date", "public_filing_date", "source",
+    "source_sha256", "shard_sha256", "canonical_sha256", "reported_predecessor_accession",
+)
 SEC_TIME_ZONE = ZoneInfo("America/New_York")
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}")
 
@@ -74,7 +78,15 @@ def verify_archive_evidence(chain, audit, cutoff, view):
                 if view == "latest_restated" or not lower_bounds or max(lower_bounds) <= cutoff:
                     raise ValueError(f"archive hold blocks historical coverage: {category}")
         for accession, row in evidence["filing_evidence"].items():
-            included.setdefault(accession, row)
+            if not isinstance(row, dict):
+                raise ValueError("invalid archive filing evidence")
+            if accession in included:
+                previous = included[accession]
+                if (any(previous.get(key) != row.get(key) for key in IMMUTABLE_ARCHIVE_FIELDS)
+                        or acceptance(previous.get("accepted_at")) != acceptance(row.get("accepted_at"))):
+                    raise ValueError(f"conflicting immutable archive evidence for {accession}")
+            else:
+                included[accession] = row
     if not pins or snapshot_pin is not None:
         raise ValueError("complete pinned archive evidence is required")
 

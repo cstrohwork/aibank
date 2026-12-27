@@ -370,6 +370,38 @@ class HistorySidecarTests(unittest.TestCase):
                 self.history(folder, pin, blocked, archive_evidence=chain)
         self.assertFalse(blocked.exists())
 
+    def test_receipt_replay_cannot_replace_immutable_evidence_for_a_prior_filing(self):
+        folder, pin = self.create_stage("receipt-replay", date(2026, 8, 5))
+        original = "0000000123-26-000001"
+        baseline = self.evidence["filing_evidence"]
+        base = {**self.evidence, "snapshot_manifest_sha256": "1" * 64}
+        tip = {**self.evidence, "base_manifest_sha256": "1" * 64}
+        approved = [["firm", original, 1, "approved"]]
+        for label, fields in (
+            ("raw", {"source_sha256": "c" * 64}),
+            ("shard", {"shard_sha256": "c" * 64}),
+            ("canonical", {"canonical_sha256": "c" * 64}),
+            ("predecessor", {"reported_predecessor_accession": "0000000123-26-000005"}),
+            ("publication", {"public_filing_date": "2026-05-26"}),
+            ("acceptance", {"accepted_at": "2026-05-27T20:30:00.123457+00:00"}),
+        ):
+            altered = {**baseline, original: {**baseline[original], **fields}}
+            for side in ("tip", "base"):
+                with self.subTest(label=label, side=side):
+                    chain = [self.receipt("tip", {**tip, "filing_evidence": altered if side == "tip" else baseline}),
+                             self.receipt("base", {**base, "filing_evidence": altered if side == "base" else baseline})]
+                    blocked = self.root / f"blocked-{label}-{side}"
+                    with self.assertRaisesRegex(ValueError, "conflicting immutable archive evidence"):
+                        self.history(folder, pin, blocked, view="latest_restated", archive_evidence=chain, lineage=approved)
+                    self.assertFalse(blocked.exists())
+
+        replay = {**baseline, original: {**baseline[original], "accepted_at": "2026-05-27T16:30:00.123456-04:00",
+                                        "reported_predecessor_accession": None}}
+        chain = [self.receipt("tip", tip), self.receipt("base", {**base, "filing_evidence": replay})]
+        staged = self.history(folder, pin, self.root / "identical-replay", view="latest_restated",
+                              archive_evidence=chain, lineage=approved)
+        self.assertEqual(staged["source_rows"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
