@@ -105,6 +105,23 @@ class DatabaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"multiple primary"):
             n.parse(self.raw+b"<XML>"+primary+b"</XML>")
 
+    def test_unambiguous_day_first_meeting_date_preserves_original(self):
+        # Exact date spelling observed in SEC original 0002011081-26-000013,
+        # row 37; issuer DEF 14A 0001193125-25-191749 confirms Oct 14, 2025.
+        self.assertIsNone(n.parse_date("14/10/2025"))  # do not relax reporting period/header
+        self.assertEqual(n.parse_meeting_date("14/10/2025"),"2025-10-14")
+        self.assertEqual(n.parse_meeting_date("05/11/2026"),"2026-05-11")
+        self.assertEqual(n.parse_meeting_date("29/02/2024"),"2024-02-29")
+        for invalid in ("29/02/2025","31/04/2026","31/13/2026","32/10/2025","00/10/2025","N/A"):
+            self.assertIsNone(n.parse_meeting_date(invalid),invalid)
+        actual=self.raw.replace(b"06/15/2026",b"14/10/2025")
+        n.inventory(self.db,[(self.a,dict(self.record,sha256=hashlib.sha256(actual).hexdigest()))])
+        self.assertTrue(n.ingest(self.db,self.a,actual))
+        meeting,raw=self.db.execute("SELECT meeting_date,raw_fields FROM proposals WHERE accession=?",(self.a,)).fetchone()
+        import json
+        self.assertEqual(meeting,"2025-10-14")
+        self.assertEqual(json.loads(raw)["meetingDate"],"14/10/2025")
+
     def test_invalid_cusip(self):
         self.assertIsNone(n.cusip_id("000000000"))
         self.assertIsNone(n.cusip_id("67066G105"))

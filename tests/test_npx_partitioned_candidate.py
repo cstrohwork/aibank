@@ -97,6 +97,35 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(p.partition("65"),p.partition("1"))
         self.assertEqual(p.inventory_fingerprint(self.group),p.inventory_fingerprint(dict(reversed(list(self.group.items())))))
 
+    def test_reviewed_date_repair_exact_error_digest_and_baseline_gate(self):
+        import json,time
+        raw=self.original.replace(b"06/15/2026",b"14/10/2025")
+        (self.root/"original.gz").write_bytes(gzip.compress(raw))
+        target="0000000003-26-000001"
+        record=dict(self.entries[self.b],cik="0000000003",sha256=hashlib.sha256(raw).hexdigest())
+        group={target:record}
+        db,_=p.seed_shard(self.root/"p03.sqlite",self.baseline,group,3)
+        self.addCleanup(db.close)
+        error="proposal 1 lacks issuer, description or valid date"
+        with db:db.execute("INSERT INTO ingestion_errors VALUES(?,?,?,1)",(target,"today",error))
+        review={"accession":target,"repair_kind":"unambiguous_day_first_meeting_date",
+                "source_raw_sha256":record["sha256"],"source_url":record["source"],"expected_error":error,
+                "source_ordinal":1,"raw_meeting_date":"14/10/2025","normalized_meeting_date":"2025-10-14",
+                "expected_proposals":1,"evidence_url":"https://www.sec.gov/Archives/edgar/data/example"}
+        manifest=self.root/"repairs.json";manifest.write_text(json.dumps({"schema":1,"repairs":[review]}))
+        reviewed=p.load_reviewed_repairs(manifest,group,{self.a})
+        with self.assertRaisesRegex(ValueError,"baseline"):
+            p.load_reviewed_repairs(manifest,group,{target})
+        self.assertEqual(p.queue(db,group,True),[])
+        self.assertFalse(p.reviewed_retry(target,dict(record,sha256="0"*64),error,1,reviewed))
+        self.assertFalse(p.reviewed_retry(target,record,"split shares do not reconcile",1,reviewed))
+        self.assertEqual(len(p.queue(db,group,False,reviewed)),1)
+        progress=p.process(db,group,self.root,time.monotonic()+10,10,False,reviewed=reviewed)
+        self.assertEqual(progress["new_filings"],1)
+        self.assertEqual(progress["reviewed_repairs_admitted"][0]["previous_error"],error)
+        self.assertEqual(db.execute("SELECT meeting_date FROM proposals").fetchone(),("2025-10-14",))
+        self.assertEqual(db.execute("SELECT count(*) FROM ingestion_errors").fetchone(),(0,))
+
     def test_prior_source_reconciliation_error_not_retried_by_default(self):
         group={self.b:self.entries[self.b]}
         db,_=p.seed_shard(self.root/"p02.sqlite",self.baseline,group,2)

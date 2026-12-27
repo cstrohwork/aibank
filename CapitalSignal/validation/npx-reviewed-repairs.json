@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "scope": "Exact reviewed source-backed date correction; eligible only for prior matching deterministic error, source bytes and non-baseline hold. Do not relax any share or identity gate.",
+  "repairs": [
+    {
+      "accession": "0002011081-26-000013",
+      "repair_kind": "unambiguous_day_first_meeting_date",
+      "source_raw_sha256": "a2577e1278bb8cbe681f660674a117c3973872ddafe2d4eddd6492f5f0e4aa55",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2011081/0002011081-26-000013.txt",
+      "expected_error": "proposal 37 lacks issuer, description or valid date",
+      "source_ordinal": 37,
+      "raw_meeting_date": "14/10/2025",
+      "normalized_meeting_date": "2025-10-14",
+      "expected_proposals": 50,
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/80424/000119312525191749/d875382ddef14a.htm"
+    }
+  ]
+}

@@ -280,7 +280,53 @@ def retryable_error(error,attempts):
     return (attempts<3 and any(term in text for term in ("timeout","timed out","connection","http error 5","http error 429","archive prefetch failed"))
             and not any(term in text for term in ("checksum","reconcile","unsafe xml","immutable")))
 
-def queue(db, entries, retry_errors=False):
+def reviewed_retry(accession, record, error, attempts, reviewed):
+    """Only exact independently reviewed date repairs, never generic source mismatch retries."""
+    r=(reviewed or {}).get(accession)
+    return bool(r and attempts<3 and r["repair_kind"]=="unambiguous_day_first_meeting_date"
+        and record.get("sha256")==r["source_raw_sha256"] and record.get("source")==r["source_url"]
+        and error==r["expected_error"]==f'proposal {r["source_ordinal"]} lacks issuer, description or valid date')
+
+
+def load_reviewed_repairs(path, source, baseline_done):
+    if path is None:
+        return {}
+    data=json.loads(path.read_text())
+    if data.get("schema")!=1 or not isinstance(data.get("repairs"),list) or len(data["repairs"])>20:
+        raise ValueError("invalid bounded reviewed repair inventory")
+    reviewed={}
+    for r in data["repairs"]:
+        accession=r["accession"]
+        if (accession in reviewed or accession in baseline_done or accession not in source
+            or r["repair_kind"]!="unambiguous_day_first_meeting_date"
+            or source[accession].get("sha256")!=r["source_raw_sha256"]
+            or source[accession].get("source")!=r["source_url"]
+            or r["expected_error"]!=f'proposal {r["source_ordinal"]} lacks issuer, description or valid date'
+            or not 1<=r["source_ordinal"]<=r["expected_proposals"]
+            or npx.parse_date(r["raw_meeting_date"]) is not None
+            or npx.parse_meeting_date(r["raw_meeting_date"])!=r["normalized_meeting_date"]
+            or not r["evidence_url"].startswith("https://www.sec.gov/Archives/")):
+            raise ValueError("reviewed repair identity, evidence or baseline gate failed: "+accession)
+        reviewed[accession]=r
+    return reviewed
+
+
+def verify_reviewed_replay(root, record, r, archive_cache, deadline):
+    """Read the exact original in isolation and confirm all expected rows before admission."""
+    observed=[]
+    def accept(i,row):
+        # Accepted ordinal equals source ordinal for this reviewed no-placeholder filing;
+        # exact proposal date/raw field also checked against source-backed receipt.
+        if i==r["source_ordinal"]:
+            observed.append((row[0].get("meetingDate"),row[1]))
+    with original(root,record,archive_cache,deadline) as source:
+        period,report_type,amendment,state,count,digest=npx.parse_stream(source,accept)
+    if (digest!=r["source_raw_sha256"] or count!=r["expected_proposals"]
+        or observed!=[(r["raw_meeting_date"],r["normalized_meeting_date"])] or state!="parsed"):
+        raise ValueError("reviewed repair replay did not match exact admitted source evidence")
+
+
+def queue(db, entries, retry_errors=False, reviewed=None):
     done={r[0] for r in db.execute("SELECT accession FROM filings")}
     failures={r[0]:(r[1],r[2]) for r in db.execute("SELECT accession,attempts,error FROM ingestion_errors")}
     # Keep prior exact reconciliation holds; one new attempt for each fresh accession.
@@ -288,30 +334,48 @@ def queue(db, entries, retry_errors=False):
     # never enter annual analytics without a separately reviewed correction.
     return sorted(((a,r) for a,r in entries.items()
                    if r["status"]=="archived" and a not in done
-                   and (a not in failures or (retry_errors and retryable_error(failures[a][1],failures[a][0])))),
+                   and (a not in failures or (retry_errors and retryable_error(failures[a][1],failures[a][0]))
+                        or reviewed_retry(a,r,failures[a][1],failures[a][0],reviewed))),
                   key=lambda ar:(not ("2026-07-01"<=ar[1]["filing_date"]<="2026-09-30"),
                                  ar[1].get("release_asset_url",""),ar[0]))
 
-def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=None, archive_cache=None):
+def process(db, entries, root, deadline, max_new, retry_errors, failed_assets=None, archive_cache=None, reviewed=None):
     start=time.monotonic()
     attempted=success=0
-    for a,r in queue(db,entries,retry_errors)[:max_new]:
+    repaired=[]
+    repair_failures=[]
+    for a,r in queue(db,entries,retry_errors,reviewed)[:max_new]:
         if time.monotonic()>=deadline or shutil.disk_usage(root).free<2_000_000_000:
             break
         attempted+=1
+        failure=db.execute("SELECT error,attempts FROM ingestion_errors WHERE accession=?",(a,)).fetchone()
+        repair=reviewed_retry(a,r,failure[0],failure[1],reviewed) if failure else False
         try:
             if failed_assets and r.get("release_asset_url") in failed_assets and not (root/r["raw_file"]).is_file():
                 raise ValueError("archive prefetch failed: "+failed_assets[r["release_asset_url"]])
+            if repair:
+                verify_reviewed_replay(root,r,reviewed[a],archive_cache,deadline)
             with original(root,r,archive_cache,deadline) as source:
-                success+=int(npx.ingest_stream(db,a,source))
+                admitted=npx.ingest_stream(db,a,source)
+                success+=int(admitted)
+            if repair and admitted:
+                repaired.append({"accession":a,"previous_error":failure[0],"previous_attempts":failure[1],
+                                 "source_raw_sha256":r["sha256"],"review":reviewed[a]})
         except Exception as exc:
             if isinstance(exc,TimeoutError) and time.monotonic()>=deadline:
                 break  # no deterministic ingestion error on a time-budget deferral
             with db:
-                db.execute("""INSERT INTO ingestion_errors VALUES(?,?,?,1) ON CONFLICT(accession)
-                   DO UPDATE SET attempted_at=excluded.attempted_at,error=excluded.error,attempts=attempts+1""",
-                   (a,npx.now(),str(exc)[:500]))
-    return {"attempted":attempted,"new_filings":success,"elapsed_seconds":round(time.monotonic()-start,3)}
+                if repair:
+                    # Preserve the exact unresolved source error; record the
+                    # separate unsuccessful repair attempt in immutable manifest progress.
+                    db.execute("UPDATE ingestion_errors SET attempted_at=?,attempts=attempts+1 WHERE accession=?",(npx.now(),a))
+                    repair_failures.append({"accession":a,"previous_error":failure[0],"repair_error":str(exc)[:500]})
+                else:
+                    db.execute("""INSERT INTO ingestion_errors VALUES(?,?,?,1) ON CONFLICT(accession)
+                       DO UPDATE SET attempted_at=excluded.attempted_at,error=excluded.error,attempts=attempts+1""",
+                       (a,npx.now(),str(exc)[:500]))
+    return {"attempted":attempted,"new_filings":success,"elapsed_seconds":round(time.monotonic()-start,3),
+            "reviewed_repairs_admitted":repaired,"reviewed_repairs_failed":repair_failures}
 
 def checkpoint(db, path, entries, number, source_commit, archive_commit, baseline_digest, baseline_counts, progress):
     report=npx.manifest(db,source_commit)
@@ -391,6 +455,7 @@ def main():
     ap.add_argument("--release-tag")
     ap.add_argument("--resume-release")
     ap.add_argument("--retry-errors",action="store_true")
+    ap.add_argument("--reviewed-repairs",type=Path,help="bounded exact independently reviewed original-date repairs; never baseline holds")
     ap.add_argument("--build-read-models",action="store_true",help="publish annual-gated indexed read models alongside durable raw checkpoints")
     ap.add_argument("--gap-directory",type=Path,help="verified isolated SEC gap bundle directory (never shared archive)")
     args=ap.parse_args()
@@ -408,6 +473,7 @@ def main():
         validate_prior(baseline,source)
         baseline_counts={t:baseline.execute("SELECT count(*) FROM "+t).fetchone()[0] for t in BASE_TABLES}
         baseline_done={a for (a,) in baseline.execute("SELECT accession FROM filings UNION SELECT accession FROM ingestion_errors")}
+    reviewed=load_reviewed_repairs(args.reviewed_repairs,source,baseline_done)
     groups={i:{} for i in range(PARTITIONS)}
     for a,r in source.items():
         groups[partition(r["cik"])][a]=r
@@ -439,7 +505,8 @@ def main():
         if existing and existing["inventory_fingerprint"]==inventory_fingerprint(groups[i]) and existing["unattempted_archived"]==0:
             # Exact inventory already attempted: prefetch only eligible error accessions,
             # not every successful original again. The DB is still verified on resume.
-            retry={a for a,e,attempts in existing["error_detail"] if args.retry_errors and retryable_error(e,attempts)}
+            retry={a for a,e,attempts in existing["error_detail"] if (args.retry_errors and retryable_error(e,attempts))
+                   or (a in groups[i] and reviewed_retry(a,groups[i][a],e,attempts,reviewed))}
             selected.update((a,r) for a,r in groups[i].items() if a in retry)
         else:
             selected.update(groups[i])
@@ -462,7 +529,7 @@ def main():
         else:
             db,counts=seed_shard(path,args.baseline,entries,i)
         shard_deadline=min(deadline,time.monotonic()+args.per_partition_seconds) if args.per_partition_seconds>0 else deadline
-        progress=process(db,entries,args.archive_root,shard_deadline,args.max_new_per_partition,args.retry_errors,cache_report["failed_archive_assets"],archive_cache)
+        progress=process(db,entries,args.archive_root,shard_deadline,args.max_new_per_partition,args.retry_errors,cache_report["failed_archive_assets"],archive_cache,reviewed)
         report,compressed,manifest=checkpoint(db,path,entries,i,args.source_commit,args.archive_commit,args.baseline_sha256,counts,progress)
         # Retain each independently verified shard before proceeding. No replacement
         # of a prior release asset and no single monolithic database size ceiling.

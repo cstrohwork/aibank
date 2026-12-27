@@ -1,0 +1,236 @@
+{
+  "scope": "Read-only target source reparse reproduces exact initial deterministic errors; no candidate admission, no shared archive or production write. Original raw fields are evidence, not inferred corrections. Valid-by-row-gate does not imply annual/filing eligibility.",
+  "archive_commit": "2f164f6e524e166c1359d4d034ffef931f473c2d",
+  "archive_asset_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+  "initial_release": "https://github.com/cstrohwork/aibank/releases/tag/npx-partition-candidate-52129888575-1",
+  "sample_originals": 6,
+  "original_proposal_rows": 2238,
+  "row_gate_counts": {
+    "valid_by_current_proposal_gate": 2182,
+    "placeholder": 0,
+    "rejected": 56
+  },
+  "records": [
+    {
+      "accession": "0001840129-26-000008",
+      "filer": "Hel Ved Capital Management Ltd",
+      "cik": "0001840129",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1840129/0001840129-26-000008.txt",
+      "source_raw_sha256": "d7953e79d24e666685baa919fcf61e66d2b5a016df28e56fbd8c7b1861d2d172",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 38,
+      "original_hold": "split shares do not reconcile with proposal shares (source row 38, reported 103486, split sum 171993)",
+      "raw_proposal_fields": {
+        "issuerName": "TERAWULF INC",
+        "cusip": "88080T104",
+        "isin": "US88080T1043",
+        "meetingDate": "6/9/2026",
+        "voteDescription": "ADVISORY VOTE TO RATIFY NAMED EXECUTIVE OFFICERS' COMPENSATION",
+        "sharesVoted": "103486",
+        "sharesOnLoan": "0"
+      },
+      "raw_vote_records": [
+        {
+          "howVoted": "FOR",
+          "sharesVoted": "171993",
+          "managementRecommendation": "FOR"
+        }
+      ],
+      "source_split_sum": "171993",
+      "source_proposal_rows": 45,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 44,
+        "placeholder": 0,
+        "rejected": 1
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    },
+    {
+      "accession": "0001664713-26-000004",
+      "filer": "Intermede Investment Partners Ltd",
+      "cik": "0001664713",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1664713/0001664713-26-000004.txt",
+      "source_raw_sha256": "270b4ae70f4d3273f7aca3cda8d560aa6b36de33fa581d2c32c384a3370271ce",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 1,
+      "original_hold": "split shares do not reconcile with proposal shares (source row 1, reported 0, split sum 65951)",
+      "raw_proposal_fields": {
+        "issuerName": "INTUIT INC.",
+        "cusip": "461202103",
+        "meetingDate": "01/22/2026",
+        "voteDescription": "Advisory vote to approve Intuit's executive compensation (say-on-pay)",
+        "sharesVoted": "0",
+        "sharesOnLoan": "0"
+      },
+      "raw_vote_records": [
+        {
+          "howVoted": "FOR",
+          "sharesVoted": "65951",
+          "managementRecommendation": "FOR"
+        }
+      ],
+      "source_split_sum": "65951",
+      "source_proposal_rows": 27,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 0,
+        "placeholder": 0,
+        "rejected": 27
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    },
+    {
+      "accession": "0002080880-26-000025",
+      "filer": "SUPERSTRING CAPITAL MANAGEMENT LP",
+      "cik": "0001931118",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1931118/0002080880-26-000025.txt",
+      "source_raw_sha256": "c87278d3cfbe703a3e723008f2bd6bcfb07635b19c5b3767ee03b762aa27fedb",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 2,
+      "original_hold": "split shares do not reconcile with proposal shares (source row 2, reported 17125, split sum 0)",
+      "raw_proposal_fields": {
+        "issuerName": "WAVE LIFE SCIENCES LTD.",
+        "isin": "SG9999014716",
+        "meetingDate": "08/05/2025",
+        "voteDescription": "To approve, on a non-binding,\nadvisory basis only, the frequency of\nholding future shareholder advisory\nvotes on the compensation of our\nnamed executive officers.",
+        "voteSource": "ISSUER",
+        "sharesVoted": "17125",
+        "sharesOnLoan": "0"
+      },
+      "raw_vote_records": [
+        {
+          "howVoted": "1 YEAR",
+          "sharesVoted": "0",
+          "managementRecommendation": "FOR"
+        }
+      ],
+      "source_split_sum": "0",
+      "source_proposal_rows": 72,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 58,
+        "placeholder": 0,
+        "rejected": 14
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    },
+    {
+      "accession": "0002085853-26-001084",
+      "filer": "Rockport Wealth LLC",
+      "cik": "0002022866",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2022866/0002085853-26-001084.txt",
+      "source_raw_sha256": "7aac34eb779adab73e76d4bf0db55f285fbd67f71b0ef6c3fa5fb1887aa0f923",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 120,
+      "original_hold": "split shares do not reconcile with proposal shares (source row 120, reported 9, split sum 18)",
+      "raw_proposal_fields": {
+        "issuerName": "C3.AI",
+        "cusip": "12468P104",
+        "meetingDate": "10/03/2025",
+        "voteDescription": "Board Election",
+        "voteSource": "ISSUER",
+        "sharesVoted": "9",
+        "sharesOnLoan": "0"
+      },
+      "raw_vote_records": [
+        {
+          "howVoted": "For",
+          "sharesVoted": "9",
+          "managementRecommendation": "FOR"
+        },
+        {
+          "howVoted": "For",
+          "sharesVoted": "9",
+          "managementRecommendation": "FOR"
+        }
+      ],
+      "source_split_sum": "18",
+      "source_proposal_rows": 901,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 889,
+        "placeholder": 0,
+        "rejected": 12
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    },
+    {
+      "accession": "0001548392-26-000011",
+      "filer": "Utah Retirement Systems",
+      "cik": "0001548392",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1548392/0001548392-26-000011.txt",
+      "source_raw_sha256": "66a0faf0881ed269130d57762f79e09c27724b41b38a0e62255afaa803f44793",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 305,
+      "original_hold": "split shares do not reconcile with proposal shares (source row 305, reported 189847.6, split sum 189847.59999999998)",
+      "raw_proposal_fields": {
+        "issuerName": "Devon Energy Corporation",
+        "cusip": "25179M103",
+        "meetingDate": "06/30/2026",
+        "voteDescription": "Advisory Vote to Approve Executive Compensation.",
+        "voteSource": "ISSUER",
+        "sharesVoted": "189847.6",
+        "sharesOnLoan": "0.0"
+      },
+      "raw_vote_records": [
+        {
+          "howVoted": "FOR",
+          "sharesVoted": "189847.59999999998",
+          "managementRecommendation": "FOR"
+        }
+      ],
+      "source_split_sum": "189847.59999999998",
+      "source_proposal_rows": 1143,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 1142,
+        "placeholder": 0,
+        "rejected": 1
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    },
+    {
+      "accession": "0002011081-26-000013",
+      "filer": "Nationale-Nederlanden Powszechne Towarzystwo Emerytalne S.A.",
+      "cik": "0002011081",
+      "filing_date": "2026-08-27",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2011081/0002011081-26-000013.txt",
+      "source_raw_sha256": "a2577e1278bb8cbe681f660674a117c3973872ddafe2d4eddd6492f5f0e4aa55",
+      "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+      "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "source_ordinal": 37,
+      "original_hold": "proposal 37 lacks issuer, description or valid date",
+      "raw_proposal_fields": {
+        "issuerName": "The Procter & Gamble Company",
+        "cusip": "742718109",
+        "isin": "US7427181091",
+        "meetingDate": "14/10/2025",
+        "voteDescription": "Advisory Vote to Approve the Company's Executive Compensation (the\"Say on Pay\" vote)",
+        "voteSource": "ISSUER",
+        "sharesVoted": "0",
+        "sharesOnLoan": "0"
+      },
+      "raw_vote_records": [],
+      "source_split_sum": null,
+      "source_proposal_rows": 50,
+      "source_row_gate_counts": {
+        "valid_by_current_proposal_gate": 49,
+        "placeholder": 0,
+        "rejected": 1
+      },
+      "disposition": "preserve accession hold; source values disagree or required field absent; no invented correction or inferred eligible/non-voted shares"
+    }
+  ]
+}

@@ -51,6 +51,25 @@ def parse_date(value):
             pass
     return None
 
+def parse_meeting_date(value):
+    """Normalize an unambiguous day-first slash date without changing report periods.
+
+    SEC-source replay: accession 0002011081-26-000013, source row 37,
+    14/10/2025, corroborated by issuer DEF 14A 0001193125-25-191749.
+    Preserve the original string in raw_fields. Ambiguous slash dates still use
+    the existing US convention; never infer a whole filing's date convention.
+    """
+    standard=parse_date(value)
+    if standard is not None or not value:
+        return standard
+    match=re.fullmatch(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})",value)
+    if not match or not (13<=int(match[1])<=31 and 1<=int(match[2])<=12):
+        return None
+    try:
+        return datetime.strptime(value,"%d/%m/%Y").date().isoformat()
+    except ValueError:
+        return None
+
 def quantity(value):
     if not value or value.upper() in {"N/A","NA","NONE"}:
         return None
@@ -193,7 +212,7 @@ def proposal(node, ordinal):
     d = direct(node)
     issuer = d.get("issuerName", "").strip()
     description = d.get("voteDescription", "").strip()
-    meeting = parse_date(d.get("meetingDate"))
+    meeting = parse_meeting_date(d.get("meetingDate"))
     if issuer.upper() in {"NONE", "0", "N/A", ""} and description.upper() in {"NONE", "0", "N/A", ""}:
         return None
     if not issuer or not description or not meeting:

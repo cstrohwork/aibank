@@ -1,0 +1,38 @@
+{
+  "scope": "Actual original isolated replay of source-backed unambiguous day-first meeting date correction only; not yet admitted to the running recovery candidate. Existing baseline/other source holds remain immutable.",
+  "source_accession": "0002011081-26-000013",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/2011081/0002011081-26-000013.txt",
+  "source_raw_sha256": "a2577e1278bb8cbe681f660674a117c3973872ddafe2d4eddd6492f5f0e4aa55",
+  "source_archive_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-02d1622a64bb78f197eb4743.tar",
+  "source_archive_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+  "initial_source_error": "proposal 37 lacks issuer, description or valid date",
+  "issuer": "The Procter & Gamble Company",
+  "cusip": "742718109",
+  "source_row": 37,
+  "raw_meeting_date": "14/10/2025",
+  "normalized_meeting_date": "2025-10-14",
+  "issuer_confirmation": {
+    "form": "DEF 14A",
+    "issuer_accession": "0001193125-25-191749",
+    "url": "https://www.sec.gov/Archives/edgar/data/80424/000119312525191749/d875382ddef14a.htm",
+    "meeting_date": "2025-10-14"
+  },
+  "isolated_replay_rows": {
+    "filings": 1,
+    "proposals": 50,
+    "vote_splits": 0,
+    "proposal_categories": 50,
+    "ingestion_errors": 0
+  },
+  "integrity": "quick_check ok; foreign_key_check empty",
+  "source_row_preserved": {
+    "cusip": "742718109",
+    "isin": "US7427181091",
+    "issuerName": "The Procter & Gamble Company",
+    "meetingDate": "14/10/2025",
+    "sharesOnLoan": "0",
+    "sharesVoted": "0",
+    "voteDescription": "Advisory Vote to Approve the Company's Executive Compensation (the\"Say on Pay\" vote)",
+    "voteSource": "ISSUER"
+  }
+}
