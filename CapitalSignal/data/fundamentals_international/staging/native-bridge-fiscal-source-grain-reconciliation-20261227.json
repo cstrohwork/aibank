@@ -1,0 +1,610 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-27T02:54:15-05:00",
+  "lease_issue_comment": 8115312512,
+  "scope": "Nonadditive row-grain/source locator audit of four priority exact native bridge fixtures; explicit admission hold ledger, not original source verification",
+  "main": "f61336adf0aff04eb59f75b32aa5e4ce813b85d2",
+  "bridge_head": "4633f016f840c9b7fbbf87fe53e76e23d4aba9b4",
+  "bridge_test_roster_blob": "6b5ecb744c020728a8b7a2c03d9760bd2bd59e90",
+  "previous_receipt_commit": "214930806b847eaecef8dc0da4d67c22627d6f15",
+  "summary": {
+    "rows": 208,
+    "issuers": 4,
+    "periods": 12,
+    "comparative": 131,
+    "current": 77,
+    "source_locator_count": 208,
+    "source_url_count": 6,
+    "source_digest_rows": 0,
+    "accepted_timezone_explicit_rows": 0,
+    "filing_date_acceptance_day_difference_rows": 0,
+    "fiscal_year_end_calendar_mismatch_rows": 0,
+    "duplicate_keys": 0,
+    "duplicate_source_locator_keys": 0,
+    "scale_exact_rows": 208,
+    "invalid_rows": 0,
+    "mutation_rejections": 208,
+    "remaining_bridge_issuers": 19,
+    "remaining_bridge_rows": 912,
+    "global_denominator": null,
+    "new_economic_rows": 0,
+    "canonical_admissions": 0,
+    "upstream_requests": 0,
+    "elapsed_retrieval_compute_ms": 694
+  },
+  "failures": [],
+  "issuers": [
+    {
+      "cik": "0000353278",
+      "currency": "DKK",
+      "blob": "c035a2f740ebd85c9e08afa90b982b305342f3e3",
+      "count": 54,
+      "accession": "0000353278-26-000012",
+      "period_grains": [
+        {
+          "key": "2025-12-31|2025|current|income|2025-01-01",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|income|2024-01-01",
+          "count": 7
+        },
+        {
+          "key": "2023-12-31|2023|comparative|income|2023-01-01",
+          "count": 7
+        },
+        {
+          "key": "2025-12-31|2025|current|balance|",
+          "count": 6
+        },
+        {
+          "key": "2024-12-31|2024|comparative|balance|",
+          "count": 6
+        },
+        {
+          "key": "2025-12-31|2025|current|cashflow|2025-01-01",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|cashflow|2024-01-01",
+          "count": 7
+        },
+        {
+          "key": "2023-12-31|2023|comparative|cashflow|2023-01-01",
+          "count": 7
+        }
+      ],
+      "row_keys": [
+        "0000353278|0000353278-26-000012|2026-02-04|revenue|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|revenue|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|revenue|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|gross_profit|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|gross_profit|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|gross_profit|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_income|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_income|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_income|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|pretax_income|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|pretax_income|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|pretax_income|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|net_income_consolidated|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|net_income_consolidated|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|net_income_consolidated|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_basic|consolidated|DKK/shares|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_basic|consolidated|DKK/shares|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_basic|consolidated|DKK/shares|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_diluted|consolidated|DKK/shares|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_diluted|consolidated|DKK/shares|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|eps_diluted|consolidated|DKK/shares|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|property_plant_equipment|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|property_plant_equipment|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|current_assets|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|current_assets|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|assets|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|assets|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|equity_including_noncontrolling|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|equity_including_noncontrolling|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|current_liabilities|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|current_liabilities|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|liabilities|consolidated|DKK||2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|liabilities|consolidated|DKK||2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_cash_flow|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_cash_flow|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|operating_cash_flow|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|investing_cash_flow|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|investing_cash_flow|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|investing_cash_flow|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|financing_cash_flow|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|financing_cash_flow|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|financing_cash_flow|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|capital_expenditure|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|capital_expenditure|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|capital_expenditure|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_fx_effect|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_fx_effect|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_fx_effect|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_begin|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_begin|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_begin|consolidated|DKK|2023-01-01|2023-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_end|consolidated|DKK|2025-01-01|2025-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_end|consolidated|DKK|2024-01-01|2024-12-31",
+        "0000353278|0000353278-26-000012|2026-02-04|cash_end|consolidated|DKK|2023-01-01|2023-12-31"
+      ],
+      "row_flags": [],
+      "source_digest_rows": 0,
+      "scale_exact_rows": 54,
+      "comparative": 34,
+      "current": 20,
+      "forms": [
+        "20-F"
+      ],
+      "filed": [
+        "2026-02-04"
+      ],
+      "accepted_at": [
+        "2026-02-04 09:23:00"
+      ],
+      "accepted_at_timezone": [
+        "EDGAR displayed time; timezone not specified on source index"
+      ],
+      "filing_period_end": [
+        "2025-12-31"
+      ],
+      "filing_fiscal_year": [
+        2025
+      ],
+      "accounting_standard": [
+        "IFRS as issued by IASB"
+      ],
+      "restatement_status": [
+        "as presented in this accession; earlier vintages not compared; 2025 presentation reclassifications disclosed on pp. 84–85"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm"
+      ],
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "admission": "HOLD",
+      "hold_reasons": [
+        "original_document_bytes_and_digest_unverified",
+        "full_submissions_chronology_unverified",
+        "raw_XBRL_overlap_and_scope_unverified",
+        "canonical_SQL_and_host_acceptance_unverified"
+      ]
+    },
+    {
+      "cik": "0000901832",
+      "currency": "USD",
+      "blob": "357b0a30b647f6d4b948e3635a960e1c0511323d",
+      "count": 55,
+      "accession": "0001104659-26-019130",
+      "period_grains": [
+        {
+          "key": "2025-12-31|2025|current|income|2025-01-01",
+          "count": 8
+        },
+        {
+          "key": "2024-12-31|2024|comparative|income|2024-01-01",
+          "count": 8
+        },
+        {
+          "key": "2023-12-31|2023|comparative|income|2023-01-01",
+          "count": 8
+        },
+        {
+          "key": "2025-12-31|2025|current|balance|",
+          "count": 5
+        },
+        {
+          "key": "2024-12-31|2024|comparative|balance|",
+          "count": 5
+        },
+        {
+          "key": "2025-12-31|2025|current|cashflow|2025-01-01",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|cashflow|2024-01-01",
+          "count": 7
+        },
+        {
+          "key": "2023-12-31|2023|comparative|cashflow|2023-01-01",
+          "count": 7
+        }
+      ],
+      "row_keys": [
+        "0000901832|0001104659-26-019130|2026-02-24|revenue|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|revenue|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|revenue|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|gross_profit|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|gross_profit|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|gross_profit|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_income|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_income|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_income|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|pretax_income|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|pretax_income|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|pretax_income|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_consolidated|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_consolidated|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_consolidated|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_attributable_to_parent|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_attributable_to_parent|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|net_income_attributable_to_parent|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_basic|consolidated|USD/shares|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_basic|consolidated|USD/shares|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_basic|consolidated|USD/shares|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_diluted|consolidated|USD/shares|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_diluted|consolidated|USD/shares|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|eps_diluted|consolidated|USD/shares|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|current_assets|consolidated|USD||2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|current_assets|consolidated|USD||2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|assets|consolidated|USD||2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|assets|consolidated|USD||2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|property_plant_equipment|consolidated|USD||2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|property_plant_equipment|consolidated|USD||2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|equity_attributable_to_parent|consolidated|USD||2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|equity_attributable_to_parent|consolidated|USD||2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|equity_including_noncontrolling|consolidated|USD||2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|equity_including_noncontrolling|consolidated|USD||2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|operating_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|investing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|investing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|investing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|financing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|financing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|financing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|capital_expenditure|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|capital_expenditure|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|capital_expenditure|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_fx_effect|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_fx_effect|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_fx_effect|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_begin|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_begin|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_begin|consolidated|USD|2023-01-01|2023-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_end|consolidated|USD|2025-01-01|2025-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_end|consolidated|USD|2024-01-01|2024-12-31",
+        "0000901832|0001104659-26-019130|2026-02-24|cash_end|consolidated|USD|2023-01-01|2023-12-31"
+      ],
+      "row_flags": [],
+      "source_digest_rows": 0,
+      "scale_exact_rows": 55,
+      "comparative": 35,
+      "current": 20,
+      "forms": [
+        "20-F"
+      ],
+      "filed": [
+        "2026-02-24"
+      ],
+      "accepted_at": [
+        "2026-02-24 16:17:20"
+      ],
+      "accepted_at_timezone": [
+        "EDGAR displayed time; timezone not specified on source index"
+      ],
+      "filing_period_end": [
+        "2025-12-31"
+      ],
+      "filing_fiscal_year": [
+        2025
+      ],
+      "accounting_standard": [
+        "IFRS as issued by IASB; UK-adopted and EU-adopted international accounting standards"
+      ],
+      "restatement_status": [
+        "As presented in FY2025 accession; comparative Product Revenue subtotal retrospectively adjusted (F-6); no claim that all earlier vintages were identical."
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm"
+      ],
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "admission": "HOLD",
+      "hold_reasons": [
+        "original_document_bytes_and_digest_unverified",
+        "full_submissions_chronology_unverified",
+        "raw_XBRL_overlap_and_scope_unverified",
+        "canonical_SQL_and_host_acceptance_unverified"
+      ]
+    },
+    {
+      "cik": "0000313807",
+      "currency": "USD",
+      "blob": "91b1ddb8954545672f00ba6a5720a925ba4dd9b0",
+      "count": 50,
+      "accession": "0000313807-26-000006",
+      "period_grains": [
+        {
+          "key": "2025-12-31|2025|current|income|2025-01-01",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|income|2024-01-01",
+          "count": 7
+        },
+        {
+          "key": "2023-12-31|2023|comparative|income|2023-01-01",
+          "count": 7
+        },
+        {
+          "key": "2025-12-31|2025|current|balance|",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|balance|",
+          "count": 7
+        },
+        {
+          "key": "2025-12-31|2025|current|cashflow|2025-01-01",
+          "count": 5
+        },
+        {
+          "key": "2024-12-31|2024|comparative|cashflow|2024-01-01",
+          "count": 5
+        },
+        {
+          "key": "2023-12-31|2023|comparative|cashflow|2023-01-01",
+          "count": 5
+        }
+      ],
+      "row_keys": [
+        "0000313807|0000313807-26-000006|2026-03-06|revenue|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|revenue|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|revenue|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|pretax_income|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|pretax_income|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|pretax_income|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|income_tax_expense|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|income_tax_expense|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|income_tax_expense|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_consolidated|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_consolidated|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_consolidated|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_attributable_to_parent|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_attributable_to_parent|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|net_income_attributable_to_parent|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_basic|consolidated|USD/shares|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_basic|consolidated|USD/shares|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_basic|consolidated|USD/shares|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_diluted|consolidated|USD/shares|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_diluted|consolidated|USD/shares|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|eps_diluted|consolidated|USD/shares|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|current_assets|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|current_assets|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|assets|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|assets|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|property_plant_equipment|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|property_plant_equipment|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|current_liabilities|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|current_liabilities|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|liabilities|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|liabilities|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|equity_attributable_to_parent|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|equity_attributable_to_parent|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|equity_including_noncontrolling|consolidated|USD||2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|equity_including_noncontrolling|consolidated|USD||2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|operating_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|operating_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|operating_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|investing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|investing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|investing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|financing_cash_flow|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|financing_cash_flow|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|financing_cash_flow|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_fx_effect|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_fx_effect|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_fx_effect|consolidated|USD|2023-01-01|2023-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_change|consolidated|USD|2025-01-01|2025-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_change|consolidated|USD|2024-01-01|2024-12-31",
+        "0000313807|0000313807-26-000006|2026-03-06|cash_change|consolidated|USD|2023-01-01|2023-12-31"
+      ],
+      "row_flags": [],
+      "source_digest_rows": 0,
+      "scale_exact_rows": 50,
+      "comparative": 31,
+      "current": 19,
+      "forms": [
+        "20-F"
+      ],
+      "filed": [
+        "2026-03-06"
+      ],
+      "accepted_at": [
+        "2026-03-06 06:05:37"
+      ],
+      "accepted_at_timezone": [
+        "EDGAR displayed time; timezone not specified on source index"
+      ],
+      "filing_period_end": [
+        "2025-12-31"
+      ],
+      "filing_fiscal_year": [
+        2025
+      ],
+      "accounting_standard": [
+        "IFRS as issued by IASB"
+      ],
+      "restatement_status": [
+        "FY2025 accession comparative presentation; Note 32 referenced on profit and equity; earlier vintage not compared."
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R2.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R5.htm",
+        "https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/R6.htm"
+      ],
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "admission": "HOLD",
+      "hold_reasons": [
+        "original_document_bytes_and_digest_unverified",
+        "full_submissions_chronology_unverified",
+        "raw_XBRL_overlap_and_scope_unverified",
+        "canonical_SQL_and_host_acceptance_unverified"
+      ]
+    },
+    {
+      "cik": "0000717826",
+      "currency": "SEK",
+      "blob": "1d32cfdf720f2a0acc7c8fd1cb25df67ff18d33d",
+      "count": 49,
+      "accession": "0001193125-26-104149",
+      "period_grains": [
+        {
+          "key": "2025-12-31|2025|current|income|2025-01-01",
+          "count": 6
+        },
+        {
+          "key": "2024-12-31|2024|comparative|income|2024-01-01",
+          "count": 6
+        },
+        {
+          "key": "2023-12-31|2023|comparative|income|2023-01-01",
+          "count": 6
+        },
+        {
+          "key": "2025-12-31|2025|current|balance|",
+          "count": 5
+        },
+        {
+          "key": "2024-12-31|2024|comparative|balance|",
+          "count": 5
+        },
+        {
+          "key": "2025-12-31|2025|current|cashflow|2025-01-01",
+          "count": 7
+        },
+        {
+          "key": "2024-12-31|2024|comparative|cashflow|2024-01-01",
+          "count": 7
+        },
+        {
+          "key": "2023-12-31|2023|comparative|cashflow|2023-01-01",
+          "count": 7
+        }
+      ],
+      "row_keys": [
+        "0000717826|0001193125-26-104149|2026-03-12|revenue|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|revenue|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|revenue|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|pretax_income|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|pretax_income|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|pretax_income|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_consolidated|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_consolidated|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_consolidated|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_attributable_to_parent|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_attributable_to_parent|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|net_income_attributable_to_parent|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_basic|consolidated|SEK/shares|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_basic|consolidated|SEK/shares|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_basic|consolidated|SEK/shares|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_diluted|consolidated|SEK/shares|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_diluted|consolidated|SEK/shares|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|eps_diluted|consolidated|SEK/shares|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|current_assets|consolidated|SEK||2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|current_assets|consolidated|SEK||2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|assets|consolidated|SEK||2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|assets|consolidated|SEK||2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|current_liabilities|consolidated|SEK||2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|current_liabilities|consolidated|SEK||2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|equity_attributable_to_parent|consolidated|SEK||2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|equity_attributable_to_parent|consolidated|SEK||2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|equity_including_noncontrolling|consolidated|SEK||2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|equity_including_noncontrolling|consolidated|SEK||2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|operating_cash_flow|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|operating_cash_flow|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|operating_cash_flow|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|investing_cash_flow|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|investing_cash_flow|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|investing_cash_flow|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|financing_cash_flow|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|financing_cash_flow|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|financing_cash_flow|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_fx_effect|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_fx_effect|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_fx_effect|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_change|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_change|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_change|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_begin|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_begin|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_begin|consolidated|SEK|2023-01-01|2023-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_end|consolidated|SEK|2025-01-01|2025-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_end|consolidated|SEK|2024-01-01|2024-12-31",
+        "0000717826|0001193125-26-104149|2026-03-12|cash_end|consolidated|SEK|2023-01-01|2023-12-31"
+      ],
+      "row_flags": [],
+      "source_digest_rows": 0,
+      "scale_exact_rows": 49,
+      "comparative": 31,
+      "current": 18,
+      "forms": [
+        "20-F"
+      ],
+      "filed": [
+        "2026-03-12"
+      ],
+      "accepted_at": [
+        "2026-03-12 16:11:27"
+      ],
+      "accepted_at_timezone": [
+        "EDGAR displayed time; timezone not specified on source index"
+      ],
+      "filing_period_end": [
+        "2025-12-31"
+      ],
+      "filing_fiscal_year": [
+        2025
+      ],
+      "accounting_standard": [
+        "IFRS as issued by IASB"
+      ],
+      "restatement_status": [
+        "FY2025 filing comparative presentation; prior vintages not compared; not asserted as originally filed."
+      ],
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/717826/000119312526104149/d948057dex151.htm"
+      ],
+      "periods": [
+        "2025-12-31",
+        "2024-12-31",
+        "2023-12-31"
+      ],
+      "admission": "HOLD",
+      "hold_reasons": [
+        "original_document_bytes_and_digest_unverified",
+        "full_submissions_chronology_unverified",
+        "raw_XBRL_overlap_and_scope_unverified",
+        "canonical_SQL_and_host_acceptance_unverified"
+      ]
+    }
+  ],
+  "limitations": [
+    "First attempt at full 23-issuer audit exceeded per-call connector budget, bounded to four priority issuers; no upstream requests or duplicate collection.",
+    "Exact Git fixture pins identify staged bytes only, not SEC original document bytes.",
+    "Source label/page/period is a locator, not a verified XBRL tag or proof of original-source scope.",
+    "Fiscal-year label retained without assuming calendar year; acceptance time not converted to UTC without verified timezone.",
+    "All row keys remain held for original/source digest, raw overlap, full chronology, scope and #84 canonical/host verification; current/comparative rows not first-ever filing observations."
+  ],
+  "next": "#84 consumes hold ledger and pinned row grains; obtain exact original source evidence from retained authorized cache or coordinate gap-only acquisition, then native SQL/host readback and rollback. Completion Watch sole dashboard writer.",
+  "deadlines": {
+    "denominator": "2027-01-05",
+    "integration": "2027-01-26",
+    "joint": "2027-01-31",
+    "prior_miss": "2026-12-24"
+  }
+}
