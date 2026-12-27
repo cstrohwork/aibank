@@ -51,9 +51,17 @@ function safeCSV(v){
  return '"'+s.replaceAll('"','""')+'"';
 }
 async function boundedExport(client,p){
- const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0;
+ const {ScopeLimit}=await import("./range-client.mjs");
+ const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0,pageSize=1000;
  for(;;){
-   const d=await client.query({...args,offset,limit:500});
+   let d;
+   try{d=await client.query({...args,offset,limit:pageSize});}
+   catch(e){
+     // The immutable reader enforces unchanged 24 MB / 48 MB query bounds.
+     // Reduce only an explicit size/scope limit, never integrity/auth failures.
+     if(!(e instanceof ScopeLimit)||pageSize!==1000)throw e;
+     pageSize=500;d=await client.query({...args,offset,limit:pageSize});
+   }
    assertExactSecurity(d,args.security);
    if(total===null)total=d.total_observed_rows;
    if(total!==d.total_observed_rows||!total||total>10000)throw Error("Filtered export must include 1–10,000 observed rows in a pinned generation.");

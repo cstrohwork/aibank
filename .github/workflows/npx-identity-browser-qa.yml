@@ -72,7 +72,7 @@ jobs:
               final=headers.read_text().strip().split('\n\n')[-1]
               assert re.search(r'^HTTP/\S+ 206\b',final,re.I) and re.search(fr'^content-range: bytes {o}-{o+b-1}/{a["bytes"]}\s*$',final,re.I|re.M)
               assert dst.stat().st_size==b and sha(dst)==e['sha256']
-          assert cfg['predecessor_identity_run']==52173313356
+          assert cfg['predecessor_identity_run']==52180216698
           predecessor=json.loads(subprocess.check_output(['gh','run','view',str(cfg['predecessor_identity_run']),'--json','status,conclusion']))
           assert predecessor=={'conclusion':'success','status':'completed'}
           import base64

@@ -5,7 +5,7 @@ import {assetNameOK} from "./range-client.mjs";
 const BASE="https://github.com/cstrohwork/aibank/releases/download/";
 const NAMESPACE="/api/npx/v1/asset/";
 const error=(status,message)=>new Response(JSON.stringify({error:message}),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
+export function makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin=fetch){
   if(!/^npx-serving-candidate-\d+-\d+$/.test(releaseTag)||!Array.isArray(assets))throw Error("Verified immutable serving release required");
   const map=new Map();
   for(const a of assets){
@@ -13,6 +13,25 @@ export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
        !/^[a-f0-9]{64}$/.test(a.sha256)||map.has(a.name))throw Error("Invalid approved asset");
     map.set(a.name,a);
   }
+  // Optional build-time immutable bootstrap: only the accepted index, every
+  // route root, and the name directory. No row packs, credentials, redirects,
+  // network cache, customer state or new storage. If present, require the
+  // complete exact roster; an invalid embedded asset fails closed.
+  const embedded=new Map();
+  if(bootstrap!==undefined){
+    const allowed=[...map.keys()].filter(n=>n==="serving-index.json"||n==="npx-search.bin"||n.endsWith(".root.json"));
+    if(!bootstrap||Object.keys(bootstrap).length!==17||allowed.length!==17||allowed.some(n=>!Object.hasOwn(bootstrap,n)))throw Error("Exact bootstrap roster required");
+    let total=0;
+    for(const n of allowed){
+      const a=map.get(n),b=bootstrap[n];
+      if(typeof b!=="string"||a.bytes>(n==="npx-search.bin"?1500000:256001)||b.length!==4*Math.ceil(a.bytes/3))throw Error("Invalid embedded metadata");
+      total+=a.bytes;embedded.set(n,b);
+    }
+    if(total>2500000)throw Error("Bootstrap size exceeds bound");
+  }
+  const byteResponse=(body,start,end,total)=>new Response(body,{status:206,headers:{"Content-Type":"application/octet-stream","Content-Range":"bytes "+start+"-"+end+"/"+total,
+    "Content-Length":String(body.length),"Accept-Ranges":"bytes","Cache-Control":"private, no-store, no-transform","X-Content-Type-Options":"nosniff",
+    "Content-Security-Policy":"default-src 'none'","Referrer-Policy":"no-referrer"}});
   return async function relay(request,{authorized=false}={}){
     // Not a replacement for the existing security/access boundary.
     if(!authorized)return error(403,"Access not authorized");
@@ -26,6 +45,20 @@ export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
     if(!m)return error(416,"Explicit bounded byte range required");
     const start=Number(m[1]),end=Number(m[2]),length=end-start+1;
     if(length<1||length>8e6||end>=asset.bytes)return error(416,"Range outside approved bounds");
+    if(embedded.has(name)){
+      try{
+        if(request.signal?.aborted)return error(502,"Verified embedded metadata unavailable");
+        // Decode only the requested immutable metadata asset, validate the
+        // complete pinned hash before returning even a partial range. This
+        // is not an auth cache, network cache or unverified fallback.
+        const raw=atob(embedded.get(name)),bytes=new Uint8Array(raw.length);
+        if(raw.length!==asset.bytes)return error(502,"Verified embedded metadata unavailable");
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+        if(digest!==asset.sha256||request.signal?.aborted)return error(502,"Verified embedded metadata unavailable");
+        return byteResponse(bytes.slice(start,end+1),start,end,asset.bytes);
+      }catch(_){return error(502,"Verified embedded metadata unavailable");}
+    }
     const headers={Range:range,"Accept-Encoding":"identity"};
     // One deadline covers both origin hops and the bounded response body.
     const controller=new AbortController(),signal=controller.signal;
@@ -65,9 +98,7 @@ export function makeNpxRelay({releaseTag,assets},fetchOrigin=fetch){
       if(filled!==length)return error(502,"Verified origin range unavailable");
       // Browser reader independently verifies frame/root SHA-256. No public
       // CORS, no shared caching, no disclosure of signed redirect URLs.
-      return new Response(body,{status:206,headers:{"Content-Type":"application/octet-stream","Content-Range":r.headers.get("Content-Range"),
-        "Content-Length":String(length),"Accept-Ranges":"bytes","Cache-Control":"private, no-store, no-transform","X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'none'","Referrer-Policy":"no-referrer"}});
+      return byteResponse(body,start,end,asset.bytes);
     }catch(_){return error(502,"Verified release origin unavailable");}
     finally{clearTimeout(timer);request.signal?.removeEventListener("abort",cancel);}
   }

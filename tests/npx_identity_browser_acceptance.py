@@ -102,13 +102,27 @@ def main():
    rows=list(csv.DictReader(io.StringIO(Path(dl.value.path()).read_text())))
    assert len(rows)==4446 and all(r["security_id"]=="cusip:49271V100" and r["_security_filter"]=="cusip:49271V100" and r["_security_identity_status"]=="Exact as-filed identifier; no issuer alias inferred" and r["source_url"].startswith("https://www.sec.gov/Archives/") for r in rows)
    receipt["KDP_filtered_CSV_rows"]=len(rows)
+   # Explicit size-limit fallback only; never retry integrity/authorization errors.
+   receipt["export_batch_fallback"]=page.evaluate("""async()=>{
+    const {ScopeLimit}=await import('/CapitalSignal/corpgov/range-client.mjs'),calls=[];
+    const fake={index:{source_commit:'fixture',archive_commit:'fixture'},query:async a=>{
+      calls.push(a.limit);if(a.limit===1000)throw new ScopeLimit('size');
+      return {total_observed_rows:1,rows:[{security_id:'cusip:49271V100'}],security_id:'cusip:49271V100',coverage:{},next_offset:null};
+    }};
+    const blob=await boundedExport(fake,new URLSearchParams({security:'cusip:49271V100'}));
+    let errors=0;const bad={query:async()=>{errors++;throw Error('Pin mismatch')}};
+    try{await boundedExport(bad,new URLSearchParams({security:'cusip:49271V100'}));return false}catch(e){
+      return calls.join(',')==='1000,500'&&blob.size>0&&errors===1&&e.message==='Pin mismatch';
+    }
+   }""")
+   assert receipt["export_batch_fallback"]
    receipt["mixed_scope_rejected"]=page.evaluate("""()=>{try{assertExactSecurity({security_id:'cusip:67066G104',rows:[{security_id:'cusip:57636Q104'}]},'cusip:67066G104');return false}catch(e){return /scope mismatch/.test(e.message)}}""")
    assert receipt["mixed_scope_rejected"]
    page.set_viewport_size({"width":390,"height":844});assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
    receipt["mobile_no_overflow"]=True;assert not errors,errors;receipt["browser_errors"]=errors;browser.close()
  finally:server.shutdown();server.server_close()
- receipt.update(range_requests=len(requests),range_bytes=sum(n for _,n in requests),prior_same_workload_range_requests=82,prior_same_workload_range_bytes=1315647)
- assert receipt["range_requests"]<41 and receipt["range_bytes"]<1315647,receipt
+ receipt.update(range_requests=len(requests),range_bytes=sum(n for _,n in requests),prior_same_workload_range_requests=82,prior_same_workload_range_bytes=1315647,prior_optimized_workload_range_requests=25)
+ assert receipt["range_requests"]<25 and receipt["range_bytes"]<1315647,receipt
  with a.out.open("x") as f:json.dump(receipt,f,indent=2);f.write("\n")
  print(json.dumps(receipt,indent=2))
 if __name__=="__main__":main()
