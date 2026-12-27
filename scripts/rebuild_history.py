@@ -122,7 +122,7 @@ def rebuild(root=ROOT):
         data = load(root / 'funds' / filename)
         if data:
             funds[(data.get('fund_id') or data['series_id'], data['report_date'])] = (
-                data.get('filing_date', ''), data.get('accession', ''), root / 'funds' / entry['file'])
+                data.get('filing_date', ''), data.get('accession', ''), root / 'funds' / filename)
     for n, path in enumerate((history / 'normalized' / 'funds').glob('*.json.gz'), 1):
         data = load(path)
         key = (data.get('fund_id') or data['series_id'], data['report_date'])
