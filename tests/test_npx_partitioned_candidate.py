@@ -65,6 +65,21 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(recovered.execute("SELECT count(*) FROM annual_governance_proposal_opposition").fetchone(),(1,))
         self.assertEqual(p.queue(recovered,group),[])
 
+    def test_checkpoint_reader_artifact_preserves_source_gate_and_checksum(self):
+        path=self.root/"p02.sqlite"
+        group={self.b:self.entries[self.b]}
+        db,counts=p.seed_shard(path,self.baseline,group,2)
+        import time, json
+        progress=p.process(db,group,self.root,time.monotonic()+10,10,False)
+        checkpoint,_,manifest=p.checkpoint(db,path,group,2,"test","archive",p.sha(self.baseline),counts,progress)
+        receipt,compressed,metadata=p.build_reader_artifact(path,manifest,self.root)
+        self.assertEqual(receipt["rows"]["proposal"],checkpoint["annual_votes"])
+        self.assertEqual(receipt["source_database_sha256"],checkpoint["database_sha256"])
+        self.assertEqual(p.sha(compressed),receipt["gzip_sha256"])
+        with gzip.open(compressed,"rb") as source:
+            self.assertEqual(hashlib.sha256(source.read()).hexdigest(),receipt["read_database_sha256"])
+        self.assertEqual(json.loads(metadata.read_text()),receipt)
+
     def test_prior_identity_checksum_and_missing_fail_closed(self):
         db=sqlite3.connect(self.baseline)
         self.addCleanup(db.close)

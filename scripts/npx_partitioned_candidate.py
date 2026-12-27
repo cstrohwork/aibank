@@ -346,6 +346,30 @@ def checkpoint(db, path, entries, number, source_commit, archive_commit, baselin
     manifest_path.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     return report,compressed,manifest_path
 
+def build_reader_artifact(path, manifest_path, out):
+    """Materialize a separately verifiable annual-gated research read model."""
+    from npx_governance_read_model import build
+    number=json.loads(manifest_path.read_text())["partition"]
+    model=out/f"npx-read-p{number:02d}.sqlite"
+    receipt=build(path,manifest_path,model)
+    compressed=model.with_suffix(".sqlite.gz")
+    try:
+        with model.open("rb") as src,compressed.open("wb") as raw,gzip.GzipFile(filename="",fileobj=raw,mode="wb",mtime=0,compresslevel=3) as dst:
+            shutil.copyfileobj(src,dst,1024*1024)
+        if compressed.stat().st_size>=MAX_ASSET_BYTES:
+            raise ValueError("compressed governance reader exceeds bounded asset cap")
+        receipt["gzip_sha256"]=sha(compressed)
+        receipt["gzip_bytes"]=compressed.stat().st_size
+        metadata=model.with_suffix(".json")
+        metadata.write_text(json.dumps(receipt,indent=2,allow_nan=False)+"\n")
+        return receipt,compressed,metadata
+    except BaseException:
+        compressed.unlink(missing_ok=True)
+        model.with_suffix(".json").unlink(missing_ok=True)
+        raise
+    finally:
+        model.unlink(missing_ok=True)
+
 def gh(*args):
     return subprocess.run(["gh",*map(str,args)],check=True,text=True,capture_output=True).stdout
 
@@ -367,6 +391,7 @@ def main():
     ap.add_argument("--release-tag")
     ap.add_argument("--resume-release")
     ap.add_argument("--retry-errors",action="store_true")
+    ap.add_argument("--build-read-models",action="store_true",help="publish annual-gated indexed read models alongside durable raw checkpoints")
     ap.add_argument("--gap-directory",type=Path,help="verified isolated SEC gap bundle directory (never shared archive)")
     args=ap.parse_args()
     if not 0<=args.partition_start<args.partition_stop<=PARTITIONS or args.seconds<1 or args.max_new_per_partition<1:
@@ -404,6 +429,8 @@ def main():
                 resume_manifests[i]=previous
     deadline=time.monotonic()+args.seconds
     summaries=[]
+    reader_summaries=[]
+    reader_errors=[]
     archive_cache=ReleaseArchiveCache(args.out/"archive-cache")
     cache_report={"cached_originals":0,"cached_bytes":0,"failed_archive_assets":{}}
     selected={}
@@ -442,6 +469,19 @@ def main():
         if args.release_tag:
             gh("release","upload",args.release_tag,compressed,manifest)
             compressed.unlink()
+        if args.build_read_models:
+            try:
+                reader,reader_gz,reader_json=build_reader_artifact(path,manifest,args.out)
+                if args.release_tag:
+                    gh("release","upload",args.release_tag,reader_gz,reader_json)
+                    reader_gz.unlink()
+                reader_summaries.append({"partition":i,"rows":reader["rows"],"read_database_sha256":reader["read_database_sha256"],
+                                         "gzip_sha256":reader["gzip_sha256"],"build_seconds":reader["build_seconds"]})
+            except Exception as exc:
+                # Raw source checkpoint is retained even if a derived reader fails.
+                reader_errors.append({"partition":i,"error":str(exc)[:500]})
+                print(json.dumps({"read_model_hold":reader_errors[-1]}),flush=True)
+        if args.release_tag:
             path.unlink()
         summaries.append({k:report[k] for k in ("partition","archive_inventory","archived","unarchived","filings","proposals","vote_splits","annual_votes","unattempted_archived","held_error_accessions","filing_states","vote_metric_coverage","baseline_preserved","gzip_sha256","database_sha256","gzip_bytes","progress")})
         print(json.dumps(summaries[-1]),flush=True)
@@ -454,6 +494,8 @@ def main():
               "archive_outside_catalogue":sum(bool(r.get("archive_outside_catalogue")) for r in source.values()),
               "prefetch":cache_report,"partitions":summaries,"completed_checkpoint_partitions":len(summaries),
               "all_partitions_checkpointed":len(summaries)==PARTITIONS,
+              "read_model_partitions":reader_summaries,"read_model_errors":reader_errors,
+              "completed_read_model_partitions":len(reader_summaries),
               "scope":"isolated candidate; no production; incomplete until all partitions and review pass"}
     if len(summaries)==PARTITIONS:
         assert sum(r["archive_inventory"] for r in summaries)==len(source)
