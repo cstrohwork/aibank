@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent raw-to-SQL readback of the isolated held-row review. No project parser import."""
-import argparse,collections,decimal,gzip,hashlib,json,pathlib,re,sqlite3,tarfile,xml.etree.ElementTree as ET
+import argparse,collections,datetime,decimal,gzip,hashlib,json,pathlib,re,sqlite3,tarfile,xml.etree.ElementTree as ET
 
 def sha(b):return hashlib.sha256(b).hexdigest()
 def fsha(p):
@@ -12,6 +12,34 @@ def quantity(s):
     if not s or s.upper() in ('NONE','N/A','NA'):return None
     d=decimal.Decimal(s);assert d.is_finite() and d>=0;return d
 
+def date_text(s):
+    for fmt in ('%Y%m%d','%m/%d/%Y','%Y-%m-%d'):
+        try:return datetime.datetime.strptime(s,fmt).date().isoformat()
+        except (ValueError,TypeError):continue
+    raise AssertionError('invalid identity date')
+def one_text(root,k):
+    vals=values(root,k);assert len(vals)<=1
+    return vals[0] if vals else None
+def independently_check_identity(raw,roots,source,rec):
+    headers=re.findall(rb'<SEC-HEADER>.*?</SEC-HEADER>',raw,re.S|re.I)
+    assert len(headers)==1
+    def field(k):
+        key=k.encode().lower()+b':'
+        vs={line.strip().split(b':',1)[1].strip() for line in headers[0].splitlines()
+            if line.strip().lower().startswith(key)}
+        assert len(vs)==1
+        return vs.pop().decode().strip()
+    c=[x for x in roots if tag(x)=='edgarSubmission'];assert len(c)==1
+    cik=one_text(c[0],'cik');header=field('CENTRAL INDEX KEY')
+    assert re.fullmatch('[0-9]{10}',header) and header==source['cik']==rec['cik']
+    assert re.fullmatch('[0-9]{1,10}',cik) and 0<int(cik)==int(header)
+    assert (field('ACCESSION NUMBER'),field('CONFORMED SUBMISSION TYPE'),date_text(field('FILED AS OF DATE')))==(rec['accession'],rec['form'],rec['filing_date'])
+    assert one_text(c[0],'submissionType')==source['form']==rec['form']
+    assert date_text(field('CONFORMED PERIOD OF REPORT'))==date_text(one_text(c[0],'periodOfReport'))==rec['source_report_period']
+    assert one_text(c[0],'reportType')==rec['source_report_type'] and one_text(c[0],'amendmentType')==rec['amendment_type']
+    witness={'sec_header_cik':header,'cover_cik_as_filed':cik,'archive_cik':source['cik'],'leading_zero_normalized':header!=cik}
+    assert witness==rec['source_identity_witness']
+    return witness
 def run(archive,receipt,db_path,asset_paths,output):
     if not __debug__:raise RuntimeError('assertions required')
     p=json.loads(receipt.read_bytes());archive_bytes=archive.read_bytes();assert sha(archive_bytes)==p['main_archive_sha256'];state=json.loads(gzip.decompress(archive_bytes));assert fsha(db_path)==p['sqlite_sha256'] and db_path.stat().st_size==p['sqlite_bytes']
@@ -20,14 +48,20 @@ def run(archive,receipt,db_path,asset_paths,output):
     db=sqlite3.connect('file:'+str(db_path.resolve())+'?mode=ro',uri=True);db.row_factory=sqlite3.Row
     assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not db.execute('PRAGMA foreign_key_check').fetchall()
     assert db.execute('SELECT count(*) FROM review_filings WHERE admission<>0').fetchone()[0]==0 and db.execute('SELECT count(*) FROM review_rows WHERE admission<>0').fetchone()[0]==0
-    all_counts=collections.Counter();sample=[];source_sizes=0
+    all_counts=collections.Counter();sample=[];source_sizes=0;identity_witnesses=[]
     for h,path in assets.items():
         with tarfile.open(path,'r:') as t:
             for rec in (x for x in p['records'] if x['asset_sha256']==h):
                 a=rec['accession'];source=state[a];m=[x for x in t.getmembers() if x.name.endswith(source['raw_file'])];assert len(m)==1 and m[0].size==source['archive_bytes']
                 raw=gzip.decompress(t.extractfile(m[0]).read());assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)
                 docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I);assert all(not re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs)
-                roots=[ET.fromstring(d) for d in docs];roots=[x for x in roots if tag(x)=='proxyVoteTable'];nodes=[x for root in roots for x in root if tag(x)=='proxyTable']
+                roots=[ET.fromstring(d) for d in docs]
+                if 'source_identity_witness' in rec:
+                    iw=independently_check_identity(raw,roots,source,rec)
+                    identity_witnesses.append({'accession':a,'source_sha256':rec['source_sha256'],**iw})
+                    f=db.execute('SELECT cik,form,filing_date,source_url,raw_sha256,source_report_period,source_report_type,source_amendment_type FROM review_filings WHERE accession=?',(a,)).fetchone()
+                    assert tuple(f)==(rec['cik'],rec['form'],rec['filing_date'],rec['source_url'],rec['source_sha256'],rec['source_report_period'],rec['source_report_type'],rec['amendment_type'])
+                roots=[x for x in roots if tag(x)=='proxyVoteTable'];nodes=[x for root in roots for x in root if tag(x)=='proxyTable']
                 stored=db.execute('SELECT * FROM review_rows WHERE accession=? ORDER BY source_ordinal',(a,)).fetchall();assert len(nodes)==len(stored)==rec['source_rows']
                 local=collections.Counter();first=None
                 for i,(node,row) in enumerate(zip(nodes,stored),1):
@@ -58,7 +92,7 @@ def run(archive,receipt,db_path,asset_paths,output):
         assert db.execute('SELECT count(*) FROM '+table).fetchone()[0]==num
         if table!='review_filings':assert all_counts[table]==num
     assert all_counts['mismatches']==p['row_gate_counts']['strict_row_rejected'] and source_sizes==p['source_raw_total_bytes']
-    db.close();out={'scope':'Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and Decimal mismatch recomputation. No canonical admission.','sqlite_sha256':p['sqlite_sha256'],'sqlite_bytes':p['sqlite_bytes'],'raw_source_bytes':source_sizes,'filings':p['selected_held_accessions'],'exact_matches':dict(all_counts),'first_mismatches':sorted(sample,key=lambda x:x['accession']),'canonical_rows_added':0,'annual_rows_added':0,'integrity_and_foreign_keys':'pass'}
+    db.close();out={'scope':'Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and Decimal mismatch recomputation. No canonical admission.','sqlite_sha256':p['sqlite_sha256'],'sqlite_bytes':p['sqlite_bytes'],'raw_source_bytes':source_sizes,'filings':p['selected_held_accessions'],'exact_matches':dict(all_counts),'first_mismatches':sorted(sample,key=lambda x:x['accession']),'identity_witnesses':sorted(identity_witnesses,key=lambda x:x['accession']),'canonical_rows_added':0,'annual_rows_added':0,'integrity_and_foreign_keys':'pass'}
     output.write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='first_mismatches'},indent=2))
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--db',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);a=p.parse_args();run(a.archive,a.receipt,a.db,a.asset,a.output)

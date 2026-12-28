@@ -1,0 +1,94 @@
+{
+  "main": "d3dab71cb6f0fbd86370acaf35212abed9766bf0",
+  "archive_git": "3f5cc9ec4d04760f262efbed0cfc762dda33b612",
+  "archive_sha256": "deae71961b8de16119ac1f0c42071dd87f8528927fa66eb485f1a567c31e7578",
+  "bytes": 17538036,
+  "actual_records": 195646,
+  "calendar_npx": 12276,
+  "catalogue_pins": [
+    [
+      "2026Q1.json.gz",
+      "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      5586521
+    ],
+    [
+      "2026Q1.meta.json",
+      "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      124
+    ],
+    [
+      "2026Q2.json.gz",
+      "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      5504888
+    ],
+    [
+      "2026Q2.meta.json",
+      "882803cc1ec43b465d8ba9959f93a546139061f7",
+      124
+    ],
+    [
+      "2026Q3.json.gz",
+      "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      4834632
+    ],
+    [
+      "2026Q3.meta.json",
+      "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      124
+    ],
+    [
+      "2026Q4.json.gz",
+      "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      2701882
+    ],
+    [
+      "2026Q4.meta.json",
+      "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+      124
+    ]
+  ],
+  "prior_exact_archive_blob_unchanged": true,
+  "rows": {
+    "baseline": {
+      "sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+      "counts": {
+        "filings": 107,
+        "proposals": 619817,
+        "vote_splits": 660390,
+        "ingestion_errors": 3
+      }
+    },
+    "frozen_slice": {
+      "sha256": "72ed951502fa6a37c5644d20a346fd00842ea6aed8b1c0ccee7c08af87346980",
+      "counts": {
+        "filings": 1,
+        "proposals": 205,
+        "vote_splits": 205,
+        "ingestion_errors": 0
+      }
+    }
+  },
+  "canonical_admission": false,
+  "frozen_slice_accession": "0001903883-26-000002",
+  "frozen_slice_distinct_cusips": 187,
+  "baseline_source_holds": [
+    {
+      "accession": "0001104659-26-102416",
+      "error": "split shares do not reconcile with proposal shares (source row 13420, reported 3926, split sum 1963)"
+    },
+    {
+      "accession": "0001104659-26-102455",
+      "error": "split shares do not reconcile with proposal shares (source row 63, reported 123408, split sum 194)"
+    },
+    {
+      "accession": "0001104659-26-102464",
+      "error": "split shares do not reconcile with proposal shares (source row 46, reported 1600, split sum 0)"
+    }
+  ],
+  "baseline_parsed_accession_overlap": {
+    "filings": 0,
+    "proposals": 0,
+    "vote_splits": 0,
+    "ingestion_errors": 0
+  }
+}
