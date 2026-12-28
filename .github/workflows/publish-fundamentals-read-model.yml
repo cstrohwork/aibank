@@ -2,7 +2,7 @@ name: Publish full cached fundamentals read model
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - '.github/workflows/publish-fundamentals-read-model.yml'
       - 'scripts/security_fundamentals_release.py'
@@ -145,11 +145,14 @@ jobs:
           done
           exit 1
 
+  # A full rehearsal is expensive and its runner-local output is not admission.
+  # Explicit independent review approval on the exact head is required before
+  # requesting another full build; normal PR updates run only bounded checks.
   # The reviewed full-cache producer was previously unreachable from #420 CI.
   # Serialize eligible full builds with the existing production concurrency group. This
   # same-repository PR rehearsal has no production credentials or publish step.
   verify-full-rejected-candidate:
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 420 && github.head_ref == 'codex/fundamentals-verified-gzip-reader-20261226' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'fundamentals-full-review-approved' && github.event.pull_request.number == 420 && github.head_ref == 'codex/fundamentals-verified-gzip-reader-20261226' && github.event.pull_request.head.repo.full_name == github.repository
     concurrency:
       group: fundamentals-production-read-model
       queue: max

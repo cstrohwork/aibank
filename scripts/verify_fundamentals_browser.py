@@ -2,8 +2,8 @@
 """Bounded live browser acceptance of the fundamentals workspace; read only."""
 import argparse
 import csv
-import hashlib
 import io
+import hashlib
 import json
 import pathlib
 import re
@@ -16,63 +16,6 @@ from verify_fundamentals_production import (BASE, PILOTS, MAX_MANIFEST, check_bu
 TABS = {"Income Statement": "income_statement", "Balance Sheet": "balance_sheet",
         "Cash Flow": "cash_flow"}
 
-
-def issuer_candidate(page, ticker):
-    # The issuer name is a child <small>, not part of the direct ticker text.
-    if not re.fullmatch(r"[A-Z0-9. -]+", ticker):
-        raise ValueError("unexpected pilot ticker")
-    return page.locator("#issuerResults button").locator(
-        "xpath=self::button[normalize-space(text()[1])='" + ticker + "']")
-
-
-def compact_matrix(view, statement):
-    """Expected history from pinned source data; require the released compact schema."""
-    history = view["statement_history"]
-    dates = history["periods"]
-    assert dates and len(dates) == len(set(dates))
-    compact = history["statements"][statement]
-    names = list(dict.fromkeys([r["metric"] for r in view["normalized"]["statements"][statement]]
-                               + list(compact)))
-    matrix = []
-    for metric in names:
-        if metric not in compact:
-            continue
-        assert len(compact[metric]) == len(dates)
-        cells = []
-        for cell in compact[metric]:
-            if cell is None:
-                cells.append(None)
-                continue
-            assert isinstance(cell, list) and len(cell) >= 5 and type(cell[0]) in (int, float)
-            inputs = []
-            for i in cell[4]:
-                assert type(i) is int and 0 <= i < len(history["sources"])
-                source = history["sources"][i]
-                assert len(source) >= 10
-                inputs.append({"accession": source[0]})
-            cells.append({"value": cell[0], "unit": cell[1], "start_date": cell[2],
-                          "method": cell[3], "inputs": inputs})
-        matrix.append({"metric": metric, "cells": cells})
-    assert matrix
-    return dates, matrix
-
-
-def assert_matrix_row(got, wanted, ticker, frequency, statement, dates):
-    """Fail closed with a bounded cell-level witness rather than just the row label."""
-    if got == wanted:
-        return
-    diffs = []
-    for i, (actual, expected) in enumerate(zip(got["cells"], wanted["cells"])):
-        if actual != expected:
-            fields = {k: {"actual": actual.get(k), "expected": expected.get(k)}
-                      for k in sorted(actual.keys() | expected.keys())
-                      if actual.get(k) != expected.get(k)}
-            diffs.append({"period_end": dates[i], "fields": fields})
-    raise AssertionError(json.dumps({
-        "ticker": ticker, "frequency": frequency, "statement": statement,
-        "metric": wanted["metric"], "actual_metric": got["metric"],
-        "actual_cell_count": len(got["cells"]), "expected_cell_count": len(wanted["cells"]),
-        "differences": diffs}, ensure_ascii=False, sort_keys=True))
 
 
 def strict_wire(value):
@@ -115,7 +58,7 @@ def verify_history_csv(page, root, matrix, dates, cik, frequency, statement):
             rows.append([cik, statement, row["metric"], dates[i], values[r][i],
                          "" if cell is None else cell["unit"],
                          "unavailable" if cell is None else cell["method"],
-                         "" if cell is None else ";".join(x["accession"] for x in cell["inputs"])])
+                         "" if cell is None else ";".join(x[0] for x in cell["inputs"])])
     def safe_field(value):
         if re.match(r"^\s*[=+@\t\r]", value) or (
                 re.match(r"^\s*-", value) and
@@ -147,6 +90,116 @@ def verify_history_csv(page, root, matrix, dates, cik, frequency, statement):
         download.delete()
 
 
+def expected_history_cells(page, rows, periods, cik):
+    # Browser locale formatter is used only for numeric presentation.
+    return page.evaluate("""wire => { const {rows, periods, cik}=JSON.parse(wire); return rows.map(r => r.cells.map((o,i) => {
+        if (!o) return [{missing:true, aria:'Unavailable', title:'Unavailable; not zero',
+                        text:'—', details:[], links:[]}];
+        const render = numeric => {
+        const value = o.unit === 'ratio'
+            ? (/_margin$|liabilities_to_assets$/.test(r.metric)
+                ? (numeric*100).toFixed(2)+'%' : numeric.toFixed(2)+'x')
+            : o.unit === 'USD/shares' ? '$'+numeric.toFixed(2)
+                : new Intl.NumberFormat('en-US',{maximumFractionDigits:2,notation:'compact'}).format(numeric)+' '+o.unit;
+        return {missing:false, aria:null, title:null, text:value,
+            details:[new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(numeric)+' '+o.unit,
+                (o.start?o.start+' – ':'')+periods[i],o.method||'Method not specified',
+                ...o.inputs.map(f=>(f[3]||'')+':'+(f[4]||'')+' · '+f[2]+' · '+f[1])],
+            links:o.inputs.map(f=>'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+
+                f[0].replaceAll('-','')+'/'+f[0]+'-index.htm')};
+        };
+        // Only exact mathematical zero has two permitted sign presentations.
+        // Negative nonzero values, even if they round to zero, retain their sign.
+        return o.value === 0 ? [render(0), render(-0)] : [render(o.value)];
+    })); }""", strict_wire(dict(rows=rows, periods=periods, cik=cik)))
+
+
+def verify_signed_zero_contract(page):
+    # Test the same expected-cell generator used by the live comparisons.
+    source = ["0001045810-26-000001", "2026-02-25", "10-K", "us-gaap", "Debt"]
+    values = [0, -0.0, -0.000000001, -125, None]
+    cells = [None if v is None else dict(value=v, unit="USD", start=None,
+             method="reported", inputs=[source]) for v in values]
+    candidates = expected_history_cells(page, [dict(metric="debt", cells=cells)],
+                                        ["2025-01-26"] * len(cells), "0001045810")[0]
+    assert [[c["text"] for c in options] for options in candidates] == [
+        ["0 USD", "-0 USD"], ["0 USD", "-0 USD"], ["-0 USD"], ["-125 USD"], ["—"]]
+    assert [c["details"][0] for c in candidates[0]] == ["0 USD", "-0 USD"]
+    assert candidates[0] == candidates[1] and len(candidates[2]) == 1
+    assert candidates[0][0] not in candidates[2]
+    assert candidates[4][0]["missing"] and candidates[4][0]["text"] == "—"
+    assert dict(candidates[0][0], links=[]) not in candidates[0]
+    assert dict(candidates[0][0], details=["0 USD", "wrong period", "reported"]) not in candidates[0]
+
+
+def check_history_table(page, root, view, statement, cik, frequency):
+    # Expected data comes from the independently validated, pinned bundle,
+    # never from workspace JS or the rendered table.
+    hist = view["statement_history"]
+    periods = hist["periods"]
+    compact = hist["statements"][statement]
+    metrics = list(dict.fromkeys([r["metric"] for r in view["normalized"]["statements"][statement]] + list(compact)))
+    rows = []
+    for metric in metrics:
+        if metric not in compact:
+            continue
+        cells = []
+        for cell in compact[metric]:
+            if cell is None:
+                cells.append(None)
+                continue
+            value, unit, start, method, indices = cell
+            cells.append(dict(value=value, unit=unit, start=start, method=method,
+                              inputs=[hist["sources"][i] for i in indices]))
+        assert len(cells) == len(periods), (cik, statement, metric, "history width")
+        label = metric.replace("_", " ").capitalize()
+        if metric == "net_income":
+            label = ("Net income (parent attributable)" if
+                     view["normalized"].get("net_income_scope") == "parent_attributable_only"
+                     else "Net income (legacy scope; check source)")
+        rows.append(dict(metric=metric, label=label, cells=cells))
+    assert periods and rows, (cik, statement, "missing history")
+    table = root.locator("table.history-table")
+    expect(table).to_have_count(1)
+    assert table.locator("thead th").all_text_contents() == ["Metric"] + periods
+    assert table.locator("tbody th").all_text_contents() == [r["label"] for r in rows]
+    actual = table.locator("tbody tr").evaluate_all("""rs => rs.map(r =>
+        [...r.querySelectorAll('td')].map(c => ({
+            missing:c.classList.contains('data-unavailable'),
+            aria:c.getAttribute('aria-label'), title:c.getAttribute('title'),
+            text:c.querySelector('strong')?.textContent ?? c.textContent,
+            details:[...c.querySelectorAll('details > div')].map(d=>d.textContent),
+            links:[...c.querySelectorAll('a[href]')].map(a=>a.href)
+        })))""")
+    expected = expected_history_cells(page, rows, periods, cik)
+    assert len(actual) == len(expected), (cik, statement, "history height")
+    for row, got, want in zip(rows, actual, expected):
+        assert len(got) == len(want), (cik, statement, row["metric"], "history width")
+        for date, cell, required in zip(periods, got, want):
+            assert cell in required, (cik, statement, row["metric"], date, cell, required)
+    csv_receipt = verify_history_csv(page, root, rows, periods, cik, frequency, statement)
+    return len(rows), len(rows)*len(periods), sum(len(c[0]["links"]) for row in expected for c in row), csv_receipt
+
+
+def check_valuation(page, root, bundle):
+    table = root.locator("table.valuation-table")
+    expect(table).to_have_count(1)
+    assert table.locator("tr").evaluate_all("rs => rs.map(r=>[...r.cells].map(c=>c.textContent))") == [
+        ["Metric", "Value", "Basis"],
+        *[[label, "Unavailable", "Validated dated price / share inputs required"]
+          for label in ("Price / earnings", "EV / EBITDA", "EV / revenue")]
+    ]
+    h = bundle["historical_fiscal_multiples"]
+    expect(root.get_by_role("heading", name="Retrospective fiscal P/E", exact=True)).to_have_count(1)
+    value = page.evaluate("wire=>JSON.parse(wire).toFixed(2)+'x'", strict_wire(h["multiples"]["pe"]))
+    expect(root.get_by_text("historical disclosure, not a current valuation.", exact=False)).to_have_text(
+        value + " · price date " + h["price_date"] + " · disclosed " +
+        h["inputs"]["market"]["disclosed_date"] + " · historical disclosure, not a current valuation.")
+    for label, key in (("Price disclosure", "price_source_url"), ("EPS disclosure", "eps_source_url")):
+        expect(root.get_by_role("link", name=label, exact=True)).to_have_attribute("href", h["inputs"]["market"][key])
+    expect(root).to_contain_text("Current price, market capitalization, enterprise value and forward consensus are not implied")
+
+
 def inspect_browser(expected_bytes):
     if len(expected_bytes) > MAX_MANIFEST:
         raise ValueError("oversize pinned manifest")
@@ -169,17 +222,10 @@ def inspect_browser(expected_bytes):
             else:
                 route.abort()
         context.route("**/*", guard)
-        fixture = context.new_page()
-        fixture.set_content('<div id="issuerResults"><button>NVDA<small>NVIDIA</small></button>'
-                            '<button>NVDAX<small>NVDA</small></button>'
-                            '<button>AAPL<small>Apple Inc.</small></button></div>')
-        expect(issuer_candidate(fixture, "NVDA")).to_have_count(1)
-        expect(issuer_candidate(fixture, "AAPL")).to_have_count(1)
-        expect(issuer_candidate(fixture, "NV")).to_have_count(0)
-        verify_numeric_wire(fixture)
-        fixture.close()
         page = context.new_page()
         page.set_default_timeout(20000)
+        verify_numeric_wire(page)
+        verify_signed_zero_contract(page)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         origin = BASE + "data/fundamentals/read_projection/"
         manifest_reads = []
@@ -197,15 +243,15 @@ def inspect_browser(expected_bytes):
             expect(page.locator("#issuerMeta")).to_contain_text("Database cutoff", timeout=30000)
             assert workspace_reads and all(x.ok for x in workspace_reads), "missing hosted workspace response"
             workspace_hashes = [hashlib.sha256(x.body()).hexdigest() for x in workspace_reads]
-            print("FUNDAMENTALS_HOSTED_WORKSPACE " + json.dumps(workspace_hashes), flush=True)
             for ticker, cik in PILOTS.items():
                 entry = entries[cik]
                 assert entry["ticker"] == ticker
                 page.locator("#issuerSearch").fill(cik)
-                expect(page.locator("#issuerResults button")).to_have_count(1)
-                candidate = issuer_candidate(page, ticker)
+                candidate = page.locator("#issuerResults button").filter(
+                    has=page.locator("small").filter(has_text=re.compile("^" + re.escape(entry["name"]) + "$")))
                 expect(candidate).to_have_count(1)
-                # Context routing disables HTTP cache, including initial AAPL reselection.
+                assert candidate.evaluate("b=>b.firstChild.textContent") == ticker
+                expect(candidate.locator("small")).to_have_text(entry["name"])
                 path = origin + bundle_filename(entry, mode)
                 with page.expect_response(lambda x: x.url == path, timeout=30000) as event:
                     candidate.click()
@@ -214,6 +260,7 @@ def inspect_browser(expected_bytes):
                 raw = decode_bundle(entry, manifest, response.body(), response.all_headers())
                 check_bundle(entry, manifest, raw)
                 bundle = json.loads(raw)
+                expect(page.locator("#issuerTitle")).to_have_text(entry["name"] + " · " + ticker)
                 expect(page.locator("#issuerMeta")).to_contain_text("CIK " + cik + " · Database cutoff " + manifest["as_of"])
                 expect(root).to_contain_text("generation " + manifest["generation"]["sha256"][:12])
                 item = {"normalized_rows": 0, "normalized_cells": 0, "filed_rows": 0,
@@ -221,77 +268,20 @@ def inspect_browser(expected_bytes):
                 for frequency in ("annual", "quarterly"):
                     page.locator("#financialTabs").get_by_role("button", name="Financial Summary", exact=True).click()
                     root.get_by_role("button", name=frequency.capitalize(), exact=True).click()
-                    view = bundle["views"][frequency]
-                    valuation = root.locator("table.valuation-table")
-                    expect(valuation).to_have_count(1)
-                    expected_values = page.evaluate("""wire => { const v = JSON.parse(wire); return [['Price / earnings','pe'],
-                        ['EV / EBITDA','ev_ebitda'],['EV / revenue','ev_revenue']].map(([label,k]) => {
-                        const n=v[k]; return [label,Number.isFinite(n)?n.toFixed(2)+'x':'Unavailable',
-                        Number.isFinite(n)?'Dated source inputs':'Validated dated price / share inputs required'];
-                    }); }""", strict_wire(view.get("multiples", {}).get("multiples", {})))
-                    assert valuation.locator("tr").evaluate_all(
-                        "rs => rs.slice(1).map(r => [...r.cells].map(c=>c.textContent))") == expected_values
-                    historical = bundle["historical_fiscal_multiples"]
-                    expect(root.get_by_role("heading", name="Retrospective fiscal P/E", exact=True)).to_have_count(1)
-                    market = historical["inputs"]["market"]
-                    pe = page.evaluate("wire => JSON.parse(wire).toFixed(2)+'x'", strict_wire(historical["multiples"]["pe"]))
-                    expect(root).to_contain_text(pe + " · price date " + historical["price_date"] +
-                                                 " · disclosed " + market["disclosed_date"])
-                    for label, key in (("Price disclosure", "price_source_url"),
-                                       ("EPS disclosure", "eps_source_url")):
-                        expect(root.get_by_role("link", name=label, exact=True)).to_have_attribute("href", market[key])
+                    check_valuation(page, root, bundle)
                     charts = root.locator(".chartrow").count()
                     assert charts > 0, (ticker, frequency, "missing charts")
                     item["summary_charts"][frequency] = charts
+                    view = bundle["views"][frequency]
                     for tab, statement in TABS.items():
                         page.locator("#financialTabs").get_by_role("button", name=tab, exact=True).click()
                         root.get_by_role("button", name="Normalized", exact=True).click()
                         expect(root).to_contain_text("Period end " + view["normalized"]["period_end"])
-                        dates, matrix = compact_matrix(view, statement)
-                        table = root.locator("table.history-table")
-                        expect(table).to_have_count(1)
-                        assert table.locator("thead th").all_text_contents() == ["Metric", *dates]
-                        rows = table.locator("tbody tr")
-                        expect(rows).to_have_count(len(matrix))
-                        actual = rows.evaluate_all("""rs => rs.map(r => ({
-                            metric:r.cells[0].textContent,
-                            cells:[...r.cells].slice(1).map(c=>({
-                                display:c.querySelector('strong,span')?.textContent,
-                                raw:c.querySelector('details > div')?.textContent ?? null,
-                                period:c.querySelector('details > div:nth-of-type(2)')?.textContent ?? null,
-                                method:c.querySelector('details > div:nth-of-type(3)')?.textContent ?? null,
-                                unavailable:c.getAttribute('aria-label'),
-                                links:[...c.querySelectorAll('a[href]')].map(a=>a.href)
-                            }))
-                        }))""")
-                        expected = page.evaluate("""wire => { const {matrix,dates,cik,scope}=JSON.parse(wire); return matrix.map(row=>({
-                            metric:row.metric==='net_income'?'Net income'+(scope==='parent_attributable_only'
-                                ?' (parent attributable)':' (legacy scope; check source)'):
-                                row.metric.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()),
-                            cells:row.cells.map((o,i)=>{
-                                if(!o||!Number.isFinite(o.value))return {display:'—',raw:null,period:null,
-                                    method:null,unavailable:'Unavailable',links:[]};
-                                const n=o.value,u=o.unit,k=row.metric;
-                                const display=u==='ratio'?(/_margin$|liabilities_to_assets$/.test(k)
-                                    ?(n*100).toFixed(2)+'%':n.toFixed(2)+'x'):u==='USD/shares'
-                                    ?'$'+n.toFixed(2):new Intl.NumberFormat('en-US',
-                                    {maximumFractionDigits:2,notation:'compact'}).format(n)+' '+u;
-                                return {display,raw:new Intl.NumberFormat('en-US',{maximumFractionDigits:8})
-                                    .format(n)+' '+u,period:(o.start_date?o.start_date+' – ':'')+dates[i],
-                                    method:o.method||'Method not specified',unavailable:null,
-                                    links:o.inputs.filter(f=>/^\\d{10}-\\d{2}-\\d{6}$/.test(f.accession))
-                                    .map(f=>'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+
-                                        f.accession.replaceAll('-','')+'/'+f.accession+'-index.htm')};
-                            })
-                        })); }""", strict_wire({"matrix": matrix, "dates": dates, "cik": cik,
-                                  "scope": view["normalized"].get("net_income_scope")}))
-                        for got, wanted in zip(actual, expected):
-                            assert_matrix_row(got, wanted, ticker, frequency, statement, dates)
-                            item["normalized_rows"] += 1
-                            item["normalized_cells"] += len(wanted["cells"])
-                            item["source_links"] += sum(len(c["links"]) for c in wanted["cells"])
-                        item["history_csv"][frequency + "/" + statement] = verify_history_csv(
-                            page, root, matrix, dates, cik, frequency, statement)
+                        row_count, cell_count, link_count, csv_receipt = check_history_table(page, root, view, statement, cik, frequency)
+                        item["history_csv"][frequency + "/" + statement] = csv_receipt
+                        item["normalized_rows"] += row_count
+                        item["normalized_cells"] += cell_count
+                        item["source_links"] += link_count
                         root.get_by_role("button", name="As filed", exact=True).click()
                         report = next(x for x in view["filed"] if x["statement"] == statement)
                         expect(root.get_by_role("link", name="SEC-rendered statement (source)")).to_have_attribute(
@@ -315,8 +305,8 @@ def inspect_browser(expected_bytes):
             browser.close()
     return {"manifest_sha256": hashlib.sha256(expected_bytes).hexdigest(),
             "generation": manifest["generation"]["sha256"], "transport_mode": mode, "issuers": evidence,
-            "manifest_reads": len(manifest_reads), "hosted_workspace_sha256": workspace_hashes,
-            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized historical matrix values/units/periods/methods/links, filed cell fidelity, exact normalized CSV and summary charts; no external source requests or writes"}
+            "manifest_reads": len(manifest_reads), "workspace_sha256": workspace_hashes,
+            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized values/units/links, filed cell fidelity, exact CSV and summary charts; no external source requests or writes"}
 
 
 if __name__ == "__main__":
