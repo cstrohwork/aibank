@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
+    from materialize_ownership_d1 import select_positions
     from ownership_store import load_filing, open_store
     from query_ownership_position_history import position_history, write_history_csv
 except ModuleNotFoundError as error:
@@ -241,6 +242,28 @@ class PositionHistoryTests(unittest.TestCase):
         self.assertEqual(row["source_accession"], "0000000001-26-000002")
         self.assertEqual([filing["accession"] for filing in json.loads(row["event_filings"])],
                          ["0000000001-26-000001", "0000000001-26-000002"])
+
+    def test_generic_or_missing_firm_class_is_held_instead_of_removed(self):
+        self.load(1, "2026-11-10", [(KDP, "9", "30")], share_class="COM")
+        for serial, label in enumerate((" stock ", "", None), 2):
+            day = f"2026-11-{serial + 12}"
+            with self.subTest(label=label):
+                self.load(serial, day, [(KDP, "9", "30")], revision="RESTATEMENT", share_class=label)
+                result = self.read(cutoff=day)["latest"]
+                self.assertEqual(result["status"], "unresolved")
+                self.assertEqual(result["positions"], [])
+                self.assertIn("unverified_share_class", result["lineage_limits"])
+                self.assertIsNone(result["initial_public_filing_date"])
+                self.assertIsNone(result["last_position_update_filing_date"])
+        self.assertEqual(self.read(cutoff="2026-11-10")["latest"]["status"], "first_disclosed")
+
+    def test_generic_firm_class_holds_same_accession_sibling(self):
+        self.load(1, "2026-11-10", [(KDP, "9", "30"), (KDP, "10", "34")])
+        self.db.execute("UPDATE firm_holdings SET reported_class='Stock' WHERE source_row=2")
+        positions, counts = select_positions(self.db, "firm", REPORT, ["cusip:" + KDP], 10)
+        self.assertEqual(positions, [])
+        self.assertEqual({outcome: count for _, outcome, count in counts},
+                         {"unverified_share_class": 1, "multiple_same_source_instrument_lines": 1})
 
     def test_instrument_change_withholds_derived_dates(self):
         self.load(1, "2026-11-10", [(KDP, "9", "30")], share_class="COM")
