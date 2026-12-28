@@ -258,6 +258,44 @@ class ResourceTests(unittest.TestCase):
                 writer.assert_not_called()
             self.assertEqual(outputs(root), before)
 
+    def test_registrant_published_label_retained_only_if_selected_source_witnesses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            date = '2026-09-30'
+            first = fund('S000004544', 'f01', 27, date)
+            second = fund('S000004564', 'f02', 82, date)
+            for row in (first, second):
+                row['registrant_cik'] = '0000315774'
+            first['registrant_name'] = 'NPORT-P - FORUM FUNDS (0000315774) (Filer)'
+            second['registrant_name'] = 'FORUM FUNDS'
+            original(root, 'funds', first)
+            original(root, 'funds', second)
+            target = root/'history'/'registrants'/(date + '.json')
+            save(target, {'report_date': date, 'firms': [
+                {'registrant_cik': '0000315774', 'registrant_name': 'FORUM FUNDS'}]})
+            rebuild.rebuild(root)
+            firm = load(target)['firms'][0]
+            self.assertEqual(firm['registrant_name'], 'FORUM FUNDS')
+            self.assertEqual(firm['equity_assets_usd'], 109)
+            self.assertEqual([x['fund_id'] for x in firm['funds']],
+                             ['S000004544', 'S000004564'])
+            before = outputs(root)
+            with mock.patch.object(rebuild, 'save', wraps=save) as writer:
+                rebuild.rebuild(root)
+                writer.assert_not_called()
+            self.assertEqual(outputs(root), before)
+            # A newer selected version removes the witness for the old label.
+            changed = dict(second, accession='f03', filing_date='2026-08-03',
+                           registrant_name='New source label')
+            original(root, 'funds', changed)
+            rebuild.rebuild(root)
+            firm = load(target)['firms'][0]
+            self.assertEqual(firm['registrant_name'], first['registrant_name'])
+            self.assertEqual(firm['equity_assets_usd'], 109)
+            before = outputs(root)
+            rebuild.rebuild(root)
+            self.assertEqual(outputs(root), before)
+
     def test_duplicate_fund_seed_reads_preserve_last_file_precedence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

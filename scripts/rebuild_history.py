@@ -134,6 +134,10 @@ def rebuild(root=ROOT):
     progress('fund-index-complete', len(funds), start)
     fund_counts = collections.Counter(date for _, date in funds)
     by_period = collections.defaultdict(dict)
+    # Track only literal selected-source labels, not decoded holdings. A
+    # previously published name may be retained only if still witnessed for
+    # the same registrant and report date; ordering remains deterministic.
+    selected_labels = collections.defaultdict(set)
     entry_by_key = {}
     # Canonical key order makes registrant/fund arrays and floating-point
     # accumulation stable when a subsequent run seeds from the sorted index.
@@ -149,6 +153,7 @@ def rebuild(root=ROOT):
                 'registrant_name', 'report_date', 'filing_date', 'accession', 'source', 'position_coverage')} |
                 {'file': filename, 'holdings_count': len(data['holdings'])})
         aggregate_fund(by_period, data)
+        selected_labels[(date, data['registrant_cik'])].add(data['registrant_name'])
     entries = [entry_by_key[key] for key in sorted(entry_by_key)]
     progress('fund-materialize-complete', len(funds), start)
     save_if_changed(root / 'funds' / 'history_index.json', {'funds': entries, 'start_report_date': '2025-09-30',
@@ -159,11 +164,17 @@ def rebuild(root=ROOT):
     save_if_changed(root / 'funds' / 'index.json', {'funds': list(latest.values()),
         'filings_parsed': len(entries), 'errors': [], 'limitations': 'Incomplete all-market backfill; latest period per fund. See history/status.json for archive/parse errors.'})
     for date, firms in by_period.items():
-        for firm in firms.values():
+        registrant_path = history / 'registrants' / (date + '.json')
+        prior_names = {firm['registrant_cik']: firm.get('registrant_name')
+                       for firm in load(registrant_path, {}).get('firms', [])}
+        for cik, firm in firms.items():
+            prior = prior_names.get(cik)
+            if isinstance(prior, str) and prior and prior in selected_labels[(date, cik)]:
+                firm['registrant_name'] = prior
             total = firm['equity_assets_usd']
             for kind in ('active', 'passive', 'unclassified'):
                 firm[kind + '_pct_of_disclosed_sample_equity_assets'] = round(100 * firm[kind + '_equity_assets_usd'] / total, 2) if total else None
-        save_if_changed(history / 'registrants' / (date + '.json'), {'report_date': date, 'firms': list(firms.values()),
+        save_if_changed(registrant_path, {'report_date': date, 'firms': list(firms.values()),
             'coverage': 'Sampled disclosed funds only; registrants are not assumed to be ultimate advisers.'})
     dates = sorted(manager_counts.keys() | fund_counts.keys())
     save_if_changed(history / 'index.json', {'start_report_date': '2025-09-30',
