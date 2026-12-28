@@ -157,9 +157,9 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     }
     return rows.slice(skip%PAGE,skip%PAGE+wanted);
   }
-  async function query(a){
+  async function queryBounded(a,exporting=false){
     const {kind,period,security=null,investor=null,topic=null,limit=100,offset=0}=a;
-    integer(limit,1,MAX_LIMIT);integer(offset,0,MAX_OFFSET);
+    integer(limit,1,exporting?MAX_SCAN:MAX_LIMIT);integer(offset,0,MAX_OFFSET);
     if(!periodOK(period)||!(security||investor||topic)||security&&!cusip(security)||investor&&!/^cik:\d{10}$/.test(investor)||
        topic&&(typeof topic!=="string"||topic.length>256)||(["investor","filings"].includes(kind)&&(security||topic))||
        (topic&&!["topic","proposals"].includes(kind)))fail("Invalid canonical scope");
@@ -183,6 +183,10 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
       for(const [k,v] of Object.entries(c.vote_metric_coverage))coverage.vote_metric_coverage[k]=(coverage.vote_metric_coverage[k]||0)+integer(v,0,100000000);}
     coverage.annual_gate_excluded_proposals=coverage.proposals-coverage.annual_votes;
     let rows=[],total=chosen.count;
+    // A complete one-scope export has a 10k hard row cap *before* any ballot
+    // payload fetch. Never increase per-query transfer/decompression limits.
+    // A compound filter still must compute its exact count using the bounded scan.
+    if(exporting&&filters.length===1&&total>MAX_SCAN)fail("Filtered export must include 1–10,000 observed rows in a pinned generation.");
     if(!parts.length){total=0;}
     else if(filters.length===1){
       let skip=offset;for(const g of groups){if(skip>=g.count){skip-=g.count;continue;}
@@ -202,12 +206,18 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
       total=found.length;rows=found.slice(offset,offset+limit);
     }
     if(rows.length!==Math.max(0,Math.min(limit,total-offset)))fail("Result count mismatch");
+    if(exporting&&(!total||total>MAX_SCAN||rows.length!==total))fail("Filtered export must include 1–10,000 observed rows in a pinned generation.");
     if(kind==="proposals")for(const row of rows){delete row.category;delete row.topic_memberships;}
     return {kind,report_period:period,security_id:security,reporting_investor_id:investor,topic,partitions_available:parts.length,partitions_required:req.length,
       coverage,processing_coverage_complete:parts.length===req.length&&!["unarchived","unattempted_archived","held_error_accessions"].some(k=>coverage[k]),
       scope:kind==="filings"?"Calendar filing ledger; unknown report periods not inferred":"Verified annual-gated N-PX; not all shareholder votes",
       offset,limit,total_observed_rows:total,next_offset:offset+limit<total&&offset+limit<=MAX_OFFSET?offset+limit:null,rows};
   }
+  // The normal query still caps pages at 1,000. The download-only path
+  // always starts at zero, coalesces independently pinned contiguous frames
+  // and cannot exceed the existing 24 MB compressed/48 MB raw query bounds.
+  const query=a=>queryBounded(a);
+  const exportRows=a=>queryBounded({...a,offset:0,limit:MAX_SCAN},true);
   async function search(kind,q,limit=20){
     if(!["security","investor","topic"].includes(kind)||typeof q!=="string"||q.trim().length<2||q.trim().length>80)fail("Invalid directory scope");
     integer(limit,1,50);
@@ -233,5 +243,5 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     }
     return {kind,partitions_available:index.partitions,partitions_required:64,scope:"Exact as-filed names; no identity roll-up",rows};
   }
-  return {query,search,index};
+  return {query,exportRows,search,index};
 }

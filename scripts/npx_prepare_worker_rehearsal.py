@@ -11,9 +11,9 @@ def git_blob(b):return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
 PINS={
     'worker.mjs':('git','c8d92dafed9d74997cffae572f72a27a855eb76f'),
     'dashboard-template.mjs':('git','cfc3648b4411ef46b45c811090bfed2df46347c4'),
-    'preview-candidate.mjs':('sha256','0ffc8e9c06b8f913a8d3a8a5180ce708f971a03df4e8898297cd8b38143896e8'),
+    'preview-candidate.mjs':('sha256','fba1bda12bca67344bd9467885bfe3a812a40f0c8151882fa939d3096a1af357'),
 }
-ROUTER_PINS={'hosted-preview-router.mjs':'b24c6b71a8b676b9d65c4ba2b0edcd75535a4e47','range-client.mjs':'d4c8ddc3e3104d7f3b0b2d26d7255c24f27a67be','range-relay.mjs':'f092ca9d5e2665f7becfe69d9896884654933081'}
+ROUTER_PINS={'hosted-preview-router.mjs':'b24c6b71a8b676b9d65c4ba2b0edcd75535a4e47','range-client.mjs':'d2240d6e7890552333ca72e2a03e7b9048ae4528','range-relay.mjs':'f092ca9d5e2665f7becfe69d9896884654933081'}
 METHOD='  if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers});\n'
 GUARD='''  if (env.NPX_ADMIN_PREVIEW_ENABLED === "true" && isNpxPreviewPath(request)) {
     const route = makeNpxPreviewRouter({...PREVIEW_CANDIDATE, authorize: r =>

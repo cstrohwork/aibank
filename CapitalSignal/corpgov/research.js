@@ -52,13 +52,21 @@ function safeCSV(v){
 }
 async function boundedExport(client,p){
  const {ScopeLimit}=await import("./range-client.mjs");
- const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0,pageSize=1000;
+ const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0,pageSize=1000,whole=null;
+ // Compress the complete eligible export into as few contiguous verified
+ // origin reads as possible. If the strict whole-query size limit is hit,
+ // retain the previous bounded paged path (scope limit only, never failure
+ // of source, authentication, hash or transport).
+ if(typeof client.exportRows==="function"){
+   try{whole=await client.exportRows(args);}
+   catch(e){if(!(e instanceof ScopeLimit))throw e;}
+   if(whole&&(whole.offset!==0||whole.next_offset!==null||whole.rows.length!==whole.total_observed_rows))throw Error("Complete export result mismatch");
+ }
  for(;;){
    let d;
-   try{d=await client.query({...args,offset,limit:pageSize});}
+   if(whole){d=whole;whole=null;}
+   else try{d=await client.query({...args,offset,limit:pageSize});}
    catch(e){
-     // The immutable reader enforces unchanged 24 MB / 48 MB query bounds.
-     // Reduce only an explicit size/scope limit, never integrity/auth failures.
      if(!(e instanceof ScopeLimit)||pageSize!==1000)throw e;
      pageSize=500;d=await client.query({...args,offset,limit:pageSize});
    }

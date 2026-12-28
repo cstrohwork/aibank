@@ -105,14 +105,16 @@ def main():
    # Explicit size-limit fallback only; never retry integrity/authorization errors.
    receipt["export_batch_fallback"]=page.evaluate("""async()=>{
     const {ScopeLimit}=await import('/CapitalSignal/corpgov/range-client.mjs'),calls=[];
-    const fake={index:{source_commit:'fixture',archive_commit:'fixture'},query:async a=>{
-      calls.push(a.limit);if(a.limit===1000)throw new ScopeLimit('size');
-      return {total_observed_rows:1,rows:[{security_id:'cusip:49271V100'}],security_id:'cusip:49271V100',coverage:{},next_offset:null};
+    const params=new URLSearchParams({security:'cusip:49271V100'}),index={source_commit:'fixture',archive_commit:'fixture'};
+    const payload={total_observed_rows:1,rows:[{security_id:'cusip:49271V100'}],security_id:'cusip:49271V100',coverage:{},offset:0,next_offset:null};
+    const fake={index,exportRows:async()=>{calls.push('whole');throw new ScopeLimit('size')},query:async a=>{
+      calls.push(a.limit);if(a.limit===1000)throw new ScopeLimit('size');return payload;
     }};
-    const blob=await boundedExport(fake,new URLSearchParams({security:'cusip:49271V100'}));
-    let errors=0;const bad={query:async()=>{errors++;throw Error('Pin mismatch')}};
-    try{await boundedExport(bad,new URLSearchParams({security:'cusip:49271V100'}));return false}catch(e){
-      return calls.join(',')==='1000,500'&&blob.size>0&&errors===1&&e.message==='Pin mismatch';
+    const blob=await boundedExport(fake,params),fastCalls=[];
+    const fast=await boundedExport({index,exportRows:async()=>{fastCalls.push('whole');return payload},query:async()=>{throw Error('unexpected paged retry')}},params);
+    let errors=0,fallback=0;const bad={index,exportRows:async()=>{errors++;throw Error('Pin mismatch')},query:async()=>{fallback++;throw Error('Unexpected fallback')}};
+    try{await boundedExport(bad,params);return false}catch(e){
+      return calls.join(',')==='whole,1000,500'&&blob.size>0&&await blob.text()===await fast.text()&&fastCalls.join(',')==='whole'&&errors===1&&fallback===0&&e.message==='Pin mismatch';
     }
    }""")
    assert receipt["export_batch_fallback"]
@@ -122,7 +124,7 @@ def main():
    receipt["mobile_no_overflow"]=True;assert not errors,errors;receipt["browser_errors"]=errors;browser.close()
  finally:server.shutdown();server.server_close()
  receipt.update(range_requests=len(requests),range_bytes=sum(n for _,n in requests),prior_same_workload_range_requests=82,prior_same_workload_range_bytes=1315647,prior_optimized_workload_range_requests=25)
- assert receipt["range_requests"]<25 and receipt["range_bytes"]<1315647,receipt
+ assert receipt["range_requests"]<21 and receipt["range_bytes"]<1315647,receipt
  with a.out.open("x") as f:json.dump(receipt,f,indent=2);f.write("\n")
  print(json.dumps(receipt,indent=2))
 if __name__=="__main__":main()

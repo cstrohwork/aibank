@@ -1,0 +1,1197 @@
+{
+  "scope": "Nonproduction exact retained release and local actual Worker/Chromium export performance improvement; no hosted acceptance or data change.",
+  "archive": {
+    "scope": "Actual independently checked compressed archive bytes; non-NPX state grew, all calendar-2026 N-PX/A records and isolated source keys unchanged. No new acquisition or candidate rebuild.",
+    "main_commit": "e496d5d54e9f4af8616a7ce336b16e7cdd07c71b",
+    "previous_snapshot": {
+      "bytes": 17319677,
+      "git_blob": "3ca0db9872daac69e2f4ab1732a656dd305feb39",
+      "sha256": "a9f3306d9a69d9e1405227bdfee401c2a209191a6235d04daf0e10ed2e6d9471",
+      "records": 193237,
+      "calendar_npx": 12271
+    },
+    "current_snapshot": {
+      "bytes": 17341306,
+      "git_blob": "b11dc1ca3ae7603b89f0e43bc84c86d96c160eec",
+      "sha256": "29d7572a01bbff71852403dbe4ef25d03624d1ad1f0057718fdf9a4f579245cc",
+      "records": 193489,
+      "calendar_npx": 12271
+    },
+    "all_calendar_npx_rows_exact": 12271,
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "shared_archive": 12271,
+    "isolated_remaining": 35,
+    "shared_isolated_exact_overlap": [
+      "0001171520-26-000104",
+      "0001986156-26-000003",
+      "0002064920-26-000003",
+      "0002132639-26-000009"
+    ],
+    "isolated_gap_sha256": "4f56a33f5023b89ac862ac7e34635e215030694760485019dab75e3284edb59e",
+    "candidate_unique": 12306,
+    "shared_actual_filing_quarter_and_form_counts": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 36,
+        "N-PX/A": 0
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 140,
+        "N-PX/A": 31
+      }
+    },
+    "candidate_unique_filing_quarter_and_form_counts": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 68,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 140,
+        "N-PX/A": 31
+      }
+    },
+    "catalogue_pins": {
+      "2026Q1.json.gz": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "2026Q1.meta.json": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "2026Q2.json.gz": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "2026Q2.meta.json": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "2026Q3.json.gz": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "2026Q3.meta.json": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "2026Q4.json.gz": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "2026Q4.meta.json": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+    },
+    "all_eight_catalogue_unchanged": true
+  },
+  "retained_database_counts": {
+    "filings_notices": 11887,
+    "as_filed_proposals": 20762267,
+    "vote_splits": 20598079,
+    "holds": 419,
+    "annual_gated_proposals": 8056120,
+    "classification_rows": 16263726,
+    "baseline_exact": [
+      107,
+      619817,
+      660390,
+      3
+    ]
+  },
+  "branch_parent": "205a5dae7b90289eca700483a2a622ecb6a75e8b",
+  "release_id": 499930384,
+  "serving_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+  "raw_and_reader_pairs": 64,
+  "independently_verified_serving_routes": 14,
+  "identical_asset_pins": 45,
+  "identical_bootstrap_assets": 17,
+  "changed_static_files": [
+    "research.js",
+    "range-client.mjs"
+  ],
+  "normal_page_limit": 1000,
+  "complete_export_rows_cap": 10000,
+  "compressed_query_bytes_cap": 24000000,
+  "raw_query_bytes_cap": 48000000,
+  "single_range_bytes_cap": 8000000,
+  "csv_bytes_cap": 24000000,
+  "fallback": "Only typed ScopeLimit permits the preexisting paged fallback. Integrity, wrong scope, unauthorized, transport, invalid count, or malformed complete result fails closed.",
+  "actual_retained_exact_comparison": {
+    "scope": "Exact retained immutable release bytes; normal first page plus full 4,446-row export, prior 1,000-row batches versus single bounded download. No hosted latency claim.",
+    "index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "complete_KDP_rows": 4446,
+    "exact_row_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "prior": {
+      "requests": 8,
+      "bytes": 422885,
+      "data_requests": 6
+    },
+    "optimized": {
+      "requests": 4,
+      "bytes": 422885,
+      "data_requests": 2
+    },
+    "negative_checks": 4
+  },
+  "actual_origin": {
+    "scope": "Actual GitHub release-origin redirected ranges through local pinned relay and complete bounded export, not hosted Cloudflare/API performance",
+    "release_tag": "npx-serving-candidate-52160609707-1",
+    "index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "first_page_ms": 10770,
+    "total_ms": 16905,
+    "complete_KDP_rows": 4446,
+    "range_requests": 3,
+    "range_bytes": 346317,
+    "exact_row_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "client_ranges": 5,
+    "embedded_ranges": 2,
+    "readEvents": [
+      {
+        "name": "serving-index.json",
+        "length": 17620,
+        "embedded": true
+      },
+      {
+        "name": "npx-range-proposals-security.root.json",
+        "length": 76568,
+        "embedded": true
+      },
+      {
+        "name": "npx-range-proposals-security.directory.bin",
+        "length": 37301,
+        "embedded": false
+      },
+      {
+        "name": "npx-range-proposals-security.bin",
+        "length": 6193,
+        "embedded": false
+      },
+      {
+        "name": "npx-range-proposals-security.bin",
+        "length": 302823,
+        "embedded": false
+      }
+    ],
+    "events": [
+      {
+        "origin": "github.com",
+        "status": 302,
+        "bytes": 0,
+        "ms": 3985
+      },
+      {
+        "origin": "release-assets.githubusercontent.com",
+        "status": 206,
+        "bytes": 37301,
+        "ms": 2279
+      },
+      {
+        "origin": "github.com",
+        "status": 302,
+        "bytes": 0,
+        "ms": 2341
+      },
+      {
+        "origin": "release-assets.githubusercontent.com",
+        "status": 206,
+        "bytes": 6193,
+        "ms": 2116
+      },
+      {
+        "origin": "github.com",
+        "status": 302,
+        "bytes": 0,
+        "ms": 3543
+      },
+      {
+        "origin": "release-assets.githubusercontent.com",
+        "status": 206,
+        "bytes": 302823,
+        "ms": 2173
+      }
+    ]
+  },
+  "previous_actual_origin_summary": {
+    "first_page_ms": 16294,
+    "total_ms": 69729,
+    "range_requests": 7,
+    "range_bytes": 346317,
+    "exact_row_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244"
+  },
+  "actual_origin_note": "Same release, exact unchanged 45 asset and 17 bootstrap pins; actual local relay used previous generated config only as byte-identical origin descriptor, new export client. Timing environment varies, not controlled or hosted measure.",
+  "identity_browser": {
+    "scope": "Actual Chromium against individually pinned, independently read back actual retained exact CUSIP ranges and search assets; local candidate, not hosted.",
+    "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+    "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+    "serving_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "identity_scope_receipt_sha256": "648362012551bb9bef15c336e1cf77bdb40334248e509c0f9aa9011769c28c23",
+    "identity_original_receipt_sha256": "24e41aa49d3b6e3b533911015110919cb1f43466ab142a347da5d61bcf21b26f",
+    "static_sha256": {
+      "research.html": "8608177dbc8250f0e87c9c0f7ffdcc8e6a669b63b3c793eb59e8c16a22d0af45",
+      "research.js": "75dae4978541e320ff217852e681483ce54d9821c28124b49385f35a31046211",
+      "research.css": "d615e14d8ccd1114a9df7b137dafb7dc88ff16bd0add61793b1c9b0368fb6512",
+      "opposition.css": "3d03667e0794d756e9e1c8bc9bb098f7d05dba09b5945821b34809d2bcdcdcf3",
+      "range-client.mjs": "7b11877ce7c8d691c557829adf2abd8ad088a1686b8b62992ec3332c3626888f"
+    },
+    "issuer_probes": {
+      "cusip:67066G104": {
+        "observed_rows": 19223,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": false
+      },
+      "cusip:57636Q104": {
+        "observed_rows": 12910,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": true
+      },
+      "cusip:88160R101": {
+        "observed_rows": 11187,
+        "page_csv_exact_cusip_rows": 100,
+        "discordant_source_ordinal_checked": true
+      }
+    },
+    "search_distinct_ids": [
+      "cusip:67066G104",
+      "cusip:57636Q104",
+      "cusip:88160R101"
+    ],
+    "KDP_filtered_CSV_rows": 4446,
+    "export_batch_fallback": true,
+    "mixed_scope_rejected": true,
+    "mobile_no_overflow": true,
+    "browser_errors": [],
+    "range_requests": 17,
+    "range_bytes": 682438,
+    "prior_same_workload_range_requests": 82,
+    "prior_same_workload_range_bytes": 1315647,
+    "prior_optimized_workload_range_requests": 25
+  },
+  "previous_identity_browser_requests": 21,
+  "actual_current_worker_browser": {
+    "scope": "Real local Chromium with actual bundled exact-date Worker handling each response through synthetic signed test identity; verified retained byte origin, no WAN/live Access/deployment claim",
+    "source_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+    "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+    "browser_probes": {
+      "cusip:67066G104": {
+        "observed": 19223,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "4e9ca5605da59a6bbcff0d22993e0b3e091f8e20bee63e3c3437ed39687c64a0",
+        "page_plus_csv_ms": 849.54
+      },
+      "cusip:57636Q104": {
+        "observed": 12910,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "b90149e99bdbc280fa27abef9b92e489be8937aeb8263191dbdeb556465fd1a5",
+        "page_plus_csv_ms": 675.88
+      },
+      "cusip:88160R101": {
+        "observed": 11187,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "26968cb43cee2b80c01c64d359a6a673015bc5c5878e926c69ab225a213b28ce",
+        "page_plus_csv_ms": 715.86
+      },
+      "cusip:49271V100": {
+        "observed": 4446,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/4568/0001104659-26-102956.txt",
+        "page_csv_sha256": "a505a8d6e40df59e9383c675e00a1e9492cc43f66c2fbaf861b77fbff43fce58",
+        "page_plus_csv_ms": 958.36
+      },
+      "cusip:037833100": {
+        "observed": 16774,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "5d80755bfa66e8bd58e7b900bf5783a472278e860f6b71930da7cc68605ddcec",
+        "page_plus_csv_ms": 719.33
+      },
+      "cusip:78409V104": {
+        "observed": 9521,
+        "page_rows": 100,
+        "unknown_participation_and_nonvoted_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2691/0000930413-26-002712.txt",
+        "page_csv_sha256": "a18f3fbb890f2fceb1d65589219875a3bcfd66e7c708c754c28cb2361dc104c9",
+        "page_plus_csv_ms": 721.04
+      }
+    },
+    "source_identity_conflict_groups": 2,
+    "chromium_version": "159.0.8154.112",
+    "anonymous_browser_denials": 2,
+    "csp_inline_script_blocked": true,
+    "security_headers": {
+      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer",
+      "cross-origin-resource-policy": "same-origin"
+    },
+    "KDP_full_export_rows": 4446,
+    "KDP_full_export_sha256": "0aa8d1f80c9f1accd7f8efc5d2c351ec9886890dc1e98a69b38147276cd8fc27",
+    "KDP_source_tuple_rows_exact": 4446,
+    "KDP_full_export_ms": 879.62,
+    "prior_cycle_notice_browser": {
+      "accession": "0001986156-26-000003",
+      "filing_date": "2026-05-18",
+      "report_period": "2025-06-30",
+      "report_type": "INSTITUTIONAL MANAGER NOTICE REPORT",
+      "disposition": "notice_no_ballot",
+      "as_filed_proposals": 0,
+      "annual_proposals": 0,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1986156/0001986156-26-000003.txt",
+      "source_raw_sha256": "1117bcccc40c057c11d7128603103639fbf8eb64d3966948f5297a645a26e25a",
+      "csv_sha256": "1d9ecfe1a2e0126870137a5e867aa3c9fdbe409d212a30f024099dfe9c75b447",
+      "note": "Notice has no ballot rows; no eligible or non-voted share quantity inferred."
+    },
+    "additional_scope_browser": [
+      {
+        "kind": "investor",
+        "scope": "investor",
+        "key": "cik:0000002230",
+        "observed": 1,
+        "page_rows": 1,
+        "partition_count": 1,
+        "held_accessions": 3,
+        "page_csv_sha256": "332a666b63a7a1bd282b51af9a2d2d767155583c653b3f6655acce51e9858c5d",
+        "full_csv_sha256": "646471ae6434875a5ef7adbd58444371b88ca22e52763606752302112cdfc198",
+        "page_and_csv_ms": 361.47
+      },
+      {
+        "kind": "topic",
+        "scope": "security",
+        "key": "cusip:49271V100",
+        "observed": 1181,
+        "page_rows": 100,
+        "partition_count": 64,
+        "held_accessions": 419,
+        "page_csv_sha256": "c3e9d8858007967a176e302576b575f33ff475cbf4252d786c64161e1bc04922",
+        "full_csv_sha256": null,
+        "page_and_csv_ms": 277.89
+      },
+      {
+        "kind": "topic",
+        "scope": "topic",
+        "key": "AUDIT-RELATED",
+        "observed": 278007,
+        "page_rows": 100,
+        "partition_count": 64,
+        "held_accessions": 419,
+        "page_csv_sha256": "578ba395cfdf023e9246c9de33808f6e70990a17d02248c7fcfc1f80e58c058f",
+        "full_csv_sha256": null,
+        "page_and_csv_ms": 265.68
+      },
+      {
+        "kind": "activism",
+        "scope": "security",
+        "key": "cusip:49271V100",
+        "observed": 749,
+        "page_rows": 100,
+        "partition_count": 64,
+        "held_accessions": 419,
+        "page_csv_sha256": "28ad605786a18a74d3dd4c0f70125f9cb988ba1cdac5e5502d3a797b03ca9cc7",
+        "full_csv_sha256": null,
+        "page_and_csv_ms": 516.02
+      },
+      {
+        "kind": "classifications",
+        "scope": "security",
+        "key": "cusip:49271V100",
+        "observed": 8920,
+        "page_rows": 100,
+        "partition_count": 64,
+        "held_accessions": 419,
+        "page_csv_sha256": "d68a2143f645a97ccb804eedfed81a4aab0bc46e1daf019089c8c093444c4ea2",
+        "full_csv_sha256": null,
+        "page_and_csv_ms": 519.64
+      },
+      {
+        "kind": "filings",
+        "scope": "investor",
+        "key": "cik:0000029440",
+        "observed": 2,
+        "page_rows": 2,
+        "partition_count": 1,
+        "held_accessions": 6,
+        "page_csv_sha256": "e80073fd6feb1fe73762df1d68065b1bc0700b92059e3579b7688030cd97cb75",
+        "full_csv_sha256": "988a42b3cec52fa6b7c1a6f6daac7d8b3893e99305ebee9614a8fc23977da9b0",
+        "page_and_csv_ms": 226.44
+      }
+    ],
+    "mobile_no_overflow": true,
+    "browser_errors": [],
+    "intentional_csp_console_errors": [
+      {
+        "type": "error",
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-odAyzyI/kUhhNwcTa6eJLDiEwSHyCaXIDImmkrMsD/0='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      }
+    ],
+    "blocked_unexpected_external_requests": [],
+    "range_responses": 56,
+    "range_bytes": 1390573
+  },
+  "actual_current_worker_runtime": {
+    "scope": "Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim",
+    "bundle_sha256": "2dcc0b7842ca8b7c5624e7358d304370e193124cb8fd53dbbb73d05dce42785a",
+    "production_compatibility_date": "2026-11-24",
+    "compatibility_date_tested": "2026-11-24",
+    "legacy_exact_response_parity": 10,
+    "flag_off_404": 2,
+    "invalid_signed_or_missing_denials": 24,
+    "authorized_static": 3,
+    "wrong_method_query_host_denials": 3,
+    "embedded_full_hashes": 17,
+    "NVDA_rows": 19223,
+    "KDP_rows": 4446,
+    "KDP_full_export_rows": 4446,
+    "KDP_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "local_first_page_ms": 21.42,
+    "local_first_page_plus_export_ms": 303.72,
+    "additional_exact_issuer_queries": [
+      {
+        "security_id": "cusip:037833100",
+        "source_label_prefix": "Apple Inc",
+        "observed_rows": 16774,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "69093f8f7dbdd4c8b599992b3b48b944cd9057269597859d8e55b62eb954b55d"
+      },
+      {
+        "security_id": "cusip:78409V104",
+        "source_label_prefix": "S&P Global",
+        "observed_rows": 9521,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "230edb2b098e25cd3fc16cd1bf3535d5cd70e752f50588a22a5e4cce8051ed68"
+      }
+    ],
+    "browserEvidence": {
+      "sha256": "3cc92bd286aadadebfb0b19b464e5c1d05e6517caf81e5809c2425107f766ef1",
+      "requests": 64,
+      "actual_worker_206": 56,
+      "anonymous_denials": 2
+    },
+    "origin_hops": 96,
+    "origin_206": 48,
+    "range_reads": 39,
+    "range_wall_times_ms": [
+      6.57,
+      5.51,
+      4.81,
+      6.53,
+      7.28,
+      5.96,
+      3.51,
+      4.05,
+      4.49,
+      4.71,
+      5.12,
+      5.33,
+      5.23,
+      5.18,
+      5.22,
+      28.01,
+      5.03,
+      4.55,
+      5.35,
+      9.44,
+      9.16,
+      5.36,
+      13.73,
+      7.49,
+      6.82,
+      5.39,
+      5.59,
+      8.73,
+      8.29,
+      9.16,
+      18.42,
+      7.15,
+      5.06,
+      5.29,
+      4.85,
+      5.2,
+      9.13,
+      8.26,
+      9.08
+    ],
+    "source_pin": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc"
+  },
+  "old_current_worker_browser_range_responses": 60,
+  "old_current_worker_browser_export_ms": 388.64,
+  "new_current_worker_browser_export_ms": 879.62,
+  "worker_build_receipt": {
+    "scope": "local fixture only, not a deploy or consent; flag defaults off",
+    "source_pins": {
+      "worker.mjs": [
+        "git",
+        "c8d92dafed9d74997cffae572f72a27a855eb76f"
+      ],
+      "dashboard-template.mjs": [
+        "git",
+        "b4d3755a0c45811912a9a1400649e8d2c9713e68"
+      ],
+      "preview-candidate.mjs": [
+        "sha256",
+        "fba1bda12bca67344bd9467885bfe3a812a40f0c8151882fa939d3096a1af357"
+      ],
+      "hosted-preview-router.mjs": [
+        "git",
+        "b24c6b71a8b676b9d65c4ba2b0edcd75535a4e47"
+      ],
+      "range-client.mjs": [
+        "git",
+        "d2240d6e7890552333ca72e2a03e7b9048ae4528"
+      ],
+      "range-relay.mjs": [
+        "git",
+        "f092ca9d5e2665f7becfe69d9896884654933081"
+      ]
+    },
+    "fixture_files": {
+      "dashboard-template.mjs": {
+        "bytes": 75971,
+        "sha256": "184aafb95e3db9ab4c761b8c4988c67b59d55b8e2cf69d66c94a442ca33ecebf"
+      },
+      "hosted-preview-router.mjs": {
+        "bytes": 3736,
+        "sha256": "56698fe2cd03f9e61bbba4bfd683875df22526911be11a665978a8146b84f08d"
+      },
+      "preview-candidate.mjs": {
+        "bytes": 3046645,
+        "sha256": "fba1bda12bca67344bd9467885bfe3a812a40f0c8151882fa939d3096a1af357"
+      },
+      "range-client.mjs": {
+        "bytes": 17550,
+        "sha256": "7b11877ce7c8d691c557829adf2abd8ad088a1686b8b62992ec3332c3626888f"
+      },
+      "range-relay.mjs": {
+        "bytes": 7427,
+        "sha256": "a15023521a164d552c97c8962b870892528eb86c3535a41d4cc0bb12bd79f2fa"
+      },
+      "worker.mjs": {
+        "bytes": 5502,
+        "sha256": "689507e110f44e466be9ae04e279819ffb7a746612c2367c4cefc6dac3b51a7b"
+      },
+      "wrangler.toml": {
+        "bytes": 133,
+        "sha256": "f602bc96ca307c5ba064e2bacc1fc530b324f44af9b84895c732d1b38e39b899"
+      }
+    }
+  },
+  "worker_dry_run": {
+    "gzip_KiB": 1681.48,
+    "bytes": 3136099,
+    "bundle_sha256": "2dcc0b7842ca8b7c5624e7358d304370e193124cb8fd53dbbb73d05dce42785a",
+    "no_deploy": true
+  },
+  "python_regression_tests_passed": 97,
+  "router_node_tests_passed": 7,
+  "retained_two_reader_regression": {
+    "source_commit": "bcd6a4ce8d271d367d28bd712374a8711ecc0781",
+    "archive_commit": "ec13ce417b9476c2d3e2735897d23bf992ec87c3",
+    "partitions": 2,
+    "index_sha256": "82783b7c7b132fb01e86bcd4d96f74295529c92fc726bb40e35cebc018c75f1c",
+    "queries": [
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 58.6,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 14.96,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 1178,
+        "page_rows": 100,
+        "ms": 9.09,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 1178,
+        "page_rows": 100,
+        "ms": 11.37,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "filings",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 9.13,
+        "range_requests": 4
+      },
+      {
+        "args": {
+          "kind": "filings",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 1,
+        "page_rows": 0,
+        "ms": 1.87,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "investor",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 5.13,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "investor",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 1,
+        "page_rows": 0,
+        "ms": 0.74,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 577,
+        "page_rows": 100,
+        "ms": 9.69,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 577,
+        "page_rows": 100,
+        "ms": 4.95,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 7.97,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 6.14,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 13.98,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "investor": "cik:0000003520",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 527,
+        "page_rows": 100,
+        "ms": 11.37,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 73,
+        "page_rows": 73,
+        "ms": 10.79,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 73,
+        "page_rows": 0,
+        "ms": 1.34,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 25,
+        "page_rows": 25,
+        "ms": 6.78,
+        "range_requests": 2
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 25,
+        "page_rows": 0,
+        "ms": 1.28,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 966,
+        "page_rows": 100,
+        "ms": 18.04,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 966,
+        "page_rows": 100,
+        "ms": 37.01,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 279,
+        "page_rows": 100,
+        "ms": 34.91,
+        "range_requests": 2
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 279,
+        "page_rows": 100,
+        "ms": 4.09,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 481,
+        "page_rows": 100,
+        "ms": 17.54,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 481,
+        "page_rows": 100,
+        "ms": 6.91,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 139,
+        "page_rows": 100,
+        "ms": 5.75,
+        "range_requests": 2
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 139,
+        "page_rows": 39,
+        "ms": 3.53,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 73,
+        "page_rows": 73,
+        "ms": 5.65,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 73,
+        "page_rows": 0,
+        "ms": 0.83,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 25,
+        "page_rows": 25,
+        "ms": 3.61,
+        "range_requests": 2
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 25,
+        "page_rows": 0,
+        "ms": 1.14,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 127,
+        "page_rows": 100,
+        "ms": 5.89,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 127,
+        "page_rows": 27,
+        "ms": 3.32,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 43,
+        "page_rows": 43,
+        "ms": 4.74,
+        "range_requests": 2
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "security": "cusip:49271V100",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 43,
+        "page_rows": 0,
+        "ms": 0.98,
+        "range_requests": 0
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "topic": "SECTION 14A SAY-ON-PAY VOTES",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 67539,
+        "page_rows": 100,
+        "ms": 10.2,
+        "range_requests": 4
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "topic": "SECTION 14A SAY-ON-PAY VOTES",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 67539,
+        "page_rows": 100,
+        "ms": 7.42,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "topic": "SECTION 14A SAY-ON-PAY VOTES",
+          "limit": 100,
+          "offset": 0
+        },
+        "rows": 42960,
+        "page_rows": 100,
+        "ms": 8.1,
+        "range_requests": 3
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "topic": "SECTION 14A SAY-ON-PAY VOTES",
+          "limit": 100,
+          "offset": 100
+        },
+        "rows": 42960,
+        "page_rows": 100,
+        "ms": 5.37,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "proposals",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "investor": "cik:0000003520",
+          "limit": 25,
+          "offset": 0,
+          "topic": "SECTION 14A SAY-ON-PAY VOTES"
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 16.69,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "topic",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "investor": "cik:0000003520",
+          "limit": 25,
+          "offset": 0,
+          "topic": "SECTION 14A SAY-ON-PAY VOTES"
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 8.95,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "security",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "investor": "cik:0000003520",
+          "limit": 25,
+          "offset": 0
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 4.29,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "activism",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "investor": "cik:0000003520",
+          "limit": 25,
+          "offset": 0
+        },
+        "rows": 1,
+        "page_rows": 1,
+        "ms": 5.79,
+        "range_requests": 1
+      },
+      {
+        "args": {
+          "kind": "classifications",
+          "period": "2026-06-30",
+          "security": "cusip:67066G104",
+          "investor": "cik:0000003520",
+          "limit": 25,
+          "offset": 0
+        },
+        "rows": 3,
+        "page_rows": 3,
+        "ms": 17.1,
+        "range_requests": 2
+      }
+    ],
+    "search": [
+      {
+        "kind": "security",
+        "q": "NVIDIA",
+        "rows": 4,
+        "ms": 4.99
+      },
+      {
+        "kind": "security",
+        "q": "KEURIG",
+        "rows": 4,
+        "ms": 3.29
+      },
+      {
+        "kind": "investor",
+        "q": "BLACK",
+        "rows": 2,
+        "ms": 2.98
+      },
+      {
+        "kind": "topic",
+        "q": "SE",
+        "rows": 1,
+        "ms": 3.16
+      }
+    ],
+    "requests": 82,
+    "bytes": 879329,
+    "negative_checks": 10
+  },
+  "retained_two_reader_regression_receipt_sha256": "84daf63aff4125071f4de31a37932f242ab8571c250b3f0db532ec713363e6e5",
+  "retained_export_negative_checks": 4,
+  "previous_raw_and_reader_generation_unchanged": true,
+  "core_release_gate": "Independent exact review, actual signed/anonymous hosted access, account-specific no-spend CPU/quota, hosted latency and rollback, final calendar-year cutoff. No release authority inferred; no shared worker/production/dashboard writes."
+}
