@@ -1,13 +1,40 @@
 #!/usr/bin/env python3
 """Validate the existing market publisher's bounded role review input."""
 import argparse
+from collections import defaultdict
 from datetime import date
 import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 
 from build_ownership_market import read_firm_role_holds
+
+
+def verify_reviewed_scopes(reviewed):
+    scopes = reviewed["reviewed_scopes"]
+    scope_bytes = json.dumps(scopes, sort_keys=True, separators=(",", ":")).encode()
+    if sha256(scope_bytes).hexdigest() != reviewed["archive_evidence_sha256"]:
+        raise ValueError("role review scope evidence does not match the combined pin")
+    names = [scope["id"] for scope in scopes]
+    if not names or len(names) != len(set(names)):
+        raise ValueError("role review has no scopes or duplicate scopes")
+    listings = defaultdict(list)
+    for row in reviewed["filings"]:
+        listings[row["reviewed_scope"]].append(row)
+    if set(listings) != set(names):
+        raise ValueError("role review scope filing or row count mismatch")
+    for scope in scopes:
+        if any(not re.fullmatch(r"[0-9a-f]{64}", scope[key]) for key in
+               ("source_evidence_sha256", "hold_input_sha256", "hosted_evidence_sha256")):
+            raise ValueError("invalid role review source evidence pin")
+        filings = listings[scope["id"]]
+        if len(filings) != scope["filing_count"] or sum(row["source_rows"] for row in filings) != scope["source_rows"]:
+            raise ValueError("role review scope filing or row count mismatch")
+        bound = json.dumps(filings, sort_keys=True, separators=(",", ":")).encode()
+        if sha256(bound).hexdigest() != scope["filings_sha256"]:
+            raise ValueError("role review scope filings do not match their source binding")
 
 
 def prepare(receipt, ledger, period, output):
@@ -27,6 +54,7 @@ def prepare(receipt, ledger, period, output):
     manifest_sha = sha256(manifest_bytes).hexdigest()
     if manifest_sha != reviewed["hold_manifest_sha256"]:
         raise ValueError("role review does not reconstruct the verified hold manifest")
+    verify_reviewed_scopes(reviewed)
     ledger_bytes = ledger.read_bytes()
     actual = json.loads(gzip.decompress(ledger_bytes))
     accessions = {row["accession"] for row in scoped}

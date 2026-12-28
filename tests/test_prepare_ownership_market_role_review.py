@@ -36,13 +36,18 @@ class MarketRoleReviewTests(unittest.TestCase):
         self.source = {self.accession: {"accession": self.accession, "cik": "0000000001",
                                         "form": "13F-HR", "status": "archived",
                                         "sha256": "a" * 64, "filing_date": "2026-11-09"}}
+        filing = {"accession": self.accession, "source_rows": 3, "normalized_archive_sha256": "c" * 64}
+        scoped = [{**filing, "raw_source_sha256": "a" * 64, "reviewed_scope": "scope_fixture"}]
+        filings_pin = sha256(json.dumps(scoped, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        self.scopes = [{"id": "scope_fixture", "source_rows": 3, "filing_count": 1, "filings_sha256": filings_pin,
+                        "source_evidence_sha256": "b" * 64, "hold_input_sha256": "e" * 64,
+                        "hosted_evidence_sha256": "f" * 64}]
+        scope_pin = sha256(json.dumps(self.scopes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.manifest = {"schema_version": 1, "report_period": self.period.isoformat(),
-                         "archive_evidence_sha256": "b" * 64,
-                         "filings": [{"accession": self.accession, "source_rows": 3,
-                                      "normalized_archive_sha256": "c" * 64}]}
+                         "archive_evidence_sha256": scope_pin, "filings": [filing]}
         self.payload = {**self.manifest, "scope": "bounded_role_hold_review",
                         "hold_manifest_sha256": sha256(encoded(self.manifest)).hexdigest(),
-                        "filings": [{**self.manifest["filings"][0], "raw_source_sha256": "a" * 64}]}
+                        "reviewed_scopes": self.scopes, "filings": scoped}
         self.receipt.write_bytes(encoded(self.payload))
         self.write_ledger()
 
@@ -73,6 +78,23 @@ class MarketRoleReviewTests(unittest.TestCase):
         self.payload["filings"][0]["source_rows"] = 2
         self.receipt.write_bytes(encoded(self.payload))
         with self.assertRaisesRegex(ValueError, "verified hold manifest"):
+            prepare(self.receipt, self.ledger, self.period, self.hold)
+        self.assertFalse(self.hold.exists())
+
+    def test_rejects_unbound_scope_evidence_and_misassigned_filing(self):
+        self.scopes[0]["hosted_evidence_sha256"] = "d" * 64
+        self.receipt.write_bytes(encoded(self.payload))
+        with self.assertRaisesRegex(ValueError, "scope evidence"):
+            prepare(self.receipt, self.ledger, self.period, self.hold)
+        self.scopes[0]["hosted_evidence_sha256"] = "f" * 64
+        self.payload["filings"][0]["reviewed_scope"] = "other"
+        self.receipt.write_bytes(encoded(self.payload))
+        with self.assertRaisesRegex(ValueError, "scope filing or row count"):
+            prepare(self.receipt, self.ledger, self.period, self.hold)
+        self.payload["filings"][0]["reviewed_scope"] = "scope_fixture"
+        self.payload["filings"][0]["raw_source_sha256"] = "d" * 64
+        self.receipt.write_bytes(encoded(self.payload))
+        with self.assertRaisesRegex(ValueError, "scope filings do not match"):
             prepare(self.receipt, self.ledger, self.period, self.hold)
         self.assertFalse(self.hold.exists())
 
