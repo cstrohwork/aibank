@@ -82,6 +82,64 @@ class ReviewGenerationTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.target.exists())
 
+
+    def test_pinned_producer_inputs_include_transport_and_exact_filed_cache(self):
+        import security_fundamentals_release as release
+        import subprocess
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            previous = pathlib.Path.cwd()
+            try:
+                os.chdir(tmp)
+                subprocess.run(["git", "init", "-q"], check=True)
+                subprocess.run(["git", "config", "user.name", "fixture"], check=True)
+                subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], check=True)
+                caches = pathlib.Path("companyfacts")
+                filed = pathlib.Path("filed_statements")
+                caches.mkdir()
+                filed.mkdir()
+                source = caches / "0001045810.json.gz"
+                statement = filed / "0001045810.json"
+                probe = pathlib.Path("scripts/security_fundamentals_transport_probe.py")
+                probe.parent.mkdir()
+                source.write_bytes(b"source")
+                statement.write_bytes(b"original")
+                probe.write_bytes(b"producer")
+                def commit():
+                    subprocess.run(["git", "add", "-A"], check=True)
+                    subprocess.run(["git", "commit", "-qm", "fixture"], check=True)
+                commit()
+                self.assertIn(str(probe), release.INPUTS)
+                with patch.object(release, "INPUTS", [str(caches), str(filed),
+                                                     str(probe), "optional.json"]):
+                    original = release.fingerprint()
+                    self.assertEqual(release.verify_checkout(), 3)
+                    statement.unlink()
+                    with self.assertRaisesRegex(RuntimeError, "inventory differs"):
+                        release.verify_checkout()
+                    statement.write_bytes(b"original")
+                    extra = filed / "0000000001.json"
+                    extra.write_bytes(b"not pinned")
+                    with self.assertRaisesRegex(RuntimeError, "inventory differs"):
+                        release.verify_checkout()
+                    extra.unlink()
+                    pathlib.Path("optional.json").write_bytes(b"not pinned")
+                    with self.assertRaisesRegex(RuntimeError, "inventory differs"):
+                        release.verify_checkout()
+                    pathlib.Path("optional.json").unlink()
+                    source.write_bytes(b"mutate")
+                    with self.assertRaisesRegex(RuntimeError, "input bytes differ"):
+                        release.verify_checkout()
+                    source.write_bytes(b"source")
+                    probe.write_bytes(b"changed!")
+                    with self.assertRaisesRegex(RuntimeError, "input bytes differ"):
+                        release.verify_checkout()
+                    commit()
+                    self.assertNotEqual(release.fingerprint(), original)
+                    self.assertEqual(release.verify_checkout(), 3)
+            finally:
+                os.chdir(previous)
+
     def test_rejected_release_retains_review_without_authorizing_publication(self):
         import security_fundamentals_release as release
         total = sum(map(len, self.before.values()))

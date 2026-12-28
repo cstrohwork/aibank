@@ -23,7 +23,7 @@ INPUTS = [
 ] + ["scripts/security_fundamentals_db.py", "scripts/security_fundamentals_api.py",
      "scripts/security_fundamentals_projection.py", "scripts/security_fundamentals_release.py",
      "scripts/ingest_sp1500_fundamentals.py", "scripts/ingest_sec_listed_fundamentals.py",
-     "scripts/publish_fundamentals_database.py"]
+     "scripts/publish_fundamentals_database.py", "scripts/security_fundamentals_transport_probe.py"]
 PILOT_PRICES = {"0001045810": "2026-01-23", "0000320193": "2025-09-26",
                 "0001418135": "2025-12-31", "0000064040": "2025-12-31"}
 MAX_PROJECTION_BYTES = 600_000_000
@@ -36,6 +36,54 @@ def git(*args):
 
 def fingerprint():
     return hashlib.sha256(git("ls-tree", "HEAD", "--", *INPUTS)).hexdigest()
+
+
+
+def verify_checkout():
+    """Bind the actual producer inputs to the pinned Git tree, not just filenames.
+
+    A sparse or altered checkout may otherwise silently omit filed statements,
+    include an untracked optional input, or generate a different reviewed gzip
+    candidate under the same source fingerprint. Read-only, bounded by the
+    existing tracked source inventory; never fetch or mutate cache inputs.
+    """
+    tracked = {}
+    for record in git("ls-tree", "-r", "-z", "HEAD", "--", *INPUTS).split(b"\0"):
+        if not record:
+            continue
+        metadata, name = record.split(b"\t", 1)
+        mode, kind, digest = metadata.decode("ascii").split()
+        path = pathlib.Path(name.decode("utf-8"))
+        if (mode not in ("100644", "100755") or kind != "blob"
+                or not re.fullmatch(r"[0-9a-f]{40}", digest)
+                or path in tracked):
+            raise RuntimeError("invalid pinned producer input: " + str(path))
+        tracked[path] = digest
+    for name in INPUTS:
+        path = pathlib.Path(name)
+        expected = {p for p in tracked if p == path or path in p.parents}
+        if path.is_symlink():
+            raise RuntimeError("symlink producer input: " + name)
+        if path.is_dir():
+            actual = {p for p in path.rglob("*") if p.is_file() or p.is_symlink()}
+        else:
+            actual = {path} if path.exists() else set()
+        if actual != expected:
+            raise RuntimeError("producer input inventory differs: " + name)
+    for path, digest in tracked.items():
+        if path.is_symlink() or not path.is_file():
+            raise RuntimeError("missing or unsafe pinned producer input: " + str(path))
+        size = path.stat().st_size
+        h = hashlib.sha1()
+        h.update(b"blob " + str(size).encode("ascii") + b"\0")
+        read = 0
+        with path.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                read += len(chunk)
+                h.update(chunk)
+        if read != size or h.hexdigest() != digest:
+            raise RuntimeError("producer input bytes differ: " + str(path))
+    return len(tracked)
 
 
 def inventory():
@@ -101,7 +149,10 @@ def main():
         return
     if args.database_dir is None or args.output is None:
         parser.error("production generation requires --database-dir and --output")
+    verified_inputs = verify_checkout()
     expected = inventory()
+    print("FUNDAMENTALS_PINNED_INPUTS " + json.dumps({"verified_git_blobs": verified_inputs,
+          "source_input_fingerprint": pin}, sort_keys=True), flush=True)
     revision = git("rev-parse", "HEAD").decode().strip()
     # Raw SEC cache inventory is pinned; no live downloads or replay/rehearsal.
     snapshot = db.publish_snapshot(SOURCE, args.database_dir, revision)
