@@ -1,0 +1,161 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "1b296d0685acd8d63501530ef155374c2bd7df32",
+  "prior_review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+  "prior_review_sha256s": [
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "previously_reviewed_accessions": 77,
+  "combined_distinct_reviewed_accessions": 79,
+  "still_unreviewed_accessions": 340,
+  "main_archive_sha256": "bd27d8cb27e2d6f7a8935c7910dee4e507958aaa6328f328569632748b0a5b38",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 2,
+  "not_in_this_sidecar": 417,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001135428-26-000141",
+      "raw_bytes": 94385902,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-359442",
+      "raw_bytes": 59410699,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001445546-26-006376",
+      "raw_bytes": 36416657,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001445546-26-006379",
+      "raw_bytes": 25587212,
+      "reason": "per-original review bound"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "bytes": 190853120
+    }
+  ],
+  "source_raw_total_bytes": 35078546,
+  "table_counts": {
+    "review_filings": 2,
+    "review_rows": 39827,
+    "review_splits": 39863,
+    "review_topics": 40834,
+    "review_series": 39827,
+    "review_manager_tokens": 22797
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 38591,
+    "splits": 39863,
+    "topics": 40834,
+    "series": 39827,
+    "scoped_manager_tokens": 22797,
+    "strict_row_rejected": 1236
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 38505,
+    "numeric_mismatch": 1236,
+    "zero_voted": 86
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 1236
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 2
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 128,
+      "strict_row_pass_only": 128,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 24,
+      "strict_row_pass_only": 24,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 46931968,
+  "sqlite_sha256": "723f61d1cefde0b20f9a0c9e2766ad697dd778e348383a2ed3792d03ed821ce7",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001398344-26-015192",
+      "cik": "0001414040",
+      "filer_name": "ALPS ETF Trust",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1414040/0001398344-26-015192.txt",
+      "source_sha256": "9497111938dbf0f7ff3bdc76cf66dea874c0ed32a0fed33c28dbb0974546027d",
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "source_bytes": 14475807,
+      "filing_date": "2026-08-21",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001414040",
+        "cover_cik_as_filed": "0001414040",
+        "archive_cik": "0001414040",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 5471, reported 345674, split sum 691348)",
+      "source_rows": 17959,
+      "counts": {
+        "strict_row_pass": 17924,
+        "splits": 17995,
+        "topics": 18495,
+        "series": 17959,
+        "scoped_manager_tokens": 929,
+        "strict_row_rejected": 35
+      },
+      "ordered_source_row_sha256": "09a087f7cc8b358cb572b7dd1666786c6225fee699284f34823db3923251a5b0",
+      "admitted": 0
+    },
+    {
+      "accession": "0001445546-26-006307",
+      "cik": "0001329377",
+      "filer_name": "FIRST TRUST EXCHANGE-TRADED FUND",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1329377/0001445546-26-006307.txt",
+      "source_sha256": "a4037ad9741826de6fe3690c1a1482e0efa7f3ef49f9fabd7647960207cb591f",
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "source_bytes": 20602739,
+      "filing_date": "2026-08-21",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001329377",
+        "cover_cik_as_filed": "0001329377",
+        "archive_cik": "0001329377",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 902, reported 26500.000000, split sum 0.000000)",
+      "source_rows": 21868,
+      "counts": {
+        "strict_row_pass": 20667,
+        "splits": 21868,
+        "topics": 22339,
+        "series": 21868,
+        "scoped_manager_tokens": 21868,
+        "strict_row_rejected": 1201
+      },
+      "ordered_source_row_sha256": "b14c616a7ba33631efda99c81353d05b5b1ec93ab074aab8677b40dff56d0b2b",
+      "admitted": 0
+    }
+  ]
+}

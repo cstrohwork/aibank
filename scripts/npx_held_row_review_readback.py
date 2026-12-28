@@ -52,8 +52,10 @@ def run(archive,receipt,db_path,asset_paths,output):
     for h,path in assets.items():
         with tarfile.open(path,'r:') as t:
             for rec in (x for x in p['records'] if x['asset_sha256']==h):
-                a=rec['accession'];source=state[a];m=[x for x in t.getmembers() if x.name.endswith(source['raw_file'])];assert len(m)==1 and m[0].size==source['archive_bytes']
-                raw=gzip.decompress(t.extractfile(m[0]).read());assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)
+                a=rec['accession'];source=state[a];m=[x for x in t.getmembers() if x.name.endswith(source['raw_file'])];assert len(m)==1 and m[0].isfile() and m[0].size==source['archive_bytes']
+                limit=p.get('stream_original_bound_bytes') or 15_000_000;assert 0<source['raw_bytes']<=limit<=25_000_000
+                with t.extractfile(m[0]) as f,gzip.GzipFile(fileobj=f) as z:raw=z.read(limit+1)
+                assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)
                 docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I);assert all(not re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs)
                 roots=[ET.fromstring(d) for d in docs]
                 if 'source_identity_witness' in rec:

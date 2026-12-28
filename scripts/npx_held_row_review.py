@@ -6,7 +6,7 @@ pass the strict proposal gate. Preserve source ordinals, raw field strings,
 source scoped topics/series/manager tokens and the exact strict errors. Never
 infer non-voted or eligible shares or compute rates for this isolated sidecar.
 """
-import argparse,collections,gzip,hashlib,json,pathlib,re,sqlite3,tarfile,xml.etree.ElementTree as ET
+import argparse,collections,contextlib,gzip,hashlib,json,pathlib,re,sqlite3,tarfile,xml.etree.ElementTree as ET
 import npx_voting as v
 from npx_manager_reference_review import proposed_manager_references
 
@@ -50,16 +50,10 @@ def get_header(raw,key):
     if len(values)!=1:raise ValueError('missing or ambiguous header '+key)
     return next(iter(values)).decode().strip()
 
-def source_rows(raw,record,identity_receipt=None):
-    """Reconstruct source-only cover and every XML proxy table, no admission."""
-    if len(raw)>MAX_RAW or sha(raw)!=record['sha256']:raise ValueError('original size/hash mismatch')
+def validate_identity(raw,c,record,identity_receipt=None):
     if (get_header(raw,'ACCESSION NUMBER'),get_header(raw,'CONFORMED SUBMISSION TYPE'),v.parse_date(get_header(raw,'FILED AS OF DATE')))!=(record['accession'],record['form'],record['filing_date']):raise ValueError('source header identity mismatch')
     period=v.parse_date(get_header(raw,'CONFORMED PERIOD OF REPORT'))
-    docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I)
-    if len(docs)!=len(re.findall(rb'<XML>',raw,re.I)) or not docs or any(re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs):raise ValueError('unsafe or incomplete XML')
-    roots=[ET.fromstring(d) for d in docs];covers=[x for x in roots if tag(x)=='edgarSubmission']
-    if len(covers)!=1:raise ValueError('missing or multiple cover')
-    c=covers[0];fields=(v.one(c,'submissionType'),v.one(c,'cik'),v.parse_date(v.one(c,'periodOfReport')),v.one(c,'reportType'),v.one(c,'amendmentType'))
+    fields=(v.one(c,'submissionType'),v.one(c,'cik'),v.parse_date(v.one(c,'periodOfReport')),v.one(c,'reportType'),v.one(c,'amendmentType'))
     header_cik=get_header(raw,'CENTRAL INDEX KEY')
     cover_cik=fields[1]
     # Treat only unsigned, nonzero, <=10 digit CIK text as an identity.
@@ -74,9 +68,19 @@ def source_rows(raw,record,identity_receipt=None):
         identity_receipt.update({'sec_header_cik':header_cik,'cover_cik_as_filed':cover_cik,
                                  'archive_cik':record['cik'],'leading_zero_normalized':cover_cik!=header_cik})
 
+    return fields[2:]
+
+def source_rows(raw,record,identity_receipt=None):
+    """Reconstruct source-only cover and every XML proxy table, no admission."""
+    if len(raw)>MAX_RAW or sha(raw)!=record['sha256']:raise ValueError('original size/hash mismatch')
+    docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I)
+    if len(docs)!=len(re.findall(rb'<XML>',raw,re.I)) or not docs or any(re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs):raise ValueError('unsafe or incomplete XML')
+    roots=[ET.fromstring(d) for d in docs];covers=[x for x in roots if tag(x)=='edgarSubmission']
+    if len(covers)!=1:raise ValueError('missing or multiple cover')
+    fields=validate_identity(raw,covers[0],record,identity_receipt)
     rows=[x for root in roots if tag(root)=='proxyVoteTable' for x in root if tag(x)=='proxyTable']
-    if not rows or 'NOTICE' in fields[3].upper():raise ValueError('expected non-notice source ballots')
-    return fields[2:],rows
+    if not rows or 'NOTICE' in fields[1].upper():raise ValueError('expected non-notice source ballots')
+    return fields,rows
 
 def row_review(node,ordinal):
     fields=v.direct(node);splits=[v.direct(x) for x in node.iter() if tag(x)=='voteRecord']
@@ -131,7 +135,7 @@ def verified_prior_cohorts(state,held,prior_reviews,prior_review_shas):
         attempted.update(seen)
     return attempted
 
-def bounded_original_selection(eligible,budget=MAX_TOTAL_RAW):
+def bounded_original_selection(eligible,budget=MAX_TOTAL_RAW,max_original=MAX_RAW):
     """Q3 first, then smaller retained original within quarter priority.
     Select whole originals. Retain explicitly deferred identities and sizes.
     This is source-row review only, never partial canonical admission.
@@ -144,14 +148,35 @@ def bounded_original_selection(eligible,budget=MAX_TOTAL_RAW):
         return (0 if q==3 else q,src['raw_bytes'],src['accession'])
     for src,r in sorted(eligible,key=key):
         n=src['raw_bytes']
-        if n<=0 or n>MAX_RAW:raise ValueError('per-original budget invalid')
+        if n<=0 or n>max_original:raise ValueError('per-original budget invalid')
         if used+n>budget:
             deferred.append({'accession':src['accession'],'raw_bytes':n,'reason':'whole original exceeds remaining total raw budget'})
         else:
             selected.append((src,r));used+=n
     return selected,deferred
 
-def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_review=None,prior_review_sha=None,additional_reviews=(),additional_review_shas=()):
+@contextlib.contextmanager
+def original_review(t,src,r,identity,max_original,directory,stream):
+    a=src['accession']
+    if stream:
+        from npx_held_stream_source import verified_original,document_stream
+        with verified_original(t,src,max_original,directory) as spool:
+            try:v.parse_stream(spool,lambda ordinal,row:None)
+            except ValueError as e:assert str(e)==r['source_error'],(a,str(e),r['source_error'])
+            else:raise AssertionError('held original now unexpectedly parsed')
+            spool.seek(0)
+            with document_stream(spool,validate_identity,src,identity) as review:yield review
+    else:
+        raw=raw_by_accession(t,src);cover,nodes=source_rows(raw,src,identity)
+        try:v.parse(raw)
+        except ValueError as e:assert str(e)==r['source_error'],(a,str(e),r['source_error'])
+        else:raise AssertionError('held original now unexpectedly parsed')
+        yield cover,nodes
+
+def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_review=None,prior_review_sha=None,additional_reviews=(),additional_review_shas=(),stream_max_original=None):
+    from npx_held_stream_source import MAX_STREAM_ORIGINAL
+    max_original=MAX_RAW if stream_max_original is None else stream_max_original
+    if not MAX_RAW<=max_original<=MAX_STREAM_ORIGINAL:raise ValueError('invalid stream original bound')
     if not __debug__:raise RuntimeError('assertions required')
     if output.exists() or receipt.exists():raise FileExistsError('new isolated output required')
     b=archive.read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==archive_git
@@ -172,11 +197,11 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
         if a in attempted:continue
         src=state.get(a)
         if not src or src.get('release_asset_sha256') not in assets:continue
-        if src['raw_bytes']>MAX_RAW:skipped.append({'accession':a,'raw_bytes':src['raw_bytes'],'reason':'per-original review bound'});continue
+        if src['raw_bytes']>max_original:skipped.append({'accession':a,'raw_bytes':src['raw_bytes'],'reason':'per-original review bound'});continue
         assert (src['sha256'],src['source'],src['cik'],src['form'],src['filing_date'])==(r['source_raw_sha256'],r['source_url'],r['reporting_investor_id'][4:],r['form'],r['filing_date'])
         assert r['parse_state'] is None and r['report_period'] is None and r['as_filed_proposals'] is None and r['annual_proposals'] is None
         eligible.append((src,r))
-    eligible,deferred=bounded_original_selection(eligible)
+    eligible,deferred=bounded_original_selection(eligible,max_original=max_original)
     skipped+=deferred
     assert eligible and sum(s['raw_bytes'] for s,_ in eligible)<=MAX_TOTAL_RAW
     tmp=output.with_name(output.name+'.partial');assert not tmp.exists();db=sqlite3.connect(tmp);db.executescript(SCHEMA)
@@ -185,32 +210,31 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
         for source_hash,path in assets.items():
             with tarfile.open(path,'r:') as t:
                 for src,r in (x for x in eligible if x[0]['release_asset_sha256']==source_hash):
-                    a=src['accession'];raw=raw_by_accession(t,src);identity={};cover,nodes=source_rows(raw,src,identity)
-                    # Independently reproduce strict current parser first failure.
-                    try:v.parse(raw)
-                    except ValueError as e:assert str(e)==r['source_error'],(a,str(e),r['source_error'])
-                    else:raise AssertionError('held original now unexpectedly parsed')
-                    period,kind,amend=cover;periods[period]+=1
-                    db.execute('INSERT INTO review_filings VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,0)',(a,src['cik'],src['name'],src['form'],src['filing_date'],src['source'],src['sha256'],source_hash,period,kind,amend,r['source_error'],len(nodes)))
-                    counts=collections.Counter();source_digest=hashlib.sha256();first=None
-                    for i,node in enumerate(nodes,1):
-                        f,splits,gate,err,metric=row_review(node,i);counts[gate]+=1;metrics[str(metric)]+=1
-                        if err is not None:
-                            if first is None:first=err
-                            errors['split_mismatch' if err.startswith('split shares do not reconcile') else 'other_strict_row_error']+=1
-                        subtree=sha(ET.tostring(node,encoding='utf-8')) # serialized subtree, not raw byte slice
-                        topics=sorted(set(v.values(node,'categoryType')));series=sorted(set(v.values(node,'voteSeries')));mgr=proposed_manager_references(node)
-                        expected=(a,i,f.get('issuerName'),f.get('cusip'),f.get('isin'),f.get('meetingDate'),f.get('voteDescription'),f.get('sharesVoted'),f.get('sharesOnLoan'),canon(f),gate,err,metric,subtree,0)
-                        db.execute('INSERT INTO review_rows VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',expected)
-                        db.executemany('INSERT INTO review_splits VALUES(?,?,?,?)',[(a,i,j,canon(s)) for j,s in enumerate(splits,1)])
-                        for table,vals in [('review_topics',topics),('review_series',series),('review_manager_tokens',mgr)]:db.executemany('INSERT INTO '+table+' VALUES(?,?,?)',[(a,i,x) for x in vals])
-                        counts['splits']+=len(splits);counts['topics']+=len(topics);counts['series']+=len(series);counts['scoped_manager_tokens']+=len(mgr)
-                        source_digest.update((canon([expected,splits,topics,series,mgr])+'\n').encode())
-                    assert first==r['source_error'],(a,first,r['source_error'])
-                    assert counts['strict_row_pass']+counts['strict_row_rejected']+counts['placeholder']==len(nodes)
-                    totals.update(counts);source_counts=dict(counts)
-                    records.append({'accession':a,'cik':src['cik'],'filer_name':src['name'],'form':src['form'],'source_url':src['source'],'source_sha256':src['sha256'],'asset_sha256':source_hash,'source_bytes':len(raw),'filing_date':src['filing_date'],'source_report_period':period,'source_report_type':kind,'source_identity_witness':identity,'amendment_type':amend,'strict_first_error':first,'source_rows':len(nodes),'counts':source_counts,'ordered_source_row_sha256':source_digest.hexdigest(),'admitted':0})
-                    db.commit()
+                    a=src['accession'];identity={}
+                    with original_review(t,src,r,identity,max_original,output.parent,stream_max_original is not None) as (cover,nodes):
+                        period,kind,amend=cover;periods[period]+=1
+                        db.execute('INSERT INTO review_filings VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,0)',(a,src['cik'],src['name'],src['form'],src['filing_date'],src['source'],src['sha256'],source_hash,period,kind,amend,r['source_error'],0))
+                        counts=collections.Counter();source_digest=hashlib.sha256();first=None;nrows=0
+                        for i,node in enumerate(nodes,1):
+                            nrows=i
+                            f,splits,gate,err,metric=row_review(node,i);counts[gate]+=1;metrics[str(metric)]+=1
+                            if err is not None:
+                                if first is None:first=err
+                                errors['split_mismatch' if err.startswith('split shares do not reconcile') else 'other_strict_row_error']+=1
+                            subtree=sha(ET.tostring(node,encoding='utf-8')) # serialized subtree, not raw byte slice
+                            topics=sorted(set(v.values(node,'categoryType')));series=sorted(set(v.values(node,'voteSeries')));mgr=proposed_manager_references(node)
+                            expected=(a,i,f.get('issuerName'),f.get('cusip'),f.get('isin'),f.get('meetingDate'),f.get('voteDescription'),f.get('sharesVoted'),f.get('sharesOnLoan'),canon(f),gate,err,metric,subtree,0)
+                            db.execute('INSERT INTO review_rows VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',expected)
+                            db.executemany('INSERT INTO review_splits VALUES(?,?,?,?)',[(a,i,j,canon(s)) for j,s in enumerate(splits,1)])
+                            for table,vals in [('review_topics',topics),('review_series',series),('review_manager_tokens',mgr)]:db.executemany('INSERT INTO '+table+' VALUES(?,?,?)',[(a,i,x) for x in vals])
+                            counts['splits']+=len(splits);counts['topics']+=len(topics);counts['series']+=len(series);counts['scoped_manager_tokens']+=len(mgr)
+                            source_digest.update((canon([expected,splits,topics,series,mgr])+'\n').encode())
+                        assert first==r['source_error'],(a,first,r['source_error'])
+                        assert nrows>0 and counts['strict_row_pass']+counts['strict_row_rejected']+counts['placeholder']==nrows
+                        db.execute('UPDATE review_filings SET source_rows=? WHERE accession=?',(nrows,a))
+                        totals.update(counts);source_counts=dict(counts)
+                        records.append({'accession':a,'cik':src['cik'],'filer_name':src['name'],'form':src['form'],'source_url':src['source'],'source_sha256':src['sha256'],'asset_sha256':source_hash,'source_bytes':src['raw_bytes'],'filing_date':src['filing_date'],'source_report_period':period,'source_report_type':kind,'source_identity_witness':identity,'amendment_type':amend,'strict_first_error':first,'source_rows':nrows,'counts':source_counts,'ordered_source_row_sha256':source_digest.hexdigest(),'admitted':0})
+                        db.commit()
         assert len(records)==len(eligible)
         assert db.execute('PRAGMA integrity_check').fetchone()==('ok',) and not db.execute('PRAGMA foreign_key_check').fetchall()
         db.close();tmp.rename(output)
@@ -238,7 +262,7 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
     for symbol,cusip in [('NVDA','67066G104'),('KDP','49271V100')]:
         query_examples[symbol]={'cusip':cusip,'held_source_rows':readback.execute('SELECT count(*) FROM review_rows WHERE cusip=?',(cusip,)).fetchone()[0],'strict_row_pass_only':readback.execute("SELECT count(*) FROM review_rows WHERE cusip=? AND row_gate='strict_row_pass'",(cusip,)).fetchone()[0], 'admitted':0}
     readback.close()
-    result={'scope':'Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.','main_archive_git':archive_git,'prior_review_sha256':prior_review_sha,'prior_review_sha256s':prior_review_shas,'previously_reviewed_accessions':len(attempted),'combined_distinct_reviewed_accessions':len(attempted)+len(records),'still_unreviewed_accessions':419-len(attempted)-len(records),'main_archive_sha256':sha(b),'filing_ledger_sequence_sha256':LEDGER_SHA,'global_held_accessions_unchanged':419,'selected_held_accessions':len(records),'not_in_this_sidecar':419-len(records),'skipped_asset_bound':skipped,'retained_asset_pins':[{'sha256':h,'bytes':p.stat().st_size} for h,p in assets.items()],'source_raw_total_bytes':sum(r['source_bytes'] for r in records),'table_counts':table_counts,'row_gate_counts':dict(totals),'metric_status_diagnostic_counts':dict(metrics),'strict_error_family_counts':dict(errors),'verified_source_reporting_period_counts':dict(periods),'select_issuer_exact_cusip_review_counts':query_examples,'sqlite_bytes':output.stat().st_size,'sqlite_sha256':pin_file(output),'readback_exact_all_ordered_source_rows':True,'integrity_and_foreign_keys':'pass','canonical_rows_added':0,'annual_rows_added':0,'records':sorted(records,key=lambda x:x['accession'])}
+    result={'scope':'Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.','main_archive_git':archive_git,'prior_review_sha256':prior_review_sha,'prior_review_sha256s':prior_review_shas,'stream_original_bound_bytes':stream_max_original,'previously_reviewed_accessions':len(attempted),'combined_distinct_reviewed_accessions':len(attempted)+len(records),'still_unreviewed_accessions':419-len(attempted)-len(records),'main_archive_sha256':sha(b),'filing_ledger_sequence_sha256':LEDGER_SHA,'global_held_accessions_unchanged':419,'selected_held_accessions':len(records),'not_in_this_sidecar':419-len(records),'skipped_asset_bound':skipped,'retained_asset_pins':[{'sha256':h,'bytes':p.stat().st_size} for h,p in assets.items()],'source_raw_total_bytes':sum(r['source_bytes'] for r in records),'table_counts':table_counts,'row_gate_counts':dict(totals),'metric_status_diagnostic_counts':dict(metrics),'strict_error_family_counts':dict(errors),'verified_source_reporting_period_counts':dict(periods),'select_issuer_exact_cusip_review_counts':query_examples,'sqlite_bytes':output.stat().st_size,'sqlite_sha256':pin_file(output),'readback_exact_all_ordered_source_rows':True,'integrity_and_foreign_keys':'pass','canonical_rows_added':0,'annual_rows_added':0,'records':sorted(records,key=lambda x:x['accession'])}
     receipt.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='records'},indent=2))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--ledger',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--archive-git',default=ARCHIVE_GIT);p.add_argument('--prior-review',type=pathlib.Path);p.add_argument('--prior-review-sha');p.add_argument('--additional-review',action='append',type=pathlib.Path,default=[]);p.add_argument('--additional-review-sha',action='append',default=[]);a=p.parse_args();run(a.archive,a.ledger,a.asset,a.output,a.receipt,a.archive_git,a.prior_review,a.prior_review_sha,a.additional_review,a.additional_review_sha)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--ledger',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--archive-git',default=ARCHIVE_GIT);p.add_argument('--prior-review',type=pathlib.Path);p.add_argument('--prior-review-sha');p.add_argument('--additional-review',action='append',type=pathlib.Path,default=[]);p.add_argument('--additional-review-sha',action='append',default=[]);p.add_argument('--stream-max-original-bytes',type=int);a=p.parse_args();run(a.archive,a.ledger,a.asset,a.output,a.receipt,a.archive_git,a.prior_review,a.prior_review_sha,a.additional_review,a.additional_review_sha,a.stream_max_original_bytes)

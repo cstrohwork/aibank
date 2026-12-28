@@ -1,0 +1,85 @@
+"""Verified disk-spooled original; bounded XML wrapper indexes and per-row stream.
+
+No canonical admission. A second independent full-tree verifier is required
+for the bounded 25MB target before review evidence can be claimed.
+"""
+import contextlib,gzip,hashlib,mmap,re,tempfile,xml.etree.ElementTree as ET
+MAX_HEADER=2*1024*1024
+CHUNK=1024*1024
+# Scope the new path to the next two retained whole originals. The aggregate
+# cohort budget stays 60MB; do not silently extend canonical ingestion limits.
+MAX_STREAM_ORIGINAL=25_000_000
+def tag(node):return node.tag.rsplit('}',1)[-1]
+@contextlib.contextmanager
+def verified_original(t,record,limit,directory):
+    if not 0<limit<=MAX_STREAM_ORIGINAL or not 0<record['raw_bytes']<=limit:
+        raise ValueError('stream original bound')
+    members=[m for m in t.getmembers() if m.name.endswith(record['raw_file'])]
+    if len(members)!=1 or not members[0].isfile() or members[0].size!=record['archive_bytes']:
+        raise ValueError('archive member mismatch')
+    digest=hashlib.sha256();size=0
+    with tempfile.TemporaryFile(dir=directory) as spool:
+        with t.extractfile(members[0]) as f,gzip.GzipFile(fileobj=f) as z:
+            while chunk:=z.read(CHUNK):
+                size+=len(chunk)
+                if size>limit or size>record['raw_bytes']:raise ValueError('stream original size ceiling')
+                digest.update(chunk);spool.write(chunk)
+        if size!=record['raw_bytes'] or digest.hexdigest()!=record['sha256']:raise ValueError('stream original hash/length')
+        spool.flush();spool.seek(0)
+        yield spool
+
+class SliceReader:
+    """File-like read limited to exact XML body, no document-sized copy."""
+    def __init__(self,source,start,end):
+        self.source=source;self.pos=start;self.end=end
+        while self.pos<end and source[self.pos] in (9,10,13,32):self.pos+=1
+    def read(self,size=-1):
+        # ElementTree iterparse provides a size. Never allocate an unbounded
+        # slice even if a caller passes -1.
+        if size<0:size=CHUNK
+        stop=min(self.pos+min(size,CHUNK),self.end);data=self.source[self.pos:stop];self.pos=stop;return data
+
+def wrapper_ranges(source):
+    header=list(re.finditer(rb'<SEC-HEADER>|</SEC-HEADER>',source,re.I))
+    if len(header)!=2 or header[0].group().upper()!=b'<SEC-HEADER>' or header[1].group().upper()!=b'</SEC-HEADER>' or header[1].end()-header[0].start()>MAX_HEADER:
+        raise ValueError('missing, duplicate or oversized SEC header')
+    ranges=[];start=None
+    for m in re.finditer(rb'<XML>|</XML>',source,re.I):
+        if m.group().upper()==b'<XML>':
+            if start is not None:raise ValueError('nested XML wrapper')
+            start=m.end()
+        else:
+            if start is None:raise ValueError('unmatched closing XML')
+            if re.compile(rb'<!DOCTYPE|<!ENTITY',re.I).search(source,start,m.start()):
+                raise ValueError('unsafe XML declaration')
+            ranges.append((start,m.start()));start=None
+    if start is not None or not ranges:raise ValueError('unterminated or absent XML')
+    return source[header[0].start():header[1].end()],ranges
+
+def rows_from_documents(source,ranges):
+    for begin,end in ranges:
+        stack=[];kind=None
+        for event,node in ET.iterparse(SliceReader(source,begin,end),events=('start','end')):
+            if event=='start':
+                stack.append(node)
+                if len(stack)==1:kind=tag(node)
+                continue
+            if len(stack)==2:
+                if kind=='proxyVoteTable' and tag(node)=='proxyTable':yield node
+                stack[0].remove(node);node.clear()
+            stack.pop()
+
+@contextlib.contextmanager
+def document_stream(spool,validate_identity,record,witness):
+    with mmap.mmap(spool.fileno(),0,access=mmap.ACCESS_READ) as source:
+        header,ranges=wrapper_ranges(source);covers=[]
+        for begin,end in ranges:
+            it=ET.iterparse(SliceReader(source,begin,end),events=('start',))
+            _,node=next(it)
+            if tag(node)=='edgarSubmission':
+                if end-begin>MAX_HEADER:raise ValueError('oversized cover')
+                covers.append(ET.fromstring(source[begin:end].lstrip()))
+        if len(covers)!=1:raise ValueError('missing or multiple cover')
+        cover=validate_identity(header,covers[0],record,witness)
+        if 'NOTICE' in cover[1].upper():raise ValueError('expected non-notice source ballots')
+        yield cover,rows_from_documents(source,ranges)
