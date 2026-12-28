@@ -1,0 +1,66 @@
+{
+  "scope": "Exact Decimal conflict triage, no inferred correction, non-voted amount, eligibility or reclassification.",
+  "review_sha256": "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+  "independent_readback_sha256": "6e6f9bab6af8d20b5a70e9a77756a8de2de69834f826cdddc449923d8127be69",
+  "sqlite_sha256": "eb8328c71f66fa0b74d6e49cc810b7c449ac3253783df9184a5cce27cab2e66a",
+  "counts": {
+    "remaining_split_shortfall": 355,
+    "remaining_split_excess": 38,
+    "zero_reported_positive_split": 30,
+    "positive_reported_zero_split": 387,
+    "every_split_equals_reported_total": 129,
+    "sub_nano_absolute_difference": 11
+  },
+  "direction_sets": {
+    "remaining_split_shortfall": {
+      "AGAINST | FOR": 1,
+      "FOR": 87,
+      "AGAINST": 48,
+      "ABSTAIN": 1,
+      "1 YEAR": 3,
+      "3 YEARS": 2,
+      "TAKENOACTION": 41,
+      "SPLIT": 172
+    },
+    "remaining_split_excess": {
+      "AGAINST | FOR": 1,
+      "FOR": 34,
+      "1 YEAR": 1,
+      "FOR ALL": 1,
+      "3 YEARS": 1
+    },
+    "zero_reported_positive_split": {
+      "ABSTAIN": 18,
+      "FOR": 12
+    },
+    "positive_reported_zero_split": {
+      "FOR": 344,
+      "NO VOTE": 13,
+      "1 YEAR": 26,
+      "3 YEARS": 2,
+      "AGAINST": 1,
+      "2 YEARS": 1
+    },
+    "every_split_equals_reported_total": {
+      "AGAINST | TAKE NO ACTION": 1,
+      "FOR | TAKE NO ACTION": 1,
+      "AGAINST | FOR": 4,
+      "DO NOT VOTE | WITHHOLD": 2,
+      "DO NOT VOTE | FOR": 3,
+      "AGAINST | DO NOT VOTE": 1,
+      "FOR": 103,
+      "AGAINST": 11,
+      "ABSTAIN": 2,
+      "FOR | NO VOTE": 1
+    },
+    "sub_nano_absolute_difference": {
+      "AGAINST | FOR": 9,
+      "AGAINST": 1,
+      "FOR": 1
+    }
+  },
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "full_conflict_receipt_sha256": "1c60cf5e833a5fbda762e193546693853be9cae0248d2482876d188e69e263a9",
+  "full_conflict_receipt_rows": 950
+}

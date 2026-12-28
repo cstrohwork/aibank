@@ -1,5 +1,5 @@
 """Source review remains isolated and held; no canonical admission."""
-import hashlib,pathlib,sqlite3,sys,unittest,xml.etree.ElementTree as ET
+import hashlib,json,pathlib,sqlite3,sys,tempfile,unittest,xml.etree.ElementTree as ET
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'scripts'))
 import npx_held_row_review as r
 
@@ -29,6 +29,27 @@ class HeldReviewTest(unittest.TestCase):
         raw,record=self.fixture()
         for bad in [raw.replace(b'<proxyVoteTable>',b'<!DOCTYPE x><proxyVoteTable>'),raw[:-6]]:
             with self.assertRaises(ValueError):r.source_rows(bad,dict(record,sha256=hashlib.sha256(bad).hexdigest()))
+    def test_prior_scope_must_be_pinned_distinct_and_unadmitted(self):
+        baseline={'filing_ledger_sequence_sha256':r.LEDGER_SHA,'canonical_rows_added':0,
+                  'annual_rows_added':0,'selected_held_accessions':1}
+        witness={'accession':'a','source_sha256':'hash','source_url':'source'}
+        state={'a':{'sha256':'hash','source':'source'}}
+        held={'a':{'source_raw_sha256':'hash'}}
+        self.assertEqual(r.verified_prior_attempts(state,held,None,None),set())
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'prior.json'
+            def write(x):
+                p.write_text(json.dumps(x));return r.pin_file(p)
+            h=write(baseline|{'records':[witness]})
+            self.assertEqual(r.verified_prior_attempts(state,held,p,h),{'a'})
+            with self.assertRaises(ValueError):r.verified_prior_attempts(state,held,p,None)
+            with self.assertRaises(AssertionError):r.verified_prior_attempts(state,held,p,'wrong')
+            for bad in (baseline|{'records':[witness,witness],'selected_held_accessions':2},
+                        baseline|{'records':[witness],'annual_rows_added':1},
+                        baseline|{'records':[witness|{'source_sha256':'wrong'}]},
+                        baseline|{'records':[witness|{'source_url':'wrong'}]}):
+                h=write(bad)
+                with self.assertRaises(AssertionError):r.verified_prior_attempts(state,held,p,h)
     def test_table_constraints_reject_admission(self):
         with sqlite3.connect(':memory:') as db:
             db.executescript(r.SCHEMA)
