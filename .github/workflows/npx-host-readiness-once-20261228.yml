@@ -1,0 +1,111 @@
+name: N-PX existing host read-only release preflight
+on:
+  push:
+    branches: [p3b/npx-governance-read-20261227]
+    paths: ['.github/workflows/npx-host-readiness-once-20261228.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-host-readiness-once-20261228
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read existing Worker deployment, rollback, settings and anonymous gate (GET only)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: f074af3bef137b9fbf206d8558c4b1d0
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No checkout or third-party action, no credential material or raw
+          # account responses in output, no mutation, no redirects.
+          python3 - <<'PY'
+          import json,os,re,urllib.request,urllib.error,urllib.parse,time,datetime
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          op=urllib.request.build_opener(NoRedirect())
+          token=os.environ.get('CF_TOKEN','')
+          acct=os.environ['CF_ACCOUNT']
+          assert re.fullmatch('[0-9a-f]{32}',acct)
+          root='https://api.cloudflare.com/client/v4/accounts/'+acct
+          worker='/workers/scripts/aibank-dashboard'
+          receipt={'scope':'existing host API GET only; no candidate deployed; no private response content','utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'token_configured':bool(token)}
+          def read(path):
+              if not token:return None,0
+              # Only our Cloudflare account API is sent the existing token.
+              try:
+                  q=urllib.request.Request(root+path,headers={'Authorization':'Bearer '+token,'Accept':'application/json','User-Agent':'Capital-Signal-read-only-release-check'},method='GET')
+                  with op.open(q,timeout=8) as r:
+                      b=r.read(2000001)
+                      if len(b)>2000000: return None,r.status
+                      x=json.loads(b)
+                      return x.get('result') if x.get('success') is True else None,r.status
+              except urllib.error.HTTPError as e:return None,e.code
+              except Exception:return None,-1
+          def uuid(x):return x if isinstance(x,str) and re.fullmatch('[0-9a-f-]{36}',x) else None
+          dep,ds=read(worker+'/deployments')
+          receipt['deployments_http']=ds
+          versions=[]
+          if isinstance(dep,dict):
+              for d in dep.get('deployments',[])[:2]:
+                  v=[{'version_id':uuid(x.get('version_id')),'percentage':x.get('percentage') if type(x.get('percentage')) in (float,int) else None} for x in d.get('versions',[])[:2]]
+                  versions.append({'deployment_id':uuid(d.get('id')),'created_on':d.get('created_on') if isinstance(d.get('created_on'),str) and re.fullmatch('[0-9TZ:.+-]{10,40}',d['created_on']) else None,'versions':v})
+          receipt['current_and_previous_deployments']=versions
+          # Read details for the currently serving version only; exact
+          # version retained is a rollback pointer, not a rollback test.
+          vid=versions[0]['versions'][0]['version_id'] if len(versions) and len(versions[0]['versions'])==1 and versions[0]['versions'][0]['percentage']==100 else None
+          if vid:
+              ver,vs=read(worker+'/versions/'+vid)
+              receipt['retained_predecessor_http']=vs
+              receipt['retained_predecessor_exact']=isinstance(ver,dict) and uuid(ver.get('id'))==vid
+          else:receipt['retained_predecessor_exact']=False
+          sub,ss=read(worker+'/subdomain')
+          receipt['subdomain_http']=ss
+          receipt['workers_dev_enabled']=sub.get('enabled') if isinstance(sub,dict) and type(sub.get('enabled')) is bool else None
+          receipt['version_urls_enabled']=sub.get('previews_enabled') if isinstance(sub,dict) and type(sub.get('previews_enabled')) is bool else None
+          usage,us=read('/workers/account-settings')
+          receipt['account_settings_http']=us
+          receipt['account_usage_model']=usage.get('default_usage_model') if isinstance(usage,dict) and usage.get('default_usage_model') in ('bundled','unbound','standard','free','paid') else None
+          s,sc=read(worker+'/settings')
+          receipt['worker_settings_http']=sc
+          v=s.get('limits',{}).get('cpu_ms') if isinstance(s,dict) and isinstance(s.get('limits'),dict) else None
+          receipt['configured_cpu_ms']=v if type(v) is int else None
+          # Identify only explicit Workers plan classification. Do not emit
+          # raw subscription/billing objects, identifiers, values or prices.
+          subsc,bs=read('/subscriptions')
+          receipt['worker_plan_lookup_http']=bs
+          classifications=[]
+          if isinstance(subsc,list):
+              for x in subsc:
+                  p=x.get('rate_plan') if isinstance(x,dict) else None
+                  if not isinstance(p,dict):continue
+                  name=str(p.get('id',''))+' '+str(p.get('public_name',''))
+                  if 'worker' in name.lower():
+                      if 'free' in name.lower():classifications.append('free')
+                      elif 'paid' in name.lower():classifications.append('paid')
+                      else:classifications.append('unknown')
+          receipt['explicit_workers_plan']=classifications[0] if classifications and len(set(classifications))==1 else None
+          receipt['anonymous_existing_routes']={}
+          for path in ('/','/CapitalSignal/corpgov/','/api/npx/v1/asset/serving-index.json'):
+              t=time.monotonic()
+              status=-1; auth_redirect=False
+              try:
+                  req=urllib.request.Request('https://dashboard.ainvestmentbank.ai'+path,headers={'Range':'bytes=0-0'} if path.startswith('/api') else {},method='GET')
+                  with op.open(req,timeout=8) as resp:status=resp.status
+              except urllib.error.HTTPError as e:
+                  status=e.code
+                  auth_redirect=urllib.parse.urlparse(e.headers.get('Location','')).hostname=='aibank-ai.cloudflareaccess.com'
+              except Exception:pass
+              receipt['anonymous_existing_routes'][path]={'status':status,'access_redirect':auth_redirect,'wall_ms':round((time.monotonic()-t)*1000,1)}
+          receipt['candidate_host_accepted']=False
+          receipt['actual_signed_session_verified']=False
+          receipt['actual_wan_candidate_verified']=False
+          receipt['actual_candidate_cpu_quota_verified']=False
+          receipt['production_writes']=False
+          print('NPX_HOST_READ_ONLY_RECEIPT '+json.dumps(receipt,sort_keys=True,separators=(',',':')))
+          if not receipt['retained_predecessor_exact'] or receipt['workers_dev_enabled'] is not False or receipt['version_urls_enabled'] is not False:
+              raise SystemExit('Read-only rollback and access configuration incomplete; HOLD (no writes)')
+          PY

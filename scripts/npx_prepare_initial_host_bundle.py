@@ -6,10 +6,11 @@ switch; no auth, Worker configuration, route, DNS, visibility or billing edits.
 import argparse,hashlib,json,pathlib,shutil
 def git(b):return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
 def sha(b):return hashlib.sha256(b).hexdigest()
-def run(current,candidate,static,out):
+def run(current,candidate,static,out,expected_template):
     assert __debug__
     worker=(current/'worker.mjs').read_bytes();template=(current/'dashboard-template.mjs').read_bytes()
-    assert git(worker)=='c8d92dafed9d74997cffae572f72a27a855eb76f' and git(template)=='d0f39db224b1a94404213dc9784811e9022410f9'
+    assert git(worker)=='c8d92dafed9d74997cffae572f72a27a855eb76f' and git(template)==expected_template
+    assert len(expected_template)==40 and all(c in '0123456789abcdef' for c in expected_template)
     c=candidate.read_bytes();assert sha(c)=='4c51c1953f2704f1d8e4b8931742e84f8731f747d901b4ecf0ac4e8d8d967444'
     marker=b'  const researchPath = '
     assert worker.count(marker)==1
@@ -31,4 +32,5 @@ def run(current,candidate,static,out):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('current','candidate','static','out'):p.add_argument('--'+n,type=pathlib.Path,required=True)
+    p.add_argument('--expected-template',default='d0f39db224b1a94404213dc9784811e9022410f9')
     run(**vars(p.parse_args()))
