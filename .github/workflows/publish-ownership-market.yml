@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/publish-ownership-market.yml'
       - 'scripts/build_ownership_market.py'
+      - 'scripts/prepare_ownership_market_role_review.py'
+      - 'scripts/ownership_market_role_review.json'
   schedule:
     - cron: '30 10 * * *'
 permissions:
@@ -28,6 +30,7 @@ jobs:
             /scripts/
             /CapitalSignal/data/history/normalized/
             /CapitalSignal/data/history/status.json
+            /CapitalSignal/data/history/archive_state.json.gz
             /CapitalSignal/data/ownership_market/manifest.json
       - uses: actions/setup-python@v5
         with:
@@ -44,21 +47,64 @@ jobs:
           [[ "$period" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
           echo "period=$period" >> "$GITHUB_OUTPUT"
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
-          python - "$tree" "$period" <<'PY'
+          prior=CapitalSignal/data/ownership_market/manifest.json
+          hold_pin=""
+          candidate_only=false
+          if [[ "$period" == "2026-09-30" ]]; then
+            candidate_only=true
+            cp "$prior" "$RUNNER_TEMP/ownership-market-predecessor.json"
+            python scripts/prepare_ownership_market_role_review.py prepare \
+              scripts/ownership_market_role_review.json CapitalSignal/data/history/archive_state.json.gz \
+              "$period" "$RUNNER_TEMP/ownership-market-role-holds.json" \
+              > "$RUNNER_TEMP/ownership-market-role-review.json"
+            hold_pin=$(sha256sum "$RUNNER_TEMP/ownership-market-role-holds.json" | cut -d' ' -f1)
+            [[ "$hold_pin" =~ ^[0-9a-f]{64}$ ]]
+          fi
+          echo "candidate_only=$candidate_only" >> "$GITHUB_OUTPUT"
+          echo "hold_pin=$hold_pin" >> "$GITHUB_OUTPUT"
+          python - "$tree" "$period" "$hold_pin" <<'PY'
           import hashlib,json,os,pathlib,sys
-          fingerprint=hashlib.sha256((sys.argv[1]+":"+hashlib.sha256(pathlib.Path("scripts/build_ownership_market.py").read_bytes()).hexdigest()).encode()).hexdigest()
+          fields=[sys.argv[1],hashlib.sha256(pathlib.Path("scripts/build_ownership_market.py").read_bytes()).hexdigest()]
+          if sys.argv[3]:
+              fields.append(sys.argv[3])
+          fingerprint=hashlib.sha256(":".join(fields).encode()).hexdigest()
           p=pathlib.Path("CapitalSignal/data/ownership_market/manifest.json")
           old=json.loads(p.read_text()) if p.exists() else {}
           unchanged=(old.get("build_fingerprint")==fingerprint and old.get("report_period")==sys.argv[2])
-          with open(os.environ["GITHUB_OUTPUT"],"a") as out:print("changed="+str(not unchanged).lower(),file=out)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("fingerprint="+fingerprint,file=out)
+              print("changed="+str(not unchanged).lower(),file=out)
           PY
       - name: Populate and reconcile the full current reporting period
         if: steps.pin.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          python scripts/build_ownership_market.py --period "${{ steps.pin.outputs.period }}" --workspace "$RUNNER_TEMP/ownership-market-db" --output "$RUNNER_TEMP/ownership-market-assets"
+          args=()
+          if [[ "${{ steps.pin.outputs.candidate_only }}" == "true" ]]; then
+            args+=(--firm-role-holds "$RUNNER_TEMP/ownership-market-role-holds.json" "${{ steps.pin.outputs.hold_pin }}")
+          fi
+          python scripts/build_ownership_market.py --period "${{ steps.pin.outputs.period }}" \
+            --workspace "$RUNNER_TEMP/ownership-market-db" --output "$RUNNER_TEMP/ownership-market-assets" "${args[@]}"
+      - name: Verify bounded role review candidate and preserved predecessor
+        if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/prepare_ownership_market_role_review.py verify \
+            "$RUNNER_TEMP/ownership-market-assets/manifest.json" "$RUNNER_TEMP/ownership-market-role-review.json" \
+            "${{ steps.pin.outputs.fingerprint }}" "${{ steps.pin.outputs.period }}" \
+            "$RUNNER_TEMP/ownership-market-predecessor.json" > "$RUNNER_TEMP/ownership-market-role-candidate.json"
+      - name: Retain bounded role review evidence
+        if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ownership-market-review-${{ steps.pin.outputs.fingerprint }}
+          path: |
+            ${{ runner.temp }}/ownership-market-role-candidate.json
+            ${{ runner.temp }}/ownership-market-assets/manifest.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Publish immutable public SEC read assets, not source archives or private audit
-        if: steps.pin.outputs.changed == 'true'
+        if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -91,7 +137,7 @@ jobs:
           gh release download "$tag" --pattern manifest.json --output "$RUNNER_TEMP/remote-ownership-manifest.json"
           cmp "$assets/manifest.json" "$RUNNER_TEMP/remote-ownership-manifest.json"
       - name: Commit only the active market release pointer
-        if: steps.pin.outputs.changed == 'true'
+        if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'false'
         run: |
           set -euo pipefail
           manifest="$RUNNER_TEMP/ownership-market-assets/manifest.json"
