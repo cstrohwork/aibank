@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {createRangeClient,digest} from '../CapitalSignal/corpgov/range-client.mjs';
-const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24",additionalDir]=process.argv.slice(2);
+const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24",additionalDir,browserRunner,chromePath,browserOut,adoptionDir]=process.argv.slice(2);
 assert(miniflareEntry&&bundle&&data&&candidate&&template);
 const {Miniflare,Response:MFResponse}=await import(pathToFileURL(path.resolve(miniflareEntry)));
 const {PREVIEW_CANDIDATE:cfg}=await import(pathToFileURL(path.resolve(candidate)));
@@ -31,6 +33,12 @@ if(additional){
    const b=new Uint8Array(await readFile(path.join(additionalDir,e.asset+'.'+e.offset+'.'+e.bytes+'.range')));
    assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);
  }
+}
+const adoption=adoptionDir?JSON.parse(await readFile(path.join(adoptionDir,'adoption-proof.json'),'utf8')):null;
+if(adoption){
+ assert.equal(adoption.serving_index_sha256,pins.get('serving-index.json').sha256);
+ assert.equal(adoption.unique_candidate,12306);assert.equal(adoption.candidate_change_required,false);
+ for(const e of adoption.origin_ranges){const b=new Uint8Array(await readFile(path.join(adoptionDir,e.asset+'.'+e.offset+'.'+e.bytes+'.range')));assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);}
 }
 const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);
 const cert={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'local-fixture',alg:'RS256',use:'sig'};
@@ -124,5 +132,37 @@ try{
      extraResults.push({security_id:g.security_id,source_label_prefix:names[i],observed_rows:r.total_observed_rows,exact_first_page_rows:r.rows.length,first_page_response_sha256:sha(JSON.stringify(r.rows))});
    }
  }
- console.log(JSON.stringify({scope:'Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim',bundle_sha256:sha(await readFile(bundle)),production_compatibility_date:"2026-11-24",compatibility_date_tested:opts.compatibilityDate,legacy_exact_response_parity:after.length,flag_off_404:2,invalid_signed_or_missing_denials:negative,authorized_static:3,wrong_method_query_host_denials:3,embedded_full_hashes:17,NVDA_rows:nv.total_observed_rows,KDP_rows:kdp.total_observed_rows,KDP_full_export_rows:full.length,KDP_sequence_sha256:seq,local_first_page_ms:firstMs,local_first_page_plus_export_ms:elapsedKDP,additional_exact_issuer_queries:extraResults,origin_hops:ev.origin.length,origin_206:ev.origin.filter(e=>e.status===206).length,range_reads:reads.length,range_wall_times_ms:reads.map(r=>r.ms),source_pin:idx.sha256},null,2));
+ let browserEvidence=null;
+ if(browserRunner){
+   assert(chromePath&&browserOut&&additionalDir);
+   // Test-only loopback bridge. The browser never sees the signed test JWT;
+   // requests are replayed to the exact fixed Worker host, not an open proxy.
+   const bridgeEvents=[];
+   const bridge=createServer(async(req,res)=>{
+     try{
+       assert.equal(req.headers.host,'127.0.0.1:'+bridge.address().port);
+       assert(req.url.startsWith('/')&&!req.url.startsWith('//'));
+       const signed=req.headers['x-npx-fixture-identity']==='signed';
+       const h=req.headers.range?{Range:req.headers.range}:{};
+       const wr=await request(host+req.url,signed?valid:'',h,req.method);
+       const bytes=Buffer.from(await wr.arrayBuffer());
+       for(const [k,v] of wr.headers)if(!['connection','transfer-encoding','date','server'].includes(k))res.setHeader(k,v);
+       if(wr.headers.has('Content-Length'))assert.equal(wr.headers.get('Content-Length'),String(bytes.length));
+       res.statusCode=wr.status;res.end(bytes);
+       bridgeEvents.push({path:req.url,status:wr.status,bytes:bytes.length,signed});
+     }catch(error){console.error('loopback fixture failure',error.message);if(!res.headersSent)res.writeHead(500);res.end('fixture failure');}
+   });
+   bridge.requestTimeout=15000;
+   await new Promise((resolve,reject)=>{bridge.once('error',reject);bridge.listen(0,'127.0.0.1',resolve)});
+   try{
+     const args=[browserRunner,'--origin','http://127.0.0.1:'+bridge.address().port,'--chrome',chromePath,'--data',data,'--additional',additionalDir,'--out',browserOut,...(adoptionDir?['--adoption',adoptionDir]:[])];
+     await new Promise((resolve,reject)=>{const proc=spawn('python',args,{stdio:['ignore','ignore','inherit'],timeout:120000});proc.on('error',reject);proc.on('exit',(code,signal)=>code===0?resolve():reject(Error('Browser test failed: '+code+' '+signal)));});
+     const raw=await readFile(browserOut);const b=JSON.parse(raw);
+     assert.equal(b.KDP_full_export_rows,4446);assert.equal(Object.keys(b.browser_probes).length,6);
+     assert.equal(bridgeEvents.filter(x=>!x.signed&&x.status===403).length,2);
+     assert(!bridgeEvents.some(x=>x.status===500));
+     browserEvidence={sha256:sha(raw),requests:bridgeEvents.length,actual_worker_206:bridgeEvents.filter(x=>x.status===206).length,anonymous_denials:bridgeEvents.filter(x=>!x.signed&&x.status===403).length};
+   }finally{await new Promise(resolve=>bridge.close(resolve));}
+ }
+ console.log(JSON.stringify({scope:'Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim',bundle_sha256:sha(await readFile(bundle)),production_compatibility_date:"2026-11-24",compatibility_date_tested:opts.compatibilityDate,legacy_exact_response_parity:after.length,flag_off_404:2,invalid_signed_or_missing_denials:negative,authorized_static:3,wrong_method_query_host_denials:3,embedded_full_hashes:17,NVDA_rows:nv.total_observed_rows,KDP_rows:kdp.total_observed_rows,KDP_full_export_rows:full.length,KDP_sequence_sha256:seq,local_first_page_ms:firstMs,local_first_page_plus_export_ms:elapsedKDP,additional_exact_issuer_queries:extraResults,browserEvidence,origin_hops:ev.origin.length,origin_206:ev.origin.filter(e=>e.status===206).length,range_reads:reads.length,range_wall_times_ms:reads.map(r=>r.ms),source_pin:idx.sha256},null,2));
 }finally{await mf.dispose();}

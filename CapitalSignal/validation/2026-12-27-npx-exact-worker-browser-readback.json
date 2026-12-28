@@ -1,0 +1,204 @@
+{
+  "scope": "Actual local browser against exact production-compatibility bundled Worker using generated RSA test identity, independently hash-verified retained data and actual current main template. No live host, real Access identity, WAN linkage, account resource limits or production claim.",
+  "main_commit": "a2aa35e74697c5731666ebbe9e6100f63825fbe9",
+  "worker_git_blob": "c8d92dafed9d74997cffae572f72a27a855eb76f",
+  "dashboard_template_git_blob": "83c441d87a84670fe86a60bcfc5e01a400e1df2a",
+  "exact_worker_bundle_sha256": "24f07b3efd4268175e864e0a928c78f320fc5649294295d24681314ad73debf1",
+  "workerd_version": "2026-12-23",
+  "workerd_binary_sha256": "1ef2731e06447efbfe99a55f3d7e175d57136803ef4a49d203caa3c776809bf6",
+  "local_chrome": {
+    "version": "159.0.8154.112",
+    "revision": "1739869",
+    "official_url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-headless-shell-linux64.zip",
+    "archive_bytes": 131970436,
+    "archive_sha256": "698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802",
+    "zip_crc_members_verified": 287,
+    "binary_sha256": "a8b58fe0879807d121e7e969032a896f890492a4a2ca125918cee67bff6665f9"
+  },
+  "initial_test_failure": {
+    "classification": "test harness string-eval blocked by correct strict CSP (not product failure)",
+    "error": "Page.wait_for_function EvalError unsafe-eval blocked; replaced test-only wait with locator expectation; no CSP or candidate weakening",
+    "failure_log_sha256": "995082e08ef5181bf9f5cabfce626d4f0d9e531c186293be84ccd173ab658f92"
+  },
+  "browser_receipt_sha256": "a261b0e3634444591420917f77d057c08cf2c51b7240d15f362f2993811adf58",
+  "runtime_receipt_sha256": "fef2a41fbd0f7aac530a0c98dd61b0d66e848d0283c31fcbe612916389c25ad9",
+  "adoption_receipt_sha256": "784943b3e01072fc51a4d961f10aca7f7978de61931f64f5cd3c432e1caf2579",
+  "actual_browser": {
+    "scope": "Real local Chromium with actual bundled exact-date Worker handling each response through synthetic signed test identity; verified retained byte origin, no WAN/live Access/deployment claim",
+    "source_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+    "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+    "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+    "browser_probes": {
+      "cusip:67066G104": {
+        "observed": 19223,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "4e9ca5605da59a6bbcff0d22993e0b3e091f8e20bee63e3c3437ed39687c64a0",
+        "page_plus_csv_ms": 237.95
+      },
+      "cusip:57636Q104": {
+        "observed": 12910,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "b90149e99bdbc280fa27abef9b92e489be8937aeb8263191dbdeb556465fd1a5",
+        "page_plus_csv_ms": 215.71
+      },
+      "cusip:88160R101": {
+        "observed": 11187,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "26968cb43cee2b80c01c64d359a6a673015bc5c5878e926c69ab225a213b28ce",
+        "page_plus_csv_ms": 218.14
+      },
+      "cusip:49271V100": {
+        "observed": 4446,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/4568/0001104659-26-102956.txt",
+        "page_csv_sha256": "a505a8d6e40df59e9383c675e00a1e9492cc43f66c2fbaf861b77fbff43fce58",
+        "page_plus_csv_ms": 152.41
+      },
+      "cusip:037833100": {
+        "observed": 16774,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-088075.txt",
+        "page_csv_sha256": "5d80755bfa66e8bd58e7b900bf5783a472278e860f6b71930da7cc68605ddcec",
+        "page_plus_csv_ms": 269.57
+      },
+      "cusip:78409V104": {
+        "observed": 9521,
+        "page_rows": 100,
+        "first_source_url": "https://www.sec.gov/Archives/edgar/data/2691/0000930413-26-002712.txt",
+        "page_csv_sha256": "a18f3fbb890f2fceb1d65589219875a3bcfd66e7c708c754c28cb2361dc104c9",
+        "page_plus_csv_ms": 167.72
+      }
+    },
+    "source_identity_conflict_groups": 2,
+    "chromium_version": "159.0.8154.112",
+    "anonymous_browser_denials": 2,
+    "csp_inline_script_blocked": true,
+    "security_headers": {
+      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer",
+      "cross-origin-resource-policy": "same-origin"
+    },
+    "KDP_full_export_rows": 4446,
+    "KDP_full_export_sha256": "0aa8d1f80c9f1accd7f8efc5d2c351ec9886890dc1e98a69b38147276cd8fc27",
+    "KDP_source_tuple_rows_exact": 4446,
+    "KDP_full_export_ms": 613.86,
+    "prior_cycle_notice_browser": {
+      "accession": "0001986156-26-000003",
+      "filing_date": "2026-05-18",
+      "report_period": "2025-06-30",
+      "report_type": "INSTITUTIONAL MANAGER NOTICE REPORT",
+      "disposition": "notice_no_ballot",
+      "as_filed_proposals": 0,
+      "annual_proposals": 0,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1986156/0001986156-26-000003.txt",
+      "source_raw_sha256": "1117bcccc40c057c11d7128603103639fbf8eb64d3966948f5297a645a26e25a",
+      "csv_sha256": "1d9ecfe1a2e0126870137a5e867aa3c9fdbe409d212a30f024099dfe9c75b447",
+      "note": "Notice has no ballot rows; no eligible or non-voted share quantity inferred."
+    },
+    "mobile_no_overflow": true,
+    "browser_errors": [],
+    "intentional_csp_console_errors": [
+      {
+        "type": "error",
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-odAyzyI/kUhhNwcTa6eJLDiEwSHyCaXIDImmkrMsD/0='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      }
+    ],
+    "blocked_unexpected_external_requests": [],
+    "range_responses": 35,
+    "range_bytes": 864156
+  },
+  "runtime": {
+    "scope": "Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim",
+    "bundle_sha256": "24f07b3efd4268175e864e0a928c78f320fc5649294295d24681314ad73debf1",
+    "production_compatibility_date": "2026-11-24",
+    "compatibility_date_tested": "2026-11-24",
+    "legacy_exact_response_parity": 10,
+    "flag_off_404": 2,
+    "invalid_signed_or_missing_denials": 24,
+    "authorized_static": 3,
+    "wrong_method_query_host_denials": 3,
+    "embedded_full_hashes": 17,
+    "NVDA_rows": 19223,
+    "KDP_rows": 4446,
+    "KDP_full_export_rows": 4446,
+    "KDP_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "local_first_page_ms": 31.84,
+    "local_first_page_plus_export_ms": 326.04,
+    "additional_exact_issuer_queries": [
+      {
+        "security_id": "cusip:037833100",
+        "source_label_prefix": "Apple Inc",
+        "observed_rows": 16774,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "69093f8f7dbdd4c8b599992b3b48b944cd9057269597859d8e55b62eb954b55d"
+      },
+      {
+        "security_id": "cusip:78409V104",
+        "source_label_prefix": "S&P Global",
+        "observed_rows": 9521,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "230edb2b098e25cd3fc16cd1bf3535d5cd70e752f50588a22a5e4cce8051ed68"
+      }
+    ],
+    "browserEvidence": {
+      "sha256": "a261b0e3634444591420917f77d057c08cf2c51b7240d15f362f2993811adf58",
+      "requests": 43,
+      "actual_worker_206": 35,
+      "anonymous_denials": 2
+    },
+    "origin_hops": 72,
+    "origin_206": 36,
+    "range_reads": 39,
+    "range_wall_times_ms": [
+      7.47,
+      6.9,
+      6.52,
+      6.57,
+      5.03,
+      6.02,
+      4.27,
+      4.59,
+      4.28,
+      6.47,
+      4.72,
+      6.13,
+      5.44,
+      5.43,
+      6.31,
+      29.65,
+      6.63,
+      4.51,
+      5.74,
+      10.7,
+      10.91,
+      7.06,
+      13.18,
+      8.05,
+      10.61,
+      6.13,
+      8.44,
+      13.74,
+      11.6,
+      10.75,
+      18.52,
+      7.25,
+      5.9,
+      8.12,
+      7.32,
+      5.38,
+      9.87,
+      9.35,
+      7.31
+    ],
+    "source_pin": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc"
+  },
+  "initial_run_control": "52129888575 / exact 9b20c6f1; verified steps and all independently read-back successor partition receipts preserved; no duplicate runner",
+  "deployment_performed": false,
+  "production_gate": "Independent Core QA/Security approval, account-specific no-spend deployment authority, actual signed host positive/negative, performance and rollback, final calendar cutoff."
+}
