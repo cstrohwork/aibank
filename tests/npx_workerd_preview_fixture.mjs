@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {createRangeClient,digest} from '../CapitalSignal/corpgov/range-client.mjs';
-const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24"]=process.argv.slice(2);
+const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24",additionalDir]=process.argv.slice(2);
 assert(miniflareEntry&&bundle&&data&&candidate&&template);
 const {Miniflare,Response:MFResponse}=await import(pathToFileURL(path.resolve(miniflareEntry)));
 const {PREVIEW_CANDIDATE:cfg}=await import(pathToFileURL(path.resolve(candidate)));
@@ -21,6 +22,15 @@ const proof=JSON.parse(await readFile(path.join(data,'identity-exact-scope-proof
 for(const e of proof.origin_ranges){
  const b=new Uint8Array(await readFile(path.join(data,'identity-ranges',e.asset+'.'+e.offset+'.'+e.bytes+'.range')));
  assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);
+}
+const additional=additionalDir?JSON.parse(await readFile(path.join(additionalDir,'additional-scope-proof.json'),'utf8')):null;
+if(additional){
+ assert.equal(additional.serving_index_sha256,pins.get('serving-index.json').sha256);
+ assert.deepEqual(additional.groups.map(g=>[g.security_id,g.rows]),[['cusip:037833100',16774],['cusip:78409V104',9521]]);
+ for(const e of additional.origin_ranges){
+   const b=new Uint8Array(await readFile(path.join(additionalDir,e.asset+'.'+e.offset+'.'+e.bytes+'.range')));
+   assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);
+ }
 }
 const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);
 const cert={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'local-fixture',alg:'RS256',use:'sig'};
@@ -94,5 +104,25 @@ try{
    assert.equal(r.total_observed_rows,4446);assert.equal(r.coverage.held_error_accessions,419);assert(r.rows.every(x=>x.security_id==='cusip:49271V100'&&x.source_url.startsWith('https://www.sec.gov/Archives/')&&/^[a-f0-9]{64}$/.test(x.source_raw_sha256)));full.push(...r.rows);
  }
  assert.equal(full.length,4446);const seq=sha(JSON.stringify(full));assert.equal(seq,'3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244');
- console.log(JSON.stringify({scope:'Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim',bundle_sha256:sha(await readFile(bundle)),production_compatibility_date:"2026-11-24",compatibility_date_tested:opts.compatibilityDate,legacy_exact_response_parity:after.length,flag_off_404:2,invalid_signed_or_missing_denials:negative,authorized_static:3,wrong_method_query_host_denials:3,embedded_full_hashes:17,NVDA_rows:nv.total_observed_rows,KDP_rows:kdp.total_observed_rows,KDP_full_export_rows:full.length,KDP_sequence_sha256:seq,local_first_page_ms:firstMs,local_first_page_plus_export_ms:Math.round((performance.now()-t)*100)/100,origin_hops:ev.origin.length,origin_206:ev.origin.filter(e=>e.status===206).length,range_reads:reads.length,range_wall_times_ms:reads.map(r=>r.ms),source_pin:idx.sha256},null,2));
+ const elapsedKDP=Math.round((performance.now()-t)*100)/100;
+ const extraResults=[];
+ if(additional){
+   const names=['Apple Inc','S&P Global'];
+   const stem='npx-range-proposals-security',root=JSON.parse(await readFile(path.join(data,'bootstrap',stem+'.root.json'),'utf8'));
+   const exactRange=(name,off,len)=>{const p=pieces.get(name).find(x=>x.o<=off&&x.o+x.b.length>=off+len);assert(p);return p.b.slice(off-p.o,off-p.o+len);};
+   for(const [i,g] of additional.groups.entries()){
+     const found=await client.search('security',names[i],50);assert(found.rows.some(x=>x.id===g.security_id));
+     const buck=root.buckets[sha(JSON.stringify([period,g.security_id])).slice(0,2)];
+     const bucket=exactRange(stem+'.directory.bin',buck.offset,buck.length);assert.equal(sha(bucket),buck.sha256);
+     const rawBucket=gunzipSync(bucket);assert.equal(sha(rawBucket),buck.raw_sha256);
+     const d=JSON.parse(rawBucket).find(x=>x.id===g.security_id&&x.period===period);assert.equal(d.count,g.rows);
+     const pg=d.pages[0],packed=exactRange(stem+'.bin',pg.offset,pg.length);assert.equal(sha(packed),pg.sha256);
+     const raw=gunzipSync(packed);assert.equal(sha(raw),pg.raw_sha256);assert.equal(sha(raw),g.first_raw_page_sha256);
+     const expected=JSON.parse(raw).map(x=>{delete x.category;delete x.topic_memberships;return x;});
+     const r=await client.query({kind,period,security:g.security_id,limit:100,offset:0});
+     assert.equal(r.total_observed_rows,g.rows);assert.equal(r.coverage.held_error_accessions,419);assert.deepEqual(r.rows,expected);
+     extraResults.push({security_id:g.security_id,source_label_prefix:names[i],observed_rows:r.total_observed_rows,exact_first_page_rows:r.rows.length,first_page_response_sha256:sha(JSON.stringify(r.rows))});
+   }
+ }
+ console.log(JSON.stringify({scope:'Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim',bundle_sha256:sha(await readFile(bundle)),production_compatibility_date:"2026-11-24",compatibility_date_tested:opts.compatibilityDate,legacy_exact_response_parity:after.length,flag_off_404:2,invalid_signed_or_missing_denials:negative,authorized_static:3,wrong_method_query_host_denials:3,embedded_full_hashes:17,NVDA_rows:nv.total_observed_rows,KDP_rows:kdp.total_observed_rows,KDP_full_export_rows:full.length,KDP_sequence_sha256:seq,local_first_page_ms:firstMs,local_first_page_plus_export_ms:elapsedKDP,additional_exact_issuer_queries:extraResults,origin_hops:ev.origin.length,origin_206:ev.origin.filter(e=>e.status===206).length,range_reads:reads.length,range_wall_times_ms:reads.map(r=>r.ms),source_pin:idx.sha256},null,2));
 }finally{await mf.dispose();}

@@ -1,0 +1,240 @@
+{
+  "scope": "Actual exact production compatibility date local bundled workerd tests; previous runtime limit resolved, existing main template refreshed read-only. No real Cloudflare hosting/account/identity, CPU, quota or WAN acceptance or deployment.",
+  "source_main_commit": "f05182a3c1aeaea956893d98224cc4fa11b7558b",
+  "current_worker_git_blob": "c8d92dafed9d74997cffae572f72a27a855eb76f",
+  "current_dashboard_template_git_blob": "83c441d87a84670fe86a60bcfc5e01a400e1df2a",
+  "old_template_git_blob": "cfc3648b4411ef46b45c811090bfed2df46347c4",
+  "archive_state_git_blob": "4b5f11f8fa5277734be8f89b0ec789157f88964b",
+  "all_eight_calendar_catalogue_pins_unchanged": true,
+  "initial_action_run_52129888575": {
+    "head_sha": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "job_id": 161193985906,
+    "conclusion": "success",
+    "all_steps_read": "success",
+    "prior_independent_partition_readbacks_unchanged": true
+  },
+  "predecessor_branch_head": "c7bb8efd88c5d33fdaa3b55af807d516b4808831",
+  "previous_five_serving_runs_terminal": true,
+  "runtime_package": {
+    "name": "@cloudflare/workerd-linux-64",
+    "version": "1.20261223.1",
+    "engines": {
+      "node": ">=16"
+    },
+    "dependencies": null,
+    "optionalDependencies": null,
+    "integrity": "sha512-zJVTrFy0KpVYHv3nxiOwHVgHs6a47PFPh2IFoQYDSHKVdqBmWQHYQl4ZSvDaEia0oR/Ek4Av8YTIZRRatn5HXA==",
+    "tarball": "https://registry.npmjs.org/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20261223.1.tgz",
+    "archive_bytes": 51465345,
+    "archive_sha256": "b0504de2040bb5abfd552f88cfb60b7965bf5aef67dd013202c39aa7054e9285",
+    "binary_bytes": 154501536,
+    "binary_sha256": "1ef2731e06447efbfe99a55f3d7e175d57136803ef4a49d203caa3c776809bf6",
+    "workerd_version_stdout": "workerd 2026-12-23\nv8 16.1.169.4",
+    "public_registry_integrity_verified": true
+  },
+  "miniflare_version": "4.20260515.0",
+  "runtime_override": "MINIFLARE_WORKERD_PATH exact binary, installed wrapper unchanged",
+  "wrangler_version": "4.92.0",
+  "old_bundle_exact_date_proof": {
+    "scope": "Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim",
+    "bundle_sha256": "903474cfddf030ccd2c0cefb60a09478b75bc7fee0eb1c7727146942a0026a9a",
+    "production_compatibility_date": "2026-11-24",
+    "compatibility_date_tested": "2026-11-24",
+    "legacy_exact_response_parity": 10,
+    "flag_off_404": 2,
+    "invalid_signed_or_missing_denials": 24,
+    "authorized_static": 3,
+    "wrong_method_query_host_denials": 3,
+    "embedded_full_hashes": 17,
+    "NVDA_rows": 19223,
+    "KDP_rows": 4446,
+    "KDP_full_export_rows": 4446,
+    "KDP_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "local_first_page_ms": 17.41,
+    "local_first_page_plus_export_ms": 252.64,
+    "origin_hops": 18,
+    "origin_206": 9,
+    "range_reads": 31,
+    "range_wall_times_ms": [
+      5.27,
+      4.58,
+      5.74,
+      6.58,
+      4.42,
+      4.64,
+      3.3,
+      4.05,
+      4.1,
+      3.35,
+      4.38,
+      3.87,
+      3.41,
+      4.52,
+      5.46,
+      44.52,
+      7.36,
+      10.28,
+      5.74,
+      10.53,
+      9.13,
+      6.06,
+      7.38,
+      6.32,
+      7.45,
+      4.48,
+      4.54,
+      7.52,
+      8.65,
+      7.18,
+      6.47
+    ],
+    "source_pin": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc"
+  },
+  "current_fixture": {
+    "scope": "local fixture only, not a deploy or consent; flag defaults off",
+    "source_pins": {
+      "worker.mjs": [
+        "git",
+        "c8d92dafed9d74997cffae572f72a27a855eb76f"
+      ],
+      "dashboard-template.mjs": [
+        "git",
+        "83c441d87a84670fe86a60bcfc5e01a400e1df2a"
+      ],
+      "preview-candidate.mjs": [
+        "sha256",
+        "0ffc8e9c06b8f913a8d3a8a5180ce708f971a03df4e8898297cd8b38143896e8"
+      ],
+      "hosted-preview-router.mjs": [
+        "git",
+        "b24c6b71a8b676b9d65c4ba2b0edcd75535a4e47"
+      ],
+      "range-client.mjs": [
+        "git",
+        "d4c8ddc3e3104d7f3b0b2d26d7255c24f27a67be"
+      ],
+      "range-relay.mjs": [
+        "git",
+        "f092ca9d5e2665f7becfe69d9896884654933081"
+      ]
+    },
+    "fixture_files": {
+      "dashboard-template.mjs": {
+        "bytes": 75718,
+        "sha256": "c1cc8c158508b5f4c4fbb876005ce1196ddc30a83fc5cc0a40a9e9333909b4cf"
+      },
+      "hosted-preview-router.mjs": {
+        "bytes": 3736,
+        "sha256": "56698fe2cd03f9e61bbba4bfd683875df22526911be11a665978a8146b84f08d"
+      },
+      "preview-candidate.mjs": {
+        "bytes": 3045230,
+        "sha256": "0ffc8e9c06b8f913a8d3a8a5180ce708f971a03df4e8898297cd8b38143896e8"
+      },
+      "range-client.mjs": {
+        "bytes": 16633,
+        "sha256": "22bf5aefaf0f6e972fec99e648523a95eec33afbbd55002f1ad51c3e9bef671f"
+      },
+      "range-relay.mjs": {
+        "bytes": 7427,
+        "sha256": "a15023521a164d552c97c8962b870892528eb86c3535a41d4cc0bb12bd79f2fa"
+      },
+      "worker.mjs": {
+        "bytes": 5502,
+        "sha256": "689507e110f44e466be9ae04e279819ffb7a746612c2367c4cefc6dac3b51a7b"
+      },
+      "wrangler.toml": {
+        "bytes": 133,
+        "sha256": "f602bc96ca307c5ba064e2bacc1fc530b324f44af9b84895c732d1b38e39b899"
+      }
+    }
+  },
+  "current_bundle_bytes": 3134447,
+  "current_bundle_gzip_bytes_local": 1729477,
+  "current_wrangler_reported_gzip_KiB": 1681.05,
+  "current_dry_run_completed": true,
+  "current_exact_date_proof": {
+    "scope": "Actual local bundled workerd through Miniflare; synthetic signed identity/cert and investor upstream; existing retained exact immutable N-PX range bytes; no external network, hosted latency, quota or release claim",
+    "bundle_sha256": "24f07b3efd4268175e864e0a928c78f320fc5649294295d24681314ad73debf1",
+    "production_compatibility_date": "2026-11-24",
+    "compatibility_date_tested": "2026-11-24",
+    "legacy_exact_response_parity": 10,
+    "flag_off_404": 2,
+    "invalid_signed_or_missing_denials": 24,
+    "authorized_static": 3,
+    "wrong_method_query_host_denials": 3,
+    "embedded_full_hashes": 17,
+    "NVDA_rows": 19223,
+    "KDP_rows": 4446,
+    "KDP_full_export_rows": 4446,
+    "KDP_sequence_sha256": "3c9e80df895cacb8a8f234612857b0680fa0549eb9b991f6f9e4e0fc424ea244",
+    "local_first_page_ms": 24.98,
+    "local_first_page_plus_export_ms": 295.54,
+    "additional_exact_issuer_queries": [
+      {
+        "security_id": "cusip:037833100",
+        "source_label_prefix": "Apple Inc",
+        "observed_rows": 16774,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "69093f8f7dbdd4c8b599992b3b48b944cd9057269597859d8e55b62eb954b55d"
+      },
+      {
+        "security_id": "cusip:78409V104",
+        "source_label_prefix": "S&P Global",
+        "observed_rows": 9521,
+        "exact_first_page_rows": 100,
+        "first_page_response_sha256": "230edb2b098e25cd3fc16cd1bf3535d5cd70e752f50588a22a5e4cce8051ed68"
+      }
+    ],
+    "origin_hops": 26,
+    "origin_206": 13,
+    "range_reads": 39,
+    "range_wall_times_ms": [
+      4.64,
+      4.38,
+      4.41,
+      3.77,
+      4.59,
+      5.9,
+      3.77,
+      4.11,
+      5.28,
+      6.07,
+      4.61,
+      6.55,
+      6.64,
+      5.09,
+      5.19,
+      29.17,
+      5.73,
+      4.25,
+      5.63,
+      9.86,
+      10.01,
+      6.31,
+      9.34,
+      7.24,
+      7.03,
+      6.19,
+      5.66,
+      7.75,
+      8.57,
+      9.01,
+      16.84,
+      6.31,
+      5,
+      5.77,
+      5.8,
+      4.52,
+      4.64,
+      6.52,
+      8.41
+    ],
+    "source_pin": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc"
+  },
+  "independent_additional_scope_proof_sha256": "1c169655ca38a4c0a43489d5378942af1f5be636b5d2da1c9817d35432bb8790",
+  "additional_issuer_rows_provenance_matched": 26295,
+  "negative_builder_pin_and_output_cases": 4,
+  "deployment_performed": false,
+  "release_gate": "Independent Core QA/Security exact reviewed source merge/release authority; account-specific zero-spend/CPU/quota, real authenticated hosted browser, unauthorized negative, source link/export/rollback and measured WAN performance; final calendar reconciliation after last intake."
+}

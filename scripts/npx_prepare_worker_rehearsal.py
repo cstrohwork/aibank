@@ -3,7 +3,7 @@
 Never deploys, writes shared paths, retrieves identity credentials or modifies
 an existing directory. Re-review is required if any pinned source changes.
 """
-import argparse,hashlib,json
+import argparse,hashlib,json,re
 from pathlib import Path
 
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -26,9 +26,15 @@ IMPORTS='''import {makeNpxPreviewRouter,isNpxPreviewPath} from "./hosted-preview
 import {PREVIEW_CANDIDATE} from "./preview-candidate.mjs";
 '''
 CONFIG='name = "npx-isolated-local-rehearsal"\nmain = "worker.mjs"\ncompatibility_date = "2026-11-24"\nworkers_dev = false\npreview_urls = false\n'
-def prepare(worker,template,candidate,source,out):
-    files={n:Path(f).read_bytes() for n,f in zip(PINS,(worker,template,candidate))}
-    for n,(kind,pin) in PINS.items():
+def prepare(worker,template,candidate,source,out,template_git_sha=None):
+    pins=dict(PINS)
+    # The sole dashboard writer may refresh the template. Use only an explicitly
+    # independently read current Git blob; never silently refresh reviewed bytes.
+    if template_git_sha is not None:
+        if not re.fullmatch(r"[a-f0-9]{40}",template_git_sha):raise ValueError('invalid explicit template Git blob pin')
+        pins['dashboard-template.mjs']=('git',template_git_sha)
+    files={n:Path(f).read_bytes() for n,f in zip(pins,(worker,template,candidate))}
+    for n,(kind,pin) in pins.items():
         if (git_blob(files[n]) if kind=='git' else sha(files[n]))!=pin:raise ValueError('source pin mismatch '+n)
     for n,pin in ROUTER_PINS.items():
         files[n]=(Path(source)/n).read_bytes()
@@ -40,8 +46,9 @@ def prepare(worker,template,candidate,source,out):
     d=Path(out);d.mkdir(exist_ok=False)
     for n,b in files.items():
         with (d/n).open('xb') as f:f.write(b)
-    return {'scope':'local fixture only, not a deploy or consent; flag defaults off','source_pins':{**PINS,**{n:('git',pin) for n,pin in ROUTER_PINS.items()}},'fixture_files':{n:{'bytes':len(b),'sha256':sha(b)} for n,b in sorted(files.items())}}
+    return {'scope':'local fixture only, not a deploy or consent; flag defaults off','source_pins':{**pins,**{n:('git',pin) for n,pin in ROUTER_PINS.items()}},'fixture_files':{n:{'bytes':len(b),'sha256':sha(b)} for n,b in sorted(files.items())}}
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('worker','template','candidate','source','out'):p.add_argument('--'+n,type=Path,required=True)
+    p.add_argument('--template-git-sha',help='Explicit independently verified current dashboard-template Git blob; default retains original reviewed pin')
     print(json.dumps(prepare(**vars(p.parse_args())),indent=2))
