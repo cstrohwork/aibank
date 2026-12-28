@@ -42,5 +42,21 @@ class SecWorkflowBudgetTests(unittest.TestCase):
         self.assertRegex(text, r"(?m)^\s*- name: Dispatch recovery after every run outcome\n\s*if: always\(\)$")
         self.assertLess(text.index("id: evidence"), text.index("id: rebuild"))
 
+    def test_catalogue_is_committed_with_acquisition_before_derived_rebuild(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        evidence = text.split("id: evidence", 1)[1].split("id: rebuild", 1)[0]
+        stage = next(line.strip() for line in evidence.splitlines()
+                     if line.strip().startswith("git add "))
+        paths = set(stage.split()[2:])
+        self.assertEqual(paths, {
+            "CapitalSignal/data/history/archive_state.json.gz",
+            "CapitalSignal/data/history/status.json",
+            "CapitalSignal/data/history/normalized/",
+            "CapitalSignal/data/history/catalogue/",
+        })
+        self.assertLess(evidence.index(stage), evidence.index("git commit"))
+        self.assertLess(evidence.index("git commit"), evidence.index("git push"))
+
+
 if __name__ == "__main__":
     unittest.main()
