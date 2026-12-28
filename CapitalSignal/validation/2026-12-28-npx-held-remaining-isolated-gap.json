@@ -1,0 +1,58 @@
+{
+  "scope": "One previously captured isolated gap hold, not in shared archive. All rows remain review-only. Independent direct XML/SQL/Decimal replay.",
+  "accession": "0001085146-26-000365",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1975417/0001085146-26-000365.txt",
+  "source_sha256": "3deeed2888cb5818ae4200f6045a7aa3fe230baca3f602456c9499c6bd6cf20a",
+  "source_bytes": 133183,
+  "source_asset_sha256": "f3cd30eabcb063f8ba30984f950be0752c3ad596f8b899e4df0eaa61c439abd2",
+  "gap_receipt_sha256": "4f56a33f5023b89ac862ac7e34635e215030694760485019dab75e3284edb59e",
+  "shared_archive_git": "1dee38a55f06795a8a6383547141d6b2a5516ffd",
+  "shared_archive_contains_accession": false,
+  "ledger_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "source_identity": {
+    "accession": "0001085146-26-000365",
+    "cik": "0001975417",
+    "form": "N-PX",
+    "filing_date": "2026-04-22",
+    "source_report_period": "2025-06-30",
+    "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+    "amendment_type": null,
+    "source_identity_witness": {
+      "sec_header_cik": "0001975417",
+      "cover_cik_as_filed": "0001975417",
+      "archive_cik": "0001975417",
+      "leading_zero_normalized": false
+    }
+  },
+  "first_strict_error": "split shares do not reconcile with proposal shares (source row 106, reported 625.42392, split sum 625.4239)",
+  "counts": {
+    "review_topics": 189,
+    "review_series": 0,
+    "review_manager_tokens": 0,
+    "review_rows": 189,
+    "review_splits": 189,
+    "strict_row_pass": 188,
+    "strict_row_rejected": 1
+  },
+  "quantity_conflicts": [
+    {
+      "source_ordinal": 106,
+      "issuer": "Realty Income Corporation",
+      "cusip": "756109104",
+      "reported": "625.42392",
+      "split_sum": "625.4239",
+      "raw_splits": [
+        {
+          "howVoted": "FOR",
+          "sharesVoted": "625.4239",
+          "managementRecommendation": "FOR"
+        }
+      ]
+    }
+  ],
+  "sqlite_sha256": "3d0d36a4b39a4e0556fc7f66dd3283f7e4a586739e18bebb63ff0de6e26ef833",
+  "sqlite_bytes": 241664,
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "integrity_and_foreign_keys": "pass"
+}

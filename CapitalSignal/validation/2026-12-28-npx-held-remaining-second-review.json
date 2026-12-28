@@ -1,0 +1,275 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "1dee38a55f06795a8a6383547141d6b2a5516ffd",
+  "prior_review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+  "prior_review_sha256s": [
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 189,
+  "combined_distinct_reviewed_accessions": 193,
+  "still_unreviewed_accessions": 226,
+  "main_archive_sha256": "808c33a14efaf35dc6173967f5666f111546aa854ba4ef1d583f0612bddffe8a",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 4,
+  "not_in_this_sidecar": 415,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001104659-26-101180",
+      "raw_bytes": 61328764,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001135428-26-000181",
+      "raw_bytes": 103673487,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-368283",
+      "raw_bytes": 36191265,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-368284",
+      "raw_bytes": 94418434,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-368290",
+      "raw_bytes": 92850166,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-376108",
+      "raw_bytes": 51109616,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-376365",
+      "raw_bytes": 65226900,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-376630",
+      "raw_bytes": 92198443,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-376631",
+      "raw_bytes": 73436035,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001398344-26-016196",
+      "raw_bytes": 29735726,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001398344-26-016205",
+      "raw_bytes": 21914900,
+      "reason": "whole original exceeds remaining total raw budget"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130",
+      "bytes": 92160000
+    },
+    {
+      "sha256": "7099e712af0ea39fe717e808829f489a511965b79de760601c20637d97383035",
+      "bytes": 53166080
+    },
+    {
+      "sha256": "96dbf33fba890c47d754a2c241121b40f77460abd73cefd9105a99def6b9e7ce",
+      "bytes": 56432640
+    }
+  ],
+  "source_raw_total_bytes": 52156985,
+  "table_counts": {
+    "review_filings": 4,
+    "review_rows": 53556,
+    "review_splits": 53613,
+    "review_topics": 54924,
+    "review_series": 53556,
+    "review_manager_tokens": 32135
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 53469,
+    "splits": 53613,
+    "topics": 54924,
+    "series": 53556,
+    "scoped_manager_tokens": 32135,
+    "strict_row_rejected": 87
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 53007,
+    "zero_voted": 158,
+    "missing_vote_detail": 13,
+    "numeric_mismatch": 87,
+    "unresolved_direction": 291
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 87
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 4
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 192,
+      "strict_row_pass_only": 192,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 60,
+      "strict_row_pass_only": 60,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 61669376,
+  "sqlite_sha256": "efd3152ba8bfdf38ed41004160efa323e5db495140caf82b5282d6879b3fc36e",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001193125-26-375638",
+      "cik": "0001659326",
+      "filer_name": "JPMORGAN TRUST IV",
+      "form": "N-PX/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1659326/0001193125-26-375638.txt",
+      "source_sha256": "f4ba932e3c9bc1293eda64471535738fe8fecdc8d6236448f07c6e491a6a9e7f",
+      "asset_sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130",
+      "source_bytes": 10879793,
+      "filing_date": "2026-08-31",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001659326",
+        "cover_cik_as_filed": "0001659326",
+        "archive_cik": "0001659326",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": "RESTATEMENT",
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1651, reported 347658, split sum 695316)",
+      "source_rows": 11683,
+      "counts": {
+        "strict_row_pass": 11661,
+        "splits": 11709,
+        "topics": 12307,
+        "series": 11683,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 22
+      },
+      "ordered_source_row_sha256": "53246b0af232d5fc4a8376e7770a75c5bdee4bbb26a39d216740f6972387d17f",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-376346",
+      "cik": "0000763852",
+      "filer_name": "JPMORGAN TRUST II",
+      "form": "N-PX/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/763852/0001193125-26-376346.txt",
+      "source_sha256": "60cd0275edc733f878f9e5bfeba09c4d34c110374ac862a3c5840624d8739938",
+      "asset_sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130",
+      "source_bytes": 16711913,
+      "filing_date": "2026-08-31",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000763852",
+        "cover_cik_as_filed": "0000763852",
+        "archive_cik": "0000763852",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": "RESTATEMENT",
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2607, reported 20930, split sum 83720)",
+      "source_rows": 17993,
+      "counts": {
+        "strict_row_pass": 17971,
+        "splits": 18017,
+        "topics": 18264,
+        "series": 17993,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 22
+      },
+      "ordered_source_row_sha256": "20c5e4f05a3df58619e02e304ebf697ba2f1517668a66d1578d67b4566e4baa4",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-376958",
+      "cik": "0001557794",
+      "filer_name": "Blackstone Alternative Investment Funds",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1557794/0001193125-26-376958.txt",
+      "source_sha256": "bc0616f845429f722051f741d3ce03a2ea88de406430d3e4edc4be46552fbfc3",
+      "asset_sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130",
+      "source_bytes": 14318281,
+      "filing_date": "2026-08-31",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001557794",
+        "cover_cik_as_filed": "0001557794",
+        "archive_cik": "0001557794",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1815, reported 100, split sum 200)",
+      "source_rows": 14778,
+      "counts": {
+        "strict_row_pass": 14740,
+        "splits": 14796,
+        "topics": 14991,
+        "series": 14778,
+        "scoped_manager_tokens": 1224,
+        "strict_row_rejected": 38
+      },
+      "ordered_source_row_sha256": "57e0a6ce5eb7b7f0d2faf9c84cd6eda88bae993059fc9dc3a6f3543f45435354",
+      "admitted": 0
+    },
+    {
+      "accession": "0001438934-26-002567",
+      "cik": "0001141819",
+      "filer_name": "TRUST FOR PROFESSIONAL MANAGERS",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1141819/0001438934-26-002567.txt",
+      "source_sha256": "0221e29ab0cc565cbd7c4a5ce42f82cff40c5c181120bb5221d1cb6e912fe352",
+      "asset_sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130",
+      "source_bytes": 10246998,
+      "filing_date": "2026-08-31",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001141819",
+        "cover_cik_as_filed": "0001141819",
+        "archive_cik": "0001141819",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2640, reported 26829, split sum 71544)",
+      "source_rows": 9102,
+      "counts": {
+        "strict_row_pass": 9097,
+        "splits": 9091,
+        "topics": 9362,
+        "series": 9102,
+        "scoped_manager_tokens": 30911,
+        "strict_row_rejected": 5
+      },
+      "ordered_source_row_sha256": "46d7c9926ce7022cf84f611e145bbe3d12cf1f3c5b022b6af35185a8ea1a3f33",
+      "admitted": 0
+    }
+  ]
+}
