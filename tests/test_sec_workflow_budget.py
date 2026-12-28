@@ -57,6 +57,20 @@ class SecWorkflowBudgetTests(unittest.TestCase):
         self.assertLess(evidence.index(stage), evidence.index("git commit"))
         self.assertLess(evidence.index("git commit"), evidence.index("git push"))
 
+    def test_checkpoint_artifact_retains_catalogue_before_release(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        checkpoint = text.split("- name: Retain a recoverable checkpoint before publication", 1)[1].split("- name: Publish new raw submission shards", 1)[0]
+        artifact_paths = checkpoint.split("path: |", 1)[1].split("retention-days:", 1)[0]
+        self.assertEqual(set(artifact_paths.split()), {
+            "CapitalSignal/data/history/archive_state.json.gz",
+            "CapitalSignal/data/history/status.json",
+            "CapitalSignal/data/history/raw/",
+            "CapitalSignal/data/history/normalized/",
+            "CapitalSignal/data/history/catalogue/",
+        })
+        self.assertLess(text.index("id: archive"), text.index("name: sec-history-checkpoint"))
+        self.assertLess(text.index("name: sec-history-checkpoint"), text.index("id: release"))
+
 
 if __name__ == "__main__":
     unittest.main()
