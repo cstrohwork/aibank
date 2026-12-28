@@ -31,5 +31,16 @@ class SecWorkflowBudgetTests(unittest.TestCase):
         self.assertIn("sec-worker-recovery.yml/dispatches", text)
 
 
+    def test_failed_acquisition_retains_raw_but_defers_derived_rebuild(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        conditions = dict(re.findall(r"(?m)^\s*id: (\w+)\n\s*if: (.+)$", text))
+        self.assertEqual(conditions["release"], "always() && steps.archive.outcome != 'skipped'")
+        self.assertEqual(conditions["evidence"], "always() && steps.archive.outcome != 'skipped' && steps.release.outcome == 'success'")
+        self.assertEqual(conditions["rebuild"], "always() && steps.archive.outcome == 'success' && steps.release.outcome == 'success' && steps.evidence.outcome == 'success'")
+        self.assertEqual(conditions["persist"], "always() && steps.rebuild.outcome == 'success'")
+        self.assertRegex(text, r"(?m)^\s*- name: Retain a recoverable checkpoint before publication\n\s*if: always\(\) && steps.archive.outcome != 'skipped'$")
+        self.assertRegex(text, r"(?m)^\s*- name: Dispatch recovery after every run outcome\n\s*if: always\(\)$")
+        self.assertLess(text.index("id: evidence"), text.index("id: rebuild"))
+
 if __name__ == "__main__":
     unittest.main()
