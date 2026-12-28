@@ -79,6 +79,16 @@ CREATE INDEX IF NOT EXISTS filings_by_reporter ON filings(reporter_id, report_da
 
 -- An ambiguous same-day sequence after the latest clear baseline is withheld.
 -- Older records stay queryable in filings and the original holdings tables.
+-- Bare source reporter IDs may be observed under distinct legal registrants.
+-- The raw observations remain in filings. No continuity or parent link is inferred.
+CREATE OR REPLACE VIEW fund_reporter_registrant_conflicts AS
+SELECT reporter_id, count(DISTINCT registrant_id) AS registrant_count,
+       count(*) AS observed_accessions
+FROM filings
+WHERE family = 'fund'
+GROUP BY reporter_id
+HAVING count(DISTINCT registrant_id) > 1;
+
 CREATE OR REPLACE VIEW ownership_revision_status AS
 /* ownership revision query */;
 

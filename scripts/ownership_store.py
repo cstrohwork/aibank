@@ -40,13 +40,14 @@ def candidate_digest(db):
 
 def revision_query(*, filed_through=False, family="firm"):
     query = Path(__file__).with_name("ownership_revision.sql").read_text()
-    clause = ""
+    availability = ""
+    scope = ""
     if filed_through:
         if family not in {"firm", "fund"}:
             raise ValueError("expected a firm or fund filing family")
-        clause = f"""WHERE family = '{family}' AND filing_date <= ?
-                    AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
-    return query.replace("/* filing cutoff */", clause)
+        availability = f"WHERE family = '{family}' AND filing_date <= ?"
+        scope = "WHERE report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"
+    return query.replace("/* filing availability */", availability).replace("/* filing scope */", scope)
 
 
 def open_store(path, *, read_only=False):
