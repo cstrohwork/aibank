@@ -175,12 +175,12 @@ class ReviewGenerationTests(unittest.TestCase):
         import copy
         import textwrap
         workflow = (pathlib.Path(__file__).resolve().parents[1] /
-                    ".github/workflows/publish-fundamentals-read-model.yml").read_text()
-        start = workflow.index("          generation_fields = ")
-        end = workflow.index("          transport_keys = ", start)
+                    "scripts/verify_fundamentals_rejected_generation.py").read_text()
+        start = workflow.index("generation_fields = ")
+        end = workflow.index("transport_keys = ", start)
         gate = compile(textwrap.dedent(workflow[start:end]), "<generation gate>", "exec")
-        parser_start = workflow.index("          def strict_json(data):")
-        parser_end = workflow.index("          original, candidate = ", parser_start)
+        parser_start = workflow.index("def strict_json(data):")
+        parser_end = workflow.index("original, candidate = ", parser_start)
         parser = {"json": json}
         exec(compile(textwrap.dedent(workflow[parser_start:parser_end]),
                      "<retention JSON parser>", "exec"), parser)
@@ -240,8 +240,8 @@ class ReviewGenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "review coverage differs"):
             verify(mutated, mutated, current)
 
-        start = workflow.index("          require(same_json(sql_manifest['database'],")
-        end = workflow.index("          receipt = ", start)
+        start = workflow.index("require(same_json(sql_manifest['database'],")
+        end = workflow.index("receipt = ", start)
         package_gate = compile(textwrap.dedent(workflow[start:end]), "<package gate>", "exec")
         identity = {k:v for k,v in snapshot.items() if k not in ("published_at", "previous_database")}
         pin = "d" * 64
@@ -266,14 +266,14 @@ class ReviewGenerationTests(unittest.TestCase):
         import textwrap
         self.build()
         workflow = (pathlib.Path(__file__).resolve().parents[1] /
-                    ".github/workflows/publish-fundamentals-read-model.yml").read_text()
-        start = workflow.index("          transport_keys = ")
-        end = workflow.index("          review_total = ", start)
+                    "scripts/verify_fundamentals_rejected_generation.py").read_text()
+        start = workflow.index("transport_keys = ")
+        end = workflow.index("review_total = ", start)
         gate = compile(textwrap.dedent(workflow[start:end]), "<retention gate>", "exec")
         raw = self.source / "manifest.json"
         review = self.target
-        parser_start = workflow.index("          def strict_json(data):")
-        parser_end = workflow.index("          original, candidate = ", parser_start)
+        parser_start = workflow.index("def strict_json(data):")
+        parser_end = workflow.index("original, candidate = ", parser_start)
         parser = {"json": json}
         exec(compile(textwrap.dedent(workflow[parser_start:parser_end]),
                      "<retention JSON parser>", "exec"), parser)
@@ -363,12 +363,26 @@ class ReviewGenerationTests(unittest.TestCase):
         self.assertEqual(paths, [
             "path: ${{ runner.temp }}/fundamentals-rejected-retention/receipt.json"])
         self.assertNotIn("path: |", uploads[0])
-        self.assertIn("'payload_retention':'runner_local_only'", workflow)
-        self.assertIn("'publication_allowed':False", workflow)
-        self.assertIn("'sql_part_count':len(sql_manifest['parts'])", workflow)
-        self.assertNotIn("'sql_parts':sql_manifest['parts']", workflow)
-        self.assertIn("require(scratch_bytes <= budget", workflow)
+        verifier = (pathlib.Path(__file__).resolve().parents[1] /
+                    "scripts/verify_fundamentals_rejected_generation.py").read_text()
+        self.assertIn("'payload_retention':'runner_local_only'", verifier)
+        self.assertIn("'publication_allowed':False", verifier)
+        self.assertIn("'sql_part_count':len(sql_manifest['parts'])", verifier)
+        self.assertNotIn("'sql_parts':sql_manifest['parts']", verifier)
+        self.assertIn("require(scratch_bytes <= budget", verifier)
         self.assertIn("steps.review.outputs.ready == 'true'", uploads[0])
+        rehearsal = workflow.split("  verify-full-rejected-candidate:", 1)[1]
+        self.assertIn("github.event.pull_request.number == 420", rehearsal)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", rehearsal)
+        self.assertIn("contents: read", rehearsal)
+        self.assertIn("persist-credentials: false", rehearsal)
+        self.assertIn("verify_fundamentals_rejected_generation.py", rehearsal)
+        self.assertNotIn("contents: write", rehearsal)
+        self.assertNotIn("actions/upload-artifact", rehearsal)
+        self.assertNotIn("publish_fundamentals_database.py", rehearsal)
+        self.assertNotIn("git push", rehearsal)
+        self.assertIn("if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run'", workflow)
+
 
 
 class SQLPackageRestorationTests(unittest.TestCase):
