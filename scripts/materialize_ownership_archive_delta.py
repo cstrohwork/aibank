@@ -170,7 +170,7 @@ def raw_positions(raw, form, family):
             if position.tag.rsplit("}", 1)[-1].lower() in ("invstorsec", "investmentorsecurity")]
 
 
-def exact_positions(raw, doc, family, *, denomination_evidence=None):
+def exact_positions(raw, doc, family, *, denomination_evidence=None, manager_references=None):
     mismatch = "source position differs from canonical normalization"
     positions = raw_positions(raw, doc["form"], family)
     if len(positions) != len(doc["holdings"]):
@@ -182,6 +182,11 @@ def exact_positions(raw, doc, family, *, denomination_evidence=None):
     for ordinal, (position, row) in enumerate(zip(positions, doc["holdings"], strict=True), 1):
         if verify_position_identity(position, row, family, ordinal):
             recovered.append(ordinal)
+        if family == "firm" and manager_references is not None:
+            references = [node.text or "" for node in position.iter()
+                          if node.tag.rsplit("}", 1)[-1].lower() == "othermanager"]
+            if references:
+                manager_references.append({"source_row": ordinal, "raw_manager_literals": references})
         if family == "fund":
             evidence = reported_fund_denomination(position, row, ordinal)
             if evidence is not None and denomination_evidence is not None:
@@ -210,7 +215,7 @@ def exact_positions(raw, doc, family, *, denomination_evidence=None):
     return len(positions), total, adjusted, recovered
 
 
-def verify_firm_cover(raw, form, source_rows, source_usd):
+def verify_firm_cover(raw, form, source_rows, source_usd, *, manager_references=()):
     covers = [ElementTree.fromstring(xml) for kind, xml in documents(raw) if kind == form]
 
     def cover_literal(path):
@@ -222,15 +227,22 @@ def verify_firm_cover(raw, form, source_rows, source_usd):
     declared_rows = cover_literal("./{*}formData/{*}summaryPage/{*}tableEntryTotal")
     declared_usd = cover_literal("./{*}formData/{*}summaryPage/{*}tableValueTotal")
     reasons = []
-    if report != "13F HOLDINGS REPORT" or not re.fullmatch(r"0+", managers or ""):
+    manager_declarations = covers[0].findall(".//{*}otherManager2") if len(covers) == 1 else []
+    if report != "13F HOLDINGS REPORT" or not re.fullmatch(r"0+", managers or "") or manager_declarations:
         reasons.append("scope_not_standalone_full_report")
+    if manager_references:
+        # The archive admits a complete filing for revision resolution. Removing
+        # only these ordinals would make an incomplete restatement look complete.
+        reasons.append("source_position_manager_reference_requires_review")
     if not re.fullmatch(r"[0-9]+", declared_rows or "") or Decimal(declared_rows) != source_rows:
         reasons.append("cover_count_mismatch")
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", declared_usd or "") or Decimal(declared_usd) != source_usd:
         reasons.append("cover_value_mismatch")
     proof = {"report_type": report, "other_included_managers_count": managers,
              "cover_entry_total": declared_rows, "cover_value_total_usd": declared_usd,
-             "source_table_rows": source_rows, "source_table_value_usd": str(source_usd), "hold_reasons": reasons}
+             "source_table_rows": source_rows, "source_table_value_usd": str(source_usd),
+             "source_manager_declaration_count": len(manager_declarations),
+             "source_manager_reference_positions": list(manager_references), "hold_reasons": reasons}
     if reasons:
         raise FirmCoverHold(proof)
     return proof
@@ -285,10 +297,12 @@ def source_document(archive, record, evidence, normalizer_root, floor, *, denomi
         raise ValueError("verified filing and portfolio dates are required")
     if evidence["family"] == "firm" and doc["report_date"] < "2023-03-31":
         raise ValueError("the current 13F normalizer requires the SEC dollar reporting period")
+    manager_references = []
     count, value, adjusted, recovered = exact_positions(raw, doc, evidence["family"],
-                                                         denomination_evidence=denomination_evidence)
+                                                         denomination_evidence=denomination_evidence,
+                                                         manager_references=manager_references)
     if evidence["family"] == "firm":
-        cover = verify_firm_cover(raw, doc["form"], count, value)
+        cover = verify_firm_cover(raw, doc["form"], count, value, manager_references=manager_references)
         if firm_cover_evidence is not None:
             firm_cover_evidence.update(cover)
     doc["filing_date"] = evidence["public_filing_date"]
@@ -381,6 +395,10 @@ def stage(before, after, shards, start, periods, output, base=None, base_pin=Non
                                 denomination_evidence=denominations, firm_cover_evidence=cover,
                                 lineage_evidence=lineage)
                         except FirmCoverHold as error:
+                            if error.evidence["source_manager_reference_positions"] and db.execute(
+                                "SELECT 1 FROM filings WHERE accession=?", [accession]
+                            ).fetchone():
+                                raise ValueError(f"base snapshot contains a role-held 13F filing: {accession}") from error
                             identity_holds[accession] = {**record, "reason": str(error), "firm_cover": error.evidence}
                             continue
                         except ReportedIdentifierConflict as error:

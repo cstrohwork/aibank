@@ -186,6 +186,66 @@ class ArchiveDeltaMaterializationTests(unittest.TestCase):
             with open_snapshot_reader(output, receipt["snapshot_manifest_sha256"]) as db:
                 self.assertEqual(db.execute("SELECT accession FROM filings").fetchall(), [(ACCESSION,)])
 
+    def test_13f_referenced_manager_filing_is_held_before_revision_ingestion(self):
+        # The source count and amount reconcile, including when zero is literal.
+        table = (
+            f"\n<DOCUMENT>\n<TYPE>INFORMATION TABLE\n<XML><informationTable><infoTable>"
+            f"<nameOfIssuer>KDP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>{CUSIP}</cusip>"
+            "<value>383</value><shrsOrPrnAmt><sshPrnamt>7</sshPrnamt><sshPrnamtType>SH</sshPrnamtType>"
+            "</shrsOrPrnAmt>{reference}</infoTable></informationTable></XML></DOCUMENT>"
+        )
+        cases = (
+            ("", firm_cover(), None, []),
+            ("<otherManager>0</otherManager>", firm_cover(), "0",
+             ["source_position_manager_reference_requires_review"]),
+            ("<otherManager>1</otherManager>", firm_cover(managers="1").replace(
+                "</summaryPage>", "</summaryPage><otherManagers2Info><otherManager2>"
+                "<sequenceNumber>1</sequenceNumber></otherManager2></otherManagers2Info>"),
+             "1", ["scope_not_standalone_full_report", "source_position_manager_reference_requires_review"]),
+            ("<otherManager/>", firm_cover(), "", ["source_position_manager_reference_requires_review"]),
+        )
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger, shards, expected = {}, {}, {}
+            for i, (tag, cover, literal, reasons) in enumerate(cases, 1):
+                accession = f"0000000123-26-{i:06d}"
+                source_dir = root / accession
+                source_dir.mkdir()
+                raw = submission("13F-HR", cover, accession) + table.format(reference=tag).encode()
+                records, tar_files = write_archive(source_dir, raw, accession)
+                ledger.update(records)
+                shards.update(tar_files)
+                expected[accession] = (literal, reasons)
+
+            out = root / "snapshot"
+            receipt = stage({}, ledger, shards, "2025-12-31", {PORTFOLIO}, out)
+            self.assertEqual(receipt["inserted_by_family"], {"firm": 1})
+            self.assertEqual(receipt["unchanged_on_replay"], {"firm": 1})
+            evidence = json.loads((out / "archive-source-evidence.json").read_bytes())
+            for accession, (literal, reasons) in expected.items():
+                with self.subTest(accession=accession):
+                    section = "filing_evidence" if literal is None else "unresolved_position_identity"
+                    proof = evidence[section][accession]["firm_cover"]
+                    self.assertEqual(proof["hold_reasons"], reasons)
+                    self.assertEqual(proof["source_manager_reference_positions"], [] if literal is None else [
+                        {"source_row": 1, "raw_manager_literals": [literal]}
+                    ])
+            with open_snapshot_reader(out, receipt["snapshot_manifest_sha256"]) as db:
+                self.assertEqual(db.execute("SELECT accession FROM filings").fetchall(), [(ACCESSION,)])
+
+            # A caller replaying a legacy admitted accession must rebuild from a
+            # reviewed base before attempting to persist a filtered snapshot.
+            legacy_dir = root / "legacy-source"
+            legacy_dir.mkdir()
+            raw = (submission("13F-HR", firm_cover())
+                   + table.format(reference="<otherManager>0</otherManager>").encode())
+            legacy_ledger, legacy_shards = write_archive(legacy_dir, raw)
+            replay = root / "replay"
+            with self.assertRaisesRegex(ValueError, f"base snapshot contains a role-held 13F filing: {ACCESSION}"):
+                stage({}, legacy_ledger, legacy_shards, "2025-12-31", {PORTFOLIO}, replay,
+                      base=out, base_pin=receipt["snapshot_manifest_sha256"])
+            self.assertFalse(replay.exists())
+
     def test_fund_amounts_use_source_decimal_and_guard_line_alignment(self):
         exact = "681200617.72000001"
         raw = submission(
