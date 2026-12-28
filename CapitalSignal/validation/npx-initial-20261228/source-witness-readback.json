@@ -1,0 +1,63 @@
+{
+  "scope": "Source vs independently derived SQL/model fields, single accession only, no hosted or production claim",
+  "accession": "0001903883-26-000002",
+  "source_sha256": "b44bf754cb1027b45716942bbd381aab19a8845334e79ff81f4f4e4a861ab237",
+  "retained_tar_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+  "member": "history/raw/2026/0001903883/0001903883-26-000002.txt.gz",
+  "witness_gzip_sha256": "df27bcd7dd07e9ace72c95b3aa5bf4c9969414893c01127983f99ad643fafbf4",
+  "witness_gzip_bytes": 12038,
+  "source_bytes": 174047,
+  "archive_tar_replayed": true,
+  "predecessor_sql_replayed": true,
+  "slice_sha256": "72ed951502fa6a37c5644d20a346fd00842ea6aed8b1c0ccee7c08af87346980",
+  "reader_sha256": "d641989b8581a8b2f8400688ee4518236a9138f960a501c60179593eba6fa204",
+  "exact_table_counts": {
+    "archive_inventory": 1,
+    "filings": 1,
+    "proposals": 205,
+    "vote_splits": 205,
+    "proposal_categories": 205,
+    "proposal_series": 0,
+    "proposal_managers": 0,
+    "proposal_vote_metrics": 205,
+    "vote_split_classifications": 205,
+    "vote_eligibility": 0,
+    "ingestion_errors": 0
+  },
+  "source_ordinals_compared": 205,
+  "directions": {
+    "FOR / FOR": 189,
+    "ONE YEAR / AGAINST": 2,
+    "ONE YEAR / FOR": 13,
+    "THREE YEARS / FOR": 1
+  },
+  "distinct_as_filed_cusips": 187,
+  "issuer_witnesses": {
+    "49271V100": {
+      "ordinal": 175,
+      "voted": "100.000000",
+      "meeting": "2026-06-16"
+    },
+    "67066G104": {
+      "ordinal": 183,
+      "voted": "15715.048000",
+      "meeting": "2026-06-24"
+    }
+  },
+  "aggregate_voting_fields": {
+    "exact_trusted_voted": "754496.926000",
+    "reconciled_cast_shares": "754496.926000",
+    "proposal_opposition_denominator": "703324.926000",
+    "against_proposal_shares": "0",
+    "management_alignment_denominator": "754496.926000",
+    "against_management_shares": "8051.000000",
+    "aligned_management_shares": "746445.926000",
+    "no_recommendation_shares": "0",
+    "unknown_management_shares": "0",
+    "shares_voted": "754496.926000",
+    "shares_loaned": "0.000000"
+  },
+  "eligibility_unknown_rows": 205,
+  "source_and_relational_parity": "PASS",
+  "canonical_admission": false
+}
