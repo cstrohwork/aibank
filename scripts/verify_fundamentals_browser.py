@@ -154,7 +154,8 @@ def inspect_browser(expected_bytes):
                 expect(page.locator("#issuerTitle")).to_have_text(entry["name"] + " · " + ticker)
                 expect(page.locator("#issuerMeta")).to_contain_text("CIK " + cik + " · Database cutoff " + manifest["as_of"])
                 expect(root).to_contain_text("generation " + manifest["generation"]["sha256"][:12])
-                item = {"normalized_rows": 0, "filed_rows": 0, "source_links": 0, "summary_charts": {}}
+                item = {"normalized_rows": 0, "normalized_cells": 0, "filed_rows": 0,
+                        "source_links": 0, "summary_charts": {}}
                 for frequency in ("annual", "quarterly"):
                     page.locator("#financialTabs").get_by_role("button", name="Financial Summary", exact=True).click()
                     root.get_by_role("button", name=frequency.capitalize(), exact=True).click()
