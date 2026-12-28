@@ -15,12 +15,14 @@ on:
     branches: [main]
 permissions:
   contents: read
-concurrency:
-  group: fundamentals-production-read-model
-  cancel-in-progress: false
 jobs:
   normalize-and-publish:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    # Only eligible jobs enter the shared serial queue; preserve pending production work.
+    concurrency:
+      group: fundamentals-production-read-model
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: write
       actions: read
@@ -144,14 +146,20 @@ jobs:
           exit 1
 
   # The reviewed full-cache producer was previously unreachable from #420 CI.
-  # Serialize full builds with the existing workflow concurrency group. This
+  # Serialize eligible full builds with the existing production concurrency group. This
   # same-repository PR rehearsal has no production credentials or publish step.
   verify-full-rejected-candidate:
     if: github.event_name == 'pull_request' && github.event.pull_request.number == 420 && github.head_ref == 'codex/fundamentals-verified-gzip-reader-20261226' && github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: fundamentals-production-read-model
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Prior full raw + gzip run took 55m22s before independent SQL packaging.
+    # Use the existing production ceiling, not an unbounded retry.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -184,14 +192,15 @@ jobs:
           set -euo pipefail
           log="$RUNNER_TEMP/fundamentals-full-review.log"
           set +e
-          python scripts/security_fundamentals_release.py \
+          # Stream fixed scalar diagnostics even if the runner terminates early.
+          python -u scripts/security_fundamentals_release.py \
             --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
             --output "$RUNNER_TEMP/fundamentals-production-projection" \
-            --review-output "$RUNNER_TEMP/fundamentals-rejected-review" > "$log" 2>&1
-          rc=$?
+            --review-output "$RUNNER_TEMP/fundamentals-rejected-review" 2>&1 | tee "$log"
+          statuses=("${PIPESTATUS[@]}")
           set -e
-          cat "$log"
-          test "$rc" -ne 0
+          test "${statuses[1]}" -eq 0
+          test "${statuses[0]}" -ne 0
           grep -Eq '^RuntimeError: full projection exceeds reviewed public budget: [0-9]+ bytes$' "$log"
           test -f "$RUNNER_TEMP/fundamentals-rejected-review/manifest.json"
           PYTHONPATH=scripts python scripts/verify_fundamentals_rejected_generation.py

@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 import subprocess
+import time
 
 import security_fundamentals_db as db
 from security_fundamentals_projection import export_projection, MAX_ISSUERS
@@ -149,18 +150,27 @@ def main():
         return
     if args.database_dir is None or args.output is None:
         parser.error("production generation requires --database-dir and --output")
+    started = time.monotonic()
+    def phase(name):
+        print("FUNDAMENTALS_BUILD_PHASE " + json.dumps({"phase": name,
+              "elapsed_seconds": round(time.monotonic() - started, 3)},
+              sort_keys=True), flush=True)
     verified_inputs = verify_checkout()
     expected = inventory()
     print("FUNDAMENTALS_PINNED_INPUTS " + json.dumps({"verified_git_blobs": verified_inputs,
           "source_input_fingerprint": pin}, sort_keys=True), flush=True)
     revision = git("rev-parse", "HEAD").decode().strip()
     # Raw SEC cache inventory is pinned; no live downloads or replay/rehearsal.
+    phase("sql_snapshot_start")
     snapshot = db.publish_snapshot(SOURCE, args.database_dir, revision)
+    phase("sql_snapshot_complete")
     if snapshot["cache_issuer_denominator"] != len(expected) or snapshot["counts"]["issuers"] != len(expected):
         raise RuntimeError("SQL database coverage differs from pinned cache inventory")
     cutoff = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    phase("raw_projection_start")
     projection = export_projection(args.database_dir, args.output, expected, cutoff,
                                    price_dates=PILOT_PRICES)
+    phase("raw_projection_complete")
     if projection["selected_issuer_count"] != len(expected) or {
             r["cik"] for r in projection["issuers"]} != set(expected):
         raise RuntimeError("projection omits cached issuers")
@@ -197,8 +207,10 @@ def main():
         # This diagnostic cannot authorize publication: the raw cap below is
         # unchanged, and even a passing compressed estimate must fail this run.
         try:
+            phase("rejected_transport_start")
             candidate = rejected_transport(args.output, total, expected, snapshot,
                                            revision, pin, args.review_output)
+            phase("rejected_transport_complete")
             print("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT " + json.dumps(
                 candidate, sort_keys=True), flush=True)
         except Exception as exc:
