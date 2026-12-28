@@ -9,7 +9,7 @@ import {spawn} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {createRangeClient,digest} from '../CapitalSignal/corpgov/range-client.mjs';
-const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24",additionalDir,browserRunner,chromePath,browserOut,adoptionDir]=process.argv.slice(2);
+const [miniflareEntry,bundle,data,candidate,template,runtimeDate="2026-11-24",additionalDir,browserRunner,chromePath,browserOut,adoptionDir,scopeDir]=process.argv.slice(2);
 assert(miniflareEntry&&bundle&&data&&candidate&&template);
 const {Miniflare,Response:MFResponse}=await import(pathToFileURL(path.resolve(miniflareEntry)));
 const {PREVIEW_CANDIDATE:cfg}=await import(pathToFileURL(path.resolve(candidate)));
@@ -39,6 +39,14 @@ if(adoption){
  assert.equal(adoption.serving_index_sha256,pins.get('serving-index.json').sha256);
  assert.equal(adoption.unique_candidate,12306);assert.equal(adoption.candidate_change_required,false);
  for(const e of adoption.origin_ranges){const b=new Uint8Array(await readFile(path.join(adoptionDir,e.asset+'.'+e.offset+'.'+e.bytes+'.range')));assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);}
+}
+const scopeProof=scopeDir?JSON.parse(await readFile(path.join(scopeDir,'scopes-proof.json'),'utf8')):null;
+if(scopeProof){
+ assert.equal(scopeProof.serving_index_sha256,pins.get('serving-index.json').sha256);
+ for(const e of scopeProof.origin_ranges){
+   const b=new Uint8Array(await readFile(path.join(scopeDir,e.asset+'.'+e.offset+'.'+e.bytes+'.range')));
+   assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);add(e.asset,e.offset,b);
+ }
 }
 const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);
 const cert={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'local-fixture',alg:'RS256',use:'sig'};
@@ -155,10 +163,10 @@ try{
    bridge.requestTimeout=15000;
    await new Promise((resolve,reject)=>{bridge.once('error',reject);bridge.listen(0,'127.0.0.1',resolve)});
    try{
-     const args=[browserRunner,'--origin','http://127.0.0.1:'+bridge.address().port,'--chrome',chromePath,'--data',data,'--additional',additionalDir,'--out',browserOut,...(adoptionDir?['--adoption',adoptionDir]:[])];
+     const args=[browserRunner,'--origin','http://127.0.0.1:'+bridge.address().port,'--chrome',chromePath,'--data',data,'--additional',additionalDir,'--out',browserOut,...(adoptionDir?['--adoption',adoptionDir]:[]),...(scopeDir?['--scopes',scopeDir]:[])];
      await new Promise((resolve,reject)=>{const proc=spawn('python',args,{stdio:['ignore','ignore','inherit'],timeout:120000});proc.on('error',reject);proc.on('exit',(code,signal)=>code===0?resolve():reject(Error('Browser test failed: '+code+' '+signal)));});
      const raw=await readFile(browserOut);const b=JSON.parse(raw);
-     assert.equal(b.KDP_full_export_rows,4446);assert.equal(Object.keys(b.browser_probes).length,6);
+     assert.equal(b.KDP_full_export_rows,4446);assert.equal(Object.keys(b.browser_probes).length,6);if(scopeProof)assert.equal(b.additional_scope_browser.length,scopeProof.queries.length);
      assert.equal(bridgeEvents.filter(x=>!x.signed&&x.status===403).length,2);
      assert(!bridgeEvents.some(x=>x.status===500));
      browserEvidence={sha256:sha(raw),requests:bridgeEvents.length,actual_worker_206:bridgeEvents.filter(x=>x.status===206).length,anonymous_denials:bridgeEvents.filter(x=>!x.signed&&x.status===403).length};
