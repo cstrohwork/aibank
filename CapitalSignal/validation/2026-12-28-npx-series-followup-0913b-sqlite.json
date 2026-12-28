@@ -1,0 +1,693 @@
+{
+  "scope": "Follow-up exact immutable raw SQLite, direct original XML and complete roster parity; additional review candidates only, no canonical admission.",
+  "review_sha256": "c4479200dd7484c3d3427518fabd8b547fba14e5657792c16ecda161b0c3f7e0",
+  "archive_sha256": "380b1088ce67334f88656fb84b7d5664e7530e8978d7908cf80ab4a67f87a13b",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_counts": {
+    "filings": 107,
+    "proposals": 619817,
+    "vote_splits": 660390,
+    "ingestion_errors": 3
+  },
+  "raw_partitions": [
+    {
+      "partition": 7,
+      "manifest_sha256": "51f0f36551d259a17fae7597f4faa66cbef659ad613abe1ecf38333e4abf3c78",
+      "gzip_sha256": "a804a4744568905dcd282097f292b40f6d7373af6a80c9993655a817681d225d",
+      "gzip_bytes": 27458565,
+      "database_sha256": "c40b1eb5924e25484be8f82c655df51f8bb99ea86e93356fa510c92dcf292436",
+      "groups": [
+        {
+          "cik": "cik:0001257927",
+          "roster": [
+            [
+              "0001821268-26-000140",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ],
+            [
+              "0001821268-26-000142",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              1218,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001821268-26-000140",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1257927/0001821268-26-000140.txt",
+              "source_sha256": "d7d13c18f3cc25d9a188f0b65602401c4c60210d6ba6dcac7f8c9aed6436e8f4",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000046118": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Core Plus Income Fund",
+                  "series_lei": "549300JM854MD7ITPQ33"
+                },
+                "S000014975": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Nebraska Tax Free Income Fund",
+                  "series_lei": "549300XD0PH524AJB481"
+                },
+                "S000003483": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Short Duration Income Fund",
+                  "series_lei": "54930007RBMNZNW1JB54"
+                },
+                "S000003484": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Ultra Short Government Fund",
+                  "series_lei": "5493004RU2PTNAMC1I88"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "e100bc9c85af36fe64b94d3a0a42c287f38b9d11d8f825ba15c4ab9526681b29",
+                "filings": "5dfdd6465de24eeeb1bb920c27bc32ddb48f56c2eab5afb827e306add0c9048f",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0001821268-26-000142",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1257927/0001821268-26-000142.txt",
+              "source_sha256": "a3795c057ab7d937978292b2c7cc5bab65c592a08945b5da9df079a17d64575a",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000003479": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000009625",
+                    "C000144331"
+                  ],
+                  "series_name": "Large Cap Equity Fund",
+                  "series_lei": "5493000QUPND52V46J75"
+                },
+                "S000003481": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000009627",
+                    "C000144332"
+                  ],
+                  "series_name": "Multi Cap Equity Fund",
+                  "series_lei": "549300HNEEJTZTHLOR28"
+                },
+                "S000003482": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000009628",
+                    "C000212508"
+                  ],
+                  "series_name": "Conservative Allocation Fund",
+                  "series_lei": "54930052UG1GY8VN4S84"
+                },
+                "S000008514": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000023365",
+                    "C000103219"
+                  ],
+                  "series_name": "Partners III Opportunity Fund",
+                  "series_lei": "549300DMI5AOB584BZ73"
+                }
+              },
+              "source_series_ordinal_sha256": "a58a6b7f6cba5d916dde829dd81e91767db2131be04b2e9f68a781f61400d577",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 1218,
+                "vote_splits": 1172,
+                "proposal_categories": 1243,
+                "proposal_series": 1218,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 1218,
+                "vote_split_classifications": 1172,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "575d2b2eda6713101dc8bb2078a06d21fba33cd86347947abc90943a4f95fa67",
+                "filings": "999dcd6328aa1787f326bb583811a0c798254ebf66cde0743db2e24e6d72ee92",
+                "proposals": "01cd04e05935e9596d4ed158202f4b20f1360cc8f76e057a6192d0bf96bcfa92",
+                "vote_splits": "504ec7b1476fcef06896a0b137f99b893932992b3169405e65ffcd78f2711941",
+                "proposal_categories": "99021c9798f9fed492365674b4b0b9380c0df808cb63c851438e03fe7c5de731",
+                "proposal_series": "5dd6fe82f317c8ed574f66f7dd528d1fb435673ae07da20dc831a6dbf932bd7e",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "8e699e9eb12e85f794ae994c915a56a3fafcdab20fbad3135bcafb08388e1548",
+                "vote_split_classifications": "a094d3eae9215c2013501fec8201767fb6bd3986bcef1587b71ee05f5e12b977",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 1243,
+                "proposal_series": 1218,
+                "proposal_managers": 0,
+                "proposal_rows": 1218,
+                "split_rows": 1172,
+                "raw_proposal_fields": 10988,
+                "raw_split_fields": 3516
+              },
+              "metric_statuses": {
+                "missing_vote_detail": 23,
+                "reconciled": 1172,
+                "zero_voted": 23
+              },
+              "issuer_rows": {
+                "NVDA": 16,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 190386176
+    },
+    {
+      "partition": 11,
+      "manifest_sha256": "b15fc9aa40f708dfe10bc08843376e0a9144851578cbe0118d87634fa2d15764",
+      "gzip_sha256": "27e3304faf6e027c916882e38f3119be48e6297c33ab074502fc2ce2d1b1e325",
+      "gzip_bytes": 24617581,
+      "database_sha256": "ef496faf5e46dfcf52d0afd5f5ca9f1686e8b99931039de524861ce0e7d1c79c",
+      "groups": [
+        {
+          "cik": "cik:0001040587",
+          "roster": [
+            [
+              "0001213900-26-091099",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              22,
+              0
+            ],
+            [
+              "0001213900-26-091100",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001213900-26-091099",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1040587/0001213900-26-091099.txt",
+              "source_sha256": "e3a725b68f79ca094ba3025f438bac1fea12c8ff2d94a1c93148a7615c398b93",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000011960": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000032646"
+                  ],
+                  "series_name": "Direxion Monthly NASDAQ-100(R) Bull 1.75X Fund",
+                  "series_lei": "YVE06MY9PNM6TOY2I292"
+                },
+                "S000053315": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000167765"
+                  ],
+                  "series_name": "Direxion Monthly NASDAQ-100 Bull 1.25X Fund",
+                  "series_lei": "549300ZHI2LKMDS8TY94"
+                }
+              },
+              "source_series_ordinal_sha256": "b1aad599bdf49979cd25682d1cd0a2de21c65be6fd2a5819d7c7a824c28ec2da",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 22,
+                "vote_splits": 22,
+                "proposal_categories": 22,
+                "proposal_series": 22,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 22,
+                "vote_split_classifications": 22,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "e1fc22d7b3b0394576af907c7086b92a0cab966a25dc641ff7963fe8cf2e06e9",
+                "filings": "a98d3ff93ef9bbc15bfd32a7090635f1d7b1d130e42aa19227dc2e671208a70d",
+                "proposals": "1af8f57abf31738e82c51c1c3661b8097b41705dbb85d18fe92433e5922ffac5",
+                "vote_splits": "faa9c643860852ff53712aff761b7b6afd27fac35e6a65f6bf2be85db2c29ff8",
+                "proposal_categories": "a9faad24c94988080edc609b2fca00710701c4fdc7c12ca127ad021220235db7",
+                "proposal_series": "639dce12ec9cddcc2ad8d0d8bbf89e9d88a5d3dd862bd793e7eb190994bb65c5",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "44a5be654ed1c6122f2c0c71edbbb6a8bde4cbed500934520fa6fa0c79cfe62c",
+                "vote_split_classifications": "09e319d6c90e92808eb123f678b0226abe0fb0873799879692961b824bdc48b7",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 22,
+                "proposal_series": 22,
+                "proposal_managers": 0,
+                "proposal_rows": 22,
+                "split_rows": 22,
+                "raw_proposal_fields": 198,
+                "raw_split_fields": 66
+              },
+              "metric_statuses": {
+                "reconciled": 22
+              },
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0001213900-26-091100",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1040587/0001213900-26-091100.txt",
+              "source_sha256": "986443a2a87a5d3b3f872553a31a9f54498e09998545c644f8ed82e52b7fc6cd",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000007025": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000019202"
+                  ],
+                  "series_name": "Direxion Monthly 7-10 Year Treasury Bull 1.75X Fund",
+                  "series_lei": "VLMCO860UQ4Y0RMCQL18"
+                },
+                "S000007044": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000019221"
+                  ],
+                  "series_name": "Direxion Monthly Small Cap Bull 1.75X Fund",
+                  "series_lei": "TPCDNKYCM8UG6LAP9M02"
+                },
+                "S000007050": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000019229"
+                  ],
+                  "series_name": "Direxion Monthly 7-10 Year Treasury Bear 1.75X Fund",
+                  "series_lei": "G8B8T6RQXUGPZ6OPAY15"
+                },
+                "S000011950": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000032626"
+                  ],
+                  "series_name": "Direxion Monthly S&P 500(R) Bull 1.75X Fund",
+                  "series_lei": "ZGNJGGFZKH0JDH77IE66"
+                },
+                "S000046967": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000146784",
+                    "C000146785"
+                  ],
+                  "series_name": "Hilton Tactical Income Fund",
+                  "series_lei": "549300S0Y75P1B7DHH79"
+                },
+                "S000052787": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000165828"
+                  ],
+                  "series_name": "Direxion Monthly High Yield Bull 1.2X Fund",
+                  "series_lei": "549300SLLKO92UES6K35"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "c99e98392bc53dcd64a61d4a176b88e374f7804e9644a884f7099659176e0c60",
+                "filings": "9e87d314c4dc475a55c6e377e289000096e78cf1637da0e77f001f23f8811809",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 165818368
+    },
+    {
+      "partition": 35,
+      "manifest_sha256": "d0ba34c129417171b5add944e0fc7df0b4ce26d5553de2eb4516fe2e0bd815be",
+      "gzip_sha256": "f7c3c168707830af21c16984f19e243d0965f8a21bb00e510024c5a5f7a6abb6",
+      "gzip_bytes": 21421497,
+      "database_sha256": "77e730344b09b16b1b42029b1198a4a7a0a5e22f5b09483a1976b37e43f97343",
+      "groups": [
+        {
+          "cik": "cik:0001342947",
+          "roster": [
+            [
+              "0001438934-26-001006",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              2322,
+              0
+            ],
+            [
+              "0001438934-26-001007",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001438934-26-001006",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1342947/0001438934-26-001006.txt",
+              "source_sha256": "5092053a5caffad6a874cbc12493b83ee0e4a9c99ceee5f323efcdd7ee777a55",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000015105": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000041206"
+                  ],
+                  "series_name": "BBH Partner Fund - International Equity",
+                  "series_lei": "5493003KO8Z8GKWQYO55"
+                },
+                "S000066478": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000214426"
+                  ],
+                  "series_name": "BBH Select Series - Large Cap Fund",
+                  "series_lei": "5493007BKOTIW4FDRB86"
+                },
+                "S000071946": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000227563",
+                    "C000229140"
+                  ],
+                  "series_name": "BBH Select Series - Mid Cap Fund",
+                  "series_lei": "549300J7THVIX42ML773"
+                },
+                "S000095660": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000264397"
+                  ],
+                  "series_name": "BBH Large Cap ETF",
+                  "series_lei": "254900GLUDBMJOT1Z466"
+                },
+                "S000095661": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000264398"
+                  ],
+                  "series_name": "BBH Select Mid Cap ETF",
+                  "series_lei": "254900BTMOUU3U7DBU25"
+                }
+              },
+              "source_series_ordinal_sha256": "9fdec5dd7f11812252cb92076b835f2daae91511a8de30802b7b1d7ee97fe371",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 2322,
+                "vote_splits": 1913,
+                "proposal_categories": 2387,
+                "proposal_series": 2322,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 2322,
+                "vote_split_classifications": 1913,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "037ecae212cdbc9f84302c5d60b46d250a0b214a2a4e939b0545308984b5a16f",
+                "filings": "f509fc1cf2a7f977b9e8dc567e514d6f3eed366a73f49c30201ab36cb7f0de71",
+                "proposals": "73d62a14e01d56631d9d835fe891b8c72dea9a288e8833db177fe9c1f4d8a798",
+                "vote_splits": "9ae3a464c8e37dbb5a30f7d96b50e819f11711a60e9cd44414d73a38c082736c",
+                "proposal_categories": "a1c5cef03ed5f344112432a2bacd254879b0c9b8b7f3476c8116d6189fc39ea5",
+                "proposal_series": "44d61160a11024ded54537280a2c335a56be6344544f621612df100085862eec",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "b190889b1b690bba9168a22a59e0fd744dc13e1851eb98ed3047d93b9fc4cc19",
+                "vote_split_classifications": "11e7a379d018a390911465a946d716fa2505c875dcb127c98b53531cabc713c1",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 2387,
+                "proposal_series": 2322,
+                "proposal_managers": 0,
+                "proposal_rows": 2322,
+                "split_rows": 1913,
+                "raw_proposal_fields": 21317,
+                "raw_split_fields": 5739
+              },
+              "metric_statuses": {
+                "missing_vote_detail": 314,
+                "reconciled": 1907,
+                "zero_voted": 101
+              },
+              "issuer_rows": {
+                "NVDA": 16,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0001438934-26-001007",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1342947/0001438934-26-001007.txt",
+              "source_sha256": "b40fdf43eb7e1cd8419406e0b169071895c6a62d89ed165d04b439f49d4449eb",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000015108": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000041211"
+                  ],
+                  "series_name": "BBH U.S. Government Money Market Fund",
+                  "series_lei": "549300KN52JO55O7ZX66"
+                },
+                "S000015110": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000041213",
+                    "C000041214"
+                  ],
+                  "series_name": "BBH Limited Duration Fund",
+                  "series_lei": "549300GDZGAO1AE3NJ34"
+                },
+                "S000034202": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000105434",
+                    "C000105435"
+                  ],
+                  "series_name": "BBH Intermediate Municipal Bond Fund",
+                  "series_lei": "549300DPCM9UOCN3CJ45"
+                },
+                "S000062218": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000201413",
+                    "C000201414"
+                  ],
+                  "series_name": "BBH INCOME FUND",
+                  "series_lei": "549300ZKXJXVR6XM1291"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "2c4d0d5449bf3b3f1d5dbe707b08a8a251fb23181d29e360649f7b00923c44db",
+                "filings": "9fddccd67ffadb09e2aa7d57e3571660a02321db53e87f4b4a59331c4b4118c5",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 146485248
+    }
+  ],
+  "candidate_rows": 3562,
+  "exact_table_counts": {
+    "archive_inventory": 6,
+    "filings": 6,
+    "proposals": 3562,
+    "vote_splits": 3107,
+    "proposal_categories": 3652,
+    "proposal_series": 3562,
+    "proposal_managers": 0,
+    "proposal_vote_metrics": 3562,
+    "vote_split_classifications": 3107,
+    "vote_eligibility": 0,
+    "ingestion_errors": 0
+  },
+  "annual_rows_added": 0
+}

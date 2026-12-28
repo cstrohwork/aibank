@@ -1,0 +1,1640 @@
+{
+  "scope": "Bounded follow-up original source series review; review only, zero annual admission or source acquisition. Existing prior cohorts excluded.",
+  "latest_archive": {
+    "main": "8ffcad2f488153fa2b8068db7af43de501e5a5d4",
+    "archive_sha256": "380b1088ce67334f88656fb84b7d5664e7530e8978d7908cf80ab4a67f87a13b",
+    "archive_git": "abd7de2f0eec89c0aa0e2c03661dd61671cc7b6e",
+    "archive_bytes": 17499264,
+    "overall_before": 195005,
+    "overall_now": 195229,
+    "calendar_npx_before": 12276,
+    "calendar_npx_now": 12276,
+    "calendar_rows_exact": true,
+    "catalogue_pins_exact": true,
+    "catalogue_2026": {
+      "2026Q1.json.gz": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "2026Q1.meta.json": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "2026Q2.json.gz": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "2026Q2.meta.json": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "2026Q3.json.gz": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "2026Q3.meta.json": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "2026Q4.json.gz": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "2026Q4.meta.json": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+    },
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "main_archive_sha256": "380b1088ce67334f88656fb84b7d5664e7530e8978d7908cf80ab4a67f87a13b",
+  "prior_review_sha256": "7409e17d231a9c7cf27a65e45c014c9eba9664c62ac1007854b45b60be31bd81",
+  "ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "gap_receipt_sha256": "4f56a33f5023b89ac862ac7e34635e215030694760485019dab75e3284edb59e",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_protected_counts": {
+    "filings": 107,
+    "proposals": 619817,
+    "vote_splits": 660390,
+    "ingestion_errors": 3
+  },
+  "retained_assets": [
+    {
+      "sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "bytes": 190853120
+    }
+  ],
+  "raw_byte_budget": 60000000,
+  "selected_raw_bytes": 35239854,
+  "complete_review_groups": 8,
+  "complete_review_accessions": 16,
+  "source_ballots": 39659,
+  "source_raw_bytes": 35239854,
+  "future_eligible_review_groups": 3,
+  "future_review_candidate_rows": 6801,
+  "admitted_annual_rows": 0,
+  "groups": [
+    {
+      "cik": "cik:0001413594",
+      "filer_name": "abrdn Funds",
+      "calendar_roster_accessions": [
+        "0001104659-26-099476",
+        "0001104659-26-099477"
+      ],
+      "exact_disjoint_cover_series": false,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "ballot_series_membership_incomplete",
+          "duplicate_exact_series_ballot_rows",
+          "unknown_cover_series_scope"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 9988,
+        "distinct_declared_series": 0,
+        "notice_series": 0,
+        "voting_series": 0,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001104659-26-099476",
+          "cik": "0001413594",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "abrdn Funds",
+          "file_number": "811-22132",
+          "reporting_lei": "549300U001OCRSJJXY43",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {},
+          "scope_error": "series summary outside header",
+          "source_vote_series": {
+            "S000020289": 275,
+            "S000020297": 509,
+            "S000020309": 884,
+            "S000020312": 373,
+            "S000025402": 100,
+            "S000026307": 1013,
+            "S000033658": 542,
+            "S000061517": 1368,
+            "S000061518": 912,
+            "S000061521": 290,
+            "S000072754": 4,
+            "S000072756": 1125,
+            "S000076281": 652,
+            "S000088603": 1056,
+            "S000088604": 373,
+            "S000093583": 512
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 9988,
+          "duplicate_exact_series_ballot_rows": 9,
+          "ballots": 9988,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "a161fb63624ebab4518305118f2a5144f4c12266642f9799e23ba632b70e5b17",
+          "source_series_ordinal_sha256": "99f0593a3f9a82a6b21fdbf246840fecdbc32642bef123d104918f4c5e40e44c",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1413594/0001104659-26-099476.txt",
+          "source_raw_sha256": "b34653aba886176909dc3548fd681d79ef16b11cd30a7a20caf9105bc3f67972",
+          "source_raw_bytes": 8079651,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001104659-26-099477",
+          "cik": "0001413594",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "abrdn Funds",
+          "file_number": "811-22132",
+          "reporting_lei": "549300U001OCRSJJXY43",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {},
+          "scope_error": "series summary outside header",
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1413594/0001104659-26-099477.txt",
+          "source_raw_sha256": "9a10e09f6a18b2805ec3fa25b6dd2e87249061e17567b14ec0ba31f766b43843",
+          "source_raw_bytes": 9624,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001845809",
+      "filer_name": "Putnam ETF Trust",
+      "calendar_roster_accessions": [
+        "0001193125-26-361049",
+        "0001193125-26-361050"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "duplicate_exact_series_ballot_rows"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 7661,
+        "distinct_declared_series": 22,
+        "notice_series": 13,
+        "voting_series": 9,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001193125-26-361049",
+          "cik": "0001845809",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Putnam ETF Trust",
+          "file_number": "811-23643",
+          "reporting_lei": "549300S9JYWEMKQCLW53",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000077297": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237594"
+              ],
+              "series_name": "Putnam ESG Core Bond ETF",
+              "series_lei": "549300WPUCAJ9XFIRU61"
+            },
+            "S000077298": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237595"
+              ],
+              "series_name": "Putnam ESG High Yield ETF",
+              "series_lei": "549300AFYICW7OFX8A68"
+            },
+            "S000077299": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237596"
+              ],
+              "series_name": "Putnam ESG Ultra Short ETF",
+              "series_lei": "549300NQ9F4P4U3AVO48"
+            },
+            "S000094549": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263082"
+              ],
+              "series_name": "Franklin California Municipal Income ETF",
+              "series_lei": "254900ZYM9KLT6TUSK22"
+            },
+            "S000094555": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263088"
+              ],
+              "series_name": "Franklin Massachusetts Municipal Income ETF",
+              "series_lei": "254900FXCQE95J4X7E76"
+            },
+            "S000094556": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263089"
+              ],
+              "series_name": "Franklin Minnesota Municipal Income ETF",
+              "series_lei": "2549009A3WJBXJJYGP93"
+            },
+            "S000094552": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263085"
+              ],
+              "series_name": "Franklin Municipal High Yield ETF",
+              "series_lei": "254900EWN0FQP3MFYF62"
+            },
+            "S000094551": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263084"
+              ],
+              "series_name": "Franklin Municipal Income ETF",
+              "series_lei": "254900FL0S9OMY2ZPJ51"
+            },
+            "S000094557": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263090"
+              ],
+              "series_name": "Franklin New Jersey Municipal Income ETF",
+              "series_lei": "25490090L6Z0NLH1LE91"
+            },
+            "S000094558": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263091"
+              ],
+              "series_name": "Franklin Ohio Municipal Income ETF",
+              "series_lei": "254900KLKSFHT48BOB83"
+            },
+            "S000094550": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263083"
+              ],
+              "series_name": "Franklin Pennsylvania Municipal Income ETF",
+              "series_lei": "254900U9V1W8B86LIO90"
+            },
+            "S000094554": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000263087"
+              ],
+              "series_name": "Franklin Short-Term Municipal Income ETF",
+              "series_lei": "254900AZCU6YVDGDES57"
+            },
+            "S000094553": {
+              "include_all_classes": true,
+              "class_ids": [],
+              "series_name": "Franklin New York Municipal Income ETF",
+              "series_lei": "549300ZAR1JUKGAJSR92"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1845809/0001193125-26-361049.txt",
+          "source_raw_sha256": "eacadf55c7e5e9bf7ebe330b20808071c6aa91e872225dbff24482b977718c45",
+          "source_raw_bytes": 12064,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001193125-26-361050",
+          "cik": "0001845809",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Putnam ETF Trust",
+          "file_number": "811-23643",
+          "reporting_lei": "549300S9JYWEMKQCLW53",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000077137": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237307"
+              ],
+              "series_name": "Putnam BDC Income ETF",
+              "series_lei": "549300HYA2LSODFWQ702"
+            },
+            "S000077138": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237308"
+              ],
+              "series_name": "Putnam BioRevolution ETF",
+              "series_lei": "5493008EYTUACODOQI60"
+            },
+            "S000077139": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237309"
+              ],
+              "series_name": "Putnam Em Markets ex-China ETF",
+              "series_lei": "549300O5GUFQ0IEIQS09"
+            },
+            "S000071709": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000227195"
+              ],
+              "series_name": "Putnam Focused Large Cap Growth ETF",
+              "series_lei": "549300QG106ILQU23214"
+            },
+            "S000071710": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000227196"
+              ],
+              "series_name": "Putnam Focused Large Cap Value ETF",
+              "series_lei": "549300I6YUFRH81I6G12"
+            },
+            "S000077300": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237597"
+              ],
+              "series_name": "Putnam PanAgora ESG Em Mkt Eq ETF",
+              "series_lei": "549300D6DERBDQV65J18"
+            },
+            "S000077301": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000237598"
+              ],
+              "series_name": "Putnam PanAgora ESG Intl Eq ETF",
+              "series_lei": "549300JZREZTV1HA5N68"
+            },
+            "S000071711": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000227197"
+              ],
+              "series_name": "Putnam Sustainable Future ETF",
+              "series_lei": "549300D5SWQ6IG0LO281"
+            },
+            "S000071712": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000227198"
+              ],
+              "series_name": "Putnam Sustainable Leaders ETF",
+              "series_lei": "5493001OLEMXT8OPWE88"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000071709": 487,
+            "S000071710": 692,
+            "S000071711": 817,
+            "S000071712": 844,
+            "S000077137": 105,
+            "S000077138": 29,
+            "S000077139": 729,
+            "S000077300": 1536,
+            "S000077301": 2422
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 22,
+          "ballots": 7661,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "0e79736234b32bf3affc5ef8823b3c58c4ad9e3cc13034c424ff6c37711e7004",
+          "source_series_ordinal_sha256": "ef7e6d67350d6ee5237cae517d7e0cbcbdcaec53a0f894395d81029c0bf84bd3",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1845809/0001193125-26-361050.txt",
+          "source_raw_sha256": "582c81db408f2985c866aae12dfef72334d8f0be92ead38938e90857aba4c7b5",
+          "source_raw_bytes": 7091055,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001675365",
+      "filer_name": "BOFA SECURITIES, INC.",
+      "calendar_roster_accessions": [
+        "0001675365-26-000027",
+        "0001675365-26-000029"
+      ],
+      "exact_disjoint_cover_series": false,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "joint_or_unresolved_manager_scope",
+          "no_voting_rows",
+          "not_original_annual_fund",
+          "unknown_cover_series_scope"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 0,
+        "distinct_declared_series": 0,
+        "notice_series": 0,
+        "voting_series": 0,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001675365-26-000027",
+          "cik": "0001675365",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "IM",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "BOFA SECURITIES, INC.",
+          "file_number": "028-19575",
+          "reporting_lei": null,
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {},
+          "scope_error": "missing/ambiguous seriesClass",
+          "source_vote_series": {},
+          "missing_row_series": 3589,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 1,
+          "ballots": 3589,
+          "other_included_managers": 1,
+          "manager_serials": [
+            "1"
+          ],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "f2d48bfa3f6563ee626b62d3703dca9aa70c7d5412cee3fcc483ec82271ce4cb",
+          "source_series_ordinal_sha256": "3f4678adb4d34f0eefb71086529bc1f9e9685dfc11e4eb784c56e7e345edd1b0",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1675365/0001675365-26-000027.txt",
+          "source_raw_sha256": "0d5768b4f5869cab14b24a1c30d38a40fe6b11cb982fa430a180d0887bfb1e7b",
+          "source_raw_bytes": 3216145,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001675365-26-000029",
+          "cik": "0001675365",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "IM",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "BOFA SECURITIES, INC.",
+          "file_number": "028-19575",
+          "reporting_lei": null,
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {},
+          "scope_error": "missing/ambiguous seriesClass",
+          "source_vote_series": {},
+          "missing_row_series": 3534,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 1,
+          "ballots": 3534,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "9011fa55d452eb5b8b9e9e2a94126538f7da3680275004a54ca7ccdacbc9badc",
+          "source_series_ordinal_sha256": "ff0c1fd7caab24f2f96a920652c7af85ac3a439f3fbc753e125c4d1083a9556b",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1675365/0001675365-26-000029.txt",
+          "source_raw_sha256": "8ad9cf2b4ececa420ab550b0bf38b3bb11c4a8e04e377791c9014e76fddc2b2c",
+          "source_raw_bytes": 3168211,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0000872625",
+      "filer_name": "FRANKLIN STRATEGIC SERIES",
+      "calendar_roster_accessions": [
+        "0001193125-26-360432",
+        "0001193125-26-360729"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "duplicate_exact_series_ballot_rows"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 4655,
+        "distinct_declared_series": 12,
+        "notice_series": 4,
+        "voting_series": 8,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001193125-26-360432",
+          "cik": "0000872625",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Strategic Series",
+          "file_number": "811-06243",
+          "reporting_lei": "549300NDWC0J6DXVSX36",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000092788": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000260830"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series C",
+              "series_lei": "2549008FK5GI5TX5KQ89"
+            },
+            "S000065648": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000212373"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series CH",
+              "series_lei": "549300UG7DK9L71FV720"
+            },
+            "S000092789": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000260831"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series CP",
+              "series_lei": "2549001K21KN6O780I85"
+            },
+            "S000065650": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000212375"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series H",
+              "series_lei": "5493004E2ZCTN11DMN39"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/872625/0001193125-26-360432.txt",
+          "source_raw_sha256": "7d51d196598e3cf944d085357bc64ec06f4a6b9463f39adfdc5a2182bb1854a2",
+          "source_raw_bytes": 6762,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001193125-26-360729",
+          "cik": "0000872625",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Strategic Series",
+          "file_number": "811-06243",
+          "reporting_lei": "549300NDWC0J6DXVSX36",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000006882": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018631",
+                "C000081539",
+                "C000128862",
+                "C000141458"
+              ],
+              "series_name": "Franklin Biotechnology Discovery Fund",
+              "series_lei": "5493008KHPRSWVVRJG60"
+            },
+            "S000006879": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018620",
+                "C000018622",
+                "C000018623",
+                "C000018624",
+                "C000128861"
+              ],
+              "series_name": "Franklin Core Plus Bond Fund",
+              "series_lei": "3SYCDY5KI5UQLBYCPA71"
+            },
+            "S000006878": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018615",
+                "C000018617",
+                "C000018618",
+                "C000018619"
+              ],
+              "series_name": "Franklin Growth Opportunities Fund",
+              "series_lei": "549300B6FDJC678OK402"
+            },
+            "S000006887": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018647",
+                "C000018648",
+                "C000018649",
+                "C000132949"
+              ],
+              "series_name": "Franklin Natural Resources Fund",
+              "series_lei": "TCWS4YX3L8J5QHI4RW34"
+            },
+            "S000006889": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018655",
+                "C000018657",
+                "C000018658",
+                "C000018659",
+                "C000128865"
+              ],
+              "series_name": "Franklin Small Cap Growth Fund",
+              "series_lei": "549300XFMMOAHNB37068"
+            },
+            "S000006888": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018650",
+                "C000018652",
+                "C000018653",
+                "C000018654",
+                "C000128864"
+              ],
+              "series_name": "Franklin Small-Mid Cap Growth Fund",
+              "series_lei": "549300XZX5ZXXK3WKM42"
+            },
+            "S000065649": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000212374"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series E",
+              "series_lei": "5493002LDOGYQ9HN4Y13"
+            },
+            "S000065651": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000212376"
+              ],
+              "series_name": "Franklin Templeton SMACS - Series I",
+              "series_lei": "5493003KSFL8D4N0NQ52"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000006878": 705,
+            "S000006879": 9,
+            "S000006882": 653,
+            "S000006887": 1172,
+            "S000006888": 679,
+            "S000006889": 775,
+            "S000065649": 642,
+            "S000065651": 20
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 2,
+          "ballots": 4655,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "40ccdb6dcece866db7ceb31a69658eaad937e5a4b8be23af5d0b603796e82d08",
+          "source_series_ordinal_sha256": "569e6b3cd40d1660538dfc7c1dce3b63d1a4f9cb508456823543806e48864a33",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/872625/0001193125-26-360729.txt",
+          "source_raw_sha256": "a2d3d16adeafb054d470cc6dd0ed66fc186334d17d79f1c0796eb8df50ca3504",
+          "source_raw_bytes": 4525652,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0000038721",
+      "filer_name": "Franklin Custodian Funds",
+      "calendar_roster_accessions": [
+        "0001193125-26-360430",
+        "0001193125-26-360492"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 3469,
+        "source_ballots": 3469,
+        "distinct_declared_series": 5,
+        "notice_series": 1,
+        "voting_series": 4,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001193125-26-360430",
+          "cik": "0000038721",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Custodian Funds",
+          "file_number": "811-00537",
+          "reporting_lei": "549300PYEMTLTOE2MK86",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000006757": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018335",
+                "C000018337",
+                "C000018338",
+                "C000018339",
+                "C000128788",
+                "C000199720"
+              ],
+              "series_name": "Franklin U.S. Government Securities Fund",
+              "series_lei": "54930004V2YVWZM45R57"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/38721/0001193125-26-360430.txt",
+          "source_raw_sha256": "0c6afd8a1dc9e915deab8e8e038b19237f790fd300e41bf98984401dfb3a5fe8",
+          "source_raw_bytes": 5799,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001193125-26-360492",
+          "cik": "0000038721",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Custodian Funds",
+          "file_number": "811-00537",
+          "reporting_lei": "549300PYEMTLTOE2MK86",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000006754": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018321",
+                "C000018323",
+                "C000066417",
+                "C000068977",
+                "C000128785"
+              ],
+              "series_name": "Franklin DynaTech Fund",
+              "series_lei": "549300ZT4KNXE58HPQ47"
+            },
+            "S000006755": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018324",
+                "C000018326",
+                "C000018327",
+                "C000018328",
+                "C000128786"
+              ],
+              "series_name": "Franklin Growth Fund",
+              "series_lei": "549300HNBBCTK2YQED48"
+            },
+            "S000006756": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018329",
+                "C000018332",
+                "C000018333",
+                "C000018334",
+                "C000128787",
+                "C000199719"
+              ],
+              "series_name": "Franklin Income Fund",
+              "series_lei": "2I64NSETYA60QJ4H0C97"
+            },
+            "S000006758": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018340",
+                "C000018342",
+                "C000018343",
+                "C000018344",
+                "C000128789",
+                "C000199721"
+              ],
+              "series_name": "Franklin Utilities Fund",
+              "series_lei": "5493004WS5Z50HMQS896"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000006754": 934,
+            "S000006755": 970,
+            "S000006756": 985,
+            "S000006758": 580
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 3469,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "b8abfc5388bcd472296059b328dd78744aa114ec99c5a1d5b7f8dacbcd0c186f",
+          "source_series_ordinal_sha256": "e5bd8d34c37050fe301e6b8bdcd5ca926fab68848c401754ac53db4844b2137d",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/38721/0001193125-26-360492.txt",
+          "source_raw_sha256": "d9fcba9efee26a0845eba75c8249c6d9aa0028eb99e0dc017d0f7ae5b0f893eb",
+          "source_raw_bytes": 3342752,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001815493",
+      "filer_name": "VELA Funds",
+      "calendar_roster_accessions": [
+        "0001580642-26-005521",
+        "0001580642-26-005533"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "duplicate_exact_series_ballot_rows"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 3431,
+        "distinct_declared_series": 6,
+        "notice_series": 1,
+        "voting_series": 5,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001580642-26-005521",
+          "cik": "0001815493",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "VELA Funds",
+          "file_number": "811-23585",
+          "reporting_lei": "549300F0PMHX6GFZ7Q56",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000069562": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000221919",
+                "C000221920"
+              ],
+              "series_name": "VELA International Fund",
+              "series_lei": "549300Y1RS134O2CPA39"
+            },
+            "S000069563": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000221921",
+                "C000221922"
+              ],
+              "series_name": "VELA Large Cap Plus Fund",
+              "series_lei": "549300V8UD7IZ63TCH22"
+            },
+            "S000069564": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000221923",
+                "C000221924"
+              ],
+              "series_name": "VELA Small Cap Fund",
+              "series_lei": "549300SE8BRG0OLRTP40"
+            },
+            "S000075683": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000234952",
+                "C000234953"
+              ],
+              "series_name": "VELA Income Opportunities Fund",
+              "series_lei": "549300Y1NTDUBRSCXL79"
+            },
+            "S000097967": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000267517",
+                "C000267518"
+              ],
+              "series_name": "VELA Small-Mid Cap Fund",
+              "series_lei": "529900K98ZYDW0FYVB31"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000069562": 1132,
+            "S000069563": 780,
+            "S000069564": 438,
+            "S000075683": 625,
+            "S000097967": 456
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 3,
+          "ballots": 3431,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "98232a7fb86fa7570bb72fdfe5894b58cb1378552737000ef1c6d887bf35bffe",
+          "source_series_ordinal_sha256": "ea34769862435ec79f69254319634b786272e7a5c827c00b0edafaaa2f233f1b",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1815493/0001580642-26-005521.txt",
+          "source_raw_sha256": "74ce27c7338085fdfc069428c501addb440ba92b71342af6372964dd620a768e",
+          "source_raw_bytes": 2815451,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001580642-26-005533",
+          "cik": "0001815493",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "VELA Funds",
+          "file_number": "811-23585",
+          "reporting_lei": "549300F0PMHX6GFZ7Q56",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000083352": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000246925",
+                "C000246926"
+              ],
+              "series_name": "VELA Short Duration Fund",
+              "series_lei": "529900ZHE1W34UDO2Y57"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1815493/0001580642-26-005533.txt",
+          "source_raw_sha256": "72b9fa0fa9e890e415e41f95991bac786126dc60210c90b064037776d84e6216",
+          "source_raw_bytes": 4864,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0000809707",
+      "filer_name": "Franklin Investors Securities Trust",
+      "calendar_roster_accessions": [
+        "0001193125-26-360431",
+        "0001193125-26-360508"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 1783,
+        "source_ballots": 1783,
+        "distinct_declared_series": 8,
+        "notice_series": 4,
+        "voting_series": 4,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001193125-26-360431",
+          "cik": "0000809707",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Investors Securities Trust",
+          "file_number": "811-04986",
+          "reporting_lei": "549300XUGIR9DEQFV548",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000006853": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018517",
+                "C000018519",
+                "C000018520",
+                "C000128879"
+              ],
+              "series_name": "Franklin Floating Rate Daily Access Fund",
+              "series_lei": "NDVQZJLQKYEB9K3LB498"
+            },
+            "S000081420": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000244290",
+                "C000244291",
+                "C000244292",
+                "C000244293"
+              ],
+              "series_name": "Franklin Long Duration Credit Fund",
+              "series_lei": "254900XNNAITZ99SQG23"
+            },
+            "S000006855": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018523",
+                "C000064444",
+                "C000120960",
+                "C000128881",
+                "C000215060"
+              ],
+              "series_name": "Franklin Low Duration Total Return Fund",
+              "series_lei": "H1JJYRV86MLGMEZLFG42"
+            },
+            "S000006850": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018509",
+                "C000018510",
+                "C000064441",
+                "C000133492",
+                "C000140480"
+              ],
+              "series_name": "Franklin Low Duration U.S. Government Securities Fund",
+              "series_lei": "549300OAF2KY89TO9M53"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/809707/0001193125-26-360431.txt",
+          "source_raw_sha256": "4397f114e191d4d3b5c2862563bb48c4eb7ff7b67550272e81992b9029cc9528",
+          "source_raw_bytes": 9618,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001193125-26-360508",
+          "cik": "0000809707",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Franklin Investors Securities Trust",
+          "file_number": "811-04986",
+          "reporting_lei": "549300XUGIR9DEQFV548",
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000006851": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018511",
+                "C000018512",
+                "C000064442",
+                "C000141439"
+              ],
+              "series_name": "Franklin Convertible Securities Fund",
+              "series_lei": "549300BRH1RGTXGVLY98"
+            },
+            "S000006852": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018513",
+                "C000018515",
+                "C000018516",
+                "C000064443",
+                "C000128878"
+              ],
+              "series_name": "Franklin Equity Income Fund",
+              "series_lei": "549300NQIOLSX881UZ17"
+            },
+            "S000012705": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000034238",
+                "C000034239",
+                "C000034240",
+                "C000034241",
+                "C000128884"
+              ],
+              "series_name": "Franklin Managed Income Fund",
+              "series_lei": "XM9TFFPJNQZE8D26W802"
+            },
+            "S000006857": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000018526",
+                "C000018528",
+                "C000018529",
+                "C000018530",
+                "C000128883"
+              ],
+              "series_name": "Franklin Total Return Fund",
+              "series_lei": "BOFI5JCJJYCPA6G3SW76"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000006851": 15,
+            "S000006852": 907,
+            "S000006857": 8,
+            "S000012705": 853
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 1783,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "f73650353824ec234e593f53505734c657b375e826f82cb25b9dda3ab0111890",
+          "source_series_ordinal_sha256": "a66f5249998f9692eb8048b2783e57841e1f8b5b191a2adf4f1c74e6c3429c99",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/809707/0001193125-26-360508.txt",
+          "source_raw_sha256": "ff92e2e0977b808a8489ffa8a40298029c7b56bd109342ad704d9895d6d1a0b7",
+          "source_raw_bytes": 1709781,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001352621",
+      "filer_name": "Northern Lights Variable Trust",
+      "calendar_roster_accessions": [
+        "0001580642-26-005544",
+        "0001580642-26-005545"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 1549,
+        "source_ballots": 1549,
+        "distinct_declared_series": 12,
+        "notice_series": 9,
+        "voting_series": 3,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001580642-26-005544",
+          "cik": "0001352621",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Northern Lights Variable Trust",
+          "file_number": "811-21853",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000031502": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097922",
+                "C000097923",
+                "C000158835",
+                "C000211500"
+              ],
+              "series_name": "TOPS(R) Conservative ETF Portfolio",
+              "series_lei": "549300C5JVVXIIJS4082"
+            },
+            "S000031503": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097924",
+                "C000097925",
+                "C000158836",
+                "C000211501"
+              ],
+              "series_name": "TOPS(R) Balanced ETF Portfolio",
+              "series_lei": "549300VPGO1ULIQDTI28"
+            },
+            "S000031504": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097926",
+                "C000097927",
+                "C000158837",
+                "C000211502"
+              ],
+              "series_name": "TOPS(R) Moderate ETF Portfolio",
+              "series_lei": "549300YDJH2RX6OEMR02"
+            },
+            "S000031505": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097928",
+                "C000097929",
+                "C000158838",
+                "C000211503"
+              ],
+              "series_name": "TOPS(R) Moderately Aggressive ETF Portfolio",
+              "series_lei": "549300RZ9W22FGP7P063"
+            },
+            "S000031506": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097930",
+                "C000097931",
+                "C000158839",
+                "C000211504"
+              ],
+              "series_name": "TOPS(R) Aggressive ETF Portfolio",
+              "series_lei": "5493008CBBL2Q5QGII10"
+            },
+            "S000031507": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097932",
+                "C000097933",
+                "C000112453",
+                "C000112454",
+                "C000158840"
+              ],
+              "series_name": "TOPS(R) Managed Risk Balanced ETF Portfolio",
+              "series_lei": "549300VNL87B3B7KW674"
+            },
+            "S000031508": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097934",
+                "C000097935",
+                "C000112455",
+                "C000112456",
+                "C000158841"
+              ],
+              "series_name": "TOPS(R) Managed Risk Moderate ETF Portfolio",
+              "series_lei": "549300NQO6B78XIUUT51"
+            },
+            "S000031509": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000097936",
+                "C000097937",
+                "C000112457",
+                "C000112458",
+                "C000158842"
+              ],
+              "series_name": "TOPS(R) Managed Risk Moderately Aggressive ETF Portfolio",
+              "series_lei": "549300QYE0XD8DFGBU43"
+            },
+            "S000040836": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000126627"
+              ],
+              "series_name": "TOPS(R) Managed Risk Flex ETF Portfolio",
+              "series_lei": "5493005FJUEPL83Z5820"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1352621/0001580642-26-005544.txt",
+          "source_raw_sha256": "6e1edd8d4d98fd6cc3b8632a03de83208a420b7e5d6a6ff19d98024fbf982c7f",
+          "source_raw_bytes": 20885,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001580642-26-005545",
+          "cik": "0001352621",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-21",
+          "reporting_person": "Northern Lights Variable Trust",
+          "file_number": "811-21853",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000016887": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000047034",
+                "C000186847"
+              ],
+              "series_name": "DF Tactical Momentum VIT",
+              "series_lei": "5493000NP7G6T37SBS65"
+            },
+            "S000016888": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000047035",
+                "C000186848"
+              ],
+              "series_name": "DF Tactical Dividend VIT",
+              "series_lei": "5493002A7831SNMC1427"
+            },
+            "S000088357": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000254614",
+                "C000254615"
+              ],
+              "series_name": "Bain Capital Equity Opportunities Fund",
+              "series_lei": "5299006KV15Q2BBYJK43"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000016887": 552,
+            "S000016888": 767,
+            "S000088357": 230
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 1549,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e2d513fea32af379185cb2fc03d60dead9545f290b643ecf78331332ba947d12",
+          "source_series_ordinal_sha256": "0c826054ff4c276379e716cc8f1699a5a421550c9c510fd26b6ddbd796d24e50",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1352621/0001580642-26-005545.txt",
+          "source_raw_sha256": "ded19bcfa58f32bd006d5e5c72b239fd02782ba4b0fbd39e57f53ddafdf1c397",
+          "source_raw_bytes": 1221540,
+          "source_asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved_group_errors": [],
+  "budget_or_zero_ballot_deferred": [
+    {
+      "cik": "cik:0001781942",
+      "source_ballots": 0,
+      "raw_bytes": 6184,
+      "reason": "zero_ballot_roster"
+    },
+    {
+      "cik": "cik:0001967205",
+      "source_ballots": 0,
+      "raw_bytes": 6082,
+      "reason": "zero_ballot_roster"
+    },
+    {
+      "cik": "cik:0001978005",
+      "source_ballots": 0,
+      "raw_bytes": 6238,
+      "reason": "zero_ballot_roster"
+    }
+  ],
+  "prior_followup_pins": [
+    "27ba392d589e2b4eb80a81ef3c732634faae117ab25d9ab8809be34eb3d3f00b"
+  ]
+}

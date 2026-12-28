@@ -1,0 +1,798 @@
+{
+  "scope": "Bounded follow-up original source series review; review only, zero annual admission or source acquisition. Existing prior cohorts excluded.",
+  "latest_archive": {
+    "main": "8ffcad2f488153fa2b8068db7af43de501e5a5d4",
+    "archive_sha256": "380b1088ce67334f88656fb84b7d5664e7530e8978d7908cf80ab4a67f87a13b",
+    "archive_git": "abd7de2f0eec89c0aa0e2c03661dd61671cc7b6e",
+    "archive_bytes": 17499264,
+    "overall_before": 195005,
+    "overall_now": 195229,
+    "calendar_npx_before": 12276,
+    "calendar_npx_now": 12276,
+    "calendar_rows_exact": true,
+    "catalogue_pins_exact": true,
+    "catalogue_2026": {
+      "2026Q1.json.gz": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "2026Q1.meta.json": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "2026Q2.json.gz": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "2026Q2.meta.json": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "2026Q3.json.gz": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "2026Q3.meta.json": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "2026Q4.json.gz": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "2026Q4.meta.json": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+    },
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "main_archive_sha256": "380b1088ce67334f88656fb84b7d5664e7530e8978d7908cf80ab4a67f87a13b",
+  "prior_review_sha256": "7409e17d231a9c7cf27a65e45c014c9eba9664c62ac1007854b45b60be31bd81",
+  "ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "gap_receipt_sha256": "4f56a33f5023b89ac862ac7e34635e215030694760485019dab75e3284edb59e",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_protected_counts": {
+    "filings": 107,
+    "proposals": 619817,
+    "vote_splits": 660390,
+    "ingestion_errors": 3
+  },
+  "retained_assets": [
+    {
+      "sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+      "bytes": 94648320
+    }
+  ],
+  "raw_byte_budget": 60000000,
+  "selected_raw_bytes": 8795710,
+  "complete_review_groups": 4,
+  "complete_review_accessions": 8,
+  "source_ballots": 10662,
+  "source_raw_bytes": 8795710,
+  "future_eligible_review_groups": 3,
+  "future_review_candidate_rows": 3562,
+  "admitted_annual_rows": 0,
+  "groups": [
+    {
+      "cik": "cik:0000861929",
+      "filer_name": "DIMENSIONAL INVESTMENT GROUP INC",
+      "calendar_roster_accessions": [
+        "0002071844-26-001090",
+        "0002071844-26-001095"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": false,
+        "reasons": [
+          "confidential_explanatory_or_other_reporting_scope",
+          "joint_or_unresolved_manager_scope"
+        ],
+        "candidate_rows": 0,
+        "source_ballots": 7100,
+        "distinct_declared_series": 10,
+        "notice_series": 9,
+        "voting_series": 1,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0002071844-26-001090",
+          "cik": "0000861929",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-19",
+          "reporting_person": "DIMENSIONAL INVESTMENT GROUP INC",
+          "file_number": "811-06067",
+          "reporting_lei": null,
+          "confidential_treatment": "N",
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000001014": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002765"
+              ],
+              "series_name": "U.S. Large Company Portfolio",
+              "series_lei": "549300FK54SMFUX28R78"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000001014": 7100
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 7100,
+          "other_included_managers": 1,
+          "manager_serials": [
+            "1"
+          ],
+          "row_manager_references": [
+            "1"
+          ],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "7dc3266770d2c892a6a3e3af95029862153153cfa6c5223b213842a8a96f5f1b",
+          "source_series_ordinal_sha256": "abc8c3540f1792517fdcc922344b197c46e4cce757550349223f9234ce868fa3",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/861929/0002071844-26-001090.txt",
+          "source_raw_sha256": "592f4e30288b385bfbe89838b61f4fd5e0dab8d0eb46fc231d6760a364c47afb",
+          "source_raw_bytes": 5900117,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0002071844-26-001095",
+          "cik": "0000861929",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-19",
+          "reporting_person": "DIMENSIONAL INVESTMENT GROUP INC",
+          "file_number": "811-06067",
+          "reporting_lei": null,
+          "confidential_treatment": "N",
+          "explanatory_choice": "Y",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000001010": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002761"
+              ],
+              "series_name": "DFA TWO-YEAR GOVERNMENT PORTFOLIO",
+              "series_lei": "549300SK7LI1IIRIAZ93"
+            },
+            "S000001016": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002768"
+              ],
+              "series_name": "GLOBAL EQUITY PORTFOLIO",
+              "series_lei": "549300S5IGMYQUP4YD65"
+            },
+            "S000001017": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002770"
+              ],
+              "series_name": "GLOBAL ALLOCATION 60/40 PORTFOLIO",
+              "series_lei": "549300HLXHMDBVF4DR20"
+            },
+            "S000001018": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002772"
+              ],
+              "series_name": "GLOBAL ALLOCATION 25/75 PORTFOLIO",
+              "series_lei": "549300WYPW8XRGSQKG66"
+            },
+            "S000001019": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002773"
+              ],
+              "series_name": "U.S. LARGE CAP VALUE PORTFOLIO III",
+              "series_lei": "549300LCHLLY9TI7CF77"
+            },
+            "S000001020": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002774"
+              ],
+              "series_name": "EMERGING MARKETS PORTFOLIO II",
+              "series_lei": "549300KKQTW4P7G5Z267"
+            },
+            "S000001022": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002776"
+              ],
+              "series_name": "DFA INTERNATIONAL VALUE PORTFOLIO",
+              "series_lei": "5493005OJUKPZKZ8HR88"
+            },
+            "S000001025": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002779"
+              ],
+              "series_name": "DFA INTERNATIONAL VALUE PORTFOLIO III",
+              "series_lei": "549300G7XT8DDPZCZM51"
+            },
+            "S000001026": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000002780"
+              ],
+              "series_name": "DFA TWO-YEAR FIXED INCOME PORTFOLIO",
+              "series_lei": "549300Q08CJBDCQ4GE77"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/861929/0002071844-26-001095.txt",
+          "source_raw_sha256": "f3e438d4ae0815a5c10908d6b8121d715c843e92601aa657ad7844ac9d64bb51",
+          "source_raw_bytes": 11262,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001342947",
+      "filer_name": "BBH Trust",
+      "calendar_roster_accessions": [
+        "0001438934-26-001006",
+        "0001438934-26-001007"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 2322,
+        "source_ballots": 2322,
+        "distinct_declared_series": 9,
+        "notice_series": 4,
+        "voting_series": 5,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001438934-26-001006",
+          "cik": "0001342947",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-19",
+          "reporting_person": "BBH Trust",
+          "file_number": "811-21829",
+          "reporting_lei": "5493002QM4WBFYUZ3Y95",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000015105": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000041206"
+              ],
+              "series_name": "BBH Partner Fund - International Equity",
+              "series_lei": "5493003KO8Z8GKWQYO55"
+            },
+            "S000066478": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000214426"
+              ],
+              "series_name": "BBH Select Series - Large Cap Fund",
+              "series_lei": "5493007BKOTIW4FDRB86"
+            },
+            "S000071946": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000227563",
+                "C000229140"
+              ],
+              "series_name": "BBH Select Series - Mid Cap Fund",
+              "series_lei": "549300J7THVIX42ML773"
+            },
+            "S000095660": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000264397"
+              ],
+              "series_name": "BBH Large Cap ETF",
+              "series_lei": "254900GLUDBMJOT1Z466"
+            },
+            "S000095661": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000264398"
+              ],
+              "series_name": "BBH Select Mid Cap ETF",
+              "series_lei": "254900BTMOUU3U7DBU25"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000015105": 1466,
+            "S000066478": 116,
+            "S000071946": 51,
+            "S000095660": 452,
+            "S000095661": 237
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 2322,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "492200811bb3ce72e89c1f3f696a2fdf6e9ec9bd19d75133150976a8592693c5",
+          "source_series_ordinal_sha256": "9fdec5dd7f11812252cb92076b835f2daae91511a8de30802b7b1d7ee97fe371",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1342947/0001438934-26-001006.txt",
+          "source_raw_sha256": "5092053a5caffad6a874cbc12493b83ee0e4a9c99ceee5f323efcdd7ee777a55",
+          "source_raw_bytes": 1866353,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001438934-26-001007",
+          "cik": "0001342947",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-19",
+          "reporting_person": "BBH Trust",
+          "file_number": "811-21829",
+          "reporting_lei": "5493002QM4WBFYUZ3Y95",
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000015108": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000041211"
+              ],
+              "series_name": "BBH U.S. Government Money Market Fund",
+              "series_lei": "549300KN52JO55O7ZX66"
+            },
+            "S000015110": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000041213",
+                "C000041214"
+              ],
+              "series_name": "BBH Limited Duration Fund",
+              "series_lei": "549300GDZGAO1AE3NJ34"
+            },
+            "S000034202": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000105434",
+                "C000105435"
+              ],
+              "series_name": "BBH Intermediate Municipal Bond Fund",
+              "series_lei": "549300DPCM9UOCN3CJ45"
+            },
+            "S000062218": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000201413",
+                "C000201414"
+              ],
+              "series_name": "BBH INCOME FUND",
+              "series_lei": "549300ZKXJXVR6XM1291"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1342947/0001438934-26-001007.txt",
+          "source_raw_sha256": "b40fdf43eb7e1cd8419406e0b169071895c6a62d89ed165d04b439f49d4449eb",
+          "source_raw_bytes": 6804,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001257927",
+      "filer_name": "WEITZ FUNDS",
+      "calendar_roster_accessions": [
+        "0001821268-26-000140",
+        "0001821268-26-000142"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 1218,
+        "source_ballots": 1218,
+        "distinct_declared_series": 8,
+        "notice_series": 4,
+        "voting_series": 4,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001821268-26-000140",
+          "cik": "0001257927",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-18",
+          "reporting_person": "WEITZ FUNDS",
+          "file_number": "811-21410",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000046118": {
+              "include_all_classes": true,
+              "class_ids": [],
+              "series_name": "Core Plus Income Fund",
+              "series_lei": "549300JM854MD7ITPQ33"
+            },
+            "S000014975": {
+              "include_all_classes": true,
+              "class_ids": [],
+              "series_name": "Nebraska Tax Free Income Fund",
+              "series_lei": "549300XD0PH524AJB481"
+            },
+            "S000003483": {
+              "include_all_classes": true,
+              "class_ids": [],
+              "series_name": "Short Duration Income Fund",
+              "series_lei": "54930007RBMNZNW1JB54"
+            },
+            "S000003484": {
+              "include_all_classes": true,
+              "class_ids": [],
+              "series_name": "Ultra Short Government Fund",
+              "series_lei": "5493004RU2PTNAMC1I88"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1257927/0001821268-26-000140.txt",
+          "source_raw_sha256": "d7d13c18f3cc25d9a188f0b65602401c4c60210d6ba6dcac7f8c9aed6436e8f4",
+          "source_raw_bytes": 6256,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001821268-26-000142",
+          "cik": "0001257927",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-18",
+          "reporting_person": "WEITZ FUNDS",
+          "file_number": "811-21410",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000003479": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000009625",
+                "C000144331"
+              ],
+              "series_name": "Large Cap Equity Fund",
+              "series_lei": "5493000QUPND52V46J75"
+            },
+            "S000003481": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000009627",
+                "C000144332"
+              ],
+              "series_name": "Multi Cap Equity Fund",
+              "series_lei": "549300HNEEJTZTHLOR28"
+            },
+            "S000003482": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000009628",
+                "C000212508"
+              ],
+              "series_name": "Conservative Allocation Fund",
+              "series_lei": "54930052UG1GY8VN4S84"
+            },
+            "S000008514": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000023365",
+                "C000103219"
+              ],
+              "series_name": "Partners III Opportunity Fund",
+              "series_lei": "549300DMI5AOB584BZ73"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000003479": 307,
+            "S000003481": 361,
+            "S000003482": 344,
+            "S000008514": 206
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 1218,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "81d7aea7f5bd451214588f29784be0a662f835f752436270bd9d3444987954ae",
+          "source_series_ordinal_sha256": "a58a6b7f6cba5d916dde829dd81e91767db2131be04b2e9f68a781f61400d577",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1257927/0001821268-26-000142.txt",
+          "source_raw_sha256": "a3795c057ab7d937978292b2c7cc5bab65c592a08945b5da9df079a17d64575a",
+          "source_raw_bytes": 968260,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    },
+    {
+      "cik": "cik:0001040587",
+      "filer_name": "DIREXION FUNDS",
+      "calendar_roster_accessions": [
+        "0001213900-26-091099",
+        "0001213900-26-091100"
+      ],
+      "exact_disjoint_cover_series": true,
+      "complete_known_cik_roster": true,
+      "decision": {
+        "eligible_for_future_review": true,
+        "reasons": [],
+        "candidate_rows": 22,
+        "source_ballots": 22,
+        "distinct_declared_series": 8,
+        "notice_series": 6,
+        "voting_series": 2,
+        "canonical_admission": 0
+      },
+      "filings": [
+        {
+          "accession": "0001213900-26-091099",
+          "cik": "0001040587",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND VOTING REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-18",
+          "reporting_person": "DIREXION FUNDS",
+          "file_number": "811-08243",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000011960": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000032646"
+              ],
+              "series_name": "Direxion Monthly NASDAQ-100(R) Bull 1.75X Fund",
+              "series_lei": "YVE06MY9PNM6TOY2I292"
+            },
+            "S000053315": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000167765"
+              ],
+              "series_name": "Direxion Monthly NASDAQ-100 Bull 1.25X Fund",
+              "series_lei": "549300ZHI2LKMDS8TY94"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {
+            "S000011960": 11,
+            "S000053315": 11
+          },
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 22,
+          "other_included_managers": 0,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "c28490a6385fb75b4049de196bd98b84f18c2fba2eca8c8d0cf58c73a3b8dbfa",
+          "source_series_ordinal_sha256": "b1aad599bdf49979cd25682d1cd0a2de21c65be6fd2a5819d7c7a824c28ec2da",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1040587/0001213900-26-091099.txt",
+          "source_raw_sha256": "e3a725b68f79ca094ba3025f438bac1fea12c8ff2d94a1c93148a7615c398b93",
+          "source_raw_bytes": 27398,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        },
+        {
+          "accession": "0001213900-26-091100",
+          "cik": "0001040587",
+          "period": "2026-06-30",
+          "form": "N-PX",
+          "report_type": "FUND NOTICE REPORT",
+          "amendment_type": null,
+          "registrant_type": "RMIC",
+          "year_or_quarter": "YEAR",
+          "report_calendar_year": "2026",
+          "filing_date": "2026-08-18",
+          "reporting_person": "DIREXION FUNDS",
+          "file_number": "811-08243",
+          "reporting_lei": null,
+          "confidential_treatment": null,
+          "explanatory_choice": "N",
+          "notice_other_persons": false,
+          "cover_series": {
+            "S000007025": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000019202"
+              ],
+              "series_name": "Direxion Monthly 7-10 Year Treasury Bull 1.75X Fund",
+              "series_lei": "VLMCO860UQ4Y0RMCQL18"
+            },
+            "S000007044": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000019221"
+              ],
+              "series_name": "Direxion Monthly Small Cap Bull 1.75X Fund",
+              "series_lei": "TPCDNKYCM8UG6LAP9M02"
+            },
+            "S000007050": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000019229"
+              ],
+              "series_name": "Direxion Monthly 7-10 Year Treasury Bear 1.75X Fund",
+              "series_lei": "G8B8T6RQXUGPZ6OPAY15"
+            },
+            "S000011950": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000032626"
+              ],
+              "series_name": "Direxion Monthly S&P 500(R) Bull 1.75X Fund",
+              "series_lei": "ZGNJGGFZKH0JDH77IE66"
+            },
+            "S000046967": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000146784",
+                "C000146785"
+              ],
+              "series_name": "Hilton Tactical Income Fund",
+              "series_lei": "549300S0Y75P1B7DHH79"
+            },
+            "S000052787": {
+              "include_all_classes": false,
+              "class_ids": [
+                "C000165828"
+              ],
+              "series_name": "Direxion Monthly High Yield Bull 1.2X Fund",
+              "series_lei": "549300SLLKO92UES6K35"
+            }
+          },
+          "scope_error": null,
+          "source_vote_series": {},
+          "missing_row_series": 0,
+          "unknown_row_series": 0,
+          "duplicate_exact_series_ballot_rows": 0,
+          "ballots": 0,
+          "other_included_managers": null,
+          "manager_serials": [],
+          "row_manager_references": [],
+          "unresolved_manager_references": [],
+          "manager_scope_inconsistent": false,
+          "source_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1040587/0001213900-26-091100.txt",
+          "source_raw_sha256": "986443a2a87a5d3b3f872553a31a9f54498e09998545c644f8ed82e52b7fc6cd",
+          "source_raw_bytes": 9260,
+          "source_asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+          "current_annual_rows": 0,
+          "amendment_header": {
+            "is_amendment": null,
+            "amendment_no": null,
+            "amendment_type": null
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved_group_errors": [],
+  "budget_or_zero_ballot_deferred": [],
+  "prior_followup_pins": [
+    "27ba392d589e2b4eb80a81ef3c732634faae117ab25d9ab8809be34eb3d3f00b",
+    "aead1969742473acff94ddb0e42ce1490d4437af80781033e1ffe32907cc7594"
+  ]
+}
