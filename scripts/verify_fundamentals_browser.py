@@ -75,13 +75,41 @@ def assert_matrix_row(got, wanted, ticker, frequency, statement, dates):
         "differences": diffs}, ensure_ascii=False, sort_keys=True))
 
 
+def strict_wire(value):
+    # Python Playwright's structured serializer can encode positive float 0.0
+    # as the special negative-zero value. Use JSON text, not numeric arguments.
+    return json.dumps(value, allow_nan=False, separators=(",", ":"))
+
+
+def verify_numeric_wire(page):
+    values = [0.0, -0.0, None, -12.5, 1.25]
+    got = page.evaluate("""wire => JSON.parse(wire).map(n => ({
+        value: n === null ? null : String(n),
+        negative_zero: Object.is(n, -0),
+        display: n === null ? null : new Intl.NumberFormat('en-US').format(n)
+    }))""", strict_wire(values))
+    assert got == [
+        {"value": "0", "negative_zero": False, "display": "0"},
+        {"value": "0", "negative_zero": True, "display": "-0"},
+        {"value": None, "negative_zero": False, "display": None},
+        {"value": "-12.5", "negative_zero": False, "display": "-12.5"},
+        {"value": "1.25", "negative_zero": False, "display": "1.25"},
+    ], ("numeric JSON wire regression", got)
+    for invalid in (float("nan"), float("inf"), -float("inf")):
+        try:
+            strict_wire([invalid])
+        except ValueError:
+            continue
+        raise AssertionError("nonfinite number accepted by numeric JSON wire")
+
+
 def verify_history_csv(page, root, matrix, dates, cik, frequency, statement):
     # Use JS Number-to-string for the same numeric wire representation, but
     # independently construct and parse the CSV from the pinned source cells.
     rows = [["CIK", "Statement", "Metric", "Period end", "Value", "Unit",
              "Method", "Source accessions"]]
-    values = page.evaluate("""matrix => matrix.map(row => row.cells.map(o =>
-        o === null ? '' : String(o.value)))""", matrix)
+    values = page.evaluate("""wire => JSON.parse(wire).map(row => row.cells.map(o =>
+        o === null ? '' : String(o.value)))""", strict_wire(matrix))
     for r, row in enumerate(matrix):
         for i, cell in enumerate(row["cells"]):
             rows.append([cik, statement, row["metric"], dates[i], values[r][i],
@@ -148,6 +176,7 @@ def inspect_browser(expected_bytes):
         expect(issuer_candidate(fixture, "NVDA")).to_have_count(1)
         expect(issuer_candidate(fixture, "AAPL")).to_have_count(1)
         expect(issuer_candidate(fixture, "NV")).to_have_count(0)
+        verify_numeric_wire(fixture)
         fixture.close()
         page = context.new_page()
         page.set_default_timeout(20000)
@@ -195,17 +224,17 @@ def inspect_browser(expected_bytes):
                     view = bundle["views"][frequency]
                     valuation = root.locator("table.valuation-table")
                     expect(valuation).to_have_count(1)
-                    expected_values = page.evaluate("""v => [['Price / earnings','pe'],
+                    expected_values = page.evaluate("""wire => { const v = JSON.parse(wire); return [['Price / earnings','pe'],
                         ['EV / EBITDA','ev_ebitda'],['EV / revenue','ev_revenue']].map(([label,k]) => {
                         const n=v[k]; return [label,Number.isFinite(n)?n.toFixed(2)+'x':'Unavailable',
                         Number.isFinite(n)?'Dated source inputs':'Validated dated price / share inputs required'];
-                    })""", view.get("multiples", {}).get("multiples", {}))
+                    }); }""", strict_wire(view.get("multiples", {}).get("multiples", {})))
                     assert valuation.locator("tr").evaluate_all(
                         "rs => rs.slice(1).map(r => [...r.cells].map(c=>c.textContent))") == expected_values
                     historical = bundle["historical_fiscal_multiples"]
                     expect(root.get_by_role("heading", name="Retrospective fiscal P/E", exact=True)).to_have_count(1)
                     market = historical["inputs"]["market"]
-                    pe = page.evaluate("v => v.toFixed(2)+'x'", historical["multiples"]["pe"])
+                    pe = page.evaluate("wire => JSON.parse(wire).toFixed(2)+'x'", strict_wire(historical["multiples"]["pe"]))
                     expect(root).to_contain_text(pe + " · price date " + historical["price_date"] +
                                                  " · disclosed " + market["disclosed_date"])
                     for label, key in (("Price disclosure", "price_source_url"),
@@ -235,7 +264,7 @@ def inspect_browser(expected_bytes):
                                 links:[...c.querySelectorAll('a[href]')].map(a=>a.href)
                             }))
                         }))""")
-                        expected = page.evaluate("""({matrix,dates,cik,scope}) => matrix.map(row=>({
+                        expected = page.evaluate("""wire => { const {matrix,dates,cik,scope}=JSON.parse(wire); return matrix.map(row=>({
                             metric:row.metric==='net_income'?'Net income'+(scope==='parent_attributable_only'
                                 ?' (parent attributable)':' (legacy scope; check source)'):
                                 row.metric.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()),
@@ -254,8 +283,8 @@ def inspect_browser(expected_bytes):
                                     .map(f=>'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+
                                         f.accession.replaceAll('-','')+'/'+f.accession+'-index.htm')};
                             })
-                        }))""", {"matrix": matrix, "dates": dates, "cik": cik,
-                                  "scope": view["normalized"].get("net_income_scope")})
+                        })); }""", strict_wire({"matrix": matrix, "dates": dates, "cik": cik,
+                                  "scope": view["normalized"].get("net_income_scope")}))
                         for got, wanted in zip(actual, expected):
                             assert_matrix_row(got, wanted, ticker, frequency, statement, dates)
                             item["normalized_rows"] += 1
