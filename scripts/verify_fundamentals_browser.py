@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Bounded live browser acceptance of the fundamentals workspace; read only."""
 import argparse
+import csv
 import hashlib
+import io
 import json
 import pathlib
 import re
@@ -55,6 +57,68 @@ def compact_matrix(view, statement):
     return dates, matrix
 
 
+def assert_matrix_row(got, wanted, ticker, frequency, statement, dates):
+    """Fail closed with a bounded cell-level witness rather than just the row label."""
+    if got == wanted:
+        return
+    diffs = []
+    for i, (actual, expected) in enumerate(zip(got["cells"], wanted["cells"])):
+        if actual != expected:
+            fields = {k: {"actual": actual.get(k), "expected": expected.get(k)}
+                      for k in sorted(actual.keys() | expected.keys())
+                      if actual.get(k) != expected.get(k)}
+            diffs.append({"period_end": dates[i], "fields": fields})
+    raise AssertionError(json.dumps({
+        "ticker": ticker, "frequency": frequency, "statement": statement,
+        "metric": wanted["metric"], "actual_metric": got["metric"],
+        "actual_cell_count": len(got["cells"]), "expected_cell_count": len(wanted["cells"]),
+        "differences": diffs}, ensure_ascii=False, sort_keys=True))
+
+
+def verify_history_csv(page, root, matrix, dates, cik, frequency, statement):
+    # Use JS Number-to-string for the same numeric wire representation, but
+    # independently construct and parse the CSV from the pinned source cells.
+    rows = [["CIK", "Statement", "Metric", "Period end", "Value", "Unit",
+             "Method", "Source accessions"]]
+    values = page.evaluate("""matrix => matrix.map(row => row.cells.map(o =>
+        o === null ? '' : String(o.value)))""", matrix)
+    for r, row in enumerate(matrix):
+        for i, cell in enumerate(row["cells"]):
+            rows.append([cik, statement, row["metric"], dates[i], values[r][i],
+                         "" if cell is None else cell["unit"],
+                         "unavailable" if cell is None else cell["method"],
+                         "" if cell is None else ";".join(x["accession"] for x in cell["inputs"])])
+    def safe_field(value):
+        if re.match(r"^\s*[=+@\t\r]", value) or (
+                re.match(r"^\s*-", value) and
+                not re.fullmatch(r"-[0-9]+(?:[.][0-9]+)?(?:e[+-]?[0-9]+)?", value, re.I)):
+            return "'" + value
+        return value
+    expected = [[safe_field(value) for value in row] for row in rows]
+    stream = io.StringIO(newline="")
+    csv.writer(stream, quoting=csv.QUOTE_ALL, lineterminator="\r\n").writerows(expected)
+    expected_bytes = stream.getvalue()[:-2].encode("utf-8")
+    with page.expect_download(timeout=20000) as event:
+        root.get_by_role("button", name="Export history CSV", exact=True).click()
+    download = event.value
+    assert download.suggested_filename == f"{cik}-{statement}-{frequency}-history.csv"
+    try:
+        raw = pathlib.Path(download.path()).read_bytes()
+        assert len(raw) <= 4 * 1024 * 1024, "oversize CSV"
+        actual = list(csv.reader(io.StringIO(raw.decode("utf-8"), newline="")))
+        assert len(actual) == len(expected), (cik, frequency, statement, "CSV row count",
+                                               len(actual), len(expected))
+        for i, (got, wanted) in enumerate(zip(actual, expected)):
+            assert got == wanted, (cik, frequency, statement, "CSV row", i, got, wanted)
+        assert raw == expected_bytes, (cik, frequency, statement, "CSV byte mismatch")
+        return {"rows": len(actual) - 1, "bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "zero_values": sum(row[4] == "0" for row in actual[1:]),
+                "unavailable_values": sum(row[4] == "" for row in actual[1:])}
+    finally:
+        download.delete()
+
+
 def inspect_browser(expected_bytes):
     if len(expected_bytes) > MAX_MANIFEST:
         raise ValueError("oversize pinned manifest")
@@ -67,7 +131,7 @@ def inspect_browser(expected_bytes):
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
-        context = browser.new_context(accept_downloads=False, service_workers="block")
+        context = browser.new_context(accept_downloads=True, service_workers="block")
         # This is a read-only test of the existing public origin; never fetch SEC
         # directly, click an external source link, or submit a write.
         def guard(route):
@@ -90,15 +154,21 @@ def inspect_browser(expected_bytes):
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         origin = BASE + "data/fundamentals/read_projection/"
         manifest_reads = []
+        workspace_reads = []
         def capture(response):
             if response.url == origin + "manifest.json":
                 manifest_reads.append(response)
+            if urlsplit(response.url).path.endswith("/fundamentals/workspace.js"):
+                workspace_reads.append(response)
         page.on("response", capture)
         try:
             response = page.goto(BASE + "fundamentals/", wait_until="domcontentloaded", timeout=30000)
             assert response and response.ok and page.url == BASE + "fundamentals/"
             root = page.locator("#financialView")
             expect(page.locator("#issuerMeta")).to_contain_text("Database cutoff", timeout=30000)
+            assert workspace_reads and all(x.ok for x in workspace_reads), "missing hosted workspace response"
+            workspace_hashes = [hashlib.sha256(x.body()).hexdigest() for x in workspace_reads]
+            print("FUNDAMENTALS_HOSTED_WORKSPACE " + json.dumps(workspace_hashes), flush=True)
             for ticker, cik in PILOTS.items():
                 entry = entries[cik]
                 assert entry["ticker"] == ticker
@@ -118,7 +188,7 @@ def inspect_browser(expected_bytes):
                 expect(page.locator("#issuerMeta")).to_contain_text("CIK " + cik + " · Database cutoff " + manifest["as_of"])
                 expect(root).to_contain_text("generation " + manifest["generation"]["sha256"][:12])
                 item = {"normalized_rows": 0, "normalized_cells": 0, "filed_rows": 0,
-                        "source_links": 0, "summary_charts": {}}
+                        "source_links": 0, "summary_charts": {}, "history_csv": {}}
                 for frequency in ("annual", "quarterly"):
                     page.locator("#financialTabs").get_by_role("button", name="Financial Summary", exact=True).click()
                     root.get_by_role("button", name=frequency.capitalize(), exact=True).click()
@@ -187,10 +257,12 @@ def inspect_browser(expected_bytes):
                         }))""", {"matrix": matrix, "dates": dates, "cik": cik,
                                   "scope": view["normalized"].get("net_income_scope")})
                         for got, wanted in zip(actual, expected):
-                            assert got == wanted, (ticker, frequency, statement, wanted["metric"])
+                            assert_matrix_row(got, wanted, ticker, frequency, statement, dates)
                             item["normalized_rows"] += 1
                             item["normalized_cells"] += len(wanted["cells"])
                             item["source_links"] += sum(len(c["links"]) for c in wanted["cells"])
+                        item["history_csv"][frequency + "/" + statement] = verify_history_csv(
+                            page, root, matrix, dates, cik, frequency, statement)
                         root.get_by_role("button", name="As filed", exact=True).click()
                         report = next(x for x in view["filed"] if x["statement"] == statement)
                         expect(root.get_by_role("link", name="SEC-rendered statement (source)")).to_have_attribute(
@@ -214,8 +286,8 @@ def inspect_browser(expected_bytes):
             browser.close()
     return {"manifest_sha256": hashlib.sha256(expected_bytes).hexdigest(),
             "generation": manifest["generation"]["sha256"], "transport_mode": mode, "issuers": evidence,
-            "manifest_reads": len(manifest_reads),
-            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized historical matrix values/units/periods/methods/links, filed cell fidelity and summary charts; no external source requests or writes"}
+            "manifest_reads": len(manifest_reads), "hosted_workspace_sha256": workspace_hashes,
+            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized historical matrix values/units/periods/methods/links, filed cell fidelity, exact normalized CSV and summary charts; no external source requests or writes"}
 
 
 if __name__ == "__main__":
