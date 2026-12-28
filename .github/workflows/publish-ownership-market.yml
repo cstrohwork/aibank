@@ -8,6 +8,7 @@ on:
       - 'scripts/build_ownership_market.py'
       - 'scripts/prepare_ownership_market_role_review.py'
       - 'scripts/ownership_market_role_review.json'
+      - 'scripts/activate_ownership_market.sh'
   schedule:
     - cron: '30 10 * * *'
 permissions:
@@ -48,6 +49,11 @@ jobs:
           echo "period=$period" >> "$GITHUB_OUTPUT"
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
           prior=CapitalSignal/data/ownership_market/manifest.json
+          predecessor_pin=absent
+          if [[ -f "$prior" ]]; then
+            predecessor_pin=$(sha256sum "$prior" | cut -d' ' -f1)
+          fi
+          echo "predecessor_pin=$predecessor_pin" >> "$GITHUB_OUTPUT"
           hold_pin=""
           candidate_only=false
           if [[ "$period" == "2026-09-30" ]]; then
@@ -77,6 +83,7 @@ jobs:
           PY
       - name: Populate and reconcile the full current reporting period
         if: steps.pin.outputs.changed == 'true'
+        id: build
         run: |
           set -euo pipefail
           args=()
@@ -85,6 +92,8 @@ jobs:
           fi
           python scripts/build_ownership_market.py --period "${{ steps.pin.outputs.period }}" \
             --workspace "$RUNNER_TEMP/ownership-market-db" --output "$RUNNER_TEMP/ownership-market-assets" "${args[@]}"
+          candidate_pin=$(sha256sum "$RUNNER_TEMP/ownership-market-assets/manifest.json" | cut -d' ' -f1)
+          echo "candidate_pin=$candidate_pin" >> "$GITHUB_OUTPUT"
       - name: Verify bounded role review candidate and preserved predecessor
         if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'true'
         run: |
@@ -136,23 +145,17 @@ jobs:
           # Publish the pointer last, after durable public assets and exact readback.
           gh release download "$tag" --pattern manifest.json --output "$RUNNER_TEMP/remote-ownership-manifest.json"
           cmp "$assets/manifest.json" "$RUNNER_TEMP/remote-ownership-manifest.json"
+          remote_pin=$(sha256sum "$RUNNER_TEMP/remote-ownership-manifest.json" | cut -d' ' -f1)
+          [[ "$remote_pin" == "${{ steps.build.outputs.candidate_pin }}" ]]
       - name: Commit only the active market release pointer
         if: steps.pin.outputs.changed == 'true' && steps.pin.outputs.candidate_only == 'false'
+        env:
+          OWNERSHIP_CANDIDATE_PIN: ${{ steps.build.outputs.candidate_pin }}
+          OWNERSHIP_PREDECESSOR_PIN: ${{ steps.pin.outputs.predecessor_pin }}
         run: |
           set -euo pipefail
-          manifest="$RUNNER_TEMP/ownership-market-assets/manifest.json"
-          destination=CapitalSignal/data/ownership_market/manifest.json
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          for attempt in 1 2 3; do
-            git fetch --depth=1 origin main
-            git reset --hard FETCH_HEAD
-            mkdir -p "$(dirname "$destination")"
-            cp "$manifest" "$destination"
-            git add "$destination"
-            if git diff --cached --quiet; then exit 0; fi
-            git commit -m "Activate full-market normalized ownership release"
-            if git push origin HEAD:main; then exit 0; fi
-            sleep $((attempt * 5))
-          done
-          exit 1
+          cp scripts/activate_ownership_market.sh "$RUNNER_TEMP/activate-ownership-market.sh"
+          bash "$RUNNER_TEMP/activate-ownership-market.sh" \
+            "$RUNNER_TEMP/ownership-market-assets/manifest.json" "$OWNERSHIP_CANDIDATE_PIN" "$OWNERSHIP_PREDECESSOR_PIN"
