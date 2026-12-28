@@ -16,6 +16,48 @@ TABS = {"Income Statement": "income_statement", "Balance Sheet": "balance_sheet"
 
 
 
+def expected_history_cells(page, rows, periods, cik):
+    # Browser locale formatter is used only for numeric presentation.
+    return page.evaluate("""({rows, periods, cik}) => rows.map(r => r.cells.map((o,i) => {
+        if (!o) return [{missing:true, aria:'Unavailable', title:'Unavailable; not zero',
+                        text:'—', details:[], links:[]}];
+        const render = numeric => {
+        const value = o.unit === 'ratio'
+            ? (/_margin$|liabilities_to_assets$/.test(r.metric)
+                ? (numeric*100).toFixed(2)+'%' : numeric.toFixed(2)+'x')
+            : o.unit === 'USD/shares' ? '$'+numeric.toFixed(2)
+                : new Intl.NumberFormat('en-US',{maximumFractionDigits:2,notation:'compact'}).format(numeric)+' '+o.unit;
+        return {missing:false, aria:null, title:null, text:value,
+            details:[new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(numeric)+' '+o.unit,
+                (o.start?o.start+' – ':'')+periods[i],o.method||'Method not specified',
+                ...o.inputs.map(f=>(f[3]||'')+':'+(f[4]||'')+' · '+f[2]+' · '+f[1])],
+            links:o.inputs.map(f=>'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+
+                f[0].replaceAll('-','')+'/'+f[0]+'-index.htm')};
+        };
+        // Only exact mathematical zero has two permitted sign presentations.
+        // Negative nonzero values, even if they round to zero, retain their sign.
+        return o.value === 0 ? [render(0), render(-0)] : [render(o.value)];
+    }))""", dict(rows=rows, periods=periods, cik=cik))
+
+
+def verify_signed_zero_contract(page):
+    # Test the same expected-cell generator used by the live comparisons.
+    source = ["0001045810-26-000001", "2026-02-25", "10-K", "us-gaap", "Debt"]
+    values = [0, -0.0, -0.000000001, -125, None]
+    cells = [None if v is None else dict(value=v, unit="USD", start=None,
+             method="reported", inputs=[source]) for v in values]
+    candidates = expected_history_cells(page, [dict(metric="debt", cells=cells)],
+                                        ["2025-01-26"] * len(cells), "0001045810")[0]
+    assert [[c["text"] for c in options] for options in candidates] == [
+        ["0 USD", "-0 USD"], ["0 USD", "-0 USD"], ["-0 USD"], ["-125 USD"], ["—"]]
+    assert [c["details"][0] for c in candidates[0]] == ["0 USD", "-0 USD"]
+    assert candidates[0] == candidates[1] and len(candidates[2]) == 1
+    assert candidates[0][0] not in candidates[2]
+    assert candidates[4][0]["missing"] and candidates[4][0]["text"] == "—"
+    assert dict(candidates[0][0], links=[]) not in candidates[0]
+    assert dict(candidates[0][0], details=["0 USD", "wrong period", "reported"]) not in candidates[0]
+
+
 def check_history_table(page, root, view, statement, cik):
     # Expected data comes from the independently validated, pinned bundle,
     # never from workspace JS or the rendered table.
@@ -55,28 +97,13 @@ def check_history_table(page, root, view, statement, cik):
             details:[...c.querySelectorAll('details > div')].map(d=>d.textContent),
             links:[...c.querySelectorAll('a[href]')].map(a=>a.href)
         })))""")
-    # Browser locale formatter is used only for numeric presentation.
-    expected = page.evaluate("""({rows, periods, cik}) => rows.map(r => r.cells.map((o,i) => {
-        if (!o) return {missing:true, aria:'Unavailable', title:'Unavailable; not zero',
-                        text:'—', details:[], links:[]};
-        const value = o.unit === 'ratio'
-            ? (/_margin$|liabilities_to_assets$/.test(r.metric)
-                ? (o.value*100).toFixed(2)+'%' : o.value.toFixed(2)+'x')
-            : o.unit === 'USD/shares' ? '$'+o.value.toFixed(2)
-                : new Intl.NumberFormat('en-US',{maximumFractionDigits:2,notation:'compact'}).format(o.value)+' '+o.unit;
-        return {missing:false, aria:null, title:null, text:value,
-            details:[new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(o.value)+' '+o.unit,
-                (o.start?o.start+' – ':'')+periods[i],o.method||'Method not specified',
-                ...o.inputs.map(f=>(f[3]||'')+':'+(f[4]||'')+' · '+f[2]+' · '+f[1])],
-            links:o.inputs.map(f=>'https://www.sec.gov/Archives/edgar/data/'+Number(cik)+'/'+
-                f[0].replaceAll('-','')+'/'+f[0]+'-index.htm')};
-    }))""", dict(rows=rows, periods=periods, cik=cik))
+    expected = expected_history_cells(page, rows, periods, cik)
     assert len(actual) == len(expected), (cik, statement, "history height")
     for row, got, want in zip(rows, actual, expected):
         assert len(got) == len(want), (cik, statement, row["metric"], "history width")
         for date, cell, required in zip(periods, got, want):
-            assert cell == required, (cik, statement, row["metric"], date, cell, required)
-    return len(rows), len(rows)*len(periods), sum(len(c["links"]) for row in expected for c in row)
+            assert cell in required, (cik, statement, row["metric"], date, cell, required)
+    return len(rows), len(rows)*len(periods), sum(len(c[0]["links"]) for row in expected for c in row)
 
 
 def check_valuation(page, root, bundle):
@@ -122,6 +149,7 @@ def inspect_browser(expected_bytes):
         context.route("**/*", guard)
         page = context.new_page()
         page.set_default_timeout(20000)
+        verify_signed_zero_contract(page)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         origin = BASE + "data/fundamentals/read_projection/"
         manifest_reads = []
