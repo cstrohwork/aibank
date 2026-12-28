@@ -1,0 +1,455 @@
+{
+  "scope": "All three Dec24 immutable baseline held originals: full independent raw/XML-to-SQL readback, source-ordinal/quantity comparison and archived current roster; no correction without source-supported amendment, no annual or production admission.",
+  "main_archive_sha256": "808c33a14efaf35dc6173967f5666f111546aa854ba4ef1d583f0612bddffe8a",
+  "baseline_sqlite_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "cohorts": [
+    {
+      "cohort": "held-large",
+      "baseline_parsed_overlap": 0,
+      "frozen_slice_overlap": 0,
+      "review_sha256": "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+      "independent_sha256": "9161e786a8944c885cdadd0d67ab8675fedb3821ff298e9966862ab42e8bd2e1"
+    },
+    {
+      "cohort": "held-hc",
+      "baseline_parsed_overlap": 0,
+      "frozen_slice_overlap": 0,
+      "review_sha256": "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+      "independent_sha256": "c76b92d03800bdb0a2d8ee6946c5482e936da5a63f9d1c6d3aa083f165f47123"
+    }
+  ],
+  "baseline_holds": [
+    {
+      "accession": "0001104659-26-102455",
+      "filer_name": "SouthState Bank Corp",
+      "cik": "0000764038",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/764038/0001104659-26-102455.txt",
+      "source_sha256": "aba032bf02cfa15707034aef4c0612e72bf2d7d614c615782cd70bd2ce8df81c",
+      "source_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "baseline_error_as_retained": "split shares do not reconcile with proposal shares (source row 63, reported 123408, split sum 194)",
+      "first_mismatch": {
+        "accession": "0001104659-26-102455",
+        "first_mismatch_source_ordinal": 63,
+        "reported_voted": "123408",
+        "split_sum": "194"
+      },
+      "source_row": {
+        "accession": "0001104659-26-102455",
+        "source_ordinal": 63,
+        "issuer_name": "BERKSHIRE HATHAWAY INC.",
+        "cusip": "084670702",
+        "isin": "US0846707026",
+        "meeting_date_as_filed": "05/02/2026",
+        "description": "936408409 - Annual- 3. Non-binding resolution to determine the frequency (whether annual, biennial or triennial) with which shareholders of the Company shall be entitled to have an advisory vote on executive compensation.",
+        "shares_voted_as_filed": "123408",
+        "shares_on_loan_as_filed": "0",
+        "raw_fields": "{\"cusip\":\"084670702\",\"isin\":\"US0846707026\",\"issuerName\":\"BERKSHIRE HATHAWAY INC.\",\"meetingDate\":\"05/02/2026\",\"sharesOnLoan\":\"0\",\"sharesVoted\":\"123408\",\"voteDescription\":\"936408409 - Annual- 3. Non-binding resolution to determine the frequency (whether annual, biennial or triennial) with which shareholders of the Company shall be entitled to have an advisory vote on executive compensation.\",\"voteOtherInfo\":\"SouthState Bank N.A. SouthState Private Capital Management LLC\",\"voteSource\":\"ISSUER\"}",
+        "row_gate": "strict_row_rejected",
+        "row_error": "split shares do not reconcile with proposal shares (source row 63, reported 123408, split sum 194)",
+        "metric_diagnostic": "numeric_mismatch",
+        "source_subtree_sha256": "396424a5a27fbad01af83df269d61cbcdd2a3488a319e597e2e2a2b07b12beeb",
+        "admission": 0
+      },
+      "exact_splits": [
+        {
+          "howVoted": "FOR",
+          "managementRecommendation": "FOR",
+          "sharesVoted": "194"
+        }
+      ],
+      "neighboring_proposals_review_only": [
+        {
+          "ordinal": 61,
+          "issuer": "BERKSHIRE HATHAWAY INC.",
+          "cusip": "084670108",
+          "proposal": "936408409 - Annual- 3. Non-binding resolution to determine the frequency (whether annual, biennial or triennial) with which shareholders of the Company shall be entitled to have an advisory vote on executive compensation.",
+          "reported_voted": "2",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "3 YEARS",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "2"
+            }
+          ]
+        },
+        {
+          "ordinal": 62,
+          "issuer": "BERKSHIRE HATHAWAY INC.",
+          "cusip": "084670702",
+          "proposal": "936408409 - Annual- 2. Non-binding resolution to approve the compensation of the Company's Named Executive Officers, as described in the 2026 Proxy Statement.",
+          "reported_voted": "123408",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "123408"
+            }
+          ]
+        },
+        {
+          "ordinal": 63,
+          "issuer": "BERKSHIRE HATHAWAY INC.",
+          "cusip": "084670702",
+          "proposal": "936408409 - Annual- 3. Non-binding resolution to determine the frequency (whether annual, biennial or triennial) with which shareholders of the Company shall be entitled to have an advisory vote on executive compensation.",
+          "reported_voted": "123408",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_rejected",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "194"
+            }
+          ]
+        },
+        {
+          "ordinal": 64,
+          "issuer": "BEST BUY CO., INC.",
+          "cusip": "086516101",
+          "proposal": "936461514 - Annual- 3. To approve in a non-binding advisory vote our named executive officer compensation",
+          "reported_voted": "500",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "500"
+            }
+          ]
+        },
+        {
+          "ordinal": 65,
+          "issuer": "BHP GROUP LTD",
+          "cusip": "088606108",
+          "proposal": "936341510 - Annual- 10. Adoption of the Remuneration Report",
+          "reported_voted": "28972",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "28972"
+            }
+          ]
+        }
+      ],
+      "full_original_counts": {
+        "strict_row_pass": 557,
+        "strict_row_rejected": 3
+      },
+      "calendar_2026_same_cik_archive_roster": [
+        {
+          "accession": "0001104659-26-102455",
+          "form": "N-PX",
+          "filing_date": "2026-08-27",
+          "report_period": null,
+          "parse_state": null,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/764038/0001104659-26-102455.txt"
+        }
+      ],
+      "explicit_no_voted_share_count_inferred": false,
+      "eligibility_unknown": true,
+      "source_supported_quantity_correction": null,
+      "admitted": 0
+    },
+    {
+      "accession": "0001104659-26-102464",
+      "filer_name": "Knott David M Jr",
+      "cik": "0001892770",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1892770/0001104659-26-102464.txt",
+      "source_sha256": "e079c066f7619e0f23abe270fe11d8b1929d6ac2b2f297076d1ce4de45913e22",
+      "source_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "baseline_error_as_retained": "split shares do not reconcile with proposal shares (source row 46, reported 1600, split sum 0)",
+      "first_mismatch": {
+        "accession": "0001104659-26-102464",
+        "first_mismatch_source_ordinal": 46,
+        "reported_voted": "1600",
+        "split_sum": "0"
+      },
+      "source_row": {
+        "accession": "0001104659-26-102464",
+        "source_ordinal": 46,
+        "issuer_name": "Microsoft",
+        "cusip": "594918104",
+        "isin": "US5949181045",
+        "meeting_date_as_filed": "12/05/2025",
+        "description": "Approve, on a nonbinding advisory basis, the compensation paid to our named executive officers (\"say-on-pay vote\")",
+        "shares_voted_as_filed": "1600",
+        "shares_on_loan_as_filed": "0",
+        "raw_fields": "{\"cusip\":\"594918104\",\"isin\":\"US5949181045\",\"issuerName\":\"Microsoft\",\"meetingDate\":\"12/05/2025\",\"sharesOnLoan\":\"0\",\"sharesVoted\":\"1600\",\"voteDescription\":\"Approve, on a nonbinding advisory basis, the compensation paid to our named executive officers (\\\"say-on-pay vote\\\")\"}",
+        "row_gate": "strict_row_rejected",
+        "row_error": "split shares do not reconcile with proposal shares (source row 46, reported 1600, split sum 0)",
+        "metric_diagnostic": "numeric_mismatch",
+        "source_subtree_sha256": "14d56577b0f015ed866bf84a24cc8912969ee95bf1508798d15ff3bc9cbeed0b",
+        "admission": 0
+      },
+      "exact_splits": [
+        {
+          "howVoted": "FOR",
+          "managementRecommendation": "FOR",
+          "sharesVoted": "0"
+        }
+      ],
+      "neighboring_proposals_review_only": [
+        {
+          "ordinal": 44,
+          "issuer": "Orchestra Biomed Holdings, Inc.",
+          "cusip": "68572M106",
+          "proposal": "Adoption of an advisory (non-binding) resolution approving the compensation of our \"named executive officers\".",
+          "reported_voted": "253651",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "AGAINST",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "253651"
+            }
+          ]
+        },
+        {
+          "ordinal": 45,
+          "issuer": "Orchestra Biomed Holdings, Inc.",
+          "cusip": "68572M106",
+          "proposal": "Advisory (non-binding) vote on the frequency of future advisory (non-binding) votes on the compensation of our \"named executive officers\".",
+          "reported_voted": "253651",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "ONE YEAR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "253651"
+            }
+          ]
+        },
+        {
+          "ordinal": 46,
+          "issuer": "Microsoft",
+          "cusip": "594918104",
+          "proposal": "Approve, on a nonbinding advisory basis, the compensation paid to our named executive officers (\"say-on-pay vote\")",
+          "reported_voted": "1600",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_rejected",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "0"
+            }
+          ]
+        },
+        {
+          "ordinal": 47,
+          "issuer": "Pfizer InC",
+          "cusip": "717081103",
+          "proposal": "2026 advisory approval of executive compensation",
+          "reported_voted": "32337",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_rejected",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "0"
+            }
+          ]
+        },
+        {
+          "ordinal": 48,
+          "issuer": "DuPont de Nemours Inc",
+          "cusip": "26614N201",
+          "proposal": "Advisory resolution to approve executive compensation",
+          "reported_voted": "32767",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_rejected",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "0"
+            }
+          ]
+        }
+      ],
+      "full_original_counts": {
+        "strict_row_pass": 45,
+        "strict_row_rejected": 29
+      },
+      "calendar_2026_same_cik_archive_roster": [
+        {
+          "accession": "0001104659-26-102464",
+          "form": "N-PX",
+          "filing_date": "2026-08-27",
+          "report_period": null,
+          "parse_state": null,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1892770/0001104659-26-102464.txt"
+        }
+      ],
+      "explicit_no_voted_share_count_inferred": false,
+      "eligibility_unknown": true,
+      "source_supported_quantity_correction": null,
+      "admitted": 0
+    },
+    {
+      "accession": "0001104659-26-102416",
+      "filer_name": "HC CAPITAL TRUST",
+      "cik": "0000934563",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/934563/0001104659-26-102416.txt",
+      "source_sha256": "486e0ecb329c69777104adb3ee29671319138f53bb1fe15dc25623b816dbe086",
+      "source_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "baseline_error_as_retained": "split shares do not reconcile with proposal shares (source row 13420, reported 3926, split sum 1963)",
+      "first_mismatch": {
+        "accession": "0001104659-26-102416",
+        "first_mismatch_source_ordinal": 13420,
+        "reported_voted": "3926",
+        "split_sum": "1963"
+      },
+      "source_row": {
+        "accession": "0001104659-26-102416",
+        "source_ordinal": 13420,
+        "issuer_name": "International Flavors and Fragrances Inc",
+        "cusip": "459506101",
+        "isin": null,
+        "meeting_date_as_filed": "04/29/2026",
+        "description": "Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders Cynthia T Jamison",
+        "shares_voted_as_filed": "3926",
+        "shares_on_loan_as_filed": "0",
+        "raw_fields": "{\"cusip\":\"459506101\",\"issuerName\":\"International Flavors and Fragrances Inc\",\"meetingDate\":\"04/29/2026\",\"sharesOnLoan\":\"0\",\"sharesVoted\":\"3926\",\"voteDescription\":\"Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders Cynthia T Jamison\",\"voteSeries\":\"S000021773\",\"voteSource\":\"ISSUER\"}",
+        "row_gate": "strict_row_rejected",
+        "row_error": "split shares do not reconcile with proposal shares (source row 13420, reported 3926, split sum 1963)",
+        "metric_diagnostic": "numeric_mismatch",
+        "source_subtree_sha256": "1a21cbfcb3cb8554a2af506c872fd0b93a6a459e870d93e0b069eee59065ba1d",
+        "admission": 0
+      },
+      "exact_splits": [
+        {
+          "howVoted": "FOR",
+          "managementRecommendation": "FOR",
+          "sharesVoted": "1963"
+        }
+      ],
+      "neighboring_proposals_review_only": [
+        {
+          "ordinal": 13418,
+          "issuer": "International Flavors and Fragrances Inc",
+          "cusip": "459506101",
+          "proposal": "Approve on an advisory basis the compensation of our named executive officers in 2025",
+          "reported_voted": "1963",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1963"
+            }
+          ]
+        },
+        {
+          "ordinal": 13419,
+          "issuer": "International Flavors and Fragrances Inc",
+          "cusip": "459506101",
+          "proposal": "Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders Brett Icahn",
+          "reported_voted": "1963",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1963"
+            }
+          ]
+        },
+        {
+          "ordinal": 13420,
+          "issuer": "International Flavors and Fragrances Inc",
+          "cusip": "459506101",
+          "proposal": "Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders Cynthia T Jamison",
+          "reported_voted": "3926",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_rejected",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1963"
+            }
+          ]
+        },
+        {
+          "ordinal": 13421,
+          "issuer": "International Flavors and Fragrances Inc",
+          "cusip": "459506101",
+          "proposal": "Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders Dawn C Willoughby",
+          "reported_voted": "1963",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1963"
+            }
+          ]
+        },
+        {
+          "ordinal": 13422,
+          "issuer": "International Flavors and Fragrances Inc",
+          "cusip": "459506101",
+          "proposal": "Elect ten members of the Board of Directors for a one-year term expiring at the 2027 Annual Meeting of Shareholders J Erik Fyrwald",
+          "reported_voted": "1963",
+          "reported_loaned": "0",
+          "row_gate": "strict_row_pass",
+          "splits": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1963"
+            }
+          ]
+        }
+      ],
+      "full_original_counts": {
+        "strict_row_pass": 84821,
+        "strict_row_rejected": 1
+      },
+      "calendar_2026_same_cik_archive_roster": [
+        {
+          "accession": "0001104659-26-102409",
+          "form": "N-PX",
+          "filing_date": "2026-08-27",
+          "report_period": "2026-06-30",
+          "parse_state": "notice",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/934563/0001104659-26-102409.txt"
+        },
+        {
+          "accession": "0001104659-26-102416",
+          "form": "N-PX",
+          "filing_date": "2026-08-27",
+          "report_period": null,
+          "parse_state": null,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/934563/0001104659-26-102416.txt"
+        }
+      ],
+      "explicit_no_voted_share_count_inferred": false,
+      "eligibility_unknown": true,
+      "source_supported_quantity_correction": null,
+      "admitted": 0
+    }
+  ],
+  "three_original_ordinals": 85456,
+  "three_original_conflicts": 33,
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0
+}

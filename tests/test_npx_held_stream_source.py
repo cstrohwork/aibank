@@ -17,6 +17,14 @@ class StreamSourceTest(unittest.TestCase):
                 with s.document_stream(spool,r.validate_identity,record,witness) as (cover,rows):
                     observed=[(ET.tostring(x),r.row_review(x,i)) for i,x in enumerate(rows,1)]
                 return cover,observed,witness
+    def test_exact_hc_scope_does_not_relax_general_limit(self):
+        record={'accession':s.HC_ACCESSION,'sha256':s.HC_RAW_SHA,'raw_bytes':s.HC_RAW_BYTES,'release_asset_sha256':s.HC_ASSET_SHA}
+        self.assertTrue(s.original_bound_allowed(record,s.HC_RAW_BYTES))
+        for k in record:
+            wrong=record.copy();wrong[k]=1 if k=='raw_bytes' else 'other'
+            self.assertFalse(s.original_bound_allowed(wrong,s.HC_RAW_BYTES))
+        self.assertFalse(s.original_bound_allowed(record,s.HC_RAW_BYTES+1))
+        self.assertFalse(s.original_bound_allowed(record,s.MAX_STREAM_ORIGINAL))
     def test_exact_small_tree_parity(self):
         raw,rec=fixture_module.HeldReviewTest().fixture()
         raw=raw.replace(b'</proxyVoteTable>',ET.tostring(fixture_module.HeldReviewTest().node('10'))+b'</proxyVoteTable>')

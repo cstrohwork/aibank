@@ -53,7 +53,11 @@ def run(archive,receipt,db_path,asset_paths,output):
         with tarfile.open(path,'r:') as t:
             for rec in (x for x in p['records'] if x['asset_sha256']==h):
                 a=rec['accession'];source=state[a];m=[x for x in t.getmembers() if x.name.endswith(source['raw_file'])];assert len(m)==1 and m[0].isfile() and m[0].size==source['archive_bytes']
-                limit=p.get('stream_original_bound_bytes') or 15_000_000;assert 0<source['raw_bytes']<=limit<=25_000_000
+                limit=p.get('stream_original_bound_bytes') or 15_000_000
+                if p.get('exact_baseline_hc_only'):
+                    assert p['selected_held_accessions']==len(p['records'])==1
+                    assert (a,source['sha256'],source['raw_bytes'],h,limit)==('0001104659-26-102416','486e0ecb329c69777104adb3ee29671319138f53bb1fe15dc25623b816dbe086',67_055_596,'016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa',67_055_596)
+                else:assert 0<source['raw_bytes']<=limit<=25_000_000
                 with t.extractfile(m[0]) as f,gzip.GzipFile(fileobj=f) as z:raw=z.read(limit+1)
                 assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)
                 docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I);assert all(not re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs)

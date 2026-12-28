@@ -1,0 +1,113 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "1dee38a55f06795a8a6383547141d6b2a5516ffd",
+  "prior_review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+  "prior_review_sha256s": [
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae"
+  ],
+  "stream_original_bound_bytes": 67055596,
+  "exact_baseline_hc_only": true,
+  "previously_reviewed_accessions": 141,
+  "combined_distinct_reviewed_accessions": 142,
+  "still_unreviewed_accessions": 277,
+  "main_archive_sha256": "808c33a14efaf35dc6173967f5666f111546aa854ba4ef1d583f0612bddffe8a",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 1,
+  "not_in_this_sidecar": 418,
+  "skipped_asset_bound": [],
+  "retained_asset_pins": [
+    {
+      "sha256": "016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa",
+      "bytes": 58634240
+    }
+  ],
+  "source_raw_total_bytes": 67055596,
+  "table_counts": {
+    "review_filings": 1,
+    "review_rows": 84822,
+    "review_splits": 84223,
+    "review_topics": 88419,
+    "review_series": 84822,
+    "review_manager_tokens": 1550
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 84821,
+    "splits": 84223,
+    "topics": 88419,
+    "series": 84822,
+    "scoped_manager_tokens": 1550,
+    "strict_row_rejected": 1
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 84186,
+    "unresolved_direction": 36,
+    "numeric_mismatch": 1,
+    "zero_voted": 541,
+    "missing_vote_detail": 58
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 1
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 1
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 64,
+      "strict_row_pass_only": 64,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 48,
+      "strict_row_pass_only": 48,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 92991488,
+  "sqlite_sha256": "b28a695e776c358f17e54f144099ee3ec045b55dbe9e6a8044980051a3ae8a1b",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001104659-26-102416",
+      "cik": "0000934563",
+      "filer_name": "HC CAPITAL TRUST",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/934563/0001104659-26-102416.txt",
+      "source_sha256": "486e0ecb329c69777104adb3ee29671319138f53bb1fe15dc25623b816dbe086",
+      "asset_sha256": "016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa",
+      "source_bytes": 67055596,
+      "filing_date": "2026-08-27",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000934563",
+        "cover_cik_as_filed": "0000934563",
+        "archive_cik": "0000934563",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 13420, reported 3926, split sum 1963)",
+      "source_rows": 84822,
+      "counts": {
+        "strict_row_pass": 84821,
+        "splits": 84223,
+        "topics": 88419,
+        "series": 84822,
+        "scoped_manager_tokens": 1550,
+        "strict_row_rejected": 1
+      },
+      "ordered_source_row_sha256": "87de550c4a675fe22d06ecd6a479072f61fc7b77317812c2a5d53652efed0602",
+      "admitted": 0
+    }
+  ]
+}

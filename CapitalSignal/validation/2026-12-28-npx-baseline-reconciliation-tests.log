@@ -1,0 +1,33 @@
+test_corrected_source_not_inferred (test_npx_reconciliation_audit.ReconciliationAuditTest.test_corrected_source_not_inferred) ... ok
+test_hash_and_accession_mismatch_withhold_report (test_npx_reconciliation_audit.ReconciliationAuditTest.test_hash_and_accession_mismatch_withhold_report) ... ok
+test_malformed_xml_not_skipped (test_npx_reconciliation_audit.ReconciliationAuditTest.test_malformed_xml_not_skipped) ... ok
+test_original_ingestion_rolls_back_prior_good_rows (test_npx_reconciliation_audit.ReconciliationAuditTest.test_original_ingestion_rolls_back_prior_good_rows) ... ok
+test_scan_all_exceptions_and_missing_detail (test_npx_reconciliation_audit.ReconciliationAuditTest.test_scan_all_exceptions_and_missing_detail) ... ok
+test_three_original_exceptions (test_npx_reconciliation_audit.ReconciliationAuditTest.test_three_original_exceptions) ... ok
+test_zero_without_vote_detail_is_not_numeric_conflict (test_npx_reconciliation_audit.ReconciliationAuditTest.test_zero_without_vote_detail_is_not_numeric_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.013s
+
+OK
+test_backfill_idempotent_preserves_raw (test_npx_vote_classification.ClassificationTest.test_backfill_idempotent_preserves_raw) ... ok
+test_bad_eligibility_and_zero_denominator (test_npx_vote_classification.ClassificationTest.test_bad_eligibility_and_zero_denominator) ... ok
+test_classification_exact_types (test_npx_vote_classification.ClassificationTest.test_classification_exact_types) ... ok
+test_eligibility_requires_verified_source_and_calculates (test_npx_vote_classification.ClassificationTest.test_eligibility_requires_verified_source_and_calculates) ... ok
+test_explicit_no_vote_unknown_share_count (test_npx_vote_classification.ClassificationTest.test_explicit_no_vote_unknown_share_count) ... ok
+test_frequency_votes (test_npx_vote_classification.ClassificationTest.test_frequency_votes) ... ok
+test_independent_annual_amendment_gate (test_npx_vote_classification.ClassificationTest.test_independent_annual_amendment_gate) ... ok
+test_kdp_issuer_lookup_distinct_from_nvda (test_npx_vote_classification.ClassificationTest.test_kdp_issuer_lookup_distinct_from_nvda) ... ok
+test_missing_detail_and_ambiguous_direction (test_npx_vote_classification.ClassificationTest.test_missing_detail_and_ambiguous_direction) ... ok
+test_no_vote_positive_amount_is_not_non_vote_shares (test_npx_vote_classification.ClassificationTest.test_no_vote_positive_amount_is_not_non_vote_shares) ... ok
+test_original_exceptions_remain_numeric_mismatch (test_npx_vote_classification.ClassificationTest.test_original_exceptions_remain_numeric_mismatch) ... ok
+test_read_only_audit_catches_ambiguous_directions_even_when_shares_match (test_npx_vote_classification.ClassificationTest.test_read_only_audit_catches_ambiguous_directions_even_when_shares_match) ... ok
+test_read_only_audit_reports_all_statuses_and_preserves_hold (test_npx_vote_classification.ClassificationTest.test_read_only_audit_reports_all_statuses_and_preserves_hold) ... ok
+test_support_and_abstention_among_cast (test_npx_vote_classification.ClassificationTest.test_support_and_abstention_among_cast) ... ok
+test_unverified_annual_rate_unavailable_and_coverage_partial (test_npx_vote_classification.ClassificationTest.test_unverified_annual_rate_unavailable_and_coverage_partial) ... ok
+test_zero_without_vote_detail (test_npx_vote_classification.ClassificationTest.test_zero_without_vote_detail) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.076s
+
+OK

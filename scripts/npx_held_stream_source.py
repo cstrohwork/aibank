@@ -9,10 +9,20 @@ CHUNK=1024*1024
 # Scope the new path to the next two retained whole originals. The aggregate
 # cohort budget stays 60MB; do not silently extend canonical ingestion limits.
 MAX_STREAM_ORIGINAL=25_000_000
+# One exact original from the immutable Dec24 baseline exception list.
+# The exception is for resource allocation only, never data admission.
+HC_ACCESSION='0001104659-26-102416'
+HC_RAW_SHA='486e0ecb329c69777104adb3ee29671319138f53bb1fe15dc25623b816dbe086'
+HC_RAW_BYTES=67_055_596
+HC_ASSET_SHA='016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa'
+def baseline_hc_source(record):
+    return (record.get('accession'),record.get('sha256'),record.get('raw_bytes'),record.get('release_asset_sha256'))==(HC_ACCESSION,HC_RAW_SHA,HC_RAW_BYTES,HC_ASSET_SHA)
+def original_bound_allowed(record,limit):
+    return (0<limit<=MAX_STREAM_ORIGINAL or (limit==HC_RAW_BYTES and baseline_hc_source(record))) and 0<record['raw_bytes']<=limit
 def tag(node):return node.tag.rsplit('}',1)[-1]
 @contextlib.contextmanager
 def verified_original(t,record,limit,directory):
-    if not 0<limit<=MAX_STREAM_ORIGINAL or not 0<record['raw_bytes']<=limit:
+    if not original_bound_allowed(record,limit):
         raise ValueError('stream original bound')
     members=[m for m in t.getmembers() if m.name.endswith(record['raw_file'])]
     if len(members)!=1 or not members[0].isfile() or members[0].size!=record['archive_bytes']:
