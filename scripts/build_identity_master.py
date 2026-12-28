@@ -36,6 +36,25 @@ def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def explicit_standalone_observation(row, document, registrant):
+    """Require the selected filing to corroborate an index-only N/A series claim."""
+    basis = 'explicit_not_applicable_series'
+    return (
+        registrant is not None
+        and row.get('identity_basis') == basis
+        and row.get('fund_id') == 'CIK' + registrant[4:]
+        and all(row.get(field) for field in ('accession', 'filing_date', 'report_date', 'source'))
+        and all(document.get(field) == row.get(field)
+                for field in ('accession', 'fund_id', 'filing_date', 'report_date', 'source'))
+        and cik_id(document.get('registrant_cik')) == registrant
+        and cik_id(document.get('identity_registrant_cik')) == registrant
+        and document.get('identity_basis') == basis
+        and not document.get('series_id')
+        and document.get('series_name_reported') == 'N/A'
+        and document.get('series_lei_reported') == 'N/A'
+    )
+
+
 def build(data_root):
     entities = {}
     securities = {}
@@ -91,6 +110,10 @@ def build(data_root):
             date=row.get('report_date'); source=row.get('source') or folder+'/'+str(row.get('file',''))
             eid=cik_id(row.get('manager_cik') if folder=='13f' else row.get('registrant_cik'))
             entity(eid,'13f_manager' if folder=='13f' else 'fund_registrant',row.get('manager_name') if folder=='13f' else row.get('registrant_name'),date,source)
+            filename=row.get('file')
+            path=data_root/folder/filename if filename else None
+            cached=path is not None and path.is_file()
+            document=read(path,{}) if cached else {}
             if folder=='funds':
                 series=row.get('series_id')
                 if series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
@@ -107,19 +130,18 @@ def build(data_root):
                           'explicit_none_series_zero_lei',
                       } and eid):
                     fid='fund:registrant:'+eid[4:]
+                elif not series and explicit_standalone_observation(row, document, eid):
+                    fid='fund:registrant:'+eid[4:]
                 else:
                     fid=None
                     quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1
                 if fid:
                     entity(fid,'fund',row.get('fund_name'),date,source)
                     if eid: relation(fid,eid,'registered_under',date,source)
-            filename=row.get('file')
-            path=data_root/folder/filename if filename else None
-            if not path or not path.is_file():
+            if not cached:
                 missing_files.append(str(path) if path else source)
                 continue
             # Cache contains normalized SEC observations; never fuzzy-link names.
-            document=read(path,{})
             for h in document.get('holdings',[]):
                 security(h.get('cusip'),h.get('issuer'),date,folder,isin=h.get('isin'),share_class=h.get('class'))
 
