@@ -1,0 +1,66 @@
+{
+  "run": 52335365446,
+  "job": 161864689815,
+  "commit": "691f8c6953db47aca5dab753d94352ebdfcd4363",
+  "receipt": {
+    "account_settings_http": 200,
+    "account_usage_model": "standard",
+    "actual_candidate_cpu_quota_verified": false,
+    "actual_signed_session_verified": false,
+    "actual_wan_candidate_verified": false,
+    "anonymous_existing_routes": {
+      "/": {
+        "access_redirect": true,
+        "status": 302,
+        "wall_ms": 139.1
+      },
+      "/CapitalSignal/corpgov/": {
+        "access_redirect": true,
+        "status": 302,
+        "wall_ms": 81.9
+      },
+      "/api/npx/v1/asset/serving-index.json": {
+        "access_redirect": true,
+        "status": 302,
+        "wall_ms": 55.8
+      }
+    },
+    "candidate_host_accepted": false,
+    "configured_cpu_ms": null,
+    "current_and_previous_deployments": [
+      {
+        "created_on": "2026-12-28T16:04:13.990886Z",
+        "deployment_id": "96a882ab-e5ef-44bc-8137-8adcb3dac59f",
+        "versions": [
+          {
+            "percentage": 100,
+            "version_id": "74603a5d-af55-4347-9af6-45bfbb83849b"
+          }
+        ]
+      },
+      {
+        "created_on": "2026-12-28T14:06:09.393508Z",
+        "deployment_id": "776db01e-4d71-4d7b-9592-924f2a63087f",
+        "versions": [
+          {
+            "percentage": 100,
+            "version_id": "3083b5ce-6f25-4e73-9fe8-0c1360a4f5cc"
+          }
+        ]
+      }
+    ],
+    "deployments_http": 200,
+    "explicit_workers_plan": null,
+    "production_writes": false,
+    "retained_predecessor_exact": true,
+    "retained_predecessor_http": 200,
+    "scope": "existing host API GET only; no candidate deployed; no private response content",
+    "subdomain_http": 200,
+    "token_configured": true,
+    "utc": "2026-12-28T16:19:45.444323+00:00",
+    "version_urls_enabled": false,
+    "worker_plan_lookup_http": 200,
+    "worker_settings_http": 200,
+    "workers_dev_enabled": false
+  }
+}
