@@ -26,6 +26,7 @@ OUTCOMES = (
     "published", "superseded", "missing_baseline", "ambiguous_revision",
     "ineligible_instrument", "ineligible_quantity_or_value", "unverified_provenance",
     "ambiguous_additive_overlap", "ambiguous_additive_identity_change", "multiple_same_source_instrument_lines",
+    "unverified_share_class",
 )
 
 
@@ -84,6 +85,10 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
         "fund": ("fund", "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"),
     }[lane]
     revision_columns = "f.revision, upper(trim(h.reported_class)) AS share_class," if lane == "firm" else ""
+    share_class_hold = (
+        "WHEN coalesce(upper(trim(h.reported_class)), '') IN ('', 'STOCK') THEN 'unverified_share_class'"
+        if lane == "firm" else ""
+    )
     # Re-evaluate immutable source vintages under the current rule. Older snapshots
     # contain a derived revision view that may predate a canonical admission fix.
     revisions = f"(SELECT * FROM ({revision_query()}) WHERE report_date=? AND family=?)"
@@ -112,6 +117,7 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
                    WHEN r.status IS NULL THEN 'unresolved_revision'
                    WHEN r.status <> 'effective' THEN r.status
                    WHEN NOT coalesce(({eligible}), false) THEN 'ineligible_instrument'
+                   {share_class_hold}
                    WHEN NOT coalesce(h.quantity > 0 AND h.value_usd >= 0, false)
                        THEN 'ineligible_quantity_or_value'
                    WHEN NOT coalesce(trim(e.reported_name) <> ''
@@ -133,7 +139,7 @@ def select_positions(db, lane, period, securities, limit, *, filed_through=None,
         scope = f"""
             SELECT * EXCLUDE (revision, share_class, outcome),
                    CASE WHEN outcome = 'published'
-                        AND count(*) FILTER (WHERE outcome = 'published') OVER same_source > 1
+                        AND count(*) FILTER (WHERE outcome IN ('published', 'unverified_share_class')) OVER same_source > 1
                         THEN 'multiple_same_source_instrument_lines'
                         WHEN outcome = 'published'
                         AND count(DISTINCT accession) FILTER (WHERE outcome = 'published') OVER same_position > 1
@@ -362,7 +368,7 @@ def materialize(snapshot, manifest_sha256, output, *, period, release_date, tick
         if outcomes["published"] != coverage[scope]:
             raise ValueError("published row count differs from scoped archive reconciliation")
         for optional in ("ambiguous_additive_overlap", "ambiguous_additive_identity_change",
-                         "multiple_same_source_instrument_lines"):
+                         "multiple_same_source_instrument_lines", "unverified_share_class"):
             if not outcomes[optional]:
                 del outcomes[optional]
         outcomes["normalized_rows"] = sum(outcomes.values())

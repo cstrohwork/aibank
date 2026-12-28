@@ -59,7 +59,8 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 (2, "13F-HR/A", "RESTATEMENT", "20.25"),
                 (3, "13F-HR/A", "NEW HOLDINGS", "30.75"),
             ):
-                holding = {"cusip": "49271V100", "shares": 10, "share_type": "SH", "value_usd": amount}
+                holding = {"cusip": "49271V100", "class": "COM", "shares": 10,
+                           "share_type": "SH", "value_usd": amount}
                 holdings = [holding]
                 if n == 3:
                     holdings.extend([{**holding, "put_call": "CALL"}, {**holding, "shares": None}])
