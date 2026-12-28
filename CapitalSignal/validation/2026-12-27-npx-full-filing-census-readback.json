@@ -1,0 +1,1337 @@
+{
+  "scope": "Full immutable N-PX calendar filing ledger, exact byte hashes, all source roster matches and partition coverage. Cohorts for independent source review only; no admission, restatement selection or change to annual-gate policy.",
+  "main_commit": "40ee227f8a98aa79e2559ac81780eb24f9763228",
+  "previous_archive": {
+    "git_blob": "b11dc1ca3ae7603b89f0e43bc84c86d96c160eec",
+    "sha256": "29d7572a01bbff71852403dbe4ef25d03624d1ad1f0057718fdf9a4f579245cc",
+    "bytes": 17341306,
+    "records": 193489,
+    "calendar_npx": 12271
+  },
+  "current_archive": {
+    "git_blob": "2dad121e5f3ad0c252db1fdd50edcf9908cf4e4f",
+    "sha256": "8c59b2fe15d001ac0f3b560e983a6b6f42b589d7da3e3b9ba955df6cb6e3bc82",
+    "bytes": 17364138,
+    "records": 193755,
+    "calendar_npx": 12271
+  },
+  "shared_calendar_records_exact": 12271,
+  "isolated_remaining": 35,
+  "shared_isolated_overlap": [
+    "0001171520-26-000104",
+    "0001986156-26-000003",
+    "0002064920-26-000003",
+    "0002132639-26-000009"
+  ],
+  "gap_sha256": "4f56a33f5023b89ac862ac7e34635e215030694760485019dab75e3284edb59e",
+  "release_id": 499930384,
+  "release_tag": "npx-serving-candidate-52160609707-1",
+  "source_index_sha256": "6d8afd854434b2449f12bb85ce6d950cf1d61718c37eab00448903a484646efc",
+  "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+  "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "accepted_receipt_sha256": "6e7d43fdfaa8e3df30b14b4f46214f865e9d10807eb77fffdb78ab58115557ef",
+  "asset_pins": {
+    "npx-range-filings-investor.root.json": {
+      "name": "npx-range-filings-investor.root.json",
+      "sha256": "9c144dc9f56ca90c8d3e90124cea0d4ead66acf6a41899f73f877f4d85b993ed",
+      "bytes": 75966
+    },
+    "npx-range-filings-investor.directory.bin": {
+      "name": "npx-range-filings-investor.directory.bin",
+      "sha256": "d41a95cdd8477e4b4338828d5d9afe6485ae641de6dea6141eeda6244062f6d9",
+      "bytes": 1098066
+    },
+    "npx-range-filings-investor.bin": {
+      "name": "npx-range-filings-investor.bin",
+      "sha256": "e49731ccdc0eef2470f7555eccfa558dba5fce489dc093247e2d5b5a3177aa13",
+      "bytes": 5045473
+    }
+  },
+  "groups": 11250,
+  "directory_frames": 256,
+  "data_frames": 11250,
+  "data_and_directory_contiguous_exact": true,
+  "filing_row_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "source_tuple_matches": 12306,
+  "filer_name_difference_count": 0,
+  "filer_name_difference_examples": [],
+  "partitions_exact": 64,
+  "filers": 10833,
+  "totals": {
+    "accessions": 12306,
+    "loaded_filings_notices": 11887,
+    "as_filed_proposals": 20762267,
+    "annual_gated_proposals": 8056120,
+    "excluded_loaded_proposals": 12706147
+  },
+  "by_disposition": {
+    "amendment_review": {
+      "accessions": 305,
+      "loaded_filings_notices": 305,
+      "as_filed_proposals": 2320987,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 2320987
+    },
+    "annual_admitted": {
+      "accessions": 4363,
+      "loaded_filings_notices": 4363,
+      "as_filed_proposals": 8056120,
+      "annual_gated_proposals": 8056120,
+      "excluded_loaded_proposals": 0
+    },
+    "cover_review": {
+      "accessions": 9,
+      "loaded_filings_notices": 9,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "filer_unresolved": {
+      "accessions": 134,
+      "loaded_filings_notices": 134,
+      "as_filed_proposals": 1305911,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 1305911
+    },
+    "ingestion_held": {
+      "accessions": 419,
+      "loaded_filings_notices": 0,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "notice_no_ballot": {
+      "accessions": 6555,
+      "loaded_filings_notices": 6555,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "same_cycle_multiple_reports": {
+      "accessions": 521,
+      "loaded_filings_notices": 521,
+      "as_filed_proposals": 9079249,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 9079249
+    }
+  },
+  "by_report_period": {
+    "2022-06-30": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2023-06-30": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2024-06-30": {
+      "accessions": 106,
+      "loaded_filings_notices": 106,
+      "as_filed_proposals": 126232,
+      "annual_gated_proposals": 5476,
+      "excluded_loaded_proposals": 120756
+    },
+    "2025-06-30": {
+      "accessions": 210,
+      "loaded_filings_notices": 210,
+      "as_filed_proposals": 23264,
+      "annual_gated_proposals": 10627,
+      "excluded_loaded_proposals": 12637
+    },
+    "2025-07-31": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 391,
+      "annual_gated_proposals": 391,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-08-19": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-08-26": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 15,
+      "annual_gated_proposals": 15,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-09-30": {
+      "accessions": 53,
+      "loaded_filings_notices": 53,
+      "as_filed_proposals": 13,
+      "annual_gated_proposals": 13,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-10-31": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 31,
+      "annual_gated_proposals": 31,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-11-10": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 50,
+      "annual_gated_proposals": 50,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-12-30": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 135,
+      "annual_gated_proposals": 135,
+      "excluded_loaded_proposals": 0
+    },
+    "2025-12-31": {
+      "accessions": 6,
+      "loaded_filings_notices": 6,
+      "as_filed_proposals": 333,
+      "annual_gated_proposals": 333,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-01-08": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-01-09": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 144,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 144
+    },
+    "2026-01-12": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 266,
+      "annual_gated_proposals": 266,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-01-13": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 75,
+      "annual_gated_proposals": 75,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-01-15": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 1250,
+      "annual_gated_proposals": 1250,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-01-23": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 28,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 28
+    },
+    "2026-01-27": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 35,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 35
+    },
+    "2026-01-30": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 5,
+      "annual_gated_proposals": 5,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-03": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-06": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-17": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 5,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 5
+    },
+    "2026-02-20": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 173,
+      "annual_gated_proposals": 173,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-26": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-27": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-02-28": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 247,
+      "annual_gated_proposals": 247,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-03-20": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-03-25": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-03-27": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 96,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 96
+    },
+    "2026-03-30": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-03-31": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 48,
+      "annual_gated_proposals": 48,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-04-27": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-05-08": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-05-15": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 10,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 10
+    },
+    "2026-06-05": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-06-08": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-06-15": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-06-18": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 522,
+      "annual_gated_proposals": 522,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-06-26": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-06-30": {
+      "accessions": 11285,
+      "loaded_filings_notices": 11285,
+      "as_filed_proposals": 20597321,
+      "annual_gated_proposals": 8028817,
+      "excluded_loaded_proposals": 12568504
+    },
+    "2026-07-01": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 334,
+      "annual_gated_proposals": 334,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-02": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-06": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-07": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-08": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-09": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-13": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-14": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 21,
+      "annual_gated_proposals": 21,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-15": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-16": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-17": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-21": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-22": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-23": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-24": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 41,
+      "annual_gated_proposals": 41,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-26": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 376,
+      "annual_gated_proposals": 376,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-27": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 867,
+      "annual_gated_proposals": 26,
+      "excluded_loaded_proposals": 841
+    },
+    "2026-07-29": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-30": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-07-31": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-03": {
+      "accessions": 5,
+      "loaded_filings_notices": 5,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-04": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-05": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-06": {
+      "accessions": 6,
+      "loaded_filings_notices": 6,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-07": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-10": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-11": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-12": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-13": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-14": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 6,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 6
+    },
+    "2026-08-17": {
+      "accessions": 5,
+      "loaded_filings_notices": 5,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-18": {
+      "accessions": 7,
+      "loaded_filings_notices": 7,
+      "as_filed_proposals": 457,
+      "annual_gated_proposals": 457,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-19": {
+      "accessions": 7,
+      "loaded_filings_notices": 7,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-20": {
+      "accessions": 5,
+      "loaded_filings_notices": 5,
+      "as_filed_proposals": 835,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 835
+    },
+    "2026-08-21": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-24": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 233,
+      "annual_gated_proposals": 233,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-25": {
+      "accessions": 7,
+      "loaded_filings_notices": 7,
+      "as_filed_proposals": 1344,
+      "annual_gated_proposals": 1344,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-26": {
+      "accessions": 6,
+      "loaded_filings_notices": 6,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-27": {
+      "accessions": 3,
+      "loaded_filings_notices": 3,
+      "as_filed_proposals": 1,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 1
+    },
+    "2026-08-28": {
+      "accessions": 7,
+      "loaded_filings_notices": 7,
+      "as_filed_proposals": 397,
+      "annual_gated_proposals": 397,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-08-31": {
+      "accessions": 21,
+      "loaded_filings_notices": 21,
+      "as_filed_proposals": 4441,
+      "annual_gated_proposals": 4285,
+      "excluded_loaded_proposals": 156
+    },
+    "2026-09-09": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 25,
+      "annual_gated_proposals": 25,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-09-10": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-09-29": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-09-30": {
+      "accessions": 15,
+      "loaded_filings_notices": 15,
+      "as_filed_proposals": 107,
+      "annual_gated_proposals": 107,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-10-01": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-10-05": {
+      "accessions": 5,
+      "loaded_filings_notices": 5,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-10-06": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-10-26": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-10-31": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "2026-11-16": {
+      "accessions": 4,
+      "loaded_filings_notices": 4,
+      "as_filed_proposals": 5,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 5
+    },
+    "2026-12-04": {
+      "accessions": 2,
+      "loaded_filings_notices": 2,
+      "as_filed_proposals": 2088,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 2088
+    },
+    "2026-12-10": {
+      "accessions": 1,
+      "loaded_filings_notices": 1,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "UNKNOWN": {
+      "accessions": 419,
+      "loaded_filings_notices": 0,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    }
+  },
+  "by_form": {
+    "N-PX": {
+      "accessions": 12128,
+      "loaded_filings_notices": 11728,
+      "as_filed_proposals": 19629258,
+      "annual_gated_proposals": 8056120,
+      "excluded_loaded_proposals": 11573138
+    },
+    "N-PX/A": {
+      "accessions": 178,
+      "loaded_filings_notices": 159,
+      "as_filed_proposals": 1133009,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 1133009
+    }
+  },
+  "by_report_type": {
+    "FUND NOTICE REPORT": {
+      "accessions": 1204,
+      "loaded_filings_notices": 1204,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "FUND VOTING REPORT": {
+      "accessions": 1762,
+      "loaded_filings_notices": 1762,
+      "as_filed_proposals": 19061335,
+      "annual_gated_proposals": 6503561,
+      "excluded_loaded_proposals": 12557774
+    },
+    "INSTITUTIONAL MANAGER COMBINATION REPORT": {
+      "accessions": 143,
+      "loaded_filings_notices": 143,
+      "as_filed_proposals": 72823,
+      "annual_gated_proposals": 71176,
+      "excluded_loaded_proposals": 1647
+    },
+    "INSTITUTIONAL MANAGER NOTICE REPORT": {
+      "accessions": 5351,
+      "loaded_filings_notices": 5351,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "INSTITUTIONAL MANAGER VOTING REPORT": {
+      "accessions": 3427,
+      "loaded_filings_notices": 3427,
+      "as_filed_proposals": 1628109,
+      "annual_gated_proposals": 1481383,
+      "excluded_loaded_proposals": 146726
+    },
+    "UNKNOWN": {
+      "accessions": 419,
+      "loaded_filings_notices": 0,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    }
+  },
+  "by_parse_state": {
+    "UNKNOWN": {
+      "accessions": 419,
+      "loaded_filings_notices": 0,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "notice": {
+      "accessions": 6555,
+      "loaded_filings_notices": 6555,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    },
+    "parsed": {
+      "accessions": 5323,
+      "loaded_filings_notices": 5323,
+      "as_filed_proposals": 20762267,
+      "annual_gated_proposals": 8056120,
+      "excluded_loaded_proposals": 12706147
+    },
+    "review": {
+      "accessions": 9,
+      "loaded_filings_notices": 9,
+      "as_filed_proposals": 0,
+      "annual_gated_proposals": 0,
+      "excluded_loaded_proposals": 0
+    }
+  },
+  "by_filing_quarter": {
+    "Q1": {
+      "accessions": 136,
+      "loaded_filings_notices": 133,
+      "as_filed_proposals": 23381,
+      "annual_gated_proposals": 2597,
+      "excluded_loaded_proposals": 20784
+    },
+    "Q2": {
+      "accessions": 71,
+      "loaded_filings_notices": 70,
+      "as_filed_proposals": 5215,
+      "annual_gated_proposals": 5204,
+      "excluded_loaded_proposals": 11
+    },
+    "Q3": {
+      "accessions": 11928,
+      "loaded_filings_notices": 11516,
+      "as_filed_proposals": 20231725,
+      "annual_gated_proposals": 8040399,
+      "excluded_loaded_proposals": 12191326
+    },
+    "Q4": {
+      "accessions": 171,
+      "loaded_filings_notices": 168,
+      "as_filed_proposals": 501946,
+      "annual_gated_proposals": 7920,
+      "excluded_loaded_proposals": 494026
+    }
+  },
+  "review_cohorts": {
+    "other_cycle_amendment_only": {
+      "accessions": 23,
+      "filers": 23,
+      "as_filed_original_rows": 98435,
+      "examples": [
+        {
+          "candidate_original": {
+            "accession": "0001193125-26-360260",
+            "reporting_investor_id": "cik:0000105377",
+            "filer_name": "AIM EQUITY FUNDS (INVESCO EQUITY FUNDS)",
+            "form": "N-PX",
+            "filing_date": "2026-08-21",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 6139,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/105377/0001193125-26-360260.txt",
+            "source_raw_sha256": "f65326a561072ab7e430ee413823040b942fc825ecd5194e6fa5c4c5a1b28deb"
+          },
+          "other_cycle_amendments": [
+            {
+              "accession": "0001193125-26-413240",
+              "reporting_investor_id": "cik:0000105377",
+              "filer_name": "AIM EQUITY FUNDS (INVESCO EQUITY FUNDS)",
+              "form": "N-PX/A",
+              "filing_date": "2026-10-05",
+              "report_period": "2024-06-30",
+              "report_type": "FUND VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 6564,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/105377/0001193125-26-413240.txt",
+              "source_raw_sha256": "04e87293cf5cb0937de8ab2dc9bb79c73798d5989ffec6209c2f86b7dc9b5f0a"
+            }
+          ]
+        },
+        {
+          "candidate_original": {
+            "accession": "0001193125-26-360262",
+            "reporting_investor_id": "cik:0000202032",
+            "filer_name": "AIM GROWTH SERIES (INVESCO GROWTH SERIES)",
+            "form": "N-PX",
+            "filing_date": "2026-08-21",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 2766,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/202032/0001193125-26-360262.txt",
+            "source_raw_sha256": "eb54c6d1455ee44dfd4827743f24141ec82487f54fb67cbfc4eb677f9ff7bb59"
+          },
+          "other_cycle_amendments": [
+            {
+              "accession": "0001193125-26-413255",
+              "reporting_investor_id": "cik:0000202032",
+              "filer_name": "AIM GROWTH SERIES (INVESCO GROWTH SERIES)",
+              "form": "N-PX/A",
+              "filing_date": "2026-10-05",
+              "report_period": "2024-06-30",
+              "report_type": "FUND VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 4339,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/202032/0001193125-26-413255.txt",
+              "source_raw_sha256": "d380a148740fb3a35e888126b182f511946dfea155e34e9fdb3c6034c5eab23a"
+            }
+          ]
+        },
+        {
+          "candidate_original": {
+            "accession": "0001193125-26-360263",
+            "reporting_investor_id": "cik:0000725781",
+            "filer_name": "AIM SECTOR FUNDS (INVESCO SECTOR FUNDS)",
+            "form": "N-PX",
+            "filing_date": "2026-08-21",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 6646,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/725781/0001193125-26-360263.txt",
+            "source_raw_sha256": "59812c4abff9cf00dbfc0402ac805e83fb4fd16b6086f455ebeb75887bb85bb1"
+          },
+          "other_cycle_amendments": [
+            {
+              "accession": "0001193125-26-413365",
+              "reporting_investor_id": "cik:0000725781",
+              "filer_name": "AIM SECTOR FUNDS (INVESCO SECTOR FUNDS)",
+              "form": "N-PX/A",
+              "filing_date": "2026-10-05",
+              "report_period": "2024-06-30",
+              "report_type": "FUND VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 6799,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/725781/0001193125-26-413365.txt",
+              "source_raw_sha256": "28d7b394be60714ff5d2d1b9490675d28e62450d11cf4931f55692c86cc48641"
+            }
+          ]
+        },
+        {
+          "candidate_original": {
+            "accession": "0001104659-26-103819",
+            "reporting_investor_id": "cik:0000813917",
+            "filer_name": "HARRIS ASSOCIATES L P",
+            "form": "N-PX",
+            "filing_date": "2026-08-31",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 349,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/813917/0001104659-26-103819.txt",
+            "source_raw_sha256": "296b70735e481dc541091180c4d59a253e1cdd798d606541bd639aa3b3d52c6b"
+          },
+          "other_cycle_amendments": [
+            {
+              "accession": "0001104659-26-130537",
+              "reporting_investor_id": "cik:0000813917",
+              "filer_name": "N-PX/A - HARRIS ASSOCIATES L P (0000813917) (Filer)",
+              "form": "N-PX/A",
+              "filing_date": "2026-11-20",
+              "report_period": "2025-06-30",
+              "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 375,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/813917/0001104659-26-130537.txt",
+              "source_raw_sha256": "123fc42f7ed2aecc75e6ddab6e94b3787d99575238cc68012638786e9481741d"
+            },
+            {
+              "accession": "0001104659-26-128968",
+              "reporting_investor_id": "cik:0000813917",
+              "filer_name": "HARRIS ASSOCIATES L P",
+              "form": "N-PX/A",
+              "filing_date": "2026-11-17",
+              "report_period": "2024-06-30",
+              "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 392,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/813917/0001104659-26-128968.txt",
+              "source_raw_sha256": "2736b32056a0ab1e17cad40e526a437315ef86b107fb54532d43b551f3ba8823"
+            }
+          ]
+        },
+        {
+          "candidate_original": {
+            "accession": "0001193125-26-360264",
+            "reporting_investor_id": "cik:0000826644",
+            "filer_name": "AIM INVESTMENT FUNDS (INVESCO INVESTMENT FUNDS)",
+            "form": "N-PX",
+            "filing_date": "2026-08-21",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 6902,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/826644/0001193125-26-360264.txt",
+            "source_raw_sha256": "ddf745c4b05a369673274feceaa8423ea62c5cb6ceafa19122177e7a8650d5c0"
+          },
+          "other_cycle_amendments": [
+            {
+              "accession": "0001193125-26-413237",
+              "reporting_investor_id": "cik:0000826644",
+              "filer_name": "AIM INVESTMENT FUNDS (INVESCO INVESTMENT FUNDS)",
+              "form": "N-PX/A",
+              "filing_date": "2026-10-05",
+              "report_period": "2024-06-30",
+              "report_type": "FUND VOTING REPORT",
+              "amendment_type": "RESTATEMENT",
+              "parse_state": "parsed",
+              "as_filed_proposals": 10950,
+              "annual_proposals": 0,
+              "disposition": "amendment_review",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/826644/0001193125-26-413237.txt",
+              "source_raw_sha256": "b0133b2c2b366b459e29864cd7aa8e800cc46f6e3267394a193018b165c19faf"
+            }
+          ]
+        }
+      ]
+    },
+    "one_original_one_restatement_same_cycle": {
+      "pairs": 43,
+      "filers": 43,
+      "original_proposals": 520711,
+      "restated_proposals": 579029,
+      "examples": [
+        {
+          "original": {
+            "accession": "0001193125-26-362804",
+            "reporting_investor_id": "cik:0000029440",
+            "filer_name": "DODGE & COX FUNDS",
+            "form": "N-PX",
+            "filing_date": "2026-08-24",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 8957,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/29440/0001193125-26-362804.txt",
+            "source_raw_sha256": "e37b02123f85e3bd2f327deb0afd9361bd43dda13656156a0b8f97fb683d6134"
+          },
+          "restatement": {
+            "accession": "0001193125-26-364636",
+            "reporting_investor_id": "cik:0000029440",
+            "filer_name": "DODGE & COX FUNDS",
+            "form": "N-PX/A",
+            "filing_date": "2026-08-25",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": "RESTATEMENT",
+            "parse_state": "parsed",
+            "as_filed_proposals": 8957,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/29440/0001193125-26-364636.txt",
+            "source_raw_sha256": "3b929556b43298db34bc94564ba9ff17f466a59dd6d77fad01cbef7d5db72f28"
+          }
+        },
+        {
+          "original": {
+            "accession": "0001193125-26-341733",
+            "reporting_investor_id": "cik:0000035528",
+            "filer_name": "FIFTH THIRD BANK, NATIONAL ASSOCIATION",
+            "form": "N-PX",
+            "filing_date": "2026-08-10",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 1946,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/35528/0001193125-26-341733.txt",
+            "source_raw_sha256": "3d547ae6ab25ca3c6cd3dc11e77ba1acba7c10d77bbc4dfc01e716f41757b95b"
+          },
+          "restatement": {
+            "accession": "0001193125-26-353311",
+            "reporting_investor_id": "cik:0000035528",
+            "filer_name": "FIFTH THIRD BANK, NATIONAL ASSOCIATION",
+            "form": "N-PX/A",
+            "filing_date": "2026-08-17",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": "RESTATEMENT",
+            "parse_state": "parsed",
+            "as_filed_proposals": 3896,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/35528/0001193125-26-353311.txt",
+            "source_raw_sha256": "4d10c906c588c84259b9052519428fa675a1e72d170e26656821a3a431e47030"
+          }
+        },
+        {
+          "original": {
+            "accession": "0001193125-26-362799",
+            "reporting_investor_id": "cik:0000200217",
+            "filer_name": "DODGE & COX",
+            "form": "N-PX",
+            "filing_date": "2026-08-24",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 216,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/200217/0001193125-26-362799.txt",
+            "source_raw_sha256": "710208d51dff9065a481c5aa2745a6167ca4dd41974b18e536d33ccb5ee2c78a"
+          },
+          "restatement": {
+            "accession": "0001193125-26-364635",
+            "reporting_investor_id": "cik:0000200217",
+            "filer_name": "DODGE & COX",
+            "form": "N-PX/A",
+            "filing_date": "2026-08-25",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": "RESTATEMENT",
+            "parse_state": "parsed",
+            "as_filed_proposals": 216,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/200217/0001193125-26-364635.txt",
+            "source_raw_sha256": "ef1536c3f08bb9e3cb23f3614fa8eb1738bce95b9d9d802db58c5dc65fdd58e0"
+          }
+        },
+        {
+          "original": {
+            "accession": "0001438934-26-000428",
+            "reporting_investor_id": "cik:0000707179",
+            "filer_name": "OLD NATIONAL BANCORP /IN/",
+            "form": "N-PX",
+            "filing_date": "2026-08-03",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 1421,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/707179/0001438934-26-000428.txt",
+            "source_raw_sha256": "e82a4336205f2159ed713719dc29bdef758ca18311ee3a6795b15b9108668123"
+          },
+          "restatement": {
+            "accession": "0001438934-26-000990",
+            "reporting_investor_id": "cik:0000707179",
+            "filer_name": "OLD NATIONAL BANCORP /IN/",
+            "form": "N-PX/A",
+            "filing_date": "2026-08-19",
+            "report_period": "2026-06-30",
+            "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+            "amendment_type": "RESTATEMENT",
+            "parse_state": "parsed",
+            "as_filed_proposals": 1421,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/707179/0001438934-26-000990.txt",
+            "source_raw_sha256": "406700cdfabbc4b988274478e1ac0193228edb6202d7f168a3749416a1afc57b"
+          }
+        },
+        {
+          "original": {
+            "accession": "0000798365-26-000003",
+            "reporting_investor_id": "cik:0000798365",
+            "filer_name": "ARIEL INVESTMENT TRUST",
+            "form": "N-PX",
+            "filing_date": "2026-08-14",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": null,
+            "parse_state": "parsed",
+            "as_filed_proposals": 2695,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/798365/0000798365-26-000003.txt",
+            "source_raw_sha256": "40b9b2d84577415c183e615b852f91c892ac0889b5b2729064da9beafc0f0150"
+          },
+          "restatement": {
+            "accession": "0000798365-26-000005",
+            "reporting_investor_id": "cik:0000798365",
+            "filer_name": "N-PX/A - ARIEL INVESTMENT TRUST (0000798365) (Filer)",
+            "form": "N-PX/A",
+            "filing_date": "2026-11-18",
+            "report_period": "2026-06-30",
+            "report_type": "FUND VOTING REPORT",
+            "amendment_type": "RESTATEMENT",
+            "parse_state": "parsed",
+            "as_filed_proposals": 2695,
+            "annual_proposals": 0,
+            "disposition": "amendment_review",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/798365/0000798365-26-000005.txt",
+            "source_raw_sha256": "32495e94da465b98c04ef1c3d91bfc4b44d3a372f29d388dfd37bd049dd0d489"
+          }
+        }
+      ]
+    },
+    "same_cycle_multiple_originals_no_amendment": {
+      "groups": 250,
+      "filers": 249,
+      "as_filed_proposals": 9079249,
+      "examples": [
+        {
+          "cik": "cik:0000035315",
+          "period": "2026-06-30",
+          "originals": 3,
+          "as_filed_proposals": 426697
+        },
+        {
+          "cik": "cik:0000036405",
+          "period": "2026-06-30",
+          "originals": 12,
+          "as_filed_proposals": 282194
+        },
+        {
+          "cik": "cik:0000038721",
+          "period": "2026-06-30",
+          "originals": 2,
+          "as_filed_proposals": 3469
+        },
+        {
+          "cik": "cik:0000063068",
+          "period": "2026-06-30",
+          "originals": 2,
+          "as_filed_proposals": 6919
+        },
+        {
+          "cik": "cik:0000067160",
+          "period": "2026-06-30",
+          "originals": 2,
+          "as_filed_proposals": 31507
+        }
+      ]
+    }
+  },
+  "held_source_error_accessions": 419,
+  "no_admission": true,
+  "catalogue_pins_unchanged": {
+    "2026Q1.json.gz": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+    "2026Q1.meta.json": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+    "2026Q2.json.gz": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+    "2026Q2.meta.json": "882803cc1ec43b465d8ba9959f93a546139061f7",
+    "2026Q3.json.gz": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+    "2026Q3.meta.json": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+    "2026Q4.json.gz": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+    "2026Q4.meta.json": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+  }
+}
