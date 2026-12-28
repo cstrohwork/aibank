@@ -1,0 +1,151 @@
+{
+  "scope": "Exact raw release SQLite and retained source parity, candidate review only, no canonical admission or production.",
+  "partition": 12,
+  "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+  "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "review_sha256": "7409e17d231a9c7cf27a65e45c014c9eba9664c62ac1007854b45b60be31bd81",
+  "current_archive_sha256": "9f3e724a97e20c98fbe1b6b60657c80e301da8a94eeba9922de33569f07ec109",
+  "manifest_sha256": "60e12aab89fc68c38d36ffbc64bf45953e15e84ec1aea45eb6d0f0132909068b",
+  "gzip_sha256": "3e1353c62714aa828bac79bc0b301fbe255b6c0603cf0bbdc7167d6786bdb94e",
+  "gzip_bytes": 111991864,
+  "database_sha256": "74311da1d9b767186281644e5d476f16bdc558d72ffe30f011b0de54e61ebc71",
+  "database_bytes": 812929024,
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_counts": {
+    "filings": 107,
+    "proposals": 619817,
+    "vote_splits": 660390,
+    "ingestion_errors": 3
+  },
+  "groups": [
+    {
+      "cik": "cik:0000866700",
+      "roster": [
+        [
+          "0001623632-26-001289",
+          "N-PX",
+          "archived",
+          "2026-06-30",
+          "notice",
+          null,
+          0,
+          0
+        ],
+        [
+          "0001623632-26-001330",
+          "N-PX",
+          "archived",
+          "2026-06-30",
+          "parsed",
+          null,
+          5,
+          0
+        ]
+      ],
+      "filings": [
+        {
+          "accession": "0001623632-26-001289",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/866700/0001623632-26-001289.txt",
+          "source_sha256": "c2e689237f7933159b73884b9046edcd0f27ae2e062ceba6d535efc89cf6a02f",
+          "table_counts": {
+            "archive_inventory": 1,
+            "filings": 1,
+            "proposals": 0,
+            "vote_splits": 0,
+            "proposal_categories": 0,
+            "proposal_series": 0,
+            "proposal_managers": 0,
+            "proposal_vote_metrics": 0,
+            "vote_split_classifications": 0,
+            "vote_eligibility": 0,
+            "ingestion_errors": 0
+          },
+          "table_row_sha256": {
+            "archive_inventory": "9bc76204a6fe00114008f1f42597e06a577a06d353a63a927c86881c4e272b6e",
+            "filings": "2aca01c1191bec36111e07cd919be411f8551d7e78c98f3da0d8668224cec42b",
+            "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "independent_xml_counts": {},
+          "metric_statuses": {},
+          "issuer_rows": {
+            "NVDA": 0,
+            "KDP": 0
+          },
+          "annual_rows": 0
+        },
+        {
+          "accession": "0001623632-26-001330",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/866700/0001623632-26-001330.txt",
+          "source_sha256": "24707d2dcabe78601ab49833680825769ba944fd6589fc7b3849e4e834f54ef1",
+          "table_counts": {
+            "archive_inventory": 1,
+            "filings": 1,
+            "proposals": 5,
+            "vote_splits": 5,
+            "proposal_categories": 5,
+            "proposal_series": 5,
+            "proposal_managers": 0,
+            "proposal_vote_metrics": 5,
+            "vote_split_classifications": 5,
+            "vote_eligibility": 0,
+            "ingestion_errors": 0
+          },
+          "table_row_sha256": {
+            "archive_inventory": "738fc3f7c6c4b10f59c8780e53e41c53ac2ed40ecef8d855d0f67c82b1f45aa7",
+            "filings": "f7c4f871871c07a0f5081c818d1a580be61a6660e2b6fa38f4a39df0d9c7b648",
+            "proposals": "9a1bd2f9326ed9ff1ba34c8e78e5b25342e4cad36cc32775f6a6b2aa9764ab17",
+            "vote_splits": "46a303f8b7517d0adbb9970ec3483f795a6dd807c161e56bae4ff78560c46955",
+            "proposal_categories": "599291effee009bc9f1df6e82a8faff2729e7400002661922f330597776a8551",
+            "proposal_series": "08d7656eefb2db2c898481f8bd8e405534a2b5683473b0d167b28322c98b1694",
+            "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "proposal_vote_metrics": "3ea0f8e15f5ba172bd01415c5fdc705d874b46554d1244d5f82322a0d40cb986",
+            "vote_split_classifications": "0b9812d9fd693d4a7886a1996775e1437174022a591b9ff1a79b2a0ea77bae44",
+            "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "independent_xml_counts": {
+            "proposal_categories": 5,
+            "proposal_series": 5,
+            "proposal_managers": 0,
+            "proposal_rows": 5,
+            "split_rows": 5,
+            "raw_proposal_fields": 40,
+            "raw_split_fields": 15
+          },
+          "metric_statuses": {
+            "reconciled": 5
+          },
+          "issuer_rows": {
+            "NVDA": 0,
+            "KDP": 0
+          },
+          "annual_rows": 0
+        }
+      ],
+      "review_candidate_rows": 5
+    }
+  ],
+  "exact_table_counts": {
+    "archive_inventory": 2,
+    "filings": 2,
+    "proposals": 5,
+    "vote_splits": 5,
+    "proposal_categories": 5,
+    "proposal_series": 5,
+    "proposal_managers": 0,
+    "proposal_vote_metrics": 5,
+    "vote_split_classifications": 5,
+    "vote_eligibility": 0,
+    "ingestion_errors": 0
+  },
+  "review_candidate_rows": 5,
+  "annual_rows_added": 0
+}
