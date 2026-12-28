@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Independent raw-to-SQL readback of the isolated held-row review. No project parser import."""
+import argparse,collections,decimal,gzip,hashlib,json,pathlib,re,sqlite3,tarfile,xml.etree.ElementTree as ET
+
+def sha(b):return hashlib.sha256(b).hexdigest()
+def fsha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def tag(x):return x.tag.rsplit('}',1)[-1]
+def direct(x):return {tag(c):(c.text or '').strip() for c in x if not len(c)}
+def values(x,key):return sorted({y.text.strip() for y in x.iter() if tag(y)==key and y.text and y.text.strip()})
+def quantity(s):
+    if not s or s.upper() in ('NONE','N/A','NA'):return None
+    d=decimal.Decimal(s);assert d.is_finite() and d>=0;return d
+
+def run(archive,receipt,db_path,asset_paths,output):
+    if not __debug__:raise RuntimeError('assertions required')
+    p=json.loads(receipt.read_bytes());archive_bytes=archive.read_bytes();assert sha(archive_bytes)==p['main_archive_sha256'];state=json.loads(gzip.decompress(archive_bytes));assert fsha(db_path)==p['sqlite_sha256'] and db_path.stat().st_size==p['sqlite_bytes']
+    assets={fsha(x):x for x in asset_paths};assert set(assets)=={x['sha256'] for x in p['retained_asset_pins']}
+    for x in p['retained_asset_pins']:assert assets[x['sha256']].stat().st_size==x['bytes']
+    db=sqlite3.connect('file:'+str(db_path.resolve())+'?mode=ro',uri=True);db.row_factory=sqlite3.Row
+    assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not db.execute('PRAGMA foreign_key_check').fetchall()
+    assert db.execute('SELECT count(*) FROM review_filings WHERE admission<>0').fetchone()[0]==0 and db.execute('SELECT count(*) FROM review_rows WHERE admission<>0').fetchone()[0]==0
+    all_counts=collections.Counter();sample=[];source_sizes=0
+    for h,path in assets.items():
+        with tarfile.open(path,'r:') as t:
+            for rec in (x for x in p['records'] if x['asset_sha256']==h):
+                a=rec['accession'];source=state[a];m=[x for x in t.getmembers() if x.name.endswith(source['raw_file'])];assert len(m)==1 and m[0].size==source['archive_bytes']
+                raw=gzip.decompress(t.extractfile(m[0]).read());assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)
+                docs=re.findall(rb'<XML>\s*(.*?)\s*</XML>',raw,re.S|re.I);assert all(not re.search(rb'<!DOCTYPE|<!ENTITY',d,re.I) for d in docs)
+                roots=[ET.fromstring(d) for d in docs];roots=[x for x in roots if tag(x)=='proxyVoteTable'];nodes=[x for root in roots for x in root if tag(x)=='proxyTable']
+                stored=db.execute('SELECT * FROM review_rows WHERE accession=? ORDER BY source_ordinal',(a,)).fetchall();assert len(nodes)==len(stored)==rec['source_rows']
+                local=collections.Counter();first=None
+                for i,(node,row) in enumerate(zip(nodes,stored),1):
+                    fields=direct(node);assert row['source_ordinal']==i and row['admission']==0 and fields==json.loads(row['raw_fields'])
+                    assert (row['issuer_name'],row['cusip'],row['isin'],row['meeting_date_as_filed'],row['description'],row['shares_voted_as_filed'],row['shares_on_loan_as_filed'])==tuple(fields.get(k) for k in ('issuerName','cusip','isin','meetingDate','voteDescription','sharesVoted','sharesOnLoan'))
+                    splits=[direct(x) for x in node.iter() if tag(x)=='voteRecord'];dbsplits=db.execute('SELECT split_ordinal,raw_fields FROM review_splits WHERE accession=? AND source_ordinal=? ORDER BY split_ordinal',(a,i)).fetchall();assert [tuple(x) for x in dbsplits]==[(j,json.dumps(s,sort_keys=True,separators=(',',':'),ensure_ascii=False)) for j,s in enumerate(splits,1)]
+                    for table,col,expected in [('review_topics','topic',values(node,'categoryType')),('review_series','series',values(node,'voteSeries'))]:
+                        got=[x[0] for x in db.execute(f'SELECT {col} FROM {table} WHERE accession=? AND source_ordinal=? ORDER BY {col}',(a,i))];assert got==expected;local[table]+=len(got)
+                    managers=set()
+                    for x in node:
+                        if tag(x)!='voteManager':continue
+                        if x.text and x.text.strip():managers.add(x.text.strip())
+                        for group in x:
+                            if tag(group)!='otherManagers':continue
+                            for member in group:
+                                if tag(member)=='otherManager' and member.text and member.text.strip():managers.add(member.text.strip())
+                    assert [x[0] for x in db.execute('SELECT token FROM review_manager_tokens WHERE accession=? AND source_ordinal=? ORDER BY token',(a,i))]==sorted(managers);local['review_manager_tokens']+=len(managers)
+                    total=quantity(fields.get('sharesVoted'));amounts=[quantity(s.get('sharesVoted')) for s in splits]
+                    mismatch=total is not None and bool(amounts) and all(x is not None for x in amounts) and sum(amounts,decimal.Decimal(0))!=total
+                    assert mismatch==(row['row_gate']=='strict_row_rejected')==(row['metric_diagnostic']=='numeric_mismatch'),(a,i)
+                    if mismatch:
+                        local['mismatches']+=1
+                        if first is None:first=i;sample.append({'accession':a,'first_mismatch_source_ordinal':i,'reported_voted':str(total),'split_sum':str(sum(amounts,decimal.Decimal(0)))})
+                    local['review_rows']+=1;local['review_splits']+=len(splits);local['raw_direct_fields']+=len(fields);local['raw_split_fields']+=sum(map(len,splits))
+                match=re.search(r'source row (\d+),',rec['strict_first_error']);assert match and int(match[1])==first
+                assert local['mismatches']==rec['counts']['strict_row_rejected'];all_counts.update(local)
+    for table,num in p['table_counts'].items():
+        assert db.execute('SELECT count(*) FROM '+table).fetchone()[0]==num
+        if table!='review_filings':assert all_counts[table]==num
+    assert all_counts['mismatches']==p['row_gate_counts']['strict_row_rejected'] and source_sizes==p['source_raw_total_bytes']
+    db.close();out={'scope':'Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and Decimal mismatch recomputation. No canonical admission.','sqlite_sha256':p['sqlite_sha256'],'sqlite_bytes':p['sqlite_bytes'],'raw_source_bytes':source_sizes,'filings':p['selected_held_accessions'],'exact_matches':dict(all_counts),'first_mismatches':sorted(sample,key=lambda x:x['accession']),'canonical_rows_added':0,'annual_rows_added':0,'integrity_and_foreign_keys':'pass'}
+    output.write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='first_mismatches'},indent=2))
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--db',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);a=p.parse_args();run(a.archive,a.receipt,a.db,a.asset,a.output)

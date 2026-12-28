@@ -1,0 +1,43 @@
+"""Source review remains isolated and held; no canonical admission."""
+import hashlib,pathlib,sqlite3,sys,unittest,xml.etree.ElementTree as ET
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'scripts'))
+import npx_held_row_review as r
+
+class HeldReviewTest(unittest.TestCase):
+    def node(self,split='9',issuer='Issuer',direction='FOR'):
+        return ET.fromstring(f'<proxyTable><issuerName>{issuer}</issuerName><cusip>67066G104</cusip><meetingDate>06/05/2026</meetingDate><voteDescription>Example</voteDescription><sharesVoted>10</sharesVoted><sharesOnLoan>4</sharesOnLoan><vote><voteRecord><howVoted>{direction}</howVoted><sharesVoted>{split}</sharesVoted><managementRecommendation>FOR</managementRecommendation></voteRecord></vote></proxyTable>')
+    def test_conflict_and_pass_both_preserve_source_fields(self):
+        fields,splits,gate,error,metric=r.row_review(self.node(),13)
+        self.assertEqual((fields['sharesVoted'],splits[0]['sharesVoted'],gate,metric),('10','9','strict_row_rejected','numeric_mismatch'))
+        self.assertIn('source row 13',error)
+        self.assertEqual(r.row_review(self.node('10'),14)[2:],('strict_row_pass',None,'reconciled'))
+    def test_invalid_required_field_and_direction_no_inference(self):
+        self.assertEqual(r.row_review(self.node('10',''),2)[2],'strict_row_rejected')
+        self.assertEqual(r.row_review(self.node('10',direction='NOT VOTED'),3)[2:],('strict_row_pass',None,'unresolved_direction'))
+    def test_placeholder_kept_by_source_ordinal(self):
+        self.assertEqual(r.row_review(ET.fromstring('<proxyTable><issuerName>NONE</issuerName><voteDescription>NONE</voteDescription></proxyTable>'),5)[2],'placeholder')
+    def fixture(self):
+        raw=b'<SEC-HEADER>\nACCESSION NUMBER: 0001710785-26-000005\nCONFORMED SUBMISSION TYPE: N-PX\nCONFORMED PERIOD OF REPORT: 20260630\nFILED AS OF DATE: 20260731\n</SEC-HEADER><XML><edgarSubmission><submissionType>N-PX</submissionType><cik>0001710785</cik><periodOfReport>06/30/2026</periodOfReport><reportType>INSTITUTIONAL MANAGER VOTING REPORT</reportType></edgarSubmission></XML><XML><proxyVoteTable>'+ET.tostring(self.node())+b'</proxyVoteTable></XML>'
+        return raw,{'accession':'0001710785-26-000005','form':'N-PX','filing_date':'2026-07-31','cik':'0001710785','sha256':hashlib.sha256(raw).hexdigest()}
+    def test_exact_source_header_cover_hash(self):
+        raw,record=self.fixture();cover,rows=r.source_rows(raw,record)
+        self.assertEqual(cover,('2026-06-30','INSTITUTIONAL MANAGER VOTING REPORT',None));self.assertEqual(len(rows),1)
+        with self.assertRaisesRegex(ValueError,'hash'):r.source_rows(raw+b'X',record)
+        with self.assertRaisesRegex(ValueError,'header identity'):r.source_rows(raw,dict(record,filing_date='2026-08-01'))
+        with self.assertRaisesRegex(ValueError,'cover identity'):r.source_rows(raw,dict(record,cik='0000000001'))
+    def test_unsafe_or_truncated_xml_fails_closed(self):
+        raw,record=self.fixture()
+        for bad in [raw.replace(b'<proxyVoteTable>',b'<!DOCTYPE x><proxyVoteTable>'),raw[:-6]]:
+            with self.assertRaises(ValueError):r.source_rows(bad,dict(record,sha256=hashlib.sha256(bad).hexdigest()))
+    def test_table_constraints_reject_admission(self):
+        with sqlite3.connect(':memory:') as db:
+            db.executescript(r.SCHEMA)
+            f=('a','cik','F','N-PX','2026-07-31','source','sha','asset','2026-06-30','kind',None,'err',1,0)
+            db.execute('INSERT INTO review_filings VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',f)
+            row=('a',1,'Issuer','67066G104',None,'06/05/2026','Example','10','4','{}','strict_row_pass',None,'reconciled','sha',0)
+            db.execute('INSERT INTO review_rows VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',row)
+            for table in ('review_rows','review_filings'):
+                with self.assertRaises(sqlite3.IntegrityError):db.execute('UPDATE '+table+' SET admission=1')
+            self.assertEqual(db.execute('SELECT admission FROM review_rows').fetchone(),(0,))
+            self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE type='view'").fetchone(),(0,))
+if __name__=='__main__':unittest.main()
