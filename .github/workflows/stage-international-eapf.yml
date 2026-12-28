@@ -1,0 +1,108 @@
+name: Stage authorized EAPF ownership source
+
+on:
+  workflow_dispatch:
+    inputs:
+      portfolio_as_of:
+        description: Disclosed portfolio date (YYYY-MM-DD)
+        required: true
+        default: "2026-06-30"
+      publication_date:
+        description: Initial public publication date (YYYY-MM-DD)
+        required: true
+        default: "2026-09-18"
+      source_record_id:
+        description: Stable public-source record identifier
+        required: true
+        default: "eapf-2026-06-30"
+permissions:
+  contents: read
+
+concurrency:
+  group: international-eapf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AS_OF: ${{ inputs.portfolio_as_of || '2026-06-30' }}
+      PUBLICATION_DATE: ${{ inputs.publication_date || '2026-09-18' }}
+      SOURCE_RECORD_ID: ${{ inputs.source_record_id || 'eapf-2026-06-30' }}
+      SOURCE_URL: https://www.eapf.org.uk/investment/~/media/6636A16B41214C5790595CBECA586E1F.ashx
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_international_ownership_source.py
+            scripts/international_ownership_stage.py
+            tests/test_fetch_international_ownership_source.py
+            tests/test_international_ownership_stage.py
+
+      - name: Validate acquisition and staging contracts
+        run: |
+          python -m unittest tests.test_fetch_international_ownership_source tests.test_international_ownership_stage -v
+          python -m py_compile scripts/fetch_international_ownership_source.py scripts/international_ownership_stage.py
+
+      - name: Acquire one approved public workbook
+        id: acquire
+        continue-on-error: true
+        run: |
+          mkdir -p international-acquisition
+          python scripts/fetch_international_ownership_source.py \
+            international-acquisition/eapf-holdings.xlsx \
+            international-acquisition/acquisition-evidence.json
+
+      - name: Stage immutable #75 handoff
+        if: steps.acquire.outcome == 'success'
+        run: |
+          python scripts/international_ownership_stage.py eapf-xlsx \
+            international-acquisition/eapf-holdings.xlsx \
+            international-acquisition/handoff \
+            --source-url "$SOURCE_URL" \
+            --source-record-id "$SOURCE_RECORD_ID" \
+            --as-of "$AS_OF" \
+            --publication-date "$PUBLICATION_DATE"
+
+      - name: Verify handoff manifest
+        if: steps.acquire.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifests = list(Path('international-acquisition/handoff').glob('*/*/manifest.json'))
+          if len(manifests) != 1:
+              raise SystemExit(f'expected one manifest, found {len(manifests)}')
+          manifest = json.loads(manifests[0].read_text())
+          if manifest['canonical_merge_performed'] is not False:
+              raise SystemExit('staging workflow must not perform canonical merge')
+          if manifest['counts']['positions'] < 1:
+              raise SystemExit('no identified holdings staged')
+          print(json.dumps({'manifest': str(manifests[0]), 'counts': manifest['counts'], 'source_sha256': manifest['source_sha256']}, sort_keys=True))
+          PY
+
+      - name: Upload acquisition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapf-acquisition-evidence-${{ github.run_id }}
+          path: international-acquisition/acquisition-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload immutable staging handoff
+        if: steps.acquire.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapf-ownership-handoff-${{ github.run_id }}
+          path: international-acquisition/handoff
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Record fail-closed acquisition outcome
+        if: steps.acquire.outcome != 'success'
+        run: |
+          echo "The public source did not yield a validated XLSX workbook. Evidence was retained; no holdings were staged."

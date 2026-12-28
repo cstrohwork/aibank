@@ -1,6 +1,8 @@
+import datetime as dt
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from fund_ownership_index import write_ownership_index
@@ -41,12 +43,22 @@ class OwnershipShardTests(unittest.TestCase):
             self.assertLess((root / 'ownership_by_cusip.json').stat().st_size, 1000)
 
     def test_requested_quarter_sequence(self):
+        # Filing dates are intake windows, not verified portfolio dates.
         rows = [dict(accession=str(i), form='13F-HR', filing_date=date) for i, date in
                 enumerate(['2026-11-12', '2026-08-14', '2025-11-14', '2026-02-14', '2026-05-14'])]
+        expected = [('2026-09-30', rows[0]), ('2026-06-30', rows[1]),
+                    ('2026-03-31', rows[4]), ('2025-12-31', rows[3]),
+                    ('2025-09-30', rows[2])]
         state = {}
-        for target, row in zip(['2026-09-30', '2026-06-30', '2025-09-30', '2025-12-31', '2026-03-31'], rows):
-            available = [r for r in rows if r['accession'] not in state]
-            queue, plan = select_download_queue(rows, state, available, 10)
-            self.assertEqual(plan['active_target_report_date'], target)
-            self.assertEqual(queue, [row])
-            state[row['accession']] = {'status': 'archived'}
+        # Pin the owner-directed December 22 recovery checkpoint so the
+        # current-filing-quarter branch is deterministic across CI dates.
+        now = dt.datetime(2026, 12, 22, 23, tzinfo=dt.timezone.utc)
+        with patch('sec_history.dt.datetime', wraps=dt.datetime) as clock:
+            clock.now.return_value = now
+            for target, row in expected:
+                available = [r for r in rows if r['accession'] not in state]
+                queue, plan = select_download_queue(rows, state, available, 10)
+                self.assertEqual(plan['priority_order'], [p for p, _ in expected] + ['historical'])
+                self.assertEqual(plan['active_target_report_date'], target)
+                self.assertEqual(queue, [row])
+                state[row['accession']] = {'status': 'archived'}

@@ -89,6 +89,34 @@ async function searchReporters(db, meta, lane, query) {
   return {reporters: result.results.slice(0,reporterSearchLimit), truncated: result.results.length > reporterSearchLimit};
 }
 
+// Full-market SEC read assets are immutable public release files, never arbitrary proxy destinations.
+const marketRoot='https://github.com/cstrohwork/aibank/releases/download/';
+const marketPointer='https://raw.githubusercontent.com/cstrohwork/aibank/main/CapitalSignal/data/ownership_market/manifest.json';
+const marketTag=/^ownership-market-[0-9]{8}-[0-9a-f]{16}$/;
+const marketAsset=/^(?:catalog\.json\.gz|[sr]-[0-9a-f][0-3]\.json\.gz)$/;
+async function marketResponse(url,headers,reply) {
+  if(url.pathname==='/ownership/v2/manifest'){
+    if(url.search) return reply({error:'unexpected market manifest parameters'},400);
+    try{
+      const upstream=await fetch(marketPointer,{cf:{cacheTtl:60,cacheEverything:true}});
+      if(!upstream.ok)return reply({error:'full-market generation not published yet'},503);
+      const data=await upstream.json();
+      if(data.schema_version!==1||!marketTag.test(data.tag)||!data.assets||!data.published||!data.distinct_securities)return reply({error:'invalid market manifest'},503);
+      return reply(data);
+    }catch{return reply({error:'market manifest unavailable'},503);}
+  }
+  const params=url.searchParams;
+  if([...params.keys()].some(k=>!['tag','asset'].includes(k)||params.getAll(k).length!==1)||
+     !marketTag.test(params.get('tag')||'')||!marketAsset.test(params.get('asset')||''))return reply({error:'invalid market asset'},400);
+  try{
+    const upstream=await fetch(marketRoot+params.get('tag')+'/'+params.get('asset'),{redirect:'follow'});
+    if(!upstream.ok)return reply({error:'market asset unavailable'},503);
+    const size=Number(upstream.headers.get('Content-Length'));
+    if(size>100000000)return reply({error:'market asset exceeds bound'},503);
+    return new Response(upstream.body,{headers:{...headers,'Content-Type':'application/octet-stream','Cache-Control':'public,max-age=31536000,immutable'}});
+  }catch{return reply({error:'market asset unavailable'},503);}
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
@@ -97,6 +125,7 @@ export default {
     const reply = (body,status=200) => new Response(JSON.stringify(body),{status,headers});
     if (origin && !origins.has(origin)) return reply({error:'origin not supported'},403);
     if (request.method !== 'GET') return reply({error:'method not allowed'},405);
+    if (url.pathname === '/ownership/v2/manifest' || url.pathname === '/ownership/v2/asset') return marketResponse(url,headers,reply);
     const coverageRoute = url.pathname === '/ownership/v1/coverage';
     const reporterRoute = url.pathname === '/ownership/v1/reporters';
     if (!coverageRoute && !reporterRoute && url.pathname !== '/ownership/v1/positions') return reply({error:'not found'},404);

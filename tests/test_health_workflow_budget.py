@@ -26,7 +26,7 @@ class HealthWorkflowBudgetTests(unittest.TestCase):
             "|| 'capitalsignal-health' }}",
             text,
         )
-        self.assertRegex(text, r"(?m)^\s*cancel-in-progress:\s*false\s*$")
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
         self.assertIn("python -m unittest discover -s tests -v", text)
         self.assertIn("node --test tests/atlas-core.test.cjs", text)
         self.assertIn("if-no-files-found: error", text)

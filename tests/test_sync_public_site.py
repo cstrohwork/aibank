@@ -199,5 +199,23 @@ class PublicSiteSyncTests(unittest.TestCase):
             self.assertEqual(entry["sha256"], hashlib.sha256(rendered.encode()).hexdigest())
 
 
+    def test_reviewed_compact_fundamentals_history_contract(self):
+        history = {
+            "schema_version": 1, "periods": ["2025-12-31"],
+            "statements": {"income_statement": {"revenue": [[1, "USD", "2025-01-01", "reported", [0]]]},
+                           "balance_sheet": {"assets": [None]}, "cash_flow": {}},
+            "derived": {},
+            "sources": [["0000000000-26-000001", "2026-02-01", "10-K", "us-gaap",
+                         "Revenue", "2025-01-01", "2025-12-31", 1, "USD", None]],
+            "scope": "fixture",
+        }
+        self.assertTrue(sync._compact_statement_history_valid(history))
+        self.assertFalse(sync._compact_statement_history_valid({**history, "internal": "reject"}))
+        history["statements"]["income_statement"]["revenue"][0][4] = [1]
+        self.assertFalse(sync._compact_statement_history_valid(history))
+        history["statements"]["income_statement"]["revenue"] = []
+        self.assertFalse(sync._compact_statement_history_valid(history))
+
+
 if __name__ == "__main__":
     unittest.main()

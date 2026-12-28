@@ -1,0 +1,103 @@
+name: Stage authorized AFM ownership source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: international-afm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fetch_afm_substantial_holdings_source.py
+            scripts/international_ownership_stage.py
+            tests/test_fetch_afm_substantial_holdings_source.py
+            tests/test_international_ownership_stage.py
+
+      - name: Validate acquisition contract
+        run: |
+          python -m unittest tests.test_fetch_afm_substantial_holdings_source -v
+          python -m unittest tests.test_international_ownership_stage -v
+          python -m py_compile scripts/fetch_afm_substantial_holdings_source.py
+          python -m py_compile scripts/international_ownership_stage.py
+
+      - name: Acquire one approved public register export
+        id: acquire
+        continue-on-error: true
+        run: |
+          mkdir -p afm-acquisition
+          python scripts/fetch_afm_substantial_holdings_source.py \
+            afm-acquisition/substantial-holdings.csv \
+            afm-acquisition/acquisition-evidence.json
+
+      - name: Upload acquisition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afm-acquisition-evidence-${{ github.run_id }}
+          path: afm-acquisition/acquisition-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload immutable register source
+        if: steps.acquire.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: afm-substantial-holdings-source-${{ github.run_id }}
+          path: afm-acquisition/substantial-holdings.csv
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Stage 2026 threshold-disclosure components for issue 75
+        if: steps.acquire.outcome == 'success'
+        run: |
+          python scripts/international_ownership_stage.py afm-csv \
+            afm-acquisition/substantial-holdings.csv \
+            afm-staging \
+            --source-url 'https://www.afm.nl/export.aspx?format=csv&type=1331d46f-3fb6-4a36-b903-9584972675af' \
+            --source-record-id "afm-full-export-${{ github.run_id }}" \
+            --since 2026-01-01
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          evidence = json.loads(Path("afm-acquisition/acquisition-evidence.json").read_text())
+          manifests = list(Path("afm-staging").glob("*/*/manifest.json"))
+          if len(manifests) != 1:
+              raise SystemExit(f"expected one staging manifest, found {len(manifests)}")
+          manifest = json.loads(manifests[0].read_text())
+          if manifest["source_sha256"] != evidence["sha256"]:
+              raise SystemExit("staging/source checksum mismatch")
+          if manifest["canonical_merge_performed"] is not False:
+              raise SystemExit("acquisition worker must not perform canonical merge")
+          if manifest["counts"]["positions"] <= 0:
+              raise SystemExit("staging emitted no disclosure components")
+          print(json.dumps(manifest["counts"], sort_keys=True))
+          PY
+
+      - name: Upload issue 75 staging handoff
+        if: steps.acquire.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: afm-issue-75-staging-${{ github.run_id }}
+          path: afm-staging
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 9
+
+      - name: Record fail-closed outcome
+        if: steps.acquire.outcome != 'success'
+        run: |
+          echo "AFM did not yield a validated CSV register export. Evidence retained; no holdings staged."
