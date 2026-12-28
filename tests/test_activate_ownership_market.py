@@ -82,6 +82,22 @@ class OwnershipActivationTests(unittest.TestCase):
         self.assertEqual(rollback.returncode, 0, rollback.stderr)
         self.assertEqual(self.read_remote(), PRIOR)
 
+    def test_retained_cutover_sparse_checkout_activates_and_restores_exact_pointer(self):
+        self.git(self.writer, "sparse-checkout", "set", "--no-cone",
+                 "/scripts/", f"/{DESTINATION}")
+        self.assertEqual(self.git(self.writer, "ls-files", "-v", "--", str(DESTINATION)),
+                         f"H {DESTINATION}\n".encode())
+        self.push_current()
+        activated = self.activate()
+        self.assertEqual(activated.returncode, 0, activated.stderr)
+        self.assertEqual(self.read_remote(), CANDIDATE)
+        self.manifest.write_bytes(PRIOR)
+        restored = self.activate(candidate=PRIOR, predecessor=CANDIDATE)
+        self.assertEqual(restored.returncode, 0, restored.stderr)
+        self.assertEqual(self.read_remote(), PRIOR)
+        self.assertEqual(self.git(self.current, "show", "FETCH_HEAD:unrelated.txt"),
+                         b"An unrelated main commit.\n")
+
     def test_refuses_stale_predecessor_without_overwriting_new_pointer(self):
         self.push_current(COMPETING)
         result = self.activate()

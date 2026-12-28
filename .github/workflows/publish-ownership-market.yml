@@ -298,7 +298,9 @@ jobs:
           ref: ${{ github.sha }}
           filter: blob:none
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/ownership_market/manifest.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -357,6 +359,8 @@ jobs:
           set -euo pipefail
           work="$RUNNER_TEMP/ownership-cutover"
           tag=$(jq -er .tag "$work/candidate.json")
+          pointer=CapitalSignal/data/ownership_market/manifest.json
+          git ls-files -v -- "$pointer" | grep -Fx "H $pointer" >/dev/null
           cp scripts/{activate_ownership_market.sh,verify_retained_ownership_cutover.py,verify_ownership_market_release_assets.py} "$work/"
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
