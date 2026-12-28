@@ -1,0 +1,870 @@
+{
+  "scope": "Follow-up exact immutable raw SQLite, direct original XML and complete roster parity; additional review candidates only, no canonical admission.",
+  "review_sha256": "27ba392d589e2b4eb80a81ef3c732634faae117ab25d9ab8809be34eb3d3f00b",
+  "archive_sha256": "f82786947603729f42a3e7bb30bfa9f8c503cccd2b86e88fe9c123904010f3fa",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_counts": {
+    "filings": 107,
+    "proposals": 619817,
+    "vote_splits": 660390,
+    "ingestion_errors": 3
+  },
+  "raw_partitions": [
+    {
+      "partition": 7,
+      "manifest_sha256": "51f0f36551d259a17fae7597f4faa66cbef659ad613abe1ecf38333e4abf3c78",
+      "gzip_sha256": "a804a4744568905dcd282097f292b40f6d7373af6a80c9993655a817681d225d",
+      "gzip_bytes": 27458565,
+      "database_sha256": "c40b1eb5924e25484be8f82c655df51f8bb99ea86e93356fa510c92dcf292436",
+      "groups": [
+        {
+          "cik": "cik:0001499655",
+          "roster": [
+            [
+              "0001999371-26-018440",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ],
+            [
+              "0002000324-26-003671",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              184,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001999371-26-018440",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1499655/0001999371-26-018440.txt",
+              "source_sha256": "b151562b05582dd6107d1664658311101dc4c7c743392c033ca3164b10dbb455",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000058687": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000192669"
+                  ],
+                  "series_name": "Novo Nordisk A/S (B Shares) ADRhedged",
+                  "series_lei": "254900HLPLIRDQPWL696"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "6e57fa9aeab933e7b3c345b431a597b357a4d6fead96f9c5ddc7e289434872ae",
+                "filings": "03d8a596917facf28080ef11e525c4f084bb070d228e07d49e830d907cb304dd",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0002000324-26-003671",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1499655/0002000324-26-003671.txt",
+              "source_sha256": "20c0e8e2748f17968f739cab8708cbd337bb413198e472f2fa090735a450b17e",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000058689": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Shell plc ADRhedged",
+                  "series_lei": "254900TOINJR7LRIET23"
+                },
+                "S000058701": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "GSK plc ADRhedged",
+                  "series_lei": "254900082FVLXLWV3574"
+                },
+                "S000058696": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "AstraZeneca PLC ADRhedged",
+                  "series_lei": "254900FES3N4N0YG3F24"
+                },
+                "S000058698": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "BP p.l.c. ADRhedged",
+                  "series_lei": "254900LH4J3T74Y15A94"
+                },
+                "S000058692": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "SAP SE ADRhedged",
+                  "series_lei": "254900IDOKBRQ34N6D66"
+                },
+                "S000058702": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "HSBC Holdings Plc ADRHedged",
+                  "series_lei": "254900H7TDUJ61ICC463"
+                },
+                "S000089657": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "ASML Holding NV ADRhedged(TM)",
+                  "series_lei": "254900OR2SS8FQFGGI30"
+                },
+                "S000058694": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Toyota Motor Corporation ADRhedged",
+                  "series_lei": "254900XD4WFWSTW55V46"
+                },
+                "S000089650": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "STMicroelectronics NV ADRhedged",
+                  "series_lei": "2549007EYTIETV5TSK31"
+                },
+                "S000089658": {
+                  "include_all_classes": true,
+                  "class_ids": [],
+                  "series_name": "Arm Holdings PLC ADRhedged(TM)",
+                  "series_lei": "254900DW4QYSEN8MQB60"
+                }
+              },
+              "source_series_ordinal_sha256": "f5f83a072b7aeefe8d088509fcfcb6e51be3f7f592be68467734ae828823d467",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 184,
+                "vote_splits": 184,
+                "proposal_categories": 184,
+                "proposal_series": 184,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 184,
+                "vote_split_classifications": 184,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "416dbac291442baac465ed0314288cb506b75fc22f1a90f95d40841aebc91b00",
+                "filings": "845a3e8cdf7f57355fd64a256cd4f3147653babc018b62f796266bd9cca19718",
+                "proposals": "afc2a7df2cf86c3dbbe473f4078ad787e87d2664151392e21e92a1fa1a4eeaeb",
+                "vote_splits": "205c905a1168980b8f86daad5fb9b05929f9cff10f60f8ec690f7d1c9233a2d4",
+                "proposal_categories": "c8a7565e9ae3f6e9ddd3d8ac7d759dd21937fe23c51afcd62510e36749d1ba23",
+                "proposal_series": "aff680ce8df14ed3f825a9aec86eb72b17290cf6e2b833af73ec6b6f362f3e27",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "feb74318feb11551e21e5e02a0719708ef6d8fd3266429c55499717ece94bc4f",
+                "vote_split_classifications": "d04c263400113563ca6b79a507566d59cf19702566440e915aaba2804bce6cfe",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 184,
+                "proposal_series": 184,
+                "proposal_managers": 0,
+                "proposal_rows": 184,
+                "split_rows": 184,
+                "raw_proposal_fields": 1656,
+                "raw_split_fields": 552
+              },
+              "metric_statuses": {
+                "reconciled": 175,
+                "unresolved_direction": 4,
+                "zero_voted": 5
+              },
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 190386176
+    },
+    {
+      "partition": 18,
+      "manifest_sha256": "86e80da5d0fd0001d207ccd6ae7945935a4787138b08d3eb71010a2b2cd24c29",
+      "gzip_sha256": "0f3768383fd226510030bc50f9e00c23983f28790c8cce35aaa21c9f5d11eadb",
+      "gzip_bytes": 59265035,
+      "database_sha256": "8bc52bd6dd23da1d8eca6e022e8827238e1c563eb01f669522c51c8a3e7165c9",
+      "groups": [
+        {
+          "cik": "cik:0000757010",
+          "roster": [
+            [
+              "0001193125-26-360733",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              1,
+              0
+            ],
+            [
+              "0001193125-26-360787",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001193125-26-360733",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/757010/0001193125-26-360733.txt",
+              "source_sha256": "758565be3edef0467574570b0ee75cee15ba5d3617b6baca8bc623cb7732e0ae",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000006916": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018765",
+                    "C000018766",
+                    "C000173668",
+                    "C000194357",
+                    "C000205895"
+                  ],
+                  "series_name": "Franklin Louisiana Tax-Free Income Fund",
+                  "series_lei": "549300B01PP1PIPE6I55"
+                }
+              },
+              "source_series_ordinal_sha256": "d4c15ccc06477f2e06753afa8cd15bd77541e24321906d1c5d1b730811165ebf",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 1,
+                "vote_splits": 1,
+                "proposal_categories": 1,
+                "proposal_series": 1,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 1,
+                "vote_split_classifications": 1,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "9134b0e7d6258771b5a648b7b23fda293ebda093749c0f252e0749545afab835",
+                "filings": "50a12c4107d34fd6920c7bb1e673c7809f90ed6524fbc72abfeaeb572c694ecc",
+                "proposals": "00c7b26f90cb707b0438194906e81eef7aa6f3f02917f8c58efff8cd8febc612",
+                "vote_splits": "89dc54845b7f3dea3d6dffe1e819a200f397a0638b46a8ba25908ccf14a46204",
+                "proposal_categories": "41977e7c8a58d0219d9bbc9fd1ef8d9fb3ac79d71d70bf878bf524432d39af2f",
+                "proposal_series": "c4ef23b32b0977921a04312364ceb673955d4cc81cc93a2343ae20c921357548",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "20d9fb9138697a563287630a1d49ef5cbe379ccec8b2ec8aaca0d08bb68d35a3",
+                "vote_split_classifications": "453ac12cc5f131e5a9c47af410004bb77cd05590d9f258754e41140c7b6092f5",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 1,
+                "proposal_series": 1,
+                "proposal_managers": 0,
+                "proposal_rows": 1,
+                "split_rows": 1,
+                "raw_proposal_fields": 10,
+                "raw_split_fields": 3
+              },
+              "metric_statuses": {
+                "reconciled": 1
+              },
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0001193125-26-360787",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/757010/0001193125-26-360787.txt",
+              "source_sha256": "6d7490a27ebea4e3c9aca61ffc89d617f1dfc409e390c926555d276232f6280e",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000006911": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018753",
+                    "C000018754",
+                    "C000173665",
+                    "C000194353",
+                    "C000205892"
+                  ],
+                  "series_name": "Franklin Alabama Tax-Free Income Fund",
+                  "series_lei": "54930054I1F62XK86784"
+                },
+                "S000006922": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018778",
+                    "C000018780",
+                    "C000068550",
+                    "C000194363",
+                    "C000205901"
+                  ],
+                  "series_name": "Franklin Arizona Tax-Free Income Fund",
+                  "series_lei": "549300L4ECCV9MH8X830"
+                },
+                "S000006929": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018796",
+                    "C000018797",
+                    "C000079643",
+                    "C000194370",
+                    "C000205908"
+                  ],
+                  "series_name": "Franklin Colorado Tax-Free Income Fund",
+                  "series_lei": "5493001MXWN8L6M0KP42"
+                },
+                "S000006930": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018798",
+                    "C000018799",
+                    "C000079644",
+                    "C000194371",
+                    "C000205909"
+                  ],
+                  "series_name": "Franklin Connecticut Tax-Free Income Fund",
+                  "series_lei": "549300Q26QWL1VWSV188"
+                },
+                "S000006932": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018802",
+                    "C000018803",
+                    "C000074134",
+                    "C000194372",
+                    "C000205910"
+                  ],
+                  "series_name": "Franklin Federal Intermediate-Term Tax-Free Income Fund",
+                  "series_lei": "549300EKU3ZFFWEI1I28"
+                },
+                "S000006933": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018804",
+                    "C000096868",
+                    "C000194373",
+                    "C000205911"
+                  ],
+                  "series_name": "Franklin Federal Limited-Term Tax-Free Income Fund",
+                  "series_lei": "5493007EWSZA540FRT73"
+                },
+                "S000006912": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018755",
+                    "C000018756",
+                    "C000173666",
+                    "C000194354",
+                    "C000205893"
+                  ],
+                  "series_name": "Franklin Georgia Tax-Free Income Fund",
+                  "series_lei": "54930086ME0CMZ6PHE73"
+                },
+                "S000006913": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018757",
+                    "C000018758",
+                    "C000018760",
+                    "C000194355",
+                    "C000199703"
+                  ],
+                  "series_name": "Franklin High Yield Tax-Free Income Fund",
+                  "series_lei": "549300VNA321FWWAAQ57"
+                },
+                "S000006917": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018767",
+                    "C000018768",
+                    "C000079635",
+                    "C000194358",
+                    "C000205896"
+                  ],
+                  "series_name": "Franklin Maryland Tax-Free Income Fund",
+                  "series_lei": "5493004RAW8FG3PMDF33"
+                },
+                "S000006918": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018769",
+                    "C000018770",
+                    "C000079636",
+                    "C000194359",
+                    "C000205897"
+                  ],
+                  "series_name": "Franklin Massachusetts Tax-Free Income Fund",
+                  "series_lei": "549300XZPZ7F8I55V541"
+                },
+                "S000006919": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018771",
+                    "C000018773",
+                    "C000068549",
+                    "C000194360",
+                    "C000205898"
+                  ],
+                  "series_name": "Franklin Michigan Tax-Free Income Fund",
+                  "series_lei": "549300HZX1XR2KYICN27"
+                },
+                "S000006920": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018774",
+                    "C000018775",
+                    "C000079637",
+                    "C000194361",
+                    "C000205899"
+                  ],
+                  "series_name": "Franklin Minnesota Tax-Free Income Fund",
+                  "series_lei": "549300O8GXDN7BOGD980"
+                },
+                "S000006921": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018776",
+                    "C000018777",
+                    "C000079638",
+                    "C000194362",
+                    "C000205900"
+                  ],
+                  "series_name": "Franklin Missouri Tax-Free Income Fund",
+                  "series_lei": "549300BSZYIHF0BCD467"
+                },
+                "S000006923": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018781",
+                    "C000018783",
+                    "C000068551",
+                    "C000194364",
+                    "C000205902"
+                  ],
+                  "series_name": "Franklin New Jersey Tax-Free Income Fund",
+                  "series_lei": "5493002I0DFST576NS47"
+                },
+                "S000006924": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018784",
+                    "C000018785",
+                    "C000079639",
+                    "C000194365",
+                    "C000205903"
+                  ],
+                  "series_name": "Franklin North Carolina Tax-Free Income Fund",
+                  "series_lei": "549300QZWHCXM9J5TR59"
+                },
+                "S000006925": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018786",
+                    "C000018788",
+                    "C000068552",
+                    "C000194366",
+                    "C000205904"
+                  ],
+                  "series_name": "Franklin Ohio Tax-Free Income Fund",
+                  "series_lei": "549300WYLHHD0O42HL20"
+                },
+                "S000006926": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018789",
+                    "C000018790",
+                    "C000079640",
+                    "C000194367",
+                    "C000205905"
+                  ],
+                  "series_name": "Franklin Oregon Tax-Free Income Fund",
+                  "series_lei": "549300OAFBSSULD06N68"
+                },
+                "S000006927": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018791",
+                    "C000018793",
+                    "C000079641",
+                    "C000194368",
+                    "C000205906"
+                  ],
+                  "series_name": "Franklin Pennsylvania Tax-Free Income Fund",
+                  "series_lei": "549300R0TTPG7IDXZS18"
+                },
+                "S000006928": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000018794",
+                    "C000018795",
+                    "C000079642",
+                    "C000194369",
+                    "C000205907"
+                  ],
+                  "series_name": "Franklin Virginia Tax-Free Income Fund",
+                  "series_lei": "54930067KGTNTPDY2Z09"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "02b24ef2e085afa8928ea17a5900495b1cd26ad3397eeaad4ff66c9693b08e9d",
+                "filings": "f226f26889772ca45e98e122fc569e861e7038b03ed8c203825d937854a5e1ba",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 429998080
+    },
+    {
+      "partition": 57,
+      "manifest_sha256": "39230cde84a2e4260a61b53725c8f7b65fec62705b26c700e4794c71d4e745b4",
+      "gzip_sha256": "47056febaf512e01ddc47741f3fa6ca5ad0b3299951b8231be2652c75141154a",
+      "gzip_bytes": 40885456,
+      "database_sha256": "9eeccbcad43a7b0d51b15c129dd972b50921f9955ae30bf183ecc011ad864662",
+      "groups": [
+        {
+          "cik": "cik:0000701817",
+          "roster": [
+            [
+              "0001135428-26-000157",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "notice",
+              null,
+              0,
+              0
+            ],
+            [
+              "0001135428-26-000159",
+              "N-PX",
+              "archived",
+              "2026-06-30",
+              "parsed",
+              null,
+              40,
+              0
+            ]
+          ],
+          "filings": [
+            {
+              "accession": "0001135428-26-000157",
+              "form": "N-PX",
+              "report_type": "FUND NOTICE REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/701817/0001135428-26-000157.txt",
+              "source_sha256": "bfde92c5426604649ad264376f6f4a9593b7ad266a58215f7039172070b7384a",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000006430": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017624",
+                    "C000147411"
+                  ],
+                  "series_name": "Short Duration Municipal Fund",
+                  "series_lei": "5493005JEFRLT6XT2V10"
+                },
+                "S000006431": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017626",
+                    "C000147412"
+                  ],
+                  "series_name": "Pennsylvania Municipal Bond Fund",
+                  "series_lei": "5493006W8TB7QO6P8K57"
+                },
+                "S000006432": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017627",
+                    "C000147413"
+                  ],
+                  "series_name": "Massachusetts Municipal Bond Fund",
+                  "series_lei": "549300GWGIN8GN3UCM76"
+                },
+                "S000006434": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017629",
+                    "C000147414"
+                  ],
+                  "series_name": "New York Municipal Bond Fund",
+                  "series_lei": "5493005H1PRVNHTFEX63"
+                },
+                "S000006435": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017630",
+                    "C000147415"
+                  ],
+                  "series_name": "New Jersey Municipal Bond Fund",
+                  "series_lei": "54930025IO3C0OYK3N78"
+                },
+                "S000006436": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017631",
+                    "C000147416"
+                  ],
+                  "series_name": "California Municipal Bond Fund",
+                  "series_lei": "549300ZCJ4A4N7KZK532"
+                },
+                "S000006439": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000017636",
+                    "C000147417"
+                  ],
+                  "series_name": "Intermediate-Term Municipal Fund",
+                  "series_lei": "549300JU0DMQV9KM2741"
+                }
+              },
+              "source_series_ordinal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 0,
+                "vote_splits": 0,
+                "proposal_categories": 0,
+                "proposal_series": 0,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 0,
+                "vote_split_classifications": 0,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "f7c163a58c83a5d3ec005cef33b6732a9ee77239daf2b17e743c46e5c40cac5b",
+                "filings": "a5a48963210f3278bb9b5e2c75b9c4cd898590eddc43754578b2a5a40598f671",
+                "proposals": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_splits": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_categories": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_series": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_split_classifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {},
+              "metric_statuses": {},
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            },
+            {
+              "accession": "0001135428-26-000159",
+              "form": "N-PX",
+              "report_type": "FUND VOTING REPORT",
+              "report_period": "2026-06-30",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/701817/0001135428-26-000159.txt",
+              "source_sha256": "6eca243f6520bab3755cb0b8d9778e57aec5f7c562f9750e490c0b186a8a8cdc",
+              "scope_mode": "disjoint_explicit_header_series_class",
+              "cover_series": {
+                "S000016947": {
+                  "include_all_classes": false,
+                  "class_ids": [
+                    "C000047166",
+                    "C000147418"
+                  ],
+                  "series_name": "Tax-Advantaged Income Fund",
+                  "series_lei": "BO19KTB7OI9ADSWXP893"
+                }
+              },
+              "source_series_ordinal_sha256": "ab2318e1b5e61068a7b6630a1d3a3a1be874c5bce359ad0af1c4585ab0a746db",
+              "amendment_header": {
+                "is_amendment": null,
+                "amendment_no": null,
+                "amendment_type": null
+              },
+              "table_counts": {
+                "archive_inventory": 1,
+                "filings": 1,
+                "proposals": 40,
+                "vote_splits": 40,
+                "proposal_categories": 40,
+                "proposal_series": 40,
+                "proposal_managers": 0,
+                "proposal_vote_metrics": 40,
+                "vote_split_classifications": 40,
+                "vote_eligibility": 0,
+                "ingestion_errors": 0
+              },
+              "table_row_sha256": {
+                "archive_inventory": "3f6e24afcbfd6d65b7d0b7752da242596eee4d856781e25bd90444df6df1fb8c",
+                "filings": "379c33702b4f6fb745122864b5789c7d0a2ac686f06c0889a585aa231e5604a7",
+                "proposals": "25e6845dc251d08832bfa65efbe7a26ba5a6053a5b1b7ea694cac9f85e697b96",
+                "vote_splits": "523eb1630a43eeaf85dc7ebdf6fcb39428a40f50899529b6d4b33131c391d41b",
+                "proposal_categories": "8699413e992b673d2672a57aa8af57462c08b262e1d7672ae55d7f801ac06bfa",
+                "proposal_series": "4f45b036ba80bd007e570b1193309ef0486524cdb7241f530bb3cc30cbbd0c9f",
+                "proposal_managers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "proposal_vote_metrics": "329421a22ae85b651eb9bb6684dcc1cdde8fdfe1e8c1bb5970dffae080096858",
+                "vote_split_classifications": "a05ad207a2a79c7fced81108bc3a369835ff106af80a30baa26bbeb34c0491f7",
+                "vote_eligibility": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "ingestion_errors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              "independent_xml_counts": {
+                "proposal_categories": 40,
+                "proposal_series": 40,
+                "proposal_managers": 0,
+                "proposal_rows": 40,
+                "split_rows": 40,
+                "raw_proposal_fields": 320,
+                "raw_split_fields": 120
+              },
+              "metric_statuses": {
+                "reconciled": 34,
+                "unresolved_direction": 6
+              },
+              "issuer_rows": {
+                "NVDA": 0,
+                "KDP": 0
+              },
+              "annual_rows": 0,
+              "canonical_admission": false,
+              "class_level_vote_allocation": null,
+              "eligible_share_denominator": null
+            }
+          ]
+        }
+      ],
+      "database_bytes": 294993920
+    }
+  ],
+  "candidate_rows": 225,
+  "exact_table_counts": {
+    "archive_inventory": 6,
+    "filings": 6,
+    "proposals": 225,
+    "vote_splits": 225,
+    "proposal_categories": 225,
+    "proposal_series": 225,
+    "proposal_managers": 0,
+    "proposal_vote_metrics": 225,
+    "vote_split_classifications": 225,
+    "vote_eligibility": 0,
+    "ingestion_errors": 0
+  },
+  "annual_rows_added": 0
+}
