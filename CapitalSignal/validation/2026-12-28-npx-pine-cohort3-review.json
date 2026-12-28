@@ -1,0 +1,126 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "d716176cb9d46ecea6960fb49827cf1d5267860f",
+  "prior_review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+  "prior_review_sha256s": [
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+    "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+    "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+    "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 227,
+  "combined_distinct_reviewed_accessions": 228,
+  "still_unreviewed_accessions": 191,
+  "main_archive_sha256": "7fb398f28581e917e70041f543d1000741c217eda2fefa81b64620b0acbd4f16",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 1,
+  "not_in_this_sidecar": 418,
+  "skipped_asset_bound": [],
+  "retained_asset_pins": [
+    {
+      "sha256": "2778ab0237fed5797ab38f7ef8b797cfca418358e3a5e277dd4a48998feafc54",
+      "bytes": 98109440
+    },
+    {
+      "sha256": "7ade0d54254255c098da5fd023f233dbc513625fc8152e0a5f92ef371b79e515",
+      "bytes": 53370880
+    },
+    {
+      "sha256": "b479443ce383fd99c3bb39b1e10e4518215021ad5b12211c3178c0fc20f37769",
+      "bytes": 38072320
+    }
+  ],
+  "source_raw_total_bytes": 23480838,
+  "table_counts": {
+    "review_filings": 1,
+    "review_rows": 27219,
+    "review_splits": 26229,
+    "review_topics": 27726,
+    "review_series": 27219,
+    "review_manager_tokens": 11174
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 27213,
+    "splits": 26229,
+    "topics": 27726,
+    "series": 27219,
+    "scoped_manager_tokens": 11174,
+    "strict_row_rejected": 6
+  },
+  "metric_status_diagnostic_counts": {
+    "zero_voted": 100,
+    "reconciled": 26221,
+    "unresolved_direction": 2,
+    "missing_vote_detail": 890,
+    "numeric_mismatch": 6
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 6
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 1
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 80,
+      "strict_row_pass_only": 80,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 0,
+      "strict_row_pass_only": 0,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 31666176,
+  "sqlite_sha256": "91cd37ef3f1e4b630ac996ef12e3ad8b37e74ea09660a56c1f8a700c8754b6da",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001438934-26-001867",
+      "cik": "0001860434",
+      "filer_name": "Harbor ETF Trust",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1860434/0001438934-26-001867.txt",
+      "source_sha256": "6c66745cbadef8d18d9c739e205e1eeba40350dea4bed79edf9485301a52e63c",
+      "asset_sha256": "7ade0d54254255c098da5fd023f233dbc513625fc8152e0a5f92ef371b79e515",
+      "source_bytes": 23480838,
+      "filing_date": "2026-08-26",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001860434",
+        "cover_cik_as_filed": "0001860434",
+        "archive_cik": "0001860434",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 9977, reported 4523, split sum 12061)",
+      "source_rows": 27219,
+      "counts": {
+        "strict_row_pass": 27213,
+        "splits": 26229,
+        "topics": 27726,
+        "series": 27219,
+        "scoped_manager_tokens": 11174,
+        "strict_row_rejected": 6
+      },
+      "ordered_source_row_sha256": "d830b7e540c4c60fbb6eb49609d0613e9cfbce0b9d065343c98661ed60c4cb45",
+      "admitted": 0
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "d716176cb9d46ecea6960fb49827cf1d5267860f",
+  "prior_review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+  "prior_review_sha256s": [
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+    "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+    "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 225,
+  "combined_distinct_reviewed_accessions": 227,
+  "still_unreviewed_accessions": 192,
+  "main_archive_sha256": "7fb398f28581e917e70041f543d1000741c217eda2fefa81b64620b0acbd4f16",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 2,
+  "not_in_this_sidecar": 417,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001438934-26-001867",
+      "raw_bytes": 23480838,
+      "reason": "whole original exceeds remaining total raw budget"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "2778ab0237fed5797ab38f7ef8b797cfca418358e3a5e277dd4a48998feafc54",
+      "bytes": 98109440
+    },
+    {
+      "sha256": "7ade0d54254255c098da5fd023f233dbc513625fc8152e0a5f92ef371b79e515",
+      "bytes": 53370880
+    },
+    {
+      "sha256": "b479443ce383fd99c3bb39b1e10e4518215021ad5b12211c3178c0fc20f37769",
+      "bytes": 38072320
+    }
+  ],
+  "source_raw_total_bytes": 37820422,
+  "table_counts": {
+    "review_filings": 2,
+    "review_rows": 43802,
+    "review_splits": 43808,
+    "review_topics": 45117,
+    "review_series": 43802,
+    "review_manager_tokens": 20458
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 37076,
+    "splits": 43808,
+    "topics": 45117,
+    "series": 43802,
+    "scoped_manager_tokens": 20458,
+    "strict_row_rejected": 6726
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 34848,
+    "numeric_mismatch": 6726,
+    "zero_voted": 2228
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 6726
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 2
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 80,
+      "strict_row_pass_only": 64,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 0,
+      "strict_row_pass_only": 0,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 51515392,
+  "sqlite_sha256": "670dbf675ede4fac06dff40d691c09e3327734369d42a474f681ac814354b9e8",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001445546-26-006384",
+      "cik": "0001364608",
+      "filer_name": "FIRST TRUST EXCHANGE-TRADED FUND II",
+      "form": "N-PX/A",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1364608/0001445546-26-006384.txt",
+      "source_sha256": "54a700101738776105cf36ea71ef387a0c1823a641ef0b347c5e9b72987ff744",
+      "asset_sha256": "b479443ce383fd99c3bb39b1e10e4518215021ad5b12211c3178c0fc20f37769",
+      "source_bytes": 18793877,
+      "filing_date": "2026-08-25",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001364608",
+        "cover_cik_as_filed": "0001364608",
+        "archive_cik": "0001364608",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": "RESTATEMENT",
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 20, reported 2833.000000, split sum 0)",
+      "source_rows": 20458,
+      "counts": {
+        "strict_row_pass": 13880,
+        "splits": 20458,
+        "topics": 21773,
+        "series": 20458,
+        "scoped_manager_tokens": 20458,
+        "strict_row_rejected": 6578
+      },
+      "ordered_source_row_sha256": "66b2c3e26b53ca8f68b8c3b0f4ef3a4a9c3f7c59f10772dfca0347e3b4cb949c",
+      "admitted": 0
+    },
+    {
+      "accession": "0001580642-26-005641",
+      "cik": "0001644419",
+      "filer_name": "Northern Lights Fund Trust IV",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1644419/0001580642-26-005641.txt",
+      "source_sha256": "52951113f7c8048fb8f9dbdc1c6a4082d6e80b7bc97867d5152243a2daa93853",
+      "asset_sha256": "b479443ce383fd99c3bb39b1e10e4518215021ad5b12211c3178c0fc20f37769",
+      "source_bytes": 19026545,
+      "filing_date": "2026-08-25",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001644419",
+        "cover_cik_as_filed": "0001644419",
+        "archive_cik": "0001644419",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 227, reported 27277, split sum 272771)",
+      "source_rows": 23344,
+      "counts": {
+        "strict_row_pass": 23196,
+        "splits": 23350,
+        "topics": 23344,
+        "series": 23344,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 148
+      },
+      "ordered_source_row_sha256": "20bc5803e06f3aa7a39a80e07893f76d8e17bf725d618bc4b8226b542ab3a0dc",
+      "admitted": 0
+    }
+  ]
+}
