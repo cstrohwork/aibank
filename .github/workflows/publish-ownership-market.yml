@@ -1,6 +1,17 @@
 name: Populate full-market ownership database
 on:
   workflow_dispatch:
+    inputs:
+      retained_stage:
+        description: Stage a reviewed deletion-only candidate as a release draft
+        type: boolean
+        default: false
+      retained_predecessor_sha256:
+        description: Native active Git manifest SHA-256 for retained staging
+        type: string
+      retained_candidate_sha256:
+        description: Independently reviewed candidate manifest SHA-256
+        type: string
   push:
     branches: [main]
     paths:
@@ -20,6 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   populate:
+    if: github.event_name != 'workflow_dispatch' || !inputs.retained_stage
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -160,3 +172,102 @@ jobs:
           cp scripts/activate_ownership_market.sh "$RUNNER_TEMP/activate-ownership-market.sh"
           bash "$RUNNER_TEMP/activate-ownership-market.sh" \
             "$RUNNER_TEMP/ownership-market-assets/manifest.json" "$OWNERSHIP_CANDIDATE_PIN" "$OWNERSHIP_PREDECESSOR_PIN"
+
+  retained-stage:
+    if: github.event_name == 'workflow_dispatch' && inputs.retained_stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PREDECESSOR_SHA256: ${{ inputs.retained_predecessor_sha256 }}
+      CANDIDATE_SHA256: ${{ inputs.retained_candidate_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the existing ownership engine
+        run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: --retries 2 --timeout 30 duckdb==1.4.3
+      - name: Build the exact retained correction from the current source hold and predecessor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$PREDECESSOR_SHA256" =~ ^[0-9a-f]{64}$ && "$CANDIDATE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          work="$RUNNER_TEMP/ownership-retained"
+          mkdir -p "$work/predecessor"
+          git fetch --no-tags --depth=1 --filter=blob:none origin main
+          git show FETCH_HEAD:CapitalSignal/data/ownership_market/manifest.json > "$work/active.json"
+          [[ $(sha256sum "$work/active.json" | cut -d' ' -f1) == "$PREDECESSOR_SHA256" ]]
+          tag=$(jq -er '.tag | select(test("^ownership-market-[0-9]{8}-[0-9a-f]{16}$"))' "$work/active.json")
+          period=$(jq -er .report_period "$work/active.json")
+          [[ $(gh release view "$tag" --json isDraft --jq .isDraft) == false ]]
+          gh release download "$tag" --pattern manifest.json --pattern 'ownership-*.parquet' --dir "$work/predecessor"
+          cmp "$work/active.json" "$work/predecessor/manifest.json"
+          git rev-parse FETCH_HEAD > "$work/source-main.txt"
+          git show FETCH_HEAD:CapitalSignal/data/history/archive_state.json.gz > "$work/ledger.gz"
+          python scripts/prepare_ownership_market_role_review.py prepare scripts/ownership_market_role_review.json \
+            "$work/ledger.gz" "$period" "$work/hold.json" > "$work/source-review.json"
+          hold_pin=$(jq -er .hold_manifest_sha256 "$work/source-review.json")
+          python scripts/build_retained_ownership_market.py "$work/predecessor" "$PREDECESSOR_SHA256" \
+            "$work/hold.json" "$hold_pin" "$CANDIDATE_SHA256" "$work/assets" | tee "$work/build.log"
+          tail -n 1 "$work/build.log" > "$work/retained-build.json"
+      - name: Keep the exact candidate in a draft and verify all hosted bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/ownership-retained"
+          manifest="$work/assets/manifest.json"
+          tag=$(jq -er '.tag | select(test("^ownership-market-[0-9]{8}-[0-9a-f]{16}$"))' "$manifest")
+          [[ $(sha256sum "$manifest" | cut -d' ' -f1) == "$CANDIDATE_SHA256" ]]
+          revision=$(jq -er '.source_revision | select(test("^[0-9a-f]{40}$"))' "$manifest")
+          git fetch --no-tags --depth=1 --filter=blob:none origin main
+          git show FETCH_HEAD:CapitalSignal/data/ownership_market/manifest.json | cmp - "$work/active.json"
+          if ! gh release view "$tag" --json isDraft,assets,targetCommitish > "$work/draft.json"; then
+            gh release create "$tag" --target "$revision" --draft --latest=false \
+              --title "Capital Signal ownership data $tag" --notes "Draft retained ownership correction pending independent release QA."
+            gh release view "$tag" --json isDraft,assets,targetCommitish > "$work/draft.json"
+          fi
+          jq -e --arg revision "$revision" '.isDraft == true and .targetCommitish == $revision' "$work/draft.json" > /dev/null
+          python - "$work" <<'PY_STAGE'
+          import json, pathlib, sys
+          work = pathlib.Path(sys.argv[1])
+          expected = {path.name: path.stat().st_size for path in (work / "assets").iterdir()}
+          files = json.loads((work / "draft.json").read_text())["assets"]
+          observed = {item["name"]: item["size"] for item in files}
+          if len(observed) != len(files) or any(expected.get(name) != size for name, size in observed.items()):
+              raise SystemExit("existing draft inventory differs from the reviewed build")
+          (work / "missing.txt").write_text("".join(name + "\n" for name in sorted(expected.keys() - observed.keys())))
+          PY_STAGE
+          mapfile -t missing < "$work/missing.txt"
+          if (( ${#missing[@]} )); then
+            for i in "${!missing[@]}"; do missing[$i]="$work/assets/${missing[$i]}"; done
+            gh release upload "$tag" "${missing[@]}"
+          fi
+          gh release view "$tag" --json isDraft,assets,targetCommitish > "$work/draft.json"
+          jq -e --arg revision "$revision" '.isDraft == true and .targetCommitish == $revision' "$work/draft.json" > /dev/null
+          mkdir "$work/downloaded"
+          gh release download "$tag" --pattern '*' --dir "$work/downloaded"
+          python scripts/verify_ownership_market_release_assets.py \
+            "$manifest" "$CANDIDATE_SHA256" "$work/draft.json" "$work/downloaded" \
+            | tee "$work/draft-readback.json"
+          [[ $(gh release view "$tag" --json isDraft --jq .isDraft) == true ]]
+      - name: Retain draft byte proof for independent QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ownership-retained-stage-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/ownership-retained/active.json
+            ${{ runner.temp }}/ownership-retained/source-main.txt
+            ${{ runner.temp }}/ownership-retained/assets/manifest.json
+            ${{ runner.temp }}/ownership-retained/source-review.json
+            ${{ runner.temp }}/ownership-retained/retained-build.json
+            ${{ runner.temp }}/ownership-retained/draft-readback.json
+          if-no-files-found: error
+          retention-days: 7
