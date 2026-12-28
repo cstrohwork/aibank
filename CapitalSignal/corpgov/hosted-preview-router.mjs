@@ -28,7 +28,7 @@ export function isNpxPreviewPath(request){
 }
 // staticText is generated from the exact reviewed candidate files; releaseIndex
 // is immutable and independently byte/read-back accepted, not request-supplied.
-export function makeNpxPreviewRouter({releaseTag,assets,staticText,authorize,bootstrap},fetchOrigin=globalThis.fetch.bind(globalThis)){
+export function makeNpxPreviewRouter({releaseTag,assets,staticText,authorize,bootstrap,embeddedSlice},fetchOrigin=globalThis.fetch.bind(globalThis)){
   if(typeof authorize!=="function")throw new Error("Existing verified authorization predicate required");
   const list=Object.keys(staticText||{}).sort();
   if(JSON.stringify(list)!==JSON.stringify([...files.keys()].sort())||list.some(k=>typeof staticText[k]!=="string"||!staticText[k]||staticText[k].length>200000))
@@ -37,7 +37,7 @@ export function makeNpxPreviewRouter({releaseTag,assets,staticText,authorize,boo
   if(!index||!/^[a-f0-9]{64}$/.test(index.sha256)||!Number.isInteger(index.bytes)||index.bytes<1||index.bytes>256001)
     throw new Error("Accepted serving index pin required");
   const text=new Map(Object.entries(staticText));
-  const relay=makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin);
+  const relay=makeNpxRelay({releaseTag,assets,bootstrap,embeddedSlice},fetchOrigin);
   const releaseModule="export const RELEASE_PIN=Object.freeze("+JSON.stringify({sha256:index.sha256,bytes:index.bytes})+");\n";
   return async function routeNpxPreview(request){
     if(!isNpxPreviewPath(request))return null; // delegate the unrelated existing product

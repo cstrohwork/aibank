@@ -1,0 +1,26 @@
+import fs from "node:fs";import {pathToFileURL} from "node:url";import {performance} from "node:perf_hooks";import assert from "node:assert/strict";
+import {makeNpxPreviewRouter} from "../CapitalSignal/corpgov/hosted-preview-router.mjs";import {createRangeClient,digest} from "../CapitalSignal/corpgov/range-client.mjs";
+const [module,output]=process.argv.slice(2),{PREVIEW_CANDIDATE:c}=await import(pathToFileURL(module));
+const host="https://dashboard.ainvestmentbank.ai",prefix="/api/npx/v1/asset/";let origin=0,requests=0,bytes=0;
+const route=makeNpxPreviewRouter({...c,authorize:r=>r.headers.get("X-Test-Entitled")==="yes"},()=>{origin++;throw Error("No origin allowed");});
+const read=async(name,off,len,total)=>{requests++;const res=await route(new Request(host+prefix+name,{headers:{"X-Test-Entitled":"yes",Range:"bytes="+off+"-"+(off+len-1)}}));assert.equal(res.status,206);assert.equal(res.headers.get("Content-Range"),"bytes "+off+"-"+(off+len-1)+"/"+total);assert.equal(res.headers.get("Content-Length"),String(len));assert.equal(res.headers.get("Access-Control-Allow-Origin"),null);const b=new Uint8Array(await res.arrayBuffer());bytes+=len;assert.equal(b.length,len);return b;};
+for(const name of ["serving-index.json","npx-range-proposals-security.bin"])assert.equal((await route(new Request(host+prefix+name,{headers:{Range:"bytes=0-0"}}))).status,403);
+assert.equal((await route(new Request(host+"/CapitalSignal/corpgov/"))).status,403);
+assert.equal(await route(new Request(host+"/")),null);assert.equal(await route(new Request(host+"/investorprofiles/")),null);
+const valid={headers:{"X-Test-Entitled":"yes",Range:"bytes=0-0"}};
+assert.equal((await route(new Request(host+prefix+"serving-index.json?x=1",valid))).status,404);
+assert.equal((await route(new Request(host+prefix+"unapproved.bin",valid))).status,404);
+assert.equal((await route(new Request(host+prefix+"serving-index.json",{headers:{"X-Test-Entitled":"yes",Range:"bytes=-2"}}))).status,416);
+const asset=c.assets.find(x=>x.name==="serving-index.json");
+const start=performance.now();for(const a of c.assets)assert.equal(await digest(await read(a.name,0,a.bytes,a.bytes)),a.sha256);
+const client=await createRangeClient(await read(asset.name,0,asset.bytes,asset.bytes),asset.sha256,read);
+const period="2026-06-30",investor="cik:0001903883";const res={};let t=performance.now();
+for(const security of ["cusip:67066G104","cusip:49271V100"]){const p=await client.query({kind:"proposals",period,security,limit:100});assert.equal(p.total_observed_rows,1);assert.equal(p.rows[0].accession,"0001903883-26-000002");assert.equal(p.rows[0].security_id,security);assert.equal(p.processing_coverage_complete,false);assert.equal(p.rows[0].eligible_shares,null);assert.equal(p.rows[0].participation_rate,null);res[security]=p.rows.length;}
+const all=await client.query({kind:"proposals",period,investor,limit:100});assert.equal(all.total_observed_rows,205);assert.equal(all.processing_coverage_complete,false);assert.match(all.scope,/one complete accession/);
+const exported=await client.exportRows({kind:"proposals",period,investor});assert.equal(exported.rows.length,205);assert.equal(new Set(exported.rows.map(r=>r.ordinal)).size,205);
+const filings=await client.query({kind:"filings",period,investor,limit:100});assert.equal(filings.total_observed_rows,1);assert.equal(filings.rows[0].annual_proposals,205);
+const topic=await client.query({kind:"topic",period,investor,limit:100});assert.ok(topic.total_observed_rows>0);
+const none=await client.query({kind:"proposals",period,investor:"cik:0000000011",limit:100});assert.equal(none.total_observed_rows,0);assert.equal(none.processing_coverage_complete,false);
+const bad=structuredClone(c);const n="serving-index.json";bad.embeddedSlice[n]=(bad.embeddedSlice[n][0]==="A"?"B":"A")+bad.embeddedSlice[n].slice(1);const corrupted=makeNpxPreviewRouter({...bad,authorize:()=>true},()=>{throw Error("No origin");});assert.equal((await corrupted(new Request(host+prefix+n,{headers:{Range:"bytes=0-0"}}))).status,502);
+assert.equal(origin,0);
+fs.writeFileSync(output,JSON.stringify({scope:"Local exact byte readback and existing browser-client queries; synthetic entitlement only, not actual hosted auth, WAN or account quota.",assets:c.assets.length,full_asset_hashes_verified:45,source_rows:exported.rows.length,filings:filings.rows.length,issuer_rows:res,topic_rows:topic.total_observed_rows,requests,bytes,origin,local_query_ms:performance.now()-t,local_total_ms:performance.now()-start,negative_checks:"pass",canonical_admission:false},null,2)+"\n");

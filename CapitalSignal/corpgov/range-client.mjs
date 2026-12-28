@@ -55,6 +55,8 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
   if(indexBytes.byteLength>MAX_ROOT||await digest(indexBytes)!==hex(expectedDigest))fail("Serving index pin mismatch");
   const index=parse(indexBytes);
   if(index.schema!==1||!Number.isSafeInteger(index.partitions)||index.partitions<1||index.partitions>64)fail("Serving index unsupported");
+  const slice=index.release_scope;
+  if(slice&&(slice.type!=="complete_single_accession"||index.partitions!==1||!/^cik:[0-9]{10}$/.test(slice.reporting_investor_id)||slice.source_rows<1||slice.canonical_rows_released!==0))fail("Invalid bounded release scope");
   const routes=routeMap(index),roots=new Map();
   // Per-reader-instance compressed directory/search metadata only. No row,
   // credential, redirect URL, persistent browser storage, or shared cache.
@@ -209,8 +211,8 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     if(exporting&&(!total||total>MAX_SCAN||rows.length!==total))fail("Filtered export must include 1–10,000 observed rows in a pinned generation.");
     if(kind==="proposals")for(const row of rows){delete row.category;delete row.topic_memberships;}
     return {kind,report_period:period,security_id:security,reporting_investor_id:investor,topic,partitions_available:parts.length,partitions_required:req.length,
-      coverage,processing_coverage_complete:parts.length===req.length&&!["unarchived","unattempted_archived","held_error_accessions"].some(k=>coverage[k]),
-      scope:kind==="filings"?"Calendar filing ledger; unknown report periods not inferred":"Verified annual-gated N-PX; not all shareholder votes",
+      release_scope:slice||null,coverage,processing_coverage_complete:!slice&&parts.length===req.length&&!["unarchived","unattempted_archived","held_error_accessions"].some(k=>coverage[k]),
+      scope:slice?"Bounded initial release: one complete accession, not a complete CIK partition or market-wide coverage":kind==="filings"?"Calendar filing ledger; unknown report periods not inferred":"Verified annual-gated N-PX; not all shareholder votes",
       offset,limit,total_observed_rows:total,next_offset:offset+limit<total&&offset+limit<=MAX_OFFSET?offset+limit:null,rows};
   }
   // The normal query still caps pages at 1,000. The download-only path

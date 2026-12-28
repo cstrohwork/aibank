@@ -117,7 +117,7 @@ function render(d) {
    d.rows.forEach(r=>{const tr=element("tr");cols.forEach(([,key,format])=>{const td=element("td");if(key==="source_url")td.append(sourceLink(r));else td.textContent=format(displayValue(r,key));tr.append(td);});body.append(tr);});t.append(body);root.append(t);
  }else root.append(element("p","No matching admitted rows in available partitions. Missing data is not zero."));
  const c=d.coverage;
- $("coverage").textContent="Verified CIK partitions "+d.partitions_available+" / "+d.partitions_required+
+ $("coverage").textContent=(d.release_scope?"Initial bounded slice: "+d.release_scope.filer_name+" · one complete accession / "+count(d.release_scope.calendar_accessions_known)+" known calendar filings; no full CIK partition coverage":"Verified CIK partitions "+d.partitions_available+" / "+d.partitions_required)+
    " · archived "+count(c.archived)+" / "+count(c.archive_inventory)+" · parsed/notices "+count(c.filings)+
    " · unattempted "+count(c.unattempted_archived)+" · source holds "+count(c.held_error_accessions)+
    " · annual-gate excluded proposals "+count(c.annual_gate_excluded_proposals)+

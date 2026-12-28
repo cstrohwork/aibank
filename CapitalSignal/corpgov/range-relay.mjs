@@ -5,8 +5,9 @@ import {assetNameOK} from "./range-client.mjs";
 const BASE="https://github.com/cstrohwork/aibank/releases/download/";
 const NAMESPACE="/api/npx/v1/asset/";
 const error=(status,message)=>new Response(JSON.stringify({error:message}),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-export function makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin=fetch){
-  if(!/^npx-serving-candidate-\d+-\d+$/.test(releaseTag)||!Array.isArray(assets))throw Error("Verified immutable serving release required");
+export function makeNpxRelay({releaseTag,assets,bootstrap,embeddedSlice},fetchOrigin=fetch){
+  const sliceMode=/^npx-serving-slice-\d{8}-\d+$/.test(releaseTag);
+  if((!sliceMode&&!/^npx-serving-candidate-\d+-\d+$/.test(releaseTag))||sliceMode!==(embeddedSlice!==undefined)||!Array.isArray(assets))throw Error("Verified immutable serving release required");
   const map=new Map();
   for(const a of assets){
     if(!assetNameOK(a.name)||!Number.isSafeInteger(a.bytes)||a.bytes<1||a.bytes>1500000000||
@@ -18,6 +19,11 @@ export function makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin=fetch){
   // network cache, customer state or new storage. If present, require the
   // complete exact roster; an invalid embedded asset fails closed.
   const embedded=new Map();
+  if(sliceMode){
+    if(bootstrap!==undefined||!embeddedSlice||map.size!==45||Object.keys(embeddedSlice).length!==45)throw Error("Exact bounded slice asset roster required");
+    let total=0;for(const [n,a] of map){const b=embeddedSlice[n];if(typeof b!=="string"||b.length!==4*Math.ceil(a.bytes/3)||a.bytes>300000)throw Error("Invalid bounded embedded slice asset");total+=a.bytes;embedded.set(n,b);}
+    if(total>1500000)throw Error("Bounded embedded slice exceeds limit");
+  }
   if(bootstrap!==undefined){
     const allowed=[...map.keys()].filter(n=>n==="serving-index.json"||n==="npx-search.bin"||n.endsWith(".root.json"));
     if(!bootstrap||Object.keys(bootstrap).length!==17||allowed.length!==17||allowed.some(n=>!Object.hasOwn(bootstrap,n)))throw Error("Exact bootstrap roster required");
@@ -65,6 +71,7 @@ export function makeNpxRelay({releaseTag,assets,bootstrap},fetchOrigin=fetch){
         return byteResponse(bytes.slice(start,end+1),start,end,asset.bytes);
       }catch(_){return error(502,"Verified embedded metadata unavailable");}
     }
+    if(sliceMode)return error(502,"Bounded embedded slice asset unavailable");
     const headers={Range:range,"Accept-Encoding":"identity"};
     // One deadline covers both origin hops and the bounded response body.
     const controller=new AbortController(),signal=controller.signal;
