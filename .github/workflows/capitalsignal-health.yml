@@ -31,8 +31,8 @@ jobs:
   health:
     runs-on: ubuntu-latest
     # The ownership release PR hit the existing limit during the initial fetch.
-    # Bound its partial-clone attempt while retaining the full regression suite.
-    timeout-minutes: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/ownership-market-role-holds-20261228' && 35 || 20 }}
+    # Use partial fetch while retaining the existing budget and full regression suite.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
