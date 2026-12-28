@@ -9,6 +9,7 @@ on:
       - 'scripts/prepare_ownership_market_role_review.py'
       - 'scripts/ownership_market_role_review.json'
       - 'scripts/activate_ownership_market.sh'
+      - 'scripts/verify_ownership_market_release_assets.py'
   schedule:
     - cron: '30 10 * * *'
 permissions:
@@ -133,14 +134,14 @@ jobs:
               sleep $((attempt * 10))
             done
           fi
-          gh release view "$tag" --json assets,isDraft > "$RUNNER_TEMP/ownership-release-assets.json"
-          python - "$assets" "$RUNNER_TEMP/ownership-release-assets.json" <<'PY'
-          import json,pathlib,sys
-          folder=pathlib.Path(sys.argv[1]);release=json.load(open(sys.argv[2]))
-          expected={p.name:p.stat().st_size for p in folder.iterdir()}
-          received={a["name"]:a["size"] for a in release["assets"]}
-          if expected!=received:raise RuntimeError("published asset inventory differs from validated source")
-          PY
+          gh release view "$tag" --json assets > "$RUNNER_TEMP/ownership-release-assets.json"
+          remote_assets="$RUNNER_TEMP/ownership-release-readback"
+          mkdir "$remote_assets"
+          gh release download "$tag" --pattern '*' --dir "$remote_assets"
+          python scripts/verify_ownership_market_release_assets.py \
+            "$assets/manifest.json" "${{ steps.build.outputs.candidate_pin }}" \
+            "$RUNNER_TEMP/ownership-release-assets.json" "$remote_assets" \
+            | tee "$RUNNER_TEMP/ownership-release-readback.json"
           if [ "$draft" = true ]; then gh release edit "$tag" --draft=false --latest=false; fi
           # Publish the pointer last, after durable public assets and exact readback.
           gh release download "$tag" --pattern manifest.json --output "$RUNNER_TEMP/remote-ownership-manifest.json"
