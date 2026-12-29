@@ -80,6 +80,12 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                         self.assertEqual(db.execute(
                             "SELECT status FROM revisions WHERE accession=?", [selected]
                         ).fetchone(), (outcome,))
+                        conflicts = [("series:S000105688", 2, 3)] if context_count == 2 else []
+                        self.assertEqual(db.execute(
+                            "SELECT reporter_id, registrant_count, observed_accessions "
+                            "FROM fund_reporter_registrant_conflicts"
+                        ).fetchall(), conflicts)
+                        self.assertEqual(receipt["fund_identity_context"]["conflicted_reporters"], len(conflicts))
                         self.assertEqual({row[0] for row in db.execute(
                             "SELECT accession FROM market_positions WHERE lane='fund'"
                         ).fetchall()}, expected)

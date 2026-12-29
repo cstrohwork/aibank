@@ -101,15 +101,15 @@ def materialize(db,work,receipt):
         report_date DATE NOT NULL, filing_date DATE NOT NULL, accepted_at VARCHAR,
         source_url VARCHAR NOT NULL, normalized_sha256 VARCHAR NOT NULL
     )""")
-    revision_sql = revision_query()
     context_marker = "/* market fund identity context */"
-    if revision_sql.count(context_marker) != 1:
-        raise RuntimeError("fund identity context is disconnected from revision selection")
-    context_query = revision_sql.replace(
+    revision_sql = revision_query()
+    schema = pathlib.Path(__file__).with_name("ownership_store.sql").read_text()
+    if schema.count(context_marker) != 1 or revision_sql.count(context_marker) != 1:
+        raise RuntimeError("fund identity context is disconnected from diagnostics or revision selection")
+    schema = schema.replace("/* ownership revision query */", revision_sql).replace(
         context_marker,
-        "UNION ALL SELECT reporter_id, registrant_id FROM market_fund_identity_context",
+        "UNION ALL SELECT accession, reporter_id, registrant_id FROM market_fund_identity_context",
     )
-    schema=pathlib.Path(__file__).with_name("ownership_store.sql").read_text().replace("/* ownership revision query */",context_query)
     schema=re.sub(r"CREATE INDEX IF NOT EXISTS .*?;","",schema)
     db.execute(schema)
     for table in ["entities","funds","securities","filings","entity_observations","firm_holdings","fund_holdings",
@@ -121,6 +121,9 @@ def materialize(db,work,receipt):
         context["selected_period"] + context["off_period"]
     ):
         raise RuntimeError("fund identity context count mismatch")
+    context["conflicted_reporters"] = db.execute(
+        "SELECT count(*) FROM fund_reporter_registrant_conflicts"
+    ).fetchone()[0]
     accepted=db.execute("SELECT count(*) FROM filings").fetchone()[0]
     if accepted!=receipt["loaded_filings"]:raise RuntimeError("filing count mismatch")
     for lane in ["firm","fund"]:

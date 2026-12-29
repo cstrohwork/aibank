@@ -2,7 +2,7 @@ WITH observed AS (
     SELECT * FROM filings
     /* filing availability */
 ), fund_registrants AS (
-    SELECT reporter_id, registrant_id FROM observed WHERE family = 'fund'
+    SELECT accession, reporter_id, registrant_id FROM observed WHERE family = 'fund'
     /* market fund identity context */
 ), conflicted_funds AS (
     -- Use all observable portfolio dates before applying the caller's period filter.
