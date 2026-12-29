@@ -103,8 +103,8 @@ def strict_fund(raw,meta,nodes,r,n):
     return checked
 def tuple_witness(node,cache,family):
     row,issues=w.position(node,cache,family)
-    literal=w.direct(node,"cusip"); cache_literal=cache.get("cusip")
-    row.update(cusip_reported_literal=literal,cusip_normalized_literal=cache_literal,source_ordinal_xml_sha256=w.h(ET.tostring(node,encoding="utf-8")),normalized_ordinal_sha256=w.h(f.stable(cache)),canonical_security_id=None,canonical_entity_id=None)
+    cusip_literal=w.direct(node,"cusip"); cache_literal=cache.get("cusip")
+    row.update(cusip_reported_literal=cusip_literal,cusip_normalized_literal=cache_literal,source_ordinal_xml_sha256=w.h(ET.tostring(node,encoding="utf-8")),normalized_ordinal_sha256=w.h(f.stable(cache)),canonical_security_id=None,canonical_entity_id=None)
     if family=="firm":
         need(all(x.tag.startswith(TNS) for x in node.iter()),"firm_row_namespace")
         need(set(cache)=={"issuer","cusip","class","share_type","put_call","shares","value_usd","value_thousands"},"firm_normalized_schema")

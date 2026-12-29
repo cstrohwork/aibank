@@ -34,6 +34,15 @@ class Scope39(unittest.TestCase):
         self.assertTrue(r["source_economic_tuple_verified"])
         self.assertFalse(r["source_identity_tuple_verified"])
         self.assertIn("cache_cusip_mismatch",r["source_tuple_issues"])
+    def test_firm_original_economic_tuple_and_voting(self):
+        n=ET.fromstring('''<infoTable xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable"><nameOfIssuer>EXAMPLE</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>037833100</cusip><value>100</value><shrsOrPrnAmt><sshPrnamt>2</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>2</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>''')
+        c=dict(issuer="EXAMPLE",cusip="037833100",**{"class":"COM"},share_type="SH",put_call="",shares="2",value_usd=100,value_thousands=100)
+        r=s.tuple_witness(n,c,"firm")
+        self.assertTrue(r["source_economic_tuple_verified"])
+        self.assertEqual(r["voting_authority_reported"],{"Sole":"2","Shared":"0","None":"0"})
+        self.assertEqual(r["source_role"],"reporting_manager_no_other_manager_declaration")
+        c["value_thousands"]=1
+        with self.assertRaisesRegex(ValueError,"legacy_usd_unit"):s.tuple_witness(n,c,"firm")
     def test_pinned_input_and_duplicate_json(self):
         with self.assertRaisesRegex(ValueError,"duplicate"):
             s.load(b'{"accession":"one","accession":"two"}')
