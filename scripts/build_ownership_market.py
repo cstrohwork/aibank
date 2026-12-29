@@ -3,7 +3,9 @@
 import argparse, collections, csv, datetime as dt, gzip, hashlib, json, os, pathlib, re, subprocess
 from decimal import Decimal
 import duckdb
-from ownership_store import position_rows, fund_identity, revision_kind, revision_query
+from ownership_store import (
+    firm_source_matches, fund_identity, fund_source_matches, position_rows, revision_kind, revision_query,
+)
 from build_identity_master import cik_id
 
 ROOT=pathlib.Path("CapitalSignal/data/history/normalized")
@@ -22,27 +24,6 @@ def cv(value):
     if value is None:return r"\N"
     if isinstance(value,Decimal):return format(value,"f")
     return value
-
-def fund_source_matches(source, registrant, accession):
-    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}"
-    compact = accession.replace("-", "")
-    return source in (f"{directory}/{accession}.txt", f"{directory}/{compact}/primary_doc.xml")
-
-
-def firm_source_matches(source, manager, accession):
-    directory = f"https://www.sec.gov/Archives/edgar/data/{int(manager[4:])}/"
-    if not isinstance(source, str) or not source.startswith(directory):
-        return False
-    locator = source[len(directory):]
-    submission, separator, document = locator.partition("/")
-    if not separator:
-        return submission in (f"{accession}.txt", f"{accession}-index.htm", f"{accession}-index.html")
-    # The accession prefix can identify a filing agent. The directory identifies
-    # the manager, and the complete accession identifies the filed document.
-    return submission == accession.replace("-", "") and bool(
-        re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", document)
-    )
-
 
 def load_archive(work,period,cutoff):
     files=sorted(ROOT.glob("13f/*.json.gz"))+sorted(ROOT.glob("funds/*.json.gz"))

@@ -20,7 +20,7 @@ except ModuleNotFoundError as error:
 def filing(number, form, filed, period):
     accession = f"0000000001-26-{number:06}"
     return dict(
-        accession=accession, source=f"https://www.sec.gov/Archives/{accession}.txt",
+        accession=accession, source=f"https://www.sec.gov/Archives/edgar/data/1/{accession}.txt",
         form=form, filing_date=filed, report_date=period, manager_cik="0000000001",
         amendment_type="NEW HOLDINGS" if form.endswith("/A") else "",
         holdings=[{"cusip": "49271V100", "shares": "2", "value_usd": 125}],

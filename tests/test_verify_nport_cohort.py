@@ -30,7 +30,7 @@ class VerifyNportCohortTests(unittest.TestCase):
                     "accession": accession, "form": form, "series_id": series,
                     "registrant_cik": "100", "registrant_name": "Registrant", "fund_name": series,
                     "filing_date": filed, "report_date": "2026-09-30",
-                    "source": "https://www.sec.gov/Archives/edgar/data/100/sample.txt",
+                    "source": f"https://www.sec.gov/Archives/edgar/data/100/{accession}.txt",
                     "holdings": [{"cusip": cusip, "balance": "3.5", "balance_units": "NS",
                                   "asset_category": "EC", "reported_value_usd": "17.125"}],
                 }, pin)
@@ -53,7 +53,7 @@ class VerifyNportCohortTests(unittest.TestCase):
                 verify_cohort(db, dict(denominator, target_period=target[:2]), receipts[:2], {"49271V100"})
             release_row = ["fund", "cusip:49271V100", "series:S000000002", "S000000002",
                            "2026-09-30", "3.5", "17.125", target[2]["accession"], 1, "2026-11-03",
-                           "https://www.sec.gov/Archives/edgar/data/100/sample.txt"]
+                           f"https://www.sec.gov/Archives/edgar/data/100/{accession}.txt"]
             other_row = [*release_row]
             other_row[7] = "0000001000-26-000001"
             audit = {"manifest_sha256": "f" * 64, "period": "2026-09-30", "release_date": "2026-12-20",

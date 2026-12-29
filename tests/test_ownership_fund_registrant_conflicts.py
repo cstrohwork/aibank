@@ -17,11 +17,12 @@ class FundRegistrantConflictTests(unittest.TestCase):
         self.addCleanup(self.db.close)
 
     def load(self, ordinal, registrant, series, report, filed, **fields):
+        accession = f"0000000001-26-{ordinal:06}"
         doc = {
-            "accession": f"0000000001-26-{ordinal:06}",
+            "accession": accession,
             "form": "NPORT-P", "registrant_cik": registrant, "series_id": series,
             "fund_name": "Reported name", "report_date": report, "filing_date": filed,
-            "source": "https://www.sec.gov/",
+            "source": f"https://www.sec.gov/Archives/edgar/data/{int(registrant)}/{accession}.txt",
             "holdings": [{"issuer": "NVIDIA", "cusip": "67066G104",
                           "balance": "3", "reported_value_usd": "17.25"}],
             **fields,

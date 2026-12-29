@@ -38,7 +38,8 @@ class OwnershipAuditTests(unittest.TestCase):
     def test_security_line_verification_detects_quantity_drift_with_equal_filing_totals(self):
         document = dict(
             accession="0000000001-26-000001", form="13F-HR", manager_cik="1",
-            report_date="2026-09-30", filing_date="2026-10-01", source="https://www.sec.gov/",
+            report_date="2026-09-30", filing_date="2026-10-01",
+            source="https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
             holdings=[{"cusip": "037833100", "shares": 5, "value_usd": 125, "share_type": "SH"},
                       {"cusip": "49271V100", "shares": 9, "value_usd": 270, "share_type": "SH"}],
         )
@@ -108,13 +109,14 @@ class OwnershipAuditTests(unittest.TestCase):
             source, target = (Path(temporary) / name for name in ("source.duckdb", "shadow.duckdb"))
             doc = dict(
                 form="NPORT-P", registrant_cik="0000000001", series_id="S000032099",
-                report_date="2026-09-30", filing_date="2026-10-01", source="https://www.sec.gov/",
+                report_date="2026-09-30", filing_date="2026-10-01",
                 holdings=[{"cusip": "49271V100", "reported_value_usd": "5.25"}],
             )
             bad, good = "0000000001-26-000001", "0000000001-26-000002"
             with open_store(source) as db:
-                load_filing(db, {**doc, "accession": bad}, "bad")
-                load_filing(db, {**doc, "accession": good}, "good")
+                for accession, pin in ((bad, "bad"), (good, "good")):
+                    load_filing(db, {**doc, "accession": accession,
+                                     "source": f"https://www.sec.gov/Archives/edgar/data/1/{accession}.txt"}, pin)
             with open_store(source, read_only=True) as db:
                 proof = {bad: filing_totals(db, bad, "fund")}
                 digest = candidate_digest(db)

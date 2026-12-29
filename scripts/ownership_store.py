@@ -81,6 +81,27 @@ def open_store(path, *, read_only=False):
     return database
 
 
+def fund_source_matches(source, registrant, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}"
+    compact = accession.replace("-", "")
+    return source in (f"{directory}/{accession}.txt", f"{directory}/{compact}/primary_doc.xml")
+
+
+def firm_source_matches(source, manager, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(manager[4:])}/"
+    if not isinstance(source, str) or not source.startswith(directory):
+        return False
+    locator = source[len(directory):]
+    submission, separator, document = locator.partition("/")
+    if not separator:
+        return submission in (f"{accession}.txt", f"{accession}-index.htm", f"{accession}-index.html")
+    # The accession prefix can identify a filing agent. The directory identifies
+    # the manager, and the complete accession identifies the filed document.
+    return submission == accession.replace("-", "") and bool(
+        re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", document)
+    )
+
+
 def fund_identity(doc, registrant):
     series = doc.get("series_id") or ""
     key = doc.get("fund_id") or ""
@@ -210,6 +231,10 @@ def load_filing(db, doc, digest, *, date_evidence=None, source_totals=None):
     registrant = cik_id(doc.get("manager_cik" if family == "firm" else "registrant_cik"))
     if registrant is None:
         raise ValueError("invalid registrant CIK")
+    source = doc.get("source")
+    source_matches = firm_source_matches if family == "firm" else fund_source_matches
+    if not source_matches(source, registrant, accession):
+        raise ValueError("filing source URL does not match reporter CIK and accession")
     reporter = registrant if family == "firm" else fund_identity(doc, registrant)
     report_date = date.fromisoformat(doc["report_date"])
     filing_date = date.fromisoformat(doc["filing_date"])
@@ -237,7 +262,7 @@ def load_filing(db, doc, digest, *, date_evidence=None, source_totals=None):
         rows = list(position_rows(doc, family))
         db.execute("INSERT INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             accession, reporter, registrant, form, family, report_date, filing_date,
-            doc.get("accepted_at") or None, revision_kind(doc), doc["source"], digest, len(rows),
+            doc.get("accepted_at") or None, revision_kind(doc), source, digest, len(rows),
         ])
         if date_evidence is not None:
             db.execute("INSERT INTO filing_date_evidence VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
