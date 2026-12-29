@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import re
 import sys
 import time
 
@@ -43,7 +44,8 @@ def build(folder, lane, manifest, batches):
             for row in batch:
                 if row[0] != lane or row[-1] != manifest["report_period"]:
                     raise ValueError("wrong domain or period")
-                if not row[3].startswith(("cik:",) if lane == "firm" else ("series:", "fund:registrant:")):
+                pattern = r"cik:[0-9]{10}" if lane == "firm" else r"(?:series:S[0-9]{9}|fund:registrant:[0-9]{10}|fund:lei:[A-Z0-9]{20})"
+                if not re.fullmatch(pattern, row[3]):
                     raise ValueError("wrong reporter type")
                 yield row[1:]
         for batch in batches:
