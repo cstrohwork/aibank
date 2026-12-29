@@ -1,0 +1,1269 @@
+{
+  "archive_member_pin": {
+    "bytes": 684880,
+    "git_blob": "e578c71b3ce32a9d398c20d8561b06bafc887d97",
+    "sha256": "7e92a21897d0f6a4876175373ad5718a78c7042c3f298a6fa52004e68a994cd0"
+  },
+  "archive_shard_sha256": "8e403f57947d9987cee7889d103adf2abfcf2c611dba4cb837278d97aa408331",
+  "cache_pin": {
+    "bytes": 53322,
+    "git_blob": "c99a0fd78200e18ce798dcbfa19bc09c5fe995e5",
+    "sha256": "492e342b6c373133492b21bf9afa4f5b9f38b8e8faf3f3633c1e53ee394beb4b"
+  },
+  "cache_source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000008063.json",
+  "cache_source_sha256": "aaab42d32c246b8a682fe6c64a74a9aae3c3cf0f5c8ff5b69bd3c66b32e8d31b",
+  "canonical_admitted": 0,
+  "catalog": {
+    "basis": "Reported US GAAP NetIncomeLoss (not common allocation), basic and diluted EPS as presented in the same 10-Q including comparative recasts. No separate split adjustment, no EPS summation, share inference, forecast or valuation. Net margin uses scope62 as-filed revenue.",
+    "change": "10000 * (current margin - prior margin), equal days only.",
+    "delta": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+    "growth": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+    "margin": "Signed displayed profit / same-period consolidated revenue, positive denominator."
+  },
+  "cik": "0000008063",
+  "metrics": [
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_income_yoy",
+      "missing_reason": "sign_change",
+      "operand_ids": [
+        "5eed799306d7d80a447ee58e0ec6dd4f4f7277ab68421cd1ad07afc2893f60e8",
+        "57bf8b0d7d99294b818163e68be9f7d48827c476c9db032e24a21ce023f1cd0e"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_income_yoy_delta",
+      "missing_reason": null,
+      "operand_ids": [
+        "5eed799306d7d80a447ee58e0ec6dd4f4f7277ab68421cd1ad07afc2893f60e8",
+        "57bf8b0d7d99294b818163e68be9f7d48827c476c9db032e24a21ce023f1cd0e"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "value": "63302000"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_basic_yoy",
+      "missing_reason": "sign_change",
+      "operand_ids": [
+        "282fbcb6015457f0633572e223af65018a918d133fa0ae029da95ddfa71bb64b",
+        "8ff3ae1c669917645ebf677289b4dea2bc1ef08d2670fcf6a2af69623bc08fa4"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_basic_yoy_delta",
+      "missing_reason": null,
+      "operand_ids": [
+        "282fbcb6015457f0633572e223af65018a918d133fa0ae029da95ddfa71bb64b",
+        "8ff3ae1c669917645ebf677289b4dea2bc1ef08d2670fcf6a2af69623bc08fa4"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD/shares",
+      "value": "1.47"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_diluted_yoy",
+      "missing_reason": "sign_change",
+      "operand_ids": [
+        "0dea44a99f38a06fbd063bcbfa8602198c69872db0029a2bddea0ef91048a022",
+        "002f157de52dd066ab3fdcdce11828dbe40e8de915f34441c137f6c913d3f2ee"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_diluted_yoy_delta",
+      "missing_reason": null,
+      "operand_ids": [
+        "0dea44a99f38a06fbd063bcbfa8602198c69872db0029a2bddea0ef91048a022",
+        "002f157de52dd066ab3fdcdce11828dbe40e8de915f34441c137f6c913d3f2ee"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD/shares",
+      "value": "1.34"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed displayed profit / same-period consolidated revenue, positive denominator.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "5eed799306d7d80a447ee58e0ec6dd4f4f7277ab68421cd1ad07afc2893f60e8",
+        "216251f77ba0e34c38f760d9b5d71dfa851793acb4aa1e2b1a3bf0df21abd3fa"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "0.19215323966887392842288141519955535760953183720494"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed displayed profit / same-period consolidated revenue, positive denominator.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "57bf8b0d7d99294b818163e68be9f7d48827c476c9db032e24a21ce023f1cd0e",
+        "3ad439fec31cbc3f0ce733d76fed1b42d3fa0cdb557f692d33711783d1fcb820"
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-06-29",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.052485965750282576721353341499288237714415432708906"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "10000 * (current margin - prior margin), equal days only.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin_yoy_bps",
+      "missing_reason": null,
+      "operand_ids": [
+        "5eed799306d7d80a447ee58e0ec6dd4f4f7277ab68421cd1ad07afc2893f60e8",
+        "216251f77ba0e34c38f760d9b5d71dfa851793acb4aa1e2b1a3bf0df21abd3fa",
+        "57bf8b0d7d99294b818163e68be9f7d48827c476c9db032e24a21ce023f1cd0e",
+        "3ad439fec31cbc3f0ce733d76fed1b42d3fa0cdb557f692d33711783d1fcb820"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "bps",
+      "value": "2446.3920541915650514423475669884359532394726991385"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_income_yoy",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "9fd82b5546c530b76fdec3613de4632912aab0b15d21228f58f160afb8e62340",
+        "f3612dc84d465c9e6fbebe2dee611776b450eb7ad3ce3d0094d2ebeef18c07b5"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_income_yoy_delta",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "9fd82b5546c530b76fdec3613de4632912aab0b15d21228f58f160afb8e62340",
+        "f3612dc84d465c9e6fbebe2dee611776b450eb7ad3ce3d0094d2ebeef18c07b5"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "USD",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_basic_yoy",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "7d92da8ba90d976852d4f6615af38e1c91b80b36ec040645f14e46fd27508077",
+        "01003870cd7398a91c43e41f085d6316d08f62c2d7a80bb938ca26bddc57fc37"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_basic_yoy_delta",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "7d92da8ba90d976852d4f6615af38e1c91b80b36ec040645f14e46fd27508077",
+        "01003870cd7398a91c43e41f085d6316d08f62c2d7a80bb938ca26bddc57fc37"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "USD/shares",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_diluted_yoy",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "e6cefbf6fd15ed302a4be32d01a2797cfb102d9351ae301f6e55593a2a3b9bfb",
+        "7e637d43a988ad786814e2e50bb9a22b6985209c99c8a06e043740bfb00c8319"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "eps_diluted_yoy_delta",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "e6cefbf6fd15ed302a4be32d01a2797cfb102d9351ae301f6e55593a2a3b9bfb",
+        "7e637d43a988ad786814e2e50bb9a22b6985209c99c8a06e043740bfb00c8319"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "USD/shares",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed displayed profit / same-period consolidated revenue, positive denominator.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "9fd82b5546c530b76fdec3613de4632912aab0b15d21228f58f160afb8e62340",
+        "b7057b6467ad5ab101087d20b89cd4738a72e9102ebc99426310068930e060d7"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "0.14798722212382995191897724514762120287830188060426"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "Signed displayed profit / same-period consolidated revenue, positive denominator.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "f3612dc84d465c9e6fbebe2dee611776b450eb7ad3ce3d0094d2ebeef18c07b5",
+        "627e5ed489a9ec563c4c7347f92d58aab698f3093756b36d5b8ac7f52684851e"
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.00041153520313924197144653016344056290299504389440907"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "currency": "USD",
+      "formula": "10000 * (current margin - prior margin), equal days only.",
+      "formula_version": "cs227-earnings-64.1.0",
+      "independent_review": "pending",
+      "metric": "net_margin_yoy_bps",
+      "missing_reason": "unequal_fiscal_duration_days",
+      "operand_ids": [
+        "9fd82b5546c530b76fdec3613de4632912aab0b15d21228f58f160afb8e62340",
+        "b7057b6467ad5ab101087d20b89cd4738a72e9102ebc99426310068930e060d7",
+        "f3612dc84d465c9e6fbebe2dee611776b450eb7ad3ce3d0094d2ebeef18c07b5",
+        "627e5ed489a9ec563c4c7347f92d58aab698f3093756b36d5b8ac7f52684851e"
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "bps",
+      "value": null
+    }
+  ],
+  "observations": [
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3",
+        "fy": 2026,
+        "start": "2026-07-05",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 52204000
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "5eed799306d7d80a447ee58e0ec6dd4f4f7277ab68421cd1ad07afc2893f60e8",
+      "occurrences": [
+        {
+          "context": "c-8",
+          "decimals": "-3",
+          "fact_id": "f-128",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "5.2204E+7"
+        },
+        {
+          "context": "c-8",
+          "decimals": "-3",
+          "fact_id": "f-141",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "5.2204E+7"
+        },
+        {
+          "context": "c-8",
+          "decimals": "-3",
+          "fact_id": "f-701",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "5.2204E+7"
+        },
+        {
+          "context": "c-8",
+          "decimals": "-3",
+          "fact_id": "f-713",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "5.2204E+7"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-128",
+        "row_label": "Net Income (Loss)",
+        "row_serialized_sha256": "87279c083699c021e849b47d61324d9dbd62d0dff506bceb11b11e8d29cafa5c",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "net_income",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q3",
+        "fy": 2026,
+        "start": "2025-06-29",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": -11098000
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "57bf8b0d7d99294b818163e68be9f7d48827c476c9db032e24a21ce023f1cd0e",
+      "occurrences": [
+        {
+          "context": "c-9",
+          "decimals": "-3",
+          "fact_id": "f-129",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-1.1098E+7"
+        },
+        {
+          "context": "c-9",
+          "decimals": "-3",
+          "fact_id": "f-142",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-1.1098E+7"
+        },
+        {
+          "context": "c-9",
+          "decimals": "-3",
+          "fact_id": "f-702",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-1.1098E+7"
+        },
+        {
+          "context": "c-9",
+          "decimals": "-3",
+          "fact_id": "f-714",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-1.1098E+7"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-06-29",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-129",
+        "row_label": "Net Income (Loss)",
+        "row_serialized_sha256": "87279c083699c021e849b47d61324d9dbd62d0dff506bceb11b11e8d29cafa5c",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "net_income",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3",
+        "fy": 2026,
+        "start": "2026-07-05",
+        "tag": "EarningsPerShareBasic",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": 1.21
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "282fbcb6015457f0633572e223af65018a918d133fa0ae029da95ddfa71bb64b",
+      "occurrences": [
+        {
+          "context": "c-8",
+          "decimals": "2",
+          "fact_id": "f-132",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "1.21"
+        },
+        {
+          "context": "c-8",
+          "decimals": "2",
+          "fact_id": "f-709",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "1.21"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-132",
+        "row_label": "Basic 1",
+        "row_serialized_sha256": "d26665381a28856a051d3d91f7c2a84f34adb15a9c081af7c603b0a08377e3aa",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_basic",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q3",
+        "fy": 2026,
+        "start": "2025-06-29",
+        "tag": "EarningsPerShareBasic",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": -0.26
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "8ff3ae1c669917645ebf677289b4dea2bc1ef08d2670fcf6a2af69623bc08fa4",
+      "occurrences": [
+        {
+          "context": "c-9",
+          "decimals": "2",
+          "fact_id": "f-133",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.26"
+        },
+        {
+          "context": "c-9",
+          "decimals": "2",
+          "fact_id": "f-710",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.26"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-06-29",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-133",
+        "row_label": "Basic 1",
+        "row_serialized_sha256": "d26665381a28856a051d3d91f7c2a84f34adb15a9c081af7c603b0a08377e3aa",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_basic",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3",
+        "fy": 2026,
+        "start": "2026-07-05",
+        "tag": "EarningsPerShareDiluted",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": 1.08
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "0dea44a99f38a06fbd063bcbfa8602198c69872db0029a2bddea0ef91048a022",
+      "occurrences": [
+        {
+          "context": "c-8",
+          "decimals": "2",
+          "fact_id": "f-136",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "1.08"
+        },
+        {
+          "context": "c-8",
+          "decimals": "2",
+          "fact_id": "f-741",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "1.08"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-07-05",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-136",
+        "row_label": "Diluted 1",
+        "row_serialized_sha256": "c05e0656975e3e0fcee3a80b9b3900126bef0fbf26ba11077dcc9d347808fdd4",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_diluted",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q3",
+        "fy": 2026,
+        "start": "2025-06-29",
+        "tag": "EarningsPerShareDiluted",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": -0.26
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 91,
+      "missing_reason": null,
+      "observation_id": "002f157de52dd066ab3fdcdce11828dbe40e8de915f34441c137f6c913d3f2ee",
+      "occurrences": [
+        {
+          "context": "c-9",
+          "decimals": "2",
+          "fact_id": "f-137",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.26"
+        },
+        {
+          "context": "c-9",
+          "decimals": "2",
+          "fact_id": "f-742",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.26"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-06-29",
+      "period_type": "quarterly",
+      "placement": {
+        "displayed_fact_id": "f-137",
+        "row_label": "Diluted 1",
+        "row_serialized_sha256": "c05e0656975e3e0fcee3a80b9b3900126bef0fbf26ba11077dcc9d347808fdd4",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_diluted",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2026-01-01",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 112804000
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 276,
+      "missing_reason": null,
+      "observation_id": "9fd82b5546c530b76fdec3613de4632912aab0b15d21228f58f160afb8e62340",
+      "occurrences": [
+        {
+          "context": "c-1",
+          "decimals": "-3",
+          "fact_id": "f-126",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "1.12804E+8"
+        },
+        {
+          "context": "c-1",
+          "decimals": "-3",
+          "fact_id": "f-139",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "1.12804E+8"
+        },
+        {
+          "context": "c-1",
+          "decimals": "-3",
+          "fact_id": "f-159",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "1.12804E+8"
+        },
+        {
+          "context": "c-1",
+          "decimals": "-3",
+          "fact_id": "f-699",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "1.12804E+8"
+        },
+        {
+          "context": "c-1",
+          "decimals": "-3",
+          "fact_id": "f-711",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "1.12804E+8"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-126",
+        "row_label": "Net Income (Loss)",
+        "row_serialized_sha256": "87279c083699c021e849b47d61324d9dbd62d0dff506bceb11b11e8d29cafa5c",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "net_income",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2025-01-01",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": -256000
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 270,
+      "missing_reason": null,
+      "observation_id": "f3612dc84d465c9e6fbebe2dee611776b450eb7ad3ce3d0094d2ebeef18c07b5",
+      "occurrences": [
+        {
+          "context": "c-7",
+          "decimals": "-3",
+          "fact_id": "f-127",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-2.56E+5"
+        },
+        {
+          "context": "c-7",
+          "decimals": "-3",
+          "fact_id": "f-140",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-2.56E+5"
+        },
+        {
+          "context": "c-7",
+          "decimals": "-3",
+          "fact_id": "f-160",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-2.56E+5"
+        },
+        {
+          "context": "c-7",
+          "decimals": "-3",
+          "fact_id": "f-700",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-2.56E+5"
+        },
+        {
+          "context": "c-7",
+          "decimals": "-3",
+          "fact_id": "f-712",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usd",
+          "value": "-2.56E+5"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-127",
+        "row_label": "Net Income (Loss)",
+        "row_serialized_sha256": "87279c083699c021e849b47d61324d9dbd62d0dff506bceb11b11e8d29cafa5c",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "net_income",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2026-01-01",
+        "tag": "EarningsPerShareBasic",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": 2.63
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 276,
+      "missing_reason": null,
+      "observation_id": "7d92da8ba90d976852d4f6615af38e1c91b80b36ec040645f14e46fd27508077",
+      "occurrences": [
+        {
+          "context": "c-1",
+          "decimals": "2",
+          "fact_id": "f-130",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "2.63"
+        },
+        {
+          "context": "c-1",
+          "decimals": "2",
+          "fact_id": "f-707",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "2.63"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-130",
+        "row_label": "Basic 1",
+        "row_serialized_sha256": "d26665381a28856a051d3d91f7c2a84f34adb15a9c081af7c603b0a08377e3aa",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_basic",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2025-01-01",
+        "tag": "EarningsPerShareBasic",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": -0.01
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 270,
+      "missing_reason": null,
+      "observation_id": "01003870cd7398a91c43e41f085d6316d08f62c2d7a80bb938ca26bddc57fc37",
+      "occurrences": [
+        {
+          "context": "c-7",
+          "decimals": "2",
+          "fact_id": "f-131",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.01"
+        },
+        {
+          "context": "c-7",
+          "decimals": "2",
+          "fact_id": "f-708",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.01"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-131",
+        "row_label": "Basic 1",
+        "row_serialized_sha256": "d26665381a28856a051d3d91f7c2a84f34adb15a9c081af7c603b0a08377e3aa",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_basic",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2026-10-03",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2026-01-01",
+        "tag": "EarningsPerShareDiluted",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": 2.36
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": false,
+      "days": 276,
+      "missing_reason": null,
+      "observation_id": "e6cefbf6fd15ed302a4be32d01a2797cfb102d9351ae301f6e55593a2a3b9bfb",
+      "occurrences": [
+        {
+          "context": "c-1",
+          "decimals": "2",
+          "fact_id": "f-134",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "2.36"
+        },
+        {
+          "context": "c-1",
+          "decimals": "2",
+          "fact_id": "f-739",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "2.36"
+        }
+      ],
+      "period_end": "2026-10-03",
+      "period_start": "2026-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-134",
+        "row_label": "Diluted 1",
+        "row_serialized_sha256": "c05e0656975e3e0fcee3a80b9b3900126bef0fbf26ba11077dcc9d347808fdd4",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_diluted",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001628280-26-073081",
+        "end": "2025-09-27",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "fy": 2026,
+        "start": "2025-01-01",
+        "tag": "EarningsPerShareDiluted",
+        "taxonomy": "us-gaap",
+        "unit": "USD/shares",
+        "val": -0.01
+      },
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000008063",
+      "comparative": true,
+      "days": 270,
+      "missing_reason": null,
+      "observation_id": "7e637d43a988ad786814e2e50bb9a22b6985209c99c8a06e043740bfb00c8319",
+      "occurrences": [
+        {
+          "context": "c-7",
+          "decimals": "2",
+          "fact_id": "f-135",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.01"
+        },
+        {
+          "context": "c-7",
+          "decimals": "2",
+          "fact_id": "f-740",
+          "namespace": "http://fasb.org/us-gaap/2026",
+          "nested_id": null,
+          "unit_ref": "usdPerShare",
+          "value": "-0.01"
+        }
+      ],
+      "period_end": "2025-09-27",
+      "period_start": "2025-01-01",
+      "period_type": "ytd",
+      "placement": {
+        "displayed_fact_id": "f-135",
+        "row_label": "Diluted 1",
+        "row_serialized_sha256": "c05e0656975e3e0fcee3a80b9b3900126bef0fbf26ba11077dcc9d347808fdd4",
+        "statement_caption": "Consolidated Condensed Statements of Operations",
+        "table_locator": "/*/*[2]/*[74]/*[2]",
+        "table_serialized_sha256": "03342a0202b3d324f006f72a62533d6f5a7d8195c169c5aa84b601d9b7037f1f"
+      },
+      "role": "eps_diluted",
+      "source_accession": "0001628280-26-073081",
+      "source_filing_date": "2026-11-12",
+      "status": "source_exact_for_review"
+    }
+  ],
+  "schema_version": 1,
+  "scope62_revenue_operand_ids": [
+    "216251f77ba0e34c38f760d9b5d71dfa851793acb4aa1e2b1a3bf0df21abd3fa",
+    "3ad439fec31cbc3f0ce733d76fed1b42d3fa0cdb557f692d33711783d1fcb820",
+    "b7057b6467ad5ab101087d20b89cd4738a72e9102ebc99426310068930e060d7",
+    "627e5ed489a9ec563c4c7347f92d58aab698f3093756b36d5b8ac7f52684851e"
+  ],
+  "source": {
+    "acceptance_local_sec": "2026-11-12T06:56:59",
+    "acceptance_timezone_basis": "SEC header local Eastern; not official filing date",
+    "accession": "0001628280-26-073081",
+    "cik": "0000008063",
+    "filing_report_period": "2026-10-03",
+    "form": "10-Q",
+    "header_sha256": "a94bff692867a2d830ae0f517201ceb77b81aeae5cd9a7e9d52156c2414697e2",
+    "official_filing_date": "2026-11-12",
+    "primary_document_bytes": 1239950,
+    "primary_document_sha256": "47b27325ecce05f421650be99b1b848de5df088fb855f9804698f0d443ab2fcb",
+    "primary_filename": "atro-20261003.htm",
+    "primary_locator_from_archived_filename": "https://www.sec.gov/Archives/edgar/data/8063/000162828026073081/atro-20261003.htm",
+    "raw_bytes": 7432935,
+    "raw_sha256": "91cd9dd780eaaed562edac97d16bb0b8bf04f5ac86d5ed5d46fc1aeba6a6b4e1",
+    "submission_documents": 83
+  },
+  "version": "cs227-earnings-64.1.0"
+}
