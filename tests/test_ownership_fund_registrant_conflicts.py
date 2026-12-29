@@ -73,6 +73,37 @@ class FundRegistrantConflictTests(unittest.TestCase):
                          [("fund:lei:" + series_lei,), ("fund:registrant:" + registrant,),
                           ("fund:registrant:" + registrant,)])
 
+    def test_cik_key_requires_witnesses_for_its_claimed_basis(self):
+        registrant = "0000000002"
+        base = {"fund_id": "CIK" + registrant, "identity_registrant_cik": registrant,
+                "registrant_name": "Archive Fund", "registrant_lei": "549300DLEPB2S2JE2L46"}
+        bad_lei = "549300DLEPB2S2JE2L47"
+        zero = "0" * 20
+        cases = (
+            ("explicit_not_applicable_series", "N/A", "N/A",
+             ({"series_id": "S000000002"}, {"series_name_reported": None}, {"series_lei_reported": None})),
+            ("explicit_none_series_zero_lei", "None", zero,
+             ({"series_name_reported": "Other"}, {"series_lei_reported": "N/A"}, {"registrant_lei": bad_lei})),
+            ("matching_registrant_series_name_series_lei_not_applicable", "archive FUND", "N/A",
+             ({"series_name_reported": "Other"},)),
+            ("matching_registrant_series_name_zero_placeholder_series_lei", "archive  FUND", zero,
+             ({"series_name_reported": "Other"}, {"registrant_lei": bad_lei})),
+        )
+        args = (registrant, None, "2026-09-30", "2026-11-20")
+        for i, (basis, name, lei, counterexamples) in enumerate(cases, 1):
+            doc = {**base, "identity_basis": basis, "series_name_reported": name, "series_lei_reported": lei}
+            for changed in counterexamples:
+                with self.subTest(basis=basis, changed=changed):
+                    with self.assertRaisesRegex(ValueError, "unverified fund identity"):
+                        self.load(i, *args, **{**doc, **changed})
+            if basis == "explicit_not_applicable_series":
+                doc["registrant_lei"] = bad_lei
+            self.load(i, *args, **doc)
+
+        rows = self.db.execute("SELECT reporter_id FROM filings ORDER BY accession").fetchall()
+        self.assertEqual(rows, [("fund:registrant:" + registrant,)] * len(cases))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fund_holdings").fetchone(), (len(cases),))
+
     def status(self, cutoff, report, reporter=None):
         query = store.revision_query(filed_through=True, family="fund")
         return self.db.execute(f"SELECT accession,status FROM ({query}) ORDER BY accession",

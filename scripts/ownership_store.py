@@ -14,15 +14,9 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from build_identity_master import cik_id, cusip_valid
-from ownership_fund_lei import LEI_IDENTITY_BASES, MATCHED_LEI_BASES, lei_fund_id
+from ownership_fund_lei import LEI_IDENTITY_BASES, MATCHED_LEI_BASES, cik_fund_id, lei_fund_id
 
 
-STANDALONE_FUND_BASES = {
-    "matching_registrant_series_name_series_lei_not_applicable",
-    "matching_registrant_series_name_zero_placeholder_series_lei",
-    "explicit_none_series_zero_lei",
-    "explicit_not_applicable_series",
-}
 INVALID_MATCHED_FUND_LEI = "fund identity cites an invalid registrant or series LEI match"
 MARKET_WAREHOUSE_PRESENT = """EXISTS (
     SELECT 1 FROM information_schema.tables
@@ -107,8 +101,9 @@ def fund_identity(doc, registrant):
                 raise ValueError(INVALID_MATCHED_FUND_LEI)
             raise ValueError("unverified standalone fund series LEI")
         return verified
-    if key == "CIK" + registrant[4:] and basis in STANDALONE_FUND_BASES:
-        return "fund:registrant:" + registrant[4:]
+    verified = cik_fund_id(doc, registrant)
+    if verified is not None:
+        return verified
     raise ValueError("unverified fund identity")
 
 

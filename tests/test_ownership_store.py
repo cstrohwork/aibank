@@ -307,6 +307,7 @@ class OwnershipStoreTests(unittest.TestCase):
             "accession": "0000850027-26-000030", "form": "NPORT-P",
             "registrant_cik": "0000850027", "identity_registrant_cik": "0000850027",
             "fund_id": "CIK0000850027", "identity_basis": "explicit_not_applicable_series",
+            "series_name_reported": "N/A", "series_lei_reported": "N/A",
             "report_date": "2026-09-30", "filing_date": "2026-10-21",
             "source": "https://www.sec.gov/",
             "holdings": [{"cusip": "49271V100", "balance": "2.7199999997392297",
