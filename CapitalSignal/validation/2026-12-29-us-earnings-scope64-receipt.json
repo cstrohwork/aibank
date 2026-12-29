@@ -1,0 +1,78 @@
+{
+  "archive_shard_sha256": "8e403f57947d9987cee7889d103adf2abfcf2c611dba4cb837278d97aa408331",
+  "cache_directory": "CapitalSignal/data/fundamentals/companyfacts",
+  "canonical_admitted": 0,
+  "catalog": {
+    "basis": "Reported US GAAP NetIncomeLoss (not common allocation), basic and diluted EPS as presented in the same 10-Q including comparative recasts. No separate split adjustment, no EPS summation, share inference, forecast or valuation. Net margin uses scope62 as-filed revenue.",
+    "change": "10000 * (current margin - prior margin), equal days only.",
+    "delta": "Signed current minus comparative in native units, equal duration. Valid through losses and sign changes.",
+    "growth": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+    "margin": "Signed displayed profit / same-period consolidated revenue, positive denominator."
+  },
+  "held": 47,
+  "hold_reasons": {
+    "negative_base": 27,
+    "no_distinct_diluted_quarter_fact_in_cache_or_original": 2,
+    "original_cache_value_conflict": 8,
+    "sign_change": 3,
+    "unequal_fiscal_duration_days": 7
+  },
+  "lease": [
+    8203249425,
+    8203249780,
+    8203250129
+  ],
+  "metric_slots": 108,
+  "numeric": 61,
+  "observation_holds": 4,
+  "observation_slots": 72,
+  "original_documents": 6,
+  "original_occurrences": 180,
+  "original_verified": 68,
+  "panels": [
+    {
+      "bytes": 45105,
+      "git_blob": "e9642e77021ac099441b0c9a27b6f2a86531ea8f",
+      "path": "2026-12-29-us-earnings-scope64-0000008063.json",
+      "sha256": "a7465bc9f5d81d3f0c15bb4126a2546d90763cea91da54df80a90abbf0c41cde"
+    },
+    {
+      "bytes": 45476,
+      "git_blob": "f87c01da5582d8fd22bf79497691214f6b588a60",
+      "path": "2026-12-29-us-earnings-scope64-0001034760.json",
+      "sha256": "dea645ea7d82bb6a1d79d6bb09d31a06c09c967c2274b6f281642f6c91fb7131"
+    },
+    {
+      "bytes": 42410,
+      "git_blob": "5ac6c311aaffd47d4e33ec14ef99163048c348ac",
+      "path": "2026-12-29-us-earnings-scope64-0001041024.json",
+      "sha256": "d2a6c07f4b5b61b0c88e1d2ae946ffa86d5e458c45544b581bc990286e03a289"
+    },
+    {
+      "bytes": 42921,
+      "git_blob": "3162dbf0cfbd7195ffe4b8c655fd5b0f46e72fc8",
+      "path": "2026-12-29-us-earnings-scope64-0001706946.json",
+      "sha256": "c146b00b94dd09edbc028edd9cf160dd1d44c43272c7cd22f0eb04b6861188e0"
+    },
+    {
+      "bytes": 44400,
+      "git_blob": "c516cae061bce9b5c21d86e7854ae87f43463cb5",
+      "path": "2026-12-29-us-earnings-scope64-0001769628.json",
+      "sha256": "fcc82529afbd1409a003a703a680e2b9f87afd7d897ebcc0c3bc9e4b000752be"
+    },
+    {
+      "bytes": 45065,
+      "git_blob": "2cd99c7309cbbc913edc5a4eab99752f1349b95a",
+      "path": "2026-12-29-us-earnings-scope64-0001899287.json",
+      "sha256": "873f157ce277d84bd4c431c145112744a84121e45cf46f53277bbf3d7f40ad5f"
+    }
+  ],
+  "parent": "60d79f7533a9f90aa767e8ee314ae20959a316c4",
+  "production_rows": 0,
+  "retained_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-8e403f57947d9987cee7889d.tar",
+  "reused_revenue_operands": 24,
+  "schema_version": 1,
+  "scope62_receipt_sha256": "13f10963cccd5827c7ff8dd4ec38bd39e87434cf43a078b72f0936aa3e4b4f54",
+  "source_cache_commit": "8f96fa2bf771252d623bc7384345a23be181b8bd",
+  "version": "cs227-earnings-64.1.0"
+}
