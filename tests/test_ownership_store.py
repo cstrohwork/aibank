@@ -342,7 +342,8 @@ class OwnershipStoreTests(unittest.TestCase):
                    registrant_lei="0" * 20, series_lei_reported="0" * 20)
         with self.assertRaisesRegex(ValueError, "invalid registrant or series LEI match"):
             store.fund_identity(doc, cik)
-        doc.update(registrant_lei="A" * 20, series_lei_reported="A" * 20)
+        valid_lei = "549300DLEPB2S2JE2L46"
+        doc.update(registrant_lei=valid_lei, series_lei_reported=valid_lei)
         self.assertEqual(store.fund_identity(doc, cik), "fund:registrant:0001407736")
 
     def test_archived_firm_and_fund_reconciliation(self):

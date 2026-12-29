@@ -14,11 +14,10 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from build_identity_master import cik_id, cusip_valid
+from ownership_fund_lei import LEI_IDENTITY_BASES, MATCHED_LEI_BASES, lei_fund_id
 
 
 STANDALONE_FUND_BASES = {
-    "matching_registrant_series_lei_and_name",
-    "matching_registrant_series_lei",
     "matching_registrant_series_name_series_lei_not_applicable",
     "matching_registrant_series_name_zero_placeholder_series_lei",
     "explicit_none_series_zero_lei",
@@ -101,14 +100,13 @@ def fund_identity(doc, registrant):
         return "series:" + series
     if cik_id(identity_cik) != registrant:
         raise ValueError("unverified fund registrant")
-    if re.fullmatch(r"LEI[A-Z0-9]{20}", key) and basis == "sec_series_lei_without_series_id":
-        return "fund:lei:" + key[3:]
-    if basis in {"matching_registrant_series_lei", "matching_registrant_series_lei_and_name"} and (
-        "registrant_lei" in doc or "series_lei_reported" in doc
-    ):
-        lei = str(doc.get("registrant_lei") or "")
-        if not re.fullmatch(r"[A-Z0-9]{20}", lei) or lei == "0" * 20 or lei != doc.get("series_lei_reported"):
-            raise ValueError(INVALID_MATCHED_FUND_LEI)
+    if basis in LEI_IDENTITY_BASES:
+        verified = lei_fund_id(doc, registrant)
+        if verified is None:
+            if basis in MATCHED_LEI_BASES:
+                raise ValueError(INVALID_MATCHED_FUND_LEI)
+            raise ValueError("unverified standalone fund series LEI")
+        return verified
     if key == "CIK" + registrant[4:] and basis in STANDALONE_FUND_BASES:
         return "fund:registrant:" + registrant[4:]
     raise ValueError("unverified fund identity")
