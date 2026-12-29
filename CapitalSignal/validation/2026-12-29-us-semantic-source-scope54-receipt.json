@@ -1,0 +1,67 @@
+{
+  "approved_us_denominator": null,
+  "canonical_admitted": 0,
+  "counts": {
+    "metric_denominator": 14,
+    "metric_source_exact_for_review": 14,
+    "new_source_fact": 14,
+    "original_occurrences": 46,
+    "preserved_prior_held_slots": 12,
+    "reused_prior_fact": 8,
+    "source_fact_denominator": 22,
+    "source_fact_source_exact_for_review": 22
+  },
+  "helper_git": "099429af29f2bbb13f450227e1e48b9b59db8336",
+  "lead_semantic_decision": 8187582743,
+  "lease": [
+    8189017451,
+    8189017814,
+    8189018351
+  ],
+  "limitations": [
+    "Source-based explicit proposed roles only; prior generic/revenue/FCF and mixed-vintage rows never overwritten or promoted.",
+    "Two exact 10-Q sources; original source availability for four other accessions per prior held slot unchanged.",
+    "Insurer consolidated revenue and PAYS funding/defined payments require explicit scope; independent #84 and Core QA adoption pending. No valuation or forward estimates."
+  ],
+  "main": "672d60cf653ad2419c5bc50b629730705d2e4d82",
+  "panels": [
+    {
+      "bytes": 65829,
+      "git_blob": "c368b82b9ce5ad462a2493db7e9eb95f3ad8c23f",
+      "path": "2026-12-29-us-semantic-source-scope54-0000720858.json",
+      "sha256": "09526f2dd71f5030052e2681f29b0f0a0db519e26385d278273fabee9bb90088"
+    },
+    {
+      "bytes": 47628,
+      "git_blob": "913449af4dd3082ed73da50b52fdfd92582f47f8",
+      "path": "2026-12-29-us-semantic-source-scope54-0001496443.json",
+      "sha256": "88d30cbe744f7178f9080a51ca97b35a1a656291f6d9c49bb1ea9b89ee68a663"
+    }
+  ],
+  "parent": "0b8306c582d5026d24f25ad87b051360e1f2c734",
+  "prior_receipt_pin": {
+    "bytes": 7461,
+    "git_blob": "085a7851840f257cc4c6b200ef478d96a88332c6",
+    "sha256": "2a34610dd5b19e623dc151b09f9158d7746bdcb6a592fc6f2282f4a758093da2"
+  },
+  "production_rows": 0,
+  "registry": "91c802a4215e35ad7ae70f23bd135992a75288af",
+  "remaining_prior_held_slots": 12,
+  "schema_version": 1,
+  "scope_ciks": [
+    "0000720858",
+    "0001496443"
+  ],
+  "source_documents": 2,
+  "source_ledger_pin": {
+    "bytes": 17724262,
+    "git_blob": "f650817a462b2d11e586777cf65c69926b2678dc",
+    "sha256": "05383c48150459083e3512b64ad9348b3453319907f8de2e25337a74520fc82f"
+  },
+  "source_roster_pin": {
+    "bytes": 5007,
+    "git_blob": "6e10e0f51d1ad4ca4d040069b64a09e3d0cb0a98",
+    "sha256": "4d0d56ca9755f7954bc23e80faa9c98fb8184354c7a6b6aaee2d66e7ca91aae7"
+  },
+  "version": "cs227-us-statement-semantic-scope54-1.0.0"
+}
