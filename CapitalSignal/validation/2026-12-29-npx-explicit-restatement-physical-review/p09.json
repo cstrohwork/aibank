@@ -1,0 +1,342 @@
+{
+  "generated_at": "2026-12-27T17:39:13.395557+00:00",
+  "source_commit": "2da90c74c596dacc09481d019dd32cb9615f2004",
+  "scope": "calendar 2026 N-PX isolated CIK shard; never market-wide or production",
+  "inventory_by_quarter": [
+    [
+      "2026-Q1",
+      "N-PX",
+      "archived",
+      2
+    ],
+    [
+      "2026-Q3",
+      "N-PX",
+      "archived",
+      163
+    ],
+    [
+      "2026-Q3",
+      "N-PX/A",
+      "archived",
+      2
+    ],
+    [
+      "2026-Q4",
+      "N-PX",
+      "archived",
+      2
+    ]
+  ],
+  "archive_inventory": 169,
+  "filings": 162,
+  "proposals": 71852,
+  "vote_splits": 70061,
+  "proposal_series": 26838,
+  "proposal_categories": 73409,
+  "annual_votes": 68884,
+  "ingestion_errors": 7,
+  "vote_metric_coverage": {
+    "missing_vote_detail": 890,
+    "reconciled": 67687,
+    "unresolved_direction": 558,
+    "zero_voted": 2717
+  },
+  "vote_metric_unclassified": 0,
+  "eligible_denominator_proposals": 0,
+  "error_detail": [
+    [
+      "0000902664-26-003690",
+      "split shares do not reconcile with proposal shares (source row 20, reported 0, split sum 34844)",
+      1
+    ],
+    [
+      "0001135428-26-000204",
+      "split shares do not reconcile with proposal shares (source row 11140, reported 30, split sum 0)",
+      1
+    ],
+    [
+      "0001193125-26-361828",
+      "split shares do not reconcile with proposal shares (source row 1733, reported 653, split sum 1306)",
+      1
+    ],
+    [
+      "0001193125-26-373339",
+      "split shares do not reconcile with proposal shares (source row 781, reported 274885, split sum 549770)",
+      1
+    ],
+    [
+      "0001664713-26-000004",
+      "split shares do not reconcile with proposal shares (source row 1, reported 0, split sum 65951)",
+      1
+    ],
+    [
+      "0002000324-26-003515",
+      "split shares do not reconcile with proposal shares (source row 1453, reported 0, split sum 16485)",
+      1
+    ],
+    [
+      "0002000324-26-004340",
+      "split shares do not reconcile with proposal shares (source row 1453, reported 0, split sum 16485)",
+      1
+    ]
+  ],
+  "filing_states": [
+    [
+      "notice",
+      83
+    ],
+    [
+      "parsed",
+      79
+    ]
+  ],
+  "coverage_by_reporting_year": [
+    [
+      "2024",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      100
+    ],
+    [
+      "2025",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      116
+    ],
+    [
+      "2026",
+      "FUND VOTING REPORT",
+      30579
+    ],
+    [
+      "2026",
+      "INSTITUTIONAL MANAGER COMBINATION REPORT",
+      198
+    ],
+    [
+      "2026",
+      "INSTITUTIONAL MANAGER VOTING REPORT",
+      40859
+    ]
+  ],
+  "issuer_probe": {
+    "NVDA": 255,
+    "KDP": 58
+  },
+  "isolated_gap_accessions": [],
+  "partition": 9,
+  "partition_count": 64,
+  "archive_commit": "54ca353f091ed93e0c672bf37ccc2898c00fc351",
+  "baseline_sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+  "baseline_preserved": {
+    "filings": 0,
+    "proposals": 0,
+    "vote_splits": 0,
+    "proposal_categories": 0,
+    "proposal_series": 0,
+    "proposal_managers": 0,
+    "ingestion_errors": 0
+  },
+  "inventory_fingerprint": "c5f8759fdfa2c38a2bee3d0a4a39af71495d6cb70643518f3219f1d6f528fe11",
+  "archived": 169,
+  "unarchived": 0,
+  "unattempted_archived": 0,
+  "held_error_accessions": 7,
+  "progress": {
+    "attempted": 1,
+    "new_filings": 1,
+    "elapsed_seconds": 0.452,
+    "reviewed_repairs_admitted": [
+      {
+        "accession": "0002011081-26-000013",
+        "previous_error": "proposal 37 lacks issuer, description or valid date",
+        "previous_attempts": 1,
+        "source_raw_sha256": "a2577e1278bb8cbe681f660674a117c3973872ddafe2d4eddd6492f5f0e4aa55",
+        "review": {
+          "accession": "0002011081-26-000013",
+          "repair_kind": "source_reviewed_meeting_dates",
+          "source_raw_sha256": "a2577e1278bb8cbe681f660674a117c3973872ddafe2d4eddd6492f5f0e4aa55",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/2011081/0002011081-26-000013.txt",
+          "expected_error": "proposal 37 lacks issuer, description or valid date",
+          "source_ordinal": 37,
+          "expected_proposals": 50,
+          "report_start": "2025-07-01",
+          "report_period": "2026-06-30",
+          "date_policy": "explicit_mixed",
+          "date_patterns": {
+            "ambiguous": 19,
+            "month_first": 29,
+            "symmetric": 1,
+            "day_first": 1
+          },
+          "date_vector_sha256": "0c037fc73af987efb501fa83654a9a5d344910ab4f4b3fae47c1bc216d4b65e5",
+          "witnesses": [
+            {
+              "ordinal": 1,
+              "issuer": "ABIVAX SA",
+              "cusip": "00370M103",
+              "raw": "05/11/2026",
+              "normalized": "2026-05-11",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1956827/000195682726000017/exhibit991-pressreleasefor.htm"
+            },
+            {
+              "ordinal": 2,
+              "issuer": "ABIVAX SA",
+              "cusip": "00370M103",
+              "raw": "05/11/2026",
+              "normalized": "2026-05-11",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1956827/000195682726000017/exhibit991-pressreleasefor.htm"
+            },
+            {
+              "ordinal": 4,
+              "issuer": "Alphabet Inc.",
+              "cusip": "02079K305",
+              "raw": "06/05/2026",
+              "normalized": "2026-06-05",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1652044/000130817926000342/0001308179-26-000342-index.htm"
+            },
+            {
+              "ordinal": 7,
+              "issuer": "Applied Materials, Inc.",
+              "cusip": "038222105",
+              "raw": "03/12/2026",
+              "normalized": "2026-03-12",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/6951/000119312526027307/0001193125-26-027307-index.htm"
+            },
+            {
+              "ordinal": 8,
+              "issuer": "Bank of America Corporation",
+              "cusip": "060505104",
+              "raw": "05/04/2026",
+              "normalized": "2026-05-04",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000273/bac-20260504.htm"
+            },
+            {
+              "ordinal": 9,
+              "issuer": "BERKSHIRE HATHAWAY INC.",
+              "cusip": "084670702",
+              "raw": "05/02/2026",
+              "normalized": "2026-05-02",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526106253/0001193125-26-106253-index.htm"
+            },
+            {
+              "ordinal": 10,
+              "issuer": "BERKSHIRE HATHAWAY INC.",
+              "cusip": "084670702",
+              "raw": "05/02/2026",
+              "normalized": "2026-05-02",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526106253/0001193125-26-106253-index.htm"
+            },
+            {
+              "ordinal": 12,
+              "issuer": "CATERPILLAR INC.",
+              "cusip": "149123101",
+              "raw": "06/10/2026",
+              "normalized": "2026-06-10",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/18230/000130817926000358/cat_courtesy-pdf.pdf#page=9"
+            },
+            {
+              "ordinal": 18,
+              "issuer": "Freeport-McMoRan Inc.",
+              "cusip": "35671D857",
+              "raw": "06/10/2026",
+              "normalized": "2026-06-10",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/831259/000119312526173666/0001193125-26-173666-index.htm"
+            },
+            {
+              "ordinal": 24,
+              "issuer": "Janux Therapeutics, Inc.",
+              "cusip": "47103J105",
+              "raw": "06/11/2026",
+              "normalized": "2026-06-11",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1817713/000119312526269387/janx-20260611.htm"
+            },
+            {
+              "ordinal": 29,
+              "issuer": "MERCADOLIBRE, INC.",
+              "cusip": "58733R102",
+              "raw": "06/09/2026",
+              "normalized": "2026-06-09",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1099590/000109959026000010/0001099590-26-000010-index.html"
+            },
+            {
+              "ordinal": 30,
+              "issuer": "Microsoft Corporation",
+              "cusip": "594918104",
+              "raw": "12/05/2025",
+              "normalized": "2025-12-05",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525245150/d908201ddef14a.htm"
+            },
+            {
+              "ordinal": 32,
+              "issuer": "Nektar Therapeutics",
+              "cusip": "640268306",
+              "raw": "06/04/2026",
+              "normalized": "2026-06-04",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/906709/000114036126016708/0001140361-26-016708-index.htm"
+            },
+            {
+              "ordinal": 33,
+              "issuer": "NETFLIX, INC.",
+              "cusip": "64110L106",
+              "raw": "06/04/2026",
+              "normalized": "2026-06-04",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1065280/000119312526159286/0001193125-26-159286-index.htm"
+            },
+            {
+              "ordinal": 36,
+              "issuer": "PepsiCo, Inc.",
+              "cusip": "713448108",
+              "raw": "05/06/2026",
+              "normalized": "2026-05-06",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/77476/000130817926000169/0001308179-26-000169-index.html"
+            },
+            {
+              "ordinal": 37,
+              "issuer": "The Procter & Gamble Company",
+              "cusip": "742718109",
+              "raw": "14/10/2025",
+              "normalized": "2025-10-14",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/80424/000119312525191749/d875382ddef14a.htm"
+            },
+            {
+              "ordinal": 43,
+              "issuer": "UNIQURE N.V.",
+              "cusip": "N90064101",
+              "raw": "06/10/2026",
+              "normalized": "2026-06-10",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1590560/000110465926048969/0001104659-26-048969-index.htm"
+            },
+            {
+              "ordinal": 44,
+              "issuer": "UNIQURE N.V.",
+              "cusip": "N90064101",
+              "raw": "06/10/2026",
+              "normalized": "2026-06-10",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/1590560/000110465926048969/0001104659-26-048969-index.htm"
+            },
+            {
+              "ordinal": 47,
+              "issuer": "Walmart Inc.",
+              "cusip": "931142103",
+              "raw": "06/04/2026",
+              "normalized": "2026-06-04",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000111/wmt-20260604.htm"
+            },
+            {
+              "ordinal": 48,
+              "issuer": "Waste Management, Inc.",
+              "cusip": "94106L109",
+              "raw": "05/12/2026",
+              "normalized": "2026-05-12",
+              "evidence_url": "https://www.sec.gov/Archives/edgar/data/823768/000110465926060755/tm2614440d2_8k.htm"
+            }
+          ]
+        }
+      }
+    ],
+    "reviewed_repairs_failed": []
+  },
+  "database_sha256": "30439b46d11d9ea4bef7450b0c1cb45a845c432025ded53032a8c3b489030ef1",
+  "gzip_sha256": "f549651f9c3e9e11e565ffef6af6df54ba340c289244e27077620cef67b55073",
+  "gzip_bytes": 13259818
+}
