@@ -53,3 +53,18 @@ class StreamSourceTest(unittest.TestCase):
             with self.assertRaises((ValueError,ET.ParseError)):
                 self.read(bad,dict(rec,sha256=hashlib.sha256(bad).hexdigest()))
 if __name__=='__main__':unittest.main()
+
+class ExactHeldPinParityTest(unittest.TestCase):
+    def test_independent_exact_roster_and_bounds(self):
+        import npx_held_row_review_readback as independent
+        self.assertEqual(s.EXACT_HELD_PINS, independent.EXACT_HELD_PINS)
+        self.assertEqual(s.MAX_STREAM_ORIGINAL, 25_000_000)
+        # The largest recovered held original remains below the existing fixed
+        # oversized-singleton ceiling; no generic relaxation.
+        self.assertIn('0001438934-26-001930', s.EXACT_HELD_PINS)
+        self.assertEqual(s.EXACT_HELD_PINS['0001438934-26-001930'][1], 189708444)
+        for raw_hash, size, tar_hash in s.EXACT_HELD_PINS.values():
+            self.assertEqual(len(raw_hash), 64)
+            self.assertEqual(len(tar_hash), 64)
+            self.assertGreater(size, 25_000_000)
+            self.assertLessEqual(size, 190_000_000)

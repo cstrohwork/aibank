@@ -1,0 +1,594 @@
+{
+  "scope": "Source-literal numeric discrepancy triage of independently verified held review SQL only; no eligibility, abstain/not-voted inference, canonical normalization or admission.",
+  "cohort_count": 16,
+  "conflict_counts": {
+    "positive_parent_zero_split_sum": 46773,
+    "split_sum_greater_than_parent": 976,
+    "zero_parent_positive_split_sum": 5,
+    "parent_greater_than_split_sum": 67
+  },
+  "rows": [
+    {
+      "accession": "0001445546-26-006379",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1510337/0001445546-26-006379.txt",
+      "source_sha256": "2b250ed2f7fa96b901f913bfddf6a6abe7e30a6ac6717776d886a99f4ad6b6ec",
+      "sqlite_sha256": "719d56f1e722c6ead266eff1f6035112f8583fa09ed6cee91e8347d4d2e34654",
+      "conflict_types": {
+        "positive_parent_zero_split_sum": 23473
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 21241,
+        "AGAINST": 2077,
+        "ABSTAIN": 154,
+        "ONE YEAR": 1
+      },
+      "first_witness_by_type": {
+        "positive_parent_zero_split_sum": {
+          "accession": "0001445546-26-006379",
+          "source_ordinal": 1,
+          "parent": "194353.000000",
+          "split_sum": "0",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "NONE",
+              "sharesVoted": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001193125-26-368283",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368283.txt",
+      "source_sha256": "78a226978be7560c789c8fb917e203afb5435830ce8450983249a5e33cd7ae9e",
+      "sqlite_sha256": "7f28d9455e29b6828bb6a01ee6ac642b03391407af4eccad79b86281aea7d9fd",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 231
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 373,
+        "AGAINST": 86,
+        "WITHHOLD": 4
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001193125-26-368283",
+          "source_ordinal": 76,
+          "parent": "634",
+          "split_sum": "1268",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "634"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "634"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001445546-26-006376",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1552740/0001445546-26-006376.txt",
+      "source_sha256": "a80d5052d947a2349437284b8b85757d10884036a36afa62d7d269debf4154f8",
+      "sqlite_sha256": "175aaf850cfb0ca384c671f51bddc96d6cf1d540ec865b09e6fdcea1d211e33f",
+      "conflict_types": {
+        "positive_parent_zero_split_sum": 23300
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 21043,
+        "AGAINST": 1633,
+        "WITHHOLD": 413,
+        "ABSTAIN": 148,
+        "ONE YEAR": 63
+      },
+      "first_witness_by_type": {
+        "positive_parent_zero_split_sum": {
+          "accession": "0001445546-26-006376",
+          "source_ordinal": 25,
+          "parent": "1071370.000000",
+          "split_sum": "0",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "NONE",
+              "sharesVoted": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001206774-26-000527",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1075065/0001206774-26-000527.txt",
+      "source_sha256": "bd180b85b2003cdbee25179171e027c60095e07db764e78927a964d40be85819",
+      "sqlite_sha256": "5a6dbbe690ad2eba6fdfcab0575dc329729eff7074eb7db608ef212019998060",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 75
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "For": 110,
+        "Against": 26,
+        "": 8,
+        "Agai": 1,
+        "Withhol": 1,
+        "Withhold": 2
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001206774-26-000527",
+          "source_ordinal": 1367,
+          "parent": "453000",
+          "split_sum": "906000",
+          "raw_split_fields": [
+            {
+              "howVoted": "For",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "453000"
+            },
+            {
+              "howVoted": "For",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "453000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001206774-26-000526",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1075065/0001206774-26-000526.txt",
+      "source_sha256": "6e4c1057ede8689e347d74c6d8382a3841d4387e5f0eaaed304ac13d98d3a953",
+      "sqlite_sha256": "947c668adbeb36bb9f3de053f3492b0ba60f5997c33058c65cf318836c513ac0",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 72
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "Against": 40,
+        "For": 104
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001206774-26-000526",
+          "source_ordinal": 475,
+          "parent": "19200",
+          "split_sum": "38400",
+          "raw_split_fields": [
+            {
+              "howVoted": "Against",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "19200"
+            },
+            {
+              "howVoted": "Against",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "19200"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001438934-26-001931",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/933691/0001438934-26-001931.txt",
+      "source_sha256": "49a230ff104f47eb679541d371217126c60bc88baf765fd9c9edc2b5a9f3873e",
+      "sqlite_sha256": "bbac2b695df1e04ea77c5683de2b201a04d5756be9a00f0b958019cb6b4dc587",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 3
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 3
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001438934-26-001931",
+          "source_ordinal": 15198,
+          "parent": "1419735",
+          "split_sum": "3785950",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "3785950"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001133228-26-011306",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1688680/0001133228-26-011306.txt",
+      "source_sha256": "1bcc1dc9a89fc11e6303dafa7e6b93918017e033ed08d174726b5b33a32c0f8a",
+      "sqlite_sha256": "360166148543acb271d3a62fb63ed3ae7d9cfb85e9cb4aae87f9afb9784abd8c",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 21
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 37,
+        "AGAINST": 6
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001133228-26-011306",
+          "source_ordinal": 5269,
+          "parent": "27770",
+          "split_sum": "55540",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "27770"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "27770"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001104659-26-102078",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/52848/0001104659-26-102078.txt",
+      "source_sha256": "317ed714cf6d9afe5266777e45b0e5cae0b1e3677054658c57a8eac2e67cfa92",
+      "sqlite_sha256": "d4a422e369270a756b89d5ad8899511d0b409a44552d263dd2399613c0b0070c",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 4,
+        "zero_parent_positive_split_sum": 3
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "ABSTAIN": 7,
+        "AGAINST": 7,
+        "FOR": 7
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001104659-26-102078",
+          "source_ordinal": 54492,
+          "parent": "2.000000",
+          "split_sum": "3.000000",
+          "raw_split_fields": [
+            {
+              "howVoted": "ABSTAIN",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "0.000000"
+            },
+            {
+              "howVoted": "AGAINST",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "2.000000"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1.000000"
+            }
+          ]
+        },
+        "zero_parent_positive_split_sum": {
+          "accession": "0001104659-26-102078",
+          "source_ordinal": 54493,
+          "parent": "0.000000",
+          "split_sum": "2.000000",
+          "raw_split_fields": [
+            {
+              "howVoted": "ABSTAIN",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "0.000000"
+            },
+            {
+              "howVoted": "AGAINST",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "2.000000"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "0.000000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001193125-26-359442",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1217286/0001193125-26-359442.txt",
+      "source_sha256": "039cc16a4306dfc647145f8d610d28f49e0a232a37b98c9ed4e3c3a92fb492c0",
+      "sqlite_sha256": "e406b16c1955e68163f32597fc9026e4bfb3f0fd87dfb9bae3c4cfcd79e4840b",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 115
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 206,
+        "AGAINST": 31,
+        "WITHHOLD": 4,
+        "ABSTAIN": 3
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001193125-26-359442",
+          "source_ordinal": 812,
+          "parent": "3328",
+          "split_sum": "13312",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "3328"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "3328"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "3328"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "3328"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001104659-26-101180",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1995745/0001104659-26-101180.txt",
+      "source_sha256": "0eed2b9e7891f4c06531014931581311f3bc4ffc2b842037fab8a1209d9829f1",
+      "sqlite_sha256": "e0c485811be7dc7def4a12faada74c616a688743499b60ff168b138c167bd761",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 3
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 3
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001104659-26-101180",
+          "source_ordinal": 4120,
+          "parent": "18935",
+          "split_sum": "50494",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "NONE",
+              "sharesVoted": "50494"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001193125-26-355053",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1567101/0001193125-26-355053.txt",
+      "source_sha256": "516b4a40ac99967e839a5b5dba7cc2147a96f624fee29156b85ff03ce9925fc5",
+      "sqlite_sha256": "7157e47d3b8ef7aabadf7059e70dfb68310d0ea1e65537b8978d5d046776710a",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 53,
+        "parent_greater_than_split_sum": 2
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 97,
+        "AGAINST": 57,
+        "ABSTAIN": 4,
+        "WITHHOLD": 2
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001193125-26-355053",
+          "source_ordinal": 795,
+          "parent": "384468",
+          "split_sum": "768936",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "384468"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "384468"
+            }
+          ]
+        },
+        "parent_greater_than_split_sum": {
+          "accession": "0001193125-26-355053",
+          "source_ordinal": 53732,
+          "parent": "19918994",
+          "split_sum": "4044721",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "NONE",
+              "sharesVoted": "4044721"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001193125-26-368290",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368290.txt",
+      "source_sha256": "d7fe991fae1e6fa9c31462a04370b9df746c09999af099d691ea7e65bbaad097",
+      "sqlite_sha256": "d065349f78352087298dfaa07701f7d5b5eeb915f7af3622f15b8e21a2375e3c",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 309,
+        "zero_parent_positive_split_sum": 2
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 444,
+        "AGAINST": 136,
+        "DO NOT VOTE": 36,
+        "WITHHOLD": 3,
+        "ABSTAIN": 18
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001193125-26-368290",
+          "source_ordinal": 1060,
+          "parent": "650544",
+          "split_sum": "1301088",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "650544"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "650544"
+            }
+          ]
+        },
+        "zero_parent_positive_split_sum": {
+          "accession": "0001193125-26-368290",
+          "source_ordinal": 87679,
+          "parent": "0",
+          "split_sum": "33604",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "33604"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001135428-26-000141",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/939934/0001135428-26-000141.txt",
+      "source_sha256": "dc4f1c7e9d8b7abbd3bc9327dbe50120a29867db71f6280a03d4a49b419507ab",
+      "sqlite_sha256": "dc6ac4c7395147de7df8fb65fc8cedd59e8adbd55e4af18dcd11cfc062c9466b",
+      "conflict_types": {
+        "parent_greater_than_split_sum": 33
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 30,
+        "AGAINST": 12
+      },
+      "first_witness_by_type": {
+        "parent_greater_than_split_sum": {
+          "accession": "0001135428-26-000141",
+          "source_ordinal": 31974,
+          "parent": "23394.66",
+          "split_sum": "23394",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "18196"
+            },
+            {
+              "howVoted": "AGAINST",
+              "managementRecommendation": "AGAINST",
+              "sharesVoted": "5198"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001193125-26-368284",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368284.txt",
+      "source_sha256": "b4d28adb56359929515eb95d8d45649a4023b069ef89b0795c18db9869035e7d",
+      "sqlite_sha256": "3dc4460ca027d4cb74142c9d35bb7ace845aeab8fc58f916ccc95149b0fa4e18",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 87
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 103,
+        "AGAINST": 50,
+        "DO NOT VOTE": 33
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001193125-26-368284",
+          "source_ordinal": 2770,
+          "parent": "2852539",
+          "split_sum": "5705078",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "2852539"
+            },
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "2852539"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001135428-26-000181",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1432353/0001135428-26-000181.txt",
+      "source_sha256": "d831954a6df057b474480710aa1918c26d5ca3d4412e1cf6687bda965ec75156",
+      "sqlite_sha256": "6cf5d00331bd42264d5c5efc23773f11f8ce15a2ee724bacae4e97e332f9cdc0",
+      "conflict_types": {
+        "parent_greater_than_split_sum": 32
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 15,
+        "TAKENOACTION": 16,
+        "AGAINST": 1
+      },
+      "first_witness_by_type": {
+        "parent_greater_than_split_sum": {
+          "accession": "0001135428-26-000181",
+          "source_ordinal": 8672,
+          "parent": "514884",
+          "split_sum": "473648",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "473648"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "accession": "0001438934-26-001930",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/933691/0001438934-26-001930.txt",
+      "source_sha256": "53f049a5618cea8373cbce8ddb88ffd2cbe5559ffc3bee75a6e3cc65a76cb8ad",
+      "sqlite_sha256": "fdb7b5f3a4592bbe22d15e27bf7d3e9df4e4c5880583f74e0eab39fff9d185bb",
+      "conflict_types": {
+        "split_sum_greater_than_parent": 3
+      },
+      "raw_split_directions_on_conflict_rows": {
+        "FOR": 3
+      },
+      "first_witness_by_type": {
+        "split_sum_greater_than_parent": {
+          "accession": "0001438934-26-001930",
+          "source_ordinal": 53598,
+          "parent": "938532",
+          "split_sum": "1453737",
+          "raw_split_fields": [
+            {
+              "howVoted": "FOR",
+              "managementRecommendation": "FOR",
+              "sharesVoted": "1453737"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

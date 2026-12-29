@@ -1,0 +1,41 @@
+{
+  "scope": "Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and required-field/placeholder checks and Decimal mismatch recomputation. No canonical admission.",
+  "sqlite_sha256": "5a6dbbe690ad2eba6fdfcab0575dc329729eff7074eb7db608ef212019998060",
+  "sqlite_bytes": 56135680,
+  "raw_source_bytes": 40404482,
+  "filings": 1,
+  "exact_matches": {
+    "review_topics": 53366,
+    "review_series": 50830,
+    "review_manager_tokens": 0,
+    "strict_row_pass": 50755,
+    "review_rows": 50830,
+    "review_splits": 50911,
+    "raw_direct_fields": 458014,
+    "raw_split_fields": 152733,
+    "strict_row_rejected": 75,
+    "mismatches": 75,
+    "numeric_rejections": 75
+  },
+  "first_mismatches": [
+    {
+      "accession": "0001206774-26-000527",
+      "first_mismatch_source_ordinal": 1367,
+      "reported_voted": "453000",
+      "split_sum": "906000"
+    }
+  ],
+  "identity_witnesses": [
+    {
+      "accession": "0001206774-26-000527",
+      "source_sha256": "bd180b85b2003cdbee25179171e027c60095e07db764e78927a964d40be85819",
+      "sec_header_cik": "0001075065",
+      "cover_cik_as_filed": "0001075065",
+      "archive_cik": "0001075065",
+      "leading_zero_normalized": false
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "integrity_and_foreign_keys": "pass"
+}

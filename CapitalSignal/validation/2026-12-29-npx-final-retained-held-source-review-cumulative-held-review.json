@@ -1,0 +1,730 @@
+{
+  "scope": "Held-source review only; no new canonical or annual admissions and no hosted acceptance. Prior cohort totals not counted twice.",
+  "prior_cumulative_git": "a87adc37e2c9d7be3a564cb9482d563f6b90457a",
+  "prior_cumulative_sha256": "f78696e39c78604462a6f840edabc04cf7ef876b11a38014112832eef991aec3",
+  "prior_holds": 419,
+  "prior_reviewed": 403,
+  "prior_shared_reviewed": 402,
+  "prior_isolated_reviewed": 1,
+  "main_commit": "c3838378a7292d0dc7cbce213b89cb015b2cbbbb",
+  "registry_git": "4f7505a4f1f00024fb367b9cb803d58314078b6c",
+  "archive_git": "041483502f27589d177fced2dcc0d177727a933e",
+  "archive_sha256": "86f8e6b64331eeeb01750b7cb9211797fb611ab23af56bd1dc2b4e952a503f61",
+  "archive_bytes": 17690091,
+  "all_archive_records": 197381,
+  "shared_calendar_known": 12280,
+  "isolated_known": 30,
+  "known": 12310,
+  "candidate_accessions": 12306,
+  "late_reviewed_not_integrated": 4,
+  "loaded": 11887,
+  "as_filed_proposals": 20762267,
+  "annual_gated_all_cycle_proposals": 8056120,
+  "holds": 419,
+  "baseline": {
+    "filings": 107,
+    "proposals": 619817,
+    "splits": 660390,
+    "source_holds": 3
+  },
+  "frozen_release_slice": {
+    "proposals": 205,
+    "cusips": 187,
+    "admitted": 0
+  },
+  "retained_manifest_sha256": "55a488c730ee6485f29df86be17049f6c31ea3d9420884bdc353026485ba6f20",
+  "new_distinct": 16,
+  "new_counts": {
+    "rows": 1323293,
+    "splits": 1331256,
+    "conflicts": 47821,
+    "field_rejections": 0,
+    "strict_pass": 1275472
+  },
+  "new_metrics": {
+    "numeric_mismatch": 47821,
+    "reconciled": 1227579,
+    "zero_voted": 21329,
+    "unresolved_direction": 10067,
+    "missing_vote_detail": 16497
+  },
+  "new_forms": {
+    "N-PX/A": 4,
+    "N-PX": 12
+  },
+  "new_reporting_periods": {
+    "2026-06-30": 15,
+    "2025-06-30": 1
+  },
+  "cumulative_reviewed": 419,
+  "cumulative_shared_reviewed": 418,
+  "cumulative_isolated_reviewed": 1,
+  "cumulative_unreviewed": 0,
+  "cumulative_review_counts": {
+    "rows": 4452732,
+    "splits": 4713877,
+    "conflicts": 100621,
+    "field_rejections": 92
+  },
+  "not_reviewed_accessions": [],
+  "cohorts": [
+    {
+      "cohort": "c01",
+      "accession": "0001445546-26-006379",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/1510337/0001445546-26-006379.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "2b250ed2f7fa96b901f913bfddf6a6abe7e30a6ac6717776d886a99f4ad6b6ec",
+      "raw_bytes": 25587212,
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "review_sha256": "b5b8b10df02380c10f28956eef3459d637cd67424dece87298cecb6bf65b31df",
+      "independent_sha256": "7c31cecac62de4ffe1bdf218e72d1040ed45ea0f7f995c9face10af9a3b6240c",
+      "sqlite_sha256": "719d56f1e722c6ead266eff1f6035112f8583fa09ed6cee91e8347d4d2e34654",
+      "sqlite_bytes": 35536896,
+      "first_mismatches": [
+        {
+          "accession": "0001445546-26-006379",
+          "first_mismatch_source_ordinal": 1,
+          "reported_voted": "194353.000000",
+          "split_sum": "0"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 0,
+          "strict_row_pass_only": 0,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 0,
+          "strict_row_pass_only": 0,
+          "admitted": 0
+        }
+      },
+      "rows": 28267,
+      "splits": 28267,
+      "conflicts": 23473,
+      "field_rejections": 0,
+      "strict_pass": 4794
+    },
+    {
+      "cohort": "c02",
+      "accession": "0001193125-26-368283",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368283.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "78a226978be7560c789c8fb917e203afb5435830ce8450983249a5e33cd7ae9e",
+      "raw_bytes": 36191265,
+      "asset_sha256": "96dbf33fba890c47d754a2c241121b40f77460abd73cefd9105a99def6b9e7ce",
+      "review_sha256": "2fe344423cedd273d53b76651a32b1eecce4852515bf4975fa31254f4d25b3d8",
+      "independent_sha256": "9911f3adc4041f629449baec5baafb8fdad8d39b2bf0acc5757290c246d33c42",
+      "sqlite_sha256": "7f28d9455e29b6828bb6a01ee6ac642b03391407af4eccad79b86281aea7d9fd",
+      "sqlite_bytes": 41570304,
+      "first_mismatches": [
+        {
+          "accession": "0001193125-26-368283",
+          "first_mismatch_source_ordinal": 76,
+          "reported_voted": "634",
+          "split_sum": "1268"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 64,
+          "strict_row_pass_only": 64,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 12,
+          "strict_row_pass_only": 12,
+          "admitted": 0
+        }
+      },
+      "rows": 38726,
+      "splits": 39142,
+      "conflicts": 231,
+      "field_rejections": 0,
+      "strict_pass": 38495
+    },
+    {
+      "cohort": "c03",
+      "accession": "0001445546-26-006376",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/1552740/0001445546-26-006376.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "a80d5052d947a2349437284b8b85757d10884036a36afa62d7d269debf4154f8",
+      "raw_bytes": 36416657,
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "review_sha256": "1b02c860780d637813b4110c963e948b68fd762f1cd0a6e487229c491f0952ce",
+      "independent_sha256": "66f78028db108de9913b0895d00cf8b3b6b24d52dfd83b3c326fd20c37a7052b",
+      "sqlite_sha256": "175aaf850cfb0ca384c671f51bddc96d6cf1d540ec865b09e6fdcea1d211e33f",
+      "sqlite_bytes": 50110464,
+      "first_mismatches": [
+        {
+          "accession": "0001445546-26-006376",
+          "first_mismatch_source_ordinal": 25,
+          "reported_voted": "1071370.000000",
+          "split_sum": "0"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 128,
+          "strict_row_pass_only": 64,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 12,
+          "strict_row_pass_only": 12,
+          "admitted": 0
+        }
+      },
+      "rows": 39391,
+      "splits": 39391,
+      "conflicts": 23300,
+      "field_rejections": 0,
+      "strict_pass": 16091
+    },
+    {
+      "cohort": "c04",
+      "accession": "0001206774-26-000527",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/1075065/0001206774-26-000527.txt",
+      "reporting_cycle": "2025-06-30",
+      "raw_sha256": "bd180b85b2003cdbee25179171e027c60095e07db764e78927a964d40be85819",
+      "raw_bytes": 40404482,
+      "asset_sha256": "f17d842bc72e005a0e44cc883d7ef16cd5510670d93093f8eb963c288aedaf10",
+      "review_sha256": "781a702841eff8ac7fe462608bc2bc0fb63d21db600729bf9ba82f04c7ed3d60",
+      "independent_sha256": "87d32a644ea444b73e27c5008003450b2dfdb8edd61620ef378bff9f45d13340",
+      "sqlite_sha256": "5a6dbbe690ad2eba6fdfcab0575dc329729eff7074eb7db608ef212019998060",
+      "sqlite_bytes": 56135680,
+      "first_mismatches": [
+        {
+          "accession": "0001206774-26-000527",
+          "first_mismatch_source_ordinal": 1367,
+          "reported_voted": "453000",
+          "split_sum": "906000"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 19,
+          "strict_row_pass_only": 19,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 22,
+          "strict_row_pass_only": 22,
+          "admitted": 0
+        }
+      },
+      "rows": 50830,
+      "splits": 50911,
+      "conflicts": 75,
+      "field_rejections": 0,
+      "strict_pass": 50755
+    },
+    {
+      "cohort": "c05",
+      "accession": "0001206774-26-000526",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/1075065/0001206774-26-000526.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "6e4c1057ede8689e347d74c6d8382a3841d4387e5f0eaaed304ac13d98d3a953",
+      "raw_bytes": 42049850,
+      "asset_sha256": "f17d842bc72e005a0e44cc883d7ef16cd5510670d93093f8eb963c288aedaf10",
+      "review_sha256": "20f0973d2b86396cdef7ef3d84309056265a0919fea4a7370cc733cbdc83cfe5",
+      "independent_sha256": "b3429b3beb771cdc78af2ca73bfbce64df230d141522e7c4a39d8ddbe1a47dcc",
+      "sqlite_sha256": "947c668adbeb36bb9f3de053f3492b0ba60f5997c33058c65cf318836c513ac0",
+      "sqlite_bytes": 58499072,
+      "first_mismatches": [
+        {
+          "accession": "0001206774-26-000526",
+          "first_mismatch_source_ordinal": 475,
+          "reported_voted": "19200",
+          "split_sum": "38400"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 16,
+          "strict_row_pass_only": 16,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 24,
+          "strict_row_pass_only": 24,
+          "admitted": 0
+        }
+      },
+      "rows": 52719,
+      "splits": 52794,
+      "conflicts": 72,
+      "field_rejections": 0,
+      "strict_pass": 52647
+    },
+    {
+      "cohort": "c06",
+      "accession": "0001438934-26-001931",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/933691/0001438934-26-001931.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "49a230ff104f47eb679541d371217126c60bc88baf765fd9c9edc2b5a9f3873e",
+      "raw_bytes": 45939674,
+      "asset_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "review_sha256": "999ab6dde5d022a5c03bf9a0c8ff779498b0ee1e10d50089a019e0a78af459a1",
+      "independent_sha256": "b59b03f0b497a284596e8305322bfab8960a408ef1620646aeadd100dfcc0969",
+      "sqlite_sha256": "bbac2b695df1e04ea77c5683de2b201a04d5756be9a00f0b958019cb6b4dc587",
+      "sqlite_bytes": 64045056,
+      "first_mismatches": [
+        {
+          "accession": "0001438934-26-001931",
+          "first_mismatch_source_ordinal": 15198,
+          "reported_voted": "1419735",
+          "split_sum": "3785950"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 240,
+          "strict_row_pass_only": 240,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 120,
+          "strict_row_pass_only": 120,
+          "admitted": 0
+        }
+      },
+      "rows": 56352,
+      "splits": 54637,
+      "conflicts": 3,
+      "field_rejections": 0,
+      "strict_pass": 56349
+    },
+    {
+      "cohort": "c07",
+      "accession": "0001133228-26-011306",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/1688680/0001133228-26-011306.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "1bcc1dc9a89fc11e6303dafa7e6b93918017e033ed08d174726b5b33a32c0f8a",
+      "raw_bytes": 52528382,
+      "asset_sha256": "2c3b9f1c5b9c7f305a34df039c243e46401992ad708ea3ee7313ea0a416b94ab",
+      "review_sha256": "9d6a91486ce7d8befd884cd73f0c21d38cbf62851f3ec3812502ca1c1e03d39e",
+      "independent_sha256": "1c21165e5b87ccfe89cb56417091f941a28949d14f670d4fbd42ebaf232c2857",
+      "sqlite_sha256": "360166148543acb271d3a62fb63ed3ae7d9cfb85e9cb4aae87f9afb9784abd8c",
+      "sqlite_bytes": 73437184,
+      "first_mismatches": [
+        {
+          "accession": "0001133228-26-011306",
+          "first_mismatch_source_ordinal": 5269,
+          "reported_voted": "27770",
+          "split_sum": "55540"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 48,
+          "strict_row_pass_only": 48,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 36,
+          "strict_row_pass_only": 36,
+          "admitted": 0
+        }
+      },
+      "rows": 67029,
+      "splits": 65039,
+      "conflicts": 21,
+      "field_rejections": 0,
+      "strict_pass": 67008
+    },
+    {
+      "cohort": "c08",
+      "accession": "0001104659-26-102078",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/52848/0001104659-26-102078.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "317ed714cf6d9afe5266777e45b0e5cae0b1e3677054658c57a8eac2e67cfa92",
+      "raw_bytes": 59134479,
+      "asset_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "review_sha256": "7fe2e76e6501a44594319cb01dc900c42a704c108dc3d961575a9cb075ae6b55",
+      "independent_sha256": "7d592e1eb0b4ac52e016dbd3a02af33afc8397a0032069e08d83ddb39fb4bdda",
+      "sqlite_sha256": "d4a422e369270a756b89d5ad8899511d0b409a44552d263dd2399613c0b0070c",
+      "sqlite_bytes": 80707584,
+      "first_mismatches": [
+        {
+          "accession": "0001104659-26-102078",
+          "first_mismatch_source_ordinal": 54492,
+          "reported_voted": "2.000000",
+          "split_sum": "3.000000"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 81,
+          "strict_row_pass_only": 81,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 61,
+          "strict_row_pass_only": 61,
+          "admitted": 0
+        }
+      },
+      "rows": 67745,
+      "splits": 94518,
+      "conflicts": 7,
+      "field_rejections": 0,
+      "strict_pass": 67738
+    },
+    {
+      "cohort": "c09",
+      "accession": "0001193125-26-359442",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/1217286/0001193125-26-359442.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "039cc16a4306dfc647145f8d610d28f49e0a232a37b98c9ed4e3c3a92fb492c0",
+      "raw_bytes": 59410699,
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "review_sha256": "31cd192c4794b9a048d9edda24d027e8f21ffda82599c673b16191700163f71a",
+      "independent_sha256": "8765ed6bfed90ba511536e235152a28a33067e4c2cd98adc3e2b5cbc3f525527",
+      "sqlite_sha256": "e406b16c1955e68163f32597fc9026e4bfb3f0fd87dfb9bae3c4cfcd79e4840b",
+      "sqlite_bytes": 70889472,
+      "first_mismatches": [
+        {
+          "accession": "0001193125-26-359442",
+          "first_mismatch_source_ordinal": 812,
+          "reported_voted": "3328",
+          "split_sum": "13312"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 208,
+          "strict_row_pass_only": 208,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 108,
+          "strict_row_pass_only": 108,
+          "admitted": 0
+        }
+      },
+      "rows": 70644,
+      "splits": 70773,
+      "conflicts": 115,
+      "field_rejections": 0,
+      "strict_pass": 70529
+    },
+    {
+      "cohort": "c10",
+      "accession": "0001104659-26-101180",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/1995745/0001104659-26-101180.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "0eed2b9e7891f4c06531014931581311f3bc4ffc2b842037fab8a1209d9829f1",
+      "raw_bytes": 61328764,
+      "asset_sha256": "96dbf33fba890c47d754a2c241121b40f77460abd73cefd9105a99def6b9e7ce",
+      "review_sha256": "72f730726b5d823d2ab7831b4b4063e924964b6b736f0f2112f8daf3e581e0b8",
+      "independent_sha256": "20f26bf465561af6eab12ab1e2d51eeebc7d794e9bcdde6464c5b1488523c87a",
+      "sqlite_sha256": "e0c485811be7dc7def4a12faada74c616a688743499b60ff168b138c167bd761",
+      "sqlite_bytes": 82526208,
+      "first_mismatches": [
+        {
+          "accession": "0001104659-26-101180",
+          "first_mismatch_source_ordinal": 4120,
+          "reported_voted": "18935",
+          "split_sum": "50494"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 80,
+          "strict_row_pass_only": 80,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 12,
+          "strict_row_pass_only": 12,
+          "admitted": 0
+        }
+      },
+      "rows": 73803,
+      "splits": 73803,
+      "conflicts": 3,
+      "field_rejections": 0,
+      "strict_pass": 73800
+    },
+    {
+      "cohort": "c11",
+      "accession": "0001193125-26-355053",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/1567101/0001193125-26-355053.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "516b4a40ac99967e839a5b5dba7cc2147a96f624fee29156b85ff03ce9925fc5",
+      "raw_bytes": 79449704,
+      "asset_sha256": "d0205b190880d625fde0e8bc6a4a7061abcf925adf2952dc3abb17fb1b86a3bf",
+      "review_sha256": "1a589407c46fae7029cf6248e67d8aca5a9bc8b67efd86e32fbf3a860e785a33",
+      "independent_sha256": "27e0035b27b4bf778b1c9cf4020afcc7ae69e642a8d6312b1850d8853f617358",
+      "sqlite_sha256": "7157e47d3b8ef7aabadf7059e70dfb68310d0ea1e65537b8978d5d046776710a",
+      "sqlite_bytes": 94912512,
+      "first_mismatches": [
+        {
+          "accession": "0001193125-26-355053",
+          "first_mismatch_source_ordinal": 795,
+          "reported_voted": "384468",
+          "split_sum": "768936"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 32,
+          "strict_row_pass_only": 32,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 36,
+          "strict_row_pass_only": 36,
+          "admitted": 0
+        }
+      },
+      "rows": 86562,
+      "splits": 87913,
+      "conflicts": 55,
+      "field_rejections": 0,
+      "strict_pass": 86507
+    },
+    {
+      "cohort": "c12",
+      "accession": "0001193125-26-368290",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368290.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "d7fe991fae1e6fa9c31462a04370b9df746c09999af099d691ea7e65bbaad097",
+      "raw_bytes": 92850166,
+      "asset_sha256": "96dbf33fba890c47d754a2c241121b40f77460abd73cefd9105a99def6b9e7ce",
+      "review_sha256": "e8648c39f06d6470bc016fda355d5bafd5ad1406d95c416d98b4edcc05dcca61",
+      "independent_sha256": "4f5dc3c8ddb02dca499700e426dbf5ca113a9f99876879950a3fae7faa227411",
+      "sqlite_sha256": "d065349f78352087298dfaa07701f7d5b5eeb915f7af3622f15b8e21a2375e3c",
+      "sqlite_bytes": 108683264,
+      "first_mismatches": [
+        {
+          "accession": "0001193125-26-368290",
+          "first_mismatch_source_ordinal": 1060,
+          "reported_voted": "650544",
+          "split_sum": "1301088"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 96,
+          "strict_row_pass_only": 96,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 48,
+          "strict_row_pass_only": 48,
+          "admitted": 0
+        }
+      },
+      "rows": 99853,
+      "splits": 100259,
+      "conflicts": 311,
+      "field_rejections": 0,
+      "strict_pass": 99542
+    },
+    {
+      "cohort": "c13",
+      "accession": "0001135428-26-000141",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/939934/0001135428-26-000141.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "dc4f1c7e9d8b7abbd3bc9327dbe50120a29867db71f6280a03d4a49b419507ab",
+      "raw_bytes": 94385902,
+      "asset_sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f",
+      "review_sha256": "73d13aceec343f1993cdeb1d1a53e29d65cba13f1edb8b269f590e760a54c10b",
+      "independent_sha256": "4ca4990bcff77c41b5267c33bd2fb3d15d1977b80b2f11a35d3fc11a3905ff8a",
+      "sqlite_sha256": "dc6ac4c7395147de7df8fb65fc8cedd59e8adbd55e4af18dcd11cfc062c9466b",
+      "sqlite_bytes": 129830912,
+      "first_mismatches": [
+        {
+          "accession": "0001135428-26-000141",
+          "first_mismatch_source_ordinal": 31974,
+          "reported_voted": "23394.66",
+          "split_sum": "23394"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 128,
+          "strict_row_pass_only": 128,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 60,
+          "strict_row_pass_only": 60,
+          "admitted": 0
+        }
+      },
+      "rows": 123615,
+      "splits": 126502,
+      "conflicts": 33,
+      "field_rejections": 0,
+      "strict_pass": 123582
+    },
+    {
+      "cohort": "c14",
+      "accession": "0001193125-26-368284",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/914036/0001193125-26-368284.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "b4d28adb56359929515eb95d8d45649a4023b069ef89b0795c18db9869035e7d",
+      "raw_bytes": 94418434,
+      "asset_sha256": "96dbf33fba890c47d754a2c241121b40f77460abd73cefd9105a99def6b9e7ce",
+      "review_sha256": "bda4d4f65f70b8e1f840e1eeb1bea8f0bef3b78797c1eb3fc6806a0ef055f3a9",
+      "independent_sha256": "e4c9a8d9c5d1d5a78533bde340575739dfb2350d13870a0829c2a103f8caccc9",
+      "sqlite_sha256": "3dc4460ca027d4cb74142c9d35bb7ace845aeab8fc58f916ccc95149b0fa4e18",
+      "sqlite_bytes": 112226304,
+      "first_mismatches": [
+        {
+          "accession": "0001193125-26-368284",
+          "first_mismatch_source_ordinal": 2770,
+          "reported_voted": "2852539",
+          "split_sum": "5705078"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 176,
+          "strict_row_pass_only": 176,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 48,
+          "strict_row_pass_only": 48,
+          "admitted": 0
+        }
+      },
+      "rows": 99983,
+      "splits": 100101,
+      "conflicts": 87,
+      "field_rejections": 0,
+      "strict_pass": 99896
+    },
+    {
+      "cohort": "c15",
+      "accession": "0001135428-26-000181",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/1432353/0001135428-26-000181.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "d831954a6df057b474480710aa1918c26d5ca3d4412e1cf6687bda965ec75156",
+      "raw_bytes": 103673487,
+      "asset_sha256": "7099e712af0ea39fe717e808829f489a511965b79de760601c20637d97383035",
+      "review_sha256": "98fe15623e89e2cdff0275e48fb95c8cea157c69c9be95ccee9f01a35d577f3a",
+      "independent_sha256": "314b167d9458262d0dfc8cdcca140808346720b88215d7d046e42576745bfa86",
+      "sqlite_sha256": "6cf5d00331bd42264d5c5efc23773f11f8ce15a2ee724bacae4e97e332f9cdc0",
+      "sqlite_bytes": 143388672,
+      "first_mismatches": [
+        {
+          "accession": "0001135428-26-000181",
+          "first_mismatch_source_ordinal": 8672,
+          "reported_voted": "514884",
+          "split_sum": "473648"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 416,
+          "strict_row_pass_only": 416,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 192,
+          "strict_row_pass_only": 192,
+          "admitted": 0
+        }
+      },
+      "rows": 136025,
+      "splits": 136025,
+      "conflicts": 32,
+      "field_rejections": 0,
+      "strict_pass": 135993
+    },
+    {
+      "cohort": "c16",
+      "accession": "0001438934-26-001930",
+      "form": "N-PX",
+      "source": "https://www.sec.gov/Archives/edgar/data/933691/0001438934-26-001930.txt",
+      "reporting_cycle": "2026-06-30",
+      "raw_sha256": "53f049a5618cea8373cbce8ddb88ffd2cbe5559ffc3bee75a6e3cc65a76cb8ad",
+      "raw_bytes": 189708444,
+      "asset_sha256": "02d1622a64bb78f197eb4743f2ef30d924e83bf856e60bc93ee893cf436c3229",
+      "review_sha256": "920f74330eb9322e7d2491027c728f7d5c01622dd541765a443855027b91d366",
+      "independent_sha256": "dec790fa003ff6449f7bc8ee79ff39a9a28101bed427cbf7fb43c60938160f62",
+      "sqlite_sha256": "fdb7b5f3a4592bbe22d15e27bf7d3e9df4e4c5880583f74e0eab39fff9d185bb",
+      "sqlite_bytes": 270249984,
+      "first_mismatches": [
+        {
+          "accession": "0001438934-26-001930",
+          "first_mismatch_source_ordinal": 53598,
+          "reported_voted": "938532",
+          "split_sum": "1453737"
+        }
+      ],
+      "issuer_exact_cusip": {
+        "NVDA": {
+          "cusip": "67066G104",
+          "held_source_rows": 128,
+          "strict_row_pass_only": 128,
+          "admitted": 0
+        },
+        "KDP": {
+          "cusip": "49271V100",
+          "held_source_rows": 108,
+          "strict_row_pass_only": 108,
+          "admitted": 0
+        }
+      },
+      "rows": 231749,
+      "splits": 211181,
+      "conflicts": 3,
+      "field_rejections": 0,
+      "strict_pass": 231746
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0
+}
