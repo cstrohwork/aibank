@@ -1,11 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from hashlib import sha256
+import os
 from pathlib import Path
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from switch_ownership_checkpoint import switch_checkpoint
@@ -86,3 +88,59 @@ class SQLiteOwnershipSwitchTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertRegex(str(errors[0]), "active ownership checkpoint differs")
         self.assertEqual(active.resolve(), next_)
+
+    def test_snapshot_path_change_during_switch_restores_the_prior_pointer(self):
+        for domain, other in (("firm", "fund"), ("fund", "firm")):
+            with self.subTest(domain=domain):
+                prior, old_pin = self.fixture(domain + "-old", domain, "prior")
+                candidate, new_pin = self.fixture(domain + "-new", domain, "next")
+                replacement, _ = self.fixture(domain + "-other", other, "other")
+                active = self.root / (domain + "-active")
+                active.symlink_to(prior)
+                replace = Path.replace
+
+                def swap_candidate(source, dest):
+                    if replacement.exists():
+                        replace(replacement, candidate)
+                    return replace(source, dest)
+
+                with patch.object(Path, "replace", swap_candidate):
+                    with self.assertRaisesRegex(ValueError, "checkpoint changed"):
+                        switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain=domain)
+                self.assertEqual(active.resolve(), prior)
+                self.assertEqual(self.digest(active), old_pin)
+
+    def test_directory_sync_failure_restores_or_reports_uncertain_recovery(self):
+        for domain in ("firm", "fund"):
+            for persistent in (False, True):
+                with self.subTest(domain=domain, persistent=persistent):
+                    suffix = f"{domain}-{persistent}"
+                    prior, old_pin = self.fixture("old-" + suffix, domain, "prior")
+                    candidate, new_pin = self.fixture("new-" + suffix, domain, "next")
+                    active = self.root / ("active-" + suffix)
+                    active.symlink_to(prior)
+                    sync = os.fsync
+                    failures = iter((True, persistent))
+
+                    def fail_on_sync(fd):
+                        if next(failures):
+                            raise OSError("directory sync fault")
+                        sync(fd)
+
+                    with patch.object(os, "fsync", side_effect=fail_on_sync) as sync_mock:
+                        message = "recovery uncertain" if persistent else "directory sync fault"
+                        with self.assertRaisesRegex(OSError, message):
+                            switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain=domain)
+                        self.assertEqual(sync_mock.call_count, 2)
+                    self.assertEqual(active.resolve(), prior)
+                    self.assertEqual(self.digest(active), old_pin)
+
+    def test_group_writable_release_directory_is_rejected(self):
+        prior, old_pin = self.fixture("before", "firm", "prior")
+        candidate, new_pin = self.fixture("candidate", "firm", "next")
+        active = self.root / "active"
+        active.symlink_to(prior)
+        self.root.chmod(0o770)
+        with self.assertRaisesRegex(ValueError, "exclusive release-writer access"):
+            switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain="firm")
+        self.assertEqual(active.resolve(), prior)

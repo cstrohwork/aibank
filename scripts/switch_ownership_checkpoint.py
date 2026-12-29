@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Switch an existing local ownership database pointer between reviewed files."""
+"""Switch an existing local ownership database pointer between reviewed files.
+
+SQLite switches require finalized files in release-writer-owned directories.
+All publishers of a pointer and its checkpoints must use the same writer lease.
+After process interruption, verify the observed live path and digest before retrying.
+"""
 import argparse
 from contextlib import closing, contextmanager
 import fcntl
@@ -9,7 +14,24 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+from stat import S_ISREG, S_IWGRP, S_IWOTH
 from tempfile import TemporaryDirectory
+
+
+def file_version(info):
+    if not S_ISREG(info.st_mode):
+        raise ValueError("SQLite ownership checkpoint must be a regular file")
+    return info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns, info.st_mtime_ns
+
+
+def verify_sqlite_path(path, version):
+    if file_version(path.lstat()) != version:
+        raise ValueError("SQLite ownership checkpoint changed after it was opened")
+    for suffix in ("-wal", "-journal"):
+        sidecar = path.with_name(path.name + suffix)
+        if sidecar.exists() or sidecar.is_symlink():
+            raise ValueError("SQLite ownership checkpoint has a transaction sidecar")
+
 
 @contextmanager
 def pinned_checkpoint(path, sqlite_domain):
@@ -17,25 +39,61 @@ def pinned_checkpoint(path, sqlite_domain):
         from ownership_store import candidate_digest, open_store
 
         with open_store(path, read_only=True) as db:
-            yield candidate_digest(db)
+            yield candidate_digest(db), None
         return
 
-    sidecars = tuple(path.with_name(path.name + suffix) for suffix in ("-wal", "-journal"))
-    if any(sidecar.exists() for sidecar in sidecars):
-        raise ValueError("SQLite ownership checkpoint has a transaction sidecar")
-
-    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        try:
-            db.execute("BEGIN")
-            if db.execute("SELECT domain FROM generation LIMIT 2").fetchall() != [(sqlite_domain,)]:
-                raise ValueError("SQLite ownership checkpoint has a different or ambiguous domain")
-        except sqlite3.DatabaseError as error:
-            raise ValueError("invalid SQLite ownership checkpoint") from error
-        with path.open("rb") as file:
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as file:
+        version = file_version(os.fstat(file.fileno()))
+        verify_sqlite_path(path, version)
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+            try:
+                db.execute("BEGIN")
+                if db.execute("SELECT domain FROM generation LIMIT 2").fetchall() != [(sqlite_domain,)]:
+                    raise ValueError("SQLite ownership checkpoint has a different or ambiguous domain")
+            except sqlite3.DatabaseError as error:
+                raise ValueError("invalid SQLite ownership checkpoint") from error
+            verify_sqlite_path(path, version)
             digest = file_digest(file, "sha256").hexdigest()
-        if any(sidecar.exists() for sidecar in sidecars):
-            raise ValueError("SQLite ownership checkpoint has a transaction sidecar")
-        yield digest
+            verify_sqlite_path(path, version)
+            yield digest, version
+
+
+def replace_pointer(active, target, expected_link):
+    with TemporaryDirectory(prefix=".ownership-switch-", dir=active.parent) as temporary:
+        next_link = Path(temporary) / "next"
+        next_link.symlink_to(target)
+        if active.readlink() != expected_link:
+            raise ValueError("ownership pointer changed during switch")
+        next_link.replace(active)
+    dir_fd = os.open(active.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
+
+
+def verify_pointer(active, link, path, version):
+    if active.readlink() != link or active.resolve(strict=True) != path:
+        raise ValueError("ownership pointer differs from the verified checkpoint")
+    verify_sqlite_path(path, version)
+
+
+def switch_sqlite_pointer(active, previous_link, previous, prior_version,
+                          next_link, candidate, candidate_version):
+    verify_pointer(active, previous_link, previous, prior_version)
+    verify_sqlite_path(candidate, candidate_version)
+    try:
+        replace_pointer(active, next_link, previous_link)
+        verify_pointer(active, next_link, candidate, candidate_version)
+    except (OSError, ValueError):
+        try:
+            if active.readlink() == next_link:
+                verify_sqlite_path(previous, prior_version)
+                replace_pointer(active, previous_link, next_link)
+            verify_pointer(active, previous_link, previous, prior_version)
+        except (OSError, ValueError) as recovery_error:
+            raise OSError("SQLite switch recovery uncertain; verify the active pointer and digest") from recovery_error
+        raise
 
 
 def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sqlite_domain=None):
@@ -54,25 +112,28 @@ def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sql
         candidate = destination.resolve(strict=True)
         if not previous.is_file() or not candidate.is_file():
             raise ValueError("both ownership checkpoints must be existing files")
-        with pinned_checkpoint(previous, sqlite_domain) as prior_digest, \
-                pinned_checkpoint(candidate, sqlite_domain) as candidate_digest:
+        if sqlite_domain:
+            for directory in {active.parent, previous.parent, candidate.parent}:
+                info = directory.stat()
+                if info.st_uid != os.geteuid() or info.st_mode & (S_IWGRP | S_IWOTH):
+                    raise ValueError("SQLite ownership directories require exclusive release-writer access")
+        with pinned_checkpoint(previous, sqlite_domain) as prior, pinned_checkpoint(candidate, sqlite_domain) as new:
+            prior_digest, prior_version = prior
+            candidate_digest, candidate_version = new
             if prior_digest != expected_sha:
                 raise ValueError("active ownership checkpoint differs from the expected digest")
             if candidate_digest != destination_sha:
                 raise ValueError("replacement ownership checkpoint differs from the reviewed digest")
             changed = previous != candidate
             if changed:
-                with TemporaryDirectory(prefix=".ownership-switch-", dir=active.parent) as temporary:
-                    next_link = Path(temporary) / "next"
-                    next_link.symlink_to(os.path.relpath(candidate, active.parent))
-                    if active.readlink() != previous_link:
-                        raise ValueError("ownership pointer changed during switch")
-                    next_link.replace(active)
-                dir_fd = os.open(active.parent, os.O_RDONLY | os.O_DIRECTORY)
-                try:
-                    os.fsync(dir_fd)
-                finally:
-                    os.close(dir_fd)
+                next_link = Path(os.path.relpath(candidate, active.parent))
+                if sqlite_domain:
+                    switch_sqlite_pointer(active, previous_link, previous, prior_version,
+                                          next_link, candidate, candidate_version)
+                else:
+                    replace_pointer(active, next_link, previous_link)
+            elif sqlite_domain:
+                verify_pointer(active, previous_link, previous, prior_version)
         return {
             "changed": changed,
             "previous": {"path": str(previous), "sha256": expected_sha},
