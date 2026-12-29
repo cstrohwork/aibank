@@ -1,0 +1,96 @@
+{
+  "alternate_equity_denominator": 2,
+  "authenticated_receipts_sha256": {
+    "2026-12-29-us-fy-current-original-scope56-": "21f557cd0a2660b03757bc373c54ea804dcf4fdea1c410651b167d73c494e5f8",
+    "2026-12-29-us-instant-scope57-": "408084d331bd60f3a134ecbb6cbdbd6a0b5f0267c5c9b8f47a7deb11b1266a57"
+  },
+  "canonical_admitted": 0,
+  "catalog": {
+    "changes": "10000 * (current signed annual margin - prior signed annual margin), revenue > 0",
+    "operands": {
+      "asset_turnover": [
+        "revenue",
+        "assets"
+      ],
+      "operating_cash_flow_to_average_assets": [
+        "operating_cash_flow",
+        "assets"
+      ],
+      "return_on_average_assets": [
+        "net_income",
+        "assets"
+      ],
+      "return_on_average_stockholders_equity": [
+        "net_income",
+        "equity"
+      ]
+    },
+    "precision": "Decimal 34 significant digits, half even; no annualization",
+    "returns": "Signed annual flow / arithmetic mean of strictly positive opening and closing balances",
+    "scope": "One 10-K vintage per issuer, consolidated, retrospective at official filing date. No point-in-time backfill.",
+    "share_basis": "As filed only. No price, class or split match. No valuation or forward inference.",
+    "version": "cs227-returns-1.0.0"
+  },
+  "counts": {
+    "blocked": 11,
+    "mapped": 55,
+    "nulls": 8,
+    "numeric": 14
+  },
+  "fact_columns": [
+    "cik",
+    "metric",
+    "taxonomy",
+    "tag",
+    "unit",
+    "start_date",
+    "end_date",
+    "filed",
+    "accession",
+    "form",
+    "fiscal_year",
+    "fiscal_period",
+    "frame",
+    "value",
+    "source_url"
+  ],
+  "independent_review": "pending",
+  "lease": [
+    8193835935,
+    8193836392,
+    8193836950
+  ],
+  "ledger": [
+    "83d62e986f16be912fdd83bace214cab2656d328",
+    "4c1f26f6d24d1eab944c910a616c1c27f982fd061e7a81d6e45fe936a1ba79db"
+  ],
+  "metric_denominator": 22,
+  "observation_denominator": 64,
+  "panels": [
+    {
+      "bytes": 39896,
+      "git_blob": "443de579a63459ec67960f588a68306ae3760ba7",
+      "path": "2026-12-29-us-returns-scope58-0001090872.json",
+      "sha256": "1785be2d82be8f6c2f562debda56371c4afc308e9dce346956324c8594d7f7e8"
+    },
+    {
+      "bytes": 31903,
+      "git_blob": "1b270474efd2724b5793d0df3d68a4534627064b",
+      "path": "2026-12-29-us-returns-scope58-0000356037.json",
+      "sha256": "66d9398bdb2b3cb53c81cdfe03d60c626775b33459393f84f855c15eea8ff895"
+    }
+  ],
+  "parent": "bb3f4ac956a0a11b743ea7011666ea7e39f68c29",
+  "producer_git_blobs": {
+    "6fa4fa6405a6ffefe6b027f1f71441bc44b76523": "fe9193ca50595f4d92bb308643b7f9b614dc6ecb",
+    "9fc8d71bc489ed27369e9370f82ba0c884c91739": "9695026ab1c2b0fc12e259d93bd4f21c33508e2d"
+  },
+  "production_rows": 0,
+  "registry": "ccdc94bfb8ba42554e366690545735d62c8fe03a",
+  "schema_version": 1,
+  "scope_remaining": 0,
+  "shard_sha256": "ac447111765019e3b11ed54016aa70c7a89a0d1d6ebd19d0912e0c2caa193de1",
+  "source_cache_commit": "bd10b4d7f3c49802578bc91b79818fafb7e97119",
+  "source_cache_tree": "b5457adbec3a48f4549bc3f2c39a6ebd20a67135",
+  "validation": "parameter equality only, no SQL execution or admission"
+}
