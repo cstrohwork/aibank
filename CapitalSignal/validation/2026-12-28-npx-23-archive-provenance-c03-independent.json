@@ -1,0 +1,83 @@
+{
+  "scope": "Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and required-field/placeholder checks and Decimal mismatch recomputation. No canonical admission.",
+  "sqlite_sha256": "7e8d05816e839f28c9f7b5b2773655b70c9732646e4a2ad352845a75bae4ff6c",
+  "sqlite_bytes": 54992896,
+  "raw_source_bytes": 41111862,
+  "filings": 4,
+  "exact_matches": {
+    "review_topics": 50518,
+    "review_series": 44717,
+    "review_manager_tokens": 11073,
+    "strict_row_pass": 49562,
+    "review_rows": 49860,
+    "review_splits": 51237,
+    "raw_direct_fields": 432154,
+    "raw_split_fields": 153711,
+    "strict_row_rejected": 298,
+    "mismatches": 298,
+    "numeric_rejections": 298
+  },
+  "first_mismatches": [
+    {
+      "accession": "0001104659-26-103361",
+      "first_mismatch_source_ordinal": 6704,
+      "reported_voted": "0",
+      "split_sum": "14882"
+    },
+    {
+      "accession": "0001318757-26-000009",
+      "first_mismatch_source_ordinal": 943,
+      "reported_voted": "51754.27",
+      "split_sum": "51754.270000000004"
+    },
+    {
+      "accession": "0001398344-26-015730",
+      "first_mismatch_source_ordinal": 127,
+      "reported_voted": "2534",
+      "split_sum": "7602"
+    },
+    {
+      "accession": "0002085853-26-001161",
+      "first_mismatch_source_ordinal": 11,
+      "reported_voted": "14",
+      "split_sum": "141"
+    }
+  ],
+  "identity_witnesses": [
+    {
+      "accession": "0001104659-26-103361",
+      "source_sha256": "754cdd4651272b6830c39684c2115655b2768ee7d4b9419a4a125df2eeeb1ff0",
+      "sec_header_cik": "0001580353",
+      "cover_cik_as_filed": "0001580353",
+      "archive_cik": "0001580353",
+      "leading_zero_normalized": false
+    },
+    {
+      "accession": "0001318757-26-000009",
+      "source_sha256": "e21baf9b2b389023ce3fb1a5e0e16b5829dc6e8ed28113f1ae9f9dc25ffdcd3c",
+      "sec_header_cik": "0001318757",
+      "cover_cik_as_filed": "0001318757",
+      "archive_cik": "0001318757",
+      "leading_zero_normalized": false
+    },
+    {
+      "accession": "0001398344-26-015730",
+      "source_sha256": "ea8efda9e4c62b75c44b06fae277e747495a093199dd5e76ac69fa348f0b8ccd",
+      "sec_header_cik": "0000702435",
+      "cover_cik_as_filed": "0000702435",
+      "archive_cik": "0000702435",
+      "leading_zero_normalized": false
+    },
+    {
+      "accession": "0002085853-26-001161",
+      "source_sha256": "cce9f54d3231038e71ccde3e67dc1f2df7f36d38246b6a0a264aad5c0cba1e53",
+      "sec_header_cik": "0002055492",
+      "cover_cik_as_filed": "0002055492",
+      "archive_cik": "0002055492",
+      "leading_zero_normalized": false
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "integrity_and_foreign_keys": "pass"
+}

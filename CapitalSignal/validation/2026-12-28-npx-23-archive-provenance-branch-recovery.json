@@ -1,0 +1,17 @@
+{
+  "scope": "Repair only the owner-assigned isolated branch ref; no production or other branch writes.",
+  "branch": "p3b/npx-bulk-release-20261227",
+  "branch_history_url": "https://github.com/cstrohwork/aibank/commits/p3b/npx-bulk-release-20261227/",
+  "observed_ref_before": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+  "observed_ref_before_connector_and_browser_history": true,
+  "prior_verified_successor": "be9440c3f9743abcbc6565ea1d0a12ac484b2e23",
+  "exact_comparison": {"merge_base": "9b20c6f15e733a1937cf622640e16d2adabbc974", "ahead_by": 75, "behind_by": 0},
+  "partition_workflow_blob_at_both_commits": "8dea655f0e6c93df41ff5629884f5099733f10c1",
+  "recovery": "Fast-forward exact expected initial SHA to prior verified successor; no force or new branch. Update response success followed by direct connector ref resolution and independent browser history.",
+  "observed_ref_after": "be9440c3f9743abcbc6565ea1d0a12ac484b2e23",
+  "observed_ref_after_connector_and_browser_history": true,
+  "push_runs_returned_after_repair": 0,
+  "dispatch_runs_returned_after_repair": 0,
+  "cause": "Underlying reason for prior ref regression not established; do not infer a successful ref move from detached commit reads.",
+  "prevention": "At each resume compare exact expected successor and named ref through connector and browser history if inconsistent. Require fast-forward ancestry, exact expected SHA, unchanged protected scope and no live competing run; no force. Read back named ref (not just commit) after update and include in handoff."
+}

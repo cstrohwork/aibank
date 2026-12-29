@@ -219,7 +219,7 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
     if baseline_hc_only:
         assert len(eligible)==1 and baseline_hc_source(eligible[0][0])
     elif exact_held_accession is not None:
-        assert len(eligible)==1 and exact_held_source(eligible[0][0],exact_held_accession) and eligible[0][0]['raw_bytes']<=MAX_TOTAL_RAW
+        assert len(eligible)==1 and exact_held_source(eligible[0][0],exact_held_accession) and eligible[0][0]['raw_bytes']<=HC_RAW_BYTES
     else:
         eligible,deferred=bounded_original_selection(eligible,max_original=max_original)
         skipped+=deferred

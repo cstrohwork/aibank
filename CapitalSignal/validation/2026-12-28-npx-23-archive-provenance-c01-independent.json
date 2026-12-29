@@ -1,0 +1,69 @@
+{
+  "scope": "Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and required-field/placeholder checks and Decimal mismatch recomputation. No canonical admission.",
+  "sqlite_sha256": "1238b778bccb1e9403cb10dfa681cfd54f250028a9d96c34ebdc58f9cc0d76ce",
+  "sqlite_bytes": 13606912,
+  "raw_source_bytes": 10026703,
+  "filings": 3,
+  "exact_matches": {
+    "review_topics": 13342,
+    "review_series": 11941,
+    "review_manager_tokens": 0,
+    "strict_row_pass": 12678,
+    "review_rows": 12697,
+    "review_splits": 12710,
+    "raw_direct_fields": 112537,
+    "raw_split_fields": 38130,
+    "strict_row_rejected": 19,
+    "mismatches": 19,
+    "numeric_rejections": 19
+  },
+  "first_mismatches": [
+    {
+      "accession": "0001172661-26-003721",
+      "first_mismatch_source_ordinal": 9,
+      "reported_voted": "5871869",
+      "split_sum": "152799"
+    },
+    {
+      "accession": "0001193125-26-351589",
+      "first_mismatch_source_ordinal": 81,
+      "reported_voted": "501",
+      "split_sum": "1002"
+    },
+    {
+      "accession": "0001580642-26-007805",
+      "first_mismatch_source_ordinal": 964,
+      "reported_voted": "28659",
+      "split_sum": "85977"
+    }
+  ],
+  "identity_witnesses": [
+    {
+      "accession": "0001172661-26-003721",
+      "source_sha256": "b2e9463df58a6c1c1ed59411f9419b803abe754a67a8494f6c9a3fe1eddc26f4",
+      "sec_header_cik": "0001508097",
+      "cover_cik_as_filed": "0001508097",
+      "archive_cik": "0001508097",
+      "leading_zero_normalized": false
+    },
+    {
+      "accession": "0001193125-26-351589",
+      "source_sha256": "31de6ce3474e7558801999b0f4cc5ca5201ec55ce937a892db1e3ba4c6485a46",
+      "sec_header_cik": "0001277303",
+      "cover_cik_as_filed": "0001277303",
+      "archive_cik": "0001277303",
+      "leading_zero_normalized": false
+    },
+    {
+      "accession": "0001580642-26-007805",
+      "source_sha256": "fb15969f22fd94371747810487af12384b490845dd3c0cea92dbfd5dfc6c917c",
+      "sec_header_cik": "0001420040",
+      "cover_cik_as_filed": "0001420040",
+      "archive_cik": "0001420040",
+      "leading_zero_normalized": false
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "integrity_and_foreign_keys": "pass"
+}
