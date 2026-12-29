@@ -23,6 +23,12 @@ def cv(value):
     if isinstance(value,Decimal):return format(value,"f")
     return value
 
+def fund_source_matches(source, registrant, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}"
+    compact = accession.replace("-", "")
+    return source in (f"{directory}/{accession}.txt", f"{directory}/{compact}/primary_doc.xml")
+
+
 def load_archive(work,period,cutoff):
     files=sorted(ROOT.glob("13f/*.json.gz"))+sorted(ROOT.glob("funds/*.json.gz"))
     tracked=subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD","--",str(ROOT)]).decode().splitlines()
@@ -65,13 +71,16 @@ def load_archive(work,period,cutoff):
             reporter=reg if family=="firm" else fund_identity(doc,reg)
             name=doc.get("manager_name" if family=="firm" else "fund_name")
             source=doc["source"]
-            if not re.fullmatch(SEC,source):raise ValueError("missing public source or reporter")
             if family=="fund":
+                if not fund_source_matches(source, reg, accession):
+                    raise ValueError("fund source URL does not match registrant and accession")
                 # Identity can be observable even when the period or holdings are not eligible.
                 write("market_fund_identity_context", [accession, reporter, reg, report, filed,
                       doc.get("accepted_at") or None, source, source_digest])
                 context["off_period" if identity_only else "selected_period"]+=1
                 identity_recorded = True
+            elif not re.fullmatch(SEC,source):
+                raise ValueError("missing public source or reporter")
             if identity_only:
                 continue
             if not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
@@ -127,11 +136,18 @@ def materialize(db,work,receipt):
         report_date DATE NOT NULL, filing_date DATE NOT NULL, accepted_at VARCHAR,
         source_url VARCHAR NOT NULL, normalized_sha256 VARCHAR NOT NULL
     )""")
+    db.execute("CREATE TABLE market_fund_identity_holds (reporter_id VARCHAR PRIMARY KEY)")
     context_marker = "/* market fund identity context */"
+    hold_marker = "/* market fund identity holds */"
     revision_sql = revision_query()
     schema = pathlib.Path(__file__).with_name("ownership_store.sql").read_text()
-    if schema.count(context_marker) != 1 or revision_sql.count(context_marker) != 1:
-        raise RuntimeError("fund identity context is disconnected from diagnostics or revision selection")
+    if schema.count(context_marker) != 1 or revision_sql.count(context_marker) != 1 or revision_sql.count(hold_marker) != 1:
+        raise RuntimeError("fund identity evidence is disconnected from diagnostics or revision selection")
+    revision_sql = revision_sql.replace(
+        hold_marker,
+        "WHEN family = 'fund' AND reporter_id IN (SELECT reporter_id FROM market_fund_identity_holds) "
+        "THEN 'unverified_fund_identity_context'",
+    )
     schema = schema.replace("/* ownership revision query */", revision_sql).replace(
         context_marker,
         "UNION ALL SELECT accession, reporter_id, registrant_id FROM market_fund_identity_context",
@@ -143,7 +159,6 @@ def materialize(db,work,receipt):
         copy_sql(db,table,work/(table+".csv"))
         (work/(table+".csv")).unlink()
     rejected_reporters = sorted({row["reporter_id"] for row in receipt["fund_identity_rejections"]})
-    db.execute("CREATE TABLE market_fund_identity_holds (reporter_id VARCHAR PRIMARY KEY)")
     if rejected_reporters:
         db.executemany("INSERT INTO market_fund_identity_holds VALUES (?)", [(x,) for x in rejected_reporters])
     context = receipt["fund_identity_context"]
@@ -167,15 +182,10 @@ def materialize(db,work,receipt):
     for lane in ["firm","fund"]:
         eligible="h.quantity_unit = 'SH' AND h.option_side IS NULL" if lane=="firm" else "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"
         role="13f_manager" if lane=="firm" else "fund"
-        identity_hold = (
-            "WHEN f.reporter_id IN (SELECT reporter_id FROM market_fund_identity_holds) "
-            "THEN 'unverified_fund_identity_context'" if lane == "fund" else ""
-        )
         base=f"""SELECT '{lane}' AS lane,h.security_id,h.reported_issuer AS issuer_name,f.reporter_id,e.reported_name AS reporter_name,
              h.quantity,h.value_usd,h.accession,h.source_row,f.filing_date,f.source_url,f.report_date AS report_period,
              f.revision,{("upper(trim(h.reported_class))" if lane=="firm" else "NULL")} AS share_class,
              CASE WHEN r.status IS NULL THEN 'unresolved_revision' WHEN r.status <> 'effective' THEN r.status
-             {identity_hold}
              WHEN h.security_id IS NULL THEN 'unresolved_security_identifier'
              WHEN NOT coalesce(({eligible}),false) THEN 'ineligible_instrument'
              WHEN NOT coalesce(h.quantity>0 AND h.value_usd>=0,false) THEN 'ineligible_quantity_or_value'

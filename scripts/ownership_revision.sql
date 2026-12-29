@@ -38,5 +38,6 @@ SELECT accession, reporter_id, family, report_date,
          WHEN baseline IS NULL THEN 'missing_baseline'
          WHEN ambiguous THEN 'ambiguous_revision'
          WHEN sequence < baseline THEN 'superseded'
+         /* market fund identity holds */
          ELSE 'effective' END AS status
 FROM chain

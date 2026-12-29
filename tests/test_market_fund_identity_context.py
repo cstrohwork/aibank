@@ -120,7 +120,8 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                                     day=date(2026, 10, 22), registrant="0001750821")
             source = archive / "funds" / f"{rejected}.json.gz"
             malformed = json.loads(gzip.decompress(source.read_bytes()))
-            malformed["source"] = "https://www.sec.gov/Archives/"
+            # Same legal registrant and a structurally valid URL, but a different filing accession.
+            malformed["source"] = "https://www.sec.gov/Archives/edgar/data/1750821/0001750821-26-000009.txt"
             source.write_bytes(gzip.compress(json.dumps(malformed).encode(), mtime=0))
             tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
             for cutoff in (date(2026, 10, 21), date(2026, 10, 22)):
@@ -136,6 +137,13 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                         "SELECT accession FROM market_positions WHERE lane='fund' ORDER BY accession"
                     ).fetchall(), [(control,)] if affected else [(held,), (control,)])
                     self.assertEqual(receipt["outcomes_fund"].get("unverified_fund_identity_context", 0), int(affected))
+                    self.assertEqual(db.execute(
+                        "SELECT status FROM ownership_revision_status WHERE accession=?", [held]
+                    ).fetchone(), ("unverified_fund_identity_context" if affected else "effective",))
+                    self.assertEqual(db.execute(
+                        "SELECT accession FROM effective_fund_holdings ORDER BY accession"
+                    ).fetchall(), [(control,)] if affected else [(held,), (control,)])
+                    self.assertEqual(db.execute("SELECT count(*) FROM fund_holdings").fetchone(), (2,))
                     self.assertEqual(receipt["fund_identity_context"]["conflicted_reporters"], 0)
                 if affected:
                     [record] = json.loads((workspace / "fund-identity-rejections.json").read_bytes())
@@ -177,3 +185,13 @@ class MarketFundIdentityContextTests(unittest.TestCase):
             with patch.object(market, "ROOT", archive), patch.object(subprocess, "check_output", return_value=tracked):
                 with self.assertRaisesRegex(RuntimeError, "duplicate accession paths"):
                     market.load_archive(root, PERIOD, date(2026, 12, 28))
+
+    def test_fund_locator_binds_the_legal_cik_and_accession(self):
+        registrant = "cik:0000002230"
+        accession = "0001104659-26-120570"
+        root = "https://www.sec.gov/Archives/edgar/data"
+        for path in ("2230/0001104659-26-120570.txt", "2230/000110465926120570/primary_doc.xml"):
+            self.assertTrue(market.fund_source_matches(f"{root}/{path}", registrant, accession))
+        for path in ("2230/0001104659-26-120571.txt", "18748/0001104659-26-120570.txt",
+                     "2230/000110465926120571/primary_doc.xml", "2230/000110465926120570/"):
+            self.assertFalse(market.fund_source_matches(f"{root}/{path}", registrant, accession))
