@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   index:
     runs-on: ubuntu-latest
@@ -12,36 +13,40 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [firm, fund]
+        include:
+          - domain: firm
+            source: 13f
+          - domain: fund
+            source: funds
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/index_us_ownership_snapshot.py
+            /scripts/
+            /tests/test_reconcile_us_snapshot.py
+            /CapitalSignal/data/history/normalized/${{ matrix.source }}/
             /tests/test_us_ownership_snapshot.py
             /CapitalSignal/data/ownership_market/manifest.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check isolation and index one published domain
-        env:
-          DOMAIN: ${{ matrix.domain }}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52558474500
+          name: us-${{ matrix.domain }}-candidate-1
+          path: ${{ matrix.domain }}
+      - name: Verify existing snapshot and reconcile amendments
         run: |
           set -euo pipefail
-          python -m unittest discover -s tests -p test_us_ownership_snapshot.py
+          python -m unittest discover -s tests
           python -m pip install --only-binary=:all: --retries 2 duckdb==1.4.3
-          tag=$(jq -er .tag CapitalSignal/data/ownership_market/manifest.json)
-          [[ "$tag" =~ ^ownership-market-[0-9]{8}-[a-f0-9]{16}$ ]]
-          file="ownership-$DOMAIN.parquet"
-          curl --fail --location --retry 3 --max-time 240 --proto '=https' -o "$file" "https://github.com/cstrohwork/aibank/releases/download/$tag/$file"
-          python scripts/index_us_ownership_snapshot.py "$DOMAIN"
+          python scripts/reconcile_us_snapshot.py ${{ matrix.domain }} CapitalSignal/data/history/normalized/${{ matrix.source }}
       - uses: actions/upload-artifact@v4
         with:
-          name: us-${{ matrix.domain }}-candidate-${{ github.run_attempt }}
-          path: |
-            ${{ matrix.domain }}/${{ matrix.domain }}.sqlite
-            ${{ matrix.domain }}/receipt.json
+          name: us-${{ matrix.domain }}-audit-${{ github.run_attempt }}
+          path: ${{ matrix.domain }}/audit.json
           if-no-files-found: error
           retention-days: 5
