@@ -1,0 +1,69 @@
+{
+  "canonical_admitted": 0,
+  "catalog": {
+    "expectations": "Exact-end after vintage and concept resolution. Preserve raw rows. Never substitute an older, cover, alternate or weighted-average row for a hold.",
+    "formula": "First numerator less second if specified, divided by exact positive common shares outstanding at same fiscal close.",
+    "numerators": {
+      "cash_and_equivalents_per_close_share": [
+        "cash_and_equivalents"
+      ],
+      "stockholders_equity_per_close_share": [
+        "equity"
+      ],
+      "working_capital_per_close_share": [
+        "current_assets",
+        "current_liabilities"
+      ]
+    },
+    "precision": "Decimal 34 significant digits, half even. Retain numerator sign.",
+    "scope": "As filed USD. Stockholders equity is not adjusted for preferred claims. No price, split adjustment, valuation or interperiod comparison.",
+    "version": "cs227-close-1.0.0",
+    "vintage": "Single 10-K as of official filing date. Cover shares apply only to their distinct date."
+  },
+  "counts": {
+    "alternate": 2,
+    "held": 2,
+    "instant_cases": 22,
+    "nulls": 6,
+    "numeric": 6,
+    "older": 44
+  },
+  "independent_review": "pending",
+  "lease": [
+    8195520882,
+    8195521260,
+    8195521662
+  ],
+  "main": "43c737d47b0748dedf802dccf5557e22d250623c",
+  "metric_denominator": 12,
+  "panels": [
+    {
+      "bytes": 34132,
+      "git_blob": "48f40283397d5e2edf18a755ca229dd89c366520",
+      "path": "2026-12-29-us-close-scope59-0001090872.json",
+      "sha256": "dbe7222e68a27253908750e01d150cb42d105bf27ea05b5a0b0ae0d2891c5aa1"
+    },
+    {
+      "bytes": 30610,
+      "git_blob": "7d3b6476f6ece0704b1380bb80563eee950ee7f3",
+      "path": "2026-12-29-us-close-scope59-0000356037.json",
+      "sha256": "4c91f5c308c6415763b7e2bb020fd361da4047c563bfc7f22ad56149689b9cc8"
+    }
+  ],
+  "parent": "054bb3daac98b31953b55be297b7fe0ef19a969e",
+  "producer_git_blobs": {
+    "6fa4fa6405a6ffefe6b027f1f71441bc44b76523": "fe9193ca50595f4d92bb308643b7f9b614dc6ecb",
+    "9fc8d71bc489ed27369e9370f82ba0c884c91739": "9695026ab1c2b0fc12e259d93bd4f21c33508e2d"
+  },
+  "production_rows": 0,
+  "raw_denominator": 68,
+  "receipt_sha256": {
+    "2026-12-29-us-instant-scope57-": "408084d331bd60f3a134ecbb6cbdbd6a0b5f0267c5c9b8f47a7deb11b1266a57",
+    "2026-12-29-us-returns-scope58-": "a818fbfe04b3221ed870b5e3bb196cd1c8dd6a0e07bc4e6b0f42c2478881d694"
+  },
+  "registry": "a3eac47b596fc0e1ce02fe2d4d13abfea18d7257",
+  "schema_version": 1,
+  "scope_remaining": 0,
+  "source_cache_commit": "bd10b4d7f3c49802578bc91b79818fafb7e97119",
+  "validation": "Expected vectors only. No SQL or serving execution."
+}
