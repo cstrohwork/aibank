@@ -48,6 +48,7 @@ def load_archive(work,period,cutoff):
         identity_only = False
         identity_recorded = False
         selected_filing = False
+        amendment_accession_conflict = False
         archive = source_digest = reporter = report = filed = source = revision = family = form = None
         expected="firm" if path.parent.name=="13f" else "fund"
         try:
@@ -56,9 +57,13 @@ def load_archive(work,period,cutoff):
             if expected == "fund":
                 source_digest = hashlib.sha256(raw).hexdigest()
             doc=json.loads(raw,parse_float=Decimal)
-            accession=doc["accession"];form=doc["form"]
-            if path.name!=accession+".json.gz" or not ACC.fullmatch(accession) or accession in seen:raise ValueError("invalid or duplicate accession")
+            if not isinstance(doc, dict):
+                raise ValueError("normalized filing must be an object")
+            accession=doc.get("accession");form=doc["form"]
             family="firm" if form in ("13F-HR","13F-HR/A") else "fund" if form in ("NPORT-P","NPORT-P/A") else None
+            if not isinstance(accession, str) or not ACC.fullmatch(accession) or path.name != accession + ".json.gz" or accession in seen:
+                amendment_accession_conflict = form in ("13F-HR/A", "NPORT-P/A")
+                raise ValueError("invalid or duplicate accession")
             if family != expected:raise ValueError("form/archive mismatch")
             report=dt.date.fromisoformat(doc["report_date"]); filed=dt.date.fromisoformat(doc["filing_date"])
             if report!=period or filed>cutoff:
@@ -104,13 +109,14 @@ def load_archive(work,period,cutoff):
             unknown_firm_amendment_clock = (
                 family == "firm" and form == "13F-HR/A" and filed is None and (report is None or report == period)
             )
-            if selected_filing or unknown_firm_amendment_clock:
-                if unknown_firm_amendment_clock:
-                    reporter = cik_id(doc.get("manager_cik"))
+            if amendment_accession_conflict or selected_filing or unknown_firm_amendment_clock:
+                if amendment_accession_conflict or unknown_firm_amendment_clock:
                     revision = revision_kind(doc)
+                if unknown_firm_amendment_clock and not amendment_accession_conflict:
+                    reporter = cik_id(doc.get("manager_cik"))
                     source = doc.get("source")
                 claimed_date = doc.get("filing_date")
-                rejected_revisions.append({
+                rejection = {
                     "accession": path.name.removesuffix(".json.gz"),
                     "archive_path": str(path),
                     "archive_sha256": hashlib.sha256(archive).hexdigest(),
@@ -122,10 +128,18 @@ def load_archive(work,period,cutoff):
                     "report_date": report.isoformat() if report else None,
                     "filing_date": filed.isoformat() if filed else None,
                     "source_filing_date": claimed_date if isinstance(claimed_date, str) else None,
-                    "accepted_at": doc.get("accepted_at"),
+                    "accepted_at": None if amendment_accession_conflict else doc.get("accepted_at"),
                     "source_url": source if isinstance(source, str) else None,
                     "reason": reason,
-                })
+                }
+                if amendment_accession_conflict:
+                    # A mismatched accession cannot establish the amendment's scope or clock.
+                    rejection["accession_conflict"] = True
+                    rejection["claimed_accession"] = accession if isinstance(accession, str) else None
+                    for key in ("report_date", "accepted_at"):
+                        value = doc.get(key)
+                        rejection[f"source_{key}"] = value if isinstance(value, str) else None
+                rejected_revisions.append(rejection)
             if expected == "fund" and not identity_recorded and (filed is None or filed <= cutoff):
                 identity_rejections.append({
                     "accession": path.name.removesuffix(".json.gz"),
@@ -150,6 +164,8 @@ def load_archive(work,period,cutoff):
         (work / "fund-identity-rejections.json").write_bytes(jbytes(identity_rejections) + b"\n")
     if rejected_revisions:
         (work / "selected-revision-rejections.json").write_bytes(jbytes(rejected_revisions) + b"\n")
+    if any(item.get("accession_conflict") for item in rejected_revisions):
+        raise RuntimeError("amendment accession conflicts with the retained path; see private rejection receipt")
     if any(not item["reporter_id"] for item in identity_rejections):
         raise RuntimeError("rejected fund identity context has unknown reporter scope; see private rejection receipt")
     if any(item["filing_date"] is None for item in rejected_revisions):
