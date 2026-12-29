@@ -101,9 +101,20 @@ def vote_metrics(total, loaned, splits):
     total = quantity(total)
     loaned = quantity(loaned)
     detail = []
-    for s in splits:
-        amount = quantity(s.get("sharesVoted"))
+    splits = tuple(splits)
+    amounts = [quantity(s.get("sharesVoted")) for s in splits]
+    # Two additional explicit zero-vote literals are corroborated by complete
+    # source rows with zero parent and every split exactly zero. "DO NOT VOTE"
+    # alone can be an instruction rather than a result, so require those exact
+    # quantities. These aliases never establish eligible/non-voted shares and
+    # never classify a positive, missing, or mixed-quantity row as NOT_VOTED.
+    zero_only = (total is not None and Decimal(total) == 0 and bool(amounts)
+                 and all(a is not None and Decimal(a) == 0 for a in amounts))
+    for s, amount in zip(splits, amounts):
         category = normalized_direction(s.get("howVoted"))
+        if zero_only and " ".join((s.get("howVoted") or "").upper().split()) in {
+                "DO NOT VOTE", "NO SHARES VOTED"}:
+            category = "NOT_VOTED"
         if category == "NOT_VOTED" and (amount is None or Decimal(amount) != 0):
             # A positive/missing quantity in Item 1(k)'s voted-shares field
             # cannot be reinterpreted as a known non-voted share count.
