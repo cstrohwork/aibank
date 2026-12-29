@@ -1,0 +1,136 @@
+from contextlib import closing
+import csv
+from hashlib import sha256
+from http.client import HTTPConnection
+from io import StringIO
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from unittest import TestCase
+from urllib.parse import urlencode
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from serve_ownership_shadow import make_server
+from switch_ownership_checkpoint import switch_checkpoint
+
+
+class SQLiteOwnershipHTTPTests(TestCase):
+    def setUp(self):
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.directory = Path(work.name)
+
+    def checkpoint(self, name, domain, reporters, *, issuer="Reported Issuer"):
+        path = self.directory / (name + ".sqlite")
+        with closing(sqlite3.connect(path)) as db, db:
+            db.executescript("""
+                CREATE TABLE generation(domain TEXT, tag TEXT, period TEXT, source_sha256 TEXT);
+                CREATE TABLE positions(
+                    security_id TEXT, issuer_name TEXT, reporter_id TEXT, reporter_name TEXT,
+                    shares TEXT, value_usd TEXT, accession TEXT, source_row INTEGER,
+                    filing_date TEXT, source_url TEXT, report_period TEXT
+                );
+                CREATE UNIQUE INDEX source_key ON positions(accession,source_row);
+                CREATE INDEX by_security ON positions(security_id,reporter_id,accession,source_row);
+                CREATE INDEX by_reporter ON positions(reporter_id,security_id,accession,source_row);
+            """)
+            db.execute("INSERT INTO generation VALUES(?,?,?,?)", (domain, name, "2026-09-30", "0" * 64))
+            for index, reporter in enumerate(reporters, 1):
+                accession = f"{index:010d}-26-000001"
+                db.executemany("INSERT INTO positions VALUES(?,?,?,?,?,?,?,?,?,?,?)", [
+                    ("cusip:037833100", issuer, reporter, "Reporter", "15", "-8",
+                     accession, 1, "2026-11-01", "https://www.sec.gov/filing", "2026-09-30"),
+                    ("cusip:49271V100", "Keurig Dr Pepper", reporter, "Reporter", "420", "580",
+                     accession, 2, "2026-11-01", "https://www.sec.gov/filing", "2026-09-30"),
+                ])
+        return path, sha256(path.read_bytes()).hexdigest()
+
+    def http(self, active, domain, *approved):
+        server = make_server(active, set(approved), sqlite_domain=domain)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        def stop():
+            server.shutdown()
+            thread.join()
+            server.server_close()
+
+        self.addCleanup(stop)
+
+        def get(route="/ownership/v1/positions", **params):
+            path = route + ("?" + urlencode(params) if params else "")
+            with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=3)) as client:
+                client.request("GET", path)
+                res = client.getresponse()
+                raw = res.read()
+                return res.status, (json.loads(raw) if res.getheader("Content-Type") == "application/json" else raw), dict(res.getheaders())
+        return get
+
+    def test_firm_index_pagination_export_and_atomic_rollback(self):
+        reporters = ["cik:0000000123", "cik:0000000077"]
+        prior, digest = self.checkpoint("old", "firm", reporters, issuer="=label")
+        successor, next_digest = self.checkpoint("next", "firm", reporters)
+        active = self.directory / "active-firm"
+        active.symlink_to(prior.name)
+        get = self.http(active, "firm", digest, next_digest)
+        opts = dict(lane="firm", period="2026-09-30", cusip="037833100", limit=1)
+
+        self.assertEqual(get("/ownership/v1/ready")[1]["generation"], "old")
+        status, page, _ = get(**opts)
+        self.assertEqual(status, 200)
+        self.assertEqual(page["positions"][0]["reporter_id"], reporters[1])
+        self.assertEqual(page["database_sha256"], digest)
+        cont = dict(cursor=page["next"], database_sha256=digest)
+        self.assertIsNotNone(page["next"])
+        self.assertEqual(get(**opts, cursor=page["next"])[0], 400)
+        self.assertEqual(get(**(opts | {"cusip": "49271V100"}), **cont)[0], 400)
+        second = get(**opts, **cont)[1]
+        self.assertEqual(second["positions"][0]["reporter_id"], reporters[0])
+        self.assertIsNone(second["next"])
+
+        status, raw, headers = get("/ownership/v1/positions.csv", **opts)
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["X-Ownership-Next-Cursor"], page["next"])
+        self.assertEqual(headers["X-Ownership-Database-SHA256"], digest)
+        data = list(csv.DictReader(StringIO(raw.decode())))
+        self.assertEqual(data[0]["reported_issuer"], "'=label")
+        self.assertEqual(data[0]["value_usd"], "-8")
+
+        _, by_reporter, _ = get(lane="firm", period="2026-09-30", reporter=reporters[1], limit=1)
+        self.assertEqual(by_reporter["positions"], page["positions"])
+        _, reporter_next, _ = get(lane="firm", period="2026-09-30", reporter=reporters[1], limit=1,
+                                   cursor=by_reporter["next"], database_sha256=digest)
+        self.assertEqual(reporter_next["positions"][0]["security_id"], "cusip:49271V100")
+        self.assertEqual(get(**(opts | {"period": "2026-06-30"}))[0], 404)
+        self.assertEqual(get(**(opts | {"lane": "fund"}))[0], 400)
+
+        switch_checkpoint(active, successor, digest, next_digest, sqlite_domain="firm")
+        self.assertEqual(get(**opts, **cont)[0], 409)
+        self.assertEqual(get(**opts)[1]["database_sha256"], next_digest)
+        switch_checkpoint(active, prior, next_digest, digest, sqlite_domain="firm")
+        self.assertEqual(get(**opts, **cont)[1], second)
+
+    def test_fund_scope_and_wrong_or_modified_checkpoint_fail_closed(self):
+        fund, digest = self.checkpoint("fund", "fund", ["series:S000000001"])
+        other, other_digest = self.checkpoint("firm", "firm", ["cik:0000000123"])
+        mislabeled, mixed = self.checkpoint("mislabeled", "fund", ["cik:0000000123"])
+        active = self.directory / "active-fund"
+        active.symlink_to(fund.name)
+        get = self.http(active, "fund", digest, other_digest, mixed)
+        opts = dict(lane="fund", period="2026-09-30", cusip="49271V100")
+        self.assertEqual(get(**opts)[1]["positions"][0]["reporter_id"], "series:S000000001")
+        self.assertEqual(get(lane="fund", period="2026-09-30", reporter="cik:0000000123")[0], 400)
+        self.assertEqual(get(**(opts | {"limit": 251}))[0], 400)
+
+        with closing(sqlite3.connect(fund)) as db, db:
+            db.execute("UPDATE positions SET shares='421'")
+        self.assertEqual(get(**opts)[0], 503)
+        active.unlink()
+        active.symlink_to(other.name)
+        self.assertEqual(get(**opts)[0], 503)
+        active.unlink()
+        active.symlink_to(mislabeled.name)
+        self.assertEqual(get(**opts)[0], 503)
