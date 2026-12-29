@@ -1,0 +1,1106 @@
+{
+  "archive_member_pin": {
+    "bytes": 553093,
+    "git_blob": "eca47681daaaec0113060cbccb93db4fd1575091",
+    "sha256": "509973f3e7403e9d90e5e1577aceda57f6dd2895af65ac6882cb8cae8c4dd8d2"
+  },
+  "canonical_admitted": 0,
+  "catalog": {
+    "formulas": {
+      "reported_cfo_less_customer_card_funding_line_sensitivity": "reported_cfo - signed_customer_card_funding_change",
+      "reported_cfo_less_ppe_payments": "reported_cfo - ppe",
+      "reported_cfo_less_specified_capital_cash_payments": "reported_cfo - (ppe + software + intangible)",
+      "reported_consolidated_net_income_margin": "net_income / total_revenues",
+      "reported_consolidated_revenue_yoy": "total_current / total_prior - 1",
+      "specified_capital_cash_payments": "ppe + software + intangible"
+    },
+    "itic_growth": "current consolidated total revenues / prior same-duration consolidated total revenues - 1; current filing comparatives, no lookahead; denominator >0 and current >=0",
+    "itic_margin": "reported consolidated net income / reported consolidated total revenues; not parent EPS, cross-industry or operating margin claim",
+    "itic_revenue": "us-gaap:Revenues from displayed consolidated operations total, not contract-customer revenue subset; includes premiums, fees, services and investment results; insurer-specific comparability",
+    "pays_definition": "reported CFO retained unmodified; signed customer-card funding line separate. Specified cash outflow sums use positive payment concepts; CFO less listed payments or funding line are arithmetic sensitivities, NOT comprehensive FCF, unrestricted/distributable cash or valuation inputs",
+    "prohibitions": "no generic contract revenue substitution, no FCF multiples, no TTM annualization, no estimates, no forecast, no admission",
+    "scope": "same original statement context only; no promotion of earlier mixed-vintage metrics",
+    "source_type": "actual_reported_source_not_estimate",
+    "version": "cs227-us-statement-semantic-scope54-1.0.0"
+  },
+  "derived_rows": [
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "ppe + software + intangible",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "specified_capital_cash_payments",
+      "operand_ids": {
+        "intangible": "afbf682787de8be48cf218c052a9d5a8587b773cdd72ccf94711e3187c7706e6",
+        "ppe": "b06a3ecc927b4f3ed6eede49b4da690c710157490b324ee8dae4f8d9c6acd2ef",
+        "software": "fb8d9bafe775f7c98d5c763af4ef2b5ac7de02227e3efb7d2e58de4f5a786333"
+      },
+      "period_end": "2026-09-30",
+      "period_start": "2026-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "4523863"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - ppe",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_ppe_payments",
+      "operand_ids": {
+        "cfo": "3ffb9039dd2375637b64b434d27e73ee0ac3a213d3a255076db695e8bbf6b261",
+        "ppe": "b06a3ecc927b4f3ed6eede49b4da690c710157490b324ee8dae4f8d9c6acd2ef"
+      },
+      "period_end": "2026-09-30",
+      "period_start": "2026-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "82406561"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - (ppe + software + intangible)",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_specified_capital_cash_payments",
+      "operand_ids": {
+        "cfo": "3ffb9039dd2375637b64b434d27e73ee0ac3a213d3a255076db695e8bbf6b261",
+        "intangible": "afbf682787de8be48cf218c052a9d5a8587b773cdd72ccf94711e3187c7706e6",
+        "ppe": "b06a3ecc927b4f3ed6eede49b4da690c710157490b324ee8dae4f8d9c6acd2ef",
+        "software": "fb8d9bafe775f7c98d5c763af4ef2b5ac7de02227e3efb7d2e58de4f5a786333"
+      },
+      "period_end": "2026-09-30",
+      "period_start": "2026-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "78307568"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - signed_customer_card_funding_change",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_customer_card_funding_line_sensitivity",
+      "operand_ids": {
+        "cfo": "3ffb9039dd2375637b64b434d27e73ee0ac3a213d3a255076db695e8bbf6b261",
+        "funding": "1390381f73581c17575ec25c5e7588e1c519657c647f7f1156712ebb89065f99"
+      },
+      "period_end": "2026-09-30",
+      "period_start": "2026-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "25201619"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "ppe + software + intangible",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "specified_capital_cash_payments",
+      "operand_ids": {
+        "intangible": "c39f23e6f4bf333b25d6faba64862d1188df3ff37ee5f0a3bb37c7195ac87aad",
+        "ppe": "a78032b3a028692e026b7b9acdbe11f58afe241a80138e776cb7fd11769527cc",
+        "software": "841b2947c145b333d00570052dc1c5b1ccc2d7e57849a9b59ed6f28b2d9ad276"
+      },
+      "period_end": "2025-09-30",
+      "period_start": "2025-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "6436339"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - ppe",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_ppe_payments",
+      "operand_ids": {
+        "cfo": "53e6b740b303d427bddf34c41d41d6a6bb95171a794fef48441822fb4ae598c3",
+        "ppe": "a78032b3a028692e026b7b9acdbe11f58afe241a80138e776cb7fd11769527cc"
+      },
+      "period_end": "2025-09-30",
+      "period_start": "2025-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "3741702"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - (ppe + software + intangible)",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_specified_capital_cash_payments",
+      "operand_ids": {
+        "cfo": "53e6b740b303d427bddf34c41d41d6a6bb95171a794fef48441822fb4ae598c3",
+        "intangible": "c39f23e6f4bf333b25d6faba64862d1188df3ff37ee5f0a3bb37c7195ac87aad",
+        "ppe": "a78032b3a028692e026b7b9acdbe11f58afe241a80138e776cb7fd11769527cc",
+        "software": "841b2947c145b333d00570052dc1c5b1ccc2d7e57849a9b59ed6f28b2d9ad276"
+      },
+      "period_end": "2025-09-30",
+      "period_start": "2025-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "-2076168"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001496443",
+      "currency": "USD",
+      "formula": "reported_cfo - signed_customer_card_funding_change",
+      "formula_version": "cs227-us-statement-semantic-scope54-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_cfo_less_customer_card_funding_line_sensitivity",
+      "operand_ids": {
+        "cfo": "53e6b740b303d427bddf34c41d41d6a6bb95171a794fef48441822fb4ae598c3",
+        "funding": "4004a92b71d33b6047bfc0e0fc289c4b3c3ebec0732a21306316e55e5c296660"
+      },
+      "period_end": "2025-09-30",
+      "period_start": "2025-01-01",
+      "period_type": "nine_month_ytd",
+      "source_accession": "0001683168-26-008453",
+      "source_filing_date": "2026-11-10",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "5327552"
+    }
+  ],
+  "independent_review": "pending",
+  "prior_held_slots": [
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "34534017388547656b348ee64a323d1d29946d18726f16156a4cb544311b83ca",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 8.292980307731405,
+      "slot": "quarterly:operating_cash_flow",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "43c1797463d9b2c3d06c1c480d4ffe54d466dc4e5ea19e270a4a6acdbbac3fef",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "e90169535d4ab8280e50f042c63c9876462bf912c57b7aeebf794c869ac7d417"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "5687b459320f997bb70d6391b54c6f57e9956400aab5014e8b54327a014f6412",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": -0.8783325543042094,
+      "slot": "quarterly:capital_expenditure",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "5eadcd14e568dfc503656e558f3e6de17408b0b1cceda1bec9ed39013551b04e",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "fdc703fca8c03995c76eaa68ef817d7d4b2cf0e7599ca7e7ad41646add083d1e"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "980a0172c3eb135b26e3fc0b985bded87a3430cfa2e68b5d4966642e332dc8e2",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 0.054182759470786435,
+      "slot": "quarterly:depreciation_amortization",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "d5078d9a1c461c213b910d8c32be73048afc42862683c6d6b2434b689121aa72",
+        "f5b11b5e0bbba7791340e9ecc5a46e51fb8f0b8aec095bfb4d1a7778f4678928"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "cabbefa061206268b0da295d41284973ae2313211c2cc6506e4b8004072ec06b",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 130922127,
+      "slot": "ttm:operating_cash_flow",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "43c1797463d9b2c3d06c1c480d4ffe54d466dc4e5ea19e270a4a6acdbbac3fef",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "e90169535d4ab8280e50f042c63c9876462bf912c57b7aeebf794c869ac7d417"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "7f28e58f4cc1d185609d1d238e312c926ede70f80e71bf19619603ce95ad0351",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 1015449,
+      "slot": "ttm:capital_expenditure",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "5eadcd14e568dfc503656e558f3e6de17408b0b1cceda1bec9ed39013551b04e",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "fdc703fca8c03995c76eaa68ef817d7d4b2cf0e7599ca7e7ad41646add083d1e"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "af9520634cec53d5eb4654285cf8bf6ce478a92adc478dd3feda0216f638da4b",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 9492365,
+      "slot": "ttm:depreciation_amortization",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "d5078d9a1c461c213b910d8c32be73048afc42862683c6d6b2434b689121aa72",
+        "f5b11b5e0bbba7791340e9ecc5a46e51fb8f0b8aec095bfb4d1a7778f4678928"
+      ],
+      "target_original_fact_count": 6,
+      "target_original_match_count": 6
+    },
+    {
+      "all_required_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021",
+        "0001683168-26-008453"
+      ],
+      "canonical_eligible": false,
+      "full_original_source_review_complete": false,
+      "prior_outer_row_sha256": "81e075ca334ed9f18dd2b713f5c0bfa0fd85c8a133482c7eff24e8ddb7500f52",
+      "remaining_accessions": [
+        "0001683168-25-005680",
+        "0001683168-25-008281",
+        "0001683168-26-002180",
+        "0001683168-26-006021"
+      ],
+      "review_candidate_status": "cache_corroborated_pending_original_review",
+      "review_candidate_value": 129906678,
+      "slot": "ttm:free_cash_flow",
+      "target_document_operands_exact": true,
+      "target_fact_ids": [
+        "352f5c4bc9efd2f31fcf97ed8f313ccf4d1ea4605324c2e25a46f72b771990eb",
+        "43c1797463d9b2c3d06c1c480d4ffe54d466dc4e5ea19e270a4a6acdbbac3fef",
+        "5eadcd14e568dfc503656e558f3e6de17408b0b1cceda1bec9ed39013551b04e",
+        "68d5fc029942ea67cdaf478e106d5569dc87076befa9f533054edd5dd32c148d",
+        "b561a0c627349daf948422cae35091ac70d80947d8a4a3f83f07b40b23b777f0",
+        "ba0c91f3622e94ca89e697b798f0574e98cadfe304f42f3fae04bb03e8b8214b",
+        "e90169535d4ab8280e50f042c63c9876462bf912c57b7aeebf794c869ac7d417",
+        "fdc703fca8c03995c76eaa68ef817d7d4b2cf0e7599ca7e7ad41646add083d1e"
+      ],
+      "target_original_fact_count": 8,
+      "target_original_match_count": 8
+    }
+  ],
+  "prior_outer_status_unchanged": true,
+  "prior_source_witness_pin": {
+    "bytes": 38891,
+    "git_blob": "0638d9b175d5d340bb64822ffe3a14b0b99c7fbd",
+    "sha256": "c31737fbfe9b8b45e842b996676b411fc0d7f4816f2e4b7cfe873fbc0016db20"
+  },
+  "schema_version": 1,
+  "scope_diagnostics": [],
+  "source": {
+    "acceptance_local_sec": "2026-11-10T07:53:01",
+    "acceptance_timezone_basis": "SEC header local Eastern; not official filing date",
+    "accession": "0001683168-26-008453",
+    "cik": "0001496443",
+    "filing_report_period": "2026-09-30",
+    "form": "10-Q",
+    "header_sha256": "77433dc6a285d2c9bfcf2d406b64105ee128fa1c5f6448376bf351d4bac5a4a3",
+    "official_filing_date": "2026-11-10",
+    "primary_document_bytes": 865658,
+    "primary_document_sha256": "421e9e29038dd5e6ec72899556ac6fc9b33e6e7aac5b9bb60fc9d680f1881fa7",
+    "primary_filename": "paysign_i10q-093026.htm",
+    "primary_locator_from_archived_filename": "https://www.sec.gov/Archives/edgar/data/1496443/000168316826008453/paysign_i10q-093026.htm",
+    "raw_bytes": 4900431,
+    "raw_sha256": "b80fa3af3292dab65338039931d37e4c4cded370da18a5c8a082af8c3945c084",
+    "submission_documents": 67
+  },
+  "source_facts": [
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "3ffb9039dd2375637b64b434d27e73ee0ac3a213d3a255076db695e8bbf6b261",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "82831431",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "51f740ca40ac9499f4c0d54b7f40a328e9ac91a0cd51e9de970e715af6c09a18",
+            "fact_id": "Fact000610",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "82831431",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "82,831,431",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000610",
+        "row_label": "Net cash provided by operating activities",
+        "row_serialized_sha256": "5455fc10abc5a2d83b8502be69edcaccfa40642acec7b97390fc70b75323c9f0",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": "43c1797463d9b2c3d06c1c480d4ffe54d466dc4e5ea19e270a4a6acdbbac3fef",
+      "prior_source_fact_reused": true,
+      "role": "reported_operating_cash_flow",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2026-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2026-01-01",
+        "tag": "NetCashProvidedByUsedInOperatingActivities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "82831431"
+      },
+      "status": "source_exact_for_review",
+      "value": "82831431"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "53e6b740b303d427bddf34c41d41d6a6bb95171a794fef48441822fb4ae598c3",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "4360171",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "0f8e760d064fbd2db18fb1e364f6d9c4c07c80bc3be83f425a7a3998a087f67f",
+            "fact_id": "Fact000611",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "4360171",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "4,360,171",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000611",
+        "row_label": "Net cash provided by operating activities",
+        "row_serialized_sha256": "5455fc10abc5a2d83b8502be69edcaccfa40642acec7b97390fc70b75323c9f0",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": "e90169535d4ab8280e50f042c63c9876462bf912c57b7aeebf794c869ac7d417",
+      "prior_source_fact_reused": true,
+      "role": "reported_operating_cash_flow",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2025-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2025-01-01",
+        "tag": "NetCashProvidedByUsedInOperatingActivities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "4360171"
+      },
+      "status": "source_exact_for_review",
+      "value": "4360171"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "1390381f73581c17575ec25c5e7588e1c519657c647f7f1156712ebb89065f99",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2
+        },
+        "expected_value": "57629812",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "7a3acc59580962bc6edbdf219e2851506bd5c70dc45ffcbc377ba36b64cc8b50",
+            "fact_id": "Fact000607",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "57629812",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "57,629,812",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          },
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "37511ccdd56b6a1f15b7b34561bf3a91b7f532c850bb1fb0513f09fde77e2e9d",
+            "fact_id": "Fact001127",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "57629812",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "57,629,812",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000607",
+        "row_label": "Customer card funding",
+        "row_serialized_sha256": "80bc8ead8f69c18ab90375c6cbc890eb26cc243db138015c0fbfec768e1498df",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_customer_card_funding_change",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2026-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2026-01-01",
+        "tag": "IncreaseDecreaseInContractWithCustomerLiability",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "57629812"
+      },
+      "status": "source_exact_for_review",
+      "value": "57629812"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "4004a92b71d33b6047bfc0e0fc289c4b3c3ebec0732a21306316e55e5c296660",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2
+        },
+        "expected_value": "-967381",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "998edb245f9207f14ac26f9ee34562714a06c74df9bfbeb78dc233b84471a301",
+            "fact_id": "Fact000608",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "-967381",
+            "scale": "0",
+            "sign": "-",
+            "source_lexical": "967,381",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          },
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "161b0fe9368d6df1de0e81b39cb12bb2ff4f7bfbf25c3b6dd554ccdb4533368c",
+            "fact_id": "Fact001129",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "-967381",
+            "scale": "0",
+            "sign": "-",
+            "source_lexical": "967,381",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000608",
+        "row_label": "Customer card funding",
+        "row_serialized_sha256": "80bc8ead8f69c18ab90375c6cbc890eb26cc243db138015c0fbfec768e1498df",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_customer_card_funding_change",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2025-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2025-01-01",
+        "tag": "IncreaseDecreaseInContractWithCustomerLiability",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "-967381"
+      },
+      "status": "source_exact_for_review",
+      "value": "-967381"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "b06a3ecc927b4f3ed6eede49b4da690c710157490b324ee8dae4f8d9c6acd2ef",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "424870",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "c6523689d36d1cb4d550e723f0b1c8ea7b875b82c45f383632beb20b4e37731a",
+            "fact_id": "Fact000616",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "424870",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "424,870",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000616",
+        "row_label": "Purchase of fixed assets",
+        "row_serialized_sha256": "fa7c542a949de368447c15ab24973c499bd4072654cd909b70fcc0b7fb42661d",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": "fdc703fca8c03995c76eaa68ef817d7d4b2cf0e7599ca7e7ad41646add083d1e",
+      "prior_source_fact_reused": true,
+      "role": "reported_ppe_purchase_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2026-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2026-01-01",
+        "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "424870"
+      },
+      "status": "source_exact_for_review",
+      "value": "424870"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "a78032b3a028692e026b7b9acdbe11f58afe241a80138e776cb7fd11769527cc",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "618469",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "70cea69515a9e820d792dbb0078d1d80ead9c9b8a158a5dad857f6a45defc01b",
+            "fact_id": "Fact000617",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "618469",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "618,469",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000617",
+        "row_label": "Purchase of fixed assets",
+        "row_serialized_sha256": "fa7c542a949de368447c15ab24973c499bd4072654cd909b70fcc0b7fb42661d",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": "5eadcd14e568dfc503656e558f3e6de17408b0b1cceda1bec9ed39013551b04e",
+      "prior_source_fact_reused": true,
+      "role": "reported_ppe_purchase_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2025-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2025-01-01",
+        "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "618469"
+      },
+      "status": "source_exact_for_review",
+      "value": "618469"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "fb8d9bafe775f7c98d5c763af4ef2b5ac7de02227e3efb7d2e58de4f5a786333",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "3691746",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "95c7e37f30781b2a129798b8187342d96441860ce71529f023365cd025e72337",
+            "fact_id": "Fact000619",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "3691746",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "3,691,746",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToDevelopSoftware",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000619",
+        "row_label": "Capitalization of internally developed software",
+        "row_serialized_sha256": "1218aa5ea18ea1d8e7651bbb7eafe1d462a12d762ab45ee0aab7c3fd4e6df549",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_software_development_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2026-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2026-01-01",
+        "tag": "PaymentsToDevelopSoftware",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "3691746"
+      },
+      "status": "source_exact_for_review",
+      "value": "3691746"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "841b2947c145b333d00570052dc1c5b1ccc2d7e57849a9b59ed6f28b2d9ad276",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "5734468",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "488462079b5fc2985dbe2aed24156797e13c18605ba1d5eade4e2c84e5236038",
+            "fact_id": "Fact000620",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "5734468",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "5,734,468",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToDevelopSoftware",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000620",
+        "row_label": "Capitalization of internally developed software",
+        "row_serialized_sha256": "1218aa5ea18ea1d8e7651bbb7eafe1d462a12d762ab45ee0aab7c3fd4e6df549",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_software_development_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2025-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2025-01-01",
+        "tag": "PaymentsToDevelopSoftware",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "5734468"
+      },
+      "status": "source_exact_for_review",
+      "value": "5734468"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "afbf682787de8be48cf218c052a9d5a8587b773cdd72ccf94711e3187c7706e6",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "407247",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "3e5d8b4c7555fef7ca87cba29848d9e04259463e611bd5f5d9844e140566f3c9",
+            "context_id": "From2026-01-01to2026-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "fc9ba04f73fe499ae4ee1b7d95579d227ec72bca52a3993faf43ac9ee8973442",
+            "fact_id": "Fact000622",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "407247",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "407,247",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquireIntangibleAssets",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000622",
+        "row_label": "Purchase of intangible assets",
+        "row_serialized_sha256": "26db39c038ee29578bb4e2916b22d53a366c02309cba7d30c8083c62ee1027c3",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_intangible_asset_purchase_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2026-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2026-01-01",
+        "tag": "PaymentsToAcquireIntangibleAssets",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "407247"
+      },
+      "status": "source_exact_for_review",
+      "value": "407247"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "c39f23e6f4bf333b25d6faba64862d1188df3ff37ee5f0a3bb37c7195ac87aad",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "83402",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "74717f5126aa216bc0aaa59d83994f11b7156580ccd79ccdfa562f5628051f33",
+            "context_id": "From2025-01-012025-09-30",
+            "decimals": "0",
+            "fact_element_serialized_sha256": "07ef183c1cdaf92d4d28ed264c11511df1edf072cd34f1afa331308f92b627be",
+            "fact_id": "Fact000623",
+            "format": "ixt:numdotdecimal",
+            "hidden": false,
+            "numeric_value": "83402",
+            "scale": "0",
+            "sign": null,
+            "source_lexical": "83,402",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquireIntangibleAssets",
+            "unit_element_serialized_sha256": "ced83076d64be9bd7affb433c7fa8046dfc07e595e9c7c73d12d677589f756db",
+            "unit_id": "USD"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "period_type": "nine_month_ytd",
+      "placement": {
+        "displayed_fact_id": "Fact000623",
+        "row_label": "Purchase of intangible assets",
+        "row_serialized_sha256": "26db39c038ee29578bb4e2916b22d53a366c02309cba7d30c8083c62ee1027c3",
+        "statement_caption": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[117]",
+        "table_serialized_sha256": "ef656c4e7fb2bce353c4c9f2311ae2fc857476c4e5769ce805925a4fd5049123"
+      },
+      "prior_fact_evidence_id": null,
+      "prior_source_fact_reused": false,
+      "role": "reported_intangible_asset_purchase_payments",
+      "source_fact": {
+        "accession": "0001683168-26-008453",
+        "cik": "0001496443",
+        "end_date": "2025-09-30",
+        "filed": "2026-11-10",
+        "form": "10-Q",
+        "start_date": "2025-01-01",
+        "tag": "PaymentsToAcquireIntangibleAssets",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "83402"
+      },
+      "status": "source_exact_for_review",
+      "value": "83402"
+    }
+  ]
+}
