@@ -16,6 +16,8 @@ REPORTERS = {
 POSITION_COLUMNS = (
     "security_id", "reported_issuer", "reporter_id", "reporter_name", "quantity",
     "value_usd", "accession", "source_row", "filing_date", "source_url", "report_date",
+    "native_currency", "position_first_public_filed_on", "position_latest_public_update_on",
+    "sec_accepted_at",
 )
 SECURITY_ID = r"cusip:[0-9A-Z]{9}"
 ACCESSION = r"[0-9]{10}-[0-9]{2}-[0-9]{6}"
@@ -73,16 +75,24 @@ def query_scope(domain, cusip, reporter):
     return "reporter_id", reporter
 
 
-def decode_cursor(token, scope, period, domain):
+class CursorCheckpointChanged(ValueError):
+    """A continuation is unavailable on the selected checkpoint."""
+
+
+def decode_cursor(token, scope, period, domain, digest):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,400}", token):
         raise ValueError("invalid ownership cursor")
     try:
         values = json.loads(urlsafe_b64decode(token + "=" * (-len(token) % 4)))
     except (ValueError, UnicodeError):
         raise ValueError("invalid ownership cursor") from None
-    if not isinstance(values, list) or len(values) != 6 or values[:3] != [*scope, period]:
+    if isinstance(values, list) and len(values) == 6 and values[:3] == [*scope, period]:
+        raise CursorCheckpointChanged("older cursor requires a fresh page")
+    if not isinstance(values, list) or len(values) != 8 or values[2:5] != [*scope, period]:
         raise ValueError("cursor has a different query scope")
-    part, acc, row = values[3:]
+    if values[:2] != [domain, digest]:
+        raise CursorCheckpointChanged("cursor has a different checkpoint")
+    part, acc, row = values[5:]
     boundary = REPORTERS[domain] if scope[0] == "security_id" else SECURITY_ID
     if not isinstance(part, str) or not re.fullmatch(boundary, part):
         raise ValueError("invalid ownership cursor boundary")
@@ -91,14 +101,15 @@ def decode_cursor(token, scope, period, domain):
     return part, acc, row
 
 
-def read_sqlite_page(db, domain, scope, period, limit, after=None):
+def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
     field, value = scope
     other, index = ("reporter_id", "by_security") if field == "security_id" else ("security_id", "by_reporter")
     order = f"{other}, accession, source_row"
     boundary = f"AND ({order}) > (?, ?, ?)" if after else ""
     rows = db.execute(f"""
         SELECT security_id, issuer_name, reporter_id, reporter_name, shares,
-               value_usd, accession, source_row, filing_date, source_url, report_period
+               value_usd, accession, source_row, filing_date, source_url, report_period,
+               NULL, NULL, NULL, NULL
         FROM positions INDEXED BY {index}
         WHERE {field} = ? AND report_period = ? {boundary}
         ORDER BY {order} LIMIT ?
@@ -109,6 +120,7 @@ def read_sqlite_page(db, domain, scope, period, limit, after=None):
     token = None
     if len(rows) > limit:
         last = output[-1]
-        token = urlsafe_b64encode(json.dumps([*scope, period, last[other], last["accession"], last["source_row"]],
+        token = urlsafe_b64encode(json.dumps([domain, digest, *scope, period, last[other],
+                                             last["accession"], last["source_row"]],
                                             separators=(",", ":")).encode()).decode().rstrip("=")
     return output, token

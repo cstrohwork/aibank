@@ -1,3 +1,4 @@
+from base64 import urlsafe_b64encode
 from contextlib import closing
 import csv
 from hashlib import sha256
@@ -86,6 +87,11 @@ class SQLiteOwnershipHTTPTests(TestCase):
         cont = dict(cursor=page["next"], database_sha256=digest)
         self.assertIsNotNone(page["next"])
         self.assertEqual(get(**opts, cursor=page["next"])[0], 400)
+        legacy = urlsafe_b64encode(json.dumps([
+            "security_id", "cusip:037833100", "2026-09-30", reporters[1],
+            page["positions"][0]["accession"], page["positions"][0]["source_row"],
+        ]).encode()).decode().rstrip("=")
+        self.assertEqual(get(**opts, cursor=legacy, database_sha256=digest)[0], 409)
         self.assertEqual(get(**(opts | {"cusip": "49271V100"}), **cont)[0], 400)
         second = get(**opts, **cont)[1]
         self.assertEqual(second["positions"][0]["reporter_id"], reporters[0])
@@ -98,6 +104,10 @@ class SQLiteOwnershipHTTPTests(TestCase):
         data = list(csv.DictReader(StringIO(raw.decode())))
         self.assertEqual(data[0]["reported_issuer"], "'=label")
         self.assertEqual(data[0]["value_usd"], "-8")
+        for field in ("native_currency", "position_first_public_filed_on",
+                      "position_latest_public_update_on", "sec_accepted_at"):
+            self.assertIsNone(page["positions"][0][field])
+            self.assertEqual(data[0][field], "")
 
         _, by_reporter, _ = get(lane="firm", period="2026-09-30", reporter=reporters[1], limit=1)
         self.assertEqual(by_reporter["positions"], page["positions"])
@@ -134,3 +144,32 @@ class SQLiteOwnershipHTTPTests(TestCase):
         active.unlink()
         active.symlink_to(mislabeled.name)
         self.assertEqual(get(**opts)[0], 503)
+
+    def test_cursor_cannot_be_rebound_to_a_replacement_pin_or_restored_pin(self):
+        for lane, reporters in (
+            ("firm", ["cik:0000000123", "cik:0000000077"]),
+            ("fund", ["series:S000000123", "series:S000000077"]),
+        ):
+            with self.subTest(lane=lane):
+                prior, old_pin = self.checkpoint(lane + "-before", lane, reporters)
+                first_reporter = "cik:0000000001" if lane == "firm" else "series:S000000001"
+                successor, new_pin = self.checkpoint(lane + "-after", lane, [*reporters, first_reporter])
+                active = self.directory / ("active-" + lane)
+                active.symlink_to(prior.name)
+                get = self.http(active, lane, old_pin, new_pin)
+                opts = dict(lane=lane, period="2026-09-30", cusip="49271V100", limit=1)
+                _, old_page, _ = get(**opts)
+
+                switch_checkpoint(active, successor, old_pin, new_pin, sqlite_domain=lane)
+                _, new_page, _ = get(**opts)
+                self.assertEqual(new_page["positions"][0]["reporter_id"], first_reporter)
+                for route in ("/ownership/v1/positions", "/ownership/v1/positions.csv"):
+                    self.assertEqual(get(route, **opts, cursor=old_page["next"], database_sha256=old_pin)[0], 409)
+                    self.assertEqual(get(route, **opts, cursor=old_page["next"], database_sha256=new_pin)[0], 409)
+                    self.assertEqual(get(route, **opts, cursor=new_page["next"], database_sha256=new_pin)[0], 200)
+
+                switch_checkpoint(active, prior, new_pin, old_pin, sqlite_domain=lane)
+                for route in ("/ownership/v1/positions", "/ownership/v1/positions.csv"):
+                    self.assertEqual(get(route, **opts, cursor=new_page["next"], database_sha256=new_pin)[0], 409)
+                    self.assertEqual(get(route, **opts, cursor=new_page["next"], database_sha256=old_pin)[0], 409)
+                    self.assertEqual(get(route, **opts, cursor=old_page["next"], database_sha256=old_pin)[0], 200)

@@ -52,7 +52,9 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
         DatabaseError = DuckDBError
         sqlite_reader = None
     else:
-        from read_ownership_sqlite import POSITION_COLUMNS, SQLiteOwnership, decode_cursor, query_scope, read_sqlite_page
+        from read_ownership_sqlite import (
+            POSITION_COLUMNS, CursorCheckpointChanged, SQLiteOwnership, decode_cursor, query_scope, read_sqlite_page,
+        )
 
         if sqlite_domain not in ("firm", "fund") or memory_mb is not None or threads is not None:
             raise ValueError("SQLite requires a single ownership domain and no DuckDB settings")
@@ -107,7 +109,11 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
             if cursor is not None:
                 if pin is None:
                     raise ValueError("a database pin is required to continue pagination")
-                after = decode_cursor(cursor, scope, period, sqlite_domain)
+                try:
+                    after = decode_cursor(cursor, scope, period, sqlite_domain, pin)
+                except CursorCheckpointChanged:
+                    self.send_json(409, {"error": "ownership checkpoint changed; restart pagination"})
+                    return
             with sqlite_reader.open() as (db, digest, (_, generation, snapshot_period)):
                 if pin is not None and pin != digest:
                     status, payload = 409, {"error": "ownership checkpoint changed; restart pagination"}
@@ -118,7 +124,7 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                 elif period != snapshot_period:
                     status, payload = 404, {"error": "ownership portfolio date unavailable"}
                 else:
-                    rows, next_cursor = read_sqlite_page(db, sqlite_domain, scope, period, limit, after)
+                    rows, next_cursor = read_sqlite_page(db, sqlite_domain, scope, period, limit, digest, after)
                     status, payload = 200, {"lane": sqlite_domain, "report_date": period, "database_sha256": digest,
                                             "generation": generation, "positions": rows, "next": next_cursor}
             if path == EXPORT_PATH and status == 200:
