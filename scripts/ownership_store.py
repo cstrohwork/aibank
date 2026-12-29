@@ -25,6 +25,11 @@ STANDALONE_FUND_BASES = {
     "explicit_not_applicable_series",
 }
 INVALID_MATCHED_FUND_LEI = "fund identity cites an invalid registrant or series LEI match"
+MARKET_WAREHOUSE_PRESENT = """EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_catalog = current_database() AND table_schema = 'main'
+      AND table_name = 'market_fund_identity_context'
+)"""
 
 
 def candidate_digest(db):
@@ -45,7 +50,9 @@ def revision_query(*, filed_through=False, family="firm"):
     if filed_through:
         if family not in {"firm", "fund"}:
             raise ValueError("expected a firm or fund filing family")
-        availability = f"WHERE family = '{family}' AND filing_date <= ?"
+        availability = f"""WHERE CASE WHEN {MARKET_WAREHOUSE_PRESENT}
+            THEN error('as-filed revision queries require the canonical archive, not a period-filtered market warehouse')
+            ELSE true END AND family = '{family}' AND filing_date <= ?"""
         scope = "WHERE report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"
     return query.replace("/* filing availability */", availability).replace("/* filing scope */", scope)
 
@@ -54,6 +61,9 @@ def open_store(path, *, read_only=False):
     database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
     if not read_only:
+        if database.execute(f"SELECT {MARKET_WAREHOUSE_PRESENT}").fetchone()[0]:
+            database.close()
+            raise ValueError("a market warehouse cannot be reopened as a writable canonical store")
         schema = Path(__file__).with_suffix(".sql").read_text().replace(
             "/* ownership revision query */", revision_query(),
         )

@@ -48,7 +48,7 @@ def load_archive(work,period,cutoff):
         identity_only = False
         identity_recorded = False
         selected_filing = False
-        archive = source_digest = reporter = report = filed = source = revision = None
+        archive = source_digest = reporter = report = filed = source = revision = family = form = None
         expected="firm" if path.parent.name=="13f" else "fund"
         try:
             archive = path.read_bytes()
@@ -101,7 +101,15 @@ def load_archive(work,period,cutoff):
             total[family]+=len(rows)
         except (ValueError,KeyError,TypeError,ArithmeticError,UnicodeError,OSError,EOFError) as error:
             reason = type(error).__name__ + ": " + str(error)[:180]
-            if selected_filing:
+            unknown_firm_amendment_clock = (
+                family == "firm" and form == "13F-HR/A" and filed is None and (report is None or report == period)
+            )
+            if selected_filing or unknown_firm_amendment_clock:
+                if unknown_firm_amendment_clock:
+                    reporter = cik_id(doc.get("manager_cik"))
+                    revision = revision_kind(doc)
+                    source = doc.get("source")
+                claimed_date = doc.get("filing_date")
                 rejected_revisions.append({
                     "accession": path.name.removesuffix(".json.gz"),
                     "archive_path": str(path),
@@ -111,8 +119,9 @@ def load_archive(work,period,cutoff):
                     "reporter_id": reporter,
                     "form": form,
                     "revision": revision,
-                    "report_date": report.isoformat(),
-                    "filing_date": filed.isoformat(),
+                    "report_date": report.isoformat() if report else None,
+                    "filing_date": filed.isoformat() if filed else None,
+                    "source_filing_date": claimed_date if isinstance(claimed_date, str) else None,
                     "accepted_at": doc.get("accepted_at"),
                     "source_url": source if isinstance(source, str) else None,
                     "reason": reason,
@@ -143,6 +152,8 @@ def load_archive(work,period,cutoff):
         (work / "selected-revision-rejections.json").write_bytes(jbytes(rejected_revisions) + b"\n")
     if any(not item["reporter_id"] for item in identity_rejections):
         raise RuntimeError("rejected fund identity context has unknown reporter scope; see private rejection receipt")
+    if any(item["filing_date"] is None for item in rejected_revisions):
+        raise RuntimeError("unverified filing clock for a possibly current firm amendment; see private rejection receipt")
     if any(not item["reporter_id"] for item in rejected_revisions):
         raise RuntimeError("rejected selected revision has unknown reporter scope; see private rejection receipt")
     if not selected["firm"] or not selected["fund"] or not total["firm"] or not total["fund"]:raise RuntimeError("archive scope missing a reporting lane")

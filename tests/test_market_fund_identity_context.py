@@ -12,6 +12,7 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import build_ownership_market as market
+import ownership_store as store
 
 
 PERIOD = date(2026, 9, 30)
@@ -227,6 +228,9 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                         receipt = market.load_archive(workspace, PERIOD, cutoff)
                     with duckdb.connect() as db:
                         market.materialize(db, workspace, receipt)
+                        with self.assertRaisesRegex(duckdb.Error, "require the canonical archive"):
+                            db.execute(store.revision_query(filed_through=True, family="fund"),
+                                       [cutoff, PERIOD, PERIOD, None, None]).fetchall()
                         for source in ("effective_fund_holdings", "market_positions"):
                             where = " WHERE lane='fund'" if source == "market_positions" else ""
                             self.assertEqual({row[0] for row in db.execute(
@@ -251,3 +255,46 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                         })
                     else:
                         self.assertFalse((workspace / "selected-revision-rejections.json").exists())
+
+    def test_unknown_firm_amendment_clock_aborts_before_materialization(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            write_filing(archive, 2, fund=True, day=date(2026, 10, 20))
+            amendment = write_filing(archive, 3, fund=False, day=date(2026, 12, 1))
+            subject = archive / "13f" / f"{amendment}.json.gz"
+            doc = json.loads(gzip.decompress(subject.read_bytes()))
+            doc.update(form="13F-HR/A", amendment_type="RESTATEMENT", filing_date="2026-12-32")
+            subject.write_bytes(gzip.compress(json.dumps(doc).encode(), mtime=0))
+            tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+            for cutoff in (date(2026, 11, 30), date(2026, 12, 28)):
+                with self.subTest(cutoff=cutoff):
+                    workspace = root / cutoff.isoformat()
+                    workspace.mkdir()
+                    with patch.object(market, "ROOT", archive), patch.object(
+                        subprocess, "check_output", return_value=tracked
+                    ):
+                        with self.assertRaisesRegex(RuntimeError, "unverified filing clock"):
+                            market.load_archive(workspace, PERIOD, cutoff)
+                    [record] = json.loads((workspace / "selected-revision-rejections.json").read_bytes())
+                    self.assertEqual(record["accession"], amendment)
+                    self.assertEqual(record["reporter_id"], "cik:0002020928")
+                    self.assertEqual(record["revision"], "replace")
+                    self.assertEqual(record["report_date"], PERIOD.isoformat())
+                    self.assertIsNone(record["filing_date"])
+                    self.assertEqual(record["source_filing_date"], "2026-12-32")
+                    self.assertIsNotNone(record["normalized_sha256"])
+                    self.assertFalse((workspace / "warehouse.duckdb").exists())
+
+    def test_market_warehouse_cannot_be_reinitialized_with_canonical_views(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "market.duckdb"
+            with duckdb.connect(str(path)) as db:
+                db.execute("CREATE TABLE market_fund_identity_context(accession VARCHAR)")
+            with self.assertRaisesRegex(ValueError, "cannot be reopened"):
+                store.open_store(path)
+            with store.open_store(path, read_only=True) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM market_fund_identity_context").fetchone(), (0,))
