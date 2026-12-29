@@ -1,0 +1,102 @@
+import gzip
+import json
+from datetime import date
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import duckdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import build_ownership_market as market
+
+
+PERIOD = date(2026, 9, 30)
+
+
+def write_filing(root, number, *, fund, day, period=PERIOD, registrant="0002020928",
+                 series="S000105688", holdings=None):
+    accession = f"{registrant}-26-{number:06d}"
+    doc = {
+        "accession": accession,
+        "form": "NPORT-P" if fund else "13F-HR",
+        "report_date": period.isoformat(),
+        "filing_date": day.isoformat(),
+        "source": f"https://www.sec.gov/Archives/edgar/data/{int(registrant)}/{accession}.txt",
+    }
+    if fund:
+        doc.update(registrant_cik=registrant, registrant_name="Legal registrant",
+                   identity_registrant_cik=registrant, identity_basis="sec_series_id",
+                   series_id=series, fund_id=series, fund_name="Test Fund")
+        doc["holdings"] = holdings if holdings is not None else [{
+            "cusip": "037833100", "issuer": "Apple", "asset_category": "EC",
+            "balance": "10", "balance_units": "NS", "currency_code": "USD",
+            "reported_value_usd": "2500",
+        }]
+    else:
+        doc.update(manager_cik=registrant, manager_name="Test Manager")
+        doc["holdings"] = [{"cusip": sid.split(":")[1], "issuer": ticker, "shares": "10",
+                            "share_type": "SH", "value_usd": "100"} for sid, ticker in market.TICKERS.items()]
+    file = root / ("funds" if fund else "13f") / (accession + ".json.gz")
+    file.write_bytes(gzip.compress(json.dumps(doc).encode(), mtime=0))
+    return accession
+
+
+class MarketFundIdentityContextTests(unittest.TestCase):
+    def test_off_period_identity_becomes_visible_at_filing_cutoff(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archives"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            selected = write_filing(archive, 2, fund=True, day=date(2026, 10, 20))
+            control = write_filing(archive, 3, fund=True, day=date(2026, 10, 20), series="S000100001")
+            write_filing(archive, 4, fund=True, period=date(2026, 6, 30), day=date(2026, 10, 21))
+            conflicting = write_filing(archive, 5, fund=True, period=date(2026, 8, 31),
+                                       day=date(2026, 10, 22), registrant="0001750821",
+                                       holdings=[{"balance": "invalid"}])
+            tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+            for date_, outcome, context_count, expected in (
+                (date(2026, 10, 20), "effective", 0, {selected, control}),
+                (date(2026, 10, 21), "effective", 1, {selected, control}),
+                (date(2026, 10, 22), "ambiguous_revision", 2, {control}),
+            ):
+                with self.subTest(cutoff=date_):
+                    workspace = root / date_.isoformat()
+                    workspace.mkdir()
+                    with patch.object(market, "ROOT", archive), patch.object(subprocess, "check_output", return_value=tracked):
+                        receipt = market.load_archive(workspace, PERIOD, date_)
+                    self.assertEqual(receipt["fund_identity_context"], {
+                        "selected_period": 2, "off_period": context_count, "rejected_off_period": 0,
+                    })
+                    self.assertEqual(receipt["source_rows"], {"firm": 4, "fund": 2})
+                    self.assertEqual(receipt["loaded_filings"], 3)
+                    with duckdb.connect() as db:
+                        market.materialize(db, workspace, receipt)
+                        self.assertEqual(db.execute(
+                            "SELECT status FROM revisions WHERE accession=?", [selected]
+                        ).fetchone(), (outcome,))
+                        self.assertEqual({row[0] for row in db.execute(
+                            "SELECT accession FROM market_positions WHERE lane='fund'"
+                        ).fetchall()}, expected)
+                        self.assertEqual(db.execute(
+                            "SELECT count(*) FROM filings WHERE report_date<>?", [PERIOD]
+                        ).fetchone(), (0,))
+                        self.assertEqual(db.execute(
+                            "SELECT count(*) FROM market_fund_identity_context WHERE accession=?", [conflicting]
+                        ).fetchone(), (int(context_count == 2),))
+                        out = workspace / "assets"
+                        out.mkdir()
+                        market.assets(db, out, receipt)
+                        for prefix in ("r", "s"):
+                            actual = set()
+                            for file in out.glob(f"{prefix}-*.json.gz"):
+                                for line in gzip.decompress(file.read_bytes()).splitlines():
+                                    row = json.loads(line)
+                                    if row[0] == "fund":
+                                        actual.add(row[7])
+                            self.assertEqual(actual, expected)

@@ -28,12 +28,14 @@ def load_archive(work,period,cutoff):
     tracked=subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD","--",str(ROOT)]).decode().splitlines()
     if set(map(str,files)) != set(tracked):raise RuntimeError("archive checkout is not the pinned tree")
     if not files:raise RuntimeError("no normalized archives")
-    tables=["filings","entity_observations","firm_holdings","fund_holdings"]
+    tables=["filings","entity_observations","firm_holdings","fund_holdings","market_fund_identity_context"]
     handles={n:(work/(n+".csv")).open("w",newline="",encoding="utf-8") for n in tables}
     writers={n:csv.writer(f) for n,f in handles.items()}
     def write(n,row):writers[n].writerow(map(cv,row))
     entities=set();funds=set(); securities=set(); selected=collections.Counter();outside=collections.Counter(); rejected=[];total=collections.Counter();seen=set()
+    context = collections.Counter()
     for path in files:
+        identity_only = False
         expected="firm" if path.parent.name=="13f" else "fund"
         try:
             raw=gzip.decompress(path.read_bytes());doc=json.loads(raw,parse_float=Decimal)
@@ -44,33 +46,49 @@ def load_archive(work,period,cutoff):
             report=dt.date.fromisoformat(doc["report_date"]); filed=dt.date.fromisoformat(doc["filing_date"])
             if report!=period or filed>cutoff:
                 outside[(expected,report.isoformat())]+=1
-                continue
-            selected[family]+=1
+                if family!="fund" or filed>cutoff:
+                    continue
+                identity_only = True
+            else:
+                selected[family]+=1
             reg=cik_id(doc.get("manager_cik" if family=="firm" else "registrant_cik"))
             if not reg:raise ValueError("invalid registrant")
             reporter=reg if family=="firm" else fund_identity(doc,reg)
             name=doc.get("manager_name" if family=="firm" else "fund_name")
             source=doc["source"]
-            if not re.fullmatch(SEC,source) or not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
+            if not re.fullmatch(SEC,source):raise ValueError("missing public source or reporter")
+            source_digest = hashlib.sha256(raw).hexdigest()
+            if family=="fund":
+                # Identity can be observable even when the period or holdings are not eligible.
+                write("market_fund_identity_context", [accession, reporter, reg, report, filed,
+                      doc.get("accepted_at") or None, source, source_digest])
+                context["off_period" if identity_only else "selected_period"]+=1
+            if identity_only:
+                continue
+            if not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
             rows=list(position_rows(doc,family))
             if len(rows)!=len(doc["holdings"]) or any(row[-1] is None for row in rows):raise ValueError("source-row or USD value missing")
             # File-level validation occurs before any rows enter the bulk tables.
             seen.add(accession)
             entities.update((reporter,reg));securities.update(row[2] for row in rows if row[2])
             if family=="fund":funds.add(reporter)
-            write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision_kind(doc),source,hashlib.sha256(raw).hexdigest(),len(rows)])
+            write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision_kind(doc),source,source_digest,len(rows)])
             write("entity_observations",[reporter,accession,"13f_manager" if family=="firm" else "fund",name])
             if family=="fund":write("entity_observations",[reg,accession,"fund_registrant",doc.get("registrant_name")])
             for row in rows:write(family+"_holdings",row)
             total[family]+=len(rows)
         except (ValueError,KeyError,TypeError,ArithmeticError,UnicodeError,OSError,EOFError) as error:
-            rejected.append({"archive":path.name,"lane":expected,"reason":type(error).__name__+": "+str(error)[:180]})
+            if identity_only:
+                context["rejected_off_period"]+=1
+            else:
+                rejected.append({"archive":path.name,"lane":expected,"reason":type(error).__name__+": "+str(error)[:180]})
         if (len(seen)+len(rejected))%2000==0 and len(seen):print("archive selections processed",len(seen),"quarantined",len(rejected),flush=True)
     for f in handles.values():f.close()
     for table,items in (("entities",entities),("funds",funds),("securities",securities)):
         with (work/(table+".csv")).open("w",newline="",encoding="utf-8") as f:csv.writer(f).writerows((x,) for x in sorted(items))
     if not selected["firm"] or not selected["fund"] or not total["firm"] or not total["fund"]:raise RuntimeError("archive scope missing a reporting lane")
-    return {"archive_files":len(files),"period_selected":dict(selected),"source_rows":dict(total),"outside_period":{lane+":"+d:n for (lane,d),n in outside.items()},"quarantined_files":len(rejected),"loaded_filings":len(seen),"quarantine":rejected}
+    return {"archive_files":len(files),"period_selected":dict(selected),"source_rows":dict(total),"outside_period":{lane+":"+d:n for (lane,d),n in outside.items()},"quarantined_files":len(rejected),"loaded_filings":len(seen),"quarantine":rejected,"fund_identity_context":{
+        key:context[key] for key in ("selected_period","off_period","rejected_off_period")}}
 
 def copy_sql(db,table,path):
     if path.stat().st_size:
@@ -78,12 +96,31 @@ def copy_sql(db,table,path):
 
 def materialize(db,work,receipt):
     # Use the reviewed canonical schema and revision logic. Bulk loading removes per-filing transaction overhead.
-    schema=pathlib.Path(__file__).with_name("ownership_store.sql").read_text().replace("/* ownership revision query */",revision_query())
+    db.execute("""CREATE TABLE market_fund_identity_context (
+        accession VARCHAR PRIMARY KEY, reporter_id VARCHAR NOT NULL, registrant_id VARCHAR NOT NULL,
+        report_date DATE NOT NULL, filing_date DATE NOT NULL, accepted_at VARCHAR,
+        source_url VARCHAR NOT NULL, normalized_sha256 VARCHAR NOT NULL
+    )""")
+    revision_sql = revision_query()
+    context_marker = "/* market fund identity context */"
+    if revision_sql.count(context_marker) != 1:
+        raise RuntimeError("fund identity context is disconnected from revision selection")
+    context_query = revision_sql.replace(
+        context_marker,
+        "UNION ALL SELECT reporter_id, registrant_id FROM market_fund_identity_context",
+    )
+    schema=pathlib.Path(__file__).with_name("ownership_store.sql").read_text().replace("/* ownership revision query */",context_query)
     schema=re.sub(r"CREATE INDEX IF NOT EXISTS .*?;","",schema)
     db.execute(schema)
-    for table in ["entities","funds","securities","filings","entity_observations","firm_holdings","fund_holdings"]:
+    for table in ["entities","funds","securities","filings","entity_observations","firm_holdings","fund_holdings",
+                  "market_fund_identity_context"]:
         copy_sql(db,table,work/(table+".csv"))
         (work/(table+".csv")).unlink()
+    context = receipt["fund_identity_context"]
+    if db.execute("SELECT count(*) FROM market_fund_identity_context").fetchone()[0] != (
+        context["selected_period"] + context["off_period"]
+    ):
+        raise RuntimeError("fund identity context count mismatch")
     accepted=db.execute("SELECT count(*) FROM filings").fetchone()[0]
     if accepted!=receipt["loaded_filings"]:raise RuntimeError("filing count mismatch")
     for lane in ["firm","fund"]:
