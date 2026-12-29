@@ -219,7 +219,7 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
     if baseline_hc_only:
         assert len(eligible)==1 and baseline_hc_source(eligible[0][0])
     elif exact_held_accession is not None:
-        assert len(eligible)==1 and exact_held_source(eligible[0][0],exact_held_accession) and eligible[0][0]['raw_bytes']<=HC_RAW_BYTES
+        assert len(eligible)==1 and exact_held_source(eligible[0][0],exact_held_accession) and eligible[0][0]['raw_bytes']<=190_000_000
     else:
         eligible,deferred=bounded_original_selection(eligible,max_original=max_original)
         skipped+=deferred
@@ -266,13 +266,13 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
     readback=sqlite3.connect('file:'+str(output.resolve())+'?mode=ro',uri=True);readback.row_factory=sqlite3.Row
     assert readback.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not readback.execute('PRAGMA foreign_key_check').fetchall()
     for rec in records:
-        a=rec['accession'];rs=readback.execute('SELECT * FROM review_rows WHERE accession=? ORDER BY source_ordinal',(a,)).fetchall();assert len(rs)==rec['source_rows'];digest=hashlib.sha256()
+        a=rec['accession'];rs=readback.execute('SELECT * FROM review_rows WHERE accession=? ORDER BY source_ordinal',(a,));digest=hashlib.sha256();i=0
         for i,row in enumerate(rs,1):
             assert row['source_ordinal']==i and row['admission']==0
             splits=[json.loads(x[0]) for x in readback.execute('SELECT raw_fields FROM review_splits WHERE accession=? AND source_ordinal=? ORDER BY split_ordinal',(a,i))]
             related=[[x[0] for x in readback.execute(f'SELECT {col} FROM {table} WHERE accession=? AND source_ordinal=? ORDER BY {col}',(a,i))] for table,col in [('review_topics','topic'),('review_series','series'),('review_manager_tokens','token')]]
             digest.update((canon([list(row),splits,*related])+'\n').encode())
-        assert digest.hexdigest()==rec['ordered_source_row_sha256']
+        assert i==rec['source_rows'] and digest.hexdigest()==rec['ordered_source_row_sha256']
         f=readback.execute('SELECT admission,strict_error,source_report_period,source_rows FROM review_filings WHERE accession=?',(a,)).fetchone();assert tuple(f)==(0,rec['strict_first_error'],rec['source_report_period'],rec['source_rows'])
     table_counts={table:readback.execute('SELECT count(*) FROM '+table).fetchone()[0] for table in ['review_filings','review_rows','review_splits','review_topics','review_series','review_manager_tokens']}
     assert table_counts['review_rows']==sum(rec['source_rows'] for rec in records)

@@ -1,0 +1,41 @@
+{
+  "scope": "Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and required-field/placeholder checks and Decimal mismatch recomputation. No canonical admission.",
+  "sqlite_sha256": "a29a4891cfaf6de023ba0c9520f416e910d82b78f2b5c1ccc297ddc17e28244d",
+  "sqlite_bytes": 238567424,
+  "raw_source_bytes": 182942985,
+  "filings": 1,
+  "exact_matches": {
+    "review_topics": 201270,
+    "review_series": 198799,
+    "review_manager_tokens": 198799,
+    "strict_row_pass": 198793,
+    "review_rows": 198799,
+    "review_splits": 198007,
+    "raw_direct_fields": 1789157,
+    "raw_split_fields": 594021,
+    "strict_row_rejected": 6,
+    "mismatches": 6,
+    "numeric_rejections": 6
+  },
+  "first_mismatches": [
+    {
+      "accession": "0001438934-26-002272",
+      "first_mismatch_source_ordinal": 48075,
+      "reported_voted": "5394",
+      "split_sum": "6292"
+    }
+  ],
+  "identity_witnesses": [
+    {
+      "accession": "0001438934-26-002272",
+      "source_sha256": "d37c420b27c901d29d040592279c0fb2492e56d7439c309f09aca36368a4cbfe",
+      "sec_header_cik": "0001100663",
+      "cover_cik_as_filed": "0001100663",
+      "archive_cik": "0001100663",
+      "leading_zero_normalized": false
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "integrity_and_foreign_keys": "pass"
+}
