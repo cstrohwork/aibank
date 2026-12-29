@@ -1,0 +1,485 @@
+{
+  "scope": "Exact cumulative held source review, distinct shared and isolated origins. No admission.",
+  "shared_calendar_NPX": 12276,
+  "catalogue_pins": [
+    [
+      "2026Q1.json.gz",
+      "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      5586521
+    ],
+    [
+      "2026Q1.meta.json",
+      "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      124
+    ],
+    [
+      "2026Q2.json.gz",
+      "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      5504888
+    ],
+    [
+      "2026Q2.meta.json",
+      "882803cc1ec43b465d8ba9959f93a546139061f7",
+      124
+    ],
+    [
+      "2026Q3.json.gz",
+      "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      4834632
+    ],
+    [
+      "2026Q3.meta.json",
+      "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      124
+    ],
+    [
+      "2026Q4.json.gz",
+      "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      2701882
+    ],
+    [
+      "2026Q4.meta.json",
+      "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+      124
+    ]
+  ],
+  "known_candidate_accessions": 12306,
+  "loaded": 11887,
+  "holds": 419,
+  "as_filed_proposals": 20762267,
+  "annual_gated_proposals": 8056120,
+  "cumulative_isolated_reviewed": 1,
+  "isolated_gap_same_CIK_ledger": [
+    {
+      "accession": "0001085146-26-000365",
+      "amendment_type": null,
+      "annual_proposals": null,
+      "archive_status": "archived",
+      "as_filed_proposals": null,
+      "attempts": 1,
+      "disposition": "ingestion_held",
+      "filer_has_amendment": 0,
+      "filer_has_unresolved": 1,
+      "filer_name": "Pine Valley Investments Ltd Liability Co",
+      "filing_date": "2026-04-22",
+      "form": "N-PX",
+      "parse_state": null,
+      "report_period": null,
+      "report_type": null,
+      "reporting_investor_id": "cik:0001975417",
+      "same_period_filing_count": null,
+      "source_error": "split shares do not reconcile with proposal shares (source row 106, reported 625.42392, split sum 625.4239)",
+      "source_raw_sha256": "3deeed2888cb5818ae4200f6045a7aa3fe230baca3f602456c9499c6bd6cf20a",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1975417/0001085146-26-000365.txt"
+    },
+    {
+      "accession": "0001975417-26-000010",
+      "amendment_type": null,
+      "annual_proposals": 0,
+      "archive_status": "archived",
+      "as_filed_proposals": 213,
+      "attempts": null,
+      "disposition": "filer_unresolved",
+      "filer_has_amendment": 0,
+      "filer_has_unresolved": 1,
+      "filer_name": "Pine Valley Investments Ltd Liability Co",
+      "filing_date": "2026-07-29",
+      "form": "N-PX",
+      "parse_state": "parsed",
+      "report_period": "2026-06-30",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "reporting_investor_id": "cik:0001975417",
+      "same_period_filing_count": 1,
+      "source_error": null,
+      "source_raw_sha256": "d36e0115f3991cb4a665fae529f3a7b79ef1215aa2c39cb19b1831010e70e1d7",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1975417/0001975417-26-000010.txt"
+    }
+  ],
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "main_commit": "a6bd792bd0a8b25ec2b064da67353682cac26072",
+  "registry_git": "1a772ad55531883d48c7deb26d0833a26c030998",
+  "archive_git": "d716176cb9d46ecea6960fb49827cf1d5267860f",
+  "archive_sha256": "7fb398f28581e917e70041f543d1000741c217eda2fefa81b64620b0acbd4f16",
+  "archive_bytes": 17597604,
+  "all_archive_records": 196286,
+  "cohorts": [
+    {
+      "review_sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+      "accessions": 15,
+      "rows": 49765,
+      "splits": 49427,
+      "conflicts": 476
+    },
+    {
+      "review_sha256": "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+      "accessions": 35,
+      "rows": 58709,
+      "splits": 57528,
+      "conflicts": 950
+    },
+    {
+      "review_sha256": "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+      "accessions": 27,
+      "rows": 60699,
+      "splits": 61480,
+      "conflicts": 665
+    },
+    {
+      "review_sha256": "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+      "accessions": 2,
+      "rows": 39827,
+      "splits": 39863,
+      "conflicts": 1236
+    },
+    {
+      "review_sha256": "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+      "accessions": 62,
+      "rows": 75310,
+      "splits": 73962,
+      "conflicts": 6868
+    },
+    {
+      "review_sha256": "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+      "accessions": 1,
+      "rows": 84822,
+      "splits": 84223,
+      "conflicts": 1
+    },
+    {
+      "review_sha256": "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+      "accessions": 47,
+      "rows": 69674,
+      "splits": 78189,
+      "conflicts": 5436
+    },
+    {
+      "review_sha256": "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+      "accessions": 4,
+      "rows": 53556,
+      "splits": 53613,
+      "conflicts": 87
+    },
+    {
+      "review_sha256": "ceaa709086a08fb60392bfd91a9737e8e954473e061cb660c5c501121d2bd41f",
+      "isolated_gap_only": true,
+      "accessions": 1,
+      "rows": 189,
+      "splits": 189,
+      "conflicts": 1
+    },
+    {
+      "review_sha256": "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+      "accessions": 32,
+      "rows": 61612,
+      "splits": 62126,
+      "conflicts": 2231
+    },
+    {
+      "review_sha256": "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c",
+      "accessions": 2,
+      "rows": 43802,
+      "splits": 43808,
+      "conflicts": 6726
+    },
+    {
+      "review_sha256": "e689d173951a6d9c48ee4127c282cbffadcebdf4ef8a33e16c965ffb34e1d1d6",
+      "accessions": 1,
+      "rows": 27219,
+      "splits": 26229,
+      "conflicts": 6
+    },
+    {
+      "review_sha256": "d65d9cf1a5469c5e99157b02923c38779508297f3b68c272bc6dd244657571ce",
+      "independent_sha256": "6b6cd538ccd28011d52200cb8d78417a6cc5da014d918a50afdb7c587d87ad5e",
+      "sqlite_sha256": "01c0ee58f6007dad7167f51cd54951b5b7eda167d1a7dfe5d304825d4e437a2a",
+      "sqlite_bytes": 33591296,
+      "accessions": 41,
+      "rows": 31648,
+      "splits": 32560,
+      "conflicts": 1891,
+      "field_rejections": 0,
+      "strict_pass": 29757
+    },
+    {
+      "review_sha256": "3bd2336a307ef048ae2bed14061900b4d5edfc8ffbf44b8054ba2b80c60fc271",
+      "independent_sha256": "adf7d459f1e87f89f8dc85ba2bb6a4814389af3466b904d7d7737f1a6baa330c",
+      "sqlite_sha256": "7ff412ea1cac86a68424f76525235bf6679f99d9d1a64a101a6d082146c2b79d",
+      "sqlite_bytes": 76865536,
+      "accessions": 27,
+      "rows": 69423,
+      "splits": 70505,
+      "conflicts": 971,
+      "field_rejections": 92,
+      "strict_pass": 68360
+    },
+    {
+      "cohort": "c01",
+      "review_sha256": "41a10712fe754194182766f6f3d9cd8697eee37a954443e66bbcf2f413ed1193",
+      "independent_sha256": "58a08a029610f8a8990e76e2fc19dca37fd18dbc0a287982d2bcb3196adaa035",
+      "sqlite_sha256": "62b87e9fb53e6eeceb9f4e00a9c15d767d95c0856e8c20a08b811fed95e9efd2",
+      "sqlite_bytes": 57458688,
+      "accessions": 21,
+      "raw_bytes": 48454929,
+      "rows": 51061,
+      "splits": 62426,
+      "conflicts": 5655,
+      "field_rejections": 0,
+      "strict_pass": 45406
+    },
+    {
+      "cohort": "c02",
+      "review_sha256": "4bdf5c89b8539cad5e40ad694818cca0e7992bc51a1c1dab9a290e1cbc37549f",
+      "independent_sha256": "236aee2872f9de407ed3b83678633786cff1ef096dc8eed3f84cd4672c653b73",
+      "sqlite_sha256": "1581ab07d5b24af02f9a8c2c3773519000e8716d642accc64419131bbcbaf077",
+      "sqlite_bytes": 37801984,
+      "accessions": 2,
+      "raw_bytes": 32767741,
+      "rows": 32651,
+      "splits": 43900,
+      "conflicts": 2503,
+      "field_rejections": 0,
+      "strict_pass": 30148
+    },
+    {
+      "cohort": "c03",
+      "review_sha256": "4735d6c2d3fa83b1835093bd044e76c1b4b1b97ac1b01d9cea188aa8d1572ee8",
+      "independent_sha256": "1b31aa50c78473e3e3bbcefde8af21360d08742ac45a79097ca481330d70cc42",
+      "sqlite_sha256": "4343453dff24d21b06b04b4b98e8bcf2713fa4b0ff213fd74e15ff1f6610d949",
+      "sqlite_bytes": 77529088,
+      "accessions": 16,
+      "raw_bytes": 57330633,
+      "rows": 67537,
+      "splits": 67735,
+      "conflicts": 436,
+      "field_rejections": 0,
+      "strict_pass": 67101
+    },
+    {
+      "cohort": "c04",
+      "review_sha256": "af50ae5db38b8bd509620dbd54d6e41f762b0e592489d0ee8307bdee5ccd758c",
+      "independent_sha256": "00831d21a7d4ebf07ecb65e5040f5a6eefc37a5dc96fcf316fe71579f9303286",
+      "sqlite_sha256": "80080e62a3c3721591cb71726329064be4bad3c3451eac2a6c9f0f1d91c01f59",
+      "sqlite_bytes": 55783424,
+      "accessions": 6,
+      "raw_bytes": 41675903,
+      "rows": 55559,
+      "splits": 55400,
+      "conflicts": 283,
+      "field_rejections": 0,
+      "strict_pass": 55276
+    },
+    {
+      "cohort": "c05",
+      "review_sha256": "99065684a1efe0bf9567e9229aacfdaf331b91e2ed0ae1fdb5a3559c5123e1f7",
+      "independent_sha256": "ca4f79ddb7f3cbec542097103d87f7d0bc3d7e68287c82f0748b0c416ae02c55",
+      "sqlite_sha256": "7f13c5b4abb95d19dedce758f82966c6009ece38e44a5fd691473841a33c9d3c",
+      "sqlite_bytes": 60948480,
+      "accessions": 2,
+      "raw_bytes": 44336196,
+      "rows": 57350,
+      "splits": 57155,
+      "conflicts": 775,
+      "field_rejections": 0,
+      "strict_pass": 56575
+    },
+    {
+      "cohort": "c06",
+      "review_sha256": "b7314063e0fcfc19aa0f2b5ecdce39ad8cd24878d2c912ebe9a754889a8b88f1",
+      "independent_sha256": "d0be6587c55b606a340a3db99118516052ee110a2e8bb2edc104ac1526d499a4",
+      "sqlite_sha256": "b2dfacbc11df254e0842803d20d52981d3cf99b9c1357a6753bab05b23cfb9ba",
+      "sqlite_bytes": 33247232,
+      "accessions": 1,
+      "raw_bytes": 24237722,
+      "rows": 30556,
+      "splits": 30279,
+      "conflicts": 31,
+      "field_rejections": 0,
+      "strict_pass": 30525
+    }
+  ],
+  "cumulative_reviewed": 345,
+  "cumulative_unreviewed": 74,
+  "cumulative_shared_reviewed": 344,
+  "cumulative_review_counts": {
+    "rows": 1020969,
+    "splits": 1050597,
+    "conflicts": 37228,
+    "field_rejections": 92
+  },
+  "not_reviewed_accessions": [
+    "0000053417-26-000054",
+    "0001012975-26-000718",
+    "0001059543-26-000004",
+    "0001085146-26-000684",
+    "0001085146-26-000686",
+    "0001104659-26-099014",
+    "0001104659-26-101180",
+    "0001104659-26-102041",
+    "0001104659-26-102078",
+    "0001104659-26-103361",
+    "0001115418-26-000010",
+    "0001133228-26-011306",
+    "0001135428-26-000141",
+    "0001135428-26-000181",
+    "0001140361-26-031393",
+    "0001162044-26-000570",
+    "0001162044-26-000578",
+    "0001172661-26-001331",
+    "0001172661-26-002883",
+    "0001172661-26-003721",
+    "0001193125-26-318290",
+    "0001193125-26-337835",
+    "0001193125-26-351589",
+    "0001193125-26-355053",
+    "0001193125-26-357034",
+    "0001193125-26-357342",
+    "0001193125-26-359133",
+    "0001193125-26-359216",
+    "0001193125-26-359442",
+    "0001193125-26-368283",
+    "0001193125-26-368284",
+    "0001193125-26-368290",
+    "0001193125-26-372439",
+    "0001193125-26-372440",
+    "0001193125-26-373508",
+    "0001193125-26-376108",
+    "0001193125-26-376365",
+    "0001193125-26-376630",
+    "0001193125-26-376631",
+    "0001206774-26-000412",
+    "0001206774-26-000526",
+    "0001206774-26-000527",
+    "0001318757-26-000009",
+    "0001344676-26-000010",
+    "0001398344-26-000742",
+    "0001398344-26-000746",
+    "0001398344-26-015730",
+    "0001398344-26-016196",
+    "0001398344-26-016205",
+    "0001420506-26-001407",
+    "0001438934-26-000659",
+    "0001438934-26-001930",
+    "0001438934-26-001931",
+    "0001438934-26-002118",
+    "0001438934-26-002272",
+    "0001438934-26-002278",
+    "0001438934-26-002282",
+    "0001438934-26-002413",
+    "0001445546-26-005725",
+    "0001445546-26-006376",
+    "0001445546-26-006379",
+    "0001580642-26-004583",
+    "0001580642-26-004736",
+    "0001580642-26-005473",
+    "0001580642-26-007805",
+    "0001614986-26-000006",
+    "0001729048-26-000004",
+    "0001754960-26-000673",
+    "0001799425-26-000004",
+    "0002085853-26-000644",
+    "0002085853-26-000731",
+    "0002085853-26-000866",
+    "0002085853-26-001011",
+    "0002085853-26-001161"
+  ],
+  "new_distinct": 48,
+  "new_counts": {
+    "rows": 294714,
+    "splits": 316895,
+    "conflicts": 9683,
+    "field_rejections": 0,
+    "strict_pass": 285031
+  },
+  "new_forms": {
+    "N-PX": 48
+  },
+  "pine_current_source_review_not_counted_as_held": 213,
+  "baseline_and_slice": {
+    "prior_exact_evidence": {
+      "baseline": {
+        "bytes": 751046656,
+        "sha256": "42728648cfe5532c9a1eb8d1e6bd02b4e450bd18ade684378487b3ca66929d46",
+        "counts": {
+          "filings": 107,
+          "proposals": 619817,
+          "vote_splits": 660390,
+          "ingestion_errors": 3
+        },
+        "new_review_overlap": {
+          "filings": 0,
+          "proposals": 0,
+          "vote_splits": 0,
+          "ingestion_errors": 0
+        }
+      },
+      "frozen_first_slice": {
+        "bytes": 417792,
+        "sha256": "72ed951502fa6a37c5644d20a346fd00842ea6aed8b1c0ccee7c08af87346980",
+        "counts": {
+          "filings": 1,
+          "proposals": 205,
+          "vote_splits": 205,
+          "ingestion_errors": 0
+        },
+        "new_review_overlap": {
+          "filings": 0,
+          "proposals": 0,
+          "vote_splits": 0,
+          "ingestion_errors": 0
+        }
+      }
+    },
+    "note": "Previously independently rehashed. No canonical files modified in current review; no fresh baseline SQL rehash claimed."
+  },
+  "new_report_periods": {
+    "2026-06-30": 48
+  },
+  "ledger_readback": {
+    "archive_sha256": "15251802ebe6e95a220afa396a2030b3d94a275a06b27ad315d73ae7849c7fa3",
+    "archive_git": "e83927d4791617448e0159c58136236422d5a5e2",
+    "archive_bytes": 17621916,
+    "archive_total": 196559,
+    "shared_calendar_count": 12276,
+    "isolated_count": 30,
+    "ledger_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+    "root_sha256": "9c144dc9f56ca90c8d3e90124cea0d4ead66acf6a41899f73f877f4d85b993ed",
+    "dir_sha256": "d41a95cdd8477e4b4338828d5d9afe6485ae641de6dea6141eeda6244062f6d9",
+    "pack_sha256": "e49731ccdc0eef2470f7555eccfa558dba5fce489dc093247e2d5b5a3177aa13",
+    "directory_frames": 256,
+    "data_frames": 11250,
+    "known": 12306,
+    "loaded": 11887,
+    "held": 419,
+    "annual_gated": 8056120,
+    "as_filed": 20762267,
+    "main_commit": "a6bd792bd0a8b25ec2b064da67353682cac26072",
+    "prior_archive_git": "d716176cb9d46ecea6960fb49827cf1d5267860f",
+    "prior_archive_sha256": "7fb398f28581e917e70041f543d1000741c217eda2fefa81b64620b0acbd4f16",
+    "prior_archive_total": 196286,
+    "shared_calendar_additions": 0,
+    "shared_calendar_removals": 0,
+    "shared_calendar_changed_records": 0,
+    "candidate_coverage_note": "No actual production admission or final calendar close claimed."
+  },
+  "originals_manifest_sha256": "10b8e4f025ab50642e9b6b8483883abd5345602b4f9c64c3348a4b8a3b276b2d",
+  "new_metric_diagnostics": {
+    "reconciled": 267573,
+    "numeric_mismatch": 9683,
+    "unresolved_direction": 11605,
+    "zero_voted": 3355,
+    "missing_vote_detail": 2498
+  },
+  "new_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "held_source_rows": 795,
+      "strict_row_pass_only": 781,
+      "admitted": 0
+    },
+    "KDP": {
+      "held_source_rows": 101,
+      "strict_row_pass_only": 100,
+      "admitted": 0
+    }
+  }
+}

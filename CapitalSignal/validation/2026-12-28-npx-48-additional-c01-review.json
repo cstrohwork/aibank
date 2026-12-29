@@ -1,0 +1,793 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "e83927d4791617448e0159c58136236422d5a5e2",
+  "prior_review_sha256": null,
+  "prior_review_sha256s": [
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+    "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+    "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c",
+    "e689d173951a6d9c48ee4127c282cbffadcebdf4ef8a33e16c965ffb34e1d1d6",
+    "d65d9cf1a5469c5e99157b02923c38779508297f3b68c272bc6dd244657571ce",
+    "3bd2336a307ef048ae2bed14061900b4d5edfc8ffbf44b8054ba2b80c60fc271"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 296,
+  "combined_distinct_reviewed_accessions": 317,
+  "still_unreviewed_accessions": 102,
+  "main_archive_sha256": "15251802ebe6e95a220afa396a2030b3d94a275a06b27ad315d73ae7849c7fa3",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 21,
+  "not_in_this_sidecar": 398,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001193125-26-372439",
+      "raw_bytes": 66898647,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-372440",
+      "raw_bytes": 83993608,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-373508",
+      "raw_bytes": 43958243,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001193125-26-373364",
+      "raw_bytes": 13995291,
+      "reason": "whole original exceeds remaining total raw budget"
+    },
+    {
+      "accession": "0001193125-26-373338",
+      "raw_bytes": 18772450,
+      "reason": "whole original exceeds remaining total raw budget"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "1163099b981cfd197d9937aff79ac99431c21d8fbc168929da3a363337ca86ae",
+      "bytes": 11714560
+    },
+    {
+      "sha256": "298c23554e0b880c343f24d5a2a714d1fb85cb473ea68d20ca295bce0d23077f",
+      "bytes": 16404480
+    },
+    {
+      "sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "bytes": 100710400
+    }
+  ],
+  "source_raw_total_bytes": 48454929,
+  "table_counts": {
+    "review_filings": 21,
+    "review_rows": 51061,
+    "review_splits": 62426,
+    "review_topics": 51791,
+    "review_series": 25461,
+    "review_manager_tokens": 26428
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 45406,
+    "splits": 62426,
+    "topics": 51791,
+    "series": 25461,
+    "scoped_manager_tokens": 26428,
+    "strict_row_rejected": 5655
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 41865,
+    "numeric_mismatch": 5655,
+    "unresolved_direction": 2570,
+    "zero_voted": 971
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 5655
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 21
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 218,
+      "strict_row_pass_only": 205,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 12,
+      "strict_row_pass_only": 11,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 57458688,
+  "sqlite_sha256": "62b87e9fb53e6eeceb9f4e00a9c15d767d95c0856e8c20a08b811fed95e9efd2",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0001001085-26-000024",
+      "cik": "0001001085",
+      "filer_name": "BROOKFIELD Corp /ON/",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1001085/0001001085-26-000024.txt",
+      "source_sha256": "629c14a7ade0b4811e3f4b2987d31145c59db65196d7e7c2afd68f511f846cc0",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 123910,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001001085",
+        "cover_cik_as_filed": "0001001085",
+        "archive_cik": "0001001085",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 35, reported 1033773419.000000, split sum 1137290724.000000)",
+      "source_rows": 140,
+      "counts": {
+        "strict_row_pass": 139,
+        "splits": 140,
+        "topics": 140,
+        "series": 0,
+        "scoped_manager_tokens": 110,
+        "strict_row_rejected": 1
+      },
+      "ordered_source_row_sha256": "72f030d337b2a52e2b93e10978b94ae6d52e40945461f918f0e0871029604634",
+      "admitted": 0
+    },
+    {
+      "accession": "0001104659-26-102816",
+      "cik": "0000883948",
+      "filer_name": "Atlantic Union Bankshares Corp",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/883948/0001104659-26-102816.txt",
+      "source_sha256": "60bbc51db142086214a927a558d47ed8e39a87cf11702e878ddab01049b04fd7",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 544463,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000883948",
+        "cover_cik_as_filed": "0000883948",
+        "archive_cik": "0000883948",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 249, reported 10684, split sum 9984)",
+      "source_rows": 760,
+      "counts": {
+        "strict_row_pass": 754,
+        "splits": 760,
+        "topics": 760,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 6
+      },
+      "ordered_source_row_sha256": "b5f19699650601eacd3eb578169c898e8bffd6528fe87385a566a5a3105ab3d4",
+      "admitted": 0
+    },
+    {
+      "accession": "0001104659-26-103286",
+      "cik": "0001687509",
+      "filer_name": "Rubric Capital Management LP",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1687509/0001104659-26-103286.txt",
+      "source_sha256": "09b2884533cc0ff803abb0a207afdddea006095631b9200a087daac5cdad2121",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 62573,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001687509",
+        "cover_cik_as_filed": "0001687509",
+        "archive_cik": "0001687509",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 26, reported 30046828, split sum 26713503)",
+      "source_rows": 74,
+      "counts": {
+        "strict_row_pass": 72,
+        "splits": 74,
+        "topics": 74,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 2
+      },
+      "ordered_source_row_sha256": "2f09d26b13d8b47978e28d861e9827d5c9f7d18fa79a71eee78a989ded61549e",
+      "admitted": 0
+    },
+    {
+      "accession": "0001135428-26-000215",
+      "cik": "0001593547",
+      "filer_name": "Advisors' Inner Circle Fund III",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1593547/0001135428-26-000215.txt",
+      "source_sha256": "789eb4b29d11537a91782a79dcb31f0ab65741f57c377a7c1a32b6cf03785f2b",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 1787946,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001593547",
+        "cover_cik_as_filed": "0001593547",
+        "archive_cik": "0001593547",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 315, reported 24158, split sum 0)",
+      "source_rows": 2311,
+      "counts": {
+        "strict_row_pass": 2266,
+        "splits": 2311,
+        "topics": 2311,
+        "series": 2311,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 45
+      },
+      "ordered_source_row_sha256": "50b6ddc9e7aa2901a9ae841c95f84b419d70cffc080bc85e26b1c864704d1543",
+      "admitted": 0
+    },
+    {
+      "accession": "0001135428-26-000226",
+      "cik": "0001593547",
+      "filer_name": "Advisors' Inner Circle Fund III",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1593547/0001135428-26-000226.txt",
+      "source_sha256": "e45cc7ce72000f6f8996b7b781672fa104cb92fa29dfc025bb7f6d67a4ba35b5",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 431777,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001593547",
+        "cover_cik_as_filed": "0001593547",
+        "archive_cik": "0001593547",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 172, reported 9560, split sum 0)",
+      "source_rows": 513,
+      "counts": {
+        "strict_row_pass": 435,
+        "splits": 513,
+        "topics": 513,
+        "series": 513,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 78
+      },
+      "ordered_source_row_sha256": "73072f3fb218774362d26823be35a0c9f34f6cfda26d9fe7a79f3471959b4bc9",
+      "admitted": 0
+    },
+    {
+      "accession": "0001172661-26-004164",
+      "cik": "0001600344",
+      "filer_name": "Lighthouse Investment Partners, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1600344/0001172661-26-004164.txt",
+      "source_sha256": "8177fa51bfa42906fc408cbfe55b20bcc453ff6b19b3a6149dbaba84e9cbdad2",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 501594,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001600344",
+        "cover_cik_as_filed": "0001600344",
+        "archive_cik": "0001600344",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 15, reported 81033, split sum 91033)",
+      "source_rows": 574,
+      "counts": {
+        "strict_row_pass": 533,
+        "splits": 574,
+        "topics": 574,
+        "series": 0,
+        "scoped_manager_tokens": 524,
+        "strict_row_rejected": 41
+      },
+      "ordered_source_row_sha256": "3c012e4aed6086fded8c8afa9f2609fcecdeeede81ed99fe8f835c6cf267934a",
+      "admitted": 0
+    },
+    {
+      "accession": "0001172661-26-004193",
+      "cik": "0001574947",
+      "filer_name": "COMGEST GLOBAL INVESTORS S.A.S.",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1574947/0001172661-26-004193.txt",
+      "source_sha256": "bb91bcb01399c42fcabb6e8db9b6c2bf7fae9899d7555cd9ef3cf8cae5ba2a74",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 777649,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001574947",
+        "cover_cik_as_filed": "0001574947",
+        "archive_cik": "0001574947",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 60, reported 81449, split sum 48869)",
+      "source_rows": 985,
+      "counts": {
+        "strict_row_pass": 907,
+        "splits": 985,
+        "topics": 985,
+        "series": 0,
+        "scoped_manager_tokens": 985,
+        "strict_row_rejected": 78
+      },
+      "ordered_source_row_sha256": "eab6d90df3f627289633c8525ae3466d0587d8fcea4c5404631367ea365f8d97",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-371891",
+      "cik": "0000932381",
+      "filer_name": "Tributary Funds, Inc.",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/932381/0001193125-26-371891.txt",
+      "source_sha256": "8ad30de8ed32c96f4273843c2da7d68a12544021f3eb892dc3b90232064cf51d",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 1802209,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000932381",
+        "cover_cik_as_filed": "0000932381",
+        "archive_cik": "0000932381",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 160, reported 1705, split sum 3410)",
+      "source_rows": 1875,
+      "counts": {
+        "strict_row_pass": 1843,
+        "splits": 2039,
+        "topics": 1875,
+        "series": 1875,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 32
+      },
+      "ordered_source_row_sha256": "c3f1d40d47d8c3715b90ac2006632dc5bfcd05734143ededd57d101b320d6b81",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-372353",
+      "cik": "0001554913",
+      "filer_name": "Pamplona Capital Management, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1554913/0001193125-26-372353.txt",
+      "source_sha256": "a48f24670d0315d16d35dcee8f3322c650fc40a0458340ab91f21bcfbe8903d7",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 10638,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001554913",
+        "cover_cik_as_filed": "0001554913",
+        "archive_cik": "0001554913",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2, reported 330655, split sum 991965)",
+      "source_rows": 4,
+      "counts": {
+        "strict_row_pass": 2,
+        "splits": 12,
+        "topics": 4,
+        "series": 0,
+        "scoped_manager_tokens": 12,
+        "strict_row_rejected": 2
+      },
+      "ordered_source_row_sha256": "980b18d48f9efeb98fc4f730295d3cd4950e3d2c7a14df562a00b374bb21ad71",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-372970",
+      "cik": "0001692234",
+      "filer_name": "Russell Investments Group, Ltd.",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1692234/0001193125-26-372970.txt",
+      "source_sha256": "4b3aa9e18eb1fa09f98ac9ff8041d992f2459b08aa90d29d33461abd5c3ef03d",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 12740847,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001692234",
+        "cover_cik_as_filed": "0001692234",
+        "archive_cik": "0001692234",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 285, reported 169065.0, split sum 56056.0)",
+      "source_rows": 12341,
+      "counts": {
+        "strict_row_pass": 12325,
+        "splits": 12267,
+        "topics": 12341,
+        "series": 0,
+        "scoped_manager_tokens": 12342,
+        "strict_row_rejected": 16
+      },
+      "ordered_source_row_sha256": "46a5f1889a1240132d307e29db2ee4026363697637d4c5a8ada6efed96afba95",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-373339",
+      "cik": "0000906185",
+      "filer_name": "JANUS ASPEN SERIES",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/906185/0001193125-26-373339.txt",
+      "source_sha256": "359f29ac22c58a398ef617543583f50304ac7529d37d6ff90a28c8aea3c1e132",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 7046992,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000906185",
+        "cover_cik_as_filed": "0000906185",
+        "archive_cik": "0000906185",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 781, reported 274885, split sum 549770)",
+      "source_rows": 7576,
+      "counts": {
+        "strict_row_pass": 7569,
+        "splits": 7480,
+        "topics": 7753,
+        "series": 7576,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 7
+      },
+      "ordered_source_row_sha256": "4e2cd7c663526fce5e8dcde7ae0055d84087bd351a653128d083efc10ed4e33e",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-373366",
+      "cik": "0000884546",
+      "filer_name": "CHARLES SCHWAB INVESTMENT MANAGEMENT INC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/884546/0001193125-26-373366.txt",
+      "source_sha256": "14251325c89599fa8b01616fef30993db03e2e4af06979f3df4b9c9e09e9e13f",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 3158939,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000884546",
+        "cover_cik_as_filed": "0000884546",
+        "archive_cik": "0000884546",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 4, reported 3545900.0, split sum 3545899.99999999999996)",
+      "source_rows": 3225,
+      "counts": {
+        "strict_row_pass": 3009,
+        "splits": 4326,
+        "topics": 3225,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 216
+      },
+      "ordered_source_row_sha256": "8d9bcc9a1c811822015ac827332d6a77a2883470c0f243db160cfc0e55107838",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193125-26-373862",
+      "cik": "0001348883",
+      "filer_name": "Clearbridge Investments, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1348883/0001193125-26-373862.txt",
+      "source_sha256": "ccfbcc357868032be7a45cb8af73268b39b304d57388d65c9d7ed741500a1aab",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 819879,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001348883",
+        "cover_cik_as_filed": "0001348883",
+        "archive_cik": "0001348883",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 673, reported 1204127.645, split sum 1204127.6449)",
+      "source_rows": 869,
+      "counts": {
+        "strict_row_pass": 867,
+        "splits": 894,
+        "topics": 869,
+        "series": 0,
+        "scoped_manager_tokens": 63,
+        "strict_row_rejected": 2
+      },
+      "ordered_source_row_sha256": "7b70e02a377a31f30a7d573f76b4ead9dcc01cabcd30ff6d29eca6281c32c159",
+      "admitted": 0
+    },
+    {
+      "accession": "0001193805-26-001153",
+      "cik": "0001785342",
+      "filer_name": "National Philanthropic Trust",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1785342/0001193805-26-001153.txt",
+      "source_sha256": "b02f887bd166905d48c65476f0a08ef8cb46cb6475f69b31a99405fb1a03fda6",
+      "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+      "source_bytes": 1282334,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001785342",
+        "cover_cik_as_filed": "0001785342",
+        "archive_cik": "0001785342",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 184, reported 54164, split sum 15159)",
+      "source_rows": 1548,
+      "counts": {
+        "strict_row_pass": 1547,
+        "splits": 1548,
+        "topics": 1548,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 1
+      },
+      "ordered_source_row_sha256": "5b03a1123eef4728ecc64436f7415853048353d8c1ab54f718679d356f4f57fb",
+      "admitted": 0
+    },
+    {
+      "accession": "0001330325-26-000006",
+      "cik": "0001330325",
+      "filer_name": "Opus Capital Group, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1330325/0001330325-26-000006.txt",
+      "source_sha256": "702bf6266381c30aac081615c19ddf0080c7a8458320d7586d12e49eca2f852c",
+      "asset_sha256": "1163099b981cfd197d9937aff79ac99431c21d8fbc168929da3a363337ca86ae",
+      "source_bytes": 264534,
+      "filing_date": "2026-08-14",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001330325",
+        "cover_cik_as_filed": "0001330325",
+        "archive_cik": "0001330325",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1, reported 918, split sum 0)",
+      "source_rows": 306,
+      "counts": {
+        "strict_row_rejected": 306,
+        "splits": 306,
+        "topics": 306,
+        "series": 0,
+        "scoped_manager_tokens": 0
+      },
+      "ordered_source_row_sha256": "9d514908f8c439e21cce0401b42d8e40579407321207cc6995af875b176f5e3c",
+      "admitted": 0
+    },
+    {
+      "accession": "0001398344-26-014596",
+      "cik": "0001453526",
+      "filer_name": "Private Harbour Investment Management & Counsel, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1453526/0001398344-26-014596.txt",
+      "source_sha256": "eabc08434245d86ddc06e050c5a251494bf19e5fef1fc432dec490186f9be331",
+      "asset_sha256": "1163099b981cfd197d9937aff79ac99431c21d8fbc168929da3a363337ca86ae",
+      "source_bytes": 72660,
+      "filing_date": "2026-08-14",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001453526",
+        "cover_cik_as_filed": "0001453526",
+        "archive_cik": "0001453526",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2, reported 4375.00, split sum 4735.00)",
+      "source_rows": 89,
+      "counts": {
+        "strict_row_pass": 87,
+        "splits": 89,
+        "topics": 89,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 2
+      },
+      "ordered_source_row_sha256": "3033661afe41181a87603336a16ffab87c1d38bdaf76897ca5ee5ac5b1375d1a",
+      "admitted": 0
+    },
+    {
+      "accession": "0001445546-26-006031",
+      "cik": "0001424212",
+      "filer_name": "FIRST TRUST EXCHANGE-TRADED FUND III",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1424212/0001445546-26-006031.txt",
+      "source_sha256": "e8d8f82bd9f98bd74d639e942434bc5d9d849617b1df6e1f9c2758bf27f038d9",
+      "asset_sha256": "1163099b981cfd197d9937aff79ac99431c21d8fbc168929da3a363337ca86ae",
+      "source_bytes": 11420674,
+      "filing_date": "2026-08-14",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001424212",
+        "cover_cik_as_filed": "0001424212",
+        "archive_cik": "0001424212",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 48, reported 5496.000000, split sum 0.000000)",
+      "source_rows": 12392,
+      "counts": {
+        "strict_row_pass": 8925,
+        "splits": 12392,
+        "topics": 12945,
+        "series": 12392,
+        "scoped_manager_tokens": 12392,
+        "strict_row_rejected": 3467
+      },
+      "ordered_source_row_sha256": "a1edffc4253ddf12439b8cdf53e982234b6baee315e4ed02db39c0a898fc8245",
+      "admitted": 0
+    },
+    {
+      "accession": "0001475271-26-000008",
+      "cik": "0001475271",
+      "filer_name": "MOLLER WEALTH PARTNERS",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1475271/0001475271-26-000008.txt",
+      "source_sha256": "70b4930bdeec1cf490f799f80f8dd18b867c76183267848558e8a3701dc1d95d",
+      "asset_sha256": "298c23554e0b880c343f24d5a2a714d1fb85cb473ea68d20ca295bce0d23077f",
+      "source_bytes": 10919,
+      "filing_date": "2026-08-13",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001475271",
+        "cover_cik_as_filed": "0001475271",
+        "archive_cik": "0001475271",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1, reported 53, split sum 168)",
+      "source_rows": 11,
+      "counts": {
+        "strict_row_rejected": 2,
+        "splits": 11,
+        "topics": 11,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_pass": 9
+      },
+      "ordered_source_row_sha256": "9fd85097e6a8944411be6e31751b70fb267a51f945af8fb9907cc079c1cc96b9",
+      "admitted": 0
+    },
+    {
+      "accession": "0001580642-26-005263",
+      "cik": "0001164062",
+      "filer_name": "TEALWOOD ASSET MANAGEMENT INC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1164062/0001580642-26-005263.txt",
+      "source_sha256": "0adc0d3dc21858c0f2193ca6c75d18d95923eecc7407607d52f9269033db7ca1",
+      "asset_sha256": "298c23554e0b880c343f24d5a2a714d1fb85cb473ea68d20ca295bce0d23077f",
+      "source_bytes": 4599108,
+      "filing_date": "2026-08-13",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001164062",
+        "cover_cik_as_filed": "0001164062",
+        "archive_cik": "0001164062",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2, reported 74, split sum 592)",
+      "source_rows": 4444,
+      "counts": {
+        "strict_row_pass": 3329,
+        "splits": 13570,
+        "topics": 4444,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 1115
+      },
+      "ordered_source_row_sha256": "fdb2ec60c2ee276818412fa52c702632689fe8551a3ea4a0e194e944c240a928",
+      "admitted": 0
+    },
+    {
+      "accession": "0001580642-26-005286",
+      "cik": "0000842512",
+      "filer_name": "WILLIAMSBURG INVESTMENT TRUST",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/842512/0001580642-26-005286.txt",
+      "source_sha256": "b8d1efeb2520addf979f7cd20580e9d8574527cc4376fff52cc8157bfb80f71e",
+      "asset_sha256": "1163099b981cfd197d9937aff79ac99431c21d8fbc168929da3a363337ca86ae",
+      "source_bytes": 791010,
+      "filing_date": "2026-08-14",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000842512",
+        "cover_cik_as_filed": "0000842512",
+        "archive_cik": "0000842512",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 2, reported 8000, split sum 16000)",
+      "source_rows": 794,
+      "counts": {
+        "strict_row_pass": 616,
+        "splits": 1905,
+        "topics": 794,
+        "series": 794,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 178
+      },
+      "ordered_source_row_sha256": "e4af85e348036653c7a2a68d0b7a6fa307bcc03ec398d9352c7be740578be034",
+      "admitted": 0
+    },
+    {
+      "accession": "0001769578-26-000009",
+      "cik": "0001769578",
+      "filer_name": "BLUE SQUARE ASSET MANAGEMENT, LLC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1769578/0001769578-26-000009.txt",
+      "source_sha256": "228cac2fe16213b34d7b99c416bc3892ad99a8e6d6606b2b9915714c64f1c9e3",
+      "asset_sha256": "298c23554e0b880c343f24d5a2a714d1fb85cb473ea68d20ca295bce0d23077f",
+      "source_bytes": 204274,
+      "filing_date": "2026-08-13",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001769578",
+        "cover_cik_as_filed": "0001769578",
+        "archive_cik": "0001769578",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1, reported 1582, split sum 1581.9652)",
+      "source_rows": 230,
+      "counts": {
+        "strict_row_rejected": 58,
+        "splits": 230,
+        "topics": 230,
+        "series": 0,
+        "scoped_manager_tokens": 0,
+        "strict_row_pass": 172
+      },
+      "ordered_source_row_sha256": "804e3056b017f6f584ad6c7d0d4d4617e7c1924bdc5f9cc333c8ac07d9bbbfe2",
+      "admitted": 0
+    }
+  ]
+}

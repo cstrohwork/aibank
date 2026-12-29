@@ -1,0 +1,176 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "e83927d4791617448e0159c58136236422d5a5e2",
+  "prior_review_sha256": null,
+  "prior_review_sha256s": [
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+    "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+    "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c",
+    "e689d173951a6d9c48ee4127c282cbffadcebdf4ef8a33e16c965ffb34e1d1d6",
+    "d65d9cf1a5469c5e99157b02923c38779508297f3b68c272bc6dd244657571ce",
+    "3bd2336a307ef048ae2bed14061900b4d5edfc8ffbf44b8054ba2b80c60fc271",
+    "41a10712fe754194182766f6f3d9cd8697eee37a954443e66bbcf2f413ed1193",
+    "4bdf5c89b8539cad5e40ad694818cca0e7992bc51a1c1dab9a290e1cbc37549f",
+    "4735d6c2d3fa83b1835093bd044e76c1b4b1b97ac1b01d9cea188aa8d1572ee8",
+    "af50ae5db38b8bd509620dbd54d6e41f762b0e592489d0ee8307bdee5ccd758c"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 341,
+  "combined_distinct_reviewed_accessions": 343,
+  "still_unreviewed_accessions": 76,
+  "main_archive_sha256": "15251802ebe6e95a220afa396a2030b3d94a275a06b27ad315d73ae7849c7fa3",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 2,
+  "not_in_this_sidecar": 417,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001344676-26-000010",
+      "raw_bytes": 48094515,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001438934-26-002118",
+      "raw_bytes": 125794193,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0000919574-26-005873",
+      "raw_bytes": 24237722,
+      "reason": "whole original exceeds remaining total raw budget"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "47f2f9a4c311c61cc18bb3cd6941f556a3ee9b20d4e1819482346a51fc5a4c6a",
+      "bytes": 99020800
+    },
+    {
+      "sha256": "d29b75c8b177aeb8ff5056b5d02812f0eedd7d1743c47ca1201ae814f8407a94",
+      "bytes": 70123520
+    }
+  ],
+  "source_raw_total_bytes": 44336196,
+  "table_counts": {
+    "review_filings": 2,
+    "review_rows": 57350,
+    "review_splits": 57155,
+    "review_topics": 58355,
+    "review_series": 57350,
+    "review_manager_tokens": 0
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 56575,
+    "splits": 57155,
+    "topics": 58355,
+    "series": 57350,
+    "scoped_manager_tokens": 0,
+    "strict_row_rejected": 775
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 56042,
+    "unresolved_direction": 328,
+    "zero_voted": 205,
+    "numeric_mismatch": 775
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 775
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 2
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 160,
+      "strict_row_pass_only": 160,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 12,
+      "strict_row_pass_only": 12,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 60948480,
+  "sqlite_sha256": "7f13c5b4abb95d19dedce758f82966c6009ece38e44a5fd691473841a33c9d3c",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0000919574-26-005869",
+      "cik": "0000825316",
+      "filer_name": "AB VARIABLE PRODUCTS SERIES FUND, INC.",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/825316/0000919574-26-005869.txt",
+      "source_sha256": "ed1a50bb192c055e2094b45fbbac36d09e665891826d4ef2f60ef4ddc8cc50d2",
+      "asset_sha256": "d29b75c8b177aeb8ff5056b5d02812f0eedd7d1743c47ca1201ae814f8407a94",
+      "source_bytes": 21115378,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000825316",
+        "cover_cik_as_filed": "0000825316",
+        "archive_cik": "0000825316",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 1050, reported 57900.000000, split sum 115800.000000)",
+      "source_rows": 26623,
+      "counts": {
+        "strict_row_pass": 26613,
+        "splits": 26452,
+        "topics": 27628,
+        "series": 26623,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 10
+      },
+      "ordered_source_row_sha256": "fc6cbea90cb383a1590ff175582c930331a3ea53d5d09271bbd2dde5d5aba13f",
+      "admitted": 0
+    },
+    {
+      "accession": "0001214659-26-011006",
+      "cik": "0001137360",
+      "filer_name": "VanEck ETF Trust",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1137360/0001214659-26-011006.txt",
+      "source_sha256": "5096d8a39c826d2efc970c74576faddc2a8fbe78a8ca3425ee42afc07891e6a8",
+      "asset_sha256": "47f2f9a4c311c61cc18bb3cd6941f556a3ee9b20d4e1819482346a51fc5a4c6a",
+      "source_bytes": 23220818,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0001137360",
+        "cover_cik_as_filed": "0001137360",
+        "archive_cik": "0001137360",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 14246, reported 6499251.0, split sum 1151407.30716)",
+      "source_rows": 30727,
+      "counts": {
+        "strict_row_pass": 29962,
+        "splits": 30703,
+        "topics": 30727,
+        "series": 30727,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 765
+      },
+      "ordered_source_row_sha256": "3bb27592a575bdd7eac4bd300209447d88d018bf2ad312495e66eef8345bb5cd",
+      "admitted": 0
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "scope": "Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.",
+  "main_archive_git": "e83927d4791617448e0159c58136236422d5a5e2",
+  "prior_review_sha256": null,
+  "prior_review_sha256s": [
+    "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+    "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+    "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+    "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+    "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+    "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+    "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+    "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+    "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+    "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c",
+    "e689d173951a6d9c48ee4127c282cbffadcebdf4ef8a33e16c965ffb34e1d1d6",
+    "d65d9cf1a5469c5e99157b02923c38779508297f3b68c272bc6dd244657571ce",
+    "3bd2336a307ef048ae2bed14061900b4d5edfc8ffbf44b8054ba2b80c60fc271",
+    "41a10712fe754194182766f6f3d9cd8697eee37a954443e66bbcf2f413ed1193",
+    "4bdf5c89b8539cad5e40ad694818cca0e7992bc51a1c1dab9a290e1cbc37549f",
+    "4735d6c2d3fa83b1835093bd044e76c1b4b1b97ac1b01d9cea188aa8d1572ee8",
+    "af50ae5db38b8bd509620dbd54d6e41f762b0e592489d0ee8307bdee5ccd758c",
+    "99065684a1efe0bf9567e9229aacfdaf331b91e2ed0ae1fdb5a3559c5123e1f7"
+  ],
+  "stream_original_bound_bytes": 25000000,
+  "exact_baseline_hc_only": false,
+  "previously_reviewed_accessions": 343,
+  "combined_distinct_reviewed_accessions": 344,
+  "still_unreviewed_accessions": 75,
+  "main_archive_sha256": "15251802ebe6e95a220afa396a2030b3d94a275a06b27ad315d73ae7849c7fa3",
+  "filing_ledger_sequence_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "global_held_accessions_unchanged": 419,
+  "selected_held_accessions": 1,
+  "not_in_this_sidecar": 418,
+  "skipped_asset_bound": [
+    {
+      "accession": "0001344676-26-000010",
+      "raw_bytes": 48094515,
+      "reason": "per-original review bound"
+    },
+    {
+      "accession": "0001438934-26-002118",
+      "raw_bytes": 125794193,
+      "reason": "per-original review bound"
+    }
+  ],
+  "retained_asset_pins": [
+    {
+      "sha256": "47f2f9a4c311c61cc18bb3cd6941f556a3ee9b20d4e1819482346a51fc5a4c6a",
+      "bytes": 99020800
+    },
+    {
+      "sha256": "d29b75c8b177aeb8ff5056b5d02812f0eedd7d1743c47ca1201ae814f8407a94",
+      "bytes": 70123520
+    }
+  ],
+  "source_raw_total_bytes": 24237722,
+  "table_counts": {
+    "review_filings": 1,
+    "review_rows": 30556,
+    "review_splits": 30279,
+    "review_topics": 32003,
+    "review_series": 30556,
+    "review_manager_tokens": 0
+  },
+  "row_gate_counts": {
+    "strict_row_pass": 30525,
+    "splits": 30279,
+    "topics": 32003,
+    "series": 30556,
+    "scoped_manager_tokens": 0,
+    "strict_row_rejected": 31
+  },
+  "metric_status_diagnostic_counts": {
+    "reconciled": 30217,
+    "numeric_mismatch": 31,
+    "zero_voted": 308
+  },
+  "strict_error_family_counts": {
+    "split_mismatch": 31
+  },
+  "verified_source_reporting_period_counts": {
+    "2026-06-30": 1
+  },
+  "select_issuer_exact_cusip_review_counts": {
+    "NVDA": {
+      "cusip": "67066G104",
+      "held_source_rows": 64,
+      "strict_row_pass_only": 64,
+      "admitted": 0
+    },
+    "KDP": {
+      "cusip": "49271V100",
+      "held_source_rows": 48,
+      "strict_row_pass_only": 48,
+      "admitted": 0
+    }
+  },
+  "sqlite_bytes": 33247232,
+  "sqlite_sha256": "b2dfacbc11df254e0842803d20d52981d3cf99b9c1357a6753bab05b23cfb9ba",
+  "readback_exact_all_ordered_source_rows": true,
+  "integrity_and_foreign_keys": "pass",
+  "canonical_rows_added": 0,
+  "annual_rows_added": 0,
+  "records": [
+    {
+      "accession": "0000919574-26-005873",
+      "cik": "0000832808",
+      "filer_name": "BERNSTEIN SANFORD C FUND INC",
+      "form": "N-PX",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/832808/0000919574-26-005873.txt",
+      "source_sha256": "7a439858166cfca79bcccc2adcf655a1e0b93183a03c3d8d34f51b200811f4b7",
+      "asset_sha256": "d29b75c8b177aeb8ff5056b5d02812f0eedd7d1743c47ca1201ae814f8407a94",
+      "source_bytes": 24237722,
+      "filing_date": "2026-08-28",
+      "source_report_period": "2026-06-30",
+      "source_report_type": "FUND VOTING REPORT",
+      "source_identity_witness": {
+        "sec_header_cik": "0000832808",
+        "cover_cik_as_filed": "0000832808",
+        "archive_cik": "0000832808",
+        "leading_zero_normalized": false
+      },
+      "amendment_type": null,
+      "strict_first_error": "split shares do not reconcile with proposal shares (source row 346, reported 434920.000000, split sum 869840.000000)",
+      "source_rows": 30556,
+      "counts": {
+        "strict_row_pass": 30525,
+        "splits": 30279,
+        "topics": 32003,
+        "series": 30556,
+        "scoped_manager_tokens": 0,
+        "strict_row_rejected": 31
+      },
+      "ordered_source_row_sha256": "0ea50cfdb670cf3302fc92e76575e4c27f1ea32ab1a4fa13471be68c4ceb1e1e",
+      "admitted": 0
+    }
+  ]
+}
