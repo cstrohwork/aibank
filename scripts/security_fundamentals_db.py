@@ -506,6 +506,29 @@ def reviewed_annual_scope_hold(point):
     return _REVIEWED_ANNUAL_SCOPE_HOLDS.get(key)
 
 
+
+# Exact source-specific fiscal-close share holds: #84/8194491689 and
+# #227 scope59 receipt df2025598a746d3c45eebe72fd6944b1282146462d29fce21810f65282893070.
+# The two CSPI observations are rounded to thousands; FY26 is also hidden.
+# Do not discard source rows, substitute a prior vintage, or substitute
+# the distinct DEI cover-date share count at a fiscal close.
+_REVIEWED_INSTANT_SCOPE_HOLDS = {
+    ('0000356037', 'shares_outstanding', 'us-gaap',
+     'CommonStockSharesOutstanding', 'shares', '', end,
+     '2026-12-21', '0001104659-26-139238', '10-K', value):
+    'reviewed_share_precision_or_visibility'
+    for end, value in (('2026-09-30', 10062000), ('2025-09-30', 9906000))
+}
+
+
+def reviewed_instant_scope_hold(point):
+    """Return a reviewed exact instant hold without mutating the raw fact."""
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return _REVIEWED_INSTANT_SCOPE_HOLDS.get(key)
+
+
 def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None, ambiguous=None):
     """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
@@ -568,7 +591,10 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
         # Keep a reviewed conflicting latest period unavailable. Filtering the
         # raw row before choosing its vintage would silently resurrect an older
         # value; marking the period blocks filed-row fallback and derived ratios.
-        if frequency == 'annual' and any(reviewed_annual_scope_hold(p) for p in preferred):
+        if ((frequency == 'annual' and
+             any(reviewed_annual_scope_hold(p) for p in preferred)) or
+                (frequency == 'instant' and
+                 any(reviewed_instant_scope_hold(p) for p in preferred))):
             ambiguous.add(key[1])
             continue
         chosen[key] = min(preferred, key=lambda p: (p['frame'], p['form']))

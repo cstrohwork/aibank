@@ -25,6 +25,69 @@ class FundamentalsDatabaseTests(unittest.TestCase):
 
 
 
+    def test_reviewed_instant_share_holds_preserve_vintage_and_cover_date(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        cik, cutoff = '0000356037', '2026-12-21'
+        accession = '0001104659-26-139238'
+        self.db.execute('INSERT INTO issuer VALUES (?,?,?,?,?)',
+                        (cik, 'fixture', 'fixture:source', cutoff, 'fixture'))
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        holds = sf._REVIEWED_INSTANT_SCOPE_HOLDS
+        self.assertEqual(len(holds), 2)
+        for key, reason in holds.items():
+            point = dict(zip(fields, key))
+            insert(point)
+            self.assertEqual(sf.reviewed_instant_scope_hold(point), reason)
+            self.assertIsNone(sf.reviewed_instant_scope_hold(
+                dict(point, accession='fixture-corrected')))
+            self.assertIsNone(sf.reviewed_instant_scope_hold(
+                dict(point, value=point['value'] + 1)))
+        # The FY25 value is repeated in four earlier filings; same numeric
+        # value does not make an older accession the selected current vintage.
+        prior = dict(zip(fields, next(k for k in holds if k[6] == '2025-09-30')))
+        for filed, acc in (
+                ('2025-12-16', '0000356037-25-000065'),
+                ('2026-02-12', '0000356037-26-000008'),
+                ('2026-05-07', '0000356037-26-000027'),
+                ('2026-08-14', '0000356037-26-000045')):
+            insert(dict(prior, filed=filed, accession=acc,
+                        form='10-K' if filed == '2025-12-16' else '10-Q'))
+        cover = dict(prior, taxonomy='dei', tag='EntityCommonStockSharesOutstanding',
+                     end_date='2026-12-16', value=10178645)
+        insert(cover)
+        before = sf.history(self.db, cik, 'shares_outstanding', 'instant',
+                            '2026-12-20', period_end='2025-09-30')
+        self.assertEqual(before[0]['accession'], '0000356037-26-000045')
+        for end in ('2025-09-30', '2026-09-30'):
+            ambiguous = set()
+            self.assertEqual(sf.history(self.db, cik, 'shares_outstanding',
+                                        'instant', cutoff, period_end=end,
+                                        ambiguous=ambiguous), [])
+            self.assertEqual(ambiguous, {end})
+            self.assertEqual(self.db.execute(
+                'SELECT count(*) FROM fact WHERE cik=? AND end_date=? AND accession=?',
+                (cik, end, accession)).fetchone()[0], 1)
+        ambiguous = set()
+        rows = sf.history(self.db, cik, 'shares_outstanding', 'instant', cutoff,
+                          ambiguous=ambiguous)
+        self.assertEqual([(p['end_date'], p['value']) for p in rows],
+                         [('2026-12-16', 10178645)])
+        self.assertEqual(ambiguous, {'2025-09-30', '2026-09-30'})
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fact').fetchone()[0], 7)
+        corrected = dict(prior, filed='2026-12-22', accession='fixture-corrected',
+                         value=9906001)
+        insert(corrected)
+        self.assertEqual(sf.history(self.db, cik, 'shares_outstanding', 'instant',
+                                    '2026-12-22', period_end='2025-09-30')[0]['value'],
+                         9906001)
+
     def test_reviewed_annual_scope_holds_preserve_source_and_block_fallback(self):
         """Exact incumbent exceptions, as-of behavior and dependent nulls."""
         import datetime as dt
