@@ -1,0 +1,157 @@
+{
+  "approved_us_denominator": null,
+  "cache_fact_denominator": 26,
+  "canonical_admitted": 0,
+  "catalog": {
+    "context_contract": "direct non-dimensional SEC CIK entity, exact start/end, exact USD simple unit, actual us-gaap namespace QName; all matching valid occurrences agree or hold",
+    "date_contract": "SEC official filing date distinct from acceptance local timestamp and filing reporting period; cache fact own duration exact",
+    "numeric_contract": "strict explicit inline-XBRL decimal transformation, exact sign/scale, Decimal arithmetic, no rounding/inference",
+    "original_match": "retained original member and strict XML primary, exact tag context and numeric tuple; not independent source acceptance, GAAP statement placement or canonical eligibility",
+    "scope": "three exact retained primary 10-Q originals; cache-role operands only",
+    "version": "cs227-retained-original-context-scope52-1.0.0"
+  },
+  "cohorts": [
+    {
+      "bytes": 38891,
+      "git_blob": "0638d9b175d5d340bb64822ffe3a14b0b99c7fbd",
+      "path": "2026-12-29-us-retained-original-context-scope52-0001496443.json",
+      "sha256": "c31737fbfe9b8b45e842b996676b411fc0d7f4816f2e4b7cfe873fbc0016db20"
+    },
+    {
+      "bytes": 30232,
+      "git_blob": "4ac27391b562c1c63b12b576dc3c1893799db7d2",
+      "path": "2026-12-29-us-retained-original-context-scope52-0000720858.json",
+      "sha256": "39820f13cf7e0ed92184d33891095543a478382e1473128fc9edc9737fbd7b07"
+    },
+    {
+      "bytes": 32035,
+      "git_blob": "c649085ba34abb62019ad9f03de93e4490e22feb",
+      "path": "2026-12-29-us-retained-original-context-scope52-0000906709.json",
+      "sha256": "6b50d63502166af5061b1da1ef8f1532a0577ec77a61e4dc98c0a8bc57c5c942"
+    }
+  ],
+  "counts": {
+    "candidate_slots_partially_witnessed": 16,
+    "retained_original_exact_fact_tuple_match": 26,
+    "role_bindings": 102,
+    "source_occurrences": 30,
+    "target_document_complete_slots": 16
+  },
+  "estimate_rows": 0,
+  "lease_comments": [
+    8185742909,
+    8185743259,
+    8185743589
+  ],
+  "ledger_archived": 197579,
+  "ledger_pin": {
+    "bytes": 17724262,
+    "git_blob": "f650817a462b2d11e586777cf65c69926b2678dc",
+    "sha256": "05383c48150459083e3512b64ad9348b3453319907f8de2e25337a74520fc82f"
+  },
+  "ledger_records": 197749,
+  "limitations": [
+    "only target document role operands; remaining original accession chains not authenticated",
+    "source XML element hashes are deterministic serialized element hashes, not raw element byte slice digests; full primary document SHA is exact",
+    "original retained byte witness is not independent source/QA admission, all previous outer held values unchanged"
+  ],
+  "main": "f65decc29021e96d71a1fc53af4c0be88b0b824a",
+  "original_review_complete_slots": 0,
+  "parent": "19bbc13728c28331c23df61f73be65fc875af20f",
+  "registry": "5b37b0b47f6cb1b73a4f21b6fa1cce26effc6721",
+  "roster_sha256": "4d0d56ca9755f7954bc23e80faa9c98fb8184354c7a6b6aaee2d66e7ca91aae7",
+  "schema_version": 1,
+  "scope_candidate_slot_denominator": 16,
+  "scope_issuer_denominator": 3,
+  "scope_target_original_documents": 3,
+  "sources": [
+    {
+      "accession": "0001683168-26-008453",
+      "archive_release_sha256": "622e74096a908d8ab01490238758c248a7b9d357f827a6ce398cc59805bf1d6a",
+      "archive_release_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-12/sec-622e74096a908d8ab0149023.tar",
+      "cik": "0001496443",
+      "original_fact_count": 10,
+      "panel": "2026-12-29-us-cashflow-review-witness-44-02.json",
+      "panel_pin": {
+        "bytes": 149007,
+        "git_blob": "ed3fe8b85794687cb07f135aba46a252e5074102",
+        "sha256": "121ef4e59d8a9993515adaa5ac1ad3da7858217d0c5c77791221d60577ec598f"
+      },
+      "partial_candidate_slots": 7,
+      "primary_document_sha256": "421e9e29038dd5e6ec72899556ac6fc9b33e6e7aac5b9bb60fc9d680f1881fa7",
+      "raw_member_path": "history/raw/2026/0001496443/0001683168-26-008453.txt.gz",
+      "raw_member_pin": {
+        "bytes": 553093,
+        "git_blob": "eca47681daaaec0113060cbccb93db4fd1575091",
+        "sha256": "509973f3e7403e9d90e5e1577aceda57f6dd2895af65ac6882cb8cae8c4dd8d2"
+      },
+      "receipt": "2026-12-29-us-cashflow-review-witness-44-receipt.json",
+      "receipt_pin": {
+        "bytes": 6929,
+        "git_blob": "6e73476825bff1d97d48f3c5d2d8aad30abc249a",
+        "sha256": "99ae9099be2f054e513cfec0fc29abb565d51d3e30fdb1b6b9f8f61a98e7e31f"
+      },
+      "source_head": "71caacd829e6a09fdcc311cdb970dc8ab656af1e",
+      "source_pr": 572
+    },
+    {
+      "accession": "0000720858-26-000036",
+      "archive_release_sha256": "760715fcae692a917d569daabe473d02564a3f5ced04f55ba4026aeadc2fe10f",
+      "archive_release_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-12/sec-760715fcae692a917d569daa.tar",
+      "cik": "0000720858",
+      "original_fact_count": 8,
+      "panel": "2026-12-29-us-cashflow-review-witness-scope48-08.json",
+      "panel_pin": {
+        "bytes": 186192,
+        "git_blob": "a7e7bbaf7ae0d703acab52ebcf4e2efec0e693c0",
+        "sha256": "24a98ec9dbfc3f8923cc5c1bd06dbabd06feafc6ee29fca5e9d046f56a796c6e"
+      },
+      "partial_candidate_slots": 5,
+      "primary_document_sha256": "1e3da2ebf6026cf7b5edd04f7fee88a7a615098374f3d50c6ac8f4749920ab6b",
+      "raw_member_path": "history/raw/2026/0000720858/0000720858-26-000036.txt.gz",
+      "raw_member_pin": {
+        "bytes": 767766,
+        "git_blob": "42aa63486b60019fa85a79ca3326075e04aecddd",
+        "sha256": "a1ed087ed27f81e2335fd9344bf8514d26139c36f5906eccf2ea3da6ea306c67"
+      },
+      "receipt": "2026-12-29-us-cashflow-review-witness-scope48-receipt.json",
+      "receipt_pin": {
+        "bytes": 8992,
+        "git_blob": "3942d4aa284f2f54624a77c1418b1f2901a29bf2",
+        "sha256": "87c6e96bf2b705536b5e27541418af9dc8bb58e47a9932278e524c24fda7d8fc"
+      },
+      "source_head": "803f9c7ea9c040585d53108bfa8af03bc711e226",
+      "source_pr": 578
+    },
+    {
+      "accession": "0001193125-26-458868",
+      "archive_release_sha256": "819edecab339e63f4a15ebf40f559f79e37b9aaef91a055749da2cd462d02fa7",
+      "archive_release_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-14/sec-819edecab339e63f4a15ebf4.tar",
+      "cik": "0000906709",
+      "original_fact_count": 8,
+      "panel": "2026-12-29-us-cashflow-review-witness-scope50-08.json",
+      "panel_pin": {
+        "bytes": 255057,
+        "git_blob": "6a0d7c0c804dc284019b24ac3bc395a8075035ed",
+        "sha256": "b3ca9a399f884a3c8ab2e650e5dad23883130b011fd4db1d73a6aa10d69bf13a"
+      },
+      "partial_candidate_slots": 4,
+      "primary_document_sha256": "bed93cdab41c6e5bf781e0d7fd773f19235923d58fe24fd37dfefc550d8fdf32",
+      "raw_member_path": "history/raw/2026/0000906709/0001193125-26-458868.txt.gz",
+      "raw_member_pin": {
+        "bytes": 813395,
+        "git_blob": "a39a095bf6a24569d7977ed3b55ee7bdd7e82195",
+        "sha256": "4b928c590beaf58b74f6203372524ac9a98afc3a21b0d957656871d61580ddd6"
+      },
+      "receipt": "2026-12-29-us-cashflow-review-witness-scope50-receipt.json",
+      "receipt_pin": {
+        "bytes": 10299,
+        "git_blob": "f844951825dcb8ff287e0d1738d6318354c292a0",
+        "sha256": "f86f5e4f604f605a196a1ff1ccc6ff962a2e8e1816b88dc1ef0311af3b16d974"
+      },
+      "source_head": "e16bb00c85e1acd227573508fb39a0c6505d3e96",
+      "source_pr": 581
+    }
+  ],
+  "valuation_rows": 0
+}
