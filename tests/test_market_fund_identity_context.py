@@ -198,6 +198,92 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                      "2230/000110465926120571/primary_doc.xml", "2230/000110465926120570/"):
             self.assertFalse(market.fund_source_matches(f"{root}/{path}", registrant, accession))
 
+    def test_firm_locator_binds_manager_and_full_accession(self):
+        manager = "cik:0000002230"
+        accession = "0001104659-26-120570"
+        root = "https://www.sec.gov/Archives/edgar/data"
+        supported = (
+            "2230/0001104659-26-120570.txt",
+            "2230/0001104659-26-120570-index.htm",
+            "2230/000110465926120570/holdings_09.30.26.xml",
+        )
+        unrelated = (
+            "2230/0001104659-26-120571.txt",
+            "1104659/0001104659-26-120570.txt",
+            "2230/000110465926120571/primary_doc.xml",
+            "2230/000110465926120570/",
+            "2230/0001104659-26-120570.txt?type=13F",
+            "2230/company.htm",
+        )
+        for path in supported:
+            with self.subTest(path=path):
+                self.assertTrue(market.firm_source_matches(f"{root}/{path}", manager, accession))
+        for path in unrelated:
+            with self.subTest(path=path):
+                self.assertFalse(market.firm_source_matches(f"{root}/{path}", manager, accession))
+
+    def test_unverified_firm_restatement_locator_holds_only_its_visible_chain(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "13f").mkdir(parents=True)
+            (archive / "funds").mkdir()
+            original = write_filing(archive, 1, fund=False, day=date(2026, 10, 19))
+            other_manager = write_filing(archive, 2, fund=False, day=date(2026, 10, 19), registrant="0001750821")
+            other_fund = write_filing(archive, 3, fund=True, day=date(2026, 10, 19))
+            amended = write_filing(archive, 4, fund=False, day=date(2026, 12, 1))
+            path = archive / "13f" / f"{amended}.json.gz"
+            document = json.loads(gzip.decompress(path.read_bytes()))
+            document.update(form="13F-HR/A", amendment_type="RESTATEMENT")
+            valid_source = document["source"]
+            wrong_manager = valid_source.replace("/2020928/", "/1750821/")
+            wrong_accession = valid_source.replace(amended, original)
+            tracked = "\n".join(map(str, sorted(archive.glob("*/*.json.gz")))).encode()
+            cases = (
+                ("earlier-cutoff", date(2026, 11, 30), wrong_manager, original, "effective"),
+                ("wrong-manager", date(2026, 12, 1), wrong_manager, None, "unverified_selected_revision"),
+                ("wrong-accession", date(2026, 12, 1), wrong_accession, None, "unverified_selected_revision"),
+                ("reviewed", date(2026, 12, 1), valid_source, amended, "superseded"),
+            )
+            for label, cutoff, source, effective, status in cases:
+                with self.subTest(case=label):
+                    document["source"] = source
+                    normalized = json.dumps(document).encode()
+                    compressed = gzip.compress(normalized, mtime=0)
+                    path.write_bytes(compressed)
+                    workspace = root / label
+                    workspace.mkdir()
+                    with patch.object(market, "ROOT", archive), patch.object(
+                        subprocess, "check_output", return_value=tracked
+                    ):
+                        receipt = market.load_archive(workspace, PERIOD, cutoff)
+                    with duckdb.connect() as db:
+                        market.materialize(db, workspace, receipt)
+                        expected = {other_manager, other_fund}
+                        if effective is not None:
+                            expected.add(effective)
+                        observed = {row[0] for row in db.execute(
+                            "SELECT DISTINCT accession FROM market_positions"
+                        ).fetchall()}
+                        self.assertEqual(observed, expected)
+                        self.assertEqual(db.execute(
+                            "SELECT status FROM revisions WHERE accession=?", [original]
+                        ).fetchone(), (status,))
+                        self.assertEqual(db.execute(
+                            "SELECT count(*) FROM firm_holdings WHERE accession=?", [original]
+                        ).fetchone(), (4,))
+                    if effective is None:
+                        reject_path = workspace / "selected-revision-rejections.json"
+                        [record] = json.loads(reject_path.read_bytes())
+                        self.assertEqual(record["accession"], amended)
+                        self.assertEqual(record["reporter_id"], "cik:0002020928")
+                        self.assertEqual(record["source_url"], source)
+                        self.assertEqual(record["archive_sha256"], hashlib.sha256(compressed).hexdigest())
+                        self.assertEqual(record["normalized_sha256"], hashlib.sha256(normalized).hexdigest())
+                        self.assertIn("firm source URL does not match manager and accession", record["reason"])
+                    else:
+                        self.assertEqual(receipt["selected_revision_rejections"], [])
+
     def test_rejected_visible_replacement_holds_prior_effective_rows_at_cutoff(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

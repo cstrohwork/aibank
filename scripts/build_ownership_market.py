@@ -29,6 +29,21 @@ def fund_source_matches(source, registrant, accession):
     return source in (f"{directory}/{accession}.txt", f"{directory}/{compact}/primary_doc.xml")
 
 
+def firm_source_matches(source, manager, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(manager[4:])}/"
+    if not isinstance(source, str) or not source.startswith(directory):
+        return False
+    locator = source[len(directory):]
+    submission, separator, document = locator.partition("/")
+    if not separator:
+        return submission in (f"{accession}.txt", f"{accession}-index.htm", f"{accession}-index.html")
+    # The accession prefix can identify a filing agent. The directory identifies
+    # the manager, and the complete accession identifies the filed document.
+    return submission == accession.replace("-", "") and bool(
+        re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", document)
+    )
+
+
 def load_archive(work,period,cutoff):
     files=sorted(ROOT.glob("13f/*.json.gz"))+sorted(ROOT.glob("funds/*.json.gz"))
     tracked=subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD","--",str(ROOT)]).decode().splitlines()
@@ -95,8 +110,8 @@ def load_archive(work,period,cutoff):
                       doc.get("accepted_at") or None, source, source_digest])
                 context["off_period" if identity_only else "selected_period"]+=1
                 identity_recorded = True
-            elif not re.fullmatch(SEC,source):
-                raise ValueError("missing public source or reporter")
+            elif not firm_source_matches(source, reg, accession):
+                raise ValueError("firm source URL does not match manager and accession")
             if identity_only:
                 continue
             if not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
