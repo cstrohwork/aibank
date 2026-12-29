@@ -11,7 +11,7 @@ import re
 import shutil
 import zlib
 
-from ownership_fund_lei import LEI_IDENTITY_BASES, lei_fund_id, usable_lei
+from ownership_fund_lei import LEI_IDENTITY_BASES, cik_fund_id, lei_fund_id
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 IDENTITY_COLLECTIONS = ('entities', 'securities', 'security_issuer_observations',
@@ -111,30 +111,9 @@ def observed_fund_id(reference, registrant):
     if basis == 'sec_series_id' and series == key and isinstance(series, str):
         if series != 'S000000000' and re.fullmatch(r'S[0-9]{9}', series):
             return 'series:' + series
-    series_lei = reference.get('series_lei_reported')
-    registrant_lei = reference.get('registrant_lei')
-    series_name = str(reference.get('series_name_reported') or '').strip()
     if basis in LEI_IDENTITY_BASES:
         return lei_fund_id(reference, registrant)
-    if series or key != 'CIK' + registrant[4:]:
-        return None
-    if basis == 'explicit_not_applicable_series':
-        if reference.get('series_name_reported') == series_lei == 'N/A':
-            return 'fund:registrant:' + registrant[4:]
-    elif basis == 'explicit_none_series_zero_lei':
-        if series_name.casefold() == 'none' and series_lei == '0' * 20 and usable_lei(registrant_lei):
-            return 'fund:registrant:' + registrant[4:]
-    else:
-        registrant_name = str(reference.get('registrant_name') or '')
-        same_name = bool(series_name) and series_name.casefold().split() == registrant_name.casefold().split()
-        if basis == 'matching_registrant_series_name_series_lei_not_applicable' and same_name and series_lei == 'N/A':
-            return 'fund:registrant:' + registrant[4:]
-        if (
-            basis == 'matching_registrant_series_name_zero_placeholder_series_lei'
-            and same_name and series_lei == '0' * 20 and usable_lei(registrant_lei)
-        ):
-            return 'fund:registrant:' + registrant[4:]
-    return None
+    return cik_fund_id(reference, registrant)
 
 
 def build(data_root):
