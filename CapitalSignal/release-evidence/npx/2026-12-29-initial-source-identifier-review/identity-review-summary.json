@@ -1,0 +1,320 @@
+{
+  "scope": "review_only_no_admission",
+  "raw_replay": {
+    "proposals": 205,
+    "splits": 205,
+    "categories": 205,
+    "source_sha256": "b44bf754cb1027b45716942bbd381aab19a8845334e79ff81f4f4e4a861ab237",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt"
+  },
+  "counts": {
+    "literal_cusips": 187,
+    "source_security_tuples": 187,
+    "valid_cusips": 187,
+    "valid_isins": 187,
+    "us_ca_nsin_agree": 181,
+    "us_ca_nsin_conflict": 0,
+    "non_us_ca_nsin_not_assessed": 6,
+    "matching_observations": 602,
+    "matching_cusips": 154,
+    "same_filer_nonoption_cusips": 94,
+    "same_filer_same_cycle_nonoption_cusips": 69,
+    "proposal_observations": 653,
+    "public_by_meeting_pairs": 167,
+    "same_filer_nonoption_prior_public_proposals": 84,
+    "current_name_lead_rows": 210,
+    "current_name_lead_cusips": 163,
+    "current_name_ambiguous_cik_cusips": 0,
+    "canonical_admissions": 0
+  },
+  "documents": {
+    "0001725547-25-004105": {
+      "source_rows": 152,
+      "matching_observations": 78,
+      "matching_cusips": 69,
+      "non_option_share_observations": 69,
+      "report_date": "2025-09-30",
+      "filing_date": "2025-10-09"
+    },
+    "0001725547-26-000054": {
+      "source_rows": 165,
+      "matching_observations": 88,
+      "matching_cusips": 74,
+      "non_option_share_observations": 74,
+      "report_date": "2025-12-31",
+      "filing_date": "2026-01-26"
+    },
+    "0001725547-26-000222": {
+      "source_rows": 144,
+      "matching_observations": 81,
+      "matching_cusips": 69,
+      "non_option_share_observations": 69,
+      "report_date": "2026-06-30",
+      "filing_date": "2026-07-13"
+    },
+    "0001725547-26-000362": {
+      "source_rows": 141,
+      "matching_observations": 78,
+      "matching_cusips": 67,
+      "non_option_share_observations": 67,
+      "report_date": "2026-09-30",
+      "filing_date": "2026-10-16"
+    },
+    "0000009631-26-000026": {
+      "source_rows": 1412,
+      "matching_observations": 277,
+      "matching_cusips": 141,
+      "non_option_share_observations": 246,
+      "report_date": "2026-06-30",
+      "filing_date": "2026-08-12"
+    }
+  },
+  "country_prefixes": [
+    [
+      "AN",
+      1
+    ],
+    [
+      "BM",
+      1
+    ],
+    [
+      "IE",
+      3
+    ],
+    [
+      "NL",
+      1
+    ],
+    [
+      "US",
+      181
+    ]
+  ],
+  "name_relations": [
+    [
+      "controlled_suffix_alias",
+      144
+    ],
+    [
+      "literal_name_normalized",
+      385
+    ],
+    [
+      "name_differs",
+      124
+    ]
+  ],
+  "samples": {
+    "NVDA": {
+      "proposals": [
+        [
+          183,
+          "NVIDIA Corporation",
+          "2026-06-24",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt"
+        ]
+      ],
+      "observations": [
+        [
+          "0001725547-25-004105",
+          98,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2025-09-30",
+          "2025-10-09",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-25-004105.txt",
+          1
+        ],
+        [
+          "0001725547-26-000054",
+          99,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "Call",
+          "2025-12-31",
+          "2026-01-26",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000054.txt",
+          1
+        ],
+        [
+          "0001725547-26-000054",
+          100,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2025-12-31",
+          "2026-01-26",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000054.txt",
+          1
+        ],
+        [
+          "0000009631-26-000026",
+          900,
+          "0000009631",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ],
+        [
+          "0000009631-26-000026",
+          901,
+          "0000009631",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ],
+        [
+          "0000009631-26-000026",
+          902,
+          "0000009631",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ],
+        [
+          "0000009631-26-000026",
+          903,
+          "0000009631",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ],
+        [
+          "0000009631-26-000026",
+          904,
+          "0000009631",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "Put",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ],
+        [
+          "0001725547-26-000222",
+          93,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "Call",
+          "2026-06-30",
+          "2026-07-13",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000222.txt",
+          1
+        ],
+        [
+          "0001725547-26-000222",
+          94,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-07-13",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000222.txt",
+          1
+        ],
+        [
+          "0001725547-26-000362",
+          101,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "Call",
+          "2026-09-30",
+          "2026-10-16",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000362.txt",
+          1
+        ],
+        [
+          "0001725547-26-000362",
+          102,
+          "0001903883",
+          "NVIDIA CORPORATION",
+          "COM",
+          "SH",
+          "",
+          "2026-09-30",
+          "2026-10-16",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001725547-26-000362.txt",
+          1
+        ]
+      ],
+      "current_name_leads": [
+        [
+          "0001045810",
+          "NVDA",
+          "NVIDIA CORP",
+          "controlled_suffix_alias"
+        ]
+      ]
+    },
+    "KDP": {
+      "proposals": [
+        [
+          175,
+          "Keurig Dr Pepper Inc.",
+          "2026-06-16",
+          "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt"
+        ]
+      ],
+      "observations": [
+        [
+          "0000009631-26-000026",
+          723,
+          "0000009631",
+          "KEURIG DR PEPPER INC",
+          "COM",
+          "SH",
+          "",
+          "2026-06-30",
+          "2026-08-12",
+          "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+          0
+        ]
+      ],
+      "current_name_leads": [
+        [
+          "0001418135",
+          "KDP",
+          "Keurig Dr Pepper Inc.",
+          "literal_name_normalized"
+        ]
+      ]
+    }
+  },
+  "review_sqlite_sha256": "594f127e6be53bd24546eae979243cec0af9d6ccfadb504403d9c752bcb277b0"
+}
