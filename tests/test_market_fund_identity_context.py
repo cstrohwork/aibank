@@ -338,6 +338,60 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                                 self.assertFalse((workspace / "warehouse.duckdb").exists())
                 subject.unlink()
 
+    def test_misfiled_amendment_aborts_before_materialization_at_any_cutoff(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            write_filing(archive, 2, fund=True, day=date(2026, 10, 20))
+            for fund, family, archive_family, form, src, dest in (
+                (True, "fund", "firm", "NPORT-P/A", "funds", "13f"),
+                (False, "firm", "fund", "13F-HR/A", "13f", "funds"),
+            ):
+                accession = write_filing(archive, 3, fund=fund, day=date(2026, 12, 1))
+                archived = archive / src / f"{accession}.json.gz"
+                doc = json.loads(gzip.decompress(archived.read_bytes()))
+                doc.update(form=form, amendment_type="RESTATEMENT", accepted_at="2026-12-01T16:00:00Z")
+                subject = archived.rename(archive / dest / archived.name)
+                tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+                for claimed_accession in (accession, "0002020928-26-999999"):
+                    for claimed_date in ("2026-12-01", "2026-12-32", None):
+                        doc.update(accession=claimed_accession, filing_date=claimed_date)
+                        normalized = json.dumps(doc).encode()
+                        compressed = gzip.compress(normalized, mtime=0)
+                        subject.write_bytes(compressed)
+                        for cutoff in (date(2026, 11, 30), date(2026, 12, 28)):
+                            with self.subTest(family=family, claimed_accession=claimed_accession,
+                                              claimed_date=claimed_date, cutoff=cutoff), TemporaryDirectory(dir=root) as work:
+                                workspace = Path(work)
+                                with patch.object(market, "ROOT", archive), patch.object(
+                                    subprocess, "check_output", return_value=tracked
+                                ):
+                                    with self.assertRaisesRegex(RuntimeError, "amendment form conflicts"):
+                                        market.load_archive(workspace, PERIOD, cutoff)
+                                [record] = json.loads((workspace / "selected-revision-rejections.json").read_bytes())
+                                self.assertTrue(record["archive_lane_conflict"])
+                                self.assertEqual(record["accession_conflict"], claimed_accession != accession)
+                                self.assertEqual(record["archive_family"], archive_family)
+                                self.assertEqual((record["family"], record["form"], record["revision"]), (family, form, "replace"))
+                                self.assertEqual(record["accession"], accession)
+                                self.assertEqual(record["claimed_accession"], claimed_accession)
+                                self.assertEqual(record["archive_path"], str(subject))
+                                self.assertEqual(record["archive_sha256"], hashlib.sha256(compressed).hexdigest())
+                                self.assertEqual(record["normalized_sha256"], hashlib.sha256(normalized).hexdigest())
+                                self.assertEqual(record["source_report_date"], PERIOD.isoformat())
+                                self.assertEqual(record["source_filing_date"], claimed_date)
+                                self.assertEqual(record["source_accepted_at"], doc["accepted_at"])
+                                self.assertEqual(record["claimed_source_url"], doc["source"])
+                                for key in ("reporter_id", "report_date", "filing_date", "accepted_at", "source_url"):
+                                    self.assertIsNone(record[key], key)
+                                for table in ("filings", "market_fund_identity_context", "firm_holdings", "fund_holdings"):
+                                    self.assertNotIn(accession, (workspace / f"{table}.csv").read_text())
+                                self.assertFalse((workspace / "warehouse.duckdb").exists())
+                subject.unlink()
+
     def test_market_warehouse_cannot_be_reinitialized_with_canonical_views(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "market.duckdb"
