@@ -278,6 +278,8 @@ def query(models, kind, period, security=None, investor=None, topic=None, limit=
     cover["vote_metric_coverage"]=classes
     return {"schema_version":next(iter(models.values()))[1]["schema_version"],"kind":kind,"report_period":period,
             "security_id":security,"reporting_investor_id":investor,"topic":topic,
+            "source_commit":next(iter(models.values()))[1]["source_commit"],"archive_commit":next(iter(models.values()))[1]["archive_commit"],
+            "release_scope":None,"serving_index_sha256":None,
             "partitions_required":len(parts),"partitions_available":len(available),
             "coverage":cover,"processing_coverage_complete":len(available)==len(parts) and not cover["unarchived"] and not cover["unattempted_archived"] and not cover["held_error_accessions"],
             "scope":"Calendar 2026 filing ledger; unparsed period unknown, not guessed" if kind=="filings" else "Verified annual-gated CIK shards only; not issuer-wide holdings or all shareholder votes",

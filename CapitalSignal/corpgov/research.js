@@ -22,6 +22,41 @@ const securityLabel=id=>id?String(id).replace(/^cusip:/,""):"Unavailable";
 function assertExactSecurity(d,security){
  if(security&&(d.security_id!==security||d.rows.some(r=>r.security_id!==security)))throw Error("Security scope mismatch; withheld from view and export.");
 }
+// All download metadata is bound to the accepted result, never current form inputs.
+function assertResultScope(d,p,offset){
+ const a=Object.fromEntries(p);
+ assertExactSecurity(d,a.security);
+ if(d.kind!==a.kind||d.report_period!==a.period||d.offset!==offset||
+    (d.security_id??null)!==(a.security||null)||(d.reporting_investor_id??null)!==(a.investor||null)||
+    (d.topic??null)!==(a.topic||null)||!Array.isArray(d.rows)||
+    !/^[a-f0-9]{40}$/.test(d.source_commit)||!/^[a-f0-9]{40}$/.test(d.archive_commit)||
+    (d.serving_index_sha256!=null&&!/^[a-f0-9]{64}$/.test(d.serving_index_sha256))||
+    d.rows.some(r=>(r.report_period!==a.period&&!(a.kind==="filings"&&r.report_period===null))||
+      (a.investor&&r.reporting_investor_id!==a.investor)||(a.topic&&a.kind==="topic"&&r.category!==a.topic)))
+   throw Error("Result scope or source generation mismatch; withheld from view and export.");
+ if(d.release_scope&&(d.processing_coverage_complete||!d.serving_index_sha256))throw Error("Bounded release coverage mismatch.");
+}
+function exportContext(d){
+ const c=d.coverage,s=d.release_scope;
+ return {_kind:d.kind,_report_period:d.report_period,_security_filter:d.security_id||"",_investor_filter:d.reporting_investor_id||"",
+   _topic_filter:d.topic||"",_observed_matching_rows:d.total_observed_rows,
+   _partitions_available:d.partitions_available,_partitions_required:d.partitions_required,
+   _processing_coverage_complete:d.processing_coverage_complete,_archive_inventory:c.archive_inventory,_archived:c.archived,
+   _unarchived:c.unarchived,_unattempted_archived:c.unattempted_archived,_held_error_accessions:c.held_error_accessions,
+   _annual_gate_excluded_proposals:c.annual_gate_excluded_proposals,_source_commit:d.source_commit,_archive_commit:d.archive_commit,
+   _serving_index_sha256:d.serving_index_sha256??"",_scope:d.scope,
+   _release_slice_type:s?.type??"",_release_slice_accession:s?.accession??"",_release_slice_source_sha256:s?.source_sha256??"",
+   _release_slice_source_url:s?.source_url??"",_release_slice_source_rows:s?.source_rows??"",
+   _calendar_accessions_known:s?.calendar_accessions_known??"",_canonical_rows_released:s?.canonical_rows_released??""};
+}
+function csvWriter(fields){
+ const lines=[fields.map(safeCSV).join(",")],encoder=new TextEncoder();let bytes=encoder.encode(lines[0]).length;
+ return {append(row){const line=fields.map(k=>safeCSV(row[k])).join(",");bytes+=encoder.encode(line).length+2;
+   if(bytes>24000000)throw Error("Filtered export exceeds bounded size; narrow the scope.");lines.push(line);},
+   finish(){return new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"});}};
+}
+function writeCSV(fields,records){const writer=csvWriter(fields);for(const row of records)writer.append(row);return writer.finish();}
+function saveCSV(blob,name){const url=URL.createObjectURL(blob),a=element("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 let current=null,params=null,request=0;
 const rangeReady=(async()=>{
  const {RELEASE_PIN}=await import("./range-release-pin.mjs");
@@ -50,40 +85,35 @@ function safeCSV(v){
  if(typeof v==="string"&&(/^[\t\r\n]/.test(s)||/^[=+@-]/.test(s.trimStart())))s="'"+s;
  return '"'+s.replaceAll('"','""')+'"';
 }
-async function boundedExport(client,p){
+async function boundedExport(client,p,expected,alive){
  const {ScopeLimit}=await import("./range-client.mjs");
- const args=Object.fromEntries(p);let offset=0,total=null,lines=[],fields=null,bytes=0,pageSize=1000,whole=null;
- // Compress the complete eligible export into as few contiguous verified
- // origin reads as possible. If the strict whole-query size limit is hit,
- // retain the previous bounded paged path (scope limit only, never failure
- // of source, authentication, hash or transport).
+ if(!alive())throw Error("Export superseded");
+ const args=Object.fromEntries(p);let offset=0,exported=0,writer=null,pageSize=1000,whole=null;
+ const ctx=exportContext(expected),signature=JSON.stringify(ctx),total=expected.total_observed_rows;
+ if(!total||total>10000)throw Error("Filtered export must include 1–10,000 observed rows in a pinned generation.");
+ // Retain the strict whole-query optimization; only ScopeLimit permits fallback.
  if(typeof client.exportRows==="function"){
    try{whole=await client.exportRows(args);}
    catch(e){if(!(e instanceof ScopeLimit))throw e;}
    if(whole&&(whole.offset!==0||whole.next_offset!==null||whole.rows.length!==whole.total_observed_rows))throw Error("Complete export result mismatch");
  }
  for(;;){
+   if(!alive())throw Error("Export superseded");
    let d;
    if(whole){d=whole;whole=null;}
    else try{d=await client.query({...args,offset,limit:pageSize});}
-   catch(e){
-     if(!(e instanceof ScopeLimit)||pageSize!==1000)throw e;
-     pageSize=500;d=await client.query({...args,offset,limit:pageSize});
-   }
-   assertExactSecurity(d,args.security);
-   if(total===null)total=d.total_observed_rows;
-   if(total!==d.total_observed_rows||!total||total>10000)throw Error("Filtered export must include 1–10,000 observed rows in a pinned generation.");
-   const ctx={_report_period:d.report_period,_partitions_available:d.partitions_available,_partitions_required:d.partitions_required,
-     _processing_coverage_complete:d.processing_coverage_complete,_held_error_accessions:d.coverage.held_error_accessions,
-     _annual_gate_excluded_proposals:d.coverage.annual_gate_excluded_proposals,
-     _source_commit:client.index.source_commit,_archive_commit:client.index.archive_commit,_scope:d.scope,_security_filter:args.security||""};
-   if(fields===null){fields=[...Object.keys(ctx),...Object.keys(d.rows[0]),...(Object.hasOwn(d.rows[0],"security_id")?["_security_identity_status"]:[])];lines.push(fields.map(safeCSV).join(","));}
-   for(const row of d.rows){const values={...ctx,...row,_security_identity_status:sourceIdentityStatus(row.security_id)},line=fields.map(k=>safeCSV(values[k])).join(",");
-     bytes+=new TextEncoder().encode(line).length+2;if(bytes>24000000)throw Error("Filtered export exceeds bounded size; narrow the scope.");lines.push(line);}
+   catch(e){if(!(e instanceof ScopeLimit)||pageSize!==1000)throw e;pageSize=500;d=await client.query({...args,offset,limit:pageSize});}
+   if(!alive())throw Error("Export superseded");
+   assertResultScope(d,p,offset);
+   if(signature!==JSON.stringify(exportContext(d)))throw Error("Source, coverage or result scope changed during export.");
+   if(!d.rows.length||d.rows.length>total-offset||d.next_offset!==(offset+d.rows.length<total?offset+d.rows.length:null))
+     throw Error("Export pagination mismatch.");
+   if(writer===null)writer=csvWriter([...Object.keys(ctx),...Object.keys(d.rows[0]),...(Object.hasOwn(d.rows[0],"security_id")?["_security_identity_status"]:[])]);
+   for(const row of d.rows){writer.append({...ctx,...row,_security_identity_status:sourceIdentityStatus(row.security_id)});exported++;}
    if(d.next_offset==null)break;offset=d.next_offset;
  }
- if(lines.length!==total+1)throw Error("Export row count mismatch");
- return new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ if(exported!==total)throw Error("Export row count mismatch");
+ return writer.finish();
 }
 const investorColumns=[["Reporting investor","filer_name",val],["Report type","report_type",val]];
 const common=[["Issuer (as filed)","issuer_name",val],["CUSIP (as filed)","security_id",securityLabel],["Security identity status","_security_identity_status",val],...investorColumns];
@@ -122,12 +152,12 @@ function render(d) {
    " · unattempted "+count(c.unattempted_archived)+" · source holds "+count(c.held_error_accessions)+
    " · annual-gate excluded proposals "+count(c.annual_gate_excluded_proposals)+
    ". These are scoped processing counts, not issuer voting coverage.";
- $("status").textContent=count(d.total_observed_rows)+" observed matching rows · report period "+d.report_period+(d.kind==="filings"?" (unknown reporting periods shown, not inferred)":"")+(d.security_id?" · exact CUSIP "+securityLabel(d.security_id)+" · "+sourceIdentityStatus(d.security_id):"");
+ $("status").textContent=count(d.total_observed_rows)+" observed matching rows · report period "+d.report_period+(d.kind==="filings"?" (unknown reporting periods shown, not inferred)":"")+(d.security_id?" · exact CUSIP "+securityLabel(d.security_id)+" · "+sourceIdentityStatus(d.security_id):"")+(d.reporting_investor_id?" · reporting "+d.reporting_investor_id:"")+(d.topic?" · category "+d.topic:"");
  $("pages").textContent=d.rows.length?"Rows "+count(d.offset+1)+"–"+count(d.offset+d.rows.length):"No rows";
  if(d.next_offset==null&&d.offset+d.rows.length<d.total_observed_rows)$("pages").textContent+=" · Pagination bound reached; narrow the scope." ;
  $("prev").disabled=d.offset===0;$("next").disabled=d.next_offset==null;$("csv").disabled=!d.rows.length;$("full-csv").disabled=!d.rows.length||d.total_observed_rows>10000;
  $("full-csv").title=d.total_observed_rows>10000?"Narrow filters to 10,000 or fewer rows, or export page.":"Export all observed filtered rows with coverage metadata";
- $("result-title").textContent=$("kind").selectedOptions[0].textContent;
+ $("result-title").textContent=[...$("kind").options].find(o=>o.value===d.kind)?.textContent||d.kind;
  current=d;
 }
 function capture(){
@@ -141,9 +171,11 @@ function capture(){
 }
 async function load(offset=0){
  if(!params)return;
- const ticket=++request;params.set("offset",String(offset));$("status").textContent="Loading verified voting records…";
+ const ticket=++request,p=new URLSearchParams(params);p.set("offset",String(offset));params=p;
+ current=null;$("results").replaceChildren();$("pages").textContent="";$("result-title").textContent="Results";
+ $("status").textContent="Loading verified voting records…";$("coverage").textContent="Awaiting verified coverage; missing data is not zero.";
  $("prev").disabled=$("next").disabled=$("csv").disabled=$("full-csv").disabled=true;
- try{const d=await queryResult(params);if(ticket!==request)return;assertExactSecurity(d,params.get("security"));render(d);
+ try{const d=await queryResult(p);if(ticket!==request)return;assertResultScope(d,p,offset);render(d);
  }catch(e){if(ticket!==request)return;current=null;$("results").replaceChildren();$("pages").textContent="";$("status").textContent=e.message;$("coverage").textContent="No verified result available; missing data is not zero.";}
 }
 $("kind").addEventListener("change",()=>{const kind=$("kind").value;$("security").disabled=kind==="investor"||kind==="filings";$("topic").disabled=kind!=="topic"&&kind!=="proposals";});
@@ -183,22 +215,29 @@ $("prev").addEventListener("click",()=>{if(current)load(Math.max(0,current.offse
 $("next").addEventListener("click",()=>{if(current?.next_offset!=null)load(current.next_offset);});
 for(const [id,cusip] of [["nvda","67066G104"],["kdp","49271V100"]])$(id).addEventListener("click",()=>{$("kind").value="security";$("security").disabled=false;$("topic").disabled=true;$("security").value=cusip;$("security-matches").replaceChildren();$("investor").value="";params=capture();load();});
 $("csv").addEventListener("click",()=>{
- if(!current)return;const cols=columns(current.kind);
- const escape=v=>{let s=v==null?"":String(v);if(/^[\t\r\n]/.test(s)||/^[=+@-]/.test(s.trimStart()))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- const csv=[cols.map(c=>escape(c[0])).join(","),...current.rows.map(r=>cols.map(c=>escape(c[1]==="security_id"?securityLabel(r[c[1]]):displayValue(r,c[1]))).join(","))].join("\r\n");
- const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=element("a");a.href=url;a.download="npx-voting-page.csv";a.click();URL.revokeObjectURL(url);
+ if(!current||$("csv").disabled)return;
+ try{
+   const d=current,cols=columns(d.kind),ctx={...exportContext(d),_page_offset:d.offset,_page_rows:d.rows.length};
+   // Retain the original user-facing column labels for existing customers.
+   // Add exact machine-readable row fields, scope and lineage so a detached
+   // page cannot appear to be market-wide or silently lose source precision.
+   const fields=[...cols.map(c=>c[0]),...Object.keys(ctx),...Object.keys(d.rows[0]),...(Object.hasOwn(d.rows[0],"security_id")?["_security_identity_status"]:[])];
+   const records=d.rows.map(r=>({...Object.fromEntries(cols.map(c=>[c[0],c[1]==="security_id"?securityLabel(r[c[1]]):displayValue(r,c[1])])),...ctx,...r,_security_identity_status:sourceIdentityStatus(r.security_id)}));
+   saveCSV(writeCSV(fields,records),"npx-voting-page.csv");
+ }catch(e){$("status").textContent=e.message;}
 });
 
 $("full-csv").addEventListener("click",async()=>{
- if(!current||!params)return;
- const p=new URLSearchParams(params);p.delete("limit");p.delete("offset");
+ if(!current||!params||$("full-csv").disabled)return;
+ const d=current,ticket=request,p=new URLSearchParams(params);p.delete("limit");p.delete("offset");
  $("full-csv").disabled=true;
  try {
-   const client=await rangeReady;let blob;
-   if(client)blob=await boundedExport(client,p);
-   else {const r=await fetch("/api/npx/v1/export.csv?"+p.toString(),{credentials:"same-origin"});
-     if(!r.ok){const d=await r.json();throw Error(d.error||"Filtered export unavailable");}blob=await r.blob();}
-   const url=URL.createObjectURL(blob);const a=element("a");a.href=url;a.download="npx-filtered.csv";a.click();URL.revokeObjectURL(url);
- }catch(e){$("status").textContent=e.message;}
- finally{$("full-csv").disabled=!current||current.total_observed_rows>10000;}
+   const client=await rangeReady;
+   // Local loopback uses the same snapshot-checked page sequence as the
+   // pinned range client; a new result cannot receive the prior download.
+   const reader=client||{query:a=>queryResult(new URLSearchParams(a))};
+   const blob=await boundedExport(reader,p,d,()=>ticket===request&&current===d);
+   if(ticket===request&&current===d)saveCSV(blob,"npx-filtered.csv");
+ }catch(e){if(ticket===request&&current===d)$("status").textContent=e.message;}
+ finally{if(ticket===request&&current===d)$("full-csv").disabled=!d.rows.length||d.total_observed_rows>10000;}
 });

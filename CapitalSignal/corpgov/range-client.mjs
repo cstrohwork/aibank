@@ -210,7 +210,7 @@ export async function createRangeClient(indexBytes,expectedDigest,read){
     if(rows.length!==Math.max(0,Math.min(limit,total-offset)))fail("Result count mismatch");
     if(exporting&&(!total||total>MAX_SCAN||rows.length!==total))fail("Filtered export must include 1–10,000 observed rows in a pinned generation.");
     if(kind==="proposals")for(const row of rows){delete row.category;delete row.topic_memberships;}
-    return {kind,report_period:period,security_id:security,reporting_investor_id:investor,topic,partitions_available:parts.length,partitions_required:req.length,
+    return {kind,report_period:period,security_id:security,reporting_investor_id:investor,topic,source_commit:index.source_commit,archive_commit:index.archive_commit,serving_index_sha256:expectedDigest,partitions_available:parts.length,partitions_required:req.length,
       release_scope:slice||null,coverage,processing_coverage_complete:!slice&&parts.length===req.length&&!["unarchived","unattempted_archived","held_error_accessions"].some(k=>coverage[k]),
       scope:slice?"Bounded initial release: one complete accession, not a complete CIK partition or market-wide coverage":kind==="filings"?"Calendar filing ledger; unknown report periods not inferred":"Verified annual-gated N-PX; not all shareholder votes",
       offset,limit,total_observed_rows:total,next_offset:offset+limit<total&&offset+limit<=MAX_OFFSET?offset+limit:null,rows};

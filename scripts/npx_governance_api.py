@@ -43,17 +43,26 @@ def scoped_csv(models,a):
     if total>MAX_EXPORT_ROWS:raise ExportLimit("Filtered result exceeds 10,000 rows; narrow the scope or export an individual page.")
     if not total:raise ValueError("No admitted records to export")
     buffer=io.StringIO(newline="")
-    context={"_report_period":page["report_period"],"_partitions_available":page["partitions_available"],
-             "_partitions_required":page["partitions_required"],"_processing_coverage_complete":page["processing_coverage_complete"],
-             "_held_error_accessions":page["coverage"]["held_error_accessions"],
-             "_annual_gate_excluded_proposals":page["coverage"]["annual_gate_excluded_proposals"],
-             "_source_commit":next(iter(models.values()))[1]["source_commit"],"_archive_commit":next(iter(models.values()))[1]["archive_commit"],
-             "_scope":page["scope"]}
+    def context_for(d):
+        c=d["coverage"]
+        return {"_report_period":d["report_period"],"_partitions_available":d["partitions_available"],
+                "_partitions_required":d["partitions_required"],"_processing_coverage_complete":d["processing_coverage_complete"],
+                "_held_error_accessions":c["held_error_accessions"],"_annual_gate_excluded_proposals":c["annual_gate_excluded_proposals"],
+                "_source_commit":d["source_commit"],"_archive_commit":d["archive_commit"],"_scope":d["scope"],
+                "_kind":d["kind"],"_security_filter":d["security_id"] or "", "_investor_filter":d["reporting_investor_id"] or "",
+                "_topic_filter":d["topic"] or "", "_observed_matching_rows":d["total_observed_rows"],
+                "_archive_inventory":c["archive_inventory"],"_archived":c["archived"],"_unarchived":c["unarchived"],
+                "_unattempted_archived":c["unattempted_archived"]}
+    context=context_for(page)
     writer=csv.DictWriter(buffer,fieldnames=[*context,*page["rows"][0]])
     writer.writeheader()
     exported=0
     while True:
-        if page["total_observed_rows"]!=total:raise ValueError("source snapshot changed during export")
+        if context_for(page)!=context or page["offset"]!=exported or not page["rows"]:
+            raise ValueError("source snapshot, scope or pagination changed during export")
+        end=exported+len(page["rows"])
+        if end>total or page["next_offset"]!=(end if end<total else None):
+            raise ValueError("source pagination mismatch during export")
         for row in page["rows"]:
             writer.writerow({k:csv_cell(v) for k,v in (context|row).items()})
             exported+=1
