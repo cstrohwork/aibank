@@ -170,9 +170,70 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
             {"cusip": "000000000", "issuer": "Unresolved two"},
             {"cusip": "037833100", "issuer": "Apple Inc"},
         ]}
-        result = self.project(document)
+        result = self.project(document, archive_overrides={"holdings": document["holdings"]})
         self.assertEqual([item["id"] for item in result["securities"]], ["cusip:037833100"])
         self.assertEqual(len(result["relationships"]), 1)
         self.assertEqual(result["quarantine"], [
             {"reason": "placeholder_cusip", "identifier": "000000000", "source": "funds", "observation_count": 2}
         ])
+
+    def test_matching_lei_basis_requires_both_source_roles_to_agree_with_valid_lei(self):
+        valid_lei = "549300DLEPB2S2JE2L46"
+        other_lei = "549300D87MQ4TEVRK235"
+        for basis in ("matching_registrant_series_lei", "matching_registrant_series_lei_and_name"):
+            row = {**self.row, "identity_basis": basis}
+            controls = {"identity_basis": basis, "registrant_lei": valid_lei,
+                        "series_lei_reported": valid_lei, "series_name_reported": "Control Fund",
+                        "registrant_name": "Control Fund"}
+            matched = self.project({**self.document, **controls}, row=row, archive_overrides=controls)
+            self.assertEqual(len(matched["relationships"]), 1)
+            for selected_lei, retained_lei, series_lei in (
+                (other_lei, other_lei, valid_lei),
+                ("0" * 20, "0" * 20, "0" * 20),
+                (None, None, valid_lei),
+                (other_lei, valid_lei, valid_lei),
+            ):
+                with self.subTest(basis=basis, selected=selected_lei, retained=retained_lei, series=series_lei):
+                    result = self.project(
+                        {**self.document, **controls, "registrant_lei": selected_lei, "series_lei_reported": series_lei},
+                        row=row, archive_overrides={**controls, "registrant_lei": retained_lei,
+                                                    "series_lei_reported": series_lei},
+                    )
+                    self.assertEqual(result["relationships"], [])
+                    self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_standalone_series_lei_cannot_reuse_registrant_or_placeholder(self):
+        valid_lei = "549300DLEPB2S2JE2L46"
+        other_lei = "549300D87MQ4TEVRK235"
+        for series_lei, registrant_lei, claimed_lei in (
+            (valid_lei, valid_lei, valid_lei),
+            ("0" * 20, other_lei, "0" * 20),
+            (valid_lei, other_lei, other_lei),
+        ):
+            with self.subTest(series=series_lei, registrant=registrant_lei, claimed=claimed_lei):
+                identity = {"identity_basis": "sec_series_lei_without_series_id", "fund_id": "LEI" + claimed_lei}
+                claims = {**identity, "series_lei_reported": series_lei, "registrant_lei": registrant_lei,
+                          "series_name_reported": "Named Series"}
+                result = self.project({**self.document, **claims}, row={**self.row, **identity}, archive_overrides=claims)
+                self.assertEqual(result["relationships"], [])
+                self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_fund_security_metadata_uses_retained_holdings_and_correlated_date(self):
+        retained = [{"cusip": "037833100", "issuer": "Source issuer", "class": "Common"}]
+        selected = [{**retained[0], "issuer": "Selected-only alias", "class": "Selected-only class"},
+                    {"cusip": "49271V100", "issuer": "Selected-only security"}]
+        doc = {**self.document, "holdings": selected}
+        result = self.project(doc, archive_overrides={"holdings": retained})
+        [security] = result["securities"]
+        self.assertEqual(security["id"], "cusip:037833100")
+        self.assertEqual(security["names"], ["Source issuer"])
+        self.assertEqual(security["share_classes"], ["Common"])
+        self.assertEqual(security["observed_report_dates"], [self.row["report_date"]])
+        self.assertEqual(len(result["relationships"]), 1)
+
+        for row, available in (({**self.row, "report_date": "2026-09-29"}, True), (self.row, False)):
+            with self.subTest(row=row, retained_filing_available=available):
+                result = self.project(doc, row=row, write_archive=available, archive_overrides={"holdings": retained})
+                self.assertEqual(result["securities"], [])
+                self.assertEqual(result["relationships"], [])
+                self.assertIn("unverified_fund_security_observation", {q["reason"] for q in result["quarantine"]})

@@ -89,7 +89,7 @@ def retained_fund_observation(row, document, registrant, data_root):
         and document.get('form') in (None, reference.get('form'))
         and filing_matches_registrant(reference, registrant)
         and all(reference.get(field) == document.get(field) for field in claim_fields + (
-            'series_name_reported', 'series_lei_reported', 'fund_name', 'registrant_name',
+            'series_name_reported', 'series_lei_reported', 'registrant_lei', 'fund_name', 'registrant_name',
         ))
     ):
         return None
@@ -101,6 +101,10 @@ def retained_fund_observation(row, document, registrant, data_root):
     return reference
 
 
+def usable_lei(value):
+    return isinstance(value, str) and value != '0' * 20 and re.fullmatch(r'[A-Z0-9]{20}', value) is not None
+
+
 def observed_fund_id(reference, registrant):
     """Interpret only identities corroborated by the retained filing."""
     basis = reference.get('identity_basis')
@@ -109,21 +113,33 @@ def observed_fund_id(reference, registrant):
     if basis == 'sec_series_id' and series == key and isinstance(series, str):
         if series != 'S000000000' and re.fullmatch(r'S[0-9]{9}', series):
             return 'series:' + series
-    if not series and basis == 'sec_series_lei_without_series_id' and re.fullmatch(r'LEI[A-Z0-9]{20}', str(key or '')):
-        return 'fund:lei:' + key[3:]
+    series_lei = reference.get('series_lei_reported')
+    registrant_lei = reference.get('registrant_lei')
+    series_name = str(reference.get('series_name_reported') or '').strip()
+    if not series and basis == 'sec_series_lei_without_series_id':
+        if series_name and usable_lei(series_lei) and series_lei != registrant_lei and key == 'LEI' + series_lei:
+            return 'fund:lei:' + series_lei
     if series or key != 'CIK' + registrant[4:]:
         return None
     if basis == 'explicit_not_applicable_series':
-        if reference.get('series_name_reported') == reference.get('series_lei_reported') == 'N/A':
+        if reference.get('series_name_reported') == series_lei == 'N/A':
             return 'fund:registrant:' + registrant[4:]
-    elif basis in {
-        'matching_registrant_series_lei_and_name',
-        'matching_registrant_series_lei',
-        'matching_registrant_series_name_series_lei_not_applicable',
-        'matching_registrant_series_name_zero_placeholder_series_lei',
-        'explicit_none_series_zero_lei',
-    }:
-        return 'fund:registrant:' + registrant[4:]
+    elif basis in {'matching_registrant_series_lei_and_name', 'matching_registrant_series_lei'}:
+        if usable_lei(series_lei) and series_lei == registrant_lei:
+            return 'fund:registrant:' + registrant[4:]
+    elif basis == 'explicit_none_series_zero_lei':
+        if series_name.casefold() == 'none' and series_lei == '0' * 20 and usable_lei(registrant_lei):
+            return 'fund:registrant:' + registrant[4:]
+    else:
+        registrant_name = str(reference.get('registrant_name') or '')
+        same_name = bool(series_name) and series_name.casefold().split() == registrant_name.casefold().split()
+        if basis == 'matching_registrant_series_name_series_lei_not_applicable' and same_name and series_lei == 'N/A':
+            return 'fund:registrant:' + registrant[4:]
+        if (
+            basis == 'matching_registrant_series_name_zero_placeholder_series_lei'
+            and same_name and series_lei == '0' * 20 and usable_lei(registrant_lei)
+        ):
+            return 'fund:registrant:' + registrant[4:]
     return None
 
 
@@ -200,7 +216,14 @@ def build(data_root):
             if not cached:
                 missing_files.append(str(path) if path else source)
                 continue
-            # Cache contains normalized SEC observations; never fuzzy-link names.
+            if folder == 'funds':
+                if reference is None:
+                    if document.get('holdings'):
+                        quarantine[('unverified_fund_security_observation', str(row.get('accession')), source)] += 1
+                    continue
+                document = reference
+                date = reference['report_date']
+            # Never fuzzy-link names. Fund aliases, classes and dates come from the retained filing.
             for h in document.get('holdings',[]):
                 security(h.get('cusip'),h.get('issuer'),date,folder,isin=h.get('isin'),share_class=h.get('class'))
 
