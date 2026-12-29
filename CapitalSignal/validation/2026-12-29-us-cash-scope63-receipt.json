@@ -1,0 +1,85 @@
+{
+  "archive_shard_sha256": "8e403f57947d9987cee7889d103adf2abfcf2c611dba4cb837278d97aa408331",
+  "cache_directory": "CapitalSignal/data/fundamentals/companyfacts",
+  "canonical_admitted": 0,
+  "catalog": {
+    "fcf": "Signed operating cash flow less nonnegative PaymentsToAcquirePropertyPlantAndEquipment. CRWV includes capitalized internal-use software. No substitution of productive asset purchases.",
+    "growth": "9M current / same-filing prior 9M - 1, equal days, positive base and no sign change.",
+    "limits": "Current and comparative checked against displayed cash statements. Conflicts held. FY and control are normalized cache only pending original review. No market inputs, valuation or forecasts.",
+    "ttm": "FY2025 + current 9M - comparative 9M, separately for each component. Require a 365-day window and exact comparative equality to the prior Q3 vintage. No tolerance for rounding drift."
+  },
+  "held": 38,
+  "hold_reasons": {
+    "held_original_exact_context_value_conflict": 5,
+    "negative_base": 9,
+    "no_exact_cash_ppe_cache_tuple": 9,
+    "non_365_day_bridge": 3,
+    "prior_ytd_vintage_disagreement": 5,
+    "sign_change": 4,
+    "unequal_fiscal_duration_days": 3
+  },
+  "lease": [
+    8201832131,
+    8201832438,
+    8201832797
+  ],
+  "metric_slots": 72,
+  "metrics": {
+    "held": 38,
+    "normalized_bridge_for_review": 17,
+    "source_exact_for_review": 17
+  },
+  "numeric": 34,
+  "observation_slots": 96,
+  "observations": {
+    "held": 9,
+    "normalized_only": 44,
+    "source_exact_for_review": 43
+  },
+  "original_documents": 6,
+  "original_occurrences": 45,
+  "panels": [
+    {
+      "bytes": 38343,
+      "git_blob": "cb9ae61b662c6e2d02586ce264705771995d2f80",
+      "path": "2026-12-29-us-cash-scope63-0000008063.json",
+      "sha256": "b56ea1cb6b8432f5913aa07d3d20db547a337b536e49fbce4eef8941dbcc38dd"
+    },
+    {
+      "bytes": 43505,
+      "git_blob": "cfb6f8f1462a86a85d4578a5f4c77ec957d8966d",
+      "path": "2026-12-29-us-cash-scope63-0001034760.json",
+      "sha256": "25b1b2b7ca48b01335b9f2f660b11650a14a86de609460f60d8b8bedaa11e47d"
+    },
+    {
+      "bytes": 39362,
+      "git_blob": "bae498139251d7a9c8da421cfc042579e87e7c09",
+      "path": "2026-12-29-us-cash-scope63-0001041024.json",
+      "sha256": "faf5636e902a3be51ed3d058a44f470ebd144e1e740bb7b7c193aa420fd4e2c0"
+    },
+    {
+      "bytes": 43513,
+      "git_blob": "9dee1736695c8f3df0e4457834ab7880f7270c06",
+      "path": "2026-12-29-us-cash-scope63-0001706946.json",
+      "sha256": "94373fab40c13f8a299cc9be77aa0a87a395eb4a6d5291a14e9056e19e470ec0"
+    },
+    {
+      "bytes": 43643,
+      "git_blob": "83b95d52f132730bdbd2ee2da12b6577eeafcfa3",
+      "path": "2026-12-29-us-cash-scope63-0001769628.json",
+      "sha256": "28c17f12dbe1397fe5e7e89636a302bb2bfaa86c3c1909778251997d24132fef"
+    },
+    {
+      "bytes": 43479,
+      "git_blob": "38369b5f6cbb4888a714cbf823700ecf8d26c0c7",
+      "path": "2026-12-29-us-cash-scope63-0001899287.json",
+      "sha256": "f4cf1ac330c1ae266a5a1128daccd5535ffbab9ca82a761efeaf25407aa7be27"
+    }
+  ],
+  "parent": "b744c8454db08ca9c93675d3f6eb282f05445b6e",
+  "production_rows": 0,
+  "retained_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-8e403f57947d9987cee7889d.tar",
+  "schema_version": 1,
+  "source_cache_commit": "629ad64fe87d96f67a703205ab415610575d4c6e",
+  "version": "cs227-cash-63.1.0"
+}
