@@ -195,3 +195,59 @@ class MarketFundIdentityContextTests(unittest.TestCase):
         for path in ("2230/0001104659-26-120571.txt", "18748/0001104659-26-120570.txt",
                      "2230/000110465926120571/primary_doc.xml", "2230/000110465926120570/"):
             self.assertFalse(market.fund_source_matches(f"{root}/{path}", registrant, accession))
+
+    def test_rejected_visible_replacement_holds_prior_effective_rows_at_cutoff(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            original = write_filing(archive, 2, fund=True, day=date(2026, 10, 20))
+            control = write_filing(archive, 3, fund=True, day=date(2026, 10, 20), series="S000100001")
+            replacement = write_filing(archive, 4, fund=True, day=date(2026, 12, 1))
+            selected = archive / "funds" / f"{replacement}.json.gz"
+            amended = json.loads(gzip.decompress(selected.read_bytes()))
+            amended["form"] = "NPORT-P/A"
+            tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+            variants = (
+                ("as-filed", date(2026, 11, 30), None, {original, control}, "effective"),
+                ("valid", date(2026, 12, 1), "2500", {replacement, control}, "superseded"),
+                ("invalid", date(2026, 12, 1), None, {control}, "unverified_selected_revision"),
+            )
+            for label, cutoff, value, expected, status in variants:
+                with self.subTest(variant=label):
+                    amended["holdings"][0]["reported_value_usd"] = value
+                    selected.write_bytes(gzip.compress(json.dumps(amended).encode(), mtime=0))
+                    workspace = root / label
+                    workspace.mkdir()
+                    with patch.object(market, "ROOT", archive), patch.object(
+                        subprocess, "check_output", return_value=tracked
+                    ):
+                        receipt = market.load_archive(workspace, PERIOD, cutoff)
+                    with duckdb.connect() as db:
+                        market.materialize(db, workspace, receipt)
+                        for source in ("effective_fund_holdings", "market_positions"):
+                            where = " WHERE lane='fund'" if source == "market_positions" else ""
+                            self.assertEqual({row[0] for row in db.execute(
+                                f"SELECT accession FROM {source}{where}"
+                            ).fetchall()}, expected)
+                        self.assertEqual(db.execute(
+                            "SELECT status FROM ownership_revision_status WHERE accession=?", [original]
+                        ).fetchone(), (status,))
+                        self.assertEqual(db.execute(
+                            "SELECT count(*) FROM fund_holdings WHERE accession=?", [original]
+                        ).fetchone(), (1,))
+                    if label == "invalid":
+                        [record] = json.loads((workspace / "selected-revision-rejections.json").read_bytes())
+                        self.assertEqual(record["accession"], replacement)
+                        self.assertEqual(record["reporter_id"], "series:S000105688")
+                        self.assertEqual(record["revision"], "replace")
+                        self.assertEqual(record["report_date"], PERIOD.isoformat())
+                        self.assertEqual(record["filing_date"], "2026-12-01")
+                        self.assertIsNotNone(record["normalized_sha256"])
+                        self.assertEqual(receipt["selected_revision_holds"], {
+                            "rejected_filings": 1, "reporter_periods": 1,
+                        })
+                    else:
+                        self.assertFalse((workspace / "selected-revision-rejections.json").exists())

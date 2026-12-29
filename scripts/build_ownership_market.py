@@ -43,10 +43,12 @@ def load_archive(work,period,cutoff):
     entities=set();funds=set(); securities=set(); selected=collections.Counter();outside=collections.Counter(); rejected=[];total=collections.Counter();seen=set()
     context = collections.Counter()
     identity_rejections = []
+    rejected_revisions = []
     for path in files:
         identity_only = False
         identity_recorded = False
-        archive = source_digest = reporter = report = filed = None
+        selected_filing = False
+        archive = source_digest = reporter = report = filed = source = revision = None
         expected="firm" if path.parent.name=="13f" else "fund"
         try:
             archive = path.read_bytes()
@@ -66,6 +68,8 @@ def load_archive(work,period,cutoff):
                 identity_only = True
             else:
                 selected[family]+=1
+                selected_filing = True
+                revision = revision_kind(doc)
             reg=cik_id(doc.get("manager_cik" if family=="firm" else "registrant_cik"))
             if not reg:raise ValueError("invalid registrant")
             reporter=reg if family=="firm" else fund_identity(doc,reg)
@@ -90,13 +94,29 @@ def load_archive(work,period,cutoff):
             seen.add(accession)
             entities.update((reporter,reg));securities.update(row[2] for row in rows if row[2])
             if family=="fund":funds.add(reporter)
-            write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision_kind(doc),source,source_digest or hashlib.sha256(raw).hexdigest(),len(rows)])
+            write("filings",[accession,reporter,reg,form,family,report.isoformat(),filed.isoformat(),doc.get("accepted_at") or None,revision,source,source_digest or hashlib.sha256(raw).hexdigest(),len(rows)])
             write("entity_observations",[reporter,accession,"13f_manager" if family=="firm" else "fund",name])
             if family=="fund":write("entity_observations",[reg,accession,"fund_registrant",doc.get("registrant_name")])
             for row in rows:write(family+"_holdings",row)
             total[family]+=len(rows)
         except (ValueError,KeyError,TypeError,ArithmeticError,UnicodeError,OSError,EOFError) as error:
             reason = type(error).__name__ + ": " + str(error)[:180]
+            if selected_filing:
+                rejected_revisions.append({
+                    "accession": path.name.removesuffix(".json.gz"),
+                    "archive_path": str(path),
+                    "archive_sha256": hashlib.sha256(archive).hexdigest(),
+                    "normalized_sha256": source_digest or hashlib.sha256(raw).hexdigest(),
+                    "family": family,
+                    "reporter_id": reporter,
+                    "form": form,
+                    "revision": revision,
+                    "report_date": report.isoformat(),
+                    "filing_date": filed.isoformat(),
+                    "accepted_at": doc.get("accepted_at"),
+                    "source_url": source if isinstance(source, str) else None,
+                    "reason": reason,
+                })
             if expected == "fund" and not identity_recorded and (filed is None or filed <= cutoff):
                 identity_rejections.append({
                     "accession": path.name.removesuffix(".json.gz"),
@@ -119,10 +139,15 @@ def load_archive(work,period,cutoff):
     if identity_rejections:
         # Keep rejected evidence in the private build workspace, even on an aborted build.
         (work / "fund-identity-rejections.json").write_bytes(jbytes(identity_rejections) + b"\n")
+    if rejected_revisions:
+        (work / "selected-revision-rejections.json").write_bytes(jbytes(rejected_revisions) + b"\n")
     if any(not item["reporter_id"] for item in identity_rejections):
         raise RuntimeError("rejected fund identity context has unknown reporter scope; see private rejection receipt")
+    if any(not item["reporter_id"] for item in rejected_revisions):
+        raise RuntimeError("rejected selected revision has unknown reporter scope; see private rejection receipt")
     if not selected["firm"] or not selected["fund"] or not total["firm"] or not total["fund"]:raise RuntimeError("archive scope missing a reporting lane")
-    return {"archive_files":len(files),"period_selected":dict(selected),"source_rows":dict(total),"outside_period":{lane+":"+d:n for (lane,d),n in outside.items()},"quarantined_files":len(rejected),"loaded_filings":len(seen),"quarantine":rejected,"fund_identity_rejections":identity_rejections,"fund_identity_context":{
+    return {"archive_files":len(files),"period_selected":dict(selected),"source_rows":dict(total),"outside_period":{lane+":"+d:n for (lane,d),n in outside.items()},"quarantined_files":len(rejected),"loaded_filings":len(seen),"quarantine":rejected,"fund_identity_rejections":identity_rejections,
+        "selected_revision_rejections":rejected_revisions,"fund_identity_context":{
         key:context[key] for key in ("selected_period","off_period","rejected_off_period")}}
 
 def copy_sql(db,table,path):
@@ -137,16 +162,35 @@ def materialize(db,work,receipt):
         source_url VARCHAR NOT NULL, normalized_sha256 VARCHAR NOT NULL
     )""")
     db.execute("CREATE TABLE market_fund_identity_holds (reporter_id VARCHAR PRIMARY KEY)")
+    db.execute("""CREATE TABLE market_selected_revision_holds (
+        family VARCHAR, reporter_id VARCHAR, report_date DATE, PRIMARY KEY (family, reporter_id, report_date)
+    )""")
+    held_revisions = sorted({(r["family"], r["reporter_id"], r["report_date"])
+                             for r in receipt["selected_revision_rejections"]})
+    if held_revisions:
+        db.executemany("INSERT INTO market_selected_revision_holds VALUES (?, ?, ?)", held_revisions)
+    receipt["selected_revision_holds"] = {
+        "rejected_filings": len(receipt["selected_revision_rejections"]),
+        "reporter_periods": len(held_revisions),
+    }
     context_marker = "/* market fund identity context */"
     hold_marker = "/* market fund identity holds */"
+    rejected_revision_marker = "/* market selected revision holds */"
     revision_sql = revision_query()
     schema = pathlib.Path(__file__).with_name("ownership_store.sql").read_text()
-    if schema.count(context_marker) != 1 or revision_sql.count(context_marker) != 1 or revision_sql.count(hold_marker) != 1:
-        raise RuntimeError("fund identity evidence is disconnected from diagnostics or revision selection")
+    if schema.count(context_marker) != 1 or any(
+        revision_sql.count(marker) != 1 for marker in (context_marker, hold_marker, rejected_revision_marker)
+    ):
+        raise RuntimeError("market identity or revision evidence is disconnected from revision selection")
     revision_sql = revision_sql.replace(
         hold_marker,
         "WHEN family = 'fund' AND reporter_id IN (SELECT reporter_id FROM market_fund_identity_holds) "
         "THEN 'unverified_fund_identity_context'",
+    ).replace(
+        rejected_revision_marker,
+        "WHEN EXISTS (SELECT 1 FROM market_selected_revision_holds rejected "
+        "WHERE rejected.family = chain.family AND rejected.reporter_id = chain.reporter_id "
+        "AND rejected.report_date = chain.report_date) THEN 'unverified_selected_revision'",
     )
     schema = schema.replace("/* ownership revision query */", revision_sql).replace(
         context_marker,
@@ -265,16 +309,16 @@ def main():
     source=subprocess.check_output(["git","rev-parse","HEAD"]).decode().strip()
     tree=subprocess.check_output(["git","rev-parse","HEAD:"+str(ROOT)]).decode().strip()
     receipt=load_archive(a.workspace,period,cutoff);receipt.update(report_period=a.period,source_revision=source,source_tree=tree,as_of=cutoff.isoformat())
-    print("OWNERSHIP_ARCHIVE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections"}}),flush=True)
+    print("OWNERSHIP_ARCHIVE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections", "selected_revision_rejections"}}),flush=True)
     db=duckdb.connect(str(a.workspace/"warehouse.duckdb"));db.execute("SET memory_limit='10GB'");db.execute("SET threads=4")
     materialize(db,a.workspace,receipt)
-    print("OWNERSHIP_FULL_DATABASE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections"}}),flush=True)
+    print("OWNERSHIP_FULL_DATABASE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections", "selected_revision_rejections"}}),flush=True)
     descriptors=assets(db,a.output,receipt);db.close()
     # Reject silent scope regression instead of replacing a functioning release.
     if receipt["distinct_securities"]<1000 or min(v["reporter_count"] for v in receipt["published"].values())<100:raise RuntimeError("unexpectedly narrow current-period market scope")
     build_fingerprint=hashlib.sha256((tree+":"+hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()).encode()).hexdigest()
     tag="ownership-market-"+period.strftime("%Y%m%d")+"-"+build_fingerprint[:16]
-    manifest={k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections"}}
+    manifest={k:v for k,v in receipt.items() if k not in {"quarantine", "fund_identity_rejections", "selected_revision_rejections"}}
     manifest.update(schema_version=1,tag=tag,build_fingerprint=build_fingerprint,columns=COLUMN_NAMES,assets=descriptors,scope="All eligible source-linked positions from the pinned normalized SEC archives for this reporting date; no ticker selection. Separate firm/fund lanes. Not an exhaustive beneficial ownership register.")
     (a.workspace/"archive-receipt.json").write_bytes(jbytes(receipt)+b"\n")
     (a.output/"manifest.json").write_bytes(jbytes(manifest)+b"\n")
