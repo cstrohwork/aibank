@@ -1,0 +1,1661 @@
+{
+  "scope": "Review-only source replay of eight new complete p00/p05/p33/p43 CIK rosters; existing frozen ledger and last physically retrieved archive pin only; not physical candidate SQL readback. No new candidate, canonical or annual admissions.",
+  "archive": {
+    "sha256": "bbc1c358cb5a8eff1134f94fbdde7ec7e623db6f369dc60879d93d2b5202a40b",
+    "git_blob": "3dc298676a24f5e2baf1205b7af1f0b4687d1db4",
+    "broad": 198300,
+    "calendar": 12280
+  },
+  "asset_count": 10,
+  "source_manifest_sha256": "9f77c81c1ea56af68e664992f24a4ce1a683e4a117011a52e0a96c37eb01be17",
+  "parser_git_blob": "a1ac16ad653324207d48f84b9d71a1d9c8eedd9b",
+  "prior_sql_partitions": {},
+  "new_rosters": [
+    "0000029440",
+    "0000796229",
+    "0000865733",
+    "0000909504",
+    "0001026977",
+    "0001324203",
+    "0001597099",
+    "0002110817"
+  ],
+  "new_totals": {
+    "rows": 45401,
+    "splits": 42979,
+    "numeric_conflicts": 0,
+    "manager_absent_from_legacy_parser_rows": 190,
+    "nvda_rows": 82,
+    "kdp_rows": 24
+  },
+  "prior_totals": {
+    "rows": 0,
+    "splits": 0,
+    "numeric_conflicts": 0,
+    "manager_absent_from_legacy_parser_rows": 0,
+    "nvda_rows": 0,
+    "kdp_rows": 0
+  },
+  "counts": {
+    "scope": 18,
+    "ballot": 45401,
+    "manager_definition": 3,
+    "manager_reference": 190,
+    "legacy_table_witness": 0,
+    "pair_review": 12
+  },
+  "scopes": [
+    {
+      "accession": "0001193125-26-359304",
+      "cik": "0000865733",
+      "filer_name": "HOMESTEAD FUNDS INC",
+      "date": "2026-08-20",
+      "form": "N-PX/A",
+      "report_period": "2025-06-30",
+      "report_type": "FUND NOTICE REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2025",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-06136",
+      "lei": [],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "The Daily Income Fund held no portfolio securities for which any matters relating to such portfolio securities were considered at a shareholder meeting held during the reporting period covered by this report with respect to which the Daily Income Fund was entitled to vote. The Stock Index Fund is a feeder fund that invests all of its assets in a corresponding master investment portfolio. During the reporting period, the Stock Index Fund invested all of its assets in the S&P 500 Index Master Portfolio, a series of Master Investment Portfolio, whose proxy voting record for the period covered by this report is available in its Form N-PX posted on the SECs website at www.sec.gov under CIK Number 0000915092, File Number 811-08162 and Series Identifier S000004285."
+      ],
+      "declared_series": [
+        "S000010524",
+        "S000010527"
+      ],
+      "header_series": [
+        "S000010524",
+        "S000010527"
+      ],
+      "sgml_series": [
+        "S000010524",
+        "S000010527"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "15e585de2df2b994410c08f428199827b1be52ee14367429963ac27cd2b31bf2",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/865733/0001193125-26-359304.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "notice_no_ballot",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "notice",
+      "rows": 0,
+      "splits": 0,
+      "series_counts": {},
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001193125-26-362804",
+      "cik": "0000029440",
+      "filer_name": "DODGE & COX FUNDS",
+      "date": "2026-08-24",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-00173",
+      "lei": [
+        "549300R3H2V5UI5MR803"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000011202",
+        "S000011203",
+        "S000011204",
+        "S000011205",
+        "S000022057",
+        "S000045260",
+        "S000069725"
+      ],
+      "header_series": [],
+      "sgml_series": [
+        "S000011202",
+        "S000011203",
+        "S000011204",
+        "S000011205",
+        "S000022057",
+        "S000045260",
+        "S000069725"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "e37b02123f85e3bd2f327deb0afd9361bd43dda13656156a0b8f97fb683d6134",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/29440/0001193125-26-362804.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 8957,
+      "splits": 8832,
+      "series_counts": {
+        "S000011202": 1129,
+        "S000011203": 1514,
+        "S000011204": 1165,
+        "S000022057": 1431,
+        "S000069725": 3718
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001193125-26-364636",
+      "cik": "0000029440",
+      "filer_name": "DODGE & COX FUNDS",
+      "date": "2026-08-25",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-00173",
+      "lei": [
+        "549300R3H2V5UI5MR803"
+      ],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "The filing was amended to correct the name of the Dodge & Cox signatory; no other changes were made."
+      ],
+      "declared_series": [
+        "S000011202",
+        "S000011203",
+        "S000011204",
+        "S000011205",
+        "S000022057",
+        "S000045260",
+        "S000069725"
+      ],
+      "header_series": [],
+      "sgml_series": [
+        "S000011202",
+        "S000011203",
+        "S000011204",
+        "S000011205",
+        "S000022057",
+        "S000045260",
+        "S000069725"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "3b929556b43298db34bc94564ba9ff17f466a59dd6d77fad01cbef7d5db72f28",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/29440/0001193125-26-364636.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 8957,
+      "splits": 8832,
+      "series_counts": {
+        "S000011202": 1129,
+        "S000011203": 1514,
+        "S000011204": 1165,
+        "S000022057": 1431,
+        "S000069725": 3718
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001193125-26-370651",
+      "cik": "0000865733",
+      "filer_name": "HOMESTEAD FUNDS INC",
+      "date": "2026-08-27",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-06136",
+      "lei": [
+        "54930064OKHCLZTUHW53"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000010528",
+        "S000010529",
+        "S000010530",
+        "S000010531"
+      ],
+      "header_series": [
+        "S000010528",
+        "S000010529",
+        "S000010530",
+        "S000010531"
+      ],
+      "sgml_series": [
+        "S000010528",
+        "S000010529",
+        "S000010530",
+        "S000010531"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "29f4153e229c7d02da46f1312c30f2320dc9dd68a57e159960c80bec04527480",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/865733/0001193125-26-370651.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 2842,
+      "splits": 2310,
+      "series_counts": {
+        "S000010528": 791,
+        "S000010529": 600,
+        "S000010530": 906,
+        "S000010531": 545
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 16,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001193125-26-370652",
+      "cik": "0000865733",
+      "filer_name": "HOMESTEAD FUNDS INC",
+      "date": "2026-08-27",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND NOTICE REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-06136",
+      "lei": [
+        "54930064OKHCLZTUHW53"
+      ],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "The Daily Income Fund, Short-Term Bond Fund and Short-Term Government Securities Fund held no portfolio securities for which any matters relating to such portfolio securities were considered at a shareholder meeting held during the reporting period covered by this report with respect to which each such Fund was entitled to vote. The Stock Index Fund is a feeder fund that invests all of its assets in a corresponding master investment portfolio. During the reporting period, the Stock Index Fund invested all of its assets in the S&P 500 Index Master Portfolio, a series of Master Investment Portfolio, whose proxy voting record for the period covered by this report is available in its Form N-PX posted on the SEC's website at www.sec.gov under CIK Number 0000915092, File Number 811-08162 and Series Identifier S000004285."
+      ],
+      "declared_series": [
+        "S000010524",
+        "S000010525",
+        "S000010526",
+        "S000010527"
+      ],
+      "header_series": [
+        "S000010524",
+        "S000010525",
+        "S000010526",
+        "S000010527"
+      ],
+      "sgml_series": [
+        "S000010524",
+        "S000010525",
+        "S000010526",
+        "S000010527"
+      ],
+      "manager_scope": {
+        "count_literals": [],
+        "count": null,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "ef5f3c4d2be7c5475882f61e57df1a3255fb8f032029e596d9f4f26e020c43ef",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/865733/0001193125-26-370652.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "notice_no_ballot",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "notice",
+      "rows": 0,
+      "splits": 0,
+      "series_counts": {},
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001438934-26-000198",
+      "cik": "0001026977",
+      "filer_name": "CITY NATIONAL ROCHDALE FUNDS",
+      "date": "2026-07-23",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-07923",
+      "lei": [],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "null"
+      ],
+      "declared_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "header_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "sgml_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "c43823adc7ee0acdfc425e276e2a3754cdc9d2f729286ad72b059eb4824e65b9",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1026977/0001438934-26-000198.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 141,
+      "splits": 141,
+      "series_counts": {
+        "S000043469": 2,
+        "S000039066": 139
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001438934-26-000941",
+      "cik": "0001026977",
+      "filer_name": "CITY NATIONAL ROCHDALE FUNDS",
+      "date": "2026-08-18",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-07923",
+      "lei": [],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "null"
+      ],
+      "declared_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "header_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "sgml_series": [
+        "S000005833",
+        "S000039066",
+        "S000039721",
+        "S000039723",
+        "S000043469"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "3"
+        ],
+        "count": 3,
+        "definitions": [
+          {
+            "path": [
+              "{http://www.sec.gov/edgar/npx}edgarSubmission",
+              "{http://www.sec.gov/edgar/npx}formData",
+              "{http://www.sec.gov/edgar/npx}summaryPage",
+              "{http://www.sec.gov/edgar/npx}otherManagers2",
+              "{http://www.sec.gov/edgar/npx}investmentManagers"
+            ],
+            "ordinal": 1,
+            "serial": "1",
+            "serial_literals": [
+              "1"
+            ],
+            "name_literals": [
+              "RBC Rochdale"
+            ],
+            "xml": "<ns0:investmentManagers xmlns:ns0=\"http://www.sec.gov/edgar/npx\">\n          <ns0:serialNo>1</ns0:serialNo>\n          <ns0:form13FFileNumber>028-05392</ns0:form13FFileNumber>\n          <ns0:crdNumber>117198</ns0:crdNumber>\n          <ns0:secFileNumber>801-27265</ns0:secFileNumber>\n          <ns0:name>RBC Rochdale</ns0:name>\n        </ns0:investmentManagers>\n        "
+          },
+          {
+            "path": [
+              "{http://www.sec.gov/edgar/npx}edgarSubmission",
+              "{http://www.sec.gov/edgar/npx}formData",
+              "{http://www.sec.gov/edgar/npx}summaryPage",
+              "{http://www.sec.gov/edgar/npx}otherManagers2",
+              "{http://www.sec.gov/edgar/npx}investmentManagers"
+            ],
+            "ordinal": 2,
+            "serial": "2",
+            "serial_literals": [
+              "2"
+            ],
+            "name_literals": [
+              "Federated Investment Management Company"
+            ],
+            "xml": "<ns0:investmentManagers xmlns:ns0=\"http://www.sec.gov/edgar/npx\">\n          <ns0:serialNo>2</ns0:serialNo>\n          <ns0:form13FFileNumber>028-04377</ns0:form13FFileNumber>\n          <ns0:crdNumber>105138</ns0:crdNumber>\n          <ns0:secFileNumber>801-34612</ns0:secFileNumber>\n          <ns0:leiNumber>549300SP92SGS5AXSV67</ns0:leiNumber>\n          <ns0:name>Federated Investment Management Company</ns0:name>\n        </ns0:investmentManagers>\n        "
+          },
+          {
+            "path": [
+              "{http://www.sec.gov/edgar/npx}edgarSubmission",
+              "{http://www.sec.gov/edgar/npx}formData",
+              "{http://www.sec.gov/edgar/npx}summaryPage",
+              "{http://www.sec.gov/edgar/npx}otherManagers2",
+              "{http://www.sec.gov/edgar/npx}investmentManagers"
+            ],
+            "ordinal": 3,
+            "serial": "3",
+            "serial_literals": [
+              "3"
+            ],
+            "name_literals": [
+              "T. Rowe. Price Associates Inc."
+            ],
+            "xml": "<ns0:investmentManagers xmlns:ns0=\"http://www.sec.gov/edgar/npx\">\n          <ns0:serialNo>3</ns0:serialNo>\n          <ns0:form13FFileNumber>028-00115</ns0:form13FFileNumber>\n          <ns0:crdNumber>105496</ns0:crdNumber>\n          <ns0:secFileNumber>801-856</ns0:secFileNumber>\n          <ns0:leiNumber>7HTL8AEQSEDX602FBU63</ns0:leiNumber>\n          <ns0:name>T. Rowe. Price Associates Inc.</ns0:name>\n        </ns0:investmentManagers>\n      "
+          }
+        ],
+        "problems": []
+      },
+      "source_sha256": "efe46449fc03d10cda5f0e8c2d08b7125ed3b98d13002cb7da0cc2b0b908333f",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1026977/0001438934-26-000941.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 194,
+      "splits": 178,
+      "series_counts": {
+        "S000043469": 2,
+        "S000039066": 139
+      },
+      "unassigned_series_rows": 53,
+      "manager_status_counts": {
+        "unique_accession_declaration_only": 190
+      },
+      "manager_sequences": {
+        "1": 141,
+        "2": 13,
+        "3": 36
+      },
+      "manager_absent_from_legacy_parser_rows": 190,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001597099-26-000004",
+      "cik": "0001597099",
+      "filer_name": "Somerset Trust Co",
+      "date": "2026-07-23",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "IM",
+      "file_number": "028-15695",
+      "lei": [
+        "549300D1PL8LHKCBST97"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [],
+      "header_series": [],
+      "sgml_series": [],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "4a71c2c64655f40b892b202dc6bdc8e1df66524b0d6ef719b5a6b7ca5dbfdff6",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1597099/0001597099-26-000004.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 526,
+      "splits": 526,
+      "series_counts": {},
+      "unassigned_series_rows": 526,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 1,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0001597099-26-000005",
+      "cik": "0001597099",
+      "filer_name": "Somerset Trust Co",
+      "date": "2026-07-30",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "IM",
+      "file_number": "028-15695",
+      "lei": [],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [],
+      "header_series": [],
+      "sgml_series": [],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "fc0cf1c1685897660f4e67842e87aac28627c8f884bcc3ca43b3ac6ad58f2cbe",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1597099/0001597099-26-000005.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 526,
+      "splits": 526,
+      "series_counts": {},
+      "unassigned_series_rows": 526,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 1,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002000324-26-003529",
+      "cik": "0000909504",
+      "filer_name": "GAMCO GLOBAL SERIES FUNDS, INC",
+      "date": "2026-08-19",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-07896",
+      "lei": [
+        "549300P3TI6SGM2DV622"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000001064",
+        "S000001065",
+        "S000001066",
+        "S000001067",
+        "S000063160"
+      ],
+      "header_series": [
+        "S000001067",
+        "S000001065",
+        "S000001066",
+        "S000001064",
+        "S000063160"
+      ],
+      "sgml_series": [
+        "S000001064",
+        "S000001065",
+        "S000001066",
+        "S000001067",
+        "S000063160"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "ff985b7730bc410f775f3e23ca29e05ad4bac9314f9f814c1a6ab0ffe024cb41",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/909504/0002000324-26-003529.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 4627,
+      "splits": 3911,
+      "series_counts": {},
+      "unassigned_series_rows": 4627,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 16,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002000324-26-003538",
+      "cik": "0000796229",
+      "filer_name": "TETON WESTWOOD FUNDS",
+      "date": "2026-08-19",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-04719",
+      "lei": [
+        "549300F5AG1CXKI4KV24"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000001085",
+        "S000001084",
+        "S000001081",
+        "S000001080"
+      ],
+      "header_series": [
+        "S000001085",
+        "S000001084",
+        "S000001081",
+        "S000001080"
+      ],
+      "sgml_series": [
+        "S000001080",
+        "S000001081",
+        "S000001084",
+        "S000001085"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "0fedf105fbcdf12e0f30d6652dbaae8613def43d62890e48ad2d36b9ca13aa73",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/796229/0002000324-26-003538.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 4591,
+      "splits": 4495,
+      "series_counts": {},
+      "unassigned_series_rows": 4591,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 16,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002000324-26-003544",
+      "cik": "0001324203",
+      "filer_name": "Keeley Funds, Inc.",
+      "date": "2026-08-19",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-21761",
+      "lei": [
+        "549300V9WUI2BWIOEI57"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "header_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "sgml_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "17c828738073ac0486515e4e5da893482513c72a2d600991c8bf3eddb6aa587b",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1324203/0002000324-26-003544.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 2411,
+      "splits": 2411,
+      "series_counts": {},
+      "unassigned_series_rows": 2411,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 12
+    },
+    {
+      "accession": "0002000324-26-003545",
+      "cik": "0000796229",
+      "filer_name": "TETON WESTWOOD FUNDS",
+      "date": "2026-08-19",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "FUND NOTICE REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "RMIC",
+      "file_number": "811-04719",
+      "lei": [
+        "549300865NLDDOK77H40"
+      ],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [
+        "S000001082"
+      ],
+      "header_series": [
+        "S000001082"
+      ],
+      "sgml_series": [
+        "S000001082"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "246829cbc0efe36728af4b089c63483ae3dd9cd6b883065c803b034421eae234",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/796229/0002000324-26-003545.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "notice_no_ballot",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "notice",
+      "rows": 0,
+      "splits": 0,
+      "series_counts": {},
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002000324-26-004339",
+      "cik": "0000909504",
+      "filer_name": "GAMCO GLOBAL SERIES FUNDS, INC",
+      "date": "2026-09-01",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-07896",
+      "lei": [
+        "549300P3TI6SGM2DV622"
+      ],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "GAMCO Global Series Funds, Inc. is filing this amendment (the \"Amendment\") as a restatement of the Form N-PX for the reporting period July 1, 2025 through June 30, 2026, originally filed with the Securities and Exchange Commission on August 19, 2026 (Accession Number 0002000324-26-003529), to include only the following series: S000001067, S000001065, S000001066, S000001064 and S000063160. Except as set forth above, the Amendment does not amend, update or change any other items or disclosures found in the original Form N-PX filing."
+      ],
+      "declared_series": [
+        "S000001064",
+        "S000001065",
+        "S000001066",
+        "S000001067",
+        "S000063160"
+      ],
+      "header_series": [
+        "S000001067",
+        "S000001065",
+        "S000001066",
+        "S000001064",
+        "S000063160"
+      ],
+      "sgml_series": [
+        "S000001064",
+        "S000001065",
+        "S000001066",
+        "S000001067",
+        "S000063160"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "95bde883ca89efeae5a6d2a0ad8dca2ea2a6993790ed7a512d8792a9dfc0ed9d",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/909504/0002000324-26-004339.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 4627,
+      "splits": 3911,
+      "series_counts": {
+        "S000001064": 2018,
+        "S000001065": 598,
+        "S000001066": 379,
+        "S000001067": 527,
+        "S000063160": 1105
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 16,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002000324-26-004343",
+      "cik": "0001324203",
+      "filer_name": "Keeley Funds, Inc.",
+      "date": "2026-09-01",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-21761",
+      "lei": [
+        "549300V9WUI2BWIOEI57"
+      ],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "Keeley Funds, Inc. is filing this amendment (the \"Amendment\") as a restatement of the Form N-PX for the reporting period July 1, 2025 through June 30, 2026, originally filed with the Securities and Exchange Commission on August 19, 2026 (Accession Number 0002000324-26-003544), to include only the following series: S000018569, S000026907, and S000034099. Except as set forth above, the Amendment does not amend, update or change any other items or disclosures found in the original Form N-PX filing."
+      ],
+      "declared_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "header_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "sgml_series": [
+        "S000018569",
+        "S000026907",
+        "S000034099"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "7a7d416b4cf32e3ed3319c7d738840c3a0086133e2eea1730ce6043a1a4e5902",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1324203/0002000324-26-004343.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 2411,
+      "splits": 2411,
+      "series_counts": {
+        "S000018569": 856,
+        "S000026907": 685,
+        "S000034099": 870
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 12
+    },
+    {
+      "accession": "0002000324-26-004344",
+      "cik": "0000796229",
+      "filer_name": "TETON WESTWOOD FUNDS",
+      "date": "2026-09-01",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "FUND VOTING REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "RMIC",
+      "file_number": "811-04719",
+      "lei": [
+        "549300F5AG1CXKI4KV24"
+      ],
+      "explanation_flag": [
+        "Y"
+      ],
+      "explanation": [
+        "Teton Westwood Funds is filing this amendment (the \"Amendment\") as a restatement of the Form N-PX for the reporting period July 1, 2025 through June 30, 2026, originally filed with the Securities and Exchange Commission on August 19, 2026 (Accession Number 0002000324-26-003538), to include only the following series: S000001080, S000001081, S000001084, and S000001085. Except as set forth above, the Amendment does not amend, update or change any other items or disclosures found in the original Form N-PX filing."
+      ],
+      "declared_series": [
+        "S000001085",
+        "S000001084",
+        "S000001081",
+        "S000001080"
+      ],
+      "header_series": [
+        "S000001085",
+        "S000001084",
+        "S000001081",
+        "S000001080"
+      ],
+      "sgml_series": [
+        "S000001080",
+        "S000001081",
+        "S000001084",
+        "S000001085"
+      ],
+      "manager_scope": {
+        "count_literals": [
+          "0"
+        ],
+        "count": 0,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "4dc3902aaebebd4cdfe272568870262ca9f11c207682cb4fcf7783fb643bd85a",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/796229/0002000324-26-004344.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "amendment_review",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "parsed",
+      "rows": 4591,
+      "splits": 4495,
+      "series_counts": {
+        "S000001085": 810,
+        "S000001084": 2295,
+        "S000001081": 758,
+        "S000001080": 728
+      },
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 16,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002110817-26-000004",
+      "cik": "0002110817",
+      "filer_name": "E6 Portfolios, LLC",
+      "date": "2026-08-13",
+      "form": "N-PX",
+      "report_period": "2026-06-30",
+      "report_type": "INSTITUTIONAL MANAGER NOTICE REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": null,
+      "amendment_fields": [],
+      "registrant_type": "IM",
+      "file_number": "028-26369",
+      "lei": [],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [],
+      "header_series": [],
+      "sgml_series": [],
+      "manager_scope": {
+        "count_literals": [],
+        "count": null,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "9849fc0fc089c1b83a621a09435d15bb20bd48de84a0652f6b56273d312286a5",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2110817/0002110817-26-000004.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "notice_no_ballot",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "notice",
+      "rows": 0,
+      "splits": 0,
+      "series_counts": {},
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    },
+    {
+      "accession": "0002110817-26-000005",
+      "cik": "0002110817",
+      "filer_name": "E6 Portfolios, LLC",
+      "date": "2026-09-18",
+      "form": "N-PX/A",
+      "report_period": "2026-06-30",
+      "report_type": "INSTITUTIONAL MANAGER NOTICE REPORT",
+      "year_or_quarter": "YEAR",
+      "report_calendar_year": "2026",
+      "amendment_type": "RESTATEMENT",
+      "amendment_fields": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "registrant_type": "IM",
+      "file_number": "028-26369",
+      "lei": [],
+      "explanation_flag": [
+        "N"
+      ],
+      "explanation": [],
+      "declared_series": [],
+      "header_series": [],
+      "sgml_series": [],
+      "manager_scope": {
+        "count_literals": [],
+        "count": null,
+        "definitions": [],
+        "problems": []
+      },
+      "source_sha256": "5a426f531b7bfca0bc03eb7aa3ecda005633542f22c64fdfafbd1a58120d973a",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2110817/0002110817-26-000005.txt",
+      "held": false,
+      "new_scope": true,
+      "ledger_disposition": "notice_no_ballot",
+      "ledger_annual_rows": 0,
+      "physical_sql_reopened": false,
+      "strict_error": null,
+      "parse_state": "notice",
+      "rows": 0,
+      "splits": 0,
+      "series_counts": {},
+      "unassigned_series_rows": 0,
+      "manager_status_counts": {},
+      "manager_sequences": {},
+      "manager_absent_from_legacy_parser_rows": 0,
+      "manager_absent_from_actual_legacy_sql_rows": null,
+      "numeric_conflicts": 0,
+      "nvda_rows": 0,
+      "kdp_rows": 0
+    }
+  ],
+  "pairs": [
+    {
+      "first": "0001193125-26-359304",
+      "second": "0001193125-26-370651",
+      "first_rows": 0,
+      "second_rows": 2842,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": false,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": false,
+      "same_report_type": false,
+      "same_manager_declarations": true,
+      "old_form": "N-PX/A",
+      "new_form": "N-PX",
+      "new_amendment": [],
+      "old_period": "2025-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0001193125-26-359304",
+      "second": "0001193125-26-370652",
+      "first_rows": 0,
+      "second_rows": 0,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": true,
+      "exact_non_series_ordinal": true,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": false,
+      "same_report_type": true,
+      "same_manager_declarations": false,
+      "old_form": "N-PX/A",
+      "new_form": "N-PX",
+      "new_amendment": [],
+      "old_period": "2025-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0001193125-26-370651",
+      "second": "0001193125-26-370652",
+      "first_rows": 2842,
+      "second_rows": 0,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": false,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": false,
+      "same_manager_declarations": false,
+      "old_form": "N-PX",
+      "new_form": "N-PX",
+      "new_amendment": [],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0001193125-26-362804",
+      "second": "0001193125-26-364636",
+      "first_rows": 8957,
+      "second_rows": 8957,
+      "full_payload_overlap": 8957,
+      "non_series_payload_overlap": 8957,
+      "exact_full_ordinal": true,
+      "exact_non_series_ordinal": true,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0001438934-26-000198",
+      "second": "0001438934-26-000941",
+      "first_rows": 141,
+      "second_rows": 194,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": false,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": false,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 141,
+      "series_changed_ordinals_count": 6
+    },
+    {
+      "first": "0001597099-26-000004",
+      "second": "0001597099-26-000005",
+      "first_rows": 526,
+      "second_rows": 526,
+      "full_payload_overlap": 483,
+      "non_series_payload_overlap": 483,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0002000324-26-003529",
+      "second": "0002000324-26-004339",
+      "first_rows": 4627,
+      "second_rows": 4627,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 4620,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 4627,
+      "series_changed_ordinals_count": 4627
+    },
+    {
+      "first": "0002000324-26-003538",
+      "second": "0002000324-26-003545",
+      "first_rows": 4591,
+      "second_rows": 0,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": false,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": false,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX",
+      "new_amendment": [],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0002000324-26-003538",
+      "second": "0002000324-26-004344",
+      "first_rows": 4591,
+      "second_rows": 4591,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 4565,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 4591,
+      "series_changed_ordinals_count": 4591
+    },
+    {
+      "first": "0002000324-26-003545",
+      "second": "0002000324-26-004344",
+      "first_rows": 0,
+      "second_rows": 4591,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": false,
+      "same_split_ordinal": false,
+      "same_topic_ordinal": false,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": false,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    },
+    {
+      "first": "0002000324-26-003544",
+      "second": "0002000324-26-004343",
+      "first_rows": 2411,
+      "second_rows": 2411,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 2411,
+      "exact_full_ordinal": false,
+      "exact_non_series_ordinal": true,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 2411,
+      "series_changed_ordinals_count": 2411
+    },
+    {
+      "first": "0002110817-26-000004",
+      "second": "0002110817-26-000005",
+      "first_rows": 0,
+      "second_rows": 0,
+      "full_payload_overlap": 0,
+      "non_series_payload_overlap": 0,
+      "exact_full_ordinal": true,
+      "exact_non_series_ordinal": true,
+      "same_split_ordinal": true,
+      "same_topic_ordinal": true,
+      "canonical_admissions": 0,
+      "annual_admissions": 0,
+      "same_period": true,
+      "same_report_type": true,
+      "same_manager_declarations": true,
+      "old_form": "N-PX",
+      "new_form": "N-PX/A",
+      "new_amendment": [
+        "Y",
+        "1",
+        "RESTATEMENT"
+      ],
+      "old_period": "2026-06-30",
+      "new_period": "2026-06-30",
+      "source_fields_changed_ordinals_count": 0,
+      "series_changed_ordinals_count": 0
+    }
+  ],
+  "sqlite_sha256": "4a6a5b5232ef51b9f33398fabd5b862e42b30040c55edc79ad182b7e52e59522",
+  "sqlite_bytes": 201637888,
+  "annual_admissions": 0,
+  "canonical_admissions": 0
+}
