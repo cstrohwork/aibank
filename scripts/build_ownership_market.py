@@ -27,13 +27,19 @@ MARKET_BUILD_INPUTS = (
     "ownership_store.sql",
     "ownership_revision.sql",
 )
+# This module arrives with the independent fund identity changes. Track both
+# its content and its absence while that stack is being integrated.
+MARKET_INTEGRATION_INPUTS = ("ownership_fund_lei.py",)
 
 
 def build_fingerprint(archive_tree):
     """Identify the archive and the exact code and engine that transform it."""
     directory = pathlib.Path(__file__).resolve().parent
     inputs = [(name, digest(directory / name)) for name in MARKET_BUILD_INPUTS]
-    contract = ["ownership-market-build-v2", archive_tree, duckdb.__version__, inputs]
+    for name in MARKET_INTEGRATION_INPUTS:
+        path = directory / name
+        inputs.append((name, digest(path) if path.is_file() else None))
+    contract = ["ownership-market-build-v3", archive_tree, duckdb.__version__, inputs]
     return hashlib.sha256(jbytes(contract)).hexdigest()
 
 

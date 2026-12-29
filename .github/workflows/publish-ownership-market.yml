@@ -10,6 +10,7 @@ on:
       - 'scripts/ownership_store.py'
       - 'scripts/ownership_store.sql'
       - 'scripts/ownership_revision.sql'
+      - 'scripts/ownership_fund_lei.py'
   schedule:
     - cron: '30 10 * * *'
 permissions:

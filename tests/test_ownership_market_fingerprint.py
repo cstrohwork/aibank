@@ -55,9 +55,26 @@ class MarketFingerprintTests(unittest.TestCase):
             self.assertNotEqual(market.build_fingerprint(first_tree), current)
         self.assertEqual(market.build_fingerprint(first_tree), current)
 
+    def test_integrating_and_changing_fund_identity_changes_generation(self):
+        with TemporaryDirectory() as tmp:
+            scripts = Path(tmp)
+            for name in market.MARKET_BUILD_INPUTS:
+                copyfile(SCRIPTS / name, scripts / name)
+            with patch.object(market, "__file__", str(scripts / "build_ownership_market.py")):
+                tree = "0" * 40
+                absent = market.build_fingerprint(tree)
+                helper = scripts / "ownership_fund_lei.py"
+                helper.write_bytes(b"# reviewed identity logic\n")
+                first = market.build_fingerprint(tree)
+                helper.write_bytes(b"# successor logic\n")
+                second = market.build_fingerprint(tree)
+                self.assertEqual(len({absent, first, second}), 3)
+                helper.unlink()
+                self.assertEqual(market.build_fingerprint(tree), absent)
+
     def test_publish_workflow_watches_and_uses_all_build_inputs(self):
         workflow = (SCRIPTS.parent / ".github/workflows/publish-ownership-market.yml").read_text()
-        for name in market.MARKET_BUILD_INPUTS:
+        for name in market.MARKET_BUILD_INPUTS + market.MARKET_INTEGRATION_INPUTS:
             with self.subTest(dependency=name):
                 self.assertIn(f"      - 'scripts/{name}'\n", workflow)
         self.assertIn("from build_ownership_market import build_fingerprint", workflow)
