@@ -1,0 +1,42 @@
+{
+  "source_ledger_frames": 11250,
+  "directory_frames": 256,
+  "old_candidate_entries_compared": 12306,
+  "known_coverage_rows": 12310,
+  "held_receipt_source_rows_compared": 419,
+  "late_source_rows_compared": 4,
+  "exact_cohort_receipt_pins": 66,
+  "independent_scope_routes_compared": 12310,
+  "cycle_gate_groups": 20,
+  "plans": {
+    "filer": [
+      [
+        2,
+        0,
+        53,
+        "SEARCH filing_coverage USING COVERING INDEX coverage_investor_period (cik=? AND effective_period=?)"
+      ]
+    ],
+    "cycle_gate": [
+      [
+        2,
+        0,
+        53,
+        "SEARCH filing_coverage USING COVERING INDEX coverage_cycle_gate (cycle=? AND disposition=?)"
+      ]
+    ],
+    "route": [
+      [
+        2,
+        0,
+        54,
+        "SEARCH filing_coverage USING COVERING INDEX coverage_recovery (review_route=?)"
+      ]
+    ]
+  },
+  "negative_constraint_tests": 4,
+  "output_sha256": "d946460bbd08abf8cacd699a6de2cfb772ef7f56b5b8223bf72676c670959cef",
+  "output_bytes": 7192576,
+  "integrity_fk": "pass",
+  "new_admissions": 0
+}

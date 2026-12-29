@@ -1,0 +1,1311 @@
+{
+  "scope": "Exact prior source-review receipts + existing candidate ledger; review-only metadata index. No admission, no production, no current final cutoff. SQL reopen subset explicitly distinguished.",
+  "known_calendar": 12310,
+  "shared_archive": 12280,
+  "isolated_only": 30,
+  "candidate_accessions": 12306,
+  "held_accessions": 419,
+  "held_filers": 370,
+  "held_source_rows": 4452732,
+  "held_source_splits": 4713877,
+  "held_numeric_conflicts_prior_receipts": 100621,
+  "held_field_rejections_prior_receipts": 92,
+  "local_sql_pins": [
+    {
+      "source_path": "batch/review.sqlite",
+      "sha256": "01c0ee58f6007dad7167f51cd54951b5b7eda167d1a7dfe5d304825d4e437a2a",
+      "bytes": 33591296,
+      "accessions": 41,
+      "rows": 31648,
+      "splits": 32560
+    },
+    {
+      "source_path": "extra-batch/review.sqlite",
+      "sha256": "7ff412ea1cac86a68424f76525235bf6679f99d9d1a64a101a6d082146c2b79d",
+      "bytes": 76865536,
+      "accessions": 27,
+      "rows": 69423,
+      "splits": 70505
+    },
+    {
+      "source_path": "run20/c01/review.sqlite",
+      "sha256": "62b87e9fb53e6eeceb9f4e00a9c15d767d95c0856e8c20a08b811fed95e9efd2",
+      "bytes": 57458688,
+      "accessions": 21,
+      "rows": 51061,
+      "splits": 62426
+    },
+    {
+      "source_path": "run20/c02/review.sqlite",
+      "sha256": "1581ab07d5b24af02f9a8c2c3773519000e8716d642accc64419131bbcbaf077",
+      "bytes": 37801984,
+      "accessions": 2,
+      "rows": 32651,
+      "splits": 43900
+    },
+    {
+      "source_path": "run20/c03/review.sqlite",
+      "sha256": "4343453dff24d21b06b04b4b98e8bcf2713fa4b0ff213fd74e15ff1f6610d949",
+      "bytes": 77529088,
+      "accessions": 16,
+      "rows": 67537,
+      "splits": 67735
+    },
+    {
+      "source_path": "run20/c04/review.sqlite",
+      "sha256": "80080e62a3c3721591cb71726329064be4bad3c3451eac2a6c9f0f1d91c01f59",
+      "bytes": 55783424,
+      "accessions": 6,
+      "rows": 55559,
+      "splits": 55400
+    },
+    {
+      "source_path": "run20/c05/review.sqlite",
+      "sha256": "7f13c5b4abb95d19dedce758f82966c6009ece38e44a5fd691473841a33c9d3c",
+      "bytes": 60948480,
+      "accessions": 2,
+      "rows": 57350,
+      "splits": 57155
+    },
+    {
+      "source_path": "run20/c06/review.sqlite",
+      "sha256": "b2dfacbc11df254e0842803d20d52981d3cf99b9c1357a6753bab05b23cfb9ba",
+      "bytes": 33247232,
+      "accessions": 1,
+      "rows": 30556,
+      "splits": 30279
+    },
+    {
+      "source_path": "run21/c01/review.sqlite",
+      "sha256": "ae6a781dcb70aa5c9d7cdee54f6771fdc8b4b3f4b1aa61612629c56fc343325c",
+      "bytes": 6586368,
+      "accessions": 4,
+      "rows": 5803,
+      "splits": 5806
+    },
+    {
+      "source_path": "run21/c02/review.sqlite",
+      "sha256": "c7d32441deeb21645bc2ed44ec375982846a558c8847b265c14727fee99181ab",
+      "bytes": 8024064,
+      "accessions": 4,
+      "rows": 7457,
+      "splits": 8361
+    },
+    {
+      "source_path": "run21/c03/review.sqlite",
+      "sha256": "a6e44f0d79d7f14290ae3e954be777017a6188b7c760f0536234c0d605e7f911",
+      "bytes": 16105472,
+      "accessions": 12,
+      "rows": 14415,
+      "splits": 14506
+    },
+    {
+      "source_path": "run21/c04/review.sqlite",
+      "sha256": "df2200d8dc49cf6b110ab5af11f49f14854ebe2deed479de54cc90b06890b5db",
+      "bytes": 52142080,
+      "accessions": 1,
+      "rows": 52719,
+      "splits": 52794
+    },
+    {
+      "source_path": "run21/c05/review.sqlite",
+      "sha256": "61781d50a2e15d0fd42b18046fb6c0333e7199ebd6ba2a72fbcda8a7b78cfb64",
+      "bytes": 49623040,
+      "accessions": 1,
+      "rows": 47300,
+      "splits": 58816
+    },
+    {
+      "source_path": "run21/c06/review.sqlite",
+      "sha256": "8818943c24a1e94fd60975f80f970c2dcc721ce0a0d7778086b746dcaa255be1",
+      "bytes": 56414208,
+      "accessions": 1,
+      "rows": 59488,
+      "splits": 64187
+    },
+    {
+      "source_path": "run22/c01/review.sqlite",
+      "sha256": "1238b778bccb1e9403cb10dfa681cfd54f250028a9d96c34ebdc58f9cc0d76ce",
+      "bytes": 13606912,
+      "accessions": 3,
+      "rows": 12697,
+      "splits": 12710
+    },
+    {
+      "source_path": "run22/c02/review.sqlite",
+      "sha256": "ddf8d67d8e5b0094ca86d1c22ad796416bcc8096d7fed4e5ff96abe09915df4f",
+      "bytes": 51175424,
+      "accessions": 4,
+      "rows": 49501,
+      "splits": 49686
+    },
+    {
+      "source_path": "run22/c03/review.sqlite",
+      "sha256": "7e8d05816e839f28c9f7b5b2773655b70c9732646e4a2ad352845a75bae4ff6c",
+      "bytes": 54992896,
+      "accessions": 4,
+      "rows": 49860,
+      "splits": 51237
+    },
+    {
+      "source_path": "run22/c04/review.sqlite",
+      "sha256": "e62963c5f59648191a7ea1729bd697c898834a3c28fd73b94b5773ce27757608",
+      "bytes": 30027776,
+      "accessions": 1,
+      "rows": 28536,
+      "splits": 29136
+    },
+    {
+      "source_path": "run22/c05/review.sqlite",
+      "sha256": "d40260549e3a2c36a21d1a2366a6725f04d36791eadad15c838bc7605bc1c923",
+      "bytes": 10010624,
+      "accessions": 4,
+      "rows": 9486,
+      "splits": 9481
+    },
+    {
+      "source_path": "run22/c06/review.sqlite",
+      "sha256": "1ce44f306a54f14103bd0f74c7d13fff7f4f8ff395be33546242b1f4b2e345d7",
+      "bytes": 33996800,
+      "accessions": 1,
+      "rows": 28531,
+      "splits": 39728
+    },
+    {
+      "source_path": "run22/c07/review.sqlite",
+      "sha256": "ee4e77bfc4d7d8adb038c4261403990fc6aa5ed15e80f447c0289fdb84185548",
+      "bytes": 35172352,
+      "accessions": 1,
+      "rows": 34892,
+      "splits": 34892
+    },
+    {
+      "source_path": "run22/c08/review.sqlite",
+      "sha256": "39d21d938d28589a05850c31a173a653a39e7da8759589c11dbc1a5ea8bac731",
+      "bytes": 41508864,
+      "accessions": 1,
+      "rows": 37172,
+      "splits": 36660
+    },
+    {
+      "source_path": "run22/c09/review.sqlite",
+      "sha256": "7ea620c851be2482ecbc199809b0248b3927fe5250d25a8f5cfea78068b2bef4",
+      "bytes": 34717696,
+      "accessions": 1,
+      "rows": 3003,
+      "splits": 214689
+    },
+    {
+      "source_path": "run22/c10/review.sqlite",
+      "sha256": "fea10b2bad132fa7d6b9a5806dab69a8153838cb97260fb2dca1a9052c5f176e",
+      "bytes": 60657664,
+      "accessions": 1,
+      "rows": 53650,
+      "splits": 53537
+    },
+    {
+      "source_path": "run22/c11/review.sqlite",
+      "sha256": "fb110864f1e886cc778b23c4c689adee47091a433b746e7f4a85a73768af398b",
+      "bytes": 75456512,
+      "accessions": 1,
+      "rows": 70644,
+      "splits": 70773
+    },
+    {
+      "source_path": "run22/c12/review.sqlite",
+      "sha256": "4f3256e8dc97bab436b3bd8d75ff244e756e104af2a2c13c79c4921e6718aaf3",
+      "bytes": 80089088,
+      "accessions": 1,
+      "rows": 79306,
+      "splits": 79667
+    },
+    {
+      "source_path": "run23/c01/review.sqlite",
+      "sha256": "3a9826a318d302fc967313077c09c8c7c94b79220b3097806934b43ab4ec5a5c",
+      "bytes": 91713536,
+      "accessions": 1,
+      "rows": 76494,
+      "splits": 76273
+    },
+    {
+      "source_path": "run23/c02/review.sqlite",
+      "sha256": "4e26c5d7e4fd33e5d48f355119191fec0b15dbfab483e844d55070b907e06070",
+      "bytes": 84926464,
+      "accessions": 1,
+      "rows": 80509,
+      "splits": 81176
+    },
+    {
+      "source_path": "run23/c03/review.sqlite",
+      "sha256": "a0d76a4fefe1c1ed19d31ac7f29a7a9ed8be68607ead19868db799587e277a7f",
+      "bytes": 85315584,
+      "accessions": 1,
+      "rows": 79315,
+      "splits": 79667
+    },
+    {
+      "source_path": "run23/c04/review.sqlite",
+      "sha256": "eb4d9f83fb19fd2d7394551f110628a341d5e2603f1f488c41e2fea5bbbcabc9",
+      "bytes": 100601856,
+      "accessions": 1,
+      "rows": 99760,
+      "splits": 100051
+    },
+    {
+      "source_path": "run23/c05/review.sqlite",
+      "sha256": "085bb693915608b1b6a09dc0955303633e0ca184730803ccc71ae7ec85c6974a",
+      "bytes": 93634560,
+      "accessions": 1,
+      "rows": 84365,
+      "splits": 84586
+    },
+    {
+      "source_path": "run23/c06/review.sqlite",
+      "sha256": "83b02d073b42018382625381091cbfda5dc4f5d10e553138ba51d769ea7c0606",
+      "bytes": 111816704,
+      "accessions": 1,
+      "rows": 100573,
+      "splits": 106357
+    },
+    {
+      "source_path": "run23/c07/review.sqlite",
+      "sha256": "41ebd395829a9d7d0bdc873d4f0ac84420027590778caca6628b973657d3708c",
+      "bytes": 104931328,
+      "accessions": 1,
+      "rows": 96809,
+      "splits": 97768
+    },
+    {
+      "source_path": "run23/c08/review.sqlite",
+      "sha256": "054f80c1ccc02943a0249380d114fd425d3714e6b2a260ca3a385c8a571f7ad2",
+      "bytes": 107028480,
+      "accessions": 1,
+      "rows": 99760,
+      "splits": 100051
+    },
+    {
+      "source_path": "run23/c09/review.sqlite",
+      "sha256": "06094d7ae1c8d987da2bf886ac709f6738c9d6d455ee060217e5309136b92471",
+      "bytes": 163008512,
+      "accessions": 1,
+      "rows": 138146,
+      "splits": 137863
+    },
+    {
+      "source_path": "run23/c10/review.sqlite",
+      "sha256": "36993c33159943c55ad5074e0f888fb94564b5bc36ef414439f324d7d0ed8789",
+      "bytes": 243527680,
+      "accessions": 1,
+      "rows": 208651,
+      "splits": 183147
+    },
+    {
+      "source_path": "run23/c11/review.sqlite",
+      "sha256": "a29a4891cfaf6de023ba0c9520f416e910d82b78f2b5c1ccc297ddc17e28244d",
+      "bytes": 238567424,
+      "accessions": 1,
+      "rows": 198799,
+      "splits": 198007
+    },
+    {
+      "source_path": "run23/c12/review.sqlite",
+      "sha256": "e991ddcb5980c5914ee5571a7db487287a43764b6d4178217ee23e39917f5d9c",
+      "bytes": 241012736,
+      "accessions": 1,
+      "rows": 200829,
+      "splits": 200412
+    },
+    {
+      "source_path": "run29/c01/review.sqlite",
+      "sha256": "719d56f1e722c6ead266eff1f6035112f8583fa09ed6cee91e8347d4d2e34654",
+      "bytes": 35536896,
+      "accessions": 1,
+      "rows": 28267,
+      "splits": 28267
+    },
+    {
+      "source_path": "run29/c02/review.sqlite",
+      "sha256": "7f28d9455e29b6828bb6a01ee6ac642b03391407af4eccad79b86281aea7d9fd",
+      "bytes": 41570304,
+      "accessions": 1,
+      "rows": 38726,
+      "splits": 39142
+    },
+    {
+      "source_path": "run29/c03/review.sqlite",
+      "sha256": "175aaf850cfb0ca384c671f51bddc96d6cf1d540ec865b09e6fdcea1d211e33f",
+      "bytes": 50110464,
+      "accessions": 1,
+      "rows": 39391,
+      "splits": 39391
+    },
+    {
+      "source_path": "run29/c04/review.sqlite",
+      "sha256": "5a6dbbe690ad2eba6fdfcab0575dc329729eff7074eb7db608ef212019998060",
+      "bytes": 56135680,
+      "accessions": 1,
+      "rows": 50830,
+      "splits": 50911
+    },
+    {
+      "source_path": "run29/c05/review.sqlite",
+      "sha256": "947c668adbeb36bb9f3de053f3492b0ba60f5997c33058c65cf318836c513ac0",
+      "bytes": 58499072,
+      "accessions": 1,
+      "rows": 52719,
+      "splits": 52794
+    },
+    {
+      "source_path": "run29/c06/review.sqlite",
+      "sha256": "bbac2b695df1e04ea77c5683de2b201a04d5756be9a00f0b958019cb6b4dc587",
+      "bytes": 64045056,
+      "accessions": 1,
+      "rows": 56352,
+      "splits": 54637
+    },
+    {
+      "source_path": "run29/c07/review.sqlite",
+      "sha256": "360166148543acb271d3a62fb63ed3ae7d9cfb85e9cb4aae87f9afb9784abd8c",
+      "bytes": 73437184,
+      "accessions": 1,
+      "rows": 67029,
+      "splits": 65039
+    },
+    {
+      "source_path": "run29/c08/review.sqlite",
+      "sha256": "d4a422e369270a756b89d5ad8899511d0b409a44552d263dd2399613c0b0070c",
+      "bytes": 80707584,
+      "accessions": 1,
+      "rows": 67745,
+      "splits": 94518
+    },
+    {
+      "source_path": "run29/c09/review.sqlite",
+      "sha256": "e406b16c1955e68163f32597fc9026e4bfb3f0fd87dfb9bae3c4cfcd79e4840b",
+      "bytes": 70889472,
+      "accessions": 1,
+      "rows": 70644,
+      "splits": 70773
+    },
+    {
+      "source_path": "run29/c10/review.sqlite",
+      "sha256": "e0c485811be7dc7def4a12faada74c616a688743499b60ff168b138c167bd761",
+      "bytes": 82526208,
+      "accessions": 1,
+      "rows": 73803,
+      "splits": 73803
+    },
+    {
+      "source_path": "run29/c11/review.sqlite",
+      "sha256": "7157e47d3b8ef7aabadf7059e70dfb68310d0ea1e65537b8978d5d046776710a",
+      "bytes": 94912512,
+      "accessions": 1,
+      "rows": 86562,
+      "splits": 87913
+    },
+    {
+      "source_path": "run29/c12/review.sqlite",
+      "sha256": "d065349f78352087298dfaa07701f7d5b5eeb915f7af3622f15b8e21a2375e3c",
+      "bytes": 108683264,
+      "accessions": 1,
+      "rows": 99853,
+      "splits": 100259
+    },
+    {
+      "source_path": "run29/c13/review.sqlite",
+      "sha256": "dc6ac4c7395147de7df8fb65fc8cedd59e8adbd55e4af18dcd11cfc062c9466b",
+      "bytes": 129830912,
+      "accessions": 1,
+      "rows": 123615,
+      "splits": 126502
+    },
+    {
+      "source_path": "run29/c14/review.sqlite",
+      "sha256": "3dc4460ca027d4cb74142c9d35bb7ace845aeab8fc58f916ccc95149b0fa4e18",
+      "bytes": 112226304,
+      "accessions": 1,
+      "rows": 99983,
+      "splits": 100101
+    },
+    {
+      "source_path": "run29/c15/review.sqlite",
+      "sha256": "6cf5d00331bd42264d5c5efc23773f11f8ce15a2ee724bacae4e97e332f9cdc0",
+      "bytes": 143388672,
+      "accessions": 1,
+      "rows": 136025,
+      "splits": 136025
+    },
+    {
+      "source_path": "run29/c16/review.sqlite",
+      "sha256": "fdb7b5f3a4592bbe22d15e27bf7d3e9df4e4c5880583f74e0eab39fff9d185bb",
+      "bytes": 270249984,
+      "accessions": 1,
+      "rows": 231749,
+      "splits": 211181
+    }
+  ],
+  "materialization_breakdown": [
+    {
+      "review_materialization": "late_local_sql_reopened",
+      "accessions": 4,
+      "source_ordinals": 1398
+    },
+    {
+      "review_materialization": "local_sql_reopened",
+      "accessions": 190,
+      "source_ordinals": 3827548
+    },
+    {
+      "review_materialization": "prior_independent_pine_witness",
+      "accessions": 1,
+      "source_ordinals": 189
+    },
+    {
+      "review_materialization": "prior_receipt_only",
+      "accessions": 228,
+      "source_ordinals": 624995
+    }
+  ],
+  "held_identity_evidence_breakdown": [
+    {
+      "identity_evidence": "explicit_header_cover_archive_witness",
+      "accessions": 369
+    },
+    {
+      "identity_evidence": "source_tuple_only_in_prior_receipt",
+      "accessions": 50
+    }
+  ],
+  "cycle_gate_breakdown": [
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "amendment_review",
+      "accessions": 254,
+      "loaded_accessions": 254,
+      "existing_as_filed_proposals": 2186651,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "annual_admitted",
+      "accessions": 4227,
+      "loaded_accessions": 4227,
+      "existing_as_filed_proposals": 8028817,
+      "existing_annual_gated_proposals": 8028817,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "cover_review",
+      "accessions": 9,
+      "loaded_accessions": 9,
+      "existing_as_filed_proposals": 0,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "filer_unresolved",
+      "accessions": 132,
+      "loaded_accessions": 132,
+      "existing_as_filed_proposals": 1304692,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "ingestion_held",
+      "accessions": 411,
+      "loaded_accessions": 0,
+      "existing_as_filed_proposals": null,
+      "existing_annual_gated_proposals": null,
+      "review_source_ordinals_not_admitted": 4391485,
+      "review_source_splits_not_admitted": 4652557,
+      "known_strict_rejections": 93690
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "late_review_only",
+      "accessions": 2,
+      "loaded_accessions": 0,
+      "existing_as_filed_proposals": null,
+      "existing_annual_gated_proposals": null,
+      "review_source_ordinals_not_admitted": 730,
+      "review_source_splits_not_admitted": 730,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "notice_no_ballot",
+      "accessions": 6143,
+      "loaded_accessions": 6143,
+      "existing_as_filed_proposals": 0,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "2026_annual_cycle",
+      "disposition": "same_cycle_multiple_reports",
+      "accessions": 520,
+      "loaded_accessions": 520,
+      "existing_as_filed_proposals": 9077161,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "amendment_review",
+      "accessions": 13,
+      "loaded_accessions": 13,
+      "existing_as_filed_proposals": 2127,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "annual_admitted",
+      "accessions": 48,
+      "loaded_accessions": 48,
+      "existing_as_filed_proposals": 11200,
+      "existing_annual_gated_proposals": 11200,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "filer_unresolved",
+      "accessions": 1,
+      "loaded_accessions": 1,
+      "existing_as_filed_proposals": 35,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "ingestion_held",
+      "accessions": 2,
+      "loaded_accessions": 0,
+      "existing_as_filed_proposals": null,
+      "existing_annual_gated_proposals": null,
+      "review_source_ordinals_not_admitted": 880,
+      "review_source_splits_not_admitted": 880,
+      "known_strict_rejections": 41
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "notice_no_ballot",
+      "accessions": 221,
+      "loaded_accessions": 221,
+      "existing_as_filed_proposals": 0,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "other_report_period",
+      "disposition": "same_cycle_multiple_reports",
+      "accessions": 1,
+      "loaded_accessions": 1,
+      "existing_as_filed_proposals": 2088,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "amendment_review",
+      "accessions": 38,
+      "loaded_accessions": 38,
+      "existing_as_filed_proposals": 132209,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "annual_admitted",
+      "accessions": 88,
+      "loaded_accessions": 88,
+      "existing_as_filed_proposals": 16103,
+      "existing_annual_gated_proposals": 16103,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "filer_unresolved",
+      "accessions": 1,
+      "loaded_accessions": 1,
+      "existing_as_filed_proposals": 1184,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "ingestion_held",
+      "accessions": 6,
+      "loaded_accessions": 0,
+      "existing_as_filed_proposals": null,
+      "existing_annual_gated_proposals": null,
+      "review_source_ordinals_not_admitted": 60367,
+      "review_source_splits_not_admitted": 60440,
+      "known_strict_rejections": 6982
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "late_review_only",
+      "accessions": 2,
+      "loaded_accessions": 0,
+      "existing_as_filed_proposals": null,
+      "existing_annual_gated_proposals": null,
+      "review_source_ordinals_not_admitted": 668,
+      "review_source_splits_not_admitted": 668,
+      "known_strict_rejections": null
+    },
+    {
+      "cycle": "prior_annual_cycle",
+      "disposition": "notice_no_ballot",
+      "accessions": 191,
+      "loaded_accessions": 191,
+      "existing_as_filed_proposals": 0,
+      "existing_annual_gated_proposals": 0,
+      "review_source_ordinals_not_admitted": null,
+      "review_source_splits_not_admitted": null,
+      "known_strict_rejections": null
+    }
+  ],
+  "recovery_route_breakdown": [
+    {
+      "review_route": "other_period_source_hold_review_only",
+      "cycle": "2026_annual_cycle",
+      "accessions": 1,
+      "existing_proposals": 213
+    },
+    {
+      "review_route": "other_period_source_hold_review_only",
+      "cycle": "other_report_period",
+      "accessions": 1,
+      "existing_proposals": 35
+    },
+    {
+      "review_route": "other_period_source_hold_review_only",
+      "cycle": "prior_annual_cycle",
+      "accessions": 1,
+      "existing_proposals": 1184
+    },
+    {
+      "review_route": "same_period_source_hold",
+      "cycle": "2026_annual_cycle",
+      "accessions": 131,
+      "existing_proposals": 1304479
+    }
+  ],
+  "other_cycle_queue": [
+    {
+      "accession": "0001580642-26-001314",
+      "cik": "0001199046",
+      "name": "UNIFIED SERIES TRUST",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1199046/0001580642-26-001314.txt",
+      "effective_period": "2026-01-27",
+      "existing_as_filed_proposals": 35,
+      "review_route": "other_period_source_hold_review_only"
+    },
+    {
+      "accession": "0001172661-26-000005",
+      "cik": "0001727599",
+      "name": "Dynasty Wealth Management, LLC",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1727599/0001172661-26-000005.txt",
+      "effective_period": "2025-06-30",
+      "existing_as_filed_proposals": 1184,
+      "review_route": "other_period_source_hold_review_only"
+    },
+    {
+      "accession": "0001975417-26-000010",
+      "cik": "0001975417",
+      "name": "Pine Valley Investments Ltd Liability Co",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1975417/0001975417-26-000010.txt",
+      "effective_period": "2026-06-30",
+      "existing_as_filed_proposals": 213,
+      "review_route": "other_period_source_hold_review_only"
+    }
+  ],
+  "held_cycle_breakdown": [
+    {
+      "effective_period": "2024-06-30",
+      "form": "N-PX",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 1,
+      "source_ordinals": 3880
+    },
+    {
+      "effective_period": "2025-06-30",
+      "form": "N-PX",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 3,
+      "source_ordinals": 5654
+    },
+    {
+      "effective_period": "2025-06-30",
+      "form": "N-PX/A",
+      "report_type": "FUND VOTING REPORT",
+      "accessions": 1,
+      "source_ordinals": 50830
+    },
+    {
+      "effective_period": "2025-06-30",
+      "form": "N-PX/A",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 1,
+      "source_ordinals": 3
+    },
+    {
+      "effective_period": "2026-06-30",
+      "form": "N-PX",
+      "report_type": "FUND VOTING REPORT",
+      "accessions": 160,
+      "source_ordinals": 3553524
+    },
+    {
+      "effective_period": "2026-06-30",
+      "form": "N-PX",
+      "report_type": "INSTITUTIONAL MANAGER COMBINATION REPORT",
+      "accessions": 9,
+      "source_ordinals": 9708
+    },
+    {
+      "effective_period": "2026-06-30",
+      "form": "N-PX",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 225,
+      "source_ordinals": 377062
+    },
+    {
+      "effective_period": "2026-06-30",
+      "form": "N-PX/A",
+      "report_type": "FUND VOTING REPORT",
+      "accessions": 13,
+      "source_ordinals": 448665
+    },
+    {
+      "effective_period": "2026-06-30",
+      "form": "N-PX/A",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 4,
+      "source_ordinals": 2526
+    },
+    {
+      "effective_period": "2026-08-20",
+      "form": "N-PX",
+      "report_type": "FUND VOTING REPORT",
+      "accessions": 1,
+      "source_ordinals": 317
+    },
+    {
+      "effective_period": "2026-08-31",
+      "form": "N-PX",
+      "report_type": "INSTITUTIONAL MANAGER VOTING REPORT",
+      "accessions": 1,
+      "source_ordinals": 563
+    }
+  ],
+  "cohorts": [
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-followup-review.json",
+      "sha256": "4b32e9e39ede062bfcdd38f0bcb1b8dbf19d59aa1fdcfb37e918ad5b04f954e9",
+      "sqlite_sha256": "eb8328c71f66fa0b74d6e49cc810b7c449ac3253783df9184a5cce27cab2e66a",
+      "accessions": 35,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-hc-review.json",
+      "sha256": "634eddc19a59cc823a7a698c4f87b96a1297d924464d47162d136a470bc36f06",
+      "sqlite_sha256": "b28a695e776c358f17e54f144099ee3ec045b55dbe9e6a8044980051a3ae8a1b",
+      "accessions": 1,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-identity-review.json",
+      "sha256": "812c7dbdece10b21c936151c373ede3dffd7ab29c8a05ccb2457f1de1104ffdd",
+      "sqlite_sha256": "76b9abaa3e3e835cc95d1e1314280dee2a8b3f2d7935d84b72299757d01febed",
+      "accessions": 27,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-next-assets-review.json",
+      "sha256": "54284c8c81c74a7b21b88e679b0f8250043c25483ad60d709e51f935dc65adae",
+      "sqlite_sha256": "b2092a9afbaa77b0b65270f7247b735c8ad4d76180b1643b678408397e00d8e5",
+      "accessions": 62,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-remaining-review.json",
+      "sha256": "138ab5ec6a0d3270c2e1e0009ebbb2299e4c1e283bd69617dfd10501d7f39f35",
+      "sqlite_sha256": "f310fd6e16de499b5b76cefc7c6b7ae119cd4625f62763f91f37471713d7f3d7",
+      "accessions": 47,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-remaining-second-review.json",
+      "sha256": "3c1b778b6348cd78817e1a952ad54e49204a4274dcf02a0e53f4c6a6bdb4fba6",
+      "sqlite_sha256": "efd3152ba8bfdf38ed41004160efa323e5db495140caf82b5282d6879b3fc36e",
+      "accessions": 4,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-row-review.json",
+      "sha256": "97b932542c433e34365c6a2a076d1e0fa164edb9641517c0222fa018e3e786a3",
+      "sqlite_sha256": "604b2a2eb38719b53e7e4938c5e29547bcf7db1de6d20e661c12b5cf814c6007",
+      "accessions": 15,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-held-stream-review.json",
+      "sha256": "f934241d0e8aeff0a970193eae2dc126af7735d64603aaa60b487d68b31b8239",
+      "sqlite_sha256": "723f61d1cefde0b20f9a0c9e2766ad697dd778e348383a2ed3792d03ed821ce7",
+      "accessions": 2,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-pine-cohort1-review.json",
+      "sha256": "e18137b80d62eb972ed91399cc8ce1659dbbae77ee891a66c067a17ce11da60c",
+      "sqlite_sha256": "1a85e0d4df55633a34efaad30dd65eb8e9e6fa809a1b2a0dc1f6bfa7ded939ae",
+      "accessions": 32,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-pine-cohort2-review.json",
+      "sha256": "61750cfd36712931700c4b2fce897b51b2461e1b2ab24f4c4d5c2c2f5d151a7c",
+      "sqlite_sha256": "670dbf675ede4fac06dff40d691c09e3327734369d42a474f681ac814354b9e8",
+      "accessions": 2,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "CapitalSignal/validation/2026-12-28-npx-pine-cohort3-review.json",
+      "sha256": "e689d173951a6d9c48ee4127c282cbffadcebdf4ef8a33e16c965ffb34e1d1d6",
+      "sqlite_sha256": "91cd37ef3f1e4b630ac996ef12e3ad8b37e74ea09660a56c1f8a700c8754b6da",
+      "accessions": 1,
+      "scope": "prior_receipt_only"
+    },
+    {
+      "receipt_path": "batch/review.json",
+      "sha256": "d65d9cf1a5469c5e99157b02923c38779508297f3b68c272bc6dd244657571ce",
+      "sqlite_sha256": "01c0ee58f6007dad7167f51cd54951b5b7eda167d1a7dfe5d304825d4e437a2a",
+      "accessions": 41,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "extra-batch/review.json",
+      "sha256": "3bd2336a307ef048ae2bed14061900b4d5edfc8ffbf44b8054ba2b80c60fc271",
+      "sqlite_sha256": "7ff412ea1cac86a68424f76525235bf6679f99d9d1a64a101a6d082146c2b79d",
+      "accessions": 27,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c01/review.json",
+      "sha256": "41a10712fe754194182766f6f3d9cd8697eee37a954443e66bbcf2f413ed1193",
+      "sqlite_sha256": "62b87e9fb53e6eeceb9f4e00a9c15d767d95c0856e8c20a08b811fed95e9efd2",
+      "accessions": 21,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c02/review.json",
+      "sha256": "4bdf5c89b8539cad5e40ad694818cca0e7992bc51a1c1dab9a290e1cbc37549f",
+      "sqlite_sha256": "1581ab07d5b24af02f9a8c2c3773519000e8716d642accc64419131bbcbaf077",
+      "accessions": 2,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c03/review.json",
+      "sha256": "4735d6c2d3fa83b1835093bd044e76c1b4b1b97ac1b01d9cea188aa8d1572ee8",
+      "sqlite_sha256": "4343453dff24d21b06b04b4b98e8bcf2713fa4b0ff213fd74e15ff1f6610d949",
+      "accessions": 16,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c04/review.json",
+      "sha256": "af50ae5db38b8bd509620dbd54d6e41f762b0e592489d0ee8307bdee5ccd758c",
+      "sqlite_sha256": "80080e62a3c3721591cb71726329064be4bad3c3451eac2a6c9f0f1d91c01f59",
+      "accessions": 6,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c05/review.json",
+      "sha256": "99065684a1efe0bf9567e9229aacfdaf331b91e2ed0ae1fdb5a3559c5123e1f7",
+      "sqlite_sha256": "7f13c5b4abb95d19dedce758f82966c6009ece38e44a5fd691473841a33c9d3c",
+      "accessions": 2,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run20/c06/review.json",
+      "sha256": "b7314063e0fcfc19aa0f2b5ecdce39ad8cd24878d2c912ebe9a754889a8b88f1",
+      "sqlite_sha256": "b2dfacbc11df254e0842803d20d52981d3cf99b9c1357a6753bab05b23cfb9ba",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c01/review.json",
+      "sha256": "85d25a36dcd1d94e7deca22f6b2b225fd13e6d91b3554844cfb27145b220d7a7",
+      "sqlite_sha256": "ae6a781dcb70aa5c9d7cdee54f6771fdc8b4b3f4b1aa61612629c56fc343325c",
+      "accessions": 4,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c02/review.json",
+      "sha256": "9c2c2b8b631747656ed830f86f8af384f7e84e11cdc09ab81f783b89b296413e",
+      "sqlite_sha256": "c7d32441deeb21645bc2ed44ec375982846a558c8847b265c14727fee99181ab",
+      "accessions": 4,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c03/review.json",
+      "sha256": "55370b361a9afd6555afff6499be94d693a79c21f35e25a732219ebfbb7bf060",
+      "sqlite_sha256": "a6e44f0d79d7f14290ae3e954be777017a6188b7c760f0536234c0d605e7f911",
+      "accessions": 12,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c04/review.json",
+      "sha256": "dc5cae6675b8866dcd268f265318dada4e3cfea84aebb004043bd9f7d4eb9d98",
+      "sqlite_sha256": "df2200d8dc49cf6b110ab5af11f49f14854ebe2deed479de54cc90b06890b5db",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c05/review.json",
+      "sha256": "67060eca62494c3ab0b77b99bd885c1f49f3faea331b969ec29040a14d11ee61",
+      "sqlite_sha256": "61781d50a2e15d0fd42b18046fb6c0333e7199ebd6ba2a72fbcda8a7b78cfb64",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run21/c06/review.json",
+      "sha256": "0e19f6f7d0048b112044490382dcd34ccc2d37494a784301e79ae51dfde0269d",
+      "sqlite_sha256": "8818943c24a1e94fd60975f80f970c2dcc721ce0a0d7778086b746dcaa255be1",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c01/review.json",
+      "sha256": "3b72f857e9fc9b37f632f19bd2247473f5e776b7a8ddba8ef3c04ec6211ee6a1",
+      "sqlite_sha256": "1238b778bccb1e9403cb10dfa681cfd54f250028a9d96c34ebdc58f9cc0d76ce",
+      "accessions": 3,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c02/review.json",
+      "sha256": "5b58ff77309835a43a9eea6132132ebde73f015d11a123f6bd1f7b4940555a45",
+      "sqlite_sha256": "ddf8d67d8e5b0094ca86d1c22ad796416bcc8096d7fed4e5ff96abe09915df4f",
+      "accessions": 4,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c03/review.json",
+      "sha256": "81bd24465de51c33e5d857c539354133f7163f453851219413b5e9338b4d5ad7",
+      "sqlite_sha256": "7e8d05816e839f28c9f7b5b2773655b70c9732646e4a2ad352845a75bae4ff6c",
+      "accessions": 4,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c04/review.json",
+      "sha256": "18bd894f2afc039895d0cf4374b65be3febd42212649a0b4030a1e092816da0c",
+      "sqlite_sha256": "e62963c5f59648191a7ea1729bd697c898834a3c28fd73b94b5773ce27757608",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c05/review.json",
+      "sha256": "ac3f8dfb9f2040d05f5759564c3726b0009ac95b33cf08802fdb25cedf2c0b76",
+      "sqlite_sha256": "d40260549e3a2c36a21d1a2366a6725f04d36791eadad15c838bc7605bc1c923",
+      "accessions": 4,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c06/review.json",
+      "sha256": "b8c88b4dfde18f563b36f6bd0b7479cc0ddfa9778949f5196e76209fe1eff1a1",
+      "sqlite_sha256": "1ce44f306a54f14103bd0f74c7d13fff7f4f8ff395be33546242b1f4b2e345d7",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c07/review.json",
+      "sha256": "769e267be57eb4c551df3715b2af03b460605cdbf1010116dc11747544168ccc",
+      "sqlite_sha256": "ee4e77bfc4d7d8adb038c4261403990fc6aa5ed15e80f447c0289fdb84185548",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c08/review.json",
+      "sha256": "e46734476f098e87f2c16bc411b00e66ba2724265763013ffb674a2a06af2eec",
+      "sqlite_sha256": "39d21d938d28589a05850c31a173a653a39e7da8759589c11dbc1a5ea8bac731",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c09/review.json",
+      "sha256": "c7f2c73157c409b5796cad86891df99b13f3d30c764c8514e8ec0cd2f40e91e5",
+      "sqlite_sha256": "7ea620c851be2482ecbc199809b0248b3927fe5250d25a8f5cfea78068b2bef4",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c10/review.json",
+      "sha256": "e1f62714275e3aa08fe166afe30ff70af18cc7661aa1beef160d297f46b7c50b",
+      "sqlite_sha256": "fea10b2bad132fa7d6b9a5806dab69a8153838cb97260fb2dca1a9052c5f176e",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c11/review.json",
+      "sha256": "55101b15c48516d7a488b77121e36bcd6680bb58fc34229bbcb9453e85bc6581",
+      "sqlite_sha256": "fb110864f1e886cc778b23c4c689adee47091a433b746e7f4a85a73768af398b",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run22/c12/review.json",
+      "sha256": "777546e598ef925b0dbfbd377224950223acfea8d68cb2ce239e4351405833fd",
+      "sqlite_sha256": "4f3256e8dc97bab436b3bd8d75ff244e756e104af2a2c13c79c4921e6718aaf3",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c01/review.json",
+      "sha256": "72ea2f633cf0a9bbe1a1d917741b95dc5a759cae6832a46462d42766b67faafd",
+      "sqlite_sha256": "3a9826a318d302fc967313077c09c8c7c94b79220b3097806934b43ab4ec5a5c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c02/review.json",
+      "sha256": "25479a8d5ca143989727c9176b9423bdccaf5ceadfba91a6b1a2acee691e4408",
+      "sqlite_sha256": "4e26c5d7e4fd33e5d48f355119191fec0b15dbfab483e844d55070b907e06070",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c03/review.json",
+      "sha256": "79f6895296d86add74c95b1a59098585a55eb2540c04a26cc9609f3384dfa3ba",
+      "sqlite_sha256": "a0d76a4fefe1c1ed19d31ac7f29a7a9ed8be68607ead19868db799587e277a7f",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c04/review.json",
+      "sha256": "147c9b9beaae57150cc81227546e300ce0f2ebba33a1f36fe70e6de2b84d574a",
+      "sqlite_sha256": "eb4d9f83fb19fd2d7394551f110628a341d5e2603f1f488c41e2fea5bbbcabc9",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c05/review.json",
+      "sha256": "7d4aaa740ae0a04bde80fd2add9d5a4766844f3f4f7a765df4876ba41a7fa7c7",
+      "sqlite_sha256": "085bb693915608b1b6a09dc0955303633e0ca184730803ccc71ae7ec85c6974a",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c06/review.json",
+      "sha256": "b79ce887c8847e0180d7343041a75f2978bc572d5bbebd10b427ab05a051c364",
+      "sqlite_sha256": "83b02d073b42018382625381091cbfda5dc4f5d10e553138ba51d769ea7c0606",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c07/review.json",
+      "sha256": "f1582a3efb04a447c71ad943a13d8a8b9105f35c5c29cbc5e662696981161491",
+      "sqlite_sha256": "41ebd395829a9d7d0bdc873d4f0ac84420027590778caca6628b973657d3708c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c08/review.json",
+      "sha256": "a11d622e92d20321b036ebd5cce603dfd912f999e9629d9b7f2a6c9140550911",
+      "sqlite_sha256": "054f80c1ccc02943a0249380d114fd425d3714e6b2a260ca3a385c8a571f7ad2",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c09/review.json",
+      "sha256": "1ebd5701b91d4942cab1999081256e2db6b9d2b3150077ab7fd1b46d40e7d3c3",
+      "sqlite_sha256": "06094d7ae1c8d987da2bf886ac709f6738c9d6d455ee060217e5309136b92471",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c10/review.json",
+      "sha256": "aafefd69698f60cbeed0ac71b9d1ab90c25ce59b07f7c8152935e2462d511c62",
+      "sqlite_sha256": "36993c33159943c55ad5074e0f888fb94564b5bc36ef414439f324d7d0ed8789",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c11/review.json",
+      "sha256": "e179d08dee031ab506d2d5f1b90f0b3edcf540b06c25b381779d5c1a30200913",
+      "sqlite_sha256": "a29a4891cfaf6de023ba0c9520f416e910d82b78f2b5c1ccc297ddc17e28244d",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run23/c12/review.json",
+      "sha256": "f313331c7c63d57b4d0b095aa9eedd5b0a33ed7ff7c04aebe8723145e245ee92",
+      "sqlite_sha256": "e991ddcb5980c5914ee5571a7db487287a43764b6d4178217ee23e39917f5d9c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c01/review.json",
+      "sha256": "b5b8b10df02380c10f28956eef3459d637cd67424dece87298cecb6bf65b31df",
+      "sqlite_sha256": "719d56f1e722c6ead266eff1f6035112f8583fa09ed6cee91e8347d4d2e34654",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c02/review.json",
+      "sha256": "2fe344423cedd273d53b76651a32b1eecce4852515bf4975fa31254f4d25b3d8",
+      "sqlite_sha256": "7f28d9455e29b6828bb6a01ee6ac642b03391407af4eccad79b86281aea7d9fd",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c03/review.json",
+      "sha256": "1b02c860780d637813b4110c963e948b68fd762f1cd0a6e487229c491f0952ce",
+      "sqlite_sha256": "175aaf850cfb0ca384c671f51bddc96d6cf1d540ec865b09e6fdcea1d211e33f",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c04/review.json",
+      "sha256": "781a702841eff8ac7fe462608bc2bc0fb63d21db600729bf9ba82f04c7ed3d60",
+      "sqlite_sha256": "5a6dbbe690ad2eba6fdfcab0575dc329729eff7074eb7db608ef212019998060",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c05/review.json",
+      "sha256": "20f0973d2b86396cdef7ef3d84309056265a0919fea4a7370cc733cbdc83cfe5",
+      "sqlite_sha256": "947c668adbeb36bb9f3de053f3492b0ba60f5997c33058c65cf318836c513ac0",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c06/review.json",
+      "sha256": "999ab6dde5d022a5c03bf9a0c8ff779498b0ee1e10d50089a019e0a78af459a1",
+      "sqlite_sha256": "bbac2b695df1e04ea77c5683de2b201a04d5756be9a00f0b958019cb6b4dc587",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c07/review.json",
+      "sha256": "9d6a91486ce7d8befd884cd73f0c21d38cbf62851f3ec3812502ca1c1e03d39e",
+      "sqlite_sha256": "360166148543acb271d3a62fb63ed3ae7d9cfb85e9cb4aae87f9afb9784abd8c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c08/review.json",
+      "sha256": "7fe2e76e6501a44594319cb01dc900c42a704c108dc3d961575a9cb075ae6b55",
+      "sqlite_sha256": "d4a422e369270a756b89d5ad8899511d0b409a44552d263dd2399613c0b0070c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c09/review.json",
+      "sha256": "31cd192c4794b9a048d9edda24d027e8f21ffda82599c673b16191700163f71a",
+      "sqlite_sha256": "e406b16c1955e68163f32597fc9026e4bfb3f0fd87dfb9bae3c4cfcd79e4840b",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c10/review.json",
+      "sha256": "72f730726b5d823d2ab7831b4b4063e924964b6b736f0f2112f8daf3e581e0b8",
+      "sqlite_sha256": "e0c485811be7dc7def4a12faada74c616a688743499b60ff168b138c167bd761",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c11/review.json",
+      "sha256": "1a589407c46fae7029cf6248e67d8aca5a9bc8b67efd86e32fbf3a860e785a33",
+      "sqlite_sha256": "7157e47d3b8ef7aabadf7059e70dfb68310d0ea1e65537b8978d5d046776710a",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c12/review.json",
+      "sha256": "e8648c39f06d6470bc016fda355d5bafd5ad1406d95c416d98b4edcc05dcca61",
+      "sqlite_sha256": "d065349f78352087298dfaa07701f7d5b5eeb915f7af3622f15b8e21a2375e3c",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c13/review.json",
+      "sha256": "73d13aceec343f1993cdeb1d1a53e29d65cba13f1edb8b269f590e760a54c10b",
+      "sqlite_sha256": "dc6ac4c7395147de7df8fb65fc8cedd59e8adbd55e4af18dcd11cfc062c9466b",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c14/review.json",
+      "sha256": "bda4d4f65f70b8e1f840e1eeb1bea8f0bef3b78797c1eb3fc6806a0ef055f3a9",
+      "sqlite_sha256": "3dc4460ca027d4cb74142c9d35bb7ace845aeab8fc58f916ccc95149b0fa4e18",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c15/review.json",
+      "sha256": "98fe15623e89e2cdff0275e48fb95c8cea157c69c9be95ccee9f01a35d577f3a",
+      "sqlite_sha256": "6cf5d00331bd42264d5c5efc23773f11f8ce15a2ee724bacae4e97e332f9cdc0",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "run29/c16/review.json",
+      "sha256": "920f74330eb9322e7d2491027c728f7d5c01622dd541765a443855027b91d366",
+      "sqlite_sha256": "fdb7b5f3a4592bbe22d15e27bf7d3e9df4e4c5880583f74e0eab39fff9d185bb",
+      "accessions": 1,
+      "scope": "local_sql_reopened"
+    },
+    {
+      "receipt_path": "pins/pine.json (independent exact prior witness)",
+      "sha256": "ceaa709086a08fb60392bfd91a9737e8e954473e061cb660c5c501121d2bd41f",
+      "sqlite_sha256": "3d0d36a4b39a4e0556fc7f66dd3283f7e4a586739e18bebb63ff0de6e26ef833",
+      "accessions": 1,
+      "scope": "prior_independent_pine_witness"
+    },
+    {
+      "receipt_path": "pins/late.json",
+      "sha256": "50094d21ba7d119c6520741b3f91d38acedcbf54aac1ec5751accc9d12bae521",
+      "sqlite_sha256": "00df23347ff5761abcb4c10b2d48e502622cf7dcff49ef0091daa9a562022c4c",
+      "accessions": 4,
+      "scope": "late_local_sql_reopened"
+    }
+  ],
+  "sqlite_sha256": "d946460bbd08abf8cacd699a6de2cfb772ef7f56b5b8223bf72676c670959cef",
+  "sqlite_bytes": 7192576,
+  "new_admissions": 0,
+  "calendar_cutoff_final": false,
+  "integrity_fk": "pass"
+}
