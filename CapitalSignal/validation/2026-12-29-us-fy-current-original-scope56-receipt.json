@@ -1,0 +1,59 @@
+{
+  "broader_us_backlog": "not measured in this two-issuer scope",
+  "canonical_admitted": 0,
+  "catalog": {
+    "agilent_gross": "derived total net revenue less displayed total cost of products and services; exact original CostOfGoodsAndServicesSold is absent from normalized field, source-only candidate, not reported GrossProfit or canonical normalized acceptance",
+    "csp_gross": "reported displayed GrossProfit; no substitution",
+    "fcf": "reported cash from operations less reported positive-tag cash payments to acquire property/plant/equipment; defined CFO-less-PP&E proxy only, not unrestricted, distributable, unlevered or comprehensive FCF; no valuation eligibility",
+    "fy_yoy": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+    "margin": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+    "missing": "hold negative/zero growth basis; never use diluted/weighted-average shares as actual shares. No market/forward/consensus/multiples or TTM/CAGR extrapolation.",
+    "source_type": "reported_actual",
+    "version": "cs227-fy-current-original-scope56-1.0.0"
+  },
+  "counts": {
+    "derived_operand_count": 8,
+    "exact_cache_facts": 27,
+    "exact_source_facts": 30,
+    "held_negative_zero_or_sign_change_growth_basis": 2,
+    "metric_denominator": 49,
+    "original_only_missing_normalized_tag": 3,
+    "source_exact_for_review": 47,
+    "source_fact_denominator": 30
+  },
+  "independent_review": "pending",
+  "lease": [
+    8190451574,
+    8190452605,
+    8190452963
+  ],
+  "ledger_pin": {
+    "bytes": 17756389,
+    "git_blob": "83d62e986f16be912fdd83bace214cab2656d328",
+    "sha256": "4c1f26f6d24d1eab944c910a616c1c27f982fd061e7a81d6e45fe936a1ba79db"
+  },
+  "main": "8ed1a632647fb716d7d06f29bedcfcc38da2c7f2",
+  "panels": [
+    {
+      "bytes": 117250,
+      "git_blob": "e09c3bf57dfa2fa8566f30d770497614665188f5",
+      "path": "2026-12-29-us-fy-current-original-scope56-0001090872.json",
+      "sha256": "88af304f6d78833d4d4b140b447c1ceb48a96cde0a2b68dd54cc63e9178d3b90"
+    },
+    {
+      "bytes": 76192,
+      "git_blob": "8bcb2c45720d35e743b17d63dadc4a11652191a8",
+      "path": "2026-12-29-us-fy-current-original-scope56-0000356037.json",
+      "sha256": "e60a29f18b7723eba5f5c4055b10319e3259b08150808c0ca4f31bab47c94df8"
+    }
+  ],
+  "parent": "2adbedaa7239671836e7690482ea38ab2f751703",
+  "production_rows": 0,
+  "registry": "fe5e68155ce61141562960d9a04c763ba7bd11c5",
+  "schema_version": 1,
+  "scope_remaining": 0,
+  "source_cache_commit": "bd10b4d7f3c49802578bc91b79818fafb7e97119",
+  "source_cache_tree": "b5457adbec3a48f4549bc3f2c39a6ebd20a67135",
+  "source_documents": 2,
+  "version": "cs227-fy-current-original-scope56-1.0.0"
+}

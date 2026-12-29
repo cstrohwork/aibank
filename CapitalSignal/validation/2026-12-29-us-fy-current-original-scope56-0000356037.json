@@ -1,0 +1,1757 @@
+{
+  "archive_member_pin": {
+    "bytes": 1511968,
+    "git_blob": "bd638f8565ff8b58025eac3f7860534a679e74c0",
+    "sha256": "4ae6a182497313683be7564ccd7eca9a382fd9bdd2230b70ffeb260769b06571"
+  },
+  "archive_shard_sha256": "ac447111765019e3b11ed54016aa70c7a89a0d1d6ebd19d0912e0c2caa193de1",
+  "canonical_admitted": 0,
+  "catalog": {
+    "agilent_gross": "derived total net revenue less displayed total cost of products and services; exact original CostOfGoodsAndServicesSold is absent from normalized field, source-only candidate, not reported GrossProfit or canonical normalized acceptance",
+    "csp_gross": "reported displayed GrossProfit; no substitution",
+    "fcf": "reported cash from operations less reported positive-tag cash payments to acquire property/plant/equipment; defined CFO-less-PP&E proxy only, not unrestricted, distributable, unlevered or comprehensive FCF; no valuation eligibility",
+    "fy_yoy": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+    "margin": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+    "missing": "hold negative/zero growth basis; never use diluted/weighted-average shares as actual shares. No market/forward/consensus/multiples or TTM/CAGR extrapolation.",
+    "source_type": "reported_actual",
+    "version": "cs227-fy-current-original-scope56-1.0.0"
+  },
+  "derived_operands": [
+    {
+      "basis": "defined_cfo_less_reported_ppe_payments",
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "bcfba78da7d64ffe28dba41a44c3393b8168f3e50c5ec7d3a78b35fa7722b747",
+      "operand_ids": [
+        "f83c319361647cda74ea1db581e55986f193958e9202e8139126a03f7ceaac09",
+        "12025ef3f3ee611b84baaa5c939f031e6ab334596ab2d7fd52016716ee062e77"
+      ],
+      "role": "fcf",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "start_date": "2025-10-01",
+        "unit": "USD"
+      },
+      "status": "source_exact_for_review",
+      "value": "6.21E+5"
+    },
+    {
+      "basis": "defined_cfo_less_reported_ppe_payments",
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "c3eb74bf857095ed17722ea07c09b2407118da8963b30cf610a44eda356ab1bb",
+      "operand_ids": [
+        "9ad74434b9c90d33901fccb4ae3c9ed8735f7c01e00f1477303bcd3ebfd0dd41",
+        "786112d969f44185e2b288916b346ad04adf5a7a4bd5cbb287c80df96832a2de"
+      ],
+      "role": "fcf",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "start_date": "2024-10-01",
+        "unit": "USD"
+      },
+      "status": "source_exact_for_review",
+      "value": "1.920E+6"
+    }
+  ],
+  "derived_rows": [
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "revenue_yoy",
+      "missing_reason": null,
+      "operand_ids": [
+        "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd",
+        "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.02526817640047675804529201430274135876042908224076"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_gross_profit_yoy",
+      "missing_reason": null,
+      "operand_ids": [
+        "e2b88d8b005c28fc829e57145bafc587a9427f8af95e6d341284c3da0ff366a6",
+        "dd57b950995edd8fa77510ed87aa82e3e88d28d7c9049fe9a193a33a09b18132"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.02155475122899897358327480957268651072335368159473"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "operating_income_yoy",
+      "missing_reason": "negative_current_and_prior",
+      "operand_ids": [
+        "47986ccfa48295b93d1225bac0f51b3699ab96ef327ad6631ddfdaae7629ce18",
+        "62e309b8a5e388d161ccdc4e2548488dde368a68c7fda743855bc2fb33a6f650"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "held_negative_zero_or_sign_change_growth_basis",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "net_income_yoy",
+      "missing_reason": "negative_current_and_prior",
+      "operand_ids": [
+        "1d126898c113404f6d438079a893e8e59982d24f900037b270a4d92fa3d732ec",
+        "cf5619e9f85cb306d09819f1ae4a9c6e4ab4a973c20cdfea31b34beb5965fadf"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "held_negative_zero_or_sign_change_growth_basis",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "operating_cash_flow_yoy",
+      "missing_reason": null,
+      "operand_ids": [
+        "f83c319361647cda74ea1db581e55986f193958e9202e8139126a03f7ceaac09",
+        "9ad74434b9c90d33901fccb4ae3c9ed8735f7c01e00f1477303bcd3ebfd0dd41"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.67239858906525573192239858906525573192239858906526"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "ppe_payments_yoy",
+      "missing_reason": null,
+      "operand_ids": [
+        "12025ef3f3ee611b84baaa5c939f031e6ab334596ab2d7fd52016716ee062e77",
+        "786112d969f44185e2b288916b346ad04adf5a7a4bd5cbb287c80df96832a2de"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.64942528735632183908045977011494252873563218390805"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "current / prior - 1, same original consecutive full fiscal years, positive prior and nonnegative current only. 365/366-day calendar years treated as matching FY, not annualized. Negative/zero/sign-change growth is held, never absolute-value growth.",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "defined_cfo_less_ppe_payments_yoy",
+      "missing_reason": null,
+      "operand_ids": [
+        "bcfba78da7d64ffe28dba41a44c3393b8168f3e50c5ec7d3a78b35fa7722b747",
+        "c3eb74bf857095ed17722ea07c09b2407118da8963b30cf610a44eda356ab1bb"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": [
+        "2024-10-01",
+        "2025-09-30"
+      ],
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "defined_cfo_less_reported_ppe_payments",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.6765625"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_gross_profit_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "e2b88d8b005c28fc829e57145bafc587a9427f8af95e6d341284c3da0ff366a6",
+        "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "0.31638891800300457673898613003528630821367431785627"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "reported_gross_profit_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "dd57b950995edd8fa77510ed87aa82e3e88d28d7c9049fe9a193a33a09b18132",
+        "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3"
+      ],
+      "period_end": "2025-09-30",
+      "period_start": "2024-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "0.31518814915715988421590328622509790567001532436574"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "operating_income_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "47986ccfa48295b93d1225bac0f51b3699ab96ef327ad6631ddfdaae7629ce18",
+        "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.056143660692450127519826712783425916221220696642560"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "operating_income_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "62e309b8a5e388d161ccdc4e2548488dde368a68c7fda743855bc2fb33a6f650",
+        "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3"
+      ],
+      "period_end": "2025-09-30",
+      "period_start": "2024-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.052937170100459730972245870934786310233270900732164"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "net_income_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "1d126898c113404f6d438079a893e8e59982d24f900037b270a4d92fa3d732ec",
+        "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.13511861090731230129616043042308632917583761310834"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "net_income_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "cf5619e9f85cb306d09819f1ae4a9c6e4ab4a973c20cdfea31b34beb5965fadf",
+        "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3"
+      ],
+      "period_end": "2025-09-30",
+      "period_start": "2024-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "direct_displayed_and_cache",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "-0.0015494636471990464839094159713945172824791418355185"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "defined_cfo_less_ppe_payments_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "bcfba78da7d64ffe28dba41a44c3393b8168f3e50c5ec7d3a78b35fa7722b747",
+        "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "defined_cfo_less_reported_ppe_payments",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "0.010847919505292946232051147678440415050833245990986"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "same original same fiscal year numerator divided by displayed total revenue, positive denominator, signed numerator permitted",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "defined_cfo_less_ppe_payments_margin",
+      "missing_reason": null,
+      "operand_ids": [
+        "c3eb74bf857095ed17722ea07c09b2407118da8963b30cf610a44eda356ab1bb",
+        "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3"
+      ],
+      "period_end": "2025-09-30",
+      "period_start": "2024-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "defined_cfo_less_reported_ppe_payments",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "valuation_eligible": false,
+      "value": "0.032691980248595266473693172143708496509450025540610"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "reported cash from operations less reported positive-tag cash payments to acquire property/plant/equipment; defined CFO-less-PP&E proxy only, not unrestricted, distributable, unlevered or comprehensive FCF; no valuation eligibility",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "defined_cfo_less_ppe_payments",
+      "missing_reason": null,
+      "operand_ids": [
+        "bcfba78da7d64ffe28dba41a44c3393b8168f3e50c5ec7d3a78b35fa7722b747"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": "2025-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "defined_cfo_less_reported_ppe_payments",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "6.21E+5"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0000356037",
+      "currency": "USD",
+      "formula": "reported cash from operations less reported positive-tag cash payments to acquire property/plant/equipment; defined CFO-less-PP&E proxy only, not unrestricted, distributable, unlevered or comprehensive FCF; no valuation eligibility",
+      "formula_version": "cs227-fy-current-original-scope56-1.0.0",
+      "independent_review": "pending",
+      "metric": "defined_cfo_less_ppe_payments",
+      "missing_reason": null,
+      "operand_ids": [
+        "c3eb74bf857095ed17722ea07c09b2407118da8963b30cf610a44eda356ab1bb"
+      ],
+      "period_end": "2025-09-30",
+      "period_start": "2024-10-01",
+      "period_type": "annual",
+      "prior_period": null,
+      "source_accession": "0001104659-26-139238",
+      "source_basis": "defined_cfo_less_reported_ppe_payments",
+      "source_filing_date": "2026-12-21",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "valuation_eligible": false,
+      "value": "1.920E+6"
+    }
+  ],
+  "fiscal_periods": [
+    {
+      "days": 365,
+      "end_date": "2026-09-30",
+      "start_date": "2025-10-01"
+    },
+    {
+      "days": 365,
+      "end_date": "2025-09-30",
+      "start_date": "2024-10-01"
+    }
+  ],
+  "independent_review": "pending",
+  "schema_version": 1,
+  "source": {
+    "acceptance_local_sec": "2026-12-18T18:48:57",
+    "acceptance_timezone_basis": "SEC header local Eastern; not official filing date",
+    "accession": "0001104659-26-139238",
+    "cik": "0000356037",
+    "filing_report_period": "2026-09-30",
+    "form": "10-K",
+    "header_sha256": "3a6116a5faac601004580752e6aa7a50e0f0ecf2926f8f98634aea43fe7d8024",
+    "official_filing_date": "2026-12-21",
+    "primary_document_bytes": 3829653,
+    "primary_document_sha256": "1d18924ceac739926cca8d692f300cb2aa7ee6f230d1c922854000a2d2855fd0",
+    "primary_filename": "cspi-20260930x10k.htm",
+    "primary_locator_from_archived_filename": "https://www.sec.gov/Archives/edgar/data/356037/000110465926139238/cspi-20260930x10k.htm",
+    "raw_bytes": 18863319,
+    "raw_sha256": "4b5e5c13a28c0cc7bc793c81b39d711d316090863aaf37ff09a2b0553f02dd59",
+    "submission_documents": 129
+  },
+  "source_cache_pin": {
+    "bytes": 49162,
+    "git_blob": "c407e6f2ff8da70dd95e5e21f0b7289e91056d8a",
+    "sha256": "42808d00ef749b928c10ada25f1dfc38779a11df1e5e51b77cd69ec1b478d2a7"
+  },
+  "source_cache_retrieved_at": "2026-12-22T18:04:01.696841+00:00",
+  "source_facts": [
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "revenue",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "Revenues",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 57246000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "30aa9e180b538f2cde9df97533f068242b690e5088b340c85d284ed68e6652dd",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 4,
+          "dimensional_or_non_duration_context": 118
+        },
+        "expected_value": "5.7246E+7",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "81da844db5e8976c43b82c84beb0eb9b5acb9f08c18c98c59c0cb5956097e61d",
+            "fact_id": "Tc_7OSahDCN_0a3g8Cx8OklOg_7_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.7246E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "57,246",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "988c458a65549e06eef1349e59a9ea60f4298e99283eb20b0c5ba8c6cfd719f3",
+            "fact_id": "Tc_KVN_4ZDXvkWRbA_opXSOWw_11_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.7246E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "57,246",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "cd48d4ef7c7925630685d348d669b8f3e1313fbb4cb9bc9e200442b7640dde1a",
+            "fact_id": "Tc_PfMeOGJfxkGo3T1qOwRaVQ_12_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.7246E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "57,246",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "a68f6e46b1ea67702abcf30595d38b34166df438dc7effe36946f03b1f00d2f4",
+            "fact_id": "Tc_5ecve42e7EK2Wu25pN652A_19_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.7246E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "57,246",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_7OSahDCN_0a3g8Cx8OklOg_7_3",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Total sales",
+        "row_serialized_sha256": "88c509e90122da6ac12ae6d4361393bc1d5c3ef70ac49b33304d85cf446bfb95",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "revenue",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "Revenues",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "5.7246E+7"
+      },
+      "status": "source_exact_for_review",
+      "value": "5.7246E+7"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "revenue",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "Revenues",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 58730000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "b6e8cb82ac35d7238640b677edde41e7e6b691e1c507f97585f09271d3d0d9a3",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 4,
+          "dimensional_or_non_duration_context": 118
+        },
+        "expected_value": "5.8730E+7",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "45fd66fa923a7ab4c4506d9d13cb0be282c5c735608d8d86ad37607e37853925",
+            "fact_id": "Tc_G-mPjzbB-kCUf7EhEt_k6w_7_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.8730E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "58,730",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "66ffd01a4442eb3be24c74f022cc187b368b9d3f671519481fff3822481d6010",
+            "fact_id": "Tc_2n9WXdowZkyH_GDZbgkwKA_35_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.8730E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "58,730",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "2df692a78abcc54d12e6c5675af0e0b09bfe4ed6ca8cffb607d6b521e07db0cf",
+            "fact_id": "Tc_ayHPVK7K7ECJgTre-bT5_g_26_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.8730E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "58,730",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "3d3b17335cbc7d4743251d5d57acb7dce1a49695299a742aaf930f072a62f4db",
+            "fact_id": "Tc_f8ca0E-hp0-BqaphciVx3Q_33_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "5.8730E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "58,730",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:Revenues",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_G-mPjzbB-kCUf7EhEt_k6w_7_6",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Total sales",
+        "row_serialized_sha256": "88c509e90122da6ac12ae6d4361393bc1d5c3ef70ac49b33304d85cf446bfb95",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "revenue",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "Revenues",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "5.8730E+7"
+      },
+      "status": "source_exact_for_review",
+      "value": "5.8730E+7"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "gross_profit",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "GrossProfit",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 18112000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "e2b88d8b005c28fc829e57145bafc587a9427f8af95e6d341284c3da0ff366a6",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2,
+          "dimensional_or_non_duration_context": 8
+        },
+        "expected_value": "1.8112E+7",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "8070cff79ff7e0fe8870108b9003ee42d9ab7b8629b20ff5834ac8e48c578d01",
+            "fact_id": "Tc_5xOGtHW_g0GF9lac6i0BjA_14_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "1.8112E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "18,112",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:GrossProfit",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "9baf1b6d9da881f5d1917a98bf550fbad74d3f2fac9bc2670ae8d89adaf71792",
+            "fact_id": "Tc_GVLzf3EIQEyTEiwe-celQA_16_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "1.8112E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "18,112",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:GrossProfit",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_5xOGtHW_g0GF9lac6i0BjA_14_3",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Gross profit",
+        "row_serialized_sha256": "83d3c8f7f24c6d14d9a93ef435ca545358ec862ea43b88838ce5f84b9439e276",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "gross_profit",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "GrossProfit",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "1.8112E+7"
+      },
+      "status": "source_exact_for_review",
+      "value": "1.8112E+7"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "gross_profit",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "GrossProfit",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 18511000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "dd57b950995edd8fa77510ed87aa82e3e88d28d7c9049fe9a193a33a09b18132",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2,
+          "dimensional_or_non_duration_context": 8
+        },
+        "expected_value": "1.8511E+7",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "15749b37efe8bcb45c2fc111aa352d53a020e362654d3d128e8dc325886ace51",
+            "fact_id": "Tc_8OZuPdgLd0ilYnzlkq1I-w_14_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "1.8511E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "18,511",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:GrossProfit",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "f683548ce16344aa750f413424866706f813dfbb4dc841662688b060fa6001e4",
+            "fact_id": "Tc_w312oaqvvUGPpnmfswiojw_40_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "1.8511E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "18,511",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:GrossProfit",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_8OZuPdgLd0ilYnzlkq1I-w_14_6",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Gross profit",
+        "row_serialized_sha256": "83d3c8f7f24c6d14d9a93ef435ca545358ec862ea43b88838ce5f84b9439e276",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "gross_profit",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "GrossProfit",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "1.8511E+7"
+      },
+      "status": "source_exact_for_review",
+      "value": "1.8511E+7"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "operating_income",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "OperatingIncomeLoss",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": -3214000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "47986ccfa48295b93d1225bac0f51b3699ab96ef327ad6631ddfdaae7629ce18",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2,
+          "dimensional_or_non_duration_context": 8
+        },
+        "expected_value": "-3.214E+6",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "881316ea845dccedbe422c69878bfba21dcd0333cb21f89a3f6fa510bdab4d22",
+            "fact_id": "Tc_DfW7tKLJ3UStVbHssdjQ-w_21_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-3.214E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "3,214",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:OperatingIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "2c80bbe7a71e09dc82b35451bd2442539c8ac9159eadc1b17556c57712c6bc9b",
+            "fact_id": "Tc_XfQGoWAtBE-0gKXHAf3pqA_20_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-3.214E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "3,214",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:OperatingIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_DfW7tKLJ3UStVbHssdjQ-w_21_3",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Operating loss",
+        "row_serialized_sha256": "362610682f60c87b13512fba75e962b0c526012036efcb2554bce625b3359e7b",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "operating_income",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "OperatingIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "-3.214E+6"
+      },
+      "status": "source_exact_for_review",
+      "value": "-3.214E+6"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "operating_income",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "OperatingIncomeLoss",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": -3109000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "62e309b8a5e388d161ccdc4e2548488dde368a68c7fda743855bc2fb33a6f650",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 2,
+          "dimensional_or_non_duration_context": 8
+        },
+        "expected_value": "-3.109E+6",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "252be594d82789a3a255d77e3ebad447964af7c2189ea0a8681c914a66813a38",
+            "fact_id": "Tc_QrvB2rmJ502vbFZRSguU-w_21_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-3.109E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "3,109",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:OperatingIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "4a6527215bfe4603c1ef3a64f8b72016e492db51ca699c38d098a5c42fc36623",
+            "fact_id": "Tc_bPZ2J4y0OkW_qyC-2XCDaA_44_15",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-3.109E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "3,109",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:OperatingIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_QrvB2rmJ502vbFZRSguU-w_21_6",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Operating loss",
+        "row_serialized_sha256": "362610682f60c87b13512fba75e962b0c526012036efcb2554bce625b3359e7b",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "operating_income",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "OperatingIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "-3.109E+6"
+      },
+      "status": "source_exact_for_review",
+      "value": "-3.109E+6"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "net_income",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "NetIncomeLoss",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": -7735000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "1d126898c113404f6d438079a893e8e59982d24f900037b270a4d92fa3d732ec",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 4,
+          "dimensional_or_non_duration_context": 2
+        },
+        "expected_value": "-7.735E+6",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "fe5799d8fe99b6579075c1b72d4c76f562f47ff1fbd076fefe619debc93f1c7f",
+            "fact_id": "Tc_FgfoSb_6x0Owrbo-NHfmCA_31_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-7.735E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "7,735",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "87ff554802ff69290afa015899674aa6495b035f4fe11c38411689e192a99674",
+            "fact_id": "Tc_KccosFT_H0Os8BKenIa0Ew_4_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-7.735E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "7,735",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "8a877854a371e448f1c4f9dc4c0e270e549617eba95103d29ff0a6a20b472052",
+            "fact_id": "Tc_cEYOvVPEUkuH9ccRotDP4w_6_17",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-7.735E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "7,735",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "48870d7b0f99e59a7cdcebf2b86713e46d480acf46e0de81d0d024d311184c1b",
+            "fact_id": "Tc_xzCSeQ4XBkK9qI6-N0Oxjw_5_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-7.735E+6",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "7,735",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_FgfoSb_6x0Owrbo-NHfmCA_31_3",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Net loss",
+        "row_serialized_sha256": "dddecf326e7cd3b35aa91edc8254ee2a1772f687e50e3b0f2aa2b18341e50c22",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "net_income",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "-7.735E+6"
+      },
+      "status": "source_exact_for_review",
+      "value": "-7.735E+6"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "net_income",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "NetIncomeLoss",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": -91000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "cf5619e9f85cb306d09819f1ae4a9c6e4ab4a973c20cdfea31b34beb5965fadf",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 4,
+          "dimensional_or_non_duration_context": 2
+        },
+        "expected_value": "-9.1E+4",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "54729d9c68bbffcb2b8f579941a4ccaccc412d8f472a9e9b50a93aaba0e764bf",
+            "fact_id": "Tc_aqjyKqZmokWSylNSXSxIog_31_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-9.1E+4",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "91",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "bb40295e95eda6feb6f2527c08c6dfc72c8639a4f3e09053d2a9054d702da968",
+            "fact_id": "Tc_NyRwJsS8x0mZpDf81-Mn2A_4_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-9.1E+4",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "91",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "8fa772547bffcb899d1ce42cfcda7c463e883aa755a8e27cbad1f12888e5d158",
+            "fact_id": "Tc_A1h4wf4_CEy2aFY0tyejzQ_23_17",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-9.1E+4",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "91",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          },
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "c2f8ff3a6a12202d2f3082f08d5d01fe6ed264b2479b6e6a5cabf43150ef956c",
+            "fact_id": "Tc_veDJzi3uYkSDX2P3MSnCGQ_5_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "-9.1E+4",
+            "scale": "3",
+            "sign": "-",
+            "source_lexical": "91",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetIncomeLoss",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_aqjyKqZmokWSylNSXSxIog_31_6",
+        "heading_locator": "/*/*[2]/*[83]/*[2]/*[4]",
+        "heading_serialized_sha256": "9fa2b6ed01a702a5344111197a58c8eff3f826040f69d5d200c4dfd4ec5eddcf",
+        "row_label": "Net loss",
+        "row_serialized_sha256": "dddecf326e7cd3b35aa91edc8254ee2a1772f687e50e3b0f2aa2b18341e50c22",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "table_locator": "/*/*[2]/*[83]/*[2]/*[50]",
+        "table_serialized_sha256": "d9d27c7300cf591a6d6b852a0a22c174576c4ee192cc4275225ac3ec44cf5623"
+      },
+      "role": "net_income",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "NetIncomeLoss",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "-9.1E+4"
+      },
+      "status": "source_exact_for_review",
+      "value": "-9.1E+4"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "operating_cash_flow",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 743000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "f83c319361647cda74ea1db581e55986f193958e9202e8139126a03f7ceaac09",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "7.43E+5",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "3895867b8b3f98c015debec3050405fe596db68c22e7d42e3c877006ea3cb110",
+            "fact_id": "Tc_TFs4B8Idl0ehIEkZN_756A_31_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "7.43E+5",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "743",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_TFs4B8Idl0ehIEkZN_756A_31_3",
+        "heading_locator": "/*/*[2]/*[89]/*[2]/*[4]",
+        "heading_serialized_sha256": "062f9e80ccce7098d15e1dfe11f037ae926a8b219d99e0b65f799da46d425355",
+        "row_label": "Net cash provided by operating activities",
+        "row_serialized_sha256": "acd165f6cb2becae7598fdfe2b92d78aa4fcf0121c939978ce27c2a033a1114e",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[89]/*[2]/*[66]",
+        "table_serialized_sha256": "1e5e49bf3f8e1ce56785b9f1de356ef60e20aad6c6f4b1d06ef5b64799612ffd"
+      },
+      "role": "operating_cash_flow",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "NetCashProvidedByUsedInOperatingActivities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "7.43E+5"
+      },
+      "status": "source_exact_for_review",
+      "value": "7.43E+5"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "operating_cash_flow",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 2268000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "9ad74434b9c90d33901fccb4ae3c9ed8735f7c01e00f1477303bcd3ebfd0dd41",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "2.268E+6",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "2290a18b5f7d6ee879c22d3b2514aadb93aebb58d1559d8d7e8703293605e5dc",
+            "fact_id": "Tc_SquU20XWiEyFQbv02yK-Ow_31_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "2.268E+6",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "2,268",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_SquU20XWiEyFQbv02yK-Ow_31_6",
+        "heading_locator": "/*/*[2]/*[89]/*[2]/*[4]",
+        "heading_serialized_sha256": "062f9e80ccce7098d15e1dfe11f037ae926a8b219d99e0b65f799da46d425355",
+        "row_label": "Net cash provided by operating activities",
+        "row_serialized_sha256": "acd165f6cb2becae7598fdfe2b92d78aa4fcf0121c939978ce27c2a033a1114e",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[89]/*[2]/*[66]",
+        "table_serialized_sha256": "1e5e49bf3f8e1ce56785b9f1de356ef60e20aad6c6f4b1d06ef5b64799612ffd"
+      },
+      "role": "operating_cash_flow",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "NetCashProvidedByUsedInOperatingActivities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "2.268E+6"
+      },
+      "status": "source_exact_for_review",
+      "value": "2.268E+6"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "capital_expenditure",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2026-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2026",
+          "fy": 2026,
+          "start": "2025-10-01",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 122000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "12025ef3f3ee611b84baaa5c939f031e6ab334596ab2d7fd52016716ee062e77",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "1.22E+5",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "8e3157d4384970b5969aa1242f3fb80e96964fd52b468390626e4cdba49358fb",
+            "context_id": "Duration_10_1_2025_To_9_30_2026_H8dYz5aCOUKVgwDPh2G7jw",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "028059aec3c817a602e61a7b5f59936e292975800772e1d75fa801a5279a5601",
+            "fact_id": "Tc_vGQYIbgnBk6hjn0MCsigOQ_36_3",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "1.22E+5",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "122",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_vGQYIbgnBk6hjn0MCsigOQ_36_3",
+        "heading_locator": "/*/*[2]/*[89]/*[2]/*[4]",
+        "heading_serialized_sha256": "062f9e80ccce7098d15e1dfe11f037ae926a8b219d99e0b65f799da46d425355",
+        "row_label": "Purchases of property, equipment and improvements",
+        "row_serialized_sha256": "f99163b17570d5eb8355a006ec37096a3c8f1a76c6d351cc69f3a8f529577ae4",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[89]/*[2]/*[66]",
+        "table_serialized_sha256": "1e5e49bf3f8e1ce56785b9f1de356ef60e20aad6c6f4b1d06ef5b64799612ffd"
+      },
+      "role": "ppe_payments",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2026-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2025-10-01",
+        "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "1.22E+5"
+      },
+      "status": "source_exact_for_review",
+      "value": "1.22E+5"
+    },
+    {
+      "basis": "direct_displayed_and_cache",
+      "cache_field": "capital_expenditure",
+      "cache_matches": [
+        {
+          "accn": "0001104659-26-139238",
+          "end": "2025-09-30",
+          "filed": "2026-12-21",
+          "form": "10-K",
+          "fp": "FY",
+          "frame": "CY2025",
+          "fy": 2026,
+          "start": "2024-10-01",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "unit": "USD",
+          "val": 348000
+        }
+      ],
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "observation_id": "786112d969f44185e2b288916b346ad04adf5a7a4bd5cbb287c80df96832a2de",
+      "original_fact_witness": {
+        "canonical_eligible": false,
+        "excluded_context_counts": {
+          "different_cik_or_period": 1
+        },
+        "expected_value": "3.48E+5",
+        "occurrences": [
+          {
+            "context_element_serialized_sha256": "b06cacd9cf16677480c6a3c964611c4f9663f744a501f9f860b2cb41ac2ab8c4",
+            "context_id": "Duration_10_1_2024_To_9_30_2025_dmlm4Z3PXUmnUWgn_YAPTA",
+            "decimals": "-3",
+            "fact_element_serialized_sha256": "0b9e0d67fe8bf63fbd314cbe2b7094a19bc7775726eb0cab858c07f56ff55e26",
+            "fact_id": "Tc_fEgapX4aLE2V910aFXfHCA_36_6",
+            "format": "ixt:num-dot-decimal",
+            "hidden": false,
+            "numeric_value": "3.48E+5",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "348",
+            "taxonomy_namespace": "http://fasb.org/us-gaap/2026",
+            "taxonomy_qname": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+            "unit_element_serialized_sha256": "254b24e6d13639513b3d84a7ada912c0b52714198d9417805f9082e86e07fe39",
+            "unit_id": "Unit_Standard_USD_cl1ccc4nRUGIkF13wSU1rA"
+          }
+        ],
+        "status": "retained_original_exact_fact_tuple_match",
+        "unsupported_same_key_occurrences": []
+      },
+      "placement": {
+        "displayed_fact_id": "Tc_fEgapX4aLE2V910aFXfHCA_36_6",
+        "heading_locator": "/*/*[2]/*[89]/*[2]/*[4]",
+        "heading_serialized_sha256": "062f9e80ccce7098d15e1dfe11f037ae926a8b219d99e0b65f799da46d425355",
+        "row_label": "Purchases of property, equipment and improvements",
+        "row_serialized_sha256": "f99163b17570d5eb8355a006ec37096a3c8f1a76c6d351cc69f3a8f529577ae4",
+        "statement_caption": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        "table_locator": "/*/*[2]/*[89]/*[2]/*[66]",
+        "table_serialized_sha256": "1e5e49bf3f8e1ce56785b9f1de356ef60e20aad6c6f4b1d06ef5b64799612ffd"
+      },
+      "role": "ppe_payments",
+      "source_fact": {
+        "accession": "0001104659-26-139238",
+        "cik": "0000356037",
+        "end_date": "2025-09-30",
+        "filed": "2026-12-21",
+        "form": "10-K",
+        "start_date": "2024-10-01",
+        "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "value": "3.48E+5"
+      },
+      "status": "source_exact_for_review",
+      "value": "3.48E+5"
+    }
+  ]
+}
