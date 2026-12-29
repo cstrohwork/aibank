@@ -144,3 +144,24 @@ class SQLiteOwnershipSwitchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exclusive release-writer access"):
             switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain="firm")
         self.assertEqual(active.resolve(), prior)
+
+    def test_group_writable_or_aliased_payload_is_rejected(self):
+        for domain in ("firm", "fund"):
+            with self.subTest(domain=domain):
+                prior, old_pin = self.fixture("prior-" + domain, domain, "prior")
+                candidate, new_pin = self.fixture("candidate-" + domain, domain, "next")
+                active = self.root / ("active-" + domain)
+                active.symlink_to(prior)
+                for checkpoint in (prior, candidate):
+                    original_mode = checkpoint.stat().st_mode & 0o777
+                    checkpoint.chmod(0o666)
+                    with self.assertRaisesRegex(ValueError, "exclusive release-writer access"):
+                        switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain=domain)
+                    checkpoint.chmod(original_mode)
+                    alias = self.root / "alias"
+                    alias.hardlink_to(checkpoint)
+                    with self.assertRaisesRegex(ValueError, "hard-link aliases"):
+                        switch_checkpoint(active, candidate, old_pin, new_pin, sqlite_domain=domain)
+                    alias.unlink()
+                    self.assertEqual(active.resolve(), prior)
+                    self.assertEqual(self.digest(active), old_pin)

@@ -21,6 +21,10 @@ from tempfile import TemporaryDirectory
 def file_version(info):
     if not S_ISREG(info.st_mode):
         raise ValueError("SQLite ownership checkpoint must be a regular file")
+    if info.st_uid != os.geteuid() or info.st_mode & (S_IWGRP | S_IWOTH):
+        raise ValueError("SQLite ownership files require exclusive release-writer access")
+    if info.st_nlink != 1:
+        raise ValueError("SQLite ownership checkpoint must not have hard-link aliases")
     return info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns, info.st_mtime_ns
 
 
