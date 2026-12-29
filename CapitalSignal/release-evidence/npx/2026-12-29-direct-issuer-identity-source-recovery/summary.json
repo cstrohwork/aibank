@@ -1,0 +1,273 @@
+{
+  "scope": "review_only_no_admissions",
+  "counts": {
+    "source_cover_observations": 122,
+    "distinct_cusips": 73,
+    "distinct_subject_ciks": 73,
+    "proposal_witness_pairs": 136,
+    "prior_public_pairs": 8,
+    "exact_event_day_pairs": 1,
+    "proposals_with_direct_observation": 82,
+    "proposals_with_prior_public": 8,
+    "proposals": 205,
+    "canonical_admissions": 0,
+    "current_snapshot_cusips": 149,
+    "current_snapshot_direct_consistent_cusips": 45,
+    "current_snapshot_direct_conflicts": 0,
+    "current_snapshot_proposals": 156
+  },
+  "proposal_statuses": {
+    "no_direct_cover_observation": 123,
+    "later_event_only": 60,
+    "class_title_variance_hold": 11,
+    "bracketed_dates_not_effective_interval": 5,
+    "prior_public_observation_no_effective_interval": 5,
+    "exact_event_day_direct_observation_review": 1
+  },
+  "scan_metrics": {
+    "planned": 6549,
+    "read": 6549,
+    "hash_verified": 6549,
+    "literal_hits": 124,
+    "cover_member_matches": 122,
+    "non_cover_literal_hit": 1
+  },
+  "scan_holds": {
+    "multiple_cover_cusips_hold": 1
+  },
+  "sample": {
+    "NVDA": {
+      "proposal_rows": [
+        [
+          183,
+          "NVIDIA Corporation",
+          "2026-06-24",
+          "no_direct_cover_observation",
+          0,
+          0
+        ]
+      ],
+      "direct_source_observations": [],
+      "dated_current_universe": [
+        [
+          "67066G104",
+          "0001045810",
+          "NVDA",
+          "NVIDIA CORP",
+          "unique_sec_ticker_match_current",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12T13:59:56.890588+00:00",
+          "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-sptm.xlsx",
+          "8941f9e297204b2190b9cf2b3f6399e35bae48441fa18aded64b8681556afea2",
+          "98cd392d01d2624c0da340531e1acdb211d1c37d"
+        ]
+      ]
+    },
+    "KDP": {
+      "proposal_rows": [
+        [
+          175,
+          "Keurig Dr Pepper Inc.",
+          "2026-06-16",
+          "later_event_only",
+          2,
+          0
+        ]
+      ],
+      "direct_source_observations": [
+        {
+          "cusip": "49271V100",
+          "subject_cik": "0001418135",
+          "subject_name": "KEURIG DR PEPPER INC",
+          "security_class": "COMMON STOCK",
+          "event_date": "2026-06-30",
+          "filing_date": "2026-08-06",
+          "accession": "0000315066-26-002050",
+          "form": "SCHEDULE 13G/A",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/315066/0000315066-26-002050.txt",
+          "raw_sha256": "35c329b539c0f10192c77b16794e66076a264941ca879f2aded2c9b8f9b305c9",
+          "asset_sha256": "8a0e629d86d7a8fca1a700692d4e0a776bd98e4eaae35c05c450957923d589c2",
+          "member": "history/raw/2026/0000315066/0000315066-26-002050.txt.gz"
+        },
+        {
+          "cusip": "49271V100",
+          "subject_cik": "0001418135",
+          "subject_name": "Keurig Dr Pepper Inc.",
+          "security_class": "Common Stock",
+          "event_date": "2026-06-30",
+          "filing_date": "2026-08-12",
+          "accession": "0001422849-26-000127",
+          "form": "SCHEDULE 13G/A",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1422849/0001422849-26-000127.txt",
+          "raw_sha256": "1c8778195e6e555fd0532435b53e0c03a16a37cc15b7b91464114c343eb886a1",
+          "asset_sha256": "d63feeceb3b6a652645f0afb74ab7275b6517178bc9e6c79178b3cf3d7d47e14",
+          "member": "history/raw/2026/0001422849/0001422849-26-000127.txt.gz"
+        }
+      ],
+      "dated_current_universe": [
+        [
+          "49271V100",
+          "0001418135",
+          "KDP",
+          "KEURIG DR PEPPER INC",
+          "unique_sec_ticker_match_current",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12T13:59:56.890588+00:00",
+          "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-sptm.xlsx",
+          "8941f9e297204b2190b9cf2b3f6399e35bae48441fa18aded64b8681556afea2",
+          "98cd392d01d2624c0da340531e1acdb211d1c37d"
+        ]
+      ]
+    }
+  },
+  "bns_raw_replay": {
+    "accession": "0000009631-26-000026",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/9631/0000009631-26-000026.txt",
+    "raw_sha256": "0c834ce8847b228e421ecdfdfea16dd706b6bcf8f9a07a86c995eaae7b6fe47d",
+    "compressed_sha256": "9ea14d051c81584c69d39fa30467625f347e012a14b92f51c8ebdf5dc85c1b02",
+    "asset_sha256": "d63feeceb3b6a652645f0afb74ab7275b6517178bc9e6c79178b3cf3d7d47e14",
+    "normalized_git_blob": "db73afc1eb990bb27c72afcb26a0b1b32769bf28",
+    "report_period": "2026-06-30",
+    "filed": "2026-08-12",
+    "source_shape": "13F COMBINATION REPORT; no voting entitlement or manager attribution inferred",
+    "verified_all_identifier_rows": 1412,
+    "verified_prior_target_observations": 277,
+    "NVDA": [
+      {
+        "source_row": 900,
+        "cusip": "67066G104",
+        "reported_name": "NVIDIA CORPORATION",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": ""
+      },
+      {
+        "source_row": 901,
+        "cusip": "67066G104",
+        "reported_name": "NVIDIA CORPORATION",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": ""
+      },
+      {
+        "source_row": 902,
+        "cusip": "67066G104",
+        "reported_name": "NVIDIA CORPORATION",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": ""
+      },
+      {
+        "source_row": 903,
+        "cusip": "67066G104",
+        "reported_name": "NVIDIA CORPORATION",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": ""
+      },
+      {
+        "source_row": 904,
+        "cusip": "67066G104",
+        "reported_name": "NVIDIA CORPORATION",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": "Put"
+      }
+    ],
+    "KDP": [
+      {
+        "source_row": 723,
+        "cusip": "49271V100",
+        "reported_name": "KEURIG DR PEPPER INC",
+        "reported_class": "COM",
+        "share_type": "SH",
+        "put_call": ""
+      }
+    ]
+  },
+  "current_snapshot_scope": {
+    "universe_as_of": "2026-11-10",
+    "cusip_source_as_of": "2026-11-11",
+    "retrieved_at": "2026-11-12T13:59:56.890588+00:00",
+    "normalized_git_blob": "98cd392d01d2624c0da340531e1acdb211d1c37d",
+    "source_url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-sptm.xlsx",
+    "raw_source_sha256_unverified": "8941f9e297204b2190b9cf2b3f6399e35bae48441fa18aded64b8681556afea2",
+    "mapping_basis": "unique_sec_ticker_match_current; raw provider file not read back; not historical identity"
+  },
+  "sqlite_sha256": "43d842770bb42984869c7f7a085bf401b2822abe236d6badf84e371ed1dc48e2",
+  "exact_day_review": [
+    {
+      "ordinal": 188,
+      "cusip": "25179M103",
+      "isin": "US25179M1036",
+      "as_filed_issuer": "Devon Energy Corporation",
+      "meeting_date": "2026-06-30",
+      "vote_source_url": "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt",
+      "vote_source_sha256": "b44bf754cb1027b45716942bbd381aab19a8845334e79ff81f4f4e4a861ab237",
+      "subject_cik": "0001090012",
+      "subject_name": "Devon Energy Corp",
+      "security_class": "Common Stock",
+      "event_date": "2026-06-30",
+      "filing_date": "2026-07-31",
+      "witness_accession": "0002100121-26-000900",
+      "witness_source_url": "https://www.sec.gov/Archives/edgar/data/2100121/0002100121-26-000900.txt",
+      "witness_raw_sha256": "66de76187816ada98dcbd926cfc3a8a1ea30c30fa8f679e93910120fe2c3318c",
+      "witness_asset_sha256": "de15c1db8f62ae1c924a81701d5c90f42ae148e5bfc5a668d96faebaebadd3b5",
+      "public_by_meeting": 0
+    }
+  ],
+  "scope_source": {
+    "last_actual_archive_git_blob": "3dc298676a24f5e2baf1205b7af1f0b4687d1db4",
+    "last_actual_archive_sha256": "bbc1c358cb5a8eff1134f94fbdde7ec7e623db6f369dc60879d93d2b5202a40b",
+    "latest_main": "048ad1c9fc942f9a6fac6eaba83e81246ca565ed",
+    "latest_archive_git_blob_metadata_only": "799018e67ac51999059f4c7ea950fb0187a6ba2f",
+    "latest_status_blob": "e1f04f033e88185b62d2ccd506ccbcca757aed76"
+  },
+  "targeted_schema_recovery": {
+    "legacy_singleton_cover_cusip_members": 9,
+    "accessions": [
+      "0001493152-26-002269",
+      "0000902664-26-001496",
+      "0001104659-26-024629",
+      "0000102909-26-000335",
+      "0000102909-26-000342",
+      "0001104659-26-024116",
+      "0001140361-26-007628",
+      "0001361570-26-000008",
+      "0001493152-26-008741"
+    ],
+    "remaining_multi_cusip_hold": 1
+  },
+  "asset_count": 49,
+  "asset_bytes": 2721976320,
+  "scan_json_sha256": "2a8a5cab26641dedea04947a8dfd303571f69c984a2c349cecc2218334439a6d",
+  "schedule_held_detail": [
+    {
+      "accession": "0001361570-26-000015",
+      "reason": "multiple_cover_cusips_hold",
+      "subject_header_cik": "0001707753",
+      "issuer_cik": "0001707753",
+      "issuer_name": "Elastic N.V.",
+      "class": "COMMON STOCK",
+      "cusips": [
+        "N14506104",
+        ""
+      ],
+      "target_tokens": [
+        "N14506104"
+      ],
+      "event_raw": "08/19/2026",
+      "filing_date": "2026-08-20",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1707753/0001361570-26-000015.txt",
+      "raw_sha256": "c5d03d3f28b5c07e76b236ace9ca356f73c8221b5a58e6730b11c7062dd81654",
+      "asset_sha256": "a9a3525535bf6c0cffc98bbf53f9ce1c9bea61a6393970943b2531fa20262058",
+      "member": "history/raw/2026/0001707753/0001361570-26-000015.txt.gz",
+      "compressed_sha256": "a6465a562eea5c74c407a49d9146c7d414bf4509e18a0c9ef824b282ebe31e81",
+      "compressed_bytes": 4310,
+      "raw_bytes": 13498
+    }
+  ],
+  "cached_scan_scope": "49 unique retained tars; all 6,549 calendar-2026 Schedule 13D/G originals/amendments in these cached assets; exact contiguous target CUSIP token screening and direct cover subject/class only, not market-wide schedule coverage."
+}
