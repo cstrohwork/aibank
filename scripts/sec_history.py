@@ -362,8 +362,21 @@ def catalogue(root, start, today):
                 entries = parse_master(fetch(url), start)
                 if not entries:
                     raise ValueError('Empty filing catalogue')
-                save(path, entries)
-                save(meta_path, {'source': url, 'fetched_date': today.isoformat(), 'filings': len(entries)})
+                # The nightly master index can lag the Atom feed. Keep previously
+                # observed feed-only accessions until the master confirms them;
+                # never retain missing old master-only rows as official membership.
+                # A master row wins on accession (including corrected metadata).
+                master_accessions = {entry['accession'] for entry in entries}
+                retained_feed = {
+                    row['accession']: row for row in load(path, [])
+                    if row.get('discovery_source') == 'sec_latest_filings_atom'
+                    and row.get('accession') and row['accession'] not in master_accessions
+                }
+                save(path, sorted(entries + list(retained_feed.values()),
+                    key=lambda row: (row['filing_date'], row['accession'])))
+                save(meta_path, {'source': url, 'fetched_date': today.isoformat(),
+                    'filings': len(entries),
+                    'retained_feed_only_at_master_refresh': len(retained_feed)})
             except Exception as exc:
                 failures.append({'quarter': key, 'error': str(exc)})
         rows.extend(load(path, []))
