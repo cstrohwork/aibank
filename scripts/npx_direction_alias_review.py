@@ -15,7 +15,7 @@ def candidate_one_year(description, reported_voted, splits):
         return None
     split=splits[0]
     label=' '.join((split.get('howVoted') or '').upper().split())
-    if label not in {'1-YEAR','1 YR'}:
+    if label not in {'1-YEAR','1 YR','1YR'}:
         return None
     try:
         total=Decimal(reported_voted); amount=Decimal(split.get('sharesVoted'))
