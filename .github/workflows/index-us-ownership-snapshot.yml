@@ -47,6 +47,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: us-${{ matrix.domain }}-audit-${{ github.run_attempt }}
-          path: ${{ matrix.domain }}/audit.json
+          path: |
+            ${{ matrix.domain }}/audit.json
+            ${{ matrix.domain }}/review.sqlite
           if-no-files-found: error
           retention-days: 5
