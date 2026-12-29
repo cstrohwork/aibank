@@ -11,6 +11,8 @@ import re
 import shutil
 import zlib
 
+from ownership_fund_lei import LEI_IDENTITY_BASES, lei_fund_id, usable_lei
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 IDENTITY_COLLECTIONS = ('entities', 'securities', 'security_issuer_observations',
                         'relationships', 'ambiguous_security_issuer_mappings',
@@ -101,10 +103,6 @@ def retained_fund_observation(row, document, registrant, data_root):
     return reference
 
 
-def usable_lei(value):
-    return isinstance(value, str) and value != '0' * 20 and re.fullmatch(r'[A-Z0-9]{20}', value) is not None
-
-
 def observed_fund_id(reference, registrant):
     """Interpret only identities corroborated by the retained filing."""
     basis = reference.get('identity_basis')
@@ -116,16 +114,12 @@ def observed_fund_id(reference, registrant):
     series_lei = reference.get('series_lei_reported')
     registrant_lei = reference.get('registrant_lei')
     series_name = str(reference.get('series_name_reported') or '').strip()
-    if not series and basis == 'sec_series_lei_without_series_id':
-        if series_name and usable_lei(series_lei) and series_lei != registrant_lei and key == 'LEI' + series_lei:
-            return 'fund:lei:' + series_lei
+    if basis in LEI_IDENTITY_BASES:
+        return lei_fund_id(reference, registrant)
     if series or key != 'CIK' + registrant[4:]:
         return None
     if basis == 'explicit_not_applicable_series':
         if reference.get('series_name_reported') == series_lei == 'N/A':
-            return 'fund:registrant:' + registrant[4:]
-    elif basis in {'matching_registrant_series_lei_and_name', 'matching_registrant_series_lei'}:
-        if usable_lei(series_lei) and series_lei == registrant_lei:
             return 'fund:registrant:' + registrant[4:]
     elif basis == 'explicit_none_series_zero_lei':
         if series_name.casefold() == 'none' and series_lei == '0' * 20 and usable_lei(registrant_lei):

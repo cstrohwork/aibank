@@ -192,6 +192,7 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
                 ("0" * 20, "0" * 20, "0" * 20),
                 (None, None, valid_lei),
                 (other_lei, valid_lei, valid_lei),
+                ("549300DLEPB2S2JE2L47", "549300DLEPB2S2JE2L47", "549300DLEPB2S2JE2L47"),
             ):
                 with self.subTest(basis=basis, selected=selected_lei, retained=retained_lei, series=series_lei):
                     result = self.project(
@@ -209,6 +210,9 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
             (valid_lei, valid_lei, valid_lei),
             ("0" * 20, other_lei, "0" * 20),
             (valid_lei, other_lei, other_lei),
+            ("549300DLEPB2S2JE2L47", other_lei, "549300DLEPB2S2JE2L47"),
+            ("549300DLEPB2S2JE2L4A", other_lei, "549300DLEPB2S2JE2L4A"),
+            ("00000000000000000001", other_lei, "00000000000000000001"),
         ):
             with self.subTest(series=series_lei, registrant=registrant_lei, claimed=claimed_lei):
                 identity = {"identity_basis": "sec_series_lei_without_series_id", "fund_id": "LEI" + claimed_lei}
@@ -217,6 +221,12 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
                 result = self.project({**self.document, **claims}, row={**self.row, **identity}, archive_overrides=claims)
                 self.assertEqual(result["relationships"], [])
                 self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_invalid_independent_lei_keeps_explicit_cik_observation(self):
+        bad_lei = {"registrant_lei": "549300DLEPB2S2JE2L47"}
+        result = self.project({**self.document, **bad_lei}, archive_overrides=bad_lei)
+        self.assertEqual(len(result["relationships"]), 1)
+        self.assertEqual(result["relationships"][0]["child_id"], "fund:registrant:0000002230")
 
     def test_fund_security_metadata_uses_retained_holdings_and_correlated_date(self):
         retained = [{"cusip": "037833100", "issuer": "Source issuer", "class": "Common"}]
