@@ -3,11 +3,13 @@
 import argparse
 import collections
 import datetime as dt
+import gzip
 import hashlib
 import json
 import pathlib
 import re
 import shutil
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 IDENTITY_COLLECTIONS = ('entities', 'securities', 'security_issuer_observations',
@@ -36,22 +38,43 @@ def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
-def explicit_standalone_observation(row, document, registrant):
-    """Require the selected filing to corroborate an index-only N/A series claim."""
+def explicit_standalone_observation(row, document, registrant, data_root):
+    """Check the explicit N/A claim against its accession-scoped retained filing."""
+    accession = row.get('accession')
+    if not registrant or not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession):
+        return False
+    cik = registrant[4:]
+    directory = f'https://www.sec.gov/Archives/edgar/data/{int(cik)}'
+    compact = accession.replace('-', '')
+    if row.get('source') not in (f'{directory}/{accession}.txt', f'{directory}/{compact}/primary_doc.xml'):
+        return False
     basis = 'explicit_not_applicable_series'
-    return (
-        registrant is not None
-        and row.get('identity_basis') == basis
-        and row.get('fund_id') == 'CIK' + registrant[4:]
-        and all(row.get(field) for field in ('accession', 'filing_date', 'report_date', 'source'))
+    if not (
+        row.get('fund_id') == 'CIK' + cik
+        and all(row.get(field) for field in ('filing_date', 'report_date'))
         and all(document.get(field) == row.get(field)
                 for field in ('accession', 'fund_id', 'filing_date', 'report_date', 'source'))
         and cik_id(document.get('registrant_cik')) == registrant
         and cik_id(document.get('identity_registrant_cik')) == registrant
+        and document.get('form') in ('NPORT-P', 'NPORT-P/A')
         and document.get('identity_basis') == basis
         and not document.get('series_id')
         and document.get('series_name_reported') == 'N/A'
         and document.get('series_lei_reported') == 'N/A'
+    ):
+        return False
+    archive = data_root / 'history/normalized/funds' / f'{accession}.json.gz'
+    try:
+        with gzip.open(archive, 'rt', encoding='utf-8') as retained:
+            reference = json.load(retained)
+    except (OSError, EOFError, ValueError, zlib.error):
+        return False
+    return isinstance(reference, dict) and all(
+        reference.get(field) == document.get(field) for field in (
+            'accession', 'form', 'fund_id', 'filing_date', 'report_date', 'source',
+            'registrant_cik', 'identity_registrant_cik', 'identity_basis',
+            'series_id', 'series_name_reported', 'series_lei_reported',
+        )
     )
 
 
@@ -116,7 +139,11 @@ def build(data_root):
             document=read(path,{}) if cached else {}
             if folder=='funds':
                 series=row.get('series_id')
-                if series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
+                if row.get('identity_basis') == 'explicit_not_applicable_series':
+                    fid = None
+                    if not series and explicit_standalone_observation(row, document, eid, data_root):
+                        fid = 'fund:registrant:' + eid[4:]
+                elif series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
                 elif (re.fullmatch(r'LEI[A-Z0-9]{20}',str(row.get('fund_id') or ''))
                       and row.get('identity_basis')=='sec_series_lei_without_series_id'
                       and eid):
@@ -130,14 +157,13 @@ def build(data_root):
                           'explicit_none_series_zero_lei',
                       } and eid):
                     fid='fund:registrant:'+eid[4:]
-                elif not series and explicit_standalone_observation(row, document, eid):
-                    fid='fund:registrant:'+eid[4:]
                 else:
                     fid=None
-                    quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1
                 if fid:
                     entity(fid,'fund',row.get('fund_name'),date,source)
                     if eid: relation(fid,eid,'registered_under',date,source)
+                else:
+                    quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1
             if not cached:
                 missing_files.append(str(path) if path else source)
                 continue

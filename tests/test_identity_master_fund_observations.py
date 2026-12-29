@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -24,19 +25,27 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
         self.document = {
             **self.row,
             "identity_registrant_cik": "0000002230",
+            "form": "NPORT-P",
             "series_id": None,
             "series_name_reported": "N/A",
             "series_lei_reported": "N/A",
         }
 
-    def project(self, document):
+    def project(self, document, *, row=None, write_archive=True, archive_overrides=None):
+        if row is None:
+            row = self.row
         with TemporaryDirectory() as directory:
             root = Path(directory)
             funds = root / "funds"
             funds.mkdir()
-            (funds / "index.json").write_text(json.dumps({"funds": [self.row]}))
+            (funds / "index.json").write_text(json.dumps({"funds": [row]}))
             if document is not None:
                 (funds / "selected.json").write_text(json.dumps(document))
+            if write_archive:
+                archive = root / "history/normalized/funds"
+                archive.mkdir(parents=True)
+                with gzip.open(archive / f"{self.row['accession']}.json.gz", "wt", encoding="utf-8") as handle:
+                    json.dump({**self.document, **(archive_overrides or {})}, handle)
             return build(root)
 
     def test_explicit_na_is_only_a_dated_legal_registrant_observation(self):
@@ -67,3 +76,33 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
                 result = self.project(document)
                 self.assertEqual(result["relationships"], [])
                 self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_two_matching_copies_do_not_override_original_provenance(self):
+        for source in (
+            "https://www.sec.gov/Archives/",
+            "https://www.sec.gov/Archives/edgar/data/18748/0001104659-26-120570.txt",
+            "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-120571.txt",
+            "https://www.sec.gov.example/Archives/edgar/data/2230/0001104659-26-120570.txt",
+            "https://www.sec.gov/Archives/edgar/data/2230/000110465926120570/primary_doc.xml",
+        ):
+            with self.subTest(source=source):
+                result = self.project({**self.document, "source": source}, row={**self.row, "source": source})
+                self.assertEqual(result["relationships"], [])
+                self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_retained_filing_required_and_source_clocks_must_match(self):
+        self.assertFalse(self.project(self.document, write_archive=False)["relationships"])
+        for changes in ({"filing_date": "2026-11-01"}, {"identity_registrant_cik": "0000018748"}):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.project(self.document, archive_overrides=changes)["relationships"])
+
+    def test_contradictory_series_cannot_bypass_explicit_claim_check(self):
+        series = "S000000001"
+        self.assertFalse(self.project({**self.document, "series_id": series},
+                                      row={**self.row, "series_id": series})["relationships"])
+
+    def test_exact_compact_primary_document_locator_is_supported(self):
+        source = "https://www.sec.gov/Archives/edgar/data/2230/000110465926120570/primary_doc.xml"
+        result = self.project({**self.document, "source": source}, row={**self.row, "source": source},
+                              archive_overrides={"source": source})
+        self.assertEqual(len(result["relationships"]), 1)
