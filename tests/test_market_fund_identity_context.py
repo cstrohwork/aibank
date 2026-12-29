@@ -106,3 +106,74 @@ class MarketFundIdentityContextTests(unittest.TestCase):
                                     if row[0] == "fund":
                                         actual.add(row[7])
                             self.assertEqual(actual, expected)
+
+    def test_rejected_observable_context_holds_only_resolved_reporter(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archives"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            held = write_filing(archive, 2, fund=True, day=date(2026, 10, 20))
+            control = write_filing(archive, 3, fund=True, day=date(2026, 10, 20), series="S000100001")
+            rejected = write_filing(archive, 4, fund=True, period=date(2026, 8, 31),
+                                    day=date(2026, 10, 22), registrant="0001750821")
+            source = archive / "funds" / f"{rejected}.json.gz"
+            malformed = json.loads(gzip.decompress(source.read_bytes()))
+            malformed["source"] = "https://www.sec.gov/Archives/"
+            source.write_bytes(gzip.compress(json.dumps(malformed).encode(), mtime=0))
+            tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+            for cutoff in (date(2026, 10, 21), date(2026, 10, 22)):
+                workspace = root / cutoff.isoformat()
+                workspace.mkdir()
+                with patch.object(market, "ROOT", archive), patch.object(subprocess, "check_output", return_value=tracked):
+                    receipt = market.load_archive(workspace, PERIOD, cutoff)
+                affected = cutoff.day == 22
+                self.assertEqual(receipt["fund_identity_context"]["rejected_off_period"], int(affected))
+                with duckdb.connect() as db:
+                    market.materialize(db, workspace, receipt)
+                    self.assertEqual(db.execute(
+                        "SELECT accession FROM market_positions WHERE lane='fund' ORDER BY accession"
+                    ).fetchall(), [(control,)] if affected else [(held,), (control,)])
+                    self.assertEqual(receipt["outcomes_fund"].get("unverified_fund_identity_context", 0), int(affected))
+                    self.assertEqual(receipt["fund_identity_context"]["conflicted_reporters"], 0)
+                if affected:
+                    [record] = json.loads((workspace / "fund-identity-rejections.json").read_bytes())
+                    self.assertEqual(record["accession"], rejected)
+                    self.assertEqual(record["archive_path"], str(source))
+                    self.assertEqual(record["reporter_id"], "series:S000105688")
+                    self.assertEqual(record["filing_date"], "2026-10-22")
+                    self.assertIsNotNone(record["archive_sha256"])
+                    self.assertIsNotNone(record["normalized_sha256"])
+
+    def test_unknown_rejected_identity_aborts_with_evidence(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            unknown = archive / "funds" / "0001750821-26-000004.json.gz"
+            unknown.write_bytes(b"not gzip")
+            with patch.object(market, "ROOT", archive), patch.object(
+                subprocess, "check_output", return_value=str(unknown).encode()
+            ):
+                with self.assertRaisesRegex(RuntimeError, "unknown reporter scope"):
+                    market.load_archive(root, PERIOD, date(2026, 12, 28))
+            [record] = json.loads((root / "fund-identity-rejections.json").read_bytes())
+            self.assertIsNone(record["reporter_id"])
+            self.assertIsNone(record["filing_date"])
+            self.assertIsNone(record["normalized_sha256"])
+            self.assertIsNotNone(record["archive_sha256"])
+
+    def test_duplicate_accession_in_two_lanes_aborts_before_cutoff_filter(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "archive"
+            (archive / "funds").mkdir(parents=True)
+            (archive / "13f").mkdir()
+            write_filing(archive, 1, fund=False, day=date(2026, 10, 15))
+            write_filing(archive, 1, fund=True, period=date(2026, 8, 31), day=date(2026, 10, 22))
+            tracked = "\n".join(str(path) for path in sorted(archive.glob("*/*.json.gz"))).encode()
+            with patch.object(market, "ROOT", archive), patch.object(subprocess, "check_output", return_value=tracked):
+                with self.assertRaisesRegex(RuntimeError, "duplicate accession paths"):
+                    market.load_archive(root, PERIOD, date(2026, 12, 28))
