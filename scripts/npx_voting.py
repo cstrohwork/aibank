@@ -219,6 +219,76 @@ def cusip_id(value):
         s += n//10 + n%10
     return "cusip:"+value if value[-1] == str((-s)%10) else None
 
+def valid_isin(value):
+    """ISO 6166 syntax/checksum only; this is not a security-master lookup."""
+    value = (value or "").upper()
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
+        return False
+    expanded = "".join(str(ord(c) - 55) if c.isalpha() else c for c in value)
+    digits = [int(c) * (2 if i % 2 else 1) for i, c in enumerate(reversed(expanded))]
+    return sum(n // 10 + n % 10 for n in digits) % 10 == 0
+
+
+def identifier_pair_evidence(cusip, isin):
+    """Diagnostic comparison of as-filed US/CA pair; never substitute an identifier.
+
+    CGS documents CUSIP positions 3--11 in its ISINs. Restrict comparison to
+    US/CA and a valid ISIN checksum. The nested CUSIP must also independently
+    pass its checksum before a pair can be called consistent or discordant.
+    Other ISIN jurisdictions, absent/invalid ISINs and CUSIP-only records
+    are outside the comparison scope, not verified identities.
+    """
+    c, i = (cusip or "").upper(), (isin or "").upper()
+    if not i.startswith(("US", "CA")) or not valid_isin(i):
+        return "outside_comparison_scope", None
+    nested = i[2:11]
+    if not cusip_id(nested):
+        return "embedded_cusip_checksum_invalid", nested
+    if not cusip_id(c):
+        return "reported_cusip_missing" if not c else "reported_cusip_invalid", nested
+    return ("pair_consistent" if c == nested else "pair_discordant"), nested
+
+
+def write_identifier_exception(db, accession, ordinal, cusip, isin):
+    status, nested = identifier_pair_evidence(cusip, isin)
+    if status not in ("outside_comparison_scope", "pair_consistent"):
+        db.execute("""INSERT INTO proposal_identifier_exceptions
+          (accession,ordinal,status,reported_cusip,reported_isin,isin_embedded_token)
+          VALUES (?,?,?,?,?,?)""", (accession, ordinal, status, cusip, isin, nested))
+    return status
+
+
+def finish_identifier_check(db, accession, counts):
+    fields = ("outside_comparison_scope", "pair_consistent", "pair_discordant",
+              "reported_cusip_invalid", "reported_cusip_missing", "embedded_cusip_checksum_invalid")
+    values = [counts.get(status, 0) for status in fields]
+    n = db.execute("SELECT proposal_count FROM filings WHERE accession=?", (accession,)).fetchone()
+    if n is None or sum(values) != n[0]:
+        raise ValueError("identifier comparison coverage does not match filing")
+    db.execute("INSERT INTO filing_identifier_checks VALUES (?,?,?,?,?,?,?,?)",
+               (accession, sum(values), *values))
+
+
+def backfill_identifier_check(db, accession, max_rows=500000):
+    """Explicit bounded derived-only replay for one already retained filing."""
+    if type(max_rows) is not int or not 1 <= max_rows <= 500000:
+        raise ValueError("max_rows must be 1..500000")
+    with db:
+        filing = db.execute("SELECT proposal_count FROM filings WHERE accession=?", (accession,)).fetchone()
+        if not filing or filing[0] > max_rows:
+            raise ValueError("unknown or out-of-bound filing")
+        if db.execute("SELECT 1 FROM filing_identifier_checks WHERE accession=?", (accession,)).fetchone():
+            return False
+        if db.execute("SELECT 1 FROM proposal_identifier_exceptions WHERE accession=?", (accession,)).fetchone():
+            raise ValueError("partial identifier evidence; explicit review required")
+        counts = Counter()
+        for ordinal, cusip, isin in db.execute(
+                "SELECT ordinal,cusip,isin FROM proposals WHERE accession=? ORDER BY ordinal", (accession,)):
+            counts[write_identifier_exception(db, accession, ordinal, cusip, isin)] += 1
+        finish_identifier_check(db, accession, counts)
+    return True
+
+
 def proposal(node, ordinal, reviewed_meeting=None):
     d = direct(node)
     issuer = d.get("issuerName", "").strip()
@@ -480,12 +550,17 @@ def ingest_stream(db, accession, source, date_review=None):
     with db:
         db.execute("INSERT INTO filings VALUES (?,?,?,?,?,?,?,?)",
                    (accession, "pending", "pending", None, expected[0], "review", 0, now()))
-        period, kind, amend, state, count, digest = parse_stream(
-            source, lambda ordinal, row: insert_proposal(db, accession, ordinal, row), date_review)
+        identity_counts = Counter()
+        def accept(ordinal, row):
+            insert_proposal(db, accession, ordinal, row)
+            identity_counts[write_identifier_exception(
+                db, accession, ordinal, row[0].get("cusip"), row[0].get("isin"))] += 1
+        period, kind, amend, state, count, digest = parse_stream(source, accept, date_review)
         if digest != expected[0]:
             raise ValueError("archive checksum mismatch")
         db.execute("UPDATE filings SET report_period=?,report_type=?,amendment_type=?,parse_state=?,proposal_count=? WHERE accession=?",
                    (period, kind, amend, state, count, accession))
+        finish_identifier_check(db, accession, identity_counts)
         db.execute("DELETE FROM ingestion_errors WHERE accession=?", (accession,))
     return True
 

@@ -332,3 +332,36 @@ CREATE VIEW IF NOT EXISTS annual_activism_governance_signal AS
         ELSE 'management_alignment_unavailable' END AS signal_status,
    'not_scored' AS activism_risk_status
  FROM annual_governance_opposition_by_investor_security g;
+
+-- Identifier evidence is a sparse, additive diagnostic. Existing security_id
+-- remains the exact as-filed CUSIP lookup token, never a verified issuer link.
+-- An absent exception is NOT evidence: inspect the per-filing coverage receipt.
+CREATE TABLE IF NOT EXISTS proposal_identifier_exceptions(
+ accession TEXT NOT NULL, ordinal INTEGER NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('pair_discordant','reported_cusip_invalid',
+   'reported_cusip_missing','embedded_cusip_checksum_invalid')),
+ reported_cusip TEXT, reported_isin TEXT NOT NULL, isin_embedded_token TEXT NOT NULL,
+ PRIMARY KEY(accession,ordinal),
+ FOREIGN KEY(accession,ordinal) REFERENCES proposals(accession,ordinal)
+);
+CREATE INDEX IF NOT EXISTS identifier_exception_status ON proposal_identifier_exceptions(status,accession,ordinal);
+CREATE TABLE IF NOT EXISTS filing_identifier_checks(
+ accession TEXT PRIMARY KEY REFERENCES filings(accession),
+ examined_rows INTEGER NOT NULL CHECK(examined_rows>=0),
+ outside_comparison_scope INTEGER NOT NULL CHECK(outside_comparison_scope>=0),
+ pair_consistent INTEGER NOT NULL CHECK(pair_consistent>=0),
+ pair_discordant INTEGER NOT NULL CHECK(pair_discordant>=0),
+ reported_cusip_invalid INTEGER NOT NULL CHECK(reported_cusip_invalid>=0),
+ reported_cusip_missing INTEGER NOT NULL CHECK(reported_cusip_missing>=0),
+ embedded_cusip_checksum_invalid INTEGER NOT NULL CHECK(embedded_cusip_checksum_invalid>=0),
+ CHECK(examined_rows=outside_comparison_scope+pair_consistent+pair_discordant+
+       reported_cusip_invalid+reported_cusip_missing+embedded_cusip_checksum_invalid)
+);
+CREATE VIEW IF NOT EXISTS as_filed_identifier_exceptions AS
+ SELECT v.accession,v.ordinal,v.reporting_investor_id,v.report_period,v.issuer_name,
+ v.security_id AS as_filed_cusip_lookup_id,e.status,e.reported_cusip,e.reported_isin,
+ e.isin_embedded_token,v.source_url,CAST(NULL AS TEXT) AS verified_security_id
+ FROM proposal_identifier_exceptions e JOIN as_filed_votes v USING(accession,ordinal)
+ JOIN filing_identifier_checks c USING(accession);
+CREATE VIEW IF NOT EXISTS annual_identifier_exceptions AS
+ SELECT e.* FROM as_filed_identifier_exceptions e JOIN annual_votes a USING(accession,ordinal);

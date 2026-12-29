@@ -1,0 +1,22 @@
+{
+  "independent_checks": "all input SQLite SHA/file bytes, every status using independent integer oracle, exact sparse row/raw JSON, per-filing and global counts, direct XML raw SHA/length/ordinal/subtree provenance for every NVDA and KDP case plus other statuses",
+  "source_rows": 2504255,
+  "input_accessions": 174,
+  "exact_diagnostic_rows": 18735,
+  "statuses": {
+    "outside_comparison_scope": 1385890,
+    "pair_consistent": 1099630,
+    "reported_cusip_missing": 18085,
+    "pair_discordant": 434,
+    "reported_cusip_invalid": 195,
+    "embedded_cusip_checksum_invalid": 21
+  },
+  "raw_witnesses": 49,
+  "raw_originals": 9,
+  "raw_witness_bytes": 82631973,
+  "nvda_missing_cusip": 33,
+  "kdp_missing_cusip": 13,
+  "sqlite_sha256": "a4be6d162053da9d9e29d4edd430de641acfaab4a88e64a75336b477a73aeace",
+  "integrity_and_fk": "pass",
+  "annual_admission": 0
+}
