@@ -1,0 +1,40 @@
+{
+  "scope": "Literal TAKE NO ACTION direction in voted-share field. No eligible-share/non-vote inference. Held source only. Sum is across proposals, not a unique shareholding.",
+  "accession": "0001193125-26-373508",
+  "source": "https://www.sec.gov/Archives/edgar/data/1454889/0001193125-26-373508.txt",
+  "source_sha256": "d1b516326f354ce40e8b5130f4a1ebc0756137d4488fe22ff280f4e8238948f9",
+  "asset_sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763",
+  "review_sha256": "67060eca62494c3ab0b77b99bd885c1f49f3faea331b969ec29040a14d11ee61",
+  "independent_sha256": "32ba3a88a3cf2f0b1d3021f035677dc3e32f1882f212e54eea2b4d5ba3e2c436",
+  "sqlite_sha256": "61781d50a2e15d0fd42b18046fb6c0333e7199ebd6ba2a72fbcda8a7b78cfb64",
+  "distinct_proposal_ordinals": 13431,
+  "split_counts": {
+    "positive": 13431,
+    "status:unresolved_direction": 10701,
+    "status:numeric_mismatch": 2730
+  },
+  "sum_positive_as_filed_voted_quantities_across_proposals": "648575861.45",
+  "examples": {
+    "positive": {
+      "source_ordinal": 44,
+      "raw_fields": {
+        "isin": "IT0001233417",
+        "issuerName": "A2A S.p.A.",
+        "meetingDate": "04/28/2026",
+        "sharesOnLoan": "0.0",
+        "sharesVoted": "2285568.0",
+        "voteDescription": "List Presented by Municipalities of Brescia and Milano",
+        "voteSeries": "S000040879",
+        "voteSource": "ISSUER"
+      },
+      "split_fields": {
+        "howVoted": "TAKE NO ACTION",
+        "managementRecommendation": "NONE",
+        "sharesVoted": "2285568.0"
+      },
+      "metric_status": "unresolved_direction",
+      "admission": 0
+    }
+  },
+  "admission": 0
+}

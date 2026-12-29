@@ -156,11 +156,11 @@ def bounded_original_selection(eligible,budget=MAX_TOTAL_RAW,max_original=MAX_RA
     return selected,deferred
 
 @contextlib.contextmanager
-def original_review(t,src,r,identity,max_original,directory,stream):
+def original_review(t,src,r,identity,max_original,directory,stream,exact_held_accession=None):
     a=src['accession']
     if stream:
         from npx_held_stream_source import verified_original,document_stream
-        with verified_original(t,src,max_original,directory) as spool:
+        with verified_original(t,src,max_original,directory,exact_held_accession) as spool:
             try:v.parse_stream(spool,lambda ordinal,row:None)
             except ValueError as e:assert str(e)==r['source_error'],(a,str(e),r['source_error'])
             else:raise AssertionError('held original now unexpectedly parsed')
@@ -173,13 +173,17 @@ def original_review(t,src,r,identity,max_original,directory,stream):
         else:raise AssertionError('held original now unexpectedly parsed')
         yield cover,nodes
 
-def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_review=None,prior_review_sha=None,additional_reviews=(),additional_review_shas=(),stream_max_original=None,baseline_hc_only=False):
-    from npx_held_stream_source import MAX_STREAM_ORIGINAL,HC_ACCESSION,HC_RAW_BYTES,HC_ASSET_SHA,baseline_hc_source
+def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_review=None,prior_review_sha=None,additional_reviews=(),additional_review_shas=(),stream_max_original=None,baseline_hc_only=False,exact_held_accession=None):
+    from npx_held_stream_source import MAX_STREAM_ORIGINAL,HC_ACCESSION,HC_RAW_BYTES,HC_ASSET_SHA,baseline_hc_source,EXACT_HELD_PINS,exact_held_source
+    if exact_held_accession is not None:
+        if baseline_hc_only or stream_max_original is not None or exact_held_accession not in EXACT_HELD_PINS:
+            raise ValueError('specific exact held resource pin required, no override')
+        stream_max_original=EXACT_HELD_PINS[exact_held_accession][1]
     if baseline_hc_only:
         if stream_max_original is not None:raise ValueError('HC exact bound must not be overridden')
         stream_max_original=HC_RAW_BYTES
     max_original=MAX_RAW if stream_max_original is None else stream_max_original
-    if not baseline_hc_only and not MAX_RAW<=max_original<=MAX_STREAM_ORIGINAL:raise ValueError('invalid stream original bound')
+    if not baseline_hc_only and exact_held_accession is None and not MAX_RAW<=max_original<=MAX_STREAM_ORIGINAL:raise ValueError('invalid stream original bound')
     if not __debug__:raise RuntimeError('assertions required')
     if output.exists() or receipt.exists():raise FileExistsError('new isolated output required')
     b=archive.read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==archive_git
@@ -197,9 +201,14 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
         h=pin_file(path);assert h not in assets;assets[h]=path
     if baseline_hc_only and (set(assets)!={HC_ASSET_SHA} or HC_ACCESSION in attempted or not baseline_hc_source(state.get(HC_ACCESSION,{}))):
         raise ValueError('HC exact source/asset required and not previously reviewed')
+    if exact_held_accession is not None:
+        a=exact_held_accession
+        if a not in held or a in attempted or not exact_held_source(state.get(a,{}),a) or set(assets)!={EXACT_HELD_PINS[a][2]}:
+            raise ValueError('exact held source/asset required and not previously reviewed')
     eligible=[];skipped=[]
     for a,r in sorted(held.items()):
         if baseline_hc_only and a!=HC_ACCESSION:continue
+        if exact_held_accession is not None and a!=exact_held_accession:continue
         if a in attempted:continue
         src=state.get(a)
         if not src or src.get('release_asset_sha256') not in assets:continue
@@ -209,6 +218,8 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
         eligible.append((src,r))
     if baseline_hc_only:
         assert len(eligible)==1 and baseline_hc_source(eligible[0][0])
+    elif exact_held_accession is not None:
+        assert len(eligible)==1 and exact_held_source(eligible[0][0],exact_held_accession) and eligible[0][0]['raw_bytes']<=MAX_TOTAL_RAW
     else:
         eligible,deferred=bounded_original_selection(eligible,max_original=max_original)
         skipped+=deferred
@@ -220,7 +231,7 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
             with tarfile.open(path,'r:') as t:
                 for src,r in (x for x in eligible if x[0]['release_asset_sha256']==source_hash):
                     a=src['accession'];identity={}
-                    with original_review(t,src,r,identity,max_original,output.parent,stream_max_original is not None) as (cover,nodes):
+                    with original_review(t,src,r,identity,max_original,output.parent,stream_max_original is not None,exact_held_accession) as (cover,nodes):
                         period,kind,amend=cover;periods[period]+=1
                         db.execute('INSERT INTO review_filings VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,0)',(a,src['cik'],src['name'],src['form'],src['filing_date'],src['source'],src['sha256'],source_hash,period,kind,amend,r['source_error'],0))
                         counts=collections.Counter();source_digest=hashlib.sha256();first=None;nrows=0
@@ -271,7 +282,7 @@ def run(archive,ledger,asset_paths,output,receipt,archive_git=ARCHIVE_GIT,prior_
     for symbol,cusip in [('NVDA','67066G104'),('KDP','49271V100')]:
         query_examples[symbol]={'cusip':cusip,'held_source_rows':readback.execute('SELECT count(*) FROM review_rows WHERE cusip=?',(cusip,)).fetchone()[0],'strict_row_pass_only':readback.execute("SELECT count(*) FROM review_rows WHERE cusip=? AND row_gate='strict_row_pass'",(cusip,)).fetchone()[0], 'admitted':0}
     readback.close()
-    result={'scope':'Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.','main_archive_git':archive_git,'prior_review_sha256':prior_review_sha,'prior_review_sha256s':prior_review_shas,'stream_original_bound_bytes':stream_max_original,'exact_baseline_hc_only':baseline_hc_only,'previously_reviewed_accessions':len(attempted),'combined_distinct_reviewed_accessions':len(attempted)+len(records),'still_unreviewed_accessions':419-len(attempted)-len(records),'main_archive_sha256':sha(b),'filing_ledger_sequence_sha256':LEDGER_SHA,'global_held_accessions_unchanged':419,'selected_held_accessions':len(records),'not_in_this_sidecar':419-len(records),'skipped_asset_bound':skipped,'retained_asset_pins':[{'sha256':h,'bytes':p.stat().st_size} for h,p in assets.items()],'source_raw_total_bytes':sum(r['source_bytes'] for r in records),'table_counts':table_counts,'row_gate_counts':dict(totals),'metric_status_diagnostic_counts':dict(metrics),'strict_error_family_counts':dict(errors),'verified_source_reporting_period_counts':dict(periods),'select_issuer_exact_cusip_review_counts':query_examples,'sqlite_bytes':output.stat().st_size,'sqlite_sha256':pin_file(output),'readback_exact_all_ordered_source_rows':True,'integrity_and_foreign_keys':'pass','canonical_rows_added':0,'annual_rows_added':0,'records':sorted(records,key=lambda x:x['accession'])}
+    result={'scope':'Isolated source-review SQLite only. All existing accession and row admission holds preserved. Not canonical as-filed or annual data.','main_archive_git':archive_git,'prior_review_sha256':prior_review_sha,'prior_review_sha256s':prior_review_shas,'stream_original_bound_bytes':stream_max_original,'exact_baseline_hc_only':baseline_hc_only,'exact_held_accession':exact_held_accession,'previously_reviewed_accessions':len(attempted),'combined_distinct_reviewed_accessions':len(attempted)+len(records),'still_unreviewed_accessions':419-len(attempted)-len(records),'main_archive_sha256':sha(b),'filing_ledger_sequence_sha256':LEDGER_SHA,'global_held_accessions_unchanged':419,'selected_held_accessions':len(records),'not_in_this_sidecar':419-len(records),'skipped_asset_bound':skipped,'retained_asset_pins':[{'sha256':h,'bytes':p.stat().st_size} for h,p in assets.items()],'source_raw_total_bytes':sum(r['source_bytes'] for r in records),'table_counts':table_counts,'row_gate_counts':dict(totals),'metric_status_diagnostic_counts':dict(metrics),'strict_error_family_counts':dict(errors),'verified_source_reporting_period_counts':dict(periods),'select_issuer_exact_cusip_review_counts':query_examples,'sqlite_bytes':output.stat().st_size,'sqlite_sha256':pin_file(output),'readback_exact_all_ordered_source_rows':True,'integrity_and_foreign_keys':'pass','canonical_rows_added':0,'annual_rows_added':0,'records':sorted(records,key=lambda x:x['accession'])}
     receipt.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='records'},indent=2))
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--ledger',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--archive-git',default=ARCHIVE_GIT);p.add_argument('--prior-review',type=pathlib.Path);p.add_argument('--prior-review-sha');p.add_argument('--additional-review',action='append',type=pathlib.Path,default=[]);p.add_argument('--additional-review-sha',action='append',default=[]);p.add_argument('--stream-max-original-bytes',type=int);p.add_argument('--baseline-hc-only',action='store_true');a=p.parse_args();run(a.archive,a.ledger,a.asset,a.output,a.receipt,a.archive_git,a.prior_review,a.prior_review_sha,a.additional_review,a.additional_review_sha,a.stream_max_original_bytes,a.baseline_hc_only)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--ledger',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--archive-git',default=ARCHIVE_GIT);p.add_argument('--prior-review',type=pathlib.Path);p.add_argument('--prior-review-sha');p.add_argument('--additional-review',action='append',type=pathlib.Path,default=[]);p.add_argument('--additional-review-sha',action='append',default=[]);p.add_argument('--stream-max-original-bytes',type=int);p.add_argument('--baseline-hc-only',action='store_true');p.add_argument('--exact-held-accession');a=p.parse_args();run(a.archive,a.ledger,a.asset,a.output,a.receipt,a.archive_git,a.prior_review,a.prior_review_sha,a.additional_review,a.additional_review_sha,a.stream_max_original_bytes,a.baseline_hc_only,a.exact_held_accession)

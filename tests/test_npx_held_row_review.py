@@ -11,9 +11,25 @@ class HeldReviewTest(unittest.TestCase):
         self.assertEqual((fields['sharesVoted'],splits[0]['sharesVoted'],gate,metric),('10','9','strict_row_rejected','numeric_mismatch'))
         self.assertIn('source row 13',error)
         self.assertEqual(r.row_review(self.node('10'),14)[2:],('strict_row_pass',None,'reconciled'))
+    def test_literal_source_precision_conflict_stays_held(self):
+        # SEC accession 0000053417-26-000054, rows 155 and 317.
+        for ordinal,total,split in [(155,'248824.33','248824.33000000002'),(317,'98831.21','98831.20999999999')]:
+            node=self.node(split)
+            node.find('sharesVoted').text=total
+            fields,splits,gate,error,metric=r.row_review(node,ordinal)
+            self.assertEqual((fields['sharesVoted'],splits[0]['sharesVoted'],gate,metric),(total,split,'strict_row_rejected','numeric_mismatch'))
+            self.assertIn(f'source row {ordinal}, reported {total}, split sum {split}',error)
     def test_invalid_required_field_and_direction_no_inference(self):
         self.assertEqual(r.row_review(self.node('10',''),2)[2],'strict_row_rejected')
         self.assertEqual(r.row_review(self.node('10',direction='NOT VOTED'),3)[2:],('strict_row_pass',None,'unresolved_direction'))
+    def test_take_no_action_positive_voted_quantity_is_not_non_vote(self):
+        # SEC accession 0001193125-26-373508 literal direction has positive voted amounts.
+        fields,splits,gate,error,metric=r.row_review(self.node('10',direction='TAKE NO ACTION'),16)
+        self.assertEqual((fields['sharesVoted'],splits[0]['howVoted'],gate,error,metric),
+                         ('10','TAKE NO ACTION','strict_row_pass',None,'unresolved_direction'))
+        from npx_voting import vote_metrics
+        m=vote_metrics('10','0',splits)
+        self.assertEqual((m['trusted_voted'],m['explicit_no_vote'],m['unresolved_direction_shares']),(None,0,'10'))
     def test_placeholder_kept_by_source_ordinal(self):
         self.assertEqual(r.row_review(ET.fromstring('<proxyTable><issuerName>NONE</issuerName><voteDescription>NONE</voteDescription></proxyTable>'),5)[2],'placeholder')
     def fixture(self):

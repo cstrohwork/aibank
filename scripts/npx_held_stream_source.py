@@ -17,12 +17,19 @@ HC_RAW_BYTES=67_055_596
 HC_ASSET_SHA='016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa'
 def baseline_hc_source(record):
     return (record.get('accession'),record.get('sha256'),record.get('raw_bytes'),record.get('release_asset_sha256'))==(HC_ACCESSION,HC_RAW_SHA,HC_RAW_BYTES,HC_ASSET_SHA)
-def original_bound_allowed(record,limit):
+# Exact retained held-original resource exceptions, independent readback required.
+# These do not change generic bounds, the canonical parser, or admission gates.
+EXACT_HELD_PINS={'0001206774-26-000412': ('0b3bbebbed1d6d327271c64e6f5511d8259642ff9fa4c04551c7d30d791c79b0', 39951319, 'ddef1b1b94109e095da9d97966795a25dc8e4fa1af393549a3e4cb011166cfaf'), '0001193125-26-373508': ('d1b516326f354ce40e8b5130f4a1ebc0756137d4488fe22ff280f4e8238948f9', 43958243, '2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763'), '0001344676-26-000010': ('a2ebba10ab6416c1a31b98d7dbf181907b08d0b31ed13803d80ef26ea9024888', 48094515, '47f2f9a4c311c61cc18bb3cd6941f556a3ee9b20d4e1819482346a51fc5a4c6a')}
+def exact_held_source(record,accession):
+    return accession in EXACT_HELD_PINS and record.get('accession')==accession and (record.get('sha256'),record.get('raw_bytes'),record.get('release_asset_sha256'))==EXACT_HELD_PINS[accession]
+def original_bound_allowed(record,limit,exact_held_accession=None):
+    if exact_held_accession is not None:
+        return exact_held_source(record,exact_held_accession) and limit==record['raw_bytes'] and MAX_STREAM_ORIGINAL<limit<=60_000_000
     return (0<limit<=MAX_STREAM_ORIGINAL or (limit==HC_RAW_BYTES and baseline_hc_source(record))) and 0<record['raw_bytes']<=limit
 def tag(node):return node.tag.rsplit('}',1)[-1]
 @contextlib.contextmanager
-def verified_original(t,record,limit,directory):
-    if not original_bound_allowed(record,limit):
+def verified_original(t,record,limit,directory,exact_held_accession=None):
+    if not original_bound_allowed(record,limit,exact_held_accession):
         raise ValueError('stream original bound')
     members=[m for m in t.getmembers() if m.name.endswith(record['raw_file'])]
     if len(members)!=1 or not members[0].isfile() or members[0].size!=record['archive_bytes']:

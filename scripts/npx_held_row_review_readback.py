@@ -60,6 +60,8 @@ def independently_check_identity(raw,roots,source,rec):
     witness={'sec_header_cik':header,'cover_cik_as_filed':cik,'archive_cik':source['cik'],'leading_zero_normalized':header!=cik}
     assert witness==rec['source_identity_witness']
     return witness
+# Independent fixed pins, no import from writer or canonical parser.
+EXACT_HELD_PINS={'0001206774-26-000412': ('0b3bbebbed1d6d327271c64e6f5511d8259642ff9fa4c04551c7d30d791c79b0', 39951319, 'ddef1b1b94109e095da9d97966795a25dc8e4fa1af393549a3e4cb011166cfaf'), '0001193125-26-373508': ('d1b516326f354ce40e8b5130f4a1ebc0756137d4488fe22ff280f4e8238948f9', 43958243, '2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763'), '0001344676-26-000010': ('a2ebba10ab6416c1a31b98d7dbf181907b08d0b31ed13803d80ef26ea9024888', 48094515, '47f2f9a4c311c61cc18bb3cd6941f556a3ee9b20d4e1819482346a51fc5a4c6a')}
 def run(archive,receipt,db_path,asset_paths,output):
     if not __debug__:raise RuntimeError('assertions required')
     p=json.loads(receipt.read_bytes());archive_bytes=archive.read_bytes();assert sha(archive_bytes)==p['main_archive_sha256'];state=json.loads(gzip.decompress(archive_bytes));assert fsha(db_path)==p['sqlite_sha256'] and db_path.stat().st_size==p['sqlite_bytes']
@@ -77,6 +79,11 @@ def run(archive,receipt,db_path,asset_paths,output):
                 if p.get('exact_baseline_hc_only'):
                     assert p['selected_held_accessions']==len(p['records'])==1
                     assert (a,source['sha256'],source['raw_bytes'],h,limit)==('0001104659-26-102416','486e0ecb329c69777104adb3ee29671319138f53bb1fe15dc25623b816dbe086',67_055_596,'016195bf11da34c98bcf9ebbe16d28741ddcbaefc4f13987cba7a99a4af3f4aa',67_055_596)
+                elif p.get('exact_held_accession') is not None:
+                    assert p['selected_held_accessions']==len(p['records'])==1 and len(assets)==1
+                    assert a==p['exact_held_accession'] and a in EXACT_HELD_PINS
+                    assert (source['sha256'],source['raw_bytes'],h)==EXACT_HELD_PINS[a] and limit==source['raw_bytes']
+                    assert 25_000_000<limit<=60_000_000
                 else:assert 0<source['raw_bytes']<=limit<=25_000_000
                 with t.extractfile(m[0]) as f,gzip.GzipFile(fileobj=f) as z:raw=z.read(limit+1)
                 assert sha(raw)==source['sha256']==rec['source_sha256'] and len(raw)==source['raw_bytes']==rec['source_bytes'];source_sizes+=len(raw)

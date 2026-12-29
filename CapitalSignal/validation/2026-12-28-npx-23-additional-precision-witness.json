@@ -1,0 +1,62 @@
+{
+  "scope": "Exact literal source precision conflict, not parser binary floating-point arithmetic. Do not round or infer participation. No admission.",
+  "accession": "0000053417-26-000054",
+  "source": "https://www.sec.gov/Archives/edgar/data/53417/0000053417-26-000054.txt",
+  "source_sha256": "6be2c251c548bedfae12854193b0a189d5cfc032a2adeb11b46612176b64c0ed",
+  "asset_sha256": "8a0e629d86d7a8fca1a700692d4e0a776bd98e4eaae35c05c450957923d589c2",
+  "review_sha256": "55370b361a9afd6555afff6499be94d693a79c21f35e25a732219ebfbb7bf060",
+  "independent_sha256": "8dae9b6ada55070226fc5056e45b2a41855240caedf51dda09329bd9d7bf0e5d",
+  "sqlite_sha256": "a6e44f0d79d7f14290ae3e954be777017a6188b7c760f0536234c0d605e7f911",
+  "witnesses": [
+    {
+      "source_ordinal": 155,
+      "issuer": "Devon Energy Corporation",
+      "cusip": "25179M103",
+      "raw_fields": {
+        "cusip": "25179M103",
+        "issuerName": "Devon Energy Corporation",
+        "meetingDate": "06/30/2026",
+        "sharesOnLoan": "0.0",
+        "sharesVoted": "248824.33",
+        "voteDescription": "Advisory Vote to Approve Executive Compensation.",
+        "voteSource": "ISSUER"
+      },
+      "split_fields": [
+        {
+          "howVoted": "FOR",
+          "managementRecommendation": "FOR",
+          "sharesVoted": "248824.33000000002"
+        }
+      ],
+      "exact_delta_split_minus_total": "2E-11",
+      "admission": 0,
+      "row_gate": "strict_row_rejected",
+      "source_subtree_sha256": "65eb2eba262cfd4f4438822b79e5221a7ce075a0afffa5d0b26bde505481c793"
+    },
+    {
+      "source_ordinal": 317,
+      "issuer": "MasTec, Inc.",
+      "cusip": "576323109",
+      "raw_fields": {
+        "cusip": "576323109",
+        "issuerName": "MasTec, Inc.",
+        "meetingDate": "05/21/2026",
+        "sharesOnLoan": "0.0",
+        "sharesVoted": "98831.21",
+        "voteDescription": "Approval of a non-binding advisory resolution regarding the compensation of our named executive officers.",
+        "voteSource": "ISSUER"
+      },
+      "split_fields": [
+        {
+          "howVoted": "FOR",
+          "managementRecommendation": "FOR",
+          "sharesVoted": "98831.20999999999"
+        }
+      ],
+      "exact_delta_split_minus_total": "-1E-11",
+      "admission": 0,
+      "row_gate": "strict_row_rejected",
+      "source_subtree_sha256": "e973f23db221a1dc72f7141b5c6c6e4b78a9d9dcc6fcbdee8b4d1d31f317bf80"
+    }
+  ]
+}

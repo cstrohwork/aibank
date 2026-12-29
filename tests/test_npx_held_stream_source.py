@@ -25,6 +25,17 @@ class StreamSourceTest(unittest.TestCase):
             self.assertFalse(s.original_bound_allowed(wrong,s.HC_RAW_BYTES))
         self.assertFalse(s.original_bound_allowed(record,s.HC_RAW_BYTES+1))
         self.assertFalse(s.original_bound_allowed(record,s.MAX_STREAM_ORIGINAL))
+    def test_specific_large_pin_requires_explicit_singleton_and_all_identity_fields(self):
+        for a,(sha,n,asset) in s.EXACT_HELD_PINS.items():
+            rec={'accession':a,'sha256':sha,'raw_bytes':n,'release_asset_sha256':asset}
+            self.assertTrue(s.original_bound_allowed(rec,n,a))
+            self.assertFalse(s.original_bound_allowed(rec,n))
+            self.assertFalse(s.original_bound_allowed(rec,n+1,a))
+            self.assertFalse(s.original_bound_allowed(rec,n,'other'))
+            for k in rec:
+                bad=rec.copy();bad[k]=1 if k=='raw_bytes' else 'other'
+                self.assertFalse(s.original_bound_allowed(bad,n,a))
+        self.assertFalse(s.original_bound_allowed({'raw_bytes':1},60_000_000,'other'))
     def test_exact_small_tree_parity(self):
         raw,rec=fixture_module.HeldReviewTest().fixture()
         raw=raw.replace(b'</proxyVoteTable>',ET.tostring(fixture_module.HeldReviewTest().node('10'))+b'</proxyVoteTable>')

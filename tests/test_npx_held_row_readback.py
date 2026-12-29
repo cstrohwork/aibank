@@ -8,6 +8,12 @@ class IndependentRowWitness(unittest.TestCase):
         g,e,k,m,*_=strict_row_witness(f,[{'sharesVoted':'9'}],1)
         self.assertEqual((g,k,m),('strict_row_rejected','numeric',True))
         self.assertIn('source row 1, reported 10, split sum 9',e)
+    def test_literal_source_precision_conflict(self):
+        for ordinal,total,split in [(155,'248824.33','248824.33000000002'),(317,'98831.21','98831.20999999999')]:
+            f={'issuerName':'Issuer','voteDescription':'Item','meetingDate':'06/30/2026','sharesVoted':total}
+            g,e,k,m,*_=strict_row_witness(f,[{'sharesVoted':split}],ordinal)
+            self.assertEqual((g,k,m),('strict_row_rejected','numeric',True))
+            self.assertIn(f'source row {ordinal}, reported {total}, split sum {split}',e)
     def test_field_before_numeric_and_no_inference(self):
         f={'issuerName':'Issuer','voteDescription':'Item','meetingDate':'17/06/2026','sharesVoted':'10'}
         self.assertEqual(strict_row_witness(f,[{'sharesVoted':'9'}],2)[:4],('strict_row_rejected','proposal 2 lacks issuer, description or valid date','field',True))
