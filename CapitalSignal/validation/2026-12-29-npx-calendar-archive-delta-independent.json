@@ -1,0 +1,53 @@
+{
+  "readback": "independent actual archive bytes, root/directory/pack and private archive-only SQL sidecar",
+  "root_sha256": "9c144dc9f56ca90c8d3e90124cea0d4ead66acf6a41899f73f877f4d85b993ed",
+  "dir_sha256": "d41a95cdd8477e4b4338828d5d9afe6485ae641de6dea6141eeda6244062f6d9",
+  "pack_sha256": "e49731ccdc0eef2470f7555eccfa558dba5fce489dc093247e2d5b5a3177aa13",
+  "directory_frames": 256,
+  "data_frames": 11250,
+  "ledger_rows": 12306,
+  "ledger_sha256": "a757e05fda37863f9e53919f848c05004d0fdfd22d6426eab4957f075882bb60",
+  "current_archive_git": "01cd24962a8a2e2d9a2c5275b5a310e8e02b1c43",
+  "current_archive_sha256": "09e6433a458098ec8e40213ed67d7b54b576e64eb60f8b6e65d1e11b99fc936f",
+  "current_archive_bytes": 17658953,
+  "current_archive_index_objects": 196981,
+  "prior_archive_git": "52efb77eac8a0b29ef667b27a44aa8173ce9d4fd",
+  "prior_archive_sha256": "629689e7d581f73feaa47993113cfc873eed5a37d27fa5cd49441531290d2362",
+  "all_previous_shared_objects_exact": 12276,
+  "new_shared": 4,
+  "new_shared_accessions": [
+    "0001135428-26-000240",
+    "0001135428-26-000242",
+    "0001135428-26-000244",
+    "0001135428-26-000246"
+  ],
+  "current_shared": 12280,
+  "current_known": 12310,
+  "isolated_only": 30,
+  "prior_loaded": 11887,
+  "prior_held": 419,
+  "new_archive_only": 4,
+  "current_unloaded": 423,
+  "prior_as_filed": 20762267,
+  "prior_annual_gated": 8056120,
+  "affected_cik": "cik:0001593547",
+  "affected_prior_accessions": 21,
+  "affected_prior_as_filed": 65824,
+  "affected_prior_annual_gated": 0,
+  "sql_sha256": "7525523ac3d5e154aecc242e9fc7360a851d4cc7a25149948bb4cfbba9c81690",
+  "sql_bytes": 40960,
+  "sql_exact_rows": 4,
+  "integrity_check": "ok",
+  "foreign_key_check": [],
+  "query_plan": [
+    [
+      3,
+      0,
+      50,
+      "SEARCH pending_archive_only USING INDEX pending_by_filer_date (filer=? AND filing_date>?)"
+    ]
+  ],
+  "new_raw_originals_replayed": 0,
+  "new_annual_admissions": 0,
+  "release_candidate_modified": false
+}
