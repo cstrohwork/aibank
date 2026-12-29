@@ -1,0 +1,74 @@
+{
+  "archive_shard_sha256": "8e403f57947d9987cee7889d103adf2abfcf2c611dba4cb837278d97aa408331",
+  "cache_directory": "CapitalSignal/data/fundamentals/companyfacts",
+  "canonical_admitted": 0,
+  "catalog": {
+    "basis": "As filed Q3 FY2026 vs FY2025. Issuer-specific reported revenue tags, no peer harmonization. No synthetic gross profit, market data or forecast inputs.",
+    "change": "10000 * (current margin - prior margin), equal days only.",
+    "growth": "Current / prior - 1. Same displayed role and equal duration in one filing. No growth across sign change or nonpositive base.",
+    "margin": "Signed displayed profit / same-period consolidated revenue, positive denominator."
+  },
+  "held": 29,
+  "hold_reasons": {
+    "gross_profit_not_reported_in_statement_or_cache": 16,
+    "negative_base": 8,
+    "unequal_fiscal_duration_days": 5
+  },
+  "lease": [
+    8200326111,
+    8200326431,
+    8200326737
+  ],
+  "metric_slots": 108,
+  "numeric": 79,
+  "observation_holds": 8,
+  "observation_slots": 72,
+  "original_documents": 6,
+  "original_occurrences": 108,
+  "original_verified": 64,
+  "panels": [
+    {
+      "bytes": 61111,
+      "git_blob": "94d4cfbe9557ddd1f4ddf1fc1951ea51ba1fb562",
+      "path": "2026-12-29-us-q3-scope62-0000008063.json",
+      "sha256": "64a26cc443f6a02ad0fdafe6b8c5ef260866a7ddcf255d46d305a4dc3fa7cdca"
+    },
+    {
+      "bytes": 64282,
+      "git_blob": "c57697985c396d463b3cb19c606877ad5e76a47b",
+      "path": "2026-12-29-us-q3-scope62-0001034760.json",
+      "sha256": "c6fb7d324119ed45ac4899b91e06a7eb56b13d279f8d69b9c1a55ac8cf578176"
+    },
+    {
+      "bytes": 54540,
+      "git_blob": "cd19c76515cd3daf891f475c59ff0af90486fe44",
+      "path": "2026-12-29-us-q3-scope62-0001041024.json",
+      "sha256": "b60e3a999ed63fd0e7eda0a3355b55d4dc05a6f6f740315fe63693d8a9b47963"
+    },
+    {
+      "bytes": 42696,
+      "git_blob": "8f768b9c555cd7c8304e4c85e66c6da28dd19881",
+      "path": "2026-12-29-us-q3-scope62-0001706946.json",
+      "sha256": "2331c0017330e2d101af606e56ca708601264df3846a56a8479359ad8a45ddbf"
+    },
+    {
+      "bytes": 46544,
+      "git_blob": "7ed4b8470f50f1c1c8b6adca5b165b306677a989",
+      "path": "2026-12-29-us-q3-scope62-0001769628.json",
+      "sha256": "45e7e773a4225ca44288bcc3f587e3cbd7955ed6b665d5b13b8352c02e75bb93"
+    },
+    {
+      "bytes": 56869,
+      "git_blob": "e4f1814f970a6e94b366b6a874ee2062b37b002e",
+      "path": "2026-12-29-us-q3-scope62-0001899287.json",
+      "sha256": "d06196efeac4a5469afe0acd8d7b770c1c4bdcf678f7d0ae349992812b95501d"
+    }
+  ],
+  "parent": "06850461520d214d7e8bc13b37c1f1743396f103",
+  "production_rows": 0,
+  "retained_asset": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-8e403f57947d9987cee7889d.tar",
+  "schema_version": 1,
+  "source_cache_commit": "b5aa034a0e43e9f62674398c3180caf6a04d72ae",
+  "source_cache_tree": "b5457adbec3a48f4549bc3f2c39a6ebd20a67135",
+  "version": "cs227-q3-62.1.0"
+}
