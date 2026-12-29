@@ -1,0 +1,47 @@
+name: Verify separate US ownership databases
+on:
+  push:
+    branches: [ops/us-ownership-index-20261229]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [firm, fund]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/index_us_ownership_snapshot.py
+            /tests/test_us_ownership_snapshot.py
+            /CapitalSignal/data/ownership_market/manifest.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check isolation and index one published domain
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p test_us_ownership_snapshot.py
+          python -m pip install --only-binary=:all: --retries 2 duckdb==1.4.3
+          tag=$(jq -er .tag CapitalSignal/data/ownership_market/manifest.json)
+          [[ "$tag" =~ ^ownership-market-[0-9]{8}-[a-f0-9]{16}$ ]]
+          file="ownership-$DOMAIN.parquet"
+          curl --fail --location --retry 3 --max-time 240 --proto '=https' -o "$file" "https://github.com/cstrohwork/aibank/releases/download/$tag/$file"
+          python scripts/index_us_ownership_snapshot.py "$DOMAIN"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: us-${{ matrix.domain }}-candidate-${{ github.run_attempt }}
+          path: |
+            ${{ matrix.domain }}/${{ matrix.domain }}.sqlite
+            ${{ matrix.domain }}/receipt.json
+          if-no-files-found: error
+          retention-days: 5
