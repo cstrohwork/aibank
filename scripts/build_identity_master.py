@@ -38,6 +38,17 @@ def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def ordered_filing_dates(report_date, filing_date):
+    dates = (report_date, filing_date)
+    if not all(isinstance(day, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day) for day in dates):
+        return False
+    try:
+        report, filing = (dt.date.fromisoformat(day) for day in dates)
+    except ValueError:
+        return False
+    return report <= filing
+
+
 def explicit_standalone_observation(row, document, registrant, data_root):
     """Check the explicit N/A claim against its accession-scoped retained filing."""
     accession = row.get('accession')
@@ -50,8 +61,10 @@ def explicit_standalone_observation(row, document, registrant, data_root):
         return False
     basis = 'explicit_not_applicable_series'
     if not (
-        row.get('fund_id') == 'CIK' + cik
-        and all(row.get(field) for field in ('filing_date', 'report_date'))
+        row.get('identity_basis') == basis
+        and not row.get('series_id')
+        and row.get('fund_id') == 'CIK' + cik
+        and ordered_filing_dates(row.get('report_date'), row.get('filing_date'))
         and all(document.get(field) == row.get(field)
                 for field in ('accession', 'fund_id', 'filing_date', 'report_date', 'source'))
         and cik_id(document.get('registrant_cik')) == registrant
@@ -73,7 +86,7 @@ def explicit_standalone_observation(row, document, registrant, data_root):
         reference.get(field) == document.get(field) for field in (
             'accession', 'form', 'fund_id', 'filing_date', 'report_date', 'source',
             'registrant_cik', 'identity_registrant_cik', 'identity_basis',
-            'series_id', 'series_name_reported', 'series_lei_reported',
+            'series_id', 'series_name_reported', 'series_lei_reported', 'fund_name', 'registrant_name',
         )
     )
 
@@ -132,17 +145,21 @@ def build(data_root):
         for row in index.get(key,[]):
             date=row.get('report_date'); source=row.get('source') or folder+'/'+str(row.get('file',''))
             eid=cik_id(row.get('manager_cik') if folder=='13f' else row.get('registrant_cik'))
-            entity(eid,'13f_manager' if folder=='13f' else 'fund_registrant',row.get('manager_name') if folder=='13f' else row.get('registrant_name'),date,source)
             filename=row.get('file')
             path=data_root/folder/filename if filename else None
             cached=path is not None and path.is_file()
             document=read(path,{}) if cached else {}
-            if folder=='funds':
-                series=row.get('series_id')
-                if row.get('identity_basis') == 'explicit_not_applicable_series':
+            if folder == '13f':
+                entity(eid, '13f_manager', row.get('manager_name'), date, source)
+            else:
+                series = row.get('series_id')
+                basis = 'explicit_not_applicable_series'
+                explicit = basis in (row.get('identity_basis'), document.get('identity_basis'))
+                if explicit:
                     fid = None
-                    if not series and explicit_standalone_observation(row, document, eid, data_root):
+                    if explicit_standalone_observation(row, document, eid, data_root):
                         fid = 'fund:registrant:' + eid[4:]
+                        entity(eid, 'fund_registrant', document.get('registrant_name'), date, source)
                 elif series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
                 elif (re.fullmatch(r'LEI[A-Z0-9]{20}',str(row.get('fund_id') or ''))
                       and row.get('identity_basis')=='sec_series_lei_without_series_id'
@@ -159,8 +176,11 @@ def build(data_root):
                     fid='fund:registrant:'+eid[4:]
                 else:
                     fid=None
+                if not explicit:
+                    entity(eid, 'fund_registrant', row.get('registrant_name'), date, source)
                 if fid:
-                    entity(fid,'fund',row.get('fund_name'),date,source)
+                    fund_name = document.get('fund_name') if explicit else row.get('fund_name')
+                    entity(fid,'fund',fund_name,date,source)
                     if eid: relation(fid,eid,'registered_under',date,source)
                 else:
                     quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1

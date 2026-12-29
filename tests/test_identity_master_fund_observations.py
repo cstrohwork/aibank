@@ -106,3 +106,37 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
         result = self.project({**self.document, "source": source}, row={**self.row, "source": source},
                               archive_overrides={"source": source})
         self.assertEqual(len(result["relationships"]), 1)
+
+    def test_selected_no_series_claim_prevents_alternate_index_routing(self):
+        for changes in (
+            {"identity_basis": "matching_registrant_series_lei_and_name"},
+            {"identity_basis": "sec_series_id", "series_id": "S999999999", "fund_id": "S999999999"},
+        ):
+            with self.subTest(changes=changes):
+                result = self.project(self.document, row={**self.row, **changes})
+                self.assertEqual(result["relationships"], [])
+                self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_index_aliases_cannot_become_source_linked_names(self):
+        names = {"fund_name": "Original fund name", "registrant_name": "Original legal registrant"}
+        result = self.project({**self.document, **names},
+                              row={**self.row, "fund_name": "Invented fund", "registrant_name": "Invented registrant"},
+                              archive_overrides=names)
+        self.assertEqual(len(result["relationships"]), 1)
+        self.assertEqual({name for item in result["entities"] for name in item["names"]}, set(names.values()))
+        altered_selected = {**self.document, **names, "fund_name": "Invented fund"}
+        self.assertFalse(self.project(altered_selected, archive_overrides=names)["relationships"])
+
+    def test_coherent_but_invalid_dates_cannot_create_an_observation(self):
+        for report, filing in (
+            ("2026-12-31", "2026-10-30"),
+            ("invalid", "not-a-date"),
+            ("2026-02-30", "2026-10-30"),
+            ("20260930", "2026-10-30"),
+            ("2026-09-30", "2026-W44-5"),
+        ):
+            with self.subTest(report=report, filing=filing):
+                dates = {"report_date": report, "filing_date": filing}
+                result = self.project({**self.document, **dates}, row={**self.row, **dates}, archive_overrides=dates)
+                self.assertEqual(result["relationships"], [])
+                self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
