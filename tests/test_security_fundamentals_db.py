@@ -25,6 +25,73 @@ class FundamentalsDatabaseTests(unittest.TestCase):
 
 
 
+    def test_reviewed_annual_scope_holds_preserve_source_and_block_fallback(self):
+        """Exact incumbent exceptions, as-of behavior and dependent nulls."""
+        import datetime as dt
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = sf._REVIEWED_ANNUAL_SCOPE_HOLDS
+        self.assertEqual(len(holds), 15)
+        self.assertEqual(sum(k[1] == 'net_income' for k in holds), 10)
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        for key, reason in holds.items():
+            p = dict(zip(fields, key))
+            cik, metric, end, filed = (p[n] for n in
+                                       ('cik', 'metric', 'end_date', 'filed'))
+            with self.subTest(cik=cik, metric=metric, end=end):
+                self.db.execute('DELETE FROM fact')
+                self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                                (cik, 'fixture', 'fixture:source', filed, 'fixture'))
+                previous = (dt.date.fromisoformat(filed) - dt.timedelta(days=1)).isoformat()
+                earlier = dict(p, filed=previous, accession='fixture-earlier',
+                               form='10-K', value=p['value'] + 1)
+                insert(earlier)
+                insert(p)
+                # Add matching period revenue or CFO so the dependent ratio/FCF
+                # would be available if the held observation leaked through.
+                other = dict(p, metric='revenue' if metric == 'net_income'
+                             else 'operating_cash_flow',
+                             tag='RevenueFromContractWithCustomerExcludingAssessedTax'
+                             if metric == 'net_income'
+                             else 'NetCashProvidedByUsedInOperatingActivities',
+                             value=1000000000, form='10-K',
+                             accession='fixture-other')
+                insert(other)
+                self.assertEqual(sf.reviewed_annual_scope_hold(p), reason)
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, value=p['value'] + 1)))
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, accession='unreviewed')))
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, cik='0001045810')))
+                self.assertEqual(sf.history(self.db, cik, metric, 'annual', previous,
+                                            period_end=end)[0]['value'], earlier['value'])
+                ambiguous = set()
+                self.assertEqual(sf.history(self.db, cik, metric, 'annual', filed,
+                                            period_end=end, ambiguous=ambiguous), [])
+                self.assertEqual(ambiguous, {end})
+                view = sf.normalized_statements(self.db, cik, 'annual', filed, end)
+                row = next(row for table in view['statements'].values()
+                           for row in table if row['metric'] == metric)
+                self.assertIsNone(row['observation'])
+                self.assertEqual(row['status'], 'unavailable')
+                summary = sf.metrics(self.db, cik, 'annual', filed, end)
+                self.assertIsNone(summary['facts'][metric])
+                self.assertIsNone(summary['observations'][metric])
+                self.assertIsNone(summary['derived']['net_margin' if metric == 'net_income'
+                                                     else 'free_cash_flow'])
+                if metric == 'capital_expenditure':
+                    history = sf.cash_flow_history(self.db, cik, metric, 'annual', filed)
+                    self.assertIsNone(next(row for row in history
+                                           if row['end_date'] == end)['observation'])
+                self.assertEqual(self.db.execute('SELECT count(*) FROM fact').fetchone()[0], 3)
+                self.assertEqual(self.db.execute(
+                    'SELECT value FROM fact WHERE cik=? AND metric=? AND accession=?',
+                    (cik, metric, p['accession'])).fetchone()[0], p['value'])
+
     def test_reviewed_annual_cash_flow_rows(self):
         import datetime as dt
         source = ROOT / 'CapitalSignal/data/fundamentals'

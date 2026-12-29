@@ -464,6 +464,48 @@ UNITS = {**dict.fromkeys(SHARE_UNITS, 'shares'), **dict.fromkeys(PER_SHARE_UNITS
 FORMATS = {'annual': (330, 400), 'quarterly': (65, 110)}
 
 
+# Reviewed annual source-scope exceptions (not source deletion or replacement).
+# Evidence: #84 comments 8173394037 and 8174617977; incumbent generation
+# f0b651cded9cfd0c868f228c049a2317175138fa8bce142be1aca851c64cf69f.
+# TRN and KNTK proxy values are consolidated/other-class or predecessor
+# earnings, not the parent-attributable series. TRN PP&E spending excludes
+# separately reported lease-fleet investment; it cannot represent generic capex.
+# The review is exact to CIK, metric, taxonomy, tag, unit, period, filing,
+# accession, form and value. Do not extend this to other issuers or periods.
+_REVIEWED_ANNUAL_SCOPE_HOLDS = {}
+for _cik, _accession, _filed, _values in (
+    ('0000099780', '0000099780-26-000024', '2026-04-09',
+     (181800000, 72900000, 126600000, 157100000, 277300000)),
+    ('0001692787', '0001692787-26-000086', '2026-04-08',
+     (99221000, 250721000, 386452000, 244233000, 525928000)),
+):
+    for _year, _value in zip(range(2021, 2026), _values):
+        _REVIEWED_ANNUAL_SCOPE_HOLDS[(
+            _cik, 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+            f'{_year}-01-01', f'{_year}-12-31', _filed, _accession,
+            'DEF 14A', _value)] = 'reviewed_parent_income_scope_conflict'
+for _year, _filed, _accession, _value in (
+    (2021, '2024-02-22', '0000099780-24-000017', 23600000),
+    (2022, '2025-02-20', '0000099780-25-000015', 38000000),
+    (2023, '2026-02-19', '0000099780-26-000014', 41300000),
+    (2024, '2026-02-19', '0000099780-26-000014', 53800000),
+    (2025, '2026-02-19', '0000099780-26-000014', 45600000),
+):
+    _REVIEWED_ANNUAL_SCOPE_HOLDS[(
+        '0000099780', 'capital_expenditure', 'us-gaap',
+        'PaymentsToAcquirePropertyPlantAndEquipment', 'USD',
+        f'{_year}-01-01', f'{_year}-12-31', _filed, _accession, '10-K',
+        _value)] = 'reviewed_incomplete_total_capex_scope'
+
+
+def reviewed_annual_scope_hold(point):
+    """Return the source-specific hold reason; leave the immutable fact intact."""
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return _REVIEWED_ANNUAL_SCOPE_HOLDS.get(key)
+
+
 def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None, ambiguous=None):
     """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
@@ -521,6 +563,12 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
         # values or taxonomies within the preferred concept are not.
         if (len({p['accession'] for p in candidates}) != 1 or
                 len({(p['taxonomy'], p['tag'], p['value']) for p in preferred}) != 1):
+            ambiguous.add(key[1])
+            continue
+        # Keep a reviewed conflicting latest period unavailable. Filtering the
+        # raw row before choosing its vintage would silently resurrect an older
+        # value; marking the period blocks filed-row fallback and derived ratios.
+        if frequency == 'annual' and any(reviewed_annual_scope_hold(p) for p in preferred):
             ambiguous.add(key[1])
             continue
         chosen[key] = min(preferred, key=lambda p: (p['frame'], p['form']))
