@@ -1,0 +1,44 @@
+{
+  "scope": "Exact disposable current Worker, synthetic signed JWT and local process timing only; NOT hosted auth, WAN, Cloudflare CPU or quota.",
+  "assets": 45,
+  "full_asset_sha256_matches": 45,
+  "first_and_last_byte_matches": 90,
+  "asset_denials": 135,
+  "invalid_range_denials": 225,
+  "other_negative_cases": 15,
+  "disabled_routes": 2,
+  "legacy_root_byte_identical": true,
+  "positive_range_requests": 150,
+  "requests": 530,
+  "response_bytes": 1020947,
+  "data_origin_requests": 0,
+  "synthetic_certificate_reads": 383,
+  "issuer_witnesses": {
+    "NVDA": {
+      "ordinal": 183,
+      "voted": 15715.048,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt"
+    },
+    "KDP": {
+      "ordinal": 175,
+      "voted": 100,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt"
+    }
+  },
+  "exported_rows": 205,
+  "filings": 1,
+  "topics": 187,
+  "unknown_eligibility_rows": 205,
+  "local_range_wall_ms": {
+    "p50": 2.185946999999942,
+    "p95": 5.734982000000059,
+    "max": 11.727313999999978
+  },
+  "local_range_process_cpu_ms": {
+    "p50": 1.347,
+    "p95": 5.626,
+    "max": 12.208
+  },
+  "hosted_acceptance": false,
+  "canonical_admission": false
+}
