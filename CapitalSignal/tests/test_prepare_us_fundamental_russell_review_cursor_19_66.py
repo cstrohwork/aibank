@@ -1,0 +1,73 @@
+"""Regression cases for the isolated next-cursor source preparation."""
+import copy
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+import prepare_us_fundamental_russell_review_cursor_19_66 as p
+
+def unit(cik, count=1, held=0, both=True):
+    return {"cik":cik, "counts":{"candidate":count,"review_hold":held},
+            "equity_screen_status":{"annual":"within_screen_not_scope_approval",
+                                    "quarterly":"within_screen_not_scope_approval" if both else "hold"}}
+
+def metric(name, period="ttm", status="available", value=0):
+    return {"metric":name,"period_type":period,"status":status,"value":value,
+            "unit":"USD","basis":["original"],"method":"bridge",
+            "start_date":"2025-10-01","end_date":"2026-09-30","input_ids":["proof"]}
+
+class ReviewCursorTest(unittest.TestCase):
+    def test_disjoint_order_and_screen(self):
+        rows=[unit("A",100),unit("B",12,1),unit("C",3),unit("D",4,both=False),
+              unit("E",0),unit("F",9),unit("G",9)]
+        self.assertEqual([x["cik"] for x in p.choose(rows,{"A"})],["F","G","C","B"])
+
+    def test_quarter_review_blocks_direct_and_fcf_even_zero(self):
+        rows=[metric("operating_cash_flow"),metric("free_cash_flow"),metric("revenue"),
+              metric("operating_cash_flow",period="annual")]
+        u={"periods":{"quarterly":{"dispositions":[
+            {"metric":"operating_cash_flow","disposition":"review_hold","reason":"mixed_ytd_vintages"}]}}}
+        old=copy.deepcopy(rows)
+        self.assertEqual(p.review_gate(rows,u),2)
+        for r in rows[:2]:
+            self.assertIsNone(r["value"])
+            self.assertEqual(r["status"],"quarterly_statement_review_hold")
+            self.assertEqual(r["input_ids"],["proof"])
+            self.assertIn("operating_cash_flow:mixed_ytd_vintages",r["basis"])
+        self.assertEqual(rows[2:],old[2:])
+
+    def test_existing_hold_preserved_and_capex_gate(self):
+        rows=[metric("free_cash_flow",status="fcf_component_held",value=None),
+              metric("free_cash_flow"),metric("operating_cash_flow")]
+        u={"periods":{"quarterly":{"dispositions":[
+            {"metric":"capital_expenditure","disposition":"review_hold","reason":"review"}]}}}
+        old=copy.deepcopy(rows)
+        self.assertEqual(p.review_gate(rows,u),1)
+        self.assertEqual(rows[0],old[0])
+        self.assertEqual(rows[2],old[2])
+        self.assertEqual(rows[1]["status"],"quarterly_statement_review_hold")
+
+    def test_recomputation_holds_and_wrong_value(self):
+        ev={"a":{"payload":{"inputs":[],"value":120}},
+            "b":{"payload":{"inputs":[],"value":100}}}
+        rows=[{"status":"available","calculation":"yoy","metric":"revenue",
+               "input_ids":["a","b"],"value":120/100-1},
+              {"status":"held","value":None}]
+        self.assertEqual(p.verify_actual(rows,ev,{"fields":{}}),(0,1))
+        rows[0]["value"]=0.25
+        with self.assertRaises(Exception):
+            p.verify_actual(rows,ev,{"fields":{}})
+
+    def test_evidence_must_match_source_tuple(self):
+        fact={k:"x" for k in p.yoy.FIELDS}
+        i=dict(zip(p.yoy.INPUT,p.yoy.key(fact)))
+        i.update(cik="c",metric="revenue")
+        ev={"e":{"payload":{"inputs":[i]}}}
+        raw={"cik":"c","fields":{"revenue":[fact]}}
+        self.assertEqual(p.verify_actual([],ev,raw),(1,0))
+        i["value"]="different"
+        with self.assertRaises(Exception):
+            p.verify_actual([],ev,raw)
+
+if __name__=="__main__":
+    unittest.main()
