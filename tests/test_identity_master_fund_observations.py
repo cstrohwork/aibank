@@ -140,3 +140,39 @@ class IdentityMasterFundObservationTests(unittest.TestCase):
                 result = self.project({**self.document, **dates}, row={**self.row, **dates}, archive_overrides=dates)
                 self.assertEqual(result["relationships"], [])
                 self.assertEqual(result["quarantine"][0]["reason"], "unverified_fund_identity")
+
+    def test_alternate_route_requires_selected_and_retained_corroboration(self):
+        for claimed in (
+            {"identity_basis": "matching_registrant_series_lei_and_name"},
+            {"identity_basis": "sec_series_id", "series_id": "S999999999", "fund_id": "S999999999"},
+        ):
+            with self.subTest(claimed=claimed):
+                row = {**self.row, **claimed}
+                self.assertFalse(self.project({**self.document, **claimed}, row=row)["relationships"])
+                self.assertFalse(self.project(None, row=row)["relationships"])
+
+    def test_ordinary_series_accepts_two_exact_sec_locator_forms(self):
+        series = {"identity_basis": "sec_series_id", "series_id": "S000065432", "fund_id": "S000065432",
+                  "identity_registrant_cik": None}
+        compact = "https://www.sec.gov/Archives/edgar/data/2230/000110465926120570/primary_doc.xml"
+        row = {**self.row, **series, "source": compact}
+        selected = {**self.document, **series, "source": compact, "form": None}
+        result = self.project(selected, row=row, archive_overrides=series)
+        self.assertEqual(result["relationships"][0]["child_id"], "series:S000065432")
+        for changes in ({"registrant_cik": "0000018748"}, {"filing_date": "2026-10-20"},
+                        {"source": "https://www.sec.gov/Archives/edgar/data/2230/0001104659-26-120571.txt"}):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.project(selected, row={**row, **changes}, archive_overrides=series)["relationships"])
+
+    def test_zero_cusip_never_becomes_a_shared_security(self):
+        document = {**self.document, "holdings": [
+            {"cusip": "000000000", "issuer": "Unresolved one"},
+            {"cusip": "000000000", "issuer": "Unresolved two"},
+            {"cusip": "037833100", "issuer": "Apple Inc"},
+        ]}
+        result = self.project(document)
+        self.assertEqual([item["id"] for item in result["securities"]], ["cusip:037833100"])
+        self.assertEqual(len(result["relationships"]), 1)
+        self.assertEqual(result["quarantine"], [
+            {"reason": "placeholder_cusip", "identifier": "000000000", "source": "funds", "observation_count": 2}
+        ])

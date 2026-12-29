@@ -23,8 +23,8 @@ def cik_id(value):
 
 
 def cusip_valid(value):
-    """Validate standard CUSIP structure and check digit, including special symbols."""
-    if not re.fullmatch(r'[0-9A-Z*@#]{8}[0-9]', value):
+    """Validate a usable CUSIP and its check digit, including special symbols."""
+    if value == '000000000' or not re.fullmatch(r'[0-9A-Z*@#]{8}[0-9]', value):
         return False
     total = 0
     for i, char in enumerate(value[:8]):
@@ -49,46 +49,82 @@ def ordered_filing_dates(report_date, filing_date):
     return report <= filing
 
 
-def explicit_standalone_observation(row, document, registrant, data_root):
-    """Check the explicit N/A claim against its accession-scoped retained filing."""
+def filing_matches_registrant(document, registrant):
+    identity_cik = document.get('identity_registrant_cik')
+    return cik_id(document.get('registrant_cik')) == registrant and (
+        cik_id(identity_cik) == registrant
+        or (identity_cik is None and document.get('identity_basis') == 'sec_series_id')
+    )
+
+
+def retained_fund_observation(row, document, registrant, data_root):
+    """Resolve a fund observation against its accession-scoped normalized filing."""
     accession = row.get('accession')
     if not registrant or not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession):
-        return False
+        return None
+    if not ordered_filing_dates(row.get('report_date'), row.get('filing_date')):
+        return None
     cik = registrant[4:]
     directory = f'https://www.sec.gov/Archives/edgar/data/{int(cik)}'
     compact = accession.replace('-', '')
-    if row.get('source') not in (f'{directory}/{accession}.txt', f'{directory}/{compact}/primary_doc.xml'):
-        return False
-    basis = 'explicit_not_applicable_series'
+    locators = (f'{directory}/{accession}.txt', f'{directory}/{compact}/primary_doc.xml')
+    claim_fields = ('accession', 'fund_id', 'identity_basis', 'series_id', 'filing_date', 'report_date')
     if not (
-        row.get('identity_basis') == basis
-        and not row.get('series_id')
-        and row.get('fund_id') == 'CIK' + cik
-        and ordered_filing_dates(row.get('report_date'), row.get('filing_date'))
-        and all(document.get(field) == row.get(field)
-                for field in ('accession', 'fund_id', 'filing_date', 'report_date', 'source'))
-        and cik_id(document.get('registrant_cik')) == registrant
-        and cik_id(document.get('identity_registrant_cik')) == registrant
-        and document.get('form') in ('NPORT-P', 'NPORT-P/A')
-        and document.get('identity_basis') == basis
-        and not document.get('series_id')
-        and document.get('series_name_reported') == 'N/A'
-        and document.get('series_lei_reported') == 'N/A'
+        row.get('source') in locators
+        and document.get('source') in locators
+        and filing_matches_registrant(document, registrant)
+        and all(document.get(field) == row.get(field) for field in claim_fields)
     ):
-        return False
+        return None
     archive = data_root / 'history/normalized/funds' / f'{accession}.json.gz'
     try:
         with gzip.open(archive, 'rt', encoding='utf-8') as retained:
             reference = json.load(retained)
     except (OSError, EOFError, ValueError, zlib.error):
-        return False
-    return isinstance(reference, dict) and all(
-        reference.get(field) == document.get(field) for field in (
-            'accession', 'form', 'fund_id', 'filing_date', 'report_date', 'source',
-            'registrant_cik', 'identity_registrant_cik', 'identity_basis',
-            'series_id', 'series_name_reported', 'series_lei_reported', 'fund_name', 'registrant_name',
-        )
-    )
+        return None
+    if not (
+        isinstance(reference, dict)
+        and reference.get('source') in locators
+        and reference.get('form') in ('NPORT-P', 'NPORT-P/A')
+        and document.get('form') in (None, reference.get('form'))
+        and filing_matches_registrant(reference, registrant)
+        and all(reference.get(field) == document.get(field) for field in claim_fields + (
+            'series_name_reported', 'series_lei_reported', 'fund_name', 'registrant_name',
+        ))
+    ):
+        return None
+    if reference.get('identity_basis') == 'explicit_not_applicable_series' and not (
+        reference.get('source') == document.get('source') == row.get('source')
+        and reference.get('form') == document.get('form')
+    ):
+        return None
+    return reference
+
+
+def observed_fund_id(reference, registrant):
+    """Interpret only identities corroborated by the retained filing."""
+    basis = reference.get('identity_basis')
+    key = reference.get('fund_id')
+    series = reference.get('series_id')
+    if basis == 'sec_series_id' and series == key and isinstance(series, str):
+        if series != 'S000000000' and re.fullmatch(r'S[0-9]{9}', series):
+            return 'series:' + series
+    if not series and basis == 'sec_series_lei_without_series_id' and re.fullmatch(r'LEI[A-Z0-9]{20}', str(key or '')):
+        return 'fund:lei:' + key[3:]
+    if series or key != 'CIK' + registrant[4:]:
+        return None
+    if basis == 'explicit_not_applicable_series':
+        if reference.get('series_name_reported') == reference.get('series_lei_reported') == 'N/A':
+            return 'fund:registrant:' + registrant[4:]
+    elif basis in {
+        'matching_registrant_series_lei_and_name',
+        'matching_registrant_series_lei',
+        'matching_registrant_series_name_series_lei_not_applicable',
+        'matching_registrant_series_name_zero_placeholder_series_lei',
+        'explicit_none_series_zero_lei',
+    }:
+        return 'fund:registrant:' + registrant[4:]
+    return None
 
 
 def build(data_root):
@@ -112,7 +148,8 @@ def build(data_root):
     def security(value, name, date, source, ticker=None, isin=None, share_class=None):
         value = str(value or '').strip().upper()
         if not cusip_valid(value):
-            quarantine[('invalid_or_missing_cusip', value, str(source or ''))] += 1
+            reason = 'placeholder_cusip' if value == '000000000' else 'invalid_or_missing_cusip'
+            quarantine[(reason, value, str(source or ''))] += 1
             return None
         sid='cusip:'+value
         s=securities.setdefault(sid, {'id':sid,'cusip':value,'names':set(),'tickers':set(),'isins':set(),'share_classes':set(),'observed_report_dates':set(),'source_types':set()})
@@ -152,38 +189,14 @@ def build(data_root):
             if folder == '13f':
                 entity(eid, '13f_manager', row.get('manager_name'), date, source)
             else:
-                series = row.get('series_id')
-                basis = 'explicit_not_applicable_series'
-                explicit = basis in (row.get('identity_basis'), document.get('identity_basis'))
-                if explicit:
-                    fid = None
-                    if explicit_standalone_observation(row, document, eid, data_root):
-                        fid = 'fund:registrant:' + eid[4:]
-                        entity(eid, 'fund_registrant', document.get('registrant_name'), date, source)
-                elif series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
-                elif (re.fullmatch(r'LEI[A-Z0-9]{20}',str(row.get('fund_id') or ''))
-                      and row.get('identity_basis')=='sec_series_lei_without_series_id'
-                      and eid):
-                    fid='fund:lei:'+row['fund_id'][3:]
-                elif (row.get('fund_id')=='CIK'+str(row.get('registrant_cik'))
-                      and row.get('identity_basis') in {
-                          'matching_registrant_series_lei_and_name',
-                          'matching_registrant_series_lei',
-                          'matching_registrant_series_name_series_lei_not_applicable',
-                          'matching_registrant_series_name_zero_placeholder_series_lei',
-                          'explicit_none_series_zero_lei',
-                      } and eid):
-                    fid='fund:registrant:'+eid[4:]
-                else:
-                    fid=None
-                if not explicit:
-                    entity(eid, 'fund_registrant', row.get('registrant_name'), date, source)
+                reference = retained_fund_observation(row, document, eid, data_root)
+                fid = observed_fund_id(reference, eid) if reference is not None else None
                 if fid:
-                    fund_name = document.get('fund_name') if explicit else row.get('fund_name')
-                    entity(fid,'fund',fund_name,date,source)
-                    if eid: relation(fid,eid,'registered_under',date,source)
+                    entity(eid, 'fund_registrant', reference.get('registrant_name'), date, source)
+                    entity(fid, 'fund', reference.get('fund_name'), date, source)
+                    relation(fid, eid, 'registered_under', date, source)
                 else:
-                    quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1
+                    quarantine[('unverified_fund_identity', str(row.get('fund_id')), source)] += 1
             if not cached:
                 missing_files.append(str(path) if path else source)
                 continue
