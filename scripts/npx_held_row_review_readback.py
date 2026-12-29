@@ -17,6 +17,26 @@ def date_text(s):
         try:return datetime.datetime.strptime(s,fmt).date().isoformat()
         except (ValueError,TypeError):continue
     raise AssertionError('invalid identity date')
+def strict_row_witness(fields,splits,ordinal):
+    """Independently distinguish required-field rejection, placeholder and split conflict.
+
+    A valid month-first parse is only the existing strict parser convention, not
+    evidence resolving an ambiguous source date or permission to admit a row.
+    """
+    issuer=fields.get('issuerName','').strip();description=fields.get('voteDescription','').strip()
+    placeholder=issuer.upper() in {'NONE','0','N/A',''} and description.upper() in {'NONE','0','N/A',''}
+    try: date_text(fields.get('meetingDate'))
+    except AssertionError: valid_date=False
+    else:valid_date=True
+    total=quantity(fields.get('sharesVoted'));amounts=[quantity(s.get('sharesVoted')) for s in splits]
+    summed=sum(amounts,decimal.Decimal(0)) if amounts and all(x is not None for x in amounts) else None
+    mismatch=total is not None and summed is not None and summed!=total
+    if placeholder:return 'placeholder',None,None,mismatch,total,summed
+    if not issuer or not description or not valid_date:
+        return 'strict_row_rejected',f'proposal {ordinal} lacks issuer, description or valid date','field',mismatch,total,summed
+    if mismatch:return 'strict_row_rejected',f'split shares do not reconcile with proposal shares (source row {ordinal}, reported {total}, split sum {summed})','numeric',mismatch,total,summed
+    return 'strict_row_pass',None,None,mismatch,total,summed
+
 def one_text(root,k):
     vals=values(root,k);assert len(vals)<=1
     return vals[0] if vals else None
@@ -85,20 +105,32 @@ def run(archive,receipt,db_path,asset_paths,output):
                             for member in group:
                                 if tag(member)=='otherManager' and member.text and member.text.strip():managers.add(member.text.strip())
                     assert [x[0] for x in db.execute('SELECT token FROM review_manager_tokens WHERE accession=? AND source_ordinal=? ORDER BY token',(a,i))]==sorted(managers);local['review_manager_tokens']+=len(managers)
-                    total=quantity(fields.get('sharesVoted'));amounts=[quantity(s.get('sharesVoted')) for s in splits]
-                    mismatch=total is not None and bool(amounts) and all(x is not None for x in amounts) and sum(amounts,decimal.Decimal(0))!=total
-                    assert mismatch==(row['row_gate']=='strict_row_rejected')==(row['metric_diagnostic']=='numeric_mismatch'),(a,i)
+                    gate,error,family,mismatch,total,summed=strict_row_witness(fields,splits,i)
+                    # Numeric mismatch diagnostics are independent of field-gate priority.
+                    assert mismatch==(row['metric_diagnostic']=='numeric_mismatch'),(a,i)
+                    assert (gate,error)==(row['row_gate'],row['row_error']),(a,i)
+                    local[gate]+=1
                     if mismatch:
                         local['mismatches']+=1
-                        if first is None:first=i;sample.append({'accession':a,'first_mismatch_source_ordinal':i,'reported_voted':str(total),'split_sum':str(sum(amounts,decimal.Decimal(0)))})
+                        if not any(x['accession']==a for x in sample):
+                            sample.append({'accession':a,'first_mismatch_source_ordinal':i,'reported_voted':str(total),'split_sum':str(summed)})
+                    if error:
+                        local[family+'_rejections']+=1
+                        if first is None:first=error
                     local['review_rows']+=1;local['review_splits']+=len(splits);local['raw_direct_fields']+=len(fields);local['raw_split_fields']+=sum(map(len,splits))
-                match=re.search(r'source row (\d+),',rec['strict_first_error']);assert match and int(match[1])==first
-                assert local['mismatches']==rec['counts']['strict_row_rejected'];all_counts.update(local)
+                assert first==rec['strict_first_error']
+                for gate in ('strict_row_pass','strict_row_rejected','placeholder'):
+                    assert local[gate]==rec['counts'].get(gate,0)
+                all_counts.update(local)
     for table,num in p['table_counts'].items():
         assert db.execute('SELECT count(*) FROM '+table).fetchone()[0]==num
         if table!='review_filings':assert all_counts[table]==num
-    assert all_counts['mismatches']==p['row_gate_counts']['strict_row_rejected'] and source_sizes==p['source_raw_total_bytes']
-    db.close();out={'scope':'Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and Decimal mismatch recomputation. No canonical admission.','sqlite_sha256':p['sqlite_sha256'],'sqlite_bytes':p['sqlite_bytes'],'raw_source_bytes':source_sizes,'filings':p['selected_held_accessions'],'exact_matches':dict(all_counts),'first_mismatches':sorted(sample,key=lambda x:x['accession']),'identity_witnesses':sorted(identity_witnesses,key=lambda x:x['accession']),'canonical_rows_added':0,'annual_rows_added':0,'integrity_and_foreign_keys':'pass'}
+    for gate in ('strict_row_pass','strict_row_rejected','placeholder'):
+        assert all_counts[gate]==p['row_gate_counts'].get(gate,0)
+    assert all_counts['numeric_rejections']==p['strict_error_family_counts'].get('split_mismatch',0)
+    assert all_counts['field_rejections']==p['strict_error_family_counts'].get('other_strict_row_error',0)
+    assert all_counts['mismatches']==p['metric_status_diagnostic_counts'].get('numeric_mismatch',0) and source_sizes==p['source_raw_total_bytes']
+    db.close();out={'scope':'Independent direct XML to SQLite exact field/ordinal/split/topic/series/scoped-manager readback and required-field/placeholder checks and Decimal mismatch recomputation. No canonical admission.','sqlite_sha256':p['sqlite_sha256'],'sqlite_bytes':p['sqlite_bytes'],'raw_source_bytes':source_sizes,'filings':p['selected_held_accessions'],'exact_matches':dict(all_counts),'first_mismatches':sorted(sample,key=lambda x:x['accession']),'identity_witnesses':sorted(identity_witnesses,key=lambda x:x['accession']),'canonical_rows_added':0,'annual_rows_added':0,'integrity_and_foreign_keys':'pass'}
     output.write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='first_mismatches'},indent=2))
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--archive',required=True,type=pathlib.Path);p.add_argument('--receipt',required=True,type=pathlib.Path);p.add_argument('--db',required=True,type=pathlib.Path);p.add_argument('--asset',action='append',required=True,type=pathlib.Path);p.add_argument('--output',required=True,type=pathlib.Path);a=p.parse_args();run(a.archive,a.receipt,a.db,a.asset,a.output)
