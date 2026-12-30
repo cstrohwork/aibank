@@ -104,14 +104,29 @@ def decode_cursor(token, scope, period, domain, digest):
 def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
     field, value = scope
     other, index = ("reporter_id", "by_security") if field == "security_id" else ("security_id", "by_reporter")
-    order = f"{other}, accession, source_row"
+    order = f"p.{other}, p.accession, p.source_row"
     boundary = f"AND ({order}) > (?, ?, ?)" if after else ""
+    disclosure = db.execute(
+        "SELECT name, type, pk FROM pragma_table_info('position_disclosure')"
+    ).fetchall()
+    join = ""
+    clocks = "NULL, NULL, NULL"
+    if disclosure:
+        # Ordinals must use integer affinity so alternate spellings of a
+        # number cannot become separate keys that join the same position.
+        keys = {name: (kind.upper(), number) for name, kind, number in disclosure if number}
+        if keys != {"accession": ("TEXT", 1), "source_row": ("INTEGER", 2)}:
+            raise OSError("ownership disclosure is not uniquely keyed by source row")
+        join = """LEFT JOIN position_disclosure AS d
+                  ON d.accession = p.accession AND d.source_row = p.source_row"""
+        clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
     rows = db.execute(f"""
-        SELECT security_id, issuer_name, reporter_id, reporter_name, shares,
-               value_usd, accession, source_row, filing_date, source_url, report_period,
-               NULL, NULL, NULL, NULL
-        FROM positions INDEXED BY {index}
-        WHERE {field} = ? AND report_period = ? {boundary}
+        SELECT p.security_id, p.issuer_name, p.reporter_id, p.reporter_name, p.shares,
+               p.value_usd, p.accession, p.source_row, p.filing_date, p.source_url, p.report_period,
+               NULL, {clocks}
+        FROM positions AS p INDEXED BY {index}
+        {join}
+        WHERE p.{field} = ? AND p.report_period = ? {boundary}
         ORDER BY {order} LIMIT ?
     """, (value, period, *(after or ()), limit + 1)).fetchall()
     if any(not isinstance(row[2], str) or not re.fullmatch(REPORTERS[domain], row[2]) for row in rows):
