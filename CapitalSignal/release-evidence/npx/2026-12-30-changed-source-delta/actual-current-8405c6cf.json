@@ -1,0 +1,340 @@
+{
+  "schema": "npx-preclose-actual-job-log-receipt-v1",
+  "run_id": 52811252780,
+  "job_id": 163473297906,
+  "head": "6c6a7935aec939d7d97ec3e626073c94bcba8a8b",
+  "actual_steps": 3,
+  "actual_log_decoded": true,
+  "full_ledger_persisted": false,
+  "public_git_source_only": true,
+  "receipt": {
+    "calendar_close_accepted": false,
+    "calendar_filing_year": 2026,
+    "change_reason_counts": {},
+    "changed_accession_count": 0,
+    "changed_accession_keys": [],
+    "changes_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "complete_delta": {},
+    "complete_delta_bytes": 2,
+    "complete_delta_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "current_inputs": {
+      "archive_state.json.gz": {
+        "all_records": 200873,
+        "compressed_bytes": 17998116,
+        "distinct_target_accessions": 12280,
+        "git_blob": "ee616792c9be222921c96916c7693747d7d7ef4c",
+        "path": "archive_state.json.gz",
+        "sha256": "c2d324d9fe36e02db2d913b68b29f10936365d4033916513e91006cfdbaf36a3",
+        "target_records": 12280,
+        "uncompressed_bytes": 151842472
+      },
+      "catalogue/2026Q1.json.gz": {
+        "all_records": 249635,
+        "compressed_bytes": 5586521,
+        "distinct_target_accessions": 136,
+        "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+        "path": "catalogue/2026Q1.json.gz",
+        "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f",
+        "target_records": 136,
+        "uncompressed_bytes": 53059158
+      },
+      "catalogue/2026Q2.json.gz": {
+        "all_records": 248469,
+        "compressed_bytes": 5504888,
+        "distinct_target_accessions": 71,
+        "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+        "path": "catalogue/2026Q2.json.gz",
+        "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+        "target_records": 71,
+        "uncompressed_bytes": 52994553
+      },
+      "catalogue/2026Q3.json.gz": {
+        "all_records": 216105,
+        "compressed_bytes": 4834632,
+        "distinct_target_accessions": 11928,
+        "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+        "path": "catalogue/2026Q3.json.gz",
+        "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c",
+        "target_records": 11928,
+        "uncompressed_bytes": 46164440
+      },
+      "catalogue/2026Q4.json.gz": {
+        "all_records": 118750,
+        "compressed_bytes": 2701882,
+        "distinct_target_accessions": 113,
+        "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+        "path": "catalogue/2026Q4.json.gz",
+        "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4",
+        "target_records": 113,
+        "uncompressed_bytes": 25350244
+      }
+    },
+    "current_manifest": {
+      "main_commit": "8405c6cf26a62ae59c77ac30d4c74233f5a575a8",
+      "note": "Current independently reviewed source pins; changed archive blob only, four catalogue blobs unchanged; before final intake. Watch case 8229979863, no claim of original source or release admission.",
+      "observed_utc": "2026-12-30T18:14:12Z",
+      "other_metadata_pins": {
+        "index.json": "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4",
+        "project_registry": "27d5a6672aac1bc52889aa98aeea5666b6562d0c",
+        "status.json": "f48ee74d3108da80820b804b9bff14002477ef51"
+      },
+      "pins": {
+        "archive_state.json.gz": {
+          "compressed_bytes": 17998116,
+          "git_blob": "ee616792c9be222921c96916c7693747d7d7ef4c"
+        },
+        "catalogue/2026Q1.json.gz": {
+          "compressed_bytes": 5586521,
+          "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+          "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f"
+        },
+        "catalogue/2026Q2.json.gz": {
+          "compressed_bytes": 5504888,
+          "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+          "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc"
+        },
+        "catalogue/2026Q3.json.gz": {
+          "compressed_bytes": 4834632,
+          "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+          "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c"
+        },
+        "catalogue/2026Q4.json.gz": {
+          "compressed_bytes": 2701882,
+          "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+          "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4"
+        }
+      },
+      "schema": "npx-cutoff-input-v1",
+      "source_review_url": "https://github.com/cstrohwork/aibank/tree/8405c6cf26a62ae59c77ac30d4c74233f5a575a8/CapitalSignal/data/history"
+    },
+    "current_summary": {
+      "archive_only": 62,
+      "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+      "archived_source_metadata_pinned": 12280,
+      "catalogue_only": 30,
+      "conflict_roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "full_ledger_sha256": "df6b9d483d26f8b0ea4ee65c0fb396445ce5ff566f11fa1fd861e858b4ae0439",
+      "held_conflicts": 0,
+      "identity_clean_known_by_quarter_form": {
+        "Q1": {
+          "N-PX": 125,
+          "N-PX/A": 11
+        },
+        "Q2": {
+          "N-PX": 68,
+          "N-PX/A": 3
+        },
+        "Q3": {
+          "N-PX": 11795,
+          "N-PX/A": 133
+        },
+        "Q4": {
+          "N-PX": 144,
+          "N-PX/A": 31
+        }
+      },
+      "identity_clean_pinned_by_quarter_form": {
+        "Q1": {
+          "N-PX": 125,
+          "N-PX/A": 11
+        },
+        "Q2": {
+          "N-PX": 38,
+          "N-PX/A": 3
+        },
+        "Q3": {
+          "N-PX": 11795,
+          "N-PX/A": 133
+        },
+        "Q4": {
+          "N-PX": 144,
+          "N-PX/A": 31
+        }
+      },
+      "identity_clean_source_metadata_pinned": 12280,
+      "known": 12310,
+      "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+      "not_source_pinned": 30,
+      "state_counts": {
+        "archive_only_pinned": 62,
+        "catalogue_and_archive_pinned": 12218,
+        "catalogue_only": 30
+      },
+      "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+    },
+    "current_tree_locally_verified": false,
+    "cutoff_utc": "2027-01-01T05:00:00+00:00",
+    "final_shared_sec_intake_independently_verified": false,
+    "full_receipt_bytes": 10706917,
+    "full_receipt_sha256": "3b2e0060979b45d7973dceae98ea76f3d7bcebda15a8a42c40a7d40275cfe4eb",
+    "observed_at_or_after_calendar_end": false,
+    "prior_inputs": {
+      "archive_state.json.gz": {
+        "all_records": 200494,
+        "compressed_bytes": 17966898,
+        "distinct_target_accessions": 12280,
+        "git_blob": "a6befe973248102ef6a2bde4387dc21c71014d85",
+        "path": "archive_state.json.gz",
+        "sha256": "d3d4004a0d0400c88fa98265300b18f5c6a7c7f859ae3b2df707c14483395516",
+        "target_records": 12280,
+        "uncompressed_bytes": 151559001
+      },
+      "catalogue/2026Q1.json.gz": {
+        "all_records": 249635,
+        "compressed_bytes": 5586521,
+        "distinct_target_accessions": 136,
+        "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+        "path": "catalogue/2026Q1.json.gz",
+        "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f",
+        "target_records": 136,
+        "uncompressed_bytes": 53059158
+      },
+      "catalogue/2026Q2.json.gz": {
+        "all_records": 248469,
+        "compressed_bytes": 5504888,
+        "distinct_target_accessions": 71,
+        "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+        "path": "catalogue/2026Q2.json.gz",
+        "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+        "target_records": 71,
+        "uncompressed_bytes": 52994553
+      },
+      "catalogue/2026Q3.json.gz": {
+        "all_records": 216105,
+        "compressed_bytes": 4834632,
+        "distinct_target_accessions": 11928,
+        "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+        "path": "catalogue/2026Q3.json.gz",
+        "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c",
+        "target_records": 11928,
+        "uncompressed_bytes": 46164440
+      },
+      "catalogue/2026Q4.json.gz": {
+        "all_records": 118750,
+        "compressed_bytes": 2701882,
+        "distinct_target_accessions": 113,
+        "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+        "path": "catalogue/2026Q4.json.gz",
+        "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4",
+        "target_records": 113,
+        "uncompressed_bytes": 25350244
+      }
+    },
+    "prior_manifest": {
+      "main_commit": "5b75f0a5ac81f48c775c95bd99edc966558e0ae8",
+      "note": "Pinned main directory metadata independently matched five earlier physically read blobs. No repeat binary retrieval; prior physical readback counts retained without fresh SEC completeness or release inference.",
+      "observed_utc": "2026-12-30T17:18:37Z",
+      "other_metadata_pins": {
+        "index.json": "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4",
+        "project_registry": "27d5a6672aac1bc52889aa98aeea5666b6562d0c",
+        "status.json": "6a55a6c9d7e4790ec9f6627d0df5fe0c17f16f16"
+      },
+      "pins": {
+        "archive_state.json.gz": {
+          "compressed_bytes": 17966898,
+          "git_blob": "a6befe973248102ef6a2bde4387dc21c71014d85",
+          "sha256": "d3d4004a0d0400c88fa98265300b18f5c6a7c7f859ae3b2df707c14483395516"
+        },
+        "catalogue/2026Q1.json.gz": {
+          "compressed_bytes": 5586521,
+          "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+          "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f"
+        },
+        "catalogue/2026Q2.json.gz": {
+          "compressed_bytes": 5504888,
+          "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+          "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc"
+        },
+        "catalogue/2026Q3.json.gz": {
+          "compressed_bytes": 4834632,
+          "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+          "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c"
+        },
+        "catalogue/2026Q4.json.gz": {
+          "compressed_bytes": 2701882,
+          "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+          "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4"
+        }
+      },
+      "prior_physical_receipt_main": "c9002a69844007a3233235ab9616fae138084226",
+      "prior_physical_receipt_observed_utc": "2026-12-30T11:16:51.605088+00:00",
+      "prior_physical_receipt_summary": {
+        "archive_only": 62,
+        "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+        "archived_source_metadata_pinned": 12280,
+        "catalogue_only": 30,
+        "known": 12310,
+        "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+        "not_source_pinned": 30,
+        "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+      },
+      "prior_physical_receipt_url": "https://github.com/cstrohwork/aibank/actions/runs/52738675019/job/163226105200",
+      "schema": "npx-cutoff-input-v1",
+      "source_review_url": "https://github.com/cstrohwork/aibank/tree/5b75f0a5ac81f48c775c95bd99edc966558e0ae8/CapitalSignal/data/history"
+    },
+    "prior_physical_receipt_crosscheck": true,
+    "prior_summary": {
+      "archive_only": 62,
+      "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+      "archived_source_metadata_pinned": 12280,
+      "catalogue_only": 30,
+      "conflict_roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "full_ledger_sha256": "df6b9d483d26f8b0ea4ee65c0fb396445ce5ff566f11fa1fd861e858b4ae0439",
+      "held_conflicts": 0,
+      "identity_clean_known_by_quarter_form": {
+        "Q1": {
+          "N-PX": 125,
+          "N-PX/A": 11
+        },
+        "Q2": {
+          "N-PX": 68,
+          "N-PX/A": 3
+        },
+        "Q3": {
+          "N-PX": 11795,
+          "N-PX/A": 133
+        },
+        "Q4": {
+          "N-PX": 144,
+          "N-PX/A": 31
+        }
+      },
+      "identity_clean_pinned_by_quarter_form": {
+        "Q1": {
+          "N-PX": 125,
+          "N-PX/A": 11
+        },
+        "Q2": {
+          "N-PX": 38,
+          "N-PX/A": 3
+        },
+        "Q3": {
+          "N-PX": 11795,
+          "N-PX/A": 133
+        },
+        "Q4": {
+          "N-PX": 144,
+          "N-PX/A": 31
+        }
+      },
+      "identity_clean_source_metadata_pinned": 12280,
+      "known": 12310,
+      "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+      "not_source_pinned": 30,
+      "state_counts": {
+        "archive_only_pinned": 62,
+        "catalogue_and_archive_pinned": 12218,
+        "catalogue_only": 30
+      },
+      "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+    },
+    "prior_tree_locally_verified": false,
+    "production_writes": false,
+    "release_admission_authorized": false,
+    "schema": "npx-calendar-cutoff-ledger-v1",
+    "scope": "retained Git source metadata only; not SEC completeness, raw byte replay, parse, or serving",
+    "total_compressed_Git_reads": 54592937,
+    "unique_path_blob_reads": 6,
+    "wall_seconds": 8.877
+  }
+}
