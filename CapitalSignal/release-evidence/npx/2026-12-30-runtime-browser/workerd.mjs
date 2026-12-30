@@ -18,9 +18,11 @@ function jwt(email){const msg=enc({alg:'RS256',kid:jwk.kid})+'.'+enc({iss:issuer
 const yes=jwt(identity),no=jwt('wrong-role@example.invalid');
 let certs=0,otherOrigin=0;
 const outboundService=async request=>{if(request.url===issuer+'/cdn-cgi/access/certs'){certs++;return MFResponse.json({keys:[jwk]})}otherOrigin++;throw Error('Unexpected local fixture egress')};
-const opts={scriptPath:bundle,modules:true,compatibilityDate:'2026-11-24',host:'127.0.0.1',port:0,outboundService};
+const opts={scriptPath:bundle,modules:true,compatibilityDate:'2026-11-24',outboundService};
 const bindings={CF_ACCESS_AUD:aud,ADMIN_EMAIL_SHA256:sha(identity),NPX_ADMIN_PREVIEW_ENABLED:'true',CF_VERSION_METADATA:{id}};
-let mf=new Miniflare({...opts,bindings});
+// Wrangler 4.177.0's Miniflare requires worker-specific options under workers.
+const make=b=>new Miniflare({host:'127.0.0.1',port:0,workers:[{...opts,name:'npx-runtime-test',bindings:b}]});
+let mf=make(bindings);
 const dispatch=(p,t,range)=>mf.dispatchFetch(host+p,{headers:{...(t?{'Cf-Access-Jwt-Assertion':t}:{}),...(range?{Range:range}:{})}});
 const body=async r=>Buffer.from(await r.arrayBuffer());
 const rangeTimes=[],bridgeEvents=[];
@@ -71,9 +73,9 @@ try{
   }finally{bridge.closeAllConnections();await new Promise(resolve=>bridge.close(resolve))}
 }finally{await mf.dispose()}
 // Verify the gate fails with no metadata and with gate off in workerd itself.
-mf=new Miniflare({...opts,bindings:{...bindings,CF_VERSION_METADATA:{}}});
+mf=make({...bindings,CF_VERSION_METADATA:{}});
 try{let r=await dispatch('/CapitalSignal/corpgov/research.html',yes);assert.equal(r.status,503);await body(r)}finally{await mf.dispose()}
-mf=new Miniflare({...opts,bindings:{...bindings,NPX_ADMIN_PREVIEW_ENABLED:'false'}});
+mf=make({...bindings,NPX_ADMIN_PREVIEW_ENABLED:'false'});
 try{let r=await dispatch('/CapitalSignal/corpgov/research.html',yes);assert.equal(r.status,404);await body(r)}finally{await mf.dispose()}
 assert.equal(otherOrigin,0);
 const b=JSON.parse(fs.readFileSync(browserOut,'utf8'));

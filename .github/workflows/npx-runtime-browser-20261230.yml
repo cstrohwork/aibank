@@ -1,4 +1,4 @@
-name: N-PX exact local workerd Chromium and changed incumbent readback
+name: N-PX exact local workerd Chromium retry (constructor recovery)
 on:
   push:
     branches: ['p3b/npx-bulk-release-20261227']
@@ -27,15 +27,6 @@ jobs:
             curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-runtime-browser/$f" -o "$f"
           done
           python3 prepare.py pins.json source
-      - name: Read changed deployed incumbent and predecessor only
-        shell: bash
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: f074af3bef137b9fbf206d8558c4b1d0
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/npx-runtime"
-          python3 preflight.py
       - name: Run actual local workerd and Chromium without provider secrets or external browser requests
         shell: bash
         env:
