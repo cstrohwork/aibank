@@ -1,0 +1,485 @@
+{
+  "origin_main": "69fc3da3e287106f5c0afeca1986f51818fbe883",
+  "origin_registry_blob": "54f7f5045f7e19c2b8e39db8b8a0453916d086be",
+  "scope": "Lossless exact prior worker observations moved only for registry size. No evidence deleted.",
+  "worker_execution": {
+    "latest_r142_observation": {
+      "as_of": "2026-12-30T01:58:00-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "eight_core_enabled": true,
+      "commercial_independent": true,
+      "npx_enabled": true,
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "status": "in_progress",
+          "started_at": "2026-12-30T06:49:13.152435Z",
+          "completed_at": null
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "status": "in_progress",
+          "started_at": "2026-12-30T06:51:01.311880Z",
+          "completed_at": null
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "status": "in_progress",
+          "started_at": "2026-12-30T06:48:08.387366Z",
+          "completed_at": null
+        },
+        {
+          "worker": "International Ownership Worker",
+          "status": "completed",
+          "started_at": "2026-12-30T06:28:34.474692Z",
+          "completed_at": "2026-12-30T06:35:33.629036Z"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "status": "completed",
+          "started_at": "2026-12-30T06:22:44.295974Z",
+          "completed_at": "2026-12-30T06:29:59.721374Z"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "status": "completed",
+          "started_at": "2026-12-30T06:43:25.026276Z",
+          "completed_at": "2026-12-30T06:47:30.551731Z"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "status": "in_progress",
+          "started_at": "2026-12-30T06:51:04.718249Z",
+          "completed_at": null
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "status": "completed",
+          "started_at": "2026-12-30T02:41:35.779101Z",
+          "completed_at": "2026-12-30T02:48:41.548971Z"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "status": "completed",
+          "started_at": "2026-12-30T06:21:40.499224Z",
+          "completed_at": "2026-12-30T06:28:29.365116Z"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "status": "completed",
+          "started_at": "2026-12-30T06:13:30.378196Z",
+          "completed_at": "2026-12-30T06:25:06.452822Z"
+        }
+      ],
+      "local_scratch_free_mb": 1.8,
+      "isolated_memory_gb": 4.8,
+      "shared_runner_contention_verified": false,
+      "capacity_guaranteed": false,
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8212928876"
+    },
+    "latest_r143_observation": {
+      "as_of": "2026-12-30T02:55:00-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "eight_core_enabled": true,
+      "commercial_independent": true,
+      "npx_enabled": true,
+      "recorded_runs": [
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "id": "04e8304f-ccf0-8328-875f-47b19e6c3f11",
+          "status": "in_progress",
+          "started_at": "2026-12-30T07:50:59.721311Z",
+          "completed_at": null,
+          "last_run_time": "2026-12-30T06:57:57.194095+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "id": "1fc202dc-0e50-8326-a10b-dc4955e5ead2",
+          "status": "completed",
+          "started_at": "2026-12-30T07:28:34.328517Z",
+          "completed_at": "2026-12-30T07:34:19.339486Z",
+          "last_run_time": "2026-12-30T07:34:19.855234+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "id": "2f314b0d-096c-8330-9494-80221b2dc8cb",
+          "status": "completed",
+          "started_at": "2026-12-27T20:50:09.759938Z",
+          "completed_at": "2026-12-27T20:53:46.840689Z",
+          "last_run_time": "2026-12-27T20:53:47.241079+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "id": "de139367-5f14-8326-8c7b-63da649bf29c",
+          "status": "completed",
+          "started_at": "2026-12-30T07:43:25.195753Z",
+          "completed_at": "2026-12-30T07:45:29.789756Z",
+          "last_run_time": "2026-12-30T07:45:29.909599+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "id": "7df661b2-5ed0-8324-aa28-4ba34550fdcc",
+          "status": "in_progress",
+          "started_at": "2026-12-30T07:48:08.476695Z",
+          "completed_at": null,
+          "last_run_time": "2026-12-30T07:15:46.802901+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "id": "5ba7d9c8-d010-832c-97c8-a418b787ad81",
+          "status": "in_progress",
+          "started_at": "2026-12-30T07:49:13.508651Z",
+          "completed_at": null,
+          "last_run_time": "2026-12-30T06:55:33.645033+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "id": "abd449fe-8840-8329-807c-23d5dae0c282",
+          "status": "in_progress",
+          "started_at": "2026-12-30T07:51:02.604840Z",
+          "completed_at": null,
+          "last_run_time": "2026-12-30T06:56:19.534500+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "id": "36ec3125-9f88-8329-bbcd-61d668062d98",
+          "status": "completed",
+          "started_at": "2026-12-30T07:22:44.588788Z",
+          "completed_at": "2026-12-30T07:29:54.786240Z",
+          "last_run_time": "2026-12-30T07:29:55.411854+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "id": "6bf5f535-7c5c-832e-bb39-a3e81adb18e8",
+          "status": "completed",
+          "started_at": "2026-12-30T07:21:40.348044Z",
+          "completed_at": "2026-12-30T07:28:43.919352Z",
+          "last_run_time": "2026-12-30T07:28:44.224271+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "id": "351a6ecf-5970-832a-b067-9bd68ad0acd4",
+          "status": "completed",
+          "started_at": "2026-12-30T02:41:35.779101Z",
+          "completed_at": "2026-12-30T02:48:41.548971Z",
+          "last_run_time": "2026-12-30T02:48:42.370875+00:00",
+          "thread_mode": "existing_chat"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "id": "4cd7e7df-b600-832c-a079-d6830eca440a",
+          "status": "completed",
+          "started_at": "2026-12-30T07:13:23.540118Z",
+          "completed_at": "2026-12-30T07:22:11.737028Z",
+          "last_run_time": "2026-12-30T07:22:12.162585+00:00",
+          "thread_mode": "existing_chat"
+        }
+      ],
+      "local_scratch_free_mb": 1,
+      "isolated_memory_gb": 4.8,
+      "shared_runner_contention_verified": false,
+      "capacity_guaranteed": false,
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8214205264"
+    },
+    "latest_r144_observation": {
+      "as_of": "2026-12-30T03:58:00-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T08:49:12.722235Z",
+          "completed": null,
+          "id": "af7f70de-6cb4-8323-b484-859347146c8e"
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T08:51:08.331070Z",
+          "completed": null,
+          "id": "6db292d4-3b40-8328-9d64-f39e8fb27007"
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T08:48:08.143999Z",
+          "completed": null,
+          "id": "1a078aaa-358c-8324-9477-a98bf1014677"
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:28:35.383935Z",
+          "completed": "2026-12-30T08:35:24.842796Z",
+          "id": "650667d2-496c-8326-9ed7-4cb3f5e3ec7a"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:22:46.377671Z",
+          "completed": "2026-12-30T08:30:57.474285Z",
+          "id": "eb56fee4-b978-8329-bd9c-c89af45d6276"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:43:25.793385Z",
+          "completed": "2026-12-30T08:46:55.963483Z",
+          "id": "694bda8f-683c-8331-a894-3563e96d61f4"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:51:02.743862Z",
+          "completed": "2026-12-30T08:53:45.826304Z",
+          "id": "282b631c-387c-8320-85b9-e9ce3212be7e"
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T02:41:35.779101Z",
+          "completed": "2026-12-30T02:48:41.548971Z",
+          "id": "351a6ecf-5970-832a-b067-9bd68ad0acd4"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:21:43.580362Z",
+          "completed": "2026-12-30T08:28:55.075210Z",
+          "id": "0ded8c41-c334-832e-a1ab-1f5a6b8472b0"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T08:13:27.853349Z",
+          "completed": "2026-12-30T08:28:40.624497Z",
+          "id": "75a6280d-58b4-832c-a04f-c9bc34c9ef4f"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "recorded_status": "completed",
+          "started": "2026-12-27T20:50:09.759938Z",
+          "completed": "2026-12-27T20:53:46.840689Z",
+          "id": "2f314b0d-096c-8330-9494-80221b2dc8cb"
+        }
+      ],
+      "shared_runner_contention_verified": false,
+      "capacity_guaranteed": false,
+      "local_executor_disconnected_after_live_probe": true,
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8215667763"
+    },
+    "latest_r153_observation": {
+      "as_of": "2026-12-30T12:57:00-05:00",
+      "observed_at": "2026-12-30T12:54:39-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:49:13.240001Z",
+          "completed": "2026-12-30T17:52:45.649101Z"
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T17:50:59.989386Z",
+          "completed": null
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T17:48:08.458942Z",
+          "completed": null
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:28:35.060935Z",
+          "completed": "2026-12-30T17:43:37.258132Z"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:22:46.195906Z",
+          "completed": "2026-12-30T17:29:01.992716Z"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:43:28.116262Z",
+          "completed": "2026-12-30T17:47:01.851559Z"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:51:02.177911Z",
+          "completed": "2026-12-30T17:54:17.268422Z"
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T02:41:35.779101Z",
+          "completed": "2026-12-30T02:48:41.548971Z"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:21:43.055486Z",
+          "completed": "2026-12-30T17:28:57.979419Z"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T17:13:30.106633Z",
+          "completed": "2026-12-30T17:21:24.640440Z"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "recorded_status": "completed",
+          "started": "2026-12-27T20:50:09.759938Z",
+          "completed": "2026-12-27T20:53:46.840689Z"
+        }
+      ],
+      "shared_runner_contention": "Existing scheduled historical, legacy market and full fundamentals jobs active; capacity/throughput contention not measured, no duplicate dispatch. #75 first.",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8229804520"
+    },
+    "latest_r154_observation": {
+      "as_of": "2026-12-30T14:00:00-05:00",
+      "observed_at": "2026-12-30T13:57:30-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:49:12.692038Z",
+          "completed": "2026-12-30T18:52:19.049383Z"
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:50:59.274118Z",
+          "completed": "2026-12-30T18:57:16.865874Z"
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T18:48:08.811619Z",
+          "completed": null
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:28:42.896529Z",
+          "completed": "2026-12-30T18:40:52.080519Z"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:22:48.130949Z",
+          "completed": "2026-12-30T18:29:57.611721Z"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:43:26.146669Z",
+          "completed": "2026-12-30T18:46:57.152640Z"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:51:02.271241Z",
+          "completed": "2026-12-30T18:53:42.982333Z"
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T02:41:35.779101Z",
+          "completed": "2026-12-30T02:48:41.548971Z"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:21:42.464607Z",
+          "completed": "2026-12-30T18:30:00.368897Z"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T18:13:24.491469Z",
+          "completed": "2026-12-30T18:19:53.118196Z"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "recorded_status": "completed",
+          "started": "2026-12-27T20:50:09.759938Z",
+          "completed": "2026-12-27T20:53:46.840689Z"
+        }
+      ],
+      "shared_runner_contention": "18:58Z no active or queued Actions returned; prior fundamentals full build occupied 70m15s and failed reviewed raw budget; derived sources shutdown; capacity/contended quota unmeasured. No duplication or diversion; #75 FIRST.",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8231381571"
+    }
+  }
+}
