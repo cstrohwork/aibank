@@ -1,0 +1,60 @@
+name: N-PX exact local workerd Chromium and changed incumbent readback
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-runtime-browser-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  exact-runtime-and-incumbent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve pinned evidence and rebuild unchanged 205-ballot witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir npx-runtime
+          cd npx-runtime
+          for f in pins.json prepare.py browser.py workerd.mjs preflight.py; do
+            curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-runtime-browser/$f" -o "$f"
+          done
+          python3 prepare.py pins.json source
+      - name: Read changed deployed incumbent and predecessor only
+        shell: bash
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: f074af3bef137b9fbf206d8558c4b1d0
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-runtime"
+          python3 preflight.py
+      - name: Run actual local workerd and Chromium without provider secrets or external browser requests
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-runtime"
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT
+          # Existing standard public runner Chrome; no account, no browser download.
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          npm install --no-audit --no-fund --no-save --prefix "$PWD/deps" wrangler@4.177.0
+          python3 -m venv "$PWD/venv"
+          "$PWD/venv/bin/python3" -m pip install --quiet --disable-pip-version-check playwright==1.57.0
+          export PATH="$PWD/venv/bin:$PATH"
+          MINIFLARE="$(node -p 'require.resolve("miniflare",{paths:[process.cwd()+"/deps/node_modules/wrangler",process.cwd()+"/deps/node_modules"]})')"
+          cd source
+          ../deps/node_modules/.bin/wrangler deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml
+          mapfile -t modules < <(find ../bundled -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \))
+          test "${#modules[@]}" = 1
+          cp "${modules[0]}" ../bundle-readback.mjs
+          node ../workerd.mjs "$MINIFLARE" "$(realpath ../bundle-readback.mjs)" "$(pwd)" "$CHROME" "$(realpath ../browser.py)" "$(realpath -m ../browser-result.json)"
