@@ -173,3 +173,57 @@ class SQLiteOwnershipHTTPTests(TestCase):
                     self.assertEqual(get(route, **opts, cursor=new_page["next"], database_sha256=new_pin)[0], 409)
                     self.assertEqual(get(route, **opts, cursor=new_page["next"], database_sha256=old_pin)[0], 409)
                     self.assertEqual(get(route, **opts, cursor=old_page["next"], database_sha256=old_pin)[0], 200)
+
+    def test_disclosure_uses_source_ordinal_in_both_query_directions(self):
+        reporter = "cik:0000000123"
+        path, _ = self.checkpoint("disclosure", "firm", [reporter])
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("""CREATE TABLE position_disclosure(
+                accession TEXT, source_row INTEGER, first_public_filed_on TEXT,
+                latest_public_update_on TEXT, sec_accepted_at TEXT,
+                PRIMARY KEY(accession, source_row)
+            ) WITHOUT ROWID""")
+            db.execute("INSERT INTO position_disclosure VALUES(?,?,?,?,?)", (
+                "0000000001-26-000001", 1, "2026-10-28", "2026-11-01",
+                "2026-11-01T12:34:56-05:00",
+            ))
+        pin = sha256(path.read_bytes()).hexdigest()
+        active = self.directory / "active-disclosure"
+        active.symlink_to(path.name)
+        get = self.http(active, "firm", pin)
+        args = dict(lane="firm", period="2026-09-30", limit=1)
+        status, page, _ = get(**args, reporter=reporter)
+        self.assertEqual(status, 200)
+        position, = page["positions"]
+        self.assertEqual(position["report_date"], "2026-09-30")
+        self.assertEqual(position["filing_date"], "2026-11-01")
+        self.assertEqual(position["position_first_public_filed_on"], "2026-10-28")
+        self.assertEqual(position["position_latest_public_update_on"], "2026-11-01")
+        self.assertEqual(position["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        self.assertEqual(get(**args, cusip="037833100")[1]["positions"], [position])
+        _, raw, _ = get("/ownership/v1/positions.csv", **args, cusip="037833100")
+        exported, = list(csv.DictReader(StringIO(raw.decode())))
+        self.assertEqual(exported["position_first_public_filed_on"], "2026-10-28")
+        self.assertEqual(exported["position_latest_public_update_on"], "2026-11-01")
+        self.assertEqual(exported["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        _, next_page, _ = get(**args, reporter=reporter, cursor=page["next"], database_sha256=pin)
+        sibling, = next_page["positions"]
+        self.assertEqual(sibling["source_row"], 2)
+        for field in ("position_first_public_filed_on", "position_latest_public_update_on", "sec_accepted_at"):
+            self.assertIsNone(sibling[field])
+
+    def test_checkpoint_with_nonunique_disclosure_cannot_duplicate_positions(self):
+        path, _ = self.checkpoint("unkeyed", "fund", ["series:S000000001"])
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("""CREATE TABLE position_disclosure(
+                accession TEXT, source_row INTEGER, first_public_filed_on TEXT,
+                latest_public_update_on TEXT, sec_accepted_at TEXT
+            )""")
+            db.executemany("INSERT INTO position_disclosure VALUES(?,?,?,?,?)",
+                           [("0000000001-26-000001", 1, "2026-11-01", None, None)] * 2)
+        pin = sha256(path.read_bytes()).hexdigest()
+        active = self.directory / "active-unkeyed"
+        active.symlink_to(path.name)
+        get = self.http(active, "fund", pin)
+        for route in ("/ownership/v1/positions", "/ownership/v1/positions.csv"):
+            self.assertEqual(get(route, lane="fund", period="2026-09-30", cusip="037833100")[0], 503)
