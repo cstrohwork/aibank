@@ -1,0 +1,55 @@
+{
+  "synthetic_local_fixture": true,
+  "actual_current_main_worker_code": true,
+  "not_wan_or_host_acceptance": true,
+  "receipt": {
+    "started_utc": "2026-12-30T02:21:37.343627+00:00",
+    "phase": "candidate",
+    "host": "https://dashboard.ainvestmentbank.ai",
+    "scope_accession": "0001903883-26-000002",
+    "rows_in_witness": 205,
+    "known_calendar_accessions": 12306,
+    "index_sha256": "174d77d9dced5bb678b6e21375e8babae67131710c6e844994ca959d907a1827",
+    "network_readback_complete": true,
+    "production_writes": false,
+    "canonical_admission": false,
+    "cpu_quota_verified": false,
+    "independent_release_review_verified": false,
+    "rollback_action_performed": false,
+    "checks": {
+      "anonymous_initial_denials": 2,
+      "authenticated_existing_dashboard": 1,
+      "static_exact": 5,
+      "static_denials": 5,
+      "pin_exact": 1,
+      "pin_denial": 1,
+      "range_exact": 135,
+      "asset_denials": 45,
+      "invalid_range_denials": 135,
+      "unknown_asset_denials": 1
+    },
+    "control_plane_before": {
+      "deployment_id": "22222222-2222-2222-2222-222222222222",
+      "version_id": "11111111-1111-1111-1111-111111111111",
+      "percentage": 100,
+      "retained_version_exact": true,
+      "workers_dev_enabled": false,
+      "preview_urls_enabled": false
+    },
+    "authenticated_dashboard_sha256": "2f77e41da01863a6ed7b35ab0dc96f8028213257ddd117f353f03d22598801cc",
+    "control_plane_after": {
+      "deployment_id": "22222222-2222-2222-2222-222222222222",
+      "version_id": "11111111-1111-1111-1111-111111111111",
+      "percentage": 100,
+      "retained_version_exact": true,
+      "workers_dev_enabled": false,
+      "preview_urls_enabled": false
+    },
+    "finished_utc": "2026-12-30T02:21:38.594271+00:00",
+    "requests_observed": 331,
+    "wall_ms": {
+      "p95": 6.796,
+      "max": 331.021
+    }
+  }
+}
