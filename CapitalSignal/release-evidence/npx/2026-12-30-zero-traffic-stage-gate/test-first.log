@@ -1,0 +1,30 @@
+test_adapter_exact (__main__.TestStage.test_adapter_exact) ... ok
+test_denial_version_leak (__main__.TestStage.test_denial_version_leak) ... ok
+test_ignored_override (__main__.TestStage.test_ignored_override) ... FAIL
+test_missing_version_metadata (__main__.TestStage.test_missing_version_metadata) ... ok
+test_no_distinct_version (__main__.TestStage.test_no_distinct_version) ... ok
+test_no_normal_traffic_candidate (__main__.TestStage.test_no_normal_traffic_candidate) ... ok
+test_no_session_stops_before_control_plane (__main__.TestStage.test_no_session_stops_before_control_plane) ... ok
+test_preview_setting_change (__main__.TestStage.test_preview_setting_change) ... ok
+test_range_corruption (__main__.TestStage.test_range_corruption) ... ok
+test_rollback_read_only (__main__.TestStage.test_rollback_read_only) ... ok
+test_stage_real_local_worker (__main__.TestStage.test_stage_real_local_worker) ... ok
+test_stage_without_role_fixture_labeled (__main__.TestStage.test_stage_without_role_fixture_labeled) ... ok
+test_unknown_mime (__main__.TestStage.test_unknown_mime) ... ok
+test_version_drift (__main__.TestStage.test_version_drift) ... ok
+test_wrong_role_same_session (__main__.TestStage.test_wrong_role_same_session) ... ok
+test_wrong_version_metadata (__main__.TestStage.test_wrong_version_metadata) ... ok
+
+======================================================================
+FAIL: test_ignored_override (__main__.TestStage.test_ignored_override)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r50/test_npx_zero_traffic_stage_gate.py", line 55, in test_ignored_override
+    r,c=run(mode='ignored');self.assertIn('static exact bytes mismatch',r['blocked_reason'])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'static exact bytes mismatch' not found in 'authorization not denied existing non-admin /CapitalSignal/corpgov/'
+
+----------------------------------------------------------------------
+Ran 16 tests in 7.220s
+
+FAILED (failures=1)

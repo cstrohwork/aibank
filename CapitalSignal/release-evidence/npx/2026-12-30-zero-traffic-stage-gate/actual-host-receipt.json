@@ -1,0 +1,138 @@
+{
+  "anonymous_version_selector": [
+    {
+      "access_redirect": true,
+      "denial": true,
+      "http": 302,
+      "override_current": false,
+      "range_header": false,
+      "route": "governance",
+      "version_marker": false
+    },
+    {
+      "access_redirect": true,
+      "denial": true,
+      "http": 302,
+      "override_current": true,
+      "range_header": false,
+      "route": "governance",
+      "version_marker": false
+    },
+    {
+      "access_redirect": true,
+      "denial": true,
+      "http": 302,
+      "override_current": false,
+      "range_header": false,
+      "route": "index",
+      "version_marker": false
+    },
+    {
+      "access_redirect": true,
+      "denial": true,
+      "http": 302,
+      "override_current": true,
+      "range_header": false,
+      "route": "index",
+      "version_marker": false
+    }
+  ],
+  "candidate_admission": false,
+  "control_plane_token_configured": true,
+  "current": {
+    "html_literal_count": 1,
+    "html_literal_digest_match": true,
+    "html_literal_digests": [
+      {
+        "bytes": 77944,
+        "sha256": "b5f223aadc319f77dcc8ba3cdcc8e7e3e7ef2e4ebdd183118f6980eee0daf44d"
+      }
+    ],
+    "id_exact": true,
+    "legacy_etag": "c1dc77c3c55a40a1450481577f0712e4443f0dacf61fcf698dae8ef4f52be2d1",
+    "legacy_id_exact": true,
+    "legacy_version_http": 200,
+    "modern_version_http": 200,
+    "module_byte_count": 83895,
+    "module_roster_available": true,
+    "modules": [
+      {
+        "access_assertion_marker": true,
+        "bytes": 83895,
+        "javascript": true,
+        "npx_preview_marker": false,
+        "ordinal": 0,
+        "sha256": "0170345a26e8bf3c6b046565488ee5eebb761e0efd216af605a8ac520c297ce8"
+      }
+    ],
+    "version_url_count": 0,
+    "version_url_known_production_matches": 0
+  },
+  "current_pointer_unchanged": true,
+  "current_template_exact_hosted_module": true,
+  "deployment_after": {
+    "id": "105b11f1-cfa7-4f52-9cad-48b38f5a2b12",
+    "percent": 100,
+    "version": "c6758f5a-3197-4fc9-b503-0a38d0eeaa8a"
+  },
+  "deployment_before": {
+    "id": "105b11f1-cfa7-4f52-9cad-48b38f5a2b12",
+    "percent": 100,
+    "version": "c6758f5a-3197-4fc9-b503-0a38d0eeaa8a"
+  },
+  "deployments_after_http": 200,
+  "deployments_before_http": 200,
+  "hosted_candidate_positive": false,
+  "pins": {
+    "current": {
+      "html_bytes": 77944,
+      "html_sha256": "b5f223aadc319f77dcc8ba3cdcc8e7e3e7ef2e4ebdd183118f6980eee0daf44d",
+      "main_commit": "131fe00e017a1fcee05cefe4546ce133c258ab44",
+      "template_git": "439b29d2e4c7fe9eee28264ed9c73cf3e611bcb5",
+      "version": "c6758f5a-3197-4fc9-b503-0a38d0eeaa8a"
+    },
+    "predecessor": {
+      "html_bytes": 78108,
+      "html_sha256": "a3a1f18b25cea79152b022f3635e6402b8713dbf7b21f8db1e688fab631b6114",
+      "main_commit": "631e4833aa8ef942d1d7b9312b544c5d54bab296",
+      "template_git": "d19fa520f5c9991dea148300782647f8a29df7f3",
+      "version": "fbef8b2f-ef56-4ae8-aeae-517c3a15b84d"
+    }
+  },
+  "predecessor": {
+    "html_literal_count": 1,
+    "html_literal_digest_match": true,
+    "html_literal_digests": [
+      {
+        "bytes": 78108,
+        "sha256": "a3a1f18b25cea79152b022f3635e6402b8713dbf7b21f8db1e688fab631b6114"
+      }
+    ],
+    "id_exact": true,
+    "legacy_etag": "6adfd32bcf108276d83403a55fb30e6d24ff84bc91efecdc77af1c69e8b13469",
+    "legacy_id_exact": true,
+    "legacy_version_http": 200,
+    "modern_version_http": 200,
+    "module_byte_count": 84057,
+    "module_roster_available": true,
+    "modules": [
+      {
+        "access_assertion_marker": true,
+        "bytes": 84057,
+        "javascript": true,
+        "npx_preview_marker": false,
+        "ordinal": 0,
+        "sha256": "fa4ec8dfea9635e51a95b58099f38fca16462845657e066c2dfd7303c9cea041"
+      }
+    ],
+    "version_url_count": 0,
+    "version_url_known_production_matches": 0
+  },
+  "preview_urls_enabled": false,
+  "production_writes": false,
+  "rollback_action_performed": false,
+  "scope": "existing-incumbent exact-version module availability; read-only; source hashes only",
+  "subdomain_http": 200,
+  "utc": "2026-12-30T06:21:50.440642+00:00",
+  "workers_dev_enabled": false
+}
