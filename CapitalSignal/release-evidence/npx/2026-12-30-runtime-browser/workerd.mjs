@@ -7,7 +7,7 @@ import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 const [miniflareEntry,bundle,root,chrome,browserScript,browserOut]=process.argv.slice(2);
-const {Miniflare,Response:MFResponse}=await import(pathToFileURL(miniflareEntry));
+const {Miniflare,convertV4MiniflareOptions,Response:MFResponse}=await import(pathToFileURL(miniflareEntry));
 const {PREVIEW_CANDIDATE:c}=await import(pathToFileURL(root+'/preview-candidate.mjs'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const id='33333333-3333-3333-3333-333333333333',aud='synthetic-workerd-only',identity='test@example.invalid',issuer='https://aibank-ai.cloudflareaccess.com',host='https://dashboard.ainvestmentbank.ai';
@@ -18,10 +18,11 @@ function jwt(email){const msg=enc({alg:'RS256',kid:jwk.kid})+'.'+enc({iss:issuer
 const yes=jwt(identity),no=jwt('wrong-role@example.invalid');
 let certs=0,otherOrigin=0;
 const outboundService=async request=>{if(request.url===issuer+'/cdn-cgi/access/certs'){certs++;return MFResponse.json({keys:[jwk]})}otherOrigin++;throw Error('Unexpected local fixture egress')};
-const opts={scriptPath:bundle,modules:true,compatibilityDate:'2026-11-24',outboundService};
+const opts={modules:[{type:'ESModule',path:bundle,contents:fs.readFileSync(bundle,'utf8')}],compatibilityDate:'2026-11-24',outboundService};
 const bindings={CF_ACCESS_AUD:aud,ADMIN_EMAIL_SHA256:sha(identity),NPX_ADMIN_PREVIEW_ENABLED:'true',CF_VERSION_METADATA:{id}};
-// Wrangler 4.177.0's Miniflare requires worker-specific options under workers.
-const make=b=>new Miniflare({host:'127.0.0.1',port:0,workers:[{...opts,name:'npx-runtime-test',bindings:b}]});
+// Miniflare v5 migration helper used by Wrangler itself; explicit single compiled module, no discovery.
+assert.equal(typeof convertV4MiniflareOptions,'function');
+const make=b=>new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,...opts,bindings:b}));
 let mf=make(bindings);
 const dispatch=(p,t,range)=>mf.dispatchFetch(host+p,{headers:{...(t?{'Cf-Access-Jwt-Assertion':t}:{}),...(range?{Range:range}:{})}});
 const body=async r=>Buffer.from(await r.arrayBuffer());
