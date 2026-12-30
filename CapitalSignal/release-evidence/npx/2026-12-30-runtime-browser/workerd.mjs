@@ -47,6 +47,7 @@ try{
   const {default:template}=await import(pathToFileURL(root+'/dashboard-template.mjs'));
   let rootRes=await dispatch('/',yes);
   assert.equal(rootRes.status,200);assert.equal(await rootRes.text(),template);assert.equal(rootRes.headers.get('x-npx-worker-version'),null);
+  console.log("NPX_RUNTIME_PRE_BROWSER "+JSON.stringify({compiled_sha256:sha(fs.readFileSync(bundle)),compiled_bytes:fs.statSync(bundle).size,full_assets:full,exact_ranges:boundaries,range_bytes:bytes,auth_denials:denials,incumbent_root_exact:true,other_origin_requests:otherOrigin}));
   const bridge=createServer(async(req,res)=>{
     try{
       assert.equal(req.headers.host,'127.0.0.1:'+bridge.address().port);

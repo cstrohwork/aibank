@@ -2,7 +2,7 @@
 import argparse,asyncio,csv,hashlib,io,json,os,sqlite3,time
 from pathlib import Path
 from contextlib import closing
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright,expect
 SITE="/CapitalSignal/corpgov/"
 PIN="174d77d9dced5bb678b6e21375e8babae67131710c6e844994ca959d907a1827"
 INV="cik:0001903883"
@@ -47,7 +47,7 @@ async def main(origin,reader,chrome,out):
         load_ms=round((time.monotonic()-start)*1000,1)
         await page.select_option("#kind","proposals");await page.fill("#security","");await page.fill("#investor","1903883")
         async def hit():await page.locator("#search button[type=submit]").click()
-        async def wait_rows(n):await page.wait_for_function(f"document.querySelectorAll('#results tbody tr').length === {n}",timeout=10000)
+        async def wait_rows(n):await expect(page.locator("#results tbody tr")).to_have_count(n,timeout=10000)
         async def download(id):
             async with page.expect_download(timeout=15000) as info:await page.click(id)
             d=await info.value;return Path(await d.path()).read_text()
@@ -57,7 +57,7 @@ async def main(origin,reader,chrome,out):
         assert "205 observed" in await page.locator("#status").inner_text()
         page_rows=verify_csv(await download("#csv"),expected[:100],0)
         await page.click("#next");await wait_rows(100)
-        await page.wait_for_function("document.querySelector('#pages').textContent.includes('101')")
+        await expect(page.locator("#pages")).to_contain_text("101")
         page_rows+=verify_csv(await download("#csv"),expected[100:200],100)
         await page.click("#next");await wait_rows(5)
         page_rows+=verify_csv(await download("#csv"),expected[200:],200)
