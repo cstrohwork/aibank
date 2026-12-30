@@ -1,0 +1,57 @@
+{
+  "run": 52711536973,
+  "job": 163134728102,
+  "head": "33f168422c6c73ef3e932507e0a5daec0d61d632",
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retrieve pinned evidence and rebuild unchanged 205-ballot witness",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actual local workerd and Chromium without provider secrets or external browser requests",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "workerd": {
+    "compiled_sha256": "abdb27a0c7ee314d6dd87a4fc66dc84a60986329cbcd16a9e92c531c3983d3f1",
+    "compiled_bytes": 1453001,
+    "full_assets": 45,
+    "exact_ranges": 135,
+    "range_bytes": 952137,
+    "auth_denials": 90,
+    "incumbent_root_exact": true,
+    "other_origin_requests": 0
+  },
+  "browser_receipt_emitted": false,
+  "browser_failure": "At line 74 KDP exact CUSIP summary query was rendered (one row; status CUSIP assertion passed), but #results a timed out. KDP shortcut sets kind=security, for which columns('security') excludes source_url. Drill down to proposals for direct source links; retain summary semantics and do not weaken CSP.",
+  "preceding_assertions_inferred_from_trace": [
+    "initial signed synthetic candidate page HTTP200/version marker",
+    "205 paginated CSV rows, 205 full CSV rows, 37 SQL field comparisons per row and provenance assertions",
+    "KDP summary one row and CUSIP status"
+  ],
+  "not_verified": [
+    "stale download suppression completion",
+    "NVDA in-flight query and link",
+    "complete Chromium performance receipt",
+    "hosted auth/WAN/rollback",
+    "independent release review"
+  ],
+  "canonical_admission": false,
+  "hosted_acceptance": false
+}
