@@ -1,0 +1,33 @@
+name: N-PX changed archive metadata exact replay (no production)
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-preclose-source-delta-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  exact-changed-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read pinned Git metadata only and verify complete N-PX accession delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir npx-preclose-delta
+          cd npx-preclose-delta
+          original=abb182be41e72221d92a6c2fcf7774d0b5de810e
+          prior="https://raw.githubusercontent.com/cstrohwork/aibank/$original/CapitalSignal/release-evidence/npx/2026-12-30-calendar-close-handoff"
+          current="https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-changed-source-delta"
+          for f in calendar_cutoff_ledger.py preclose-main-5b75f0a5.json; do
+            curl --fail --silent --show-error --max-time 20 --max-filesize 30000 "$prior/$f" -o "$f"
+          done
+          for f in read_changed_archive.py current-8405c6cf.json; do
+            curl --fail --silent --show-error --max-time 20 --max-filesize 30000 "$current/$f" -o "$f"
+          done
+          sha256sum calendar_cutoff_ledger.py preclose-main-5b75f0a5.json read_changed_archive.py current-8405c6cf.json
+          python3 read_changed_archive.py preclose-main-5b75f0a5.json current-8405c6cf.json
