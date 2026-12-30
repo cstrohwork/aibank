@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Private operator-only hosted browser/SQLite gate for the EXISTING A100/B0 stage.
+Never run with actual credentials in public CI. No provider or data-plane write.
+The browser is fulfilled only by a fixed-origin, no-redirect GET transport;
+credentials never enter browser headers, storage, downloads, logs or receipts.
+This is hosted HTTP/WAN through a browser route adapter, not direct browser TLS,
+and never proves provider CPU, quota, rollback, release authority or admission.
+"""
+import argparse, asyncio, contextlib, io, json, os, re, time
+from pathlib import Path
+from urllib.parse import urlsplit
+import npx_initial_wan_gate as g
+from npx_zero_traffic_stage_gate import roster, OVERRIDE, ID_HEADER
+import browser
+
+MAX_REQUESTS=100
+DEADLINE_SECONDS=110
+STATIC_CSP="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+RANGE=re.compile(r'bytes=(0|[1-9][0-9]*)-(0|[1-9][0-9]*)\Z')
+STATIC_URLS={g.SITE+('' if n=='research.html' else n):v for n,v in g.STATIC.items()}
+STATIC_URLS[g.SITE+'range-release-pin.mjs']=(len(g.PIN),g.PIN_SHA,'application/javascript')
+
+class ExactRelay:
+    def __init__(self,t,raws,candidate,existing_cookie):
+        g.require(g.VERSION.fullmatch(candidate),'exact candidate version required')
+        self.t=t;self.raws=raws;self.candidate=candidate
+        self.auth=g.auth_headers(existing_cookie)
+        self.start=time.monotonic();self.request_count=0;self.events=[];self.blocked=0;self.failure=False
+    def request_spec(self,url,method,range_header):
+        u=urlsplit(url)
+        g.require(method=='GET' and u.scheme=='https' and u.netloc=='dashboard.ainvestmentbank.ai' and not u.query and not u.fragment,'unapproved browser URL or method')
+        if u.path in STATIC_URLS:
+            g.require(not range_header,'unexpected static range');s,h,m=STATIC_URLS[u.path]
+            return u.path,s,h,m,None,None
+        g.require(u.path.startswith(g.API) and u.path[len(g.API):] in self.raws,'unapproved browser path')
+        n=u.path[len(g.API):];b=self.raws[n];match=RANGE.fullmatch(range_header or '')
+        g.require(match is not None,'exact byte range required')
+        a,z=map(int,match.groups());g.require(0<=a<=z<len(b),'invalid exact byte range')
+        return u.path,z-a+1,g.sha(b[a:z+1]),'application/octet-stream',a,z
+    async def __call__(self,route):
+        # No route.continue_ or route.fetch: even malicious redirects and off-origin
+        # requests never enter a network context carrying the existing cookie.
+        try:
+            request=route.request
+            path,s,h,m,a,z=self.request_spec(request.url,request.method,request.headers.get('range'))
+        except (ValueError,TypeError,g.GateError):
+            self.blocked+=1;await route.abort();return
+        try:
+            g.require(self.request_count<MAX_REQUESTS and time.monotonic()-self.start<DEADLINE_SECONDS,'browser budget exhausted')
+            self.request_count+=1
+            hdr={**self.auth,OVERRIDE:'aibank-dashboard="'+self.candidate+'"'}
+            if a is not None:hdr['Range']=f'bytes={a}-{z}'
+            response=await asyncio.to_thread(self.t.get,g.HOST+path,hdr,s+4096)
+            g.require(response.status==(200 if a is None else 206),'exact stage browser response status failed')
+            g.require(response.headers.get(ID_HEADER)==self.candidate,'stage version mismatch')
+            g.protected(response,m,'browser allowed path')
+            g.require(response.headers.get('content-security-policy')==(STATIC_CSP if a is None else "default-src 'none'") and response.headers.get('referrer-policy')=='no-referrer','stage browser security policy mismatch')
+            if a is None:g.require(response.headers.get('x-frame-options')=='DENY' and response.headers.get('cross-origin-resource-policy')=='same-origin','stage static isolation mismatch')
+            g.require(len(response.data)==s and g.sha(response.data)==h,'stage response digest mismatch')
+            if a is not None:
+                total=len(self.raws[path[len(g.API):]])
+                g.require(response.headers.get('content-range')==f'bytes {a}-{z}/{total}' and response.headers.get('content-length')==str(s) and response.headers.get('accept-ranges')=='bytes','stage browser range mismatch')
+            # Do not forward cookies, Location, diagnostic headers or other provider
+            # metadata into the browser. Preserve browser-enforced CSP and guards.
+            safe={k:v for k,v in response.headers.items() if k in {'content-type','content-length','content-range','accept-ranges','cache-control','content-security-policy','x-content-type-options','referrer-policy','x-frame-options','permissions-policy','cross-origin-resource-policy',ID_HEADER}}
+            self.events.append({'status':response.status,'bytes':s,'wall_ms':round(response.ms,3)})
+            await route.fulfill(status=response.status,headers=safe,body=response.data)
+        except Exception:
+            self.failure=True
+            await route.abort()
+    def counts(self):
+        times=sorted(e['wall_ms'] for e in self.events)
+        return {'requests':self.request_count,'exact_responses':len(self.events),'range_206':sum(e['status']==206 for e in self.events),'bytes':sum(e['bytes'] for e in self.events),'p95_wan_get_ms':times[(95*len(times)+99)//100-1] if times else None,'blocked_browser_requests':self.blocked,'failed':self.failure}
+
+def verify_stage_receipt(r,incumbent,candidate,index):
+    g.require(r.get('phase')=='stage' and r.get('network_readback_complete') is True and r.get('existing_nonadmin_tested') is True and r.get('index_sha256')==index and r.get('scope_accession')=='0001903883-26-000002','actual complete stage receipt with distinct existing nonadmin required')
+    c=r.get('checks',{})
+    for key,n in {'initial_anonymous_denials':2,'existing_nonadmin_denials':2,'static_exact':5,'pin_exact':1,'range_exact':135,'asset_denials':45,'invalid_range_denials':135,'unknown_asset_denials':1,'authorized_default_dashboard':2}.items():
+        g.require(c.get(key)==n,'stage receipt coverage incomplete')
+    a=r.get('control_plane_before');b=r.get('control_plane_after')
+    g.require(a==b and isinstance(a,dict) and a.get('version_percentages')=={incumbent:100,candidate:0},'stage receipt roster mismatch')
+    return a
+
+async def run(t,raws,reader,chrome,candidate,cookie):
+    relay=ExactRelay(t,raws,candidate,cookie)
+    # Do not send private-host telemetry or exception payloads to stdout.
+    with contextlib.redirect_stdout(io.StringIO()):
+        result=await asyncio.wait_for(browser.main(g.HOST,reader,chrome,None,route_handler=relay,expected_version=candidate),DEADLINE_SECONDS)
+    g.require(not relay.failure and relay.counts()['requests']==relay.counts()['exact_responses'],'incomplete exact hosted reads')
+    g.require(result['page_rows_exact']==205 and result['full_export_rows_exact']==205 and result['sql_cells_compared']==15170 and result['additional_query_rows']==5 and result['additional_sql_cells']==148,'exact query acceptance missing')
+    return {'browser':result,'relay':relay.counts(),'hosted_browser_through_fixed_get_adapter':True,'direct_browser_tls':False,'independent_release_approval':False,'candidate_cpu_verified':False,'account_quota_verified':False,'actual_rollback_verified':False,'production_write':False,'canonical_admission':False}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--private-operator-run',action='store_true',required=True)
+    p.add_argument('--index',type=Path,required=True);p.add_argument('--assets',type=Path,required=True)
+    p.add_argument('--reader',type=Path,required=True);p.add_argument('--chrome',required=True)
+    p.add_argument('--stage-receipt',type=Path,required=True);p.add_argument('--incumbent',required=True);p.add_argument('--candidate',required=True)
+    p.add_argument('--out',type=Path,required=True)
+    a=p.parse_args()
+    # Pop before spawning browser. Do not create or collect a session.
+    cookie=os.environ.pop('NPX_EXISTING_ACCESS_COOKIE','')
+    token=os.environ.pop('CLOUDFLARE_API_TOKEN','')
+    try:
+        g.require(not os.environ.get('GITHUB_ACTIONS'),'credentialed public CI prohibited')
+        _,raws=g.pins(a.index,a.assets)
+        stage_bytes=a.stage_receipt.read_bytes()
+        expected=verify_stage_receipt(json.loads(stage_bytes),a.incumbent,a.candidate,g.INDEX)
+        g.auth_headers(cookie)
+        g.require(bool(token),'existing control-plane read unavailable')
+        t=g.Transport()
+        before=roster(t,token,a.incumbent,a.candidate,'stage')
+        g.require(before==expected,'stage roster changed since WAN receipt')
+        receipt=asyncio.run(run(t,raws,a.reader,a.chrome,a.candidate,cookie))
+        g.require(roster(t,token,a.incumbent,a.candidate,'stage')==before,'stage roster changed during browser gate')
+        receipt.update({'source':'actual-existing-protected-host-private-operator','index_sha256':g.INDEX,'started_from_stage_receipt_sha256':g.sha(stage_bytes),'roster_before_after_exact':True})
+        fd=os.open(a.out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'w') as f:json.dump(receipt,f,indent=2);f.write('\n')
+    except Exception:
+        # Never disclose private authorization results or transport details.
+        return 2
+    return 0
+if __name__=='__main__':raise SystemExit(main())

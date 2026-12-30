@@ -1,0 +1,52 @@
+name: N-PX hosted-adapter safety gate (synthetic-only Chromium; no actual host access)
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-host-browser-gate-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-host-browser-fixture-20261230
+  cancel-in-progress: false
+jobs:
+  browser-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Retrieve exact retained source and prepare immutable local fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir npx-host-browser
+          cd npx-host-browser
+          for f in browser.py host_browser_gate.py test_host_browser_gate.py; do
+            curl -fsS --max-time 15 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-host-browser-gate/$f" -o "$f"
+          done
+          prior=4b5ea29a935f7dd59e5eec9daa3a80d3b19c2b09
+          for f in npx_initial_wan_gate.py npx_zero_traffic_stage_gate.py; do
+            curl -fsS --max-time 15 "https://raw.githubusercontent.com/cstrohwork/aibank/$prior/scripts/$f" -o "$f"
+          done
+          for f in prepare.py pins.json; do
+            curl -fsS --max-time 15 "https://raw.githubusercontent.com/cstrohwork/aibank/$prior/CapitalSignal/release-evidence/npx/2026-12-30-runtime-browser/$f" -o "$f"
+          done
+          python3 prepare.py pins.json source
+          mkdir assets static
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import {PREVIEW_CANDIDATE as c} from './source/preview-candidate.mjs';
+          for(const a of c.assets)fs.writeFileSync('assets/'+a.name,Buffer.from(c.embeddedSlice[a.name],'base64'));
+          for(const [n,v] of Object.entries(c.staticText))fs.writeFileSync('static/'+n,v);
+          JS
+      - name: Exercise only exact local synthetic route adapter with real Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-host-browser"
+          unset CLOUDFLARE_API_TOKEN CF_API_TOKEN NPX_EXISTING_ACCESS_COOKIE NPX_EXISTING_NONADMIN_ACCESS_COOKIE
+          export NPX_TEST_CHROME="$(command -v google-chrome || command -v chromium)"
+          export NPX_TEST_READER="$PWD/source/reader.sqlite"
+          test -x "$NPX_TEST_CHROME"
+          python3 -m venv venv
+          venv/bin/pip install --quiet --disable-pip-version-check playwright==1.57.0
+          venv/bin/python -m unittest -v test_host_browser_gate.py
