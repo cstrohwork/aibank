@@ -1,0 +1,59 @@
+{
+  "currentMain": "b5b3aa8ced83c9ce55265667bd7908aca8b0feb9",
+  "archive": [
+    {
+      "name": "archive_state.json.gz",
+      "sha": "51733eac96fa442756175b6a63d84fbba38dbec3",
+      "size": 17890416
+    },
+    {
+      "name": "catalogue",
+      "sha": "def133a2517bb452a8a9a38ba0a3fda1492310d1",
+      "size": 0
+    },
+    {
+      "name": "status.json",
+      "sha": "0bfae2d7794e7a7602363931fc29c92226c90c6a",
+      "size": 11783
+    }
+  ],
+  "currentDashboardDeploy": {
+    "run": {
+      "id": 52675729317,
+      "head": "b5b3aa8ced83c9ce55265667bd7908aca8b0feb9",
+      "conclusion": "success",
+      "updated_at": "2026-12-30T04:03:07Z",
+      "event": "push",
+      "html_url": "https://github.com/cstrohwork/aibank/actions/runs/52675729317"
+    },
+    "log_lines": [
+      "2026-12-30T04:02:44.3314354Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +b5b3aa8ced83c9ce55265667bd7908aca8b0feb9:refs/remotes/origin/main",
+      "2026-12-30T04:02:46.3555957Z  * [new ref]           b5b3aa8ced83c9ce55265667bd7908aca8b0feb9 -> origin/main",
+      "2026-12-30T04:02:46.3631478Z ##[group]Checking out the ref",
+      "2026-12-30T04:02:47.3239838Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-12-30T04:02:47.3266656Z b5b3aa8ced83c9ce55265667bd7908aca8b0feb9",
+      "2026-12-30T04:02:48.0163345Z # tests 14",
+      "2026-12-30T04:02:48.0163811Z # pass 14",
+      "2026-12-30T04:02:48.0164011Z # fail 0",
+      "2026-12-30T04:03:00.9242716Z Worker Version ID: 5522ace7-7af0-432d-a40c-190902a3b2c6",
+      "2026-12-30T04:03:03.5252823Z ╰  SUCCESS  Deployed aibank-dashboard version 5522ace7-7af0-432d-a40c-190902a3b2c6 at 100% (0.31 sec)"
+    ]
+  },
+  "priorDashboardDeploy": {
+    "run": 52668755521,
+    "job": 162994591163,
+    "head": "425d4339c8fa2c543519c5718578a9c8f3609762",
+    "conclusion": "success",
+    "lines": [
+      "2026-12-30T03:10:39.6058977Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +425d4339c8fa2c543519c5718578a9c8f3609762:refs/remotes/origin/main",
+      "2026-12-30T03:10:41.4334698Z  * [new ref]           425d4339c8fa2c543519c5718578a9c8f3609762 -> origin/main",
+      "2026-12-30T03:10:42.3121621Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-12-30T03:10:42.3143911Z 425d4339c8fa2c543519c5718578a9c8f3609762",
+      "2026-12-30T03:10:46.5967803Z # tests 14",
+      "2026-12-30T03:10:46.5993807Z # pass 14",
+      "2026-12-30T03:11:00.6297749Z Worker Version ID: 0b4c9bcf-0931-4099-857c-50108fab950b",
+      "2026-12-30T03:11:04.6590916Z ╰  SUCCESS  Deployed aibank-dashboard version 0b4c9bcf-0931-4099-857c-50108fab950b at 100% (0.65 sec)"
+    ]
+  },
+  "scope": "Independent log receipt; no credentials or code content persisted"
+}
