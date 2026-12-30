@@ -1,0 +1,626 @@
+{
+  "origin": {
+    "commit": "cf230db9e5024cdc41c916f3f0987b437e676d6f",
+    "registry_blob": "3897926d510a7086c418c736a6ffeceb75ed5c16",
+    "as_of": "2026-12-30T16:56:00-05:00"
+  },
+  "fields": {
+    "priority_override.release_first.r155_release_observation": {
+      "as_of": "2026-12-30T14:56:00-05:00",
+      "base": "b3c3bb6b09bcdce003aedab6328430e01670c909",
+      "firm": {
+        "scope76_commit": "0e139bb7fb67ce449887089e3274554a393acfc3",
+        "source_rows": 54888,
+        "exact_inverse_keys": 54346,
+        "outside_candidate": 542,
+        "normalized_flags_total": 128934,
+        "normalized_flags_reconciled": 128934,
+        "normalized_flags_pending": 0,
+        "prior_raw_trace_backlog": 95414,
+        "prior_raw_trace_backlog_not_recomputed_after_instrument_gate": true,
+        "local_replay_seconds": 8.962,
+        "tests": 10,
+        "lead_original_rows_exact": 249,
+        "instrument_hold_keys": 82,
+        "option_text_put": 51,
+        "option_text_call": 31,
+        "security_ids": 74,
+        "reporters": 3,
+        "raw_putCall_present": false,
+        "prior_valuation_flags": 81,
+        "additional_key_outside_flags": 1,
+        "additional_key": {
+          "accession": "0001104659-26-126705",
+          "ordinal": 105,
+          "cusip": "26922B428"
+        },
+        "whole_filing_value_hold": 1119,
+        "admitted": 0,
+        "excluded": 0,
+        "source_sha256": "6ebb09f37ba567c3f0b1ed25b84a9660e1ff5bb515f5ac40dd072717714cc347",
+        "evidence": [
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232185629",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232861609",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232797853",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232855164"
+        ]
+      },
+      "fund": {
+        "old_candidate_only": true,
+        "artifact": 18161351088,
+        "run": 52559814269,
+        "job": 162623756438,
+        "sha256": "559f01beb41ca5f058d09403ec8d6892d29e5994292850bc89608dd1236fae02",
+        "older_review_rows": 607428,
+        "older_review_source_groups": 5179,
+        "preserved_relationship_observations": 14878,
+        "same_filing_groups": 1165,
+        "same_filing_positions": 123925,
+        "both_views_groups": 964,
+        "both_views_positions": 87324,
+        "projection_only_groups": 201,
+        "projection_only_positions": 36601,
+        "other_filing_groups": 3925,
+        "other_filing_positions": 477444,
+        "replacement_groups": 18,
+        "replacement_positions": 2588,
+        "missing_child_groups": 89,
+        "missing_child_positions": 6059,
+        "missing_series_groups": 82,
+        "missing_series_positions": 5765,
+        "missing_fallback_groups": 7,
+        "missing_fallback_positions": 294,
+        "prior_only_observations": 568,
+        "prior_only_overlap_groups": 201,
+        "prior_exact_same_filing": 0,
+        "source_context_gap_groups": 4014,
+        "unknown_clock_preserved": true,
+        "admitted": 0,
+        "scope_note": "Older artifact only; not latest 607424/15 holds or 607439 live; not mass hold or arithmetic against 1971 omissions.",
+        "evidence": [
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232395204",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232797853",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232855164"
+        ]
+      },
+      "fundamentals": {
+        "pr": 420,
+        "head": "02ce9275421d54382c22f581f611c98396fd75fc",
+        "current_base": "b3c3bb6b09bcdce003aedab6328430e01670c909",
+        "prior_ci_base": "35dbf42e",
+        "changed_paths_equal_existing": 13,
+        "changed_paths_absent_both": 4,
+        "changed_path_parity": true,
+        "full_approval": false,
+        "durable_private_generation": false,
+        "guard_bytes": 600000000,
+        "rejected_raw_bytes": 662054411,
+        "diagnostic_compact_bytes": 75339470,
+        "failed_run": 52805034111,
+        "failed_job": 163451975429,
+        "scope84": {
+          "pr": 649,
+          "head": "fe10de7c6799397496349dc6f16e2c284d450196",
+          "row_decisions": 216,
+          "quarterly_review": 55,
+          "nine_month_holds": 48,
+          "nulls_retained": 113,
+          "comparative_margin_holds": 5,
+          "shared_operand_null_veto": 77,
+          "tests": 8,
+          "upstream_tests": 39,
+          "replay_seconds": 0.277,
+          "admitted": 0
+        },
+        "next": "No full approval or another expensive run until authorized private durable same-generation SQL/transport handoff, exact stage/host/roles and rollback; do not publish restricted artifact.",
+        "evidence": [
+          "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8232816340",
+          "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8232641628",
+          "https://github.com/cstrohwork/aibank/issues/227#issuecomment-8232193319",
+          "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8231360590"
+        ]
+      },
+      "npx": {
+        "operator_commit": "1308b9cbeabbdfe2b5fadef17fe6696ae6fa2833",
+        "synthetic_tests": 35,
+        "synthetic_get": 396,
+        "witness_ballots": 205,
+        "actual_stage": false,
+        "actual_activation": false,
+        "actual_restore": false,
+        "known": 12310,
+        "pinned": 12280,
+        "catalogue_only": 30,
+        "archive_only": 62,
+        "annual_offline": 8056120,
+        "final_intake_verified": false,
+        "host_verified": false,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8232115721"
+      },
+      "recovery": {
+        "raw_checkpoint": "8405c6cf26a62ae59c77ac30d4c74233f5a575a8",
+        "archive_status_blob": "f48ee74d",
+        "archive": 200072,
+        "discovered": 1105121,
+        "pending": 905049,
+        "derived_unchanged": "8c3a7f7f",
+        "catalogue_restore_proved": false,
+        "hold": "review exact merge policy for feed-only catalogue; incumbent restore does not copy catalogue, no interrupted-before-Git-push guarantee",
+        "backfill": 52802579938,
+        "job": 163443602872,
+        "log": "BlobNotFound",
+        "foundations_run": 52813891651,
+        "foundations_job": 163482296134,
+        "exit": 143,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8232828495"
+      },
+      "host": {
+        "tag": "ownership-market-20260930-d38c34652f2280ab",
+        "manifest_sha256": "5a4e15adf7bd937f415aacc61952b440881db4bebd3aa6dbd51a747a75d4f475",
+        "checksum_bound_shards": 12,
+        "manifest_unchanged": true,
+        "firm": {
+          "source_option_ordinals": 82,
+          "matched": 82,
+          "reverse_groups": 4,
+          "option_ordinals_reciprocal": 7,
+          "reporters": [
+            "cik:0001097362",
+            "cik:0001642274",
+            "cik:0001058231"
+          ],
+          "reporter_counts": [
+            154,
+            28,
+            67
+          ],
+          "legacy_class_present": false,
+          "position_clocks_present": false,
+          "v1_reporter_rows": 0
+        },
+        "fund": {
+          "series": [
+            "S000104603",
+            "S000106434",
+            "S000107698"
+          ],
+          "legacy_reporter_counts": [
+            536,
+            487,
+            474
+          ],
+          "source_original_counts": [
+            546,
+            512,
+            859
+          ],
+          "source_ordinal_identity_anchors": 3,
+          "issuer_reporter_reciprocal": 3,
+          "v1_reporter_rows": 0,
+          "source_context_sha256": "c772b3c03c59916918b6ba622d10ec54dd872969b1c655edeaf1d7c612f3de21"
+        },
+        "shared_legacy_id_not_acceptance": true,
+        "receipt_sha256": "9dc08323cea779e16d438152a83acb47761443edad699e586dce939c930d46d7",
+        "both_accepted": false,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8232855164"
+      },
+      "both_accepted": false,
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8232894359"
+    },
+    "priority_override.release_first.r156_release_observation": {
+      "as_of": "2026-12-30T15:56:00-05:00",
+      "base": "72abd1e627f81935514eca341b21c466c1e8fd3c",
+      "firm": {
+        "scope77_commit": "ac6c515cbaf41c84ab1fc64110b69a0e89386b43",
+        "source_rows": 123865,
+        "normalized_files": 66,
+        "blank_indicator_hits": 1174,
+        "review_keys": 98,
+        "prior_raw_review": 82,
+        "new_normalized_keys": 16,
+        "invalid_cusip_outside": 1158,
+        "valuation_overlap": 81,
+        "instrument_only": 17,
+        "security_routes": 90,
+        "security_rows": 226788,
+        "security_pages": 1708,
+        "security_routes_first_page_miss": 69,
+        "reporter_routes": 5,
+        "reporter_rows": 5173,
+        "reporter_pages": 41,
+        "reporter_routes_first_page_miss": 2,
+        "local_seconds": [
+          20.177,
+          22.569
+        ],
+        "tests": 7,
+        "private_capsule_verified_sha256": "b2640c2b07c3fe7795e591b29c25434f457fb35c45a962540109fc7405f0a72e",
+        "all_27_hashes": true,
+        "watch_actual_16_reciprocal": true,
+        "lead_raw_review_lease": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234316794",
+        "lead_raw_review_currently_pending": false,
+        "no_new_admission": true,
+        "evidence": [
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8233720425",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234331635",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234368031",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234427089"
+        ],
+        "lead_raw_ordinal_matches": 6086,
+        "lead_raw_incremental_keys": 16,
+        "lead_raw_putCall_absent": 16,
+        "lead_transport_rows_scanned": 3426412,
+        "lead_invalid_keys_absent": 1158,
+        "hrt_cover_value": 57201513000,
+        "hrt_table_literal_sum": 57201513,
+        "hrt_valuation_review_keys": 3540,
+        "hrt_direct_flags": 2619,
+        "hrt_outside_direct_flags": 921,
+        "gwk_cover_table_value": 11814235,
+        "possible_distinct_instruments": [
+          "ETF product descriptor",
+          "warrant"
+        ],
+        "no_new_clearance": true,
+        "lead_tests": 3,
+        "lead_receipt_sha256": "08edf5648af0aa45eb7c882ccf402e9df60747bfee4faec953f7892c7b225d8b"
+      },
+      "fund": {
+        "old_candidate_only": true,
+        "old_artifact": 18161351088,
+        "old_run": 52559814269,
+        "old_job": 162623756438,
+        "old_candidate_rows": 607428,
+        "source_documents": 84,
+        "source_gzip_bytes": 316013,
+        "source_ordinals": 7889,
+        "old_exact_candidate_rows": 5780,
+        "direct_series": 82,
+        "direct_series_review_rows": 5765,
+        "fallback_documents": 2,
+        "fallback_review_rows": 15,
+        "prior_five_not_replayed": 279,
+        "review_only_observations": 84,
+        "retained_prior_observations": 568,
+        "older_index_absent_keys": 83,
+        "older_index_other_period": 1,
+        "lead_no_registrant_context_documents": 4,
+        "lead_no_registrant_context_count": 3,
+        "unresolved_ids": 1183,
+        "noneligible_instruments": 926,
+        "ec_ns_missing_or_sentinel_cusip": 866,
+        "blank_cusip": 723,
+        "sentinel_cusip": 143,
+        "ecns_missing_currency": 524,
+        "candidate_missing_currency": 64,
+        "private_capsule_sha256": "2d42b48043eb27e116fc12b2dda91f373be58c123e898ee4b88197ddde1e3bcc",
+        "verified_108_hashes": true,
+        "watch_normalized_84_blobs_7889_ordinals": true,
+        "tests": 9,
+        "local_seconds": 3.558,
+        "actual_distinct_reporter_queries": 4,
+        "actual_per_reporter_rows": [
+          4,
+          11,
+          2,
+          1
+        ],
+        "actual_exact_source_rows": 18,
+        "actual_reciprocal_issuer_routes": 4,
+        "no_admission": true,
+        "evidence": [
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234047007",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234331635",
+          "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234368031"
+        ]
+      },
+      "host": {
+        "tag": "ownership-market-20260930-d38c34652f2280ab",
+        "manifest_sha256": "5a4e15adf7bd937f415aacc61952b440881db4bebd3aa6dbd51a747a75d4f475",
+        "manifest_bytes": 18050,
+        "checksum_bound_shards": 21,
+        "compressed_bytes": 45488173,
+        "unchanged_manifest": true,
+        "firm": {
+          "new_ambiguous_normalized_rows": 16,
+          "exact_both_axes": 16,
+          "reporters": 2,
+          "position_clocks": false,
+          "class": false
+        },
+        "fund": {
+          "reporters": [
+            "fund:registrant:0002090145",
+            "fund:registrant:0002125874",
+            "series:S000107528",
+            "series:S000107765"
+          ],
+          "counts": [
+            4,
+            11,
+            2,
+            1
+          ],
+          "exact": 18,
+          "issuer_reciprocals": 4,
+          "separate_same_cik_series": true,
+          "source_parent_inference": false
+        },
+        "receipt_sha256": "cb864cbb838f686dde57c8ea06214514b234f5815e4e045c7001a13530900de4",
+        "both_accepted": false,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8234368031"
+      },
+      "fundamentals": {
+        "pr": 651,
+        "head": "bcc3b28d8599bff89179a57f9c024ea369363745",
+        "scope85_review": 55,
+        "operand_refs": 130,
+        "distinct_source_witnesses": 50,
+        "source_files": 6,
+        "excluded": 161,
+        "nulls": 113,
+        "nine_month_holds": 48,
+        "shared_null_veto": 77,
+        "native_margin_veto": 5,
+        "tests": 55,
+        "local_seconds": 0.553,
+        "private_capsule_sha256": "ba4fe6893e19e00d59d2fbdbf6183d19f49734902dedfd6e88dfe3f6575c738d",
+        "independent_calculations_exact": 55,
+        "independent_member_hashes": 7,
+        "sql_parity": false,
+        "original_reparse": false,
+        "admitted": 0,
+        "full_pr": 420,
+        "full_head": "02ce9275421d54382c22f581f611c98396fd75fc",
+        "full_run": 52805034111,
+        "full_raw_bytes": 662054411,
+        "guard_bytes": 600000000,
+        "protected_transport": false,
+        "no_unchanged_rerun": true,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/84#issuecomment-8234204126"
+      },
+      "npx": {
+        "operator_commit": "69840b1311bfc157b035de4b290673b2623fb095",
+        "tests": 45,
+        "synthetic_get": 396,
+        "operator_action": "version_create_deploy_false",
+        "actual_version_created": false,
+        "actual_stage": false,
+        "actual_activation": false,
+        "actual_restore": false,
+        "incumbent_version": "b67cc1d6-eca6-4607-8d17-c7f430c50736",
+        "known": 12310,
+        "pinned": 12280,
+        "catalogue_only": 30,
+        "archive_only": 62,
+        "annual_offline": 8056120,
+        "witness_ballots": 205,
+        "final_intake_verified": false,
+        "evidence": "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8233555559"
+      },
+      "recovery": {
+        "raw_checkpoint": "8405c6cf26a62ae59c77ac30d4c74233f5a575a8",
+        "archive": 200072,
+        "discovered": 1105121,
+        "pending": 905049,
+        "derived_unchanged": "8c3a7f7f",
+        "catalogue_restore_proven": false,
+        "backfill": 52802579938,
+        "refresh": 52795247533,
+        "shutdown_after_seconds": 163.79,
+        "profile_source_blob": "d9328a9251b442e766f58cecb9fe2c49f971b177",
+        "manager_periods": [
+          8155,
+          1406,
+          194,
+          8958,
+          8854
+        ],
+        "total_manager_periods": 27567,
+        "estimated_document_loads_proxy": 101318,
+        "not_observed_file_io_or_rss": true,
+        "next": "Qualify #466/#472 pinned corpus first; measure per-child profile I/O/RSS/elapsed/semantic/idempotence; no speculative change or duplicate dispatch.",
+        "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8234370107"
+      },
+      "both_accepted": false,
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8234391670"
+    },
+    "priority_override.release_first.worker_execution.latest_r155_observation": {
+      "as_of": "2026-12-30T14:56:00-05:00",
+      "observed_at": "2026-12-30T14:52:00-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T19:49:13.427133Z",
+          "completed": null
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T19:51:01.008020Z",
+          "completed": null
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T19:48:09.261743Z",
+          "completed": null
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T19:28:34.715270Z",
+          "completed": "2026-12-30T19:37:03.404609Z"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T19:22:46.192490Z",
+          "completed": "2026-12-30T19:29:01.540080Z"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T19:43:25.752121Z",
+          "completed": "2026-12-30T19:46:37.494076Z"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T19:51:02.816395Z",
+          "completed": null
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T02:41:35.779101Z",
+          "completed": "2026-12-30T02:48:41.548971Z"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T19:21:40.887985Z",
+          "completed": "2026-12-30T19:28:54.378491Z"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T19:13:24.998267Z",
+          "completed": "2026-12-30T19:25:52.981082Z"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "recorded_status": "completed",
+          "started": "2026-12-27T20:50:09.759938Z",
+          "completed": "2026-12-27T20:53:46.840689Z"
+        }
+      ],
+      "shared_runner_contention": "Earlier direct inventory 0 active/0 queued Actions. Prior raw guard failure and derived shutdown not proven resource contention; no capacity guarantee, no duplicate dispatch/diversion, #75 first.",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8232894359"
+    },
+    "priority_override.release_first.worker_execution.latest_r156_observation": {
+      "as_of": "2026-12-30T15:56:00-05:00",
+      "observed_at": "2026-12-30T15:53:00-05:00",
+      "authorized": 11,
+      "enabled": 10,
+      "paused": "Global Fundamentals Worker",
+      "recorded_runs": [
+        {
+          "worker": "Core Database Release QA",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:49:13.026377Z",
+          "completed": "2026-12-30T20:52:57.232627Z"
+        },
+        {
+          "worker": "Centralized Database Engineering",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T20:51:07.596902Z",
+          "completed": null
+        },
+        {
+          "worker": "Global Data Completion Watch",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T20:48:09.680917Z",
+          "completed": null
+        },
+        {
+          "worker": "International Ownership Worker",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:28:35.004815Z",
+          "completed": "2026-12-30T20:41:54.876658Z"
+        },
+        {
+          "worker": "Ownership Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:22:44.375320Z",
+          "completed": "2026-12-30T20:31:51.333085Z"
+        },
+        {
+          "worker": "Security Fundamentals Database",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:43:25.107905Z",
+          "completed": "2026-12-30T20:48:10.863139Z"
+        },
+        {
+          "worker": "SEC Pipeline Failure Recovery",
+          "enabled": true,
+          "recorded_status": "in_progress",
+          "started": "2026-12-30T20:51:02.405272Z",
+          "completed": null
+        },
+        {
+          "worker": "Commercial Security Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T02:41:35.779101Z",
+          "completed": "2026-12-30T02:48:41.548971Z"
+        },
+        {
+          "worker": "Fundamentals Release Accelerator",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:21:41.470156Z",
+          "completed": "2026-12-30T20:31:51.412490Z"
+        },
+        {
+          "worker": "N-PX Release Completion",
+          "enabled": true,
+          "recorded_status": "completed",
+          "started": "2026-12-30T20:13:25.761049Z",
+          "completed": "2026-12-30T20:22:41.276372Z"
+        },
+        {
+          "worker": "Global Fundamentals Worker",
+          "enabled": false,
+          "recorded_status": "completed",
+          "started": "2026-12-27T20:50:09.759938Z",
+          "completed": "2026-12-27T20:53:46.840689Z"
+        }
+      ],
+      "shared_runner_contention": "0 active/queued Actions in 20:54Z recovery inventory; calculated profile workload proxy is not observed contention. Preserve #75 first and serialized dispatch, no capacity assurance.",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8234391670"
+    },
+    "priority_override.release_first.worker_execution.latest_r132_observation": {
+      "as_of": "2026-12-29T15:54:00-05:00",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8199578314"
+    },
+    "priority_override.release_first.worker_execution.prior_r133_schedule_inventory_observation": "16:53 ET 11 authorized/10 enabled (8 core+commercial+N-PX), Global Fundamentals paused/no restart. #75/recovery/Watch in progress; CoreQA/#84/Intl/both accelerators/N-PX completed recorded runs; commercial last prior night. Enablement not proven capacity; #75 FIRST, no duplicate dispatch. Dec31/January high risk.",
+    "priority_override.release_first.worker_execution.latest_r134_observation": {
+      "as_of": "2026-12-29T17:53:00-05:00",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8202539186"
+    },
+    "priority_override.release_first.worker_execution.latest_r135_observation": {
+      "as_of": "2026-12-29T18:56:00-05:00",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8203963179"
+    },
+    "priority_override.release_first.worker_execution.latest_r136_observation": {
+      "as_of": "2026-12-29T19:54:00-05:00",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8205358656"
+    },
+    "priority_override.release_first.worker_execution.latest_r137_observation": {
+      "as_of": "2026-12-29T20:52:00-05:00",
+      "evidence": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8206596794"
+    }
+  }
+}
