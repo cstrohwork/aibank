@@ -1,0 +1,343 @@
+{
+  "action": "Hold the selected instant after ranking. Block fallback and dependent outputs. Keep prior as-of dates and unrelated accessions intact. Independent review required.",
+  "admission_gate": "blocked_exposed_conflicts",
+  "asof": [
+    "2026-11-12",
+    "2026-12-23"
+  ],
+  "canonical_admitted": 0,
+  "catalog_sha256": "f299ba4f15eb669c234f3d49491b7ebca2172b988c355edd5d32e118e1717979",
+  "exclusion_key": [
+    "cik",
+    "metric",
+    "taxonomy",
+    "tag",
+    "unit",
+    "start_date",
+    "end_date",
+    "filed",
+    "accession",
+    "form",
+    "value"
+  ],
+  "exclusions": [
+    {
+      "key": [
+        "0001899287",
+        "cash_and_equivalents",
+        "us-gaap",
+        "CashAndCashEquivalentsAtCarryingValue",
+        "USD",
+        "",
+        "2026-09-30",
+        "2026-11-12",
+        "0001899287-26-000071",
+        "10-Q",
+        60685000
+      ],
+      "observation_id": "7de580c7fbfb2211e767b635f56a1295f99287e631a971a18a9a49ba0a6d12e7",
+      "panel_sha256": "bdc5977683ee425b21de998fe6db400c19d13403bc311fff20883190b0b76ca5",
+      "reason": "original_cache_conflict"
+    },
+    {
+      "key": [
+        "0000894158",
+        "cash_and_equivalents",
+        "us-gaap",
+        "CashAndCashEquivalentsAtCarryingValue",
+        "USD",
+        "",
+        "2026-09-30",
+        "2026-11-12",
+        "0001104659-26-125918",
+        "10-Q",
+        8473000
+      ],
+      "observation_id": "6baf987f298ecaf05edc4e0ca03527a3c7561841a6c867adceb2fe8e90699e8b",
+      "panel_sha256": "848312124524cace72a1594a3077a384b53e87697f12e3addfb16042770b64b1",
+      "reason": "original_cache_conflict"
+    },
+    {
+      "key": [
+        "0001831868",
+        "assets",
+        "us-gaap",
+        "Assets",
+        "USD",
+        "",
+        "2026-09-30",
+        "2026-11-12",
+        "0001437749-26-036392",
+        "10-Q",
+        5310000
+      ],
+      "observation_id": "6f6de317a96414a34884a05bcd1398b0328e275602ab88a3022d8af73bf5a357",
+      "panel_sha256": "137b5ac329602ef1aa1bb36826a3a9dd02e05112d8d62e31171e7f1eb155bec7",
+      "reason": "original_cache_conflict"
+    },
+    {
+      "key": [
+        "0001831868",
+        "assets",
+        "us-gaap",
+        "Assets",
+        "USD",
+        "",
+        "2025-12-31",
+        "2026-11-12",
+        "0001437749-26-036392",
+        "10-Q",
+        14158000
+      ],
+      "observation_id": "269600a89f13f03c1665cb274def07f8335fb47b23c89459da44e7ac09858817",
+      "panel_sha256": "137b5ac329602ef1aa1bb36826a3a9dd02e05112d8d62e31171e7f1eb155bec7",
+      "reason": "original_cache_conflict"
+    }
+  ],
+  "execution": "cache_rows_only",
+  "generation": null,
+  "lease": [
+    8207295777,
+    8207296021,
+    8207296234
+  ],
+  "metrics": {
+    "cash_only_no_cached_cash_equivalents_tuple": 6,
+    "negative_base": 1,
+    "numeric": 170,
+    "original_cache_conflict": 5
+  },
+  "observations": {
+    "absent_cash_equivalents": 4,
+    "exposed_conflict": 4,
+    "source_exact": 148
+  },
+  "panels": [
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "492e342b6c373133492b21bf9afa4f5b9f38b8e8faf3f3633c1e53ee394beb4b",
+      "cik": "0000008063",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0000008063.json",
+      "panel_sha256": "f81730be6f44869d94e6aa791f487c4b9759a16870b723eabdd6b8088545a7f6",
+      "selections_sha256": "c17b7312bea85526753b0ae23888f054120a370f6a76af9be3eb26f883842821"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "3a7bcc812d5e289811b1bc91d1eeb43b1018b9e7fc3daf73d2359fb66c60a90d",
+      "cik": "0001034760",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0001034760.json",
+      "panel_sha256": "4c79e767b59758e095b8bfa835591843708b83591ccf6608c0938560a3daa53e",
+      "selections_sha256": "955d66795c54f9bedeb55e9d221978abb0779c1a8ed9723294a346bd0ef8f0c5"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "812a7f75e64fb602ca1933359a9a31791b4e66a6d61b08c10f4a48e2fb9ddb44",
+      "cik": "0001041024",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0001041024.json",
+      "panel_sha256": "e64bcd4aacb3ed8f2b181a5acf1d42aea6419d2074df5268605a92428167e7ef",
+      "selections_sha256": "99a282b2f78359440c269e415dc7e214bbebbc82da9d33461c464aab2532f174"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "8b8cf5ae2a96bfaea3dadbd9e8eef4db3bcf388ad6357b29744546dc74097611",
+      "cik": "0001706946",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0001706946.json",
+      "panel_sha256": "9dbf6231a98849a14082615bb5fe1d61cbb722b07be4c9a4c826a7f8aa03db37",
+      "selections_sha256": "3e85197fd80525c09b5a4582f050b7a68f415b45813c989ca66a6fbd2408d34d"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "be8b6e31a85cbc520317e044b6f21536e9e7ede4dd492944c860ca88dfb87c3a",
+      "cik": "0001769628",
+      "metrics": {
+        "negative_base": 1,
+        "numeric": 13
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0001769628.json",
+      "panel_sha256": "c4011ac47a21f4f594144607c7fa0487e1e2cad3a2b3e841588763f88b469449",
+      "selections_sha256": "beba3d7f3a5f2b9f9c47ef48a91077efc4e85290df42e8ba5bb50c9953fb0a14"
+    },
+    {
+      "blocked_by_conflict": [
+        [
+          "cash_to_current_liabilities",
+          "2026-09-30"
+        ],
+        [
+          "cash_and_equivalents_growth_since_fy",
+          "2026-09-30"
+        ]
+      ],
+      "cache_sha256": "6624a431179d744f5e589791dfa2cca9abe3722a1feca3804a51a694682c9d25",
+      "cik": "0001899287",
+      "metrics": {
+        "numeric": 12,
+        "original_cache_conflict": 2
+      },
+      "observations": {
+        "exposed_conflict": 1,
+        "source_exact": 11
+      },
+      "panel": "2026-12-29-us-liquidity-scope65-0001899287.json",
+      "panel_sha256": "bdc5977683ee425b21de998fe6db400c19d13403bc311fff20883190b0b76ca5",
+      "selections_sha256": "17617a4d052c764e6b8e1e51867db717b24ca58b22363c5d6af60de7887e8663"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "057c53ceb832627d7d134c1af31016c12cc49214fa29c451982b9a8dbcc71b3b",
+      "cik": "0000749647",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-balance-scope66-0000749647.json",
+      "panel_sha256": "583035b74377c7e6fc7b0107b1f4fd1415b89b5ea88807b41f9c5fa5e93e6b90",
+      "selections_sha256": "599bf975f5613039e279c0c8e116f612c05a593a7865db7f4a1d55c4b3957e35"
+    },
+    {
+      "blocked_by_conflict": [
+        [
+          "cash_to_current_liabilities",
+          "2026-09-30"
+        ],
+        [
+          "cash_and_equivalents_growth_since_fy",
+          "2026-09-30"
+        ]
+      ],
+      "cache_sha256": "c16f1594ef472b038913fb988362505e6708247ae146325268d414b889f72460",
+      "cik": "0000894158",
+      "metrics": {
+        "numeric": 12,
+        "original_cache_conflict": 2
+      },
+      "observations": {
+        "exposed_conflict": 1,
+        "source_exact": 11
+      },
+      "panel": "2026-12-29-us-balance-scope66-0000894158.json",
+      "panel_sha256": "848312124524cace72a1594a3077a384b53e87697f12e3addfb16042770b64b1",
+      "selections_sha256": "ee1cd324690e8af8cb9de13c76771b426ed18528a230ec28485a8607bc1daebc"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "dbf127dd091656453a579801ff6afd6c2cad783faa047ac9ed3ebd4551137378",
+      "cik": "0001410098",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-balance-scope66-0001410098.json",
+      "panel_sha256": "f89bdfe353ac8808885c5a989b1466f7667940d864152e022a7128a5283e7705",
+      "selections_sha256": "af8a3c3ccf88c0abab742df3ff314a18f9c93615a96a1251abbc14356f73ab89"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "91aa88e138ea18949a92775d617b092f71ac807ee0fdf1bf225adb29266571dc",
+      "cik": "0001645469",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-balance-scope66-0001645469.json",
+      "panel_sha256": "1e353723c4ebe5ae5f1993e21f00705d39fe06ac893dfd463db57405b0f6b7dc",
+      "selections_sha256": "839c4f8effd3927d4ab367ca5010e2f4ba975b92f7e8e79cb081cc20a0b1e4d1"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "b3e9d994a779cf8c4340bd297d368ac61c506a68f781ef88040974b9c6eb2121",
+      "cik": "0001799011",
+      "metrics": {
+        "cash_only_no_cached_cash_equivalents_tuple": 3,
+        "numeric": 11
+      },
+      "observations": {
+        "absent_cash_equivalents": 2,
+        "source_exact": 10
+      },
+      "panel": "2026-12-29-us-balance-scope66-0001799011.json",
+      "panel_sha256": "6882dda5bd2501e81f4ee7913fd35de840fc0614ecb505c6b6903b1a1293e086",
+      "selections_sha256": "2892abdfec0381225c630819241979d089f6dfa733d647d43af8d2e2190021fb"
+    },
+    {
+      "blocked_by_conflict": [
+        [
+          "assets_growth_since_fy",
+          "2026-09-30"
+        ]
+      ],
+      "cache_sha256": "aa3be0b4e9d7dd75151b8470849675651bf94253303b37dde209b9d7a08c642e",
+      "cik": "0001831868",
+      "metrics": {
+        "cash_only_no_cached_cash_equivalents_tuple": 3,
+        "numeric": 10,
+        "original_cache_conflict": 1
+      },
+      "observations": {
+        "absent_cash_equivalents": 2,
+        "exposed_conflict": 2,
+        "source_exact": 8
+      },
+      "panel": "2026-12-29-us-balance-scope66-0001831868.json",
+      "panel_sha256": "137b5ac329602ef1aa1bb36826a3a9dd02e05112d8d62e31171e7f1eb155bec7",
+      "selections_sha256": "ff941249c8fc70438e9c2b6e515b07343b7dc1fe3e31394a5e3bee7e5702df93"
+    },
+    {
+      "blocked_by_conflict": [],
+      "cache_sha256": "b5cb716e3a65ceb79307f59aaa4b53293447eea30d88ee181a0ebfa7b798fff4",
+      "cik": "0001994702",
+      "metrics": {
+        "numeric": 14
+      },
+      "observations": {
+        "source_exact": 12
+      },
+      "panel": "2026-12-29-us-balance-scope66-0001994702.json",
+      "panel_sha256": "f84fb3d7de2799ab87b04ad8795d2a9f7932e55e34eacf7fdffc1cb7776518a6",
+      "selections_sha256": "9b15adfac3ab85aa01bfe030e400d5f8870a14fc0801d3ad147340e89f331ad6"
+    }
+  ],
+  "parent": "dbcf3fbe3977b75c1d5f07f80b8b8f458739f965",
+  "production_rows": 0,
+  "receipts": {
+    "2026-12-29-us-balance-scope66-receipt.json": "8313dbc99aa4f71e31500df856ff05a7b1b5a2940270a4aec49809e8bbe27439",
+    "2026-12-29-us-liquidity-scope65-receipt.json": "2b1bafe12fc92bd387912fbbf25b1fdda2b647a980d8ea76659e2bed131d2649"
+  },
+  "schema_version": 1,
+  "selector_commit": "f251ba2cc2fa05cb8eda106e136586ff14142c10",
+  "selector_sha256": "ce3dc5f27eca65316a5ea5d8f7e227c8725ce8ccedd4a2cdf4def338b6385ee0",
+  "version": "cs227-selector-67.1.0"
+}
