@@ -539,6 +539,30 @@ def reviewed_instant_scope_hold(point):
     return _REVIEWED_INSTANT_SCOPE_HOLDS.get(key)
 
 
+# #227 scope69 / #623: exact duration contexts with conflicting original
+# occurrences. Hold the selected cache value, not the immutable source row.
+# The alternate rounded occurrence is not an approved replacement.
+_REVIEWED_DURATION_SCOPE_HOLDS = {
+    ('0001899287', 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+     '2026-07-01', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q',
+     -3499000),
+    ('0001899287', 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+     '2026-01-01', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q',
+     -11699000),
+    ('0001041024', 'operating_cash_flow', 'us-gaap',
+     'NetCashProvidedByUsedInOperatingActivities', 'USD',
+     '2026-01-01', '2026-09-30', '2026-11-12', '0001628280-26-073086', '10-Q',
+     387000),
+}
+
+
+def reviewed_duration_scope_hold(point):
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return key in _REVIEWED_DURATION_SCOPE_HOLDS
+
+
 def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None, ambiguous=None):
     """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
@@ -604,7 +628,8 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
         if ((frequency == 'annual' and
              any(reviewed_annual_scope_hold(p) for p in preferred)) or
                 (frequency == 'instant' and
-                 any(reviewed_instant_scope_hold(p) for p in preferred))):
+                 any(reviewed_instant_scope_hold(p) for p in preferred)) or
+                any(reviewed_duration_scope_hold(p) for p in preferred)):
             ambiguous.add(key[1])
             continue
         chosen[key] = min(preferred, key=lambda p: (p['frame'], p['form']))
@@ -650,6 +675,8 @@ def trailing_four_quarters(db, cik, metric, period_end, asof):
         if len({p['value'] for p in candidates}) != 1:
             return None
         point = min(candidates, key=lambda p: p['frame'])
+        if reviewed_duration_scope_hold(point):
+            return None
         selected.append(point)
         end = (dt.date.fromisoformat(point['start_date']) - dt.timedelta(days=1)).isoformat()
     if len({p['tag'] for p in selected}) != 1:
@@ -852,6 +879,8 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         if len({q['value'] for q in direct if q['taxonomy'] == p['taxonomy']
                 and q['tag'] == p['tag']}) != 1:
             return None
+        if reviewed_duration_scope_hold(p):
+            return None
         return {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
                 'end_date': period_end, 'method': 'reported_discrete', 'inputs': [p]}
     candidates = []
@@ -879,6 +908,8 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
     current, prior, start = min(candidates, key=lambda c: rank(c[0]))
     if len({(c['value'], p['value']) for c, p, _ in candidates
             if c['taxonomy'] == current['taxonomy'] and c['tag'] == current['tag']}) != 1:
+        return None
+    if any(reviewed_duration_scope_hold(p) for p in (current, prior)):
         return None
     return {'value': current['value'] - prior['value'], 'unit': current['unit'],
             'start_date': start, 'end_date': period_end, 'method': 'cumulative_difference',
@@ -925,6 +956,8 @@ def quarter_total_after_scope_change(db, cik, metric, period_end, asof):
     if len(prior)!=1:
         return None
     c=prior[0]
+    if any(reviewed_duration_scope_hold(p) for p in (a, b, c)):
+        return None
     value=a['value']+b['value']-c['value']
     if not math.isfinite(value):
         return None

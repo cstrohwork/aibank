@@ -90,6 +90,81 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                          9906001)
 
 
+    def test_reviewed_duration_conflicts_block_selected_and_derived_not_raw(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = [dict(zip(fields, k)) for k in sf._REVIEWED_DURATION_SCOPE_HOLDS]
+        self.assertEqual(len(holds), 3)
+
+        def insert(p):
+            self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                            (p['cik'], 'fixture', 'fixture:source', p['filed'], 'fixture'))
+            self.db.execute('INSERT INTO fact (' + ','.join(fields) + ',frame,source_url) VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(p[k] for k in fields) + ('', 'fixture:source'))
+
+        for p in holds:
+            self.assertTrue(sf.reviewed_duration_scope_hold(p))
+            self.assertFalse(sf.reviewed_duration_scope_hold(dict(p, value=p['value'] + 1)))
+            self.assertFalse(sf.reviewed_duration_scope_hold(dict(p, accession='fixture-other')))
+            insert(p)
+
+        end, cutoff = '2026-09-30', '2026-11-12'
+        q = next(p for p in holds if p['start_date'] == '2026-07-01')
+        for start, stop, filed in (
+                ('2025-10-01', '2025-12-31', '2026-02-01'),
+                ('2026-01-01', '2026-03-31', '2026-05-01'),
+                ('2026-04-01', '2026-06-30', '2026-08-01')):
+            insert(dict(q, start_date=start, end_date=stop, filed=filed,
+                        accession='fixture-' + filed, value=100))
+        insert(dict(q, filed='2026-11-11', accession='fixture-earlier', value=-3498000))
+        insert(dict(q, metric='revenue', tag='RevenueFromContractWithCustomerExcludingAssessedTax',
+                    value=40000000))
+        cik = q['cik']
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly',
+                                    '2026-11-11', period_end=end)[0]['value'], -3498000)
+        ambiguous = set()
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly', cutoff,
+                                    period_end=end, ambiguous=ambiguous), [])
+        self.assertEqual(ambiguous, {end})
+        self.assertIsNotNone(sf.trailing_four_quarters(self.db, cik, 'net_income', end, '2026-11-11'))
+        m = sf.metrics(self.db, cik, 'quarterly', cutoff, end)
+        self.assertIsNone(m['observations']['net_income'])
+        self.assertIsNone(m['derived']['net_margin'])
+        self.assertIsNone(m['derived']['ttm_net_income'])
+        insert(dict(q, filed='2026-11-13', accession='fixture-corrected', value=-3497000))
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly',
+                                    '2026-11-13', period_end=end)[0]['value'], -3497000)
+        self.assertIsNotNone(sf.trailing_four_quarters(self.db, cik, 'net_income', end, '2026-11-13'))
+
+        c = next(p for p in holds if p['metric'] == 'operating_cash_flow')
+        cik = c['cik']
+        insert(dict(c, end_date='2026-06-30', filed='2026-08-12',
+                    accession='fixture-h1', value=1913000))
+        insert(dict(c, filed='2026-11-11', accession='fixture-earlier', value=390000))
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'], end,
+                                             '2026-11-11')['value'], -1523000)
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, c['metric'], end, cutoff))
+        insert(dict(c, metric='capital_expenditure', tag='PaymentsToAcquirePropertyPlantAndEquipment',
+                    start_date='2026-07-01', value=100000))
+        m = sf.metrics(self.db, cik, 'quarterly', cutoff, end)
+        self.assertIsNone(m['observations']['operating_cash_flow'])
+        self.assertIsNone(m['derived']['free_cash_flow'])
+        # The same held 9M fact cannot be consumed as Q4's prior leg.
+        insert(dict(c, end_date='2026-12-31', filed='2027-02-01',
+                    accession='fixture-fy', form='10-K', value=500000))
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, c['metric'],
+                                              '2026-12-31', '2027-02-01'))
+        insert(dict(c, filed='2026-11-13', accession='fixture-corrected', value=400000))
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'], end,
+                                             '2026-11-13')['value'], -1513000)
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'],
+                                             '2026-12-31', '2027-02-01')['value'], 100000)
+        for p in holds:
+            self.assertEqual(self.db.execute(
+                'SELECT count(*) FROM fact WHERE ' + ' AND '.join(k + '=?' for k in fields),
+                tuple(p[k] for k in fields)).fetchone()[0], 1)
+
     def test_reviewed_instant_original_cache_conflicts_fail_closed(self):
         fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
                   'end_date', 'filed', 'accession', 'form', 'value')
