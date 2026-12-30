@@ -1,0 +1,134 @@
+name: N-PX exact existing-stage availability receipt
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-existing-stage-receipt-20261229.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261229
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read exact active Worker, retained rollback, existing stage and Access availability (GET only)
+        shell: bash
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: f074af3bef137b9fbf206d8558c4b1d0
+        run: |
+          set -euo pipefail
+          # No checkout, new credential, authentication attempt, mutation,
+          # public preview, deployment, SEC request or source data retrieval.
+          # Only the existing account token and exact documented Worker APIs;
+          # no full response body, policy rule, identity, secret or unknown
+          # hostname is emitted. Fail closed on incomplete pagination.
+          python3 - <<'PY'
+          import datetime,json,os,re,time,urllib.request,urllib.error,urllib.parse
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          TOKEN=os.environ.get('CF_API_TOKEN','')
+          ACCOUNT=os.environ['CF_ACCOUNT']
+          assert re.fullmatch('[0-9a-f]{32}',ACCOUNT)
+          ROOT='https://api.cloudflare.com/client/v4/accounts/'+ACCOUNT
+          SERVICE='aibank-dashboard'
+          WORKER='/workers/scripts/'+SERVICE
+          HOST='dashboard.ainvestmentbank.ai'
+          AUD='e2c9057305e46327674e148d42eeaad506fa8f01f84af811ae30c5f7c3bddd23'
+          R={'scope':'read-only exact existing N-PX stage/Access availability; NOT deployment, auth positive or acceptance','utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'control_plane_token_configured':bool(TOKEN),'production_writes':False,'authorized_candidate_positive':False,'candidate_host_accepted':False,'rollback_action_performed':False}
+          def get(path):
+              if not TOKEN:return None,None,0
+              assert path.startswith(('/workers/','/access/apps'))
+              try:
+                  req=urllib.request.Request(ROOT+path,method='GET',headers={'Authorization':'Bearer '+TOKEN,'Accept':'application/json'})
+                  with opener.open(req,timeout=8) as r:
+                      b=r.read(2000001)
+                      if len(b)>2000000:return None,None,r.status
+                      d=json.loads(b)
+                      if d.get('success') is not True:return None,None,r.status
+                      return d.get('result'),d.get('result_info'),r.status
+              except urllib.error.HTTPError as e:return None,None,e.code
+              except Exception:return None,None,-1
+          def complete(rows,info):
+              if not isinstance(rows,list):return False
+              # Absence of pagination metadata is not proof of completeness.
+              if not isinstance(info,dict):return False
+              return ((type(info.get('total_pages')) is int and info['total_pages']<=1)
+                      or (type(info.get('total_count')) is int and info['total_count']==len(rows)))
+          def uuid(v):
+              return v if isinstance(v,str) and re.fullmatch('[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}',v) else None
+          def status(name,path):
+              d,i,s=get(path); R[name+'_http']=s;return d,i
+          def safe_version(d):
+              if not isinstance(d,dict):return None
+              versions=[]
+              for x in d.get('versions',[]):
+                  if not isinstance(x,dict):return None
+                  pct=x.get('percentage')
+                  versions.append({'version_id':uuid(x.get('version_id')),'percent':pct if type(pct) in (int,float) else None})
+              return {'deployment_id':uuid(d.get('id')),'versions':versions}
+          dep,_=status('deployments',WORKER+'/deployments')
+          ds=dep.get('deployments',[]) if isinstance(dep,dict) else []
+          R['current_and_predecessor_deployment']=[safe_version(x) for x in ds[:2]]
+          for label,d in zip(('current','predecessor'),R['current_and_predecessor_deployment']):
+              if not d or len(d['versions'])!=1 or d['versions'][0]['percent']!=100 or not d['versions'][0]['version_id']:continue
+              v=d['versions'][0]['version_id']
+              detail,_=status(label+'_version',WORKER+'/versions/'+v)
+              R[label+'_retained_exact']=isinstance(detail,dict) and detail.get('id')==v
+          sub,_=status('subdomain',WORKER+'/subdomain')
+          R['workers_dev_enabled']=sub.get('enabled') if isinstance(sub,dict) and type(sub.get('enabled')) is bool else None
+          R['workers_dev_previews_enabled']=sub.get('previews_enabled') if isinstance(sub,dict) and type(sub.get('previews_enabled')) is bool else None
+          settings,_=status('worker_settings',WORKER+'/settings')
+          if isinstance(settings,dict):
+              cpu=settings.get('limits',{}).get('cpu_ms') if isinstance(settings.get('limits'),dict) else None
+              R['configured_cpu_ms']=cpu if type(cpu) is int else None
+              binding=[x for x in settings.get('bindings',[]) if isinstance(x,dict) and x.get('name')=='NPX_ADMIN_PREVIEW_ENABLED']
+              # Only report whether exact preview flag is logically enabled.
+              R['npx_preview_binding_observed']=len(binding)==1
+              R['npx_preview_binding_is_true']=bool(len(binding)==1 and binding[0].get('text')=='true')
+          dom,di=status('same_service_domains','/workers/domains?service='+SERVICE+'&per_page=50')
+          if isinstance(dom,list):
+              matched=[x for x in dom if isinstance(x,dict) and x.get('service')==SERVICE]
+              exact=[x for x in matched if x.get('hostname')==HOST]
+              R['same_service_domain_page_complete']=complete(dom,di)
+              R['same_service_domain_matches']=len(matched)
+              R['exact_protected_host_matches']=len(exact)
+              R['other_same_service_domains_count']=len(matched)-len(exact)
+              R['known_protected_host_flags']=[{'enabled':x.get('enabled') if type(x.get('enabled')) is bool else None,'previews_enabled':x.get('previews_enabled') if type(x.get('previews_enabled')) is bool else None,'environment_is_production':x.get('environment')=='production'} for x in exact]
+          # Query only existing known protected domain. No Access identity or
+          # token details, historical sessions, policy rules, or other domains.
+          apps,ai=status('exact_access_app','/access/apps?domain='+urllib.parse.quote(HOST,safe='')+'&exact=true&per_page=50')
+          if isinstance(apps,list):
+              exact_apps=[x for x in apps if isinstance(x,dict) and x.get('domain')==HOST]
+              R['exact_access_page_complete']=complete(apps,ai)
+              R['exact_access_app_matches']=len(exact_apps)
+              R['known_audience_matches']=sum(x.get('aud')==AUD for x in exact_apps)
+              policies=[x.get('policies') for x in exact_apps]
+              R['inline_policy_metadata_available']=bool(policies) and all(isinstance(x,list) for x in policies)
+              if R['inline_policy_metadata_available']:
+                  known={'allow','deny','non_identity','bypass','service_auth'}
+                  decisions={k:0 for k in sorted(known)}
+                  for arr in policies:
+                      for p in arr:
+                          if isinstance(p,dict) and p.get('decision') in known:decisions[p['decision']]+=1
+                  R['inline_policy_decision_counts_only']=decisions
+          R['anonymous_routes']={}
+          for path in ('/','/CapitalSignal/corpgov/','/api/npx/v1/asset/serving-index.json'):
+              t=time.monotonic();s=-1;redirect=False
+              try:
+                  rq=urllib.request.Request('https://'+HOST+path,method='GET',headers={'Range':'bytes=0-0'} if path.startswith('/api') else {})
+                  with opener.open(rq,timeout=8) as resp:s=resp.status
+              except urllib.error.HTTPError as e:
+                  s=e.code;u=urllib.parse.urlsplit(e.headers.get('Location',''))
+                  redirect=u.scheme=='https' and u.hostname=='aibank-ai.cloudflareaccess.com'
+              except Exception:pass
+              R['anonymous_routes'][path]={'http':s,'redirect_to_existing_access':redirect,'wall_ms':round((time.monotonic()-t)*1000,1)}
+          after,_=status('deployments_after',WORKER+'/deployments')
+          ads=after.get('deployments',[]) if isinstance(after,dict) else []
+          R['current_deployment_unchanged_during_read']=bool(ds and ads and safe_version(ds[0])==safe_version(ads[0]))
+          # A control-plane receipt with metadata alone can never enable release.
+          print('NPX_EXISTING_STAGE_RECEIPT '+json.dumps(R,sort_keys=True,separators=(',',':')))
+          PY
