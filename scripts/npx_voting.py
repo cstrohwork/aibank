@@ -404,8 +404,15 @@ class ReviewedMeetingDates:
             raise ValueError("reviewed meeting date outside reporting cycle")
 
 
-def parse_stream(source, accept, date_review=None):
-    """Spool one XML document at a time; keep at most one proposal tree in memory."""
+def parse_stream(source, accept, date_review=None, *, source_scope=None):
+    """Spool one XML document at a time; keep at most one proposal tree in memory.
+
+    Optional source_scope receives exact header, primary cover, and ballot nodes
+    before they are cleared. This is a *separate* derived evidence sink; existing
+    parser tuple, legacy immutable SQL rows, metrics and annual gate are unchanged.
+    Callers must keep sink writes transactional until the returned raw hash matches
+    the pinned original. Nodes are transient; a sink must not retain them.
+    """
     scan = SubmissionScanner(source)
     period = cover = None
     count = source_ordinal = 0
@@ -427,6 +434,8 @@ def parse_stream(source, accept, date_review=None):
             period = parse_date(next(iter(periods)).decode())
             if not period:
                 raise ValueError("invalid report period")
+            if source_scope is not None:
+                source_scope.header(bytes(header))
             continue
         with tempfile.TemporaryFile() as doc:
             tail = b""
@@ -460,6 +469,8 @@ def parse_stream(source, accept, date_review=None):
                         if row is not None:
                             count += 1
                             accept(count, row)
+                        if source_scope is not None:
+                            source_scope.ballot(node, source_ordinal, count if row is not None else None, row)
                     # Remove parsed subtrees rather than retaining one element per proposal.
                     stack[0].remove(node)
                     node.clear()
@@ -467,6 +478,8 @@ def parse_stream(source, accept, date_review=None):
                     if cover is not None:
                         raise ValueError("multiple primary documents")
                     cover = (one(node, "periodOfReport"), one(node, "reportType"), one(node, "amendmentType"))
+                    if source_scope is not None:
+                        source_scope.cover(node)
                 stack.pop()
     if period is None:
         raise ValueError("SEC header absent")
@@ -665,4 +678,3 @@ def main():
 
 if __name__=="__main__":
     main()
-
