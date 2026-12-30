@@ -33,18 +33,18 @@ MIME="application/javascript+module"
 n=z.need
 
 
-def approval(d,clock):
+def approval(d,clock,*,phase="upload_only",files=FILES):
     fields={"schema","scope","worker","phase","expected_main_sha","incumbent_version",
         "expected_deployment_id","incumbent_html_sha256","index_sha256","evidence_sha256",
         "authorized_witness_rows","held_rows_authorized","canonical_rows_authorized",
         "not_before_utc","expires_utc"}
     n(set(d)==fields and type(d["schema"]) is int and d["schema"]==1 and
-      d["scope"]==SCOPE and d["worker"]==cap.SCRIPT and d["phase"]=="upload_only",
+      d["scope"]==SCOPE and d["worker"]==cap.SCRIPT and d["phase"]==phase,
       "UPLOAD_APPROVAL_SCOPE_INVALID")
     n(mod.valid_id(d["incumbent_version"]) and mod.valid_id(d["expected_deployment_id"]) and
       isinstance(d["expected_main_sha"],str) and mod.COMMIT.fullmatch(d["expected_main_sha"]) and
       mod.valid_sha(d["incumbent_html_sha256"]) and d["index_sha256"]==g.INDEX and
-      set(d["evidence_sha256"])==FILES and all(mod.valid_sha(v) for v in d["evidence_sha256"].values()),
+      set(d["evidence_sha256"])==files and all(mod.valid_sha(v) for v in d["evidence_sha256"].values()),
       "UPLOAD_APPROVAL_PIN_INVALID")
     n(type(d["authorized_witness_rows"]) is int and d["authorized_witness_rows"]==205 and
       type(d["held_rows_authorized"]) is int and d["held_rows_authorized"]==0 and
@@ -84,11 +84,9 @@ def local_bytes(candidate,root):
     return raw
 
 
-def gate(d,evidence,clock):
-    a,p=approval(d,clock)
-    n(set(evidence)==FILES and all(0<len(raw)<=cap.MAX_BYTES and
-      g.sha(raw)==d["evidence_sha256"][k] for k,raw in evidence.items()),"UPLOAD_REVIEW_BYTES_MISMATCH")
-    m=mod.decode(evidence["plan"]);pin=d["evidence_sha256"]
+def plan_gate(d,raw):
+    a=d["incumbent_version"]
+    m=mod.decode(raw)
     n(set(m)=={"schema","worker","scope_accession","index_sha256","incumbent","candidate"} and
       type(m["schema"]) is int and m["schema"]==1 and m["worker"]==cap.SCRIPT and
       m["scope_accession"]=="0001903883-26-000002" and m["index_sha256"]==g.INDEX,
@@ -96,6 +94,14 @@ def gate(d,evidence,clock):
     aa,bb=artifact(m["incumbent"],True),artifact(m["candidate"],False)
     n(m["incumbent"]["version_id"]==a and m["incumbent"]["source_commit"]==d["expected_main_sha"]
       and aa["sha256"]!=bb["sha256"],"INCUMBENT_PIN_OR_DISTINCT_CANDIDATE_INVALID")
+    return m
+
+
+def gate(d,evidence,clock):
+    approval(d,clock)
+    n(set(evidence)==FILES and all(0<len(raw)<=cap.MAX_BYTES and
+      g.sha(raw)==d["evidence_sha256"][k] for k,raw in evidence.items()),"UPLOAD_REVIEW_BYTES_MISMATCH")
+    m=plan_gate(d,evidence["plan"]);pin=d["evidence_sha256"]
     w=mod.decode(evidence["watch"]);q=mod.decode(evidence["qa"])
     url=re.compile(r"https://github\.com/cstrohwork/aibank/issues/[0-9]+#issuecomment-[0-9]+\Z")
     common=("scope","worker","expected_main_sha","incumbent_version","expected_deployment_id",
@@ -227,7 +233,10 @@ def perform(t,d,evidence,directory,index,assets,admin,nonadmin,role_pin,token,re
     inv=inventory(t,token);no_conflicting_candidate(inv,a)
     record({"event":"intent_before_upload_without_deployment","incumbent":before[0],
       "plan_sha256":d["evidence_sha256"]["plan"],"candidate_module_sha256":g.sha(raw),
-      "existing_version_count":len(inv),"independent_authority_origin_verified_by_code":False})
+      "existing_version_count":len(inv),"pre_upload_roster_sha256":g.sha(z.canonical(inv)),
+      "pre_upload_history_sha256":g.sha(z.canonical(before)),
+      "upload_approval_projection_sha256":g.sha(z.canonical(d)),
+      "utc":clock().isoformat(),"independent_authority_origin_verified_by_code":False})
     git_check(d["expected_main_sha"])
     n(z.history(t,token)==before and inventory(t,token)==inv,"LAST_MOMENT_UPLOAD_DRIFT")
     act.previews(t,token);approval(d,clock());cap.capacity(capacity,clock())
