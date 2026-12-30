@@ -45,18 +45,50 @@ jobs:
               v=vs[0]
               if not isinstance(v,dict) or not UUID.fullmatch(str(v.get('version_id',''))) or v.get('percentage')!=100:return None
               return {'id':x['id'],'version':v['version_id'],'percent':100}
+          def decode_literal(text,start):
+              # A literal-only finite decoder; no JS execution, no substitutions.
+              q=text[start]; i=start+1; out=[]
+              simple={'n':'\n','r':'\r','t':'\t','b':'\b','f':'\f','v':'\v','0':'\0'}
+              while i<len(text):
+                  c=text[i];i+=1
+                  if c==q:return ''.join(out).encode('utf-16','surrogatepass').decode('utf-16').encode('utf-8')
+                  if q=='`' and c=='$' and text[i:i+1]=='{':raise ValueError('interpolation')
+                  if c!='\\':
+                      if c in '\r\n' and q!='`':raise ValueError('newline in quoted string')
+                      if c=='\r':
+                          if text[i:i+1]=='\n':i+=1
+                          c='\n'
+                      out.append(c);continue
+                  if i>=len(text):raise ValueError('truncated escape')
+                  c=text[i];i+=1
+                  if c in simple:
+                      if c=='0' and text[i:i+1].isdigit():raise ValueError('octal')
+                      out.append(simple[c]);continue
+                  if c in ('\n','\r'):
+                      if c=='\r' and text[i:i+1]=='\n':i+=1
+                      continue
+                  if c in ('x','u'):
+                      if c=='u' and text[i:i+1]=='{':
+                          end=text.find('}',i+1,i+10)
+                          if end<0:raise ValueError('invalid scalar')
+                          s=text[i+1:end];i=end+1
+                          if not re.fullmatch('[0-9a-fA-F]{1,6}',s):raise ValueError('invalid scalar')
+                      else:
+                          n=2 if c=='x' else 4;s=text[i:i+n];i+=n
+                          if len(s)!=n or not re.fullmatch('[0-9a-fA-F]+',s):raise ValueError('invalid hex')
+                      out.append(chr(int(s,16)));continue
+                  if c in '123456789':raise ValueError('legacy numeric escape')
+                  # JS identity escapes (quote, slash, backtick, literal dollar).
+                  out.append(c)
+              raise ValueError('unterminated string')
           def literals(text):
-              # No eval/exec of hosted code. Look only for a quoted HTML literal, decode
-              # JSON-compatible JavaScript string escapes; unsupported syntax fails closed.
-              for m in re.finditer(r'"(?:\\[\s\S]|[^"\\])*"',text):
-                  s=m.group()
-                  if len(s)<1000 or 'doctype html' not in s[:80].lower():continue
-                  try:
-                      # esbuild sometimes emits valid JS hexadecimal escapes.
-                      s=re.sub(r'(?<!\\)\\x([0-9a-fA-F]{2})',r'\\u00\1',s)
-                      html=json.loads(s)
-                  except (ValueError,TypeError):continue
-                  if isinstance(html,str) and html.startswith('<!doctype html>'):yield html.encode('utf-8')
+              # esbuild may use a backtick for a multiline HTML literal; do not parse
+              # every quoted JS token or pretend template interpolation is static HTML.
+              starts=re.compile(r"""["'`](?=<!doctype html>|\\x3c!doctype html>|\\u003c!doctype html>)""",re.I)
+              for m in starts.finditer(text):
+                  try:html=decode_literal(text,m.start())
+                  except (ValueError,UnicodeError,OverflowError):continue
+                  if html.startswith(b'<!doctype html>') and len(html)>1000:yield html
           def summarize_version(v,expected):
               r={'id_exact':isinstance(v,dict) and v.get('id')==expected['version'],'module_roster_available':False,'html_literal_digest_match':False,'html_literal_count':0,'module_byte_count':0,'modules':[]}
               if not r['id_exact']:return r
