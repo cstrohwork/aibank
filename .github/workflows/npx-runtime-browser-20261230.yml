@@ -1,4 +1,4 @@
-name: N-PX exact local workerd Chromium retry (CSP-safe Chromium locators)
+name: N-PX exact local workerd Chromium (issuer summary and ballot source drilldowns)
 on:
   push:
     branches: ['p3b/npx-bulk-release-20261227']
@@ -49,3 +49,4 @@ jobs:
           test "${#modules[@]}" = 1
           cp "${modules[0]}" ./bundle-readback.mjs
           node ../workerd.mjs "$MINIFLARE" "$(realpath ./bundle-readback.mjs)" "$(pwd)" "$CHROME" "$(realpath ../browser.py)" "$(realpath -m ../browser-result.json)"
+
