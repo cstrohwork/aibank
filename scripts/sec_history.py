@@ -702,8 +702,33 @@ def select_download_queue(rows, state, available, limit):
                    if row['filing_date'] < current_quarter_start
                    and row['form'] not in INVESTOR_FORMS
                    and row['accession'] not in recovery_accessions]
+    # Calendar-2026 N-PX is a year-end release dependency, not discretionary
+    # historical backfill. Preserve current-quarter investor completeness and
+    # any eligible rows in the current target window before promoting voting.
+    current_target = priority if active == periods[0] else []
+    older_priority = priority if active != periods[0] else []
+    current_target_ids = {row['accession'] for row in current_target}
+    current_investor_pending = any(
+        row['form'] in INVESTOR_FORMS
+        and row['filing_date'] >= current_quarter_start
+        and state.get(row['accession'], {}).get('status') != 'archived'
+        for row in rows)
+    voting_priority = []
+    if not current_investor_pending:
+        voting_priority = [
+            row for row in available
+            if row['form'] in ('N-PX', 'N-PX/A')
+            and '2026-01-01' <= row['filing_date'] <= '2026-12-31'
+            and row['filing_date'] < current_quarter_start
+            and state.get(row['accession'], {}).get('status') != 'archived'
+            and row['accession'] not in recovery_accessions
+            and row['accession'] not in current_target_ids]
+    voting_ids = {row['accession'] for row in voting_priority}
+    older_priority = [row for row in older_priority
+                      if row['accession'] not in voting_ids]
     recovery_pick = recovery[:1]
-    queue = recovery_pick + current_investor + priority + current_other + older_other
+    queue = (recovery_pick + current_investor + current_target
+             + voting_priority + older_priority + current_other + older_other)
     queue = queue[:limit]
 
     current_quarter_outstanding = sum(
@@ -714,7 +739,10 @@ def select_download_queue(rows, state, available, limit):
         'active_target_report_date': active,
         'priority_order': list(periods),
         'outstanding_capture_by_intake_window': outstanding,
-        'selection_basis': 'Current investor holdings first; active investor backfill window next; other current-quarter filings follow.',
+        'selection_basis': ('Current investor originals first; eligible current-target rows next; '
+                            'calendar-2026 voting gaps after current-quarter investor capture; '
+                            'remaining active investor backfill and other filings follow.'),
+        'calendar_2026_npx_priority_queued': sum(row['accession'] in voting_ids for row in queue),
         'current_filing_quarter_start': current_quarter_start,
         'current_filing_quarter_outstanding': current_quarter_outstanding,
         'due_failure_recovery_queued': recovery_pick[0]['accession'] if recovery_pick else None,
