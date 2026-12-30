@@ -1,0 +1,108 @@
+{
+  "scope": "actual immutable connector byte replay + local Python source recheck; not direct Git HTTP in this environment; not provider or WAN",
+  "main_actual_confirmed_before_and_after_source_replay": "bc71b3c8415371b88df1fe282bdbd19b1ab77024",
+  "test_total": 14,
+  "test_passed": 14,
+  "test_failed": 0,
+  "provider_writes": 0,
+  "new_canonical_admission": 0,
+  "source_refresh": {
+    "archive": {
+      "bytes": 17966898,
+      "git_blob": "a6befe973248102ef6a2bde4387dc21c71014d85"
+    },
+    "canonical_admission": false,
+    "catalogue": {
+      "2026Q1.json.gz": {
+        "bytes": 5586521,
+        "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9"
+      },
+      "2026Q2.json.gz": {
+        "bytes": 5504888,
+        "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e"
+      },
+      "2026Q3.json.gz": {
+        "bytes": 4834632,
+        "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73"
+      },
+      "2026Q4.json.gz": {
+        "bytes": 2701882,
+        "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e"
+      }
+    },
+    "compilation_verified": false,
+    "host_acceptance": false,
+    "independent_release_review": false,
+    "main_commit": "bc71b3c8415371b88df1fe282bdbd19b1ab77024",
+    "operator_reported_deployed_source": "bc71b3c8415371b88df1fe282bdbd19b1ab77024",
+    "operator_reported_incumbent": "9d383f98-d8c7-47fe-a04d-5227ca08ad80",
+    "production_writes": false,
+    "provider_readback_verified": false,
+    "required_next": "private operator: fresh actual incumbent roster/module/rollback, exclusive shared deploy lease, real distinct signed principals, capacity, exact build QA, A100/B0 protected WAN and rollback; no automatic upload",
+    "schema": 1,
+    "source_only": true,
+    "source_receipt": {
+      "current-worker.mjs": {
+        "bytes": 5040,
+        "sha256": "6e499e51858743427e94857488676e43f5e8004755c0767b85c09250a7e71f8c"
+      },
+      "dashboard-template.mjs": {
+        "bytes": 80021,
+        "sha256": "50e26a86d2b9d3573f0f71aa4b3ec2c1cb4d80dec8fbb504a899bee65f406bb2"
+      },
+      "hosted-preview-router.mjs": {
+        "bytes": 3764,
+        "sha256": "ebf7ae7d6d550bf89097404a9d980b084382880766af39df54b54536730a83fe"
+      },
+      "instrument_stage_response.py": {
+        "bytes": 1829,
+        "sha256": "2397213aa67978fd3aabb92efe724ab015e8057b5b6cf150c6c8b5c325e57c3b"
+      },
+      "original-candidate.mjs": {
+        "bytes": 1320456,
+        "sha256": "4c51c1953f2704f1d8e4b8931742e84f8731f747d901b4ecf0ac4e8d8d967444"
+      },
+      "preview-candidate.mjs": {
+        "bytes": 38960,
+        "sha256": "42990ffdf64c107f918b0458dcf7d0827e6879b8e7859aae716f146ad097d6eb"
+      },
+      "range-client.mjs": {
+        "bytes": 18061,
+        "sha256": "b9a4f3d8d0d574de966e40ff9971a08485a43aff01a9177edc9dd1d1ff8bcac1"
+      },
+      "range-relay.mjs": {
+        "bytes": 8122,
+        "sha256": "d56ff50434f2e04c98818067fee7050598681ec3e8846b21ac2615178fdb70fa"
+      },
+      "reader.sqlite": {
+        "bytes": 831488,
+        "sha256": "d641989b8581a8b2f8400688ee4518236a9138f960a501c60179593eba6fa204"
+      },
+      "research.js": {
+        "bytes": 19078,
+        "sha256": "f272ab5bb403844e0aa03c728a9723aa8aac559374eb33aeedb2d3a140e2c005"
+      },
+      "worker.mjs": {
+        "bytes": 6134,
+        "sha256": "856fb5d89738caa585cb9b6864c841543325ac6534e037209cf03ef2f8a3fdbb"
+      },
+      "worker.test.mjs": {
+        "bytes": 6307,
+        "sha256": "2d6d62ba2d765ef43ba1621fae5c284b4d6100409948e6c8716a14c23dcf9cd2"
+      },
+      "wrangler.dry-run.toml": {
+        "bytes": 318,
+        "sha256": "8f980016381f6aa427014f3699a437b32bf388751507e30e52c3ea66d2fbe58f"
+      }
+    },
+    "template": {
+      "bytes": 80021,
+      "git_blob": "50e90d27d0da50f352ee3bada403aa77f8dad20a",
+      "sha256": "50e26a86d2b9d3573f0f71aa4b3ec2c1cb4d80dec8fbb504a899bee65f406bb2"
+    },
+    "unchanged_deploy_workflow": "1c730b9caeb1af23187454851e72c3708f346e2b",
+    "unchanged_test": "b6dbeae3e3f1704f210e9766da6a019a607346c7",
+    "unchanged_worker": "c8d92dafed9d74997cffae572f72a27a855eb76f",
+    "witness_origin": "a45fa24fabdbc12636e0802fade65882068ddcb1"
+  }
+}
