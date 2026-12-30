@@ -1,0 +1,1085 @@
+{
+  "archive_member_pin": {
+    "bytes": 599634,
+    "git_blob": "5ae7d75f56c0825fc42a06896427c2f8dc604b00",
+    "sha256": "98a59e4bc1b0d5293913bf1b548efbc4bbf14e00186307d4559e90220455b20e"
+  },
+  "archive_shard_sha256": "86ff3d411be74aefaefbdec1e2a00e2a9bf1cc867e85be8d4be8221a9748a7ab",
+  "cache_pin": {
+    "bytes": 12758,
+    "git_blob": "6eec2d6f9cdee4823ab2b2135e85474454fa355b",
+    "sha256": "b3e9d994a779cf8c4340bd297d368ac61c506a68f781ef88040974b9c6eb2121"
+  },
+  "cache_source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001799011.json",
+  "cache_source_sha256": "22334c2d5a6a03c32536b91afd594dfd83840e1f4f8dd3f01b3b426111c50d8b",
+  "canonical_admitted": 0,
+  "catalog": {
+    "basis": "As presented together in Q3 2026 10-Q. Prior FY close comparative available at filing date. No annualization, QoQ or YoY inference. No prices, EV or forward inputs.",
+    "cash_scope": "Displayed Cash alone is supplemental evidence only. Never substitute for CashAndCashEquivalentsAtCarryingValue.",
+    "cash_to_current_liabilities": "Cash and equivalents alone / positive current liabilities.",
+    "current_ratio": "Current assets / positive current liabilities.",
+    "equity_scope": "Use consolidated equity including NCI for 894158 only. Never use as parent book value.",
+    "growth": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+    "wc_growth": "Q3 working capital / prior FY close working capital - 1. Hold nonpositive base or sign change.",
+    "working_capital": "Current assets minus current liabilities, including cash and current debt.",
+    "working_capital_change_since_fy": "Q3 working capital minus prior FY close working capital."
+  },
+  "cik": "0001799011",
+  "metrics": [
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Current assets / positive current liabilities.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "current_ratio",
+      "missing_reason": null,
+      "operand_ids": [
+        "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "1.1995287812990852813452831931996673750346484338908"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Cash and equivalents alone / positive current liabilities.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "cash_to_current_liabilities",
+      "missing_reason": "cash_only_no_cached_cash_equivalents_tuple",
+      "operand_ids": [
+        "28c5daa923a92eb0d0f88b063b35c7cc39aee0db8a8640f259f2eeaeffb5f9f3",
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Current assets minus current liabilities, including cash and current debt.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "working_capital",
+      "missing_reason": null,
+      "operand_ids": [
+        "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "value": "4319000"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Current assets / positive current liabilities.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "current_ratio",
+      "missing_reason": null,
+      "operand_ids": [
+        "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "1.3108949688615212371422573647750332377020502414107"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Cash and equivalents alone / positive current liabilities.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "cash_to_current_liabilities",
+      "missing_reason": "cash_only_no_cached_cash_equivalents_tuple",
+      "operand_ids": [
+        "447bd3ed86e4a15a201dd011ee424aa78b78cee400c4d98215950d03952f1885",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": null,
+      "currency": "USD",
+      "formula": "Current assets minus current liabilities, including cash and current debt.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "working_capital",
+      "missing_reason": null,
+      "operand_ids": [
+        "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "value": "8886000"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 working capital minus prior FY close working capital.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "working_capital_change_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8",
+        "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "USD",
+      "value": "-4567000"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 working capital / prior FY close working capital - 1. Hold nonpositive base or sign change.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "working_capital_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8",
+        "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.51395453522394778302948458248930902543326581138870"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "assets_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "789d26ed4295fd3a4f83ea69100fbdef28c24ab685dc79de4df38f0bb7d2240c",
+        "d295d2715785e5a8d3d8fce35735ccae2b2179eac6365292d216a3424c162f19"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.31123748300160712078130794906663370008653727283966"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "liabilities_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "ff02684f84d38de400a7c62e5079ab82e3bf6291aff38783ec0e468f3dd99ad4",
+        "a6d0a9658ca322053aacd3512b72d8d576bb16dcc105dade1e9f640da8f9dc2c"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.25700633704971364668406248941001050526957877257786"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "equity_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "20730c37fc81feeeb01f7f2d3bbfd8144987515e5779f702f2412afe31ceb7af",
+        "ce32818f58e3d3d9249c9c7797b8cd38a4e2e9eb229785a6355d8410f6748640"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.45757132406730065837600585223116313094367227505486"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "current_assets_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+        "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.30700864737909682929433116259207857371623785630405"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "current_liabilities_growth_since_fy",
+      "missing_reason": null,
+      "operand_ids": [
+        "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8",
+        "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "source_exact_for_review",
+      "unit": "ratio",
+      "value": "-0.24267021202155202575047232523966132530963543488909"
+    },
+    {
+      "canonical_admitted": false,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparison_end": "2025-12-31",
+      "currency": "USD",
+      "formula": "Q3 instant / prior FY close - 1. Hold zero or negative base and sign changes.",
+      "formula_version": "cs227-balance-66.1.0",
+      "independent_review": "pending",
+      "metric": "cash_and_equivalents_growth_since_fy",
+      "missing_reason": "cash_only_no_cached_cash_equivalents_tuple",
+      "operand_ids": [
+        "28c5daa923a92eb0d0f88b063b35c7cc39aee0db8a8640f259f2eeaeffb5f9f3",
+        "447bd3ed86e4a15a201dd011ee424aa78b78cee400c4d98215950d03952f1885"
+      ],
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "source_accession": "0001437749-26-036390",
+      "source_filing_date": "2026-11-12",
+      "source_type": "actual_source_derived_nonproduction",
+      "status": "held",
+      "unit": "ratio",
+      "value": null
+    }
+  ],
+  "observations": [
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2026-09-30",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3I",
+        "fy": 2026,
+        "tag": "Assets",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 27857000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "789d26ed4295fd3a4f83ea69100fbdef28c24ab685dc79de4df38f0bb7d2240c",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836095",
+            "fact_sha256": "a10b76a5b19da9a500614ed2d93f7e6c9789baa2305c467a685f3fe9a337dfbf",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.7857E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "27,857",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Assets",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836095",
+        "row_label": "Total assets",
+        "row_serialized_sha256": "c4c28490b611c50c851ad6a5e0c19fb237919852efb2091e0a53b68c577a6201",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "assets",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2026-09-30",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3I",
+        "fy": 2026,
+        "tag": "Liabilities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 21925000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "ff02684f84d38de400a7c62e5079ab82e3bf6291aff38783ec0e468f3dd99ad4",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836109",
+            "fact_sha256": "11c86e1b3d0ccaf0d1bfec49a5e34d775a9353800b109c9bb257b43a72e78307",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.1925E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "21,925",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Liabilities",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836109",
+        "row_label": "Total liabilities",
+        "row_serialized_sha256": "8fc0ff2d720b858e8261b03bfe3c624b18e386e5b17e4ff27881250b9e7050a5",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "liabilities",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2026-09-30",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3I",
+        "fy": 2026,
+        "tag": "StockholdersEquity",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 5932000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "20730c37fc81feeeb01f7f2d3bbfd8144987515e5779f702f2412afe31ceb7af",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836119",
+            "fact_sha256": "a70468b3ad8d5c79bd76b7a65e70d37f250bf50724bc110d0ed066ca094f3e63",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "5.932E+6",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "5,932",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          },
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836285",
+            "fact_sha256": "09d98a8051f490277f7a502f363e26b001941e6a07ff33a0fa2af16258f5aaf9",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "5.932E+6",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "5,932",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          },
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836404",
+            "fact_sha256": "70422eac68578ca7123519e6d99ddd9eccd2181ff6a1ad9496f863fc1bc23cb6",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "5.932E+6",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "5,932",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "StockholdersEquity",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836119",
+        "row_label": "Total Stockholders\u2019 Equity (Deficit)",
+        "row_serialized_sha256": "5aa7a4168327f5b9dc252fd5eeb937b5c69b4491dc12e557e3ffccfda35a1569",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "equity",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2026-09-30",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3I",
+        "fy": 2026,
+        "tag": "AssetsCurrent",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 25965000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "7ffc2ae6fb6b4020eb854f4462053ead75223c9d3714b1a6e2bde513ca33a530",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836085",
+            "fact_sha256": "1e8e9538aaa3d4294377b247428428a00d44364ba59a508048002abc24abf95c",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.5965E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "25,965",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "AssetsCurrent",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836085",
+        "row_label": "Total current assets",
+        "row_serialized_sha256": "082c4ba79cdb7fbeb2be083f3646e3e801e538f1c9d70e582819d1387faccf99",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "current_assets",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2026-09-30",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2026Q3I",
+        "fy": 2026,
+        "tag": "LiabilitiesCurrent",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 21646000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "aec7c680e56bb9a261c57d2a6e6e61d8853d03f26cab291c0c0ed4394b3fbab8",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836105",
+            "fact_sha256": "cffd00cd696e6538e025e35266138057dabd617212d56b842ce66fa6ec3ae94a",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.1646E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "21,646",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "LiabilitiesCurrent",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836105",
+        "row_label": "Total current liabilities",
+        "row_serialized_sha256": "0ee846120e574a8858deb9e3f5d6f20e13e9ec21ee21bb30f10c9c5d320d2011",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "current_liabilities",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": null,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": false,
+      "currency": "USD",
+      "missing_reason": "cash_only_no_cached_cash_equivalents_tuple",
+      "observation_id": "28c5daa923a92eb0d0f88b063b35c7cc39aee0db8a8640f259f2eeaeffb5f9f3",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-3",
+            "fact_id": "c154836075",
+            "fact_sha256": "a9f172f86a864faad76da61caf1593d0ffb4d51839b92c06281deb22eb9241b0",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "1.7993E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "17,993",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          },
+          {
+            "context_id": "i_2026-09-30",
+            "context_sha256": "f72d121cd1dc48202565485bfb3fadd838e752d42f2e6130a9ad42094f495a4e",
+            "decimals": "-6",
+            "fact_id": "c154837094",
+            "fact_sha256": "707b2817fb32e22740e9c7ebdc395ce9718f733082f32395022d41818aa178db",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "1.80E+7",
+            "scale": "6",
+            "sign": null,
+            "source_lexical": "18.0",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Cash",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2026-09-30",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836075",
+        "row_label": "Cash",
+        "row_serialized_sha256": "b8e5ff0ef22bcf67a5b4e9f5dff56acfcfb2eb894148714fb7a086dce5f01ea6",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "cash_and_equivalents",
+      "status": "held"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2025-12-31",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q4I",
+        "fy": 2026,
+        "tag": "Assets",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 40445000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "d295d2715785e5a8d3d8fce35735ccae2b2179eac6365292d216a3424c162f19",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836096",
+            "fact_sha256": "8b8121d39aa53df8e3e98454dc98e4828db9474d330495ef7bf07469f34238fd",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "4.0445E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "40,445",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Assets",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836096",
+        "row_label": "Total assets",
+        "row_serialized_sha256": "c4c28490b611c50c851ad6a5e0c19fb237919852efb2091e0a53b68c577a6201",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "assets",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2025-12-31",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q4I",
+        "fy": 2026,
+        "tag": "Liabilities",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 29509000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "a6d0a9658ca322053aacd3512b72d8d576bb16dcc105dade1e9f640da8f9dc2c",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836110",
+            "fact_sha256": "c07fda52c8b811980fb4dbde6535a6fa5547688eb06c91c2fa8f24d22486207d",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.9509E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "29,509",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Liabilities",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836110",
+        "row_label": "Total liabilities",
+        "row_serialized_sha256": "8fc0ff2d720b858e8261b03bfe3c624b18e386e5b17e4ff27881250b9e7050a5",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "liabilities",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2025-12-31",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q4I",
+        "fy": 2026,
+        "tag": "StockholdersEquity",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 10936000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "ce32818f58e3d3d9249c9c7797b8cd38a4e2e9eb229785a6355d8410f6748640",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836120",
+            "fact_sha256": "b5467e5a61e90c170f6f9fca7b24fadc65be74b416268cdda7dbba5ea913050d",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "1.0936E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "10,936",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          },
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836292",
+            "fact_sha256": "95c7869372ac62fe4636b8b8abfe11823417955d1d818ac88c056fb68807df6b",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "1.0936E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "10,936",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "StockholdersEquity",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836120",
+        "row_label": "Total Stockholders\u2019 Equity (Deficit)",
+        "row_serialized_sha256": "5aa7a4168327f5b9dc252fd5eeb937b5c69b4491dc12e557e3ffccfda35a1569",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "equity",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2025-12-31",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q4I",
+        "fy": 2026,
+        "tag": "AssetsCurrent",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 37468000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "8506fad616d166adf74586065691d0aaef6dc726aa454d8957adbcbf4ad92252",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836086",
+            "fact_sha256": "b7edddc45577df355bb9368d98c109670a27848e00d9f660afca9da035cb84b0",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "3.7468E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "37,468",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "AssetsCurrent",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836086",
+        "row_label": "Total current assets",
+        "row_serialized_sha256": "082c4ba79cdb7fbeb2be083f3646e3e801e538f1c9d70e582819d1387faccf99",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "current_assets",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": {
+        "accn": "0001437749-26-036390",
+        "end": "2025-12-31",
+        "filed": "2026-11-12",
+        "form": "10-Q",
+        "fp": "Q3",
+        "frame": "CY2025Q4I",
+        "fy": 2026,
+        "tag": "LiabilitiesCurrent",
+        "taxonomy": "us-gaap",
+        "unit": "USD",
+        "val": 28582000
+      },
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": null,
+      "observation_id": "2e83a4c4d7c1e8aee0f516d479a231ba0262a727fc595f1af0ff722ec5505422",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836106",
+            "fact_sha256": "fee5173ea4aa4bc5cf2557e0f42ef4ff3078cd013f4e8c34db01811d121e87da",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "2.8582E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "28,582",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "LiabilitiesCurrent",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836106",
+        "row_label": "Total current liabilities",
+        "row_serialized_sha256": "0ee846120e574a8858deb9e3f5d6f20e13e9ec21ee21bb30f10c9c5d320d2011",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "current_liabilities",
+      "status": "source_exact_for_review"
+    },
+    {
+      "cache_tuple": null,
+      "canonical_eligible": false,
+      "cik": "0001799011",
+      "comparative": true,
+      "currency": "USD",
+      "missing_reason": "cash_only_no_cached_cash_equivalents_tuple",
+      "observation_id": "447bd3ed86e4a15a201dd011ee424aa78b78cee400c4d98215950d03952f1885",
+      "original_fact_witness": {
+        "occurrences": [
+          {
+            "context_id": "i_2025-12-31",
+            "context_sha256": "eed9e3bd02aae0c8bb95417c40075c37c35f28614941d5327344e17c53ac2c43",
+            "decimals": "-3",
+            "fact_id": "c154836076",
+            "fact_sha256": "6af76cd9389fb59b142252b5edd93e453967113ddf9fe8464be0009e3ba6cf3a",
+            "format": "ixt:num-dot-decimal",
+            "numeric_value": "3.4705E+7",
+            "scale": "3",
+            "sign": null,
+            "source_lexical": "34,705",
+            "unit_id": "USD",
+            "unit_sha256": "ab90dce7580b3ad3c088a5f88489e3f90f66224c10ae760085df4bd390d9a7e6"
+          }
+        ],
+        "tag": "Cash",
+        "taxonomy_namespace": "http://fasb.org/us-gaap/2026"
+      },
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "instant",
+      "placement": {
+        "displayed_fact_id": "c154836076",
+        "row_label": "Cash",
+        "row_serialized_sha256": "b8e5ff0ef22bcf67a5b4e9f5dff56acfcfb2eb894148714fb7a086dce5f01ea6",
+        "statement_caption": "CONDENSED CONSOLIDATED BALANCE SHEETS",
+        "table_locator": "/*/*[2]/*[16]/*",
+        "table_serialized_sha256": "e3c0d25c338a970e7b127b00359687e82db67117bd80e206ecff23aa248d9dc8"
+      },
+      "role": "cash_and_equivalents",
+      "status": "held"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "acceptance_local_sec": "2026-11-12T08:11:02",
+    "acceptance_timezone_basis": "SEC header local Eastern; not official filing date",
+    "accession": "0001437749-26-036390",
+    "cik": "0001799011",
+    "filing_report_period": "2026-09-30",
+    "form": "10-Q",
+    "header_sha256": "9a4e2a5684438c30f9ae65fcdcad2f654d8a31fb80d479390009865908d609a8",
+    "official_filing_date": "2026-11-12",
+    "primary_document_bytes": 1723723,
+    "primary_document_sha256": "96a68ebecac094ff49b6cc67d63dceb3a92b9ed90c483f236f1c915b5f80cb34",
+    "primary_filename": "lucd20260930_10q.htm",
+    "primary_locator_from_archived_filename": "https://www.sec.gov/Archives/edgar/data/1799011/000143774926036390/lucd20260930_10q.htm",
+    "raw_bytes": 8006146,
+    "raw_sha256": "cc8fc971af904a555cbacd377cff16d77ea218b8a87a817cbf2c867fdc0cf0ca",
+    "submission_documents": 71
+  },
+  "version": "cs227-balance-66.1.0"
+}
