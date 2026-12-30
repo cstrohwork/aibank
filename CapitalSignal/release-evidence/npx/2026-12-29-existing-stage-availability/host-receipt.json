@@ -1,0 +1,84 @@
+{
+  "anonymous_routes": {
+    "/": {
+      "http": 302,
+      "redirect_to_existing_access": true,
+      "wall_ms": 143.9
+    },
+    "/CapitalSignal/corpgov/": {
+      "http": 302,
+      "redirect_to_existing_access": true,
+      "wall_ms": 59.9
+    },
+    "/api/npx/v1/asset/serving-index.json": {
+      "http": 302,
+      "redirect_to_existing_access": true,
+      "wall_ms": 54.5
+    }
+  },
+  "authorized_candidate_positive": false,
+  "candidate_host_accepted": false,
+  "configured_cpu_ms": null,
+  "control_plane_token_configured": true,
+  "current_and_predecessor_deployment": [
+    {
+      "deployment_id": "67f0209d-d810-4390-9bcf-19387c218b1a",
+      "versions": [
+        {
+          "percent": 100,
+          "version_id": "0b4c9bcf-0931-4099-857c-50108fab950b"
+        }
+      ]
+    },
+    {
+      "deployment_id": "b2e0a1f7-2a52-4a3a-9d49-de939f727a33",
+      "versions": [
+        {
+          "percent": 100,
+          "version_id": "712f8949-56c7-47e1-811a-5fd46a7575bb"
+        }
+      ]
+    }
+  ],
+  "current_deployment_unchanged_during_read": true,
+  "current_retained_exact": true,
+  "current_version_http": 200,
+  "deployments_after_http": 200,
+  "deployments_http": 200,
+  "exact_access_app_http": 200,
+  "exact_access_app_matches": 1,
+  "exact_access_page_complete": true,
+  "exact_protected_host_matches": 1,
+  "inline_policy_decision_counts_only": {
+    "allow": 1,
+    "bypass": 0,
+    "deny": 0,
+    "non_identity": 0,
+    "service_auth": 0
+  },
+  "inline_policy_metadata_available": true,
+  "known_audience_matches": 1,
+  "known_protected_host_flags": [
+    {
+      "enabled": true,
+      "environment_is_production": true,
+      "previews_enabled": false
+    }
+  ],
+  "npx_preview_binding_is_true": false,
+  "npx_preview_binding_observed": false,
+  "other_same_service_domains_count": 0,
+  "predecessor_retained_exact": true,
+  "predecessor_version_http": 200,
+  "production_writes": false,
+  "rollback_action_performed": false,
+  "same_service_domain_matches": 1,
+  "same_service_domain_page_complete": true,
+  "same_service_domains_http": 200,
+  "scope": "read-only exact existing N-PX stage/Access availability; NOT deployment, auth positive or acceptance",
+  "subdomain_http": 200,
+  "utc": "2026-12-30T03:18:07.573641+00:00",
+  "worker_settings_http": 200,
+  "workers_dev_enabled": false,
+  "workers_dev_previews_enabled": false
+}
