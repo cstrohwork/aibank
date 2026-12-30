@@ -1,0 +1,233 @@
+{
+  "run": 52719563989,
+  "job": 163161627210,
+  "source_head": "fb6edd097e276c94241a40ce5c1ff891179a81dc",
+  "source_digest": "abdb27a0c7ee314d6dd87a4fc66dc84a60986329cbcd16a9e92c531c3983d3f1",
+  "actual_job_steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:17:37Z",
+      "completed_at": "2026-12-30T09:17:38Z"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:17:38Z",
+      "completed_at": "2026-12-30T09:17:38Z"
+    },
+    {
+      "name": "Retrieve pinned evidence and rebuild unchanged 205-ballot witness",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:17:38Z",
+      "completed_at": "2026-12-30T09:17:42Z"
+    },
+    {
+      "name": "Run actual local workerd and Chromium without provider secrets or external browser requests",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:17:42Z",
+      "completed_at": "2026-12-30T09:18:06Z"
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:18:06Z",
+      "completed_at": "2026-12-30T09:18:06Z"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-30T09:18:06Z",
+      "completed_at": "2026-12-30T09:18:06Z"
+    }
+  ],
+  "log_readback": {
+    "NPX_PREPARE_RECEIPT": {
+      "utc": "2026-12-30T09:17:42.5818546Z",
+      "receipt": {
+        "inputs": {
+          "current-worker.mjs": {
+            "bytes": 5040,
+            "sha256": "6e499e51858743427e94857488676e43f5e8004755c0767b85c09250a7e71f8c"
+          },
+          "dashboard-template.mjs": {
+            "bytes": 79770,
+            "sha256": "f81360d1100c9dac7aaeb87b0ff6f38c733e3e20579de8aaac3aa5c6d43545c6"
+          },
+          "hosted-preview-router.mjs": {
+            "bytes": 3764,
+            "sha256": "ebf7ae7d6d550bf89097404a9d980b084382880766af39df54b54536730a83fe"
+          },
+          "instrument_stage_response.py": {
+            "bytes": 1829,
+            "sha256": "2397213aa67978fd3aabb92efe724ab015e8057b5b6cf150c6c8b5c325e57c3b"
+          },
+          "original-candidate.mjs": {
+            "bytes": 1320456,
+            "sha256": "4c51c1953f2704f1d8e4b8931742e84f8731f747d901b4ecf0ac4e8d8d967444"
+          },
+          "preview-candidate.mjs": {
+            "bytes": 38960,
+            "sha256": "42990ffdf64c107f918b0458dcf7d0827e6879b8e7859aae716f146ad097d6eb"
+          },
+          "range-client.mjs": {
+            "bytes": 18061,
+            "sha256": "b9a4f3d8d0d574de966e40ff9971a08485a43aff01a9177edc9dd1d1ff8bcac1"
+          },
+          "range-relay.mjs": {
+            "bytes": 8122,
+            "sha256": "d56ff50434f2e04c98818067fee7050598681ec3e8846b21ac2615178fdb70fa"
+          },
+          "reader.sqlite": {
+            "bytes": 831488,
+            "sha256": "d641989b8581a8b2f8400688ee4518236a9138f960a501c60179593eba6fa204"
+          },
+          "research.js": {
+            "bytes": 19078,
+            "sha256": "f272ab5bb403844e0aa03c728a9723aa8aac559374eb33aeedb2d3a140e2c005"
+          },
+          "worker.mjs": {
+            "bytes": 6134,
+            "sha256": "856fb5d89738caa585cb9b6864c841543325ac6534e037209cf03ef2f8a3fdbb"
+          },
+          "worker.test.mjs": {
+            "bytes": 6307,
+            "sha256": "2d6d62ba2d765ef43ba1621fae5c284b4d6100409948e6c8716a14c23dcf9cd2"
+          },
+          "wrangler.dry-run.toml": {
+            "bytes": 318,
+            "sha256": "8f980016381f6aa427014f3699a437b32bf388751507e30e52c3ea66d2fbe58f"
+          }
+        },
+        "part_count": 14,
+        "no_deploy": true
+      }
+    },
+    "NPX_RUNTIME_PRE_BROWSER": {
+      "utc": "2026-12-30T09:17:54.9828441Z",
+      "receipt": {
+        "compiled_sha256": "abdb27a0c7ee314d6dd87a4fc66dc84a60986329cbcd16a9e92c531c3983d3f1",
+        "compiled_bytes": 1453001,
+        "full_assets": 45,
+        "exact_ranges": 135,
+        "range_bytes": 952137,
+        "auth_denials": 90,
+        "incumbent_root_exact": true,
+        "other_origin_requests": 0
+      }
+    },
+    "NPX_CHROMIUM_CSV_PARITY": {
+      "utc": "2026-12-30T09:18:04.4221193Z",
+      "receipt": {
+        "page_rows": 205,
+        "full_rows": 205,
+        "sql_fields": 15170,
+        "local_load_ms": 351.2,
+        "local_first_100_ms": 324.3,
+        "local_full_export_ms": 80.4
+      }
+    },
+    "NPX_CHROMIUM_STALE_EXPORT": {
+      "utc": "2026-12-30T09:18:05.1123477Z",
+      "receipt": {
+        "stale_download_rejected": true,
+        "delayed_request_terminal": true,
+        "kdp_summary_count": 1
+      }
+    },
+    "NPX_CHROMIUM_ISSUER_LINKS": {
+      "utc": "2026-12-30T09:18:05.5917544Z",
+      "receipt": {
+        "kdp_ordinal": 175,
+        "nvda_ordinal": 183,
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1903883/0001903883-26-000002.txt",
+        "source_url_replayed_from_sql": true,
+        "pending_query_title_scope_preserved": true
+      }
+    },
+    "NPX_CHROMIUM_SUMMARY_PARITY": {
+      "utc": "2026-12-30T09:18:05.9080566Z",
+      "receipt": {
+        "security_count": 1,
+        "kdp_ballots": 1,
+        "nvda_ballots": 1,
+        "investor_count": 1,
+        "topic_count": 1,
+        "additional_sql_fields": 148
+      }
+    },
+    "NPX_CHROMIUM_RECEIPT": {
+      "utc": "2026-12-30T09:18:06.1978142Z",
+      "receipt": {
+        "chromium_version": "159.0.8154.58",
+        "page_rows_exact": 205,
+        "full_export_rows_exact": 205,
+        "sql_cells_compared": 15170,
+        "additional_query_rows": 5,
+        "additional_sql_cells": 148,
+        "csv_provenance_per_row": true,
+        "download_race_rejected": true,
+        "pending_query_title_scope_preserved": true,
+        "stale_rows_cleared": true,
+        "NVDA_KDP_source_link_verified": true,
+        "browser_errors": [],
+        "browser_load_ms": 351.2,
+        "first_100_rows_wall_ms": 324.3,
+        "full_export_wall_ms": 80.4,
+        "canonical_admission": false,
+        "hosted_acceptance": false
+      }
+    },
+    "NPX_WORKERD_RECEIPT": {
+      "utc": "2026-12-30T09:18:06.4494139Z",
+      "receipt": {
+        "compiled_sha256": "abdb27a0c7ee314d6dd87a4fc66dc84a60986329cbcd16a9e92c531c3983d3f1",
+        "compiled_bytes": 1453001,
+        "actual_local_workerd": true,
+        "compatibility_date": "2026-11-24",
+        "synthetic_metadata_binding": true,
+        "full_assets": 45,
+        "exact_ranges": 135,
+        "range_bytes": 952137,
+        "range_local_wall_p95_ms": 2.46,
+        "auth_denials": 90,
+        "missing_metadata_503": true,
+        "flag_off_404": true,
+        "incumbent_root_exact": true,
+        "browser_bridge_requests": 36,
+        "browser_bridge_206": 29,
+        "browser_bridge_206_bytes": 182965,
+        "browser_bridge_denials": 1,
+        "browser_bridge_local_wall_p95_ms": 6.44,
+        "synthetic_cert_reads": 172,
+        "other_origin_requests": 0,
+        "browser": {
+          "chromium_version": "159.0.8154.58",
+          "page_rows_exact": 205,
+          "full_export_rows_exact": 205,
+          "sql_cells_compared": 15170,
+          "additional_query_rows": 5,
+          "additional_sql_cells": 148,
+          "csv_provenance_per_row": true,
+          "download_race_rejected": true,
+          "pending_query_title_scope_preserved": true,
+          "stale_rows_cleared": true,
+          "NVDA_KDP_source_link_verified": true,
+          "browser_errors": [],
+          "browser_load_ms": 351.2,
+          "first_100_rows_wall_ms": 324.3,
+          "full_export_wall_ms": 80.4,
+          "canonical_admission": false,
+          "hosted_acceptance": false
+        },
+        "hosted_acceptance": false,
+        "canonical_admission": false
+      }
+    }
+  },
+  "actual_compiler": "Wrangler 4.177.0 dry run 1418.95 KiB, gzip 884.20 KiB",
+  "production_mutation": false,
+  "real_wan": false,
+  "hosted_acceptance": false,
+  "canonical_admission": false
+}
