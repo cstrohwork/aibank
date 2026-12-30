@@ -111,6 +111,7 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
     ).fetchall()
     join = ""
     clocks = "NULL, NULL, NULL"
+    currency = "NULL"
     if disclosure:
         # Ordinals must use integer affinity so alternate spellings of a
         # number cannot become separate keys that join the same position.
@@ -120,10 +121,15 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
         join = """LEFT JOIN position_disclosure AS d
                   ON d.accession = p.accession AND d.source_row = p.source_row"""
         clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
+        columns = {name: kind.upper() for name, kind, _ in disclosure}
+        if domain == "fund" and "native_currency" in columns:
+            if columns["native_currency"] != "TEXT":
+                raise OSError("ownership disclosure currency must be text")
+            currency = "d.native_currency"
     rows = db.execute(f"""
         SELECT p.security_id, p.issuer_name, p.reporter_id, p.reporter_name, p.shares,
                p.value_usd, p.accession, p.source_row, p.filing_date, p.source_url, p.report_period,
-               NULL, {clocks}
+               {currency}, {clocks}
         FROM positions AS p INDEXED BY {index}
         {join}
         WHERE p.{field} = ? AND p.report_period = ? {boundary}
@@ -131,6 +137,11 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
     """, (value, period, *(after or ()), limit + 1)).fetchall()
     if any(not isinstance(row[2], str) or not re.fullmatch(REPORTERS[domain], row[2]) for row in rows):
         raise OSError("checkpoint contains a reporter from a different domain")
+    if currency != "NULL" and any(
+        row[11] is not None and (not isinstance(row[11], str) or not re.fullmatch(r"[A-Z]{3}", row[11]))
+        for row in rows
+    ):
+        raise OSError("checkpoint contains an invalid native currency")
     output = [dict(zip(POSITION_COLUMNS, row)) for row in rows[:limit]]
     token = None
     if len(rows) > limit:
