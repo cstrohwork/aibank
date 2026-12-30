@@ -1,4 +1,4 @@
-name: N-PX exact local workerd Chromium retry (official v5 migration adapter)
+name: N-PX exact local workerd Chromium retry (v5 module root recovery)
 on:
   push:
     branches: ['p3b/npx-bulk-release-20261227']
@@ -47,5 +47,5 @@ jobs:
           ../deps/node_modules/.bin/wrangler deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml
           mapfile -t modules < <(find ../bundled -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \))
           test "${#modules[@]}" = 1
-          cp "${modules[0]}" ../bundle-readback.mjs
-          node ../workerd.mjs "$MINIFLARE" "$(realpath ../bundle-readback.mjs)" "$(pwd)" "$CHROME" "$(realpath ../browser.py)" "$(realpath -m ../browser-result.json)"
+          cp "${modules[0]}" ./bundle-readback.mjs
+          node ../workerd.mjs "$MINIFLARE" "$(realpath ./bundle-readback.mjs)" "$(pwd)" "$CHROME" "$(realpath ../browser.py)" "$(realpath -m ../browser-result.json)"
