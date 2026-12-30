@@ -1,0 +1,60 @@
+name: N-PX current archive delta and changed incumbent exact dry-run
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-current-archive-rebase-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  exact-archive-and-incumbent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read actual pinned current archive and verify calendar N-PX delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir npx-current
+          cd npx-current
+          for f in archive-gate.py pins.json; do
+            curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-archive-rebase/$f" -o "$f"
+          done
+          python3 archive-gate.py
+      - name: Reconstruct retained witness atop exact current incumbent source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-current"
+          prior=116651996bfde8e9a704cb94221bc60af5363965
+          for f in prepare.py browser.py workerd.mjs; do
+            curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$prior/CapitalSignal/release-evidence/npx/2026-12-30-runtime-browser/$f" -o "$f"
+          done
+          python3 prepare.py pins.json source
+      - name: Actual local compile and retained witness parity against changed incumbent only
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-current"
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT NPX_EXISTING_ACCESS_COOKIE NPX_EXISTING_NONADMIN_ACCESS_COOKIE
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          npm install --no-audit --no-fund --no-save --prefix "$PWD/deps" wrangler@4.177.0
+          python3 -m venv "$PWD/venv"
+          "$PWD/venv/bin/python3" -m pip install --quiet --disable-pip-version-check playwright==1.57.0
+          export PATH="$PWD/venv/bin:$PATH"
+          MINIFLARE="$(node -p 'require.resolve("miniflare",{paths:[process.cwd()+"/deps/node_modules/wrangler",process.cwd()+"/deps/node_modules"]})')"
+          cd source
+          ../deps/node_modules/.bin/wrangler deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml
+          mapfile -t modules < <(find ../bundled -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \))
+          test "${#modules[@]}" = 1
+          cp "${modules[0]}" ./bundle-readback.mjs
+          node ../workerd.mjs "$MINIFLARE" "$(realpath ./bundle-readback.mjs)" "$(pwd)" "$CHROME" "$(realpath ../browser.py)" "$(realpath -m ../browser-result.json)"
