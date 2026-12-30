@@ -1,0 +1,44 @@
+name: N-PX exact retained witness Wrangler dry-run compile
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-wrangler-compile-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  compile-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read back exact branch and retained witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir npx-compile
+          cd npx-compile
+          for f in pins.json prepare.py compiled-smoke.mjs; do
+            curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-wrangler-compile/$f" -o "$f"
+          done
+          python3 prepare.py pins.json source
+          (cd source && node --test worker.test.mjs)
+      - name: Compile via pinned Wrangler without provider credentials, upload or deployment
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/npx-compile/source"
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY
+          npx --yes wrangler@4.177.0 deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml | tee ../wrangler.log
+          test -d ../bundled
+          mapfile -t modules < <(find ../bundled -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \))
+          test "${#modules[@]}" = 1
+          cp "${modules[0]}" ../bundle-readback.mjs
+          node ../compiled-smoke.mjs "$(realpath ../bundle-readback.mjs)" "$(pwd)"
