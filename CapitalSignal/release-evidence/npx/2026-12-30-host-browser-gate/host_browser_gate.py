@@ -6,7 +6,7 @@ credentials never enter browser headers, storage, downloads, logs or receipts.
 This is hosted HTTP/WAN through a browser route adapter, not direct browser TLS,
 and never proves provider CPU, quota, rollback, release authority or admission.
 """
-import argparse, asyncio, contextlib, io, json, os, re, time
+import argparse, asyncio, contextlib, datetime, io, json, os, re, time
 from pathlib import Path
 from urllib.parse import urlsplit
 import npx_initial_wan_gate as g
@@ -74,11 +74,40 @@ class ExactRelay:
 
 def verify_stage_receipt(r,incumbent,candidate,index):
     g.require(r.get('phase')=='stage' and r.get('network_readback_complete') is True and r.get('existing_nonadmin_tested') is True and r.get('index_sha256')==index and r.get('scope_accession')=='0001903883-26-000002','actual complete stage receipt with distinct existing nonadmin required')
+    # A different cookie string or a generic Access redirect is not evidence of
+    # a valid distinct signed principal and actual Worker role denial.
+    g.require(type(r.get('role_gate_schema')) is int and r['role_gate_schema']==1
+              and r.get('role_bound_readback_complete') is True
+              and r.get('provider_roster_readback_complete') is True
+              and r.get('asset_count')==45 and r.get('rows_in_witness')==205
+              and isinstance(r.get('incumbent_html_sha256'),str)
+              and bool(g.HEX.fullmatch(r['incumbent_html_sha256'])),
+              'strict role-bound private stage receipt required')
+    proof=r.get('role_proof',{})
+    required={'actual_cloudflare_same_host_identity_pair','distinct_user_uuid_and_email',
+              'admin_role_matches_operator_pin','nonadmin_role_differs_from_operator_pin',
+              'exact_admin_incumbent_200_and_nonadmin_worker_403','default_npx_inactive',
+              'exact_stage_admin_page_range_and_nonadmin_worker_403',
+              'actual_identity_pair_unchanged_after','exact_worker_role_denials_rechecked'}
+    g.require(isinstance(proof,dict) and set(proof)==required and
+              all(proof[k] is True for k in required), 'strict distinct Access identity evidence missing')
+    try:
+        start=datetime.datetime.fromisoformat(r['started_utc'])
+        finish=datetime.datetime.fromisoformat(r['finished_utc'])
+        now=datetime.datetime.now(datetime.timezone.utc)
+        valid=0 <= (finish-start).total_seconds() <= 270 and 0 <= (now-finish).total_seconds() <= 900
+    except (ValueError,KeyError,TypeError):
+        valid=False
+    g.require(valid,'strict stage receipt stale or invalid')
     c=r.get('checks',{})
-    for key,n in {'initial_anonymous_denials':2,'existing_nonadmin_denials':2,'static_exact':5,'pin_exact':1,'range_exact':135,'asset_denials':45,'invalid_range_denials':135,'unknown_asset_denials':1,'authorized_default_dashboard':2}.items():
-        g.require(c.get(key)==n,'stage receipt coverage incomplete')
+    for key,n in {'initial_anonymous_denials':2,'existing_nonadmin_denials':2,'static_exact':5,'static_denials':5,'pin_exact':1,'pin_denial':1,'range_exact':135,'asset_denials':45,'invalid_range_denials':135,'unknown_asset_denials':1,'authorized_default_dashboard':2,'default_inactive_routes_before':2,'default_inactive_routes_after':2}.items():
+        g.require(type(c.get(key)) is int and c[key]==n,'stage receipt coverage incomplete')
     a=r.get('control_plane_before');b=r.get('control_plane_after')
-    g.require(a==b and isinstance(a,dict) and a.get('version_percentages')=={incumbent:100,candidate:0},'stage receipt roster mismatch')
+    g.require(a==b and isinstance(a,dict) and a.get('version_percentages')=={incumbent:100,candidate:0}
+              and a.get('exact_versions_verified') is True and a.get('workers_dev_enabled') is False
+              and a.get('preview_urls_enabled') is False and isinstance(a.get('deployment_id'),str)
+              and bool(g.VERSION.fullmatch(a['deployment_id'])),
+              'stage receipt roster mismatch')
     return a
 
 async def run(t,raws,reader,chrome,candidate,cookie):
@@ -98,22 +127,35 @@ def main():
     p.add_argument('--stage-receipt',type=Path,required=True);p.add_argument('--incumbent',required=True);p.add_argument('--candidate',required=True)
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args()
-    # Pop before spawning browser. Do not create or collect a session.
+    # Refuse CI before reading credentials. Pop BOTH signed sessions and all
+    # role/control pins before the Chromium subprocess; only the approved admin
+    # cookie is passed in-process to the fixed same-host GET adapter.
+    if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
+        return 2
     cookie=os.environ.pop('NPX_EXISTING_ACCESS_COOKIE','')
+    nonadmin=os.environ.pop('NPX_EXISTING_NONADMIN_ACCESS_COOKIE','')
+    role_pin=os.environ.pop('NPX_EXISTING_ADMIN_EMAIL_SHA256','')
     token=os.environ.pop('CLOUDFLARE_API_TOKEN','')
     try:
-        g.require(not os.environ.get('GITHUB_ACTIONS'),'credentialed public CI prohibited')
+        import private_role_bound_stage as roles
         _,raws=g.pins(a.index,a.assets)
         stage_bytes=a.stage_receipt.read_bytes()
-        expected=verify_stage_receipt(json.loads(stage_bytes),a.incumbent,a.candidate,g.INDEX)
-        g.auth_headers(cookie)
-        g.require(bool(token),'existing control-plane read unavailable')
+        stage=json.loads(stage_bytes)
+        expected=verify_stage_receipt(stage,a.incumbent,a.candidate,g.INDEX)
+        roles.preconditions('stage',a.incumbent,a.candidate,stage['incumbent_html_sha256'],
+                            cookie,nonadmin,token,role_pin,env=os.environ)
         t=g.Transport()
+        identity_pair=roles.pair(t,cookie,nonadmin,role_pin)
+        roles.incumbent_root(t,cookie,nonadmin,stage['incumbent_html_sha256'])
         before=roster(t,token,a.incumbent,a.candidate,'stage')
         g.require(before==expected,'stage roster changed since WAN receipt')
+        roles.stage_roles(t,cookie,nonadmin,a.candidate,raws['serving-index.json'])
         receipt=asyncio.run(run(t,raws,a.reader,a.chrome,a.candidate,cookie))
+        g.require(roles.pair(t,cookie,nonadmin,role_pin)==identity_pair,'two actual Access principals changed during browser gate')
+        roles.incumbent_root(t,cookie,nonadmin,stage['incumbent_html_sha256'])
+        roles.stage_roles(t,cookie,nonadmin,a.candidate,raws['serving-index.json'])
         g.require(roster(t,token,a.incumbent,a.candidate,'stage')==before,'stage roster changed during browser gate')
-        receipt.update({'source':'actual-existing-protected-host-private-operator','index_sha256':g.INDEX,'started_from_stage_receipt_sha256':g.sha(stage_bytes),'roster_before_after_exact':True})
+        receipt.update({'source':'actual-existing-protected-host-private-operator','index_sha256':g.INDEX,'started_from_stage_receipt_sha256':g.sha(stage_bytes),'roster_before_after_exact':True,'strict_distinct_access_principals_rechecked':True,'exact_nonadmin_worker_denials_rechecked':True})
         fd=os.open(a.out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
         with os.fdopen(fd,'w') as f:json.dump(receipt,f,indent=2);f.write('\n')
     except Exception:

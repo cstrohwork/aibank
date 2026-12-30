@@ -1,0 +1,79 @@
+{
+  "scope": "local synthetic transport and targeted browser entrypoint regressions using actual retained bytes; real private host not accessed; no production or provider writes",
+  "main": "bba8b7dce8bc2acaf2bb527e34d92f3b45ed3423",
+  "registry": "b9f45ac66cb7e0533c57523f700aabd3894b9420",
+  "template": {
+    "git_blob": "ae023843137a7833d6600ad1a3628c55add99d91",
+    "bytes": 80078,
+    "sha256": "b631b435147b3247f2c7bf97f4c0a2047fb3821be4e408fefadc6bc7db8639f4",
+    "root_html_derived_bytes": 77682,
+    "root_html_derived_sha256": "47eb373949036291b33891b0aa65db51f47bc4978157f519558d3d7262394701",
+    "authenticated_host_html_verified": false
+  },
+  "watch_deploy_log": {
+    "run": 52755574760,
+    "job": 163283104754,
+    "reported_version": "31eb3d10-f3eb-4562-a7d0-35e8e8e18ff8",
+    "reported_percentage": 100,
+    "security_tests": 14,
+    "passed": 14,
+    "direct_provider_roster_readback_this_run": false
+  },
+  "archive": {
+    "git_blob": "a6befe973248102ef6a2bde4387dc21c71014d85",
+    "bytes": 17966898,
+    "catalogue_tree": "def133a2517bb452a8a9a38ba0a3fda1492310d1",
+    "status_blob": "6a55a6c9d7e4790ec9f6627d0df5fe0c17f16f16",
+    "unchanged_from_previous_actual_checkpoint": true
+  },
+  "prior_gate_modules": {
+    "npx_initial_wan_gate.py": {
+      "git_blob": "b7a1e12d9449f4e145c34ebaf472057447e4df0a",
+      "sha256": "87b7e7332e4b6d132ae5ccd8b360cdd9367f87fdc4dc212574dfcf0b2afca36e"
+    },
+    "npx_zero_traffic_stage_gate.py": {
+      "git_blob": "d5e9853642d7c344b0520fc34c0afe1321826c97",
+      "sha256": "e0cd686148cb7bfb7d4723f0c9d208acd7f0f31e236511e18e339af6c57bd97f"
+    }
+  },
+  "new_targeted_tests": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "synthetic_exact_stage": {
+      "role_bound": true,
+      "synthetic_provider_calls": 16,
+      "synthetic_identity_calls": 4,
+      "stage_exact_ranges": 135,
+      "retained_assets": 45,
+      "synthetic_stage_data_plane_calls": 338,
+      "synthetic_total_calls": 374,
+      "actual_network_requests": 0
+    }
+  },
+  "prior_browser_targeted_tests": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "full_browser_not_repeated": true
+  },
+  "private_operator_prerequisites_present_this_environment": {
+    "existing_admin_session": false,
+    "existing_nonadmin_session": false,
+    "existing_control_plane_read_token": false,
+    "existing_admin_role_pin": false
+  },
+  "empty_prerequisite_gate": {
+    "exit": 2,
+    "output_file_mode": "0600",
+    "blocked_reason": "PRIVATE_ADMIN_ROLE_PIN_REQUIRED",
+    "actual_network_requests": 0
+  },
+  "actual_role_bound_host_acceptance": false,
+  "actual_cpu_quota_verified": false,
+  "actual_rollback_verified": false,
+  "independent_release_approval": false,
+  "production_writes": false,
+  "canonical_admission": 0,
+  "served_additions": 0
+}
