@@ -1,0 +1,54 @@
+{
+  "calendar_close_accepted": false,
+  "latest_archive_replay_scope": "exact old/new physical archive bytes; current Q2 physical pinned replay; four catalogue Git pin equivalence; no new SEC or source acquisition",
+  "main_commit": "043c9ba64fb8004779bd8da8318b354a8888d681",
+  "note": "Actual changed archive compressed bytes and exact entire N-PX target archive metadata equal to prior physical archive; all four catalogue Git pins externally independently read unchanged from actual full replay 52811252780. Full-year ledger digest inherited by exact equality, not recomputed in this run. Actual SEC checkpoint 3d6a5c9cd3d201f2c160cb823578524045d03b74; derived rebuild was cancelled, not final SEC intake. No actual admissions.",
+  "observed_utc": "2026-12-30T23:17:08Z",
+  "other_metadata_pins": {
+    "index.json": "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4",
+    "project_registry": "3127c2a5ff01a34dd1482e558404f448f80d6a6e",
+    "status.json": "3c82f57ccc79425bc39c9fbfc403f05616e4377e"
+  },
+  "pins": {
+    "archive_state.json.gz": {
+      "compressed_bytes": 18031026,
+      "git_blob": "78cbf986d81a86643576cd0d045f3cc02a6f6dcb",
+      "sha256": "ba4bb3920d545e0b18941483f808f56ee2ea1db71f6072f7bc649e47a4d27c00"
+    },
+    "catalogue/2026Q1.json.gz": {
+      "compressed_bytes": 5586521,
+      "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f"
+    },
+    "catalogue/2026Q2.json.gz": {
+      "compressed_bytes": 5504888,
+      "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc"
+    },
+    "catalogue/2026Q3.json.gz": {
+      "compressed_bytes": 4834632,
+      "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c"
+    },
+    "catalogue/2026Q4.json.gz": {
+      "compressed_bytes": 2701882,
+      "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4"
+    }
+  },
+  "prior_physical_receipt_main": "8405c6cf26a62ae59c77ac30d4c74233f5a575a8",
+  "prior_physical_receipt_observed_utc": "2026-12-30T18:17:47.9302550Z",
+  "prior_physical_receipt_summary": {
+    "archive_only": 62,
+    "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+    "archived_source_metadata_pinned": 12280,
+    "catalogue_only": 30,
+    "known": 12310,
+    "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+    "not_source_pinned": 30,
+    "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+  },
+  "prior_physical_receipt_url": "https://github.com/cstrohwork/aibank/actions/runs/52811252780/job/163473297906",
+  "schema": "npx-cutoff-input-v1",
+  "source_review_url": "https://github.com/cstrohwork/aibank/tree/043c9ba64fb8004779bd8da8318b354a8888d681/CapitalSignal/data/history"
+}
