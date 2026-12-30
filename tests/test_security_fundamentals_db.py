@@ -39,7 +39,8 @@ class FundamentalsDatabaseTests(unittest.TestCase):
                             ','.join('?' for _ in range(len(fields) + 2)) + ')',
                             tuple(point[k] for k in fields) + ('', 'fixture:source'))
 
-        holds = sf._REVIEWED_INSTANT_SCOPE_HOLDS
+        holds = {k: v for k, v in sf._REVIEWED_INSTANT_SCOPE_HOLDS.items()
+                 if v == 'reviewed_share_precision_or_visibility'}
         self.assertEqual(len(holds), 2)
         for key, reason in holds.items():
             point = dict(zip(fields, key))
@@ -87,6 +88,67 @@ class FundamentalsDatabaseTests(unittest.TestCase):
         self.assertEqual(sf.history(self.db, cik, 'shares_outstanding', 'instant',
                                     '2026-12-22', period_end='2025-09-30')[0]['value'],
                          9906001)
+
+
+    def test_reviewed_instant_original_cache_conflicts_fail_closed(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = {k: v for k, v in sf._REVIEWED_INSTANT_SCOPE_HOLDS.items()
+                 if v == 'reviewed_original_cache_conflict'}
+        self.assertEqual(len(holds), 4)
+        self.assertEqual(len({k[0] for k in holds}), 3)
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        for key, reason in holds.items():
+            p = dict(zip(fields, key))
+            cik, metric, end, filed = (p[n] for n in
+                                       ('cik', 'metric', 'end_date', 'filed'))
+            with self.subTest(cik=cik, metric=metric, end=end):
+                self.db.execute('DELETE FROM fact')
+                self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                                (cik, 'fixture', 'fixture:source', filed, 'fixture'))
+                earlier = dict(p, filed='2026-11-11', accession='fixture-earlier',
+                               value=p['value'] + 1)
+                insert(earlier)
+                insert(p)
+                companion = ('current_liabilities', 'LiabilitiesCurrent', 'cash_ratio'
+                             ) if metric == 'cash_and_equivalents' else (
+                             'liabilities', 'Liabilities', 'liabilities_to_assets')
+                insert(dict(p, metric=companion[0], tag=companion[1], value=1000000))
+                self.assertEqual(sf.reviewed_instant_scope_hold(p), reason)
+                self.assertIsNone(sf.reviewed_instant_scope_hold(
+                    dict(p, accession='fixture-corrected')))
+                self.assertIsNone(sf.reviewed_instant_scope_hold(
+                    dict(p, value=p['value'] + 1)))
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            '2026-11-11', period_end=end)[0]['value'],
+                                 earlier['value'])
+                ambiguous = set()
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            filed, period_end=end,
+                                            ambiguous=ambiguous), [])
+                self.assertEqual(ambiguous, {end})
+                view = sf.normalized_statements(self.db, cik, 'quarterly', filed, end)
+                row = next(x for x in view['statements']['balance_sheet']
+                           if x['metric'] == metric)
+                self.assertEqual(row['status'], 'unavailable')
+                self.assertIsNone(row['observation'])
+                self.assertIsNone(sf.metrics(self.db, cik, 'quarterly', filed, end,
+                                             normalized_view=view)['derived'][companion[2]])
+                self.assertEqual(self.db.execute(
+                    'SELECT count(*) FROM fact WHERE cik=? AND metric=?', (cik, metric)
+                ).fetchone()[0], 2)
+                corrected = dict(p, filed='2026-11-13', accession='fixture-corrected',
+                                 value=p['value'] + 2)
+                insert(corrected)
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            '2026-11-13', period_end=end)[0]['value'],
+                                 corrected['value'])
 
     def test_reviewed_annual_scope_holds_preserve_source_and_block_fallback(self):
         """Exact incumbent exceptions, as-of behavior and dependent nulls."""

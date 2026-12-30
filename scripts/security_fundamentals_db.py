@@ -520,6 +520,16 @@ _REVIEWED_INSTANT_SCOPE_HOLDS = {
     for end, value in (('2026-09-30', 10062000), ('2025-09-30', 9906000))
 }
 
+# #227 scope67 / #618, exact held observation keys from the Nov 12 retained
+# original/cache reconciliation (four instants, three CIKs). Conservative
+# exclusion only: no alternative reported number is admitted.
+_REVIEWED_INSTANT_SCOPE_HOLDS.update({
+    ('0001899287', 'cash_and_equivalents', 'us-gaap', 'CashAndCashEquivalentsAtCarryingValue', 'USD', '', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q', 60685000): 'reviewed_original_cache_conflict',
+    ('0000894158', 'cash_and_equivalents', 'us-gaap', 'CashAndCashEquivalentsAtCarryingValue', 'USD', '', '2026-09-30', '2026-11-12', '0001104659-26-125918', '10-Q', 8473000): 'reviewed_original_cache_conflict',
+    ('0001831868', 'assets', 'us-gaap', 'Assets', 'USD', '', '2026-09-30', '2026-11-12', '0001437749-26-036392', '10-Q', 5310000): 'reviewed_original_cache_conflict',
+    ('0001831868', 'assets', 'us-gaap', 'Assets', 'USD', '', '2025-12-31', '2026-11-12', '0001437749-26-036392', '10-Q', 14158000): 'reviewed_original_cache_conflict',
+})
+
 
 def reviewed_instant_scope_hold(point):
     """Return a reviewed exact instant hold without mutating the raw fact."""
