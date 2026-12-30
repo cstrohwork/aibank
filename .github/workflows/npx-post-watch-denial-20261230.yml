@@ -1,0 +1,23 @@
+name: N-PX post-Watch existing host anonymous denial readback
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-post-watch-denial-20261230.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  anonymous-existing-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read existing protected host only without credentials or redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT NPX_EXISTING_ACCESS_COOKIE NPX_EXISTING_NONADMIN_ACCESS_COOKIE
+          curl -fsS --max-time 15 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-archive-rebase/anonymous-current.py" -o anonymous-current.py
+          python3 anonymous-current.py
