@@ -89,12 +89,34 @@ def position_field(n,name):
         if local(child.tag)==name.lower():return (child.text or "").strip()
     return ""
 
+def _position_literal(nodes, attribute=None):
+    """Return a unique directly reported literal, never a nested leg value."""
+    values=set()
+    for child in nodes:
+        candidates=[child.text]
+        if attribute is not None:
+            candidates.extend(v for k,v in child.attrib.items() if local(k)==attribute.lower())
+        values.update(v.strip().upper() for v in candidates if v and v.strip())
+    return next(iter(values)) if len(values)==1 else ""
+
+def position_identifier(n,name):
+    nodes=[child for child in n if local(child.tag)==name.lower()]
+    for child in n:
+        if local(child.tag)=="identifiers":
+            nodes.extend(item for item in child if local(item.tag)==name.lower())
+    return _position_literal(nodes,"value")
+
+def position_currency(n):
+    nodes=[child for child in n if local(child.tag) in ("curcd","currencyconditional")]
+    currency=_position_literal(nodes,"curCd")
+    return currency if re.fullmatch("[A-Z]{3}",currency) else None
+
 def parse_position(n):
-    cusip=val(n,"cusip").upper()
-    if not re.fullmatch("[A-Z0-9]{9}",cusip):cusip=None
+    cusip=position_identifier(n,"cusip")
+    if not re.fullmatch("[A-Z0-9]{9}",cusip) or cusip=="0"*9:cusip=None
     try:amount=float(val(n,"valUSD","valueUSD","valueInUSD","reportedValue"))
     except ValueError:return None
-    return {"cusip":cusip,"isin":val(n,"isin"),"issuer":val(n,"name","issuerName","title"),"asset_category":val(n,"assetCat"),"reported_value_usd":amount,"balance":val(n,"balance"),"balance_units":position_field(n,"units") or None,"balance_units_description":position_field(n,"descOthUnits") or None,"currency_code":position_field(n,"curCd") or None,"reported_percentage":val(n,"pctVal","reportedPercentage")}
+    return {"cusip":cusip,"isin":position_identifier(n,"isin"),"issuer":val(n,"name","issuerName","title"),"asset_category":val(n,"assetCat"),"reported_value_usd":amount,"balance":val(n,"balance"),"balance_units":position_field(n,"units") or None,"balance_units_description":position_field(n,"descOthUnits") or None,"currency_code":position_currency(n),"reported_percentage":val(n,"pctVal","reportedPercentage")}
 
 def parse(raw,source):
     root=ET.fromstring(raw)
