@@ -1,0 +1,1 @@
+First local scan exited 137 before any source scan output: materialized 202,727-entry expanded archive and duplicate-key decode. Memory ceiling likely. Recovery: use existing bounded incremental select_json, exact archived-key roster from preceding immutable census; same archive SHA pin; fail on missing keys, preserve source metadata checks. No job dispatch or source acquisition.

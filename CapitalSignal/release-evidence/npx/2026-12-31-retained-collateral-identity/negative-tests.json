@@ -1,0 +1,32 @@
+[
+  {
+    "test": "mapping",
+    "rejected": true,
+    "reason": "observation admission"
+  },
+  {
+    "test": "source",
+    "rejected": true,
+    "reason": "observation lineage"
+  },
+  {
+    "test": "duplicate",
+    "rejected": true,
+    "reason": "duplicate proposal ordinal"
+  },
+  {
+    "test": "admit",
+    "rejected": true,
+    "reason": "admission/source-request flag"
+  },
+  {
+    "test": "wrong_qty",
+    "rejected": true,
+    "reason": "typed/source mismatch"
+  },
+  {
+    "test": "conflict_count",
+    "rejected": true,
+    "reason": "pair/CIK census"
+  }
+]
