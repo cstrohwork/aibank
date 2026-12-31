@@ -1,0 +1,285 @@
+{
+  "source": "actual Github API Git metadata/decoded Actions readback; no provider roster/auth",
+  "main": "2c70f2770614601c4ca9596f25e0ee034da7a6a5",
+  "branch_parent": "6c87216f31e92d475653878a08d98bcb4cd9e2f9",
+  "registry": "b87dea268e0982e2e6a450e72c3fcc1ac5603019",
+  "registry_asof": "2026-12-30T21:58:00-05:00",
+  "owner_directive_comments": [
+    8153250892,
+    8207106050,
+    8153265957,
+    8207112444
+  ],
+  "watch_repins": [
+    8242388371,
+    8242624544
+  ],
+  "workflow": {
+    "run": 52891289894,
+    "job": 163743640218,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Security regression tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Deploy authentication gate to existing Worker",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "actual_log_lines": [
+      "2026-12-31T03:06:33.0483273Z # tests 14",
+      "2026-12-31T03:06:33.0484762Z # pass 14",
+      "2026-12-31T03:06:33.0485447Z # fail 0",
+      "2026-12-31T03:06:53.0706368Z Worker Version ID: efb99713-4044-4721-933f-b235e9fe2e67",
+      "2026-12-31T03:06:56.8157624Z │ (100%) 427cf75f-7bb7-44f9-b1dd-6753746bf572",
+      "2026-12-31T03:06:57.5483489Z ├     Worker Version 1:  efb99713-4044-4721-933f-b235e9fe2e67",
+      "2026-12-31T03:06:59.1034561Z ╰  SUCCESS  Deployed aibank-dashboard version efb99713-4044-4721-933f-b235e9fe2e67 at 100% (0.84 sec)"
+    ],
+    "current_cli_version": "efb99713-4044-4721-933f-b235e9fe2e67",
+    "prior_cli_version": "427cf75f-7bb7-44f9-b1dd-6753746bf572",
+    "actual_independent_role_or_provider_roster_read": false
+  },
+  "original": {
+    "id": 52129888575,
+    "head": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "job": 161193985906,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Verify parser, classifications, source and partition regression tests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Retrieve and verify immutable baseline",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Process and checkpoint CIK partitions",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Retain small diagnostics",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "not_used_as_completion": true
+  },
+  "recent_branch_runs": [
+    {
+      "id": 52811252780,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52739101571,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52738675019,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52729995392,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52719563989,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52711536973,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52711217748,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52710970162,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52710742517,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52710560316,
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "main_worker_and_template_blobs": [
+    {
+      "path": "private-dashboard/worker.mjs",
+      "sha": "c8d92dafed9d74997cffae572f72a27a855eb76f"
+    },
+    {
+      "path": "private-dashboard/worker.test.mjs",
+      "sha": "b6dbeae3e3f1704f210e9766da6a019a607346c7"
+    },
+    {
+      "path": "private-dashboard/dashboard-template.mjs",
+      "sha": "a0ed5ef6f1d8fe10f662c1450f0a01ef099349ae"
+    },
+    {
+      "path": ".github/workflows/deploy-private-dashboard.yml",
+      "sha": "1c730b9caeb1af23187454851e72c3708f346e2b"
+    }
+  ],
+  "local_dependencies_matched_actual_git_blobs": [
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-host-browser-gate/host_browser_gate.py",
+      "sha": "46d441faeb69105890ee38497dca993a837f0cdf"
+    },
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-private-module-rollback/private_module_rollback_gate.py",
+      "sha": "a04b838886bd1e3279e17c7285b64ee4994a16c2"
+    },
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-private-role-bound/private_role_bound_stage.py",
+      "sha": "537083427ec4bf218da6699c7ef2b2cc309bd0cc"
+    },
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-private-stage-cpu-capacity/private_stage_cpu_capacity.py",
+      "sha": "fb51675b0614dd7748c17b35650ed334583f1e27"
+    },
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-private-stage-transition/private_stage_transition.py",
+      "sha": "1d362eebcf705d34c94198ad142e89ea2b2a3891"
+    },
+    {
+      "path": "CapitalSignal/release-evidence/npx/2026-12-30-private-witness-activation/private_witness_activation.py",
+      "sha": "64c869101cf81842d8ed854de27dd5113a182a88"
+    },
+    {
+      "path": "scripts/npx_initial_wan_gate.py",
+      "sha": "b7a1e12d9449f4e145c34ebaf472057447e4df0a"
+    },
+    {
+      "path": "scripts/npx_zero_traffic_stage_gate.py",
+      "sha": "d5e9853642d7c344b0520fc34c0afe1321826c97"
+    }
+  ],
+  "archive_and_catalogue": [
+    {
+      "path": "CapitalSignal/data/history/archive_state.json.gz",
+      "sha": "78cbf986d81a86643576cd0d045f3cc02a6f6dcb",
+      "size": 18031026
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q1.json.gz",
+      "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "size": 5586521
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q2.json.gz",
+      "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "size": 5504888
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q3.json.gz",
+      "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "size": 4834632
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q4.json.gz",
+      "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "size": 2701882
+    }
+  ],
+  "archive_physical_readback_prior": "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8237961897",
+  "physical_archive_reparsed_this_run": false,
+  "donor_PR466": {
+    "head": "1dab3808470368ed29380250b944394837f911cb",
+    "draft": true,
+    "state": "open"
+  },
+  "new_canonical_rows": 0,
+  "new_verified_hosted_rows": 0,
+  "provider_mutation": false,
+  "shared_writes": false
+}

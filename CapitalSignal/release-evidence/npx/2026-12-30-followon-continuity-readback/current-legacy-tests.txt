@@ -1,0 +1,25 @@
+✔ valid signed JWT (12.321642ms)
+✔ reject issuer (2.204176ms)
+✔ reject audience (3.417274ms)
+✔ reject expired (1.179776ms)
+✔ reject future (1.015979ms)
+✔ reject email (1.033511ms)
+✔ reject wrong algorithm and unknown key (3.001795ms)
+✔ reject tampered payload and missing config (2.337726ms)
+dashboard_access_denied assertion_missing_or_invalid
+dashboard_access_denied format
+✔ fail closed on certificate outage or duplicate key (2.576034ms)
+dashboard_access_denied identity
+✔ require signed authorized assertion before fetching dashboard data (13.925663ms)
+✔ pinned administrator digest accepts only matching signed identity (3.854497ms)
+✔ production fetch is called with its required global receiver (3.363268ms)
+✔ certificate transport exceptions remain fail closed and diagnose stage (1.718632ms)
+✔ legacy Worker compatibility rejects redirect:error; manual mode still rejects 3xx without following (1.795417ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 400.018159
