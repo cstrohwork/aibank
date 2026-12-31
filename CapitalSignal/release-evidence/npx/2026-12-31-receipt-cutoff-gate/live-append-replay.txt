@@ -1,0 +1,86 @@
+{"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T11:17:02.746162+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T11:17:02.746386+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T11:17:02.752782+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T11:17:02.753035+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T11:17:02.756662+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T11:17:02.760328+00:00"}
+{
+  "scope": "synthetic only; exact draft source 49db38e8",
+  "cases": [
+    {
+      "master": "2026-12-31",
+      "literal_atom": "2026-12-30",
+      "unrelated_append_same_quarter": true,
+      "before": 2,
+      "after": 1,
+      "retained": [
+        {
+          "accession": "0000000003-26-000001",
+          "filing_date": "2026-12-31",
+          "form": "N-PX/A",
+          "cik": "0000000003"
+        }
+      ],
+      "first_hold": true,
+      "second_hold": false,
+      "second_queue": 1,
+      "target_known_before_feed": true,
+      "raw_unchanged": true,
+      "receipt_exists": false
+    },
+    {
+      "master": "2026-12-30",
+      "literal_atom": "2026-12-31",
+      "unrelated_append_same_quarter": true,
+      "before": 2,
+      "after": 1,
+      "retained": [
+        {
+          "accession": "0000000003-26-000001",
+          "filing_date": "2026-12-31",
+          "form": "N-PX/A",
+          "cik": "0000000003",
+          "discovery_source": "sec_latest_filings_atom",
+          "filing_date_provisional": false,
+          "filing_date_source": "atom_summary_filed"
+        }
+      ],
+      "first_hold": true,
+      "second_hold": false,
+      "second_queue": 1,
+      "target_known_before_feed": true,
+      "raw_unchanged": true,
+      "receipt_exists": false
+    },
+    {
+      "master": "2026-12-31",
+      "literal_atom": "2026-12-30",
+      "unrelated_append_same_quarter": false,
+      "before": 2,
+      "after": 2,
+      "retained": [
+        {
+          "accession": "0000000003-26-000001",
+          "filing_date": "2026-12-30",
+          "form": "N-PX/A",
+          "cik": "0000000003",
+          "discovery_source": "sec_latest_filings_atom",
+          "filing_date_provisional": false,
+          "filing_date_source": "atom_summary_filed"
+        },
+        {
+          "accession": "0000000003-26-000001",
+          "filing_date": "2026-12-31",
+          "form": "N-PX/A",
+          "cik": "0000000003"
+        }
+      ],
+      "first_hold": true,
+      "second_hold": true,
+      "second_queue": 0,
+      "target_known_before_feed": true,
+      "raw_unchanged": true,
+      "receipt_exists": false
+    }
+  ]
+}

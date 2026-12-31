@@ -1,0 +1,243 @@
+{
+  "recovery_draft": {
+    "head": "486ae27f8d1c8402228eae007d2ee2277e81e7a0",
+    "source_git_blob": "49db38e8ac6e6b03d7fc0f27c1e240457462e2c9",
+    "test_git_blobs": [
+      "19151842b4c107eaebfe7b7e2ba77a0e8e6a709d",
+      "dc3aae1ccca8384ed0d3a1e2a6e3640ba180b3b0"
+    ],
+    "run": 52951536609,
+    "job": 163942137291,
+    "steps": [
+      [
+        1,
+        "Set up job",
+        "success"
+      ],
+      [
+        2,
+        "Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        3,
+        "Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        4,
+        "Install the ownership reader test dependency",
+        "success"
+      ],
+      [
+        5,
+        "Verify ingestion and calculation regressions",
+        "success"
+      ],
+      [
+        6,
+        "Verify D1 ownership reader contract",
+        "success"
+      ],
+      [
+        7,
+        "Verify ownership visualization gates",
+        "success"
+      ],
+      [
+        8,
+        "Set up Node for the D1 SQL rehearsal",
+        "success"
+      ],
+      [
+        9,
+        "Rehearse D1 reads and rollback against checked-in SQL",
+        "success"
+      ],
+      [
+        10,
+        "Validate latest committed data",
+        "success"
+      ],
+      [
+        11,
+        "Publish health report",
+        "success"
+      ],
+      [
+        12,
+        "Summarize result",
+        "success"
+      ],
+      [
+        22,
+        "Post Set up Node for the D1 SQL rehearsal",
+        "success"
+      ],
+      [
+        23,
+        "Post Run actions/setup-python@v5",
+        "success"
+      ],
+      [
+        24,
+        "Post Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        25,
+        "Complete job",
+        "success"
+      ]
+    ],
+    "log_lines": [
+      "2026-12-31T11:02:10.0921225Z test_multiple_atom_observations_preserved (test_same_quarter_npx_refresh.SameQuarter.test_multiple_atom_observations_preserved) ... ok",
+      "2026-12-31T11:02:10.0985565Z test_same_quarter_form_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_form_conflict_held) ... ok",
+      "2026-12-31T11:02:10.1046756Z test_same_quarter_identity_mismatch_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_identity_mismatch_held) ... ok",
+      "2026-12-31T11:02:10.1106943Z test_same_quarter_literal_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_conflict_held) ... ok",
+      "2026-12-31T11:02:10.1163704Z test_same_quarter_literal_equal_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_equal_receipt) ... ok",
+      "2026-12-31T11:02:10.1219889Z test_same_quarter_provisional_date_confirmed_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_provisional_date_confirmed_receipt) ... ok",
+      "2026-12-31T11:02:10.1263953Z test_unrelated_filing_unchanged (test_same_quarter_npx_refresh.SameQuarter.test_unrelated_filing_unchanged) ... ok",
+      "2026-12-31T11:03:16.2008967Z Ran 476 tests in 257.473s",
+      "2026-12-31T11:03:16.2009223Z OK"
+    ]
+  },
+  "incumbent": {
+    "run": 52951900506,
+    "job": 163943359205,
+    "steps": [
+      [
+        1,
+        "Set up job",
+        "completed",
+        "success"
+      ],
+      [
+        2,
+        "Run actions/checkout@v4",
+        "completed",
+        "success"
+      ],
+      [
+        3,
+        "Record worker start time",
+        "completed",
+        "success"
+      ],
+      [
+        4,
+        "Run actions/setup-python@v5",
+        "completed",
+        "success"
+      ],
+      [
+        5,
+        "Verify historical calculations and amendment handling",
+        "completed",
+        "success"
+      ],
+      [
+        6,
+        "Recover verified originals retained by failed runs",
+        "completed",
+        "success"
+      ],
+      [
+        7,
+        "Publish previously retained raw submissions",
+        "completed",
+        "success"
+      ],
+      [
+        8,
+        "Discover and archive the next filing batch",
+        "in_progress",
+        null
+      ],
+      [
+        9,
+        "Retain a recoverable checkpoint before publication",
+        "pending",
+        null
+      ],
+      [
+        10,
+        "Publish new raw submission shards",
+        "pending",
+        null
+      ],
+      [
+        11,
+        "Persist acquired SEC evidence before derived rebuild",
+        "pending",
+        null
+      ],
+      [
+        12,
+        "Rebuild period history and investor calculations",
+        "pending",
+        null
+      ],
+      [
+        13,
+        "Persist history and download checkpoints",
+        "pending",
+        null
+      ],
+      [
+        14,
+        "Queue the next productive batch immediately",
+        "pending",
+        null
+      ],
+      [
+        15,
+        "Publish backfill progress",
+        "pending",
+        null
+      ],
+      [
+        16,
+        "Run actions/upload-artifact@v4",
+        "pending",
+        null
+      ],
+      [
+        17,
+        "Dispatch recovery after every run outcome",
+        "pending",
+        null
+      ],
+      [
+        33,
+        "Post Run actions/setup-python@v5",
+        "pending",
+        null
+      ],
+      [
+        34,
+        "Post Run actions/checkout@v4",
+        "pending",
+        null
+      ]
+    ]
+  },
+  "watchdog": {
+    "run": 52951867609,
+    "job": 163943240517,
+    "decoded": "2026-12-31T10:55:52.1881646Z {\"checked_at\": \"2026-12-31T10:55:51.017276+00:00\", \"action\": \"dispatch\", \"reason\": \"Refresh circuit open; resume live/history intake\", \"workflow\": \"sec-history.yml\", \"checkpoint_at\": \"2026-12-31T09:35:16.084413+00:00\", \"normalization_failures\": 4, \"download_failures\": 0, \"next_retry_at\": null}"
+  },
+  "duplicate_suppression": {
+    "run": 52952993972,
+    "job": 163946974822,
+    "decoded": "2026-12-31T11:04:01.5536277Z {\"checked_at\": \"2026-12-31T11:04:01.552036+00:00\", \"action\": \"wait\", \"reason\": \"An SEC worker is running or queued\", \"workflow\": null, \"checkpoint_at\": \"2026-12-31T09:35:16.084413+00:00\", \"normalization_failures\": 4, \"download_failures\": 0, \"next_retry_at\": null}"
+  },
+  "watch_deploy": {
+    "run": 52953733268,
+    "job": 163949404232,
+    "decoded": [
+      "2026-12-31T11:09:11.5313609Z # pass 14",
+      "2026-12-31T11:09:29.9611322Z ╰  SUCCESS  Deployed aibank-dashboard version d2eab60c-30f8-4466-8769-40bc17544d59 at 100% (0.33 sec)"
+    ]
+  }
+}
