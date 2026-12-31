@@ -38,7 +38,7 @@ class ReconcileTests(unittest.TestCase):
     def repin(self):
         d=self.d;e=self.e
         common=("scope","worker","expected_main_sha","incumbent_version","expected_deployment_id",
-                "not_before_utc","expires_utc")
+                "not_before_utc","expires_utc","candidate_binding_contract_sha256")
         projection={**{k:d[k] for k in common},"plan_sha256":u.g.sha(e["plan"]),
             "capacity_sha256":u.g.sha(e["capacity"]),"prior_journal_sha256":u.g.sha(e["prior_journal"]),
             "upload_approval_projection_sha256":self.intent["upload_approval_projection_sha256"]}
@@ -106,7 +106,7 @@ class ReconcileTests(unittest.TestCase):
                 if self.kind=="tag":
                     rows[-1]["annotations"]["workers/tag"]="npx205-unexpected"
                 if self.kind=="marker":
-                    rows[-1]["bindings"].pop()
+                    rows[-1]["bindings"]=[x for x in rows[-1]["bindings"] if x["name"] not in (z.METADATA_BINDING,z.NPX_OPT_IN)]
                 d["result_info"].update(count=len(rows),total_count=len(rows))
                 return d
         for kind in ("absent","multiple","replaced","extra","tag","marker"):
@@ -117,7 +117,7 @@ class ReconcileTests(unittest.TestCase):
         self.assertFalse(self.events)
 
     def test_exact_actual_provider_bytes_roles_history_fail_closed(self):
-        for kind in ("deploy_unexpected","bad_after_binding","bad_after_module","pointer_drift"):
+        for kind in ("deploy_unexpected","bad_after_binding","missing_after_opt_in","false_after_opt_in","bad_after_module","pointer_drift"):
             provider=t.Fake(kind)
             with self.assertRaises(u.g.GateError):self.run_fake(provider)
             self.assertFalse(provider.posts)
@@ -127,7 +127,7 @@ class ReconcileTests(unittest.TestCase):
             self.assertFalse(provider.posts)
 
     def test_bad_prior_journal_pins_and_completed_receipt_fail_closed(self):
-        for field in ("pre_upload_roster_sha256","pre_upload_history_sha256","candidate_module_sha256"):
+        for field in ("pre_upload_roster_sha256","pre_upload_history_sha256","candidate_module_sha256","candidate_binding_contract_sha256"):
             bad=dict(self.intent);bad[field]="0"*64
             self.set_journal([bad])
             with self.assertRaises(u.g.GateError):self.run_fake()

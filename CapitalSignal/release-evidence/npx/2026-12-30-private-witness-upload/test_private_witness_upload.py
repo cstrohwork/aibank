@@ -28,7 +28,7 @@ def version(id):
     return {"id":id,"main_module":MODULE,"urls":[],"compatibility_date":z.SCRIPT_DATE,
       "bindings":[{"name":"CF_ACCESS_AUD","type":"plain_text","text":AUTH},
                   {"name":"ADMIN_EMAIL_SHA256","type":"plain_text","text":f.PIN}]+
-                  ([{"name":z.METADATA_BINDING,"type":"version_metadata"}] if id==B else []),
+                  (z.candidate_extra_bindings() if id==B else []),
       "annotations":{"workers/tag":u.TAG_PREFIX+u.g.sha(RAW[B])} if id==B else {},
       "modules":[{"name":MODULE,"content_type":u.MIME,"content_base64":base64.b64encode(RAW[id]).decode()}]}
 
@@ -49,6 +49,8 @@ class Fake:
             id=url.removeprefix(u.mod.MODERN).removesuffix("?include=modules")
             v=version(id)
             if id==B and self.mutation=="bad_after_binding":v["bindings"][0]["text"]="2"*64
+            if id==B and self.mutation=="missing_after_opt_in":v["bindings"]=[x for x in v["bindings"] if x["name"]!=z.NPX_OPT_IN]
+            if id==B and self.mutation=="false_after_opt_in":next(x for x in v["bindings"] if x["name"]==z.NPX_OPT_IN)["text"]="false"
             if id==B and self.mutation=="bad_after_module":v["modules"][0]["content_base64"]="YQ=="
             return f.result(v)
         raise AssertionError("unexpected GET")
@@ -81,17 +83,19 @@ class Tests(unittest.TestCase):
         self.d={"schema":1,"scope":u.SCOPE,"worker":u.cap.SCRIPT,"phase":"upload_only",
                 "expected_main_sha":"a"*40,"incumbent_version":A,"expected_deployment_id":P,
                 "incumbent_html_sha256":f.HTML_SHA,"index_sha256":u.g.INDEX,
+                "candidate_binding_contract_sha256":z.candidate_binding_contract_sha256(),
                 "authorized_witness_rows":205,"held_rows_authorized":0,"canonical_rows_authorized":0,
                 "not_before_utc":(self.t-dt.timedelta(minutes=1)).isoformat(),
                 "expires_utc":(self.t+dt.timedelta(minutes=20)).isoformat()}
         common=("scope","worker","expected_main_sha","incumbent_version","expected_deployment_id",
-                "not_before_utc","expires_utc")
+                "not_before_utc","expires_utc","candidate_binding_contract_sha256")
         self.e["watch"]=f.encode(dict(source_url="https://github.com/cstrohwork/aibank/issues/21#issuecomment-123",
              **{k:self.d[k] for k in common},exclusive_shared_worker_lease=True,
              no_unresolved_candidate_or_upload_intent=True,actions=["upload_exact_version_without_deployment"],
              plan_sha256=u.g.sha(self.e["plan"])))
         self.e["qa"]=f.encode(dict(source_url="https://github.com/cstrohwork/aibank/issues/52#issuecomment-456",
              **{k:self.d[k] for k in common[:5]},plan_sha256=u.g.sha(self.e["plan"]),
+             candidate_binding_contract_sha256=self.d["candidate_binding_contract_sha256"],
              capacity_sha256=u.g.sha(self.e["capacity"]),index_sha256=u.g.INDEX,accession=plan["scope_accession"],
              approved_witness_rows=205,held_rows_authorized=0,canonical_rows_authorized=0,
              raw_sql_coverage_reviewed=True,amendment_identity_notice_reviewed=True,
@@ -112,7 +116,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(b["bindings"],[
           {"name":"ADMIN_EMAIL_SHA256","type":"inherit","version_id":A},
           {"name":"CF_ACCESS_AUD","type":"inherit","version_id":A},
-          {"name":"CF_VERSION_METADATA","type":"version_metadata"}])
+          {"name":"CF_VERSION_METADATA","type":"version_metadata"},
+          {"name":"NPX_ADMIN_PREVIEW_ENABLED","type":"plain_text","text":"true"}])
         self.assertNotIn(f.PIN,json.dumps(b));self.assertNotIn(AUTH,json.dumps(b))
         self.assertEqual(out["candidate_version"],B)
         self.assertEqual(out["candidate_ordinary_traffic_percent"],0)
@@ -127,7 +132,7 @@ class Tests(unittest.TestCase):
             with self.assertRaises(u.g.GateError):self.run_fake(t)
             self.assertFalse(t.posts)
     def test_ambiguous_or_regression_after_post_never_retries(self):
-        for mutation in ("timeout","deploy_unexpected","bad_after_binding","bad_after_module"):
+        for mutation in ("timeout","deploy_unexpected","bad_after_binding","missing_after_opt_in","false_after_opt_in","bad_after_module"):
             t=Fake(mutation)
             with self.assertRaises(u.g.GateError):self.run_fake(t)
             self.assertEqual(len(t.posts),1)

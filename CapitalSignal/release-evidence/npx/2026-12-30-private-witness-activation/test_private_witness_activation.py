@@ -59,15 +59,16 @@ class Tests(unittest.TestCase):
           candidate_version=B,restored_deployment_id=R,staged_deployment_id=S,expected_main_sha="a"*40,
           incumbent_html_sha256=f.HTML_SHA,index_sha256=w.g.INDEX,authorized_served_witness_rows=205,
           held_rows_authorized=0,canonical_rows_authorized=0,rollback_to_exact_incumbent_authorized=True,
+          candidate_binding_contract_sha256=z.candidate_binding_contract_sha256(),
           not_before_utc=(self.now-dt.timedelta(minutes=1)).isoformat(),
           expires_utc=(self.now+dt.timedelta(minutes=20)).isoformat())
         self.e["watch"]=f.encode(dict(source_url="https://github.com/cstrohwork/aibank/issues/21#issuecomment-123",
           **{k:self.d[k] for k in ("scope","worker","expected_main_sha","incumbent_version","candidate_version",
-          "restored_deployment_id","staged_deployment_id","not_before_utc","expires_utc")},
+          "restored_deployment_id","staged_deployment_id","not_before_utc","expires_utc","candidate_binding_contract_sha256")},
           exclusive_shared_worker_lease=True,actions=["activate_exact_candidate_100","restore_exact_incumbent_100"]))
         self.e["qa"]=f.encode(dict(source_url="https://github.com/cstrohwork/aibank/issues/52#issuecomment-456",
           **{k:self.d[k] for k in ("scope","expected_main_sha","index_sha256","incumbent_version",
-          "candidate_version","restored_deployment_id","held_rows_authorized","canonical_rows_authorized")},
+          "candidate_version","restored_deployment_id","held_rows_authorized","canonical_rows_authorized","candidate_binding_contract_sha256")},
           stage_evidence_sha256={k:w.g.sha(v) for k,v in self.e.items() if k!="watch"},
           accession="0001903883-26-000002",approved_scoped_witness_rows=205,
           raw_sql_coverage_reviewed=True,amendment_identity_notice_reviewed=True,

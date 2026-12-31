@@ -37,10 +37,12 @@ def approval(d,clock,*,phase="upload_only",files=FILES):
     fields={"schema","scope","worker","phase","expected_main_sha","incumbent_version",
         "expected_deployment_id","incumbent_html_sha256","index_sha256","evidence_sha256",
         "authorized_witness_rows","held_rows_authorized","canonical_rows_authorized",
-        "not_before_utc","expires_utc"}
+        "candidate_binding_contract_sha256","not_before_utc","expires_utc"}
     n(set(d)==fields and type(d["schema"]) is int and d["schema"]==1 and
       d["scope"]==SCOPE and d["worker"]==cap.SCRIPT and d["phase"]==phase,
       "UPLOAD_APPROVAL_SCOPE_INVALID")
+    n(d["candidate_binding_contract_sha256"]==z.candidate_binding_contract_sha256(),
+      "CANDIDATE_BINDING_CONTRACT_REVIEW_REQUIRED")
     n(mod.valid_id(d["incumbent_version"]) and mod.valid_id(d["expected_deployment_id"]) and
       isinstance(d["expected_main_sha"],str) and mod.COMMIT.fullmatch(d["expected_main_sha"]) and
       mod.valid_sha(d["incumbent_html_sha256"]) and d["index_sha256"]==g.INDEX and
@@ -110,9 +112,11 @@ def gate(d,evidence,clock):
       all(w.get(k)==d[k] for k in common) and w.get("exclusive_shared_worker_lease") is True and
       w.get("no_unresolved_candidate_or_upload_intent") is True and
       w.get("actions")==["upload_exact_version_without_deployment"] and
-      w.get("plan_sha256")==pin["plan"],"WATCH_UPLOAD_LEASE_NOT_EXACT")
+      w.get("plan_sha256")==pin["plan"] and
+      w.get("candidate_binding_contract_sha256")==d["candidate_binding_contract_sha256"],"WATCH_UPLOAD_LEASE_NOT_EXACT")
     n(isinstance(q.get("source_url"),str) and url.fullmatch(q["source_url"]) and q["source_url"]!=w["source_url"]
       and all(q.get(k)==d[k] for k in common[:5]) and q.get("plan_sha256")==pin["plan"]
+      and q.get("candidate_binding_contract_sha256")==d["candidate_binding_contract_sha256"]
       and q.get("capacity_sha256")==pin["capacity"] and q.get("index_sha256")==g.INDEX and
       q.get("accession")==m["scope_accession"] and type(q.get("approved_witness_rows")) is int and
       q["approved_witness_rows"]==205 and type(q.get("held_rows_authorized")) is int and
@@ -131,14 +135,15 @@ def payload(incumbent,candidate,raw):
     m=artifact(candidate,False)
     n(mod.valid_id(incumbent) and len(raw)==m["bytes"] and g.sha(raw)==m["sha256"],
       "UPLOAD_BODY_BYTE_MISMATCH")
-    # No binding text/secrets in request. Inherit precisely from deployed A,
-    # never from 'latest' which may not be deployed. Add only version metadata.
+    # No existing auth values or secrets in request. Inherit precisely from deployed A,
+    # never from 'latest' which may not be deployed. Add exact candidate-only
+    # opt-in and version metadata; A and its two auth values remain unchanged.
     return {"annotations":{"workers/tag":TAG_PREFIX+m["sha256"],
               "workers/message":"CapitalSignal #52 bounded 205-ballot witness; upload only"},
             "main_module":candidate["main_module"],
             "compatibility_date":z.SCRIPT_DATE,"compatibility_flags":[],
             "bindings":[{"name":k,"type":"inherit","version_id":incumbent} for k in sorted(z.AUTH_BINDINGS)]+
-                       [{"name":z.METADATA_BINDING,"type":"version_metadata"}],
+                       z.candidate_extra_bindings(),
             "modules":[{"name":m["name"],"content_type":m["content_type"],
                         "content_base64":base64.b64encode(raw).decode("ascii")}]}
 
@@ -198,7 +203,7 @@ def inventory(t,token):
               isinstance(b,list) and all(isinstance(x,dict) and isinstance(x.get("name"),str) and
               isinstance(x.get("type"),str) for x in b),"VERSION_INVENTORY_ROW_INCOMPLETE")
             tag=a.get("workers/tag","");n(isinstance(tag,str),"VERSION_TAG_INVALID")
-            marker=any(x["name"]==z.METADATA_BINDING or x["type"]=="version_metadata" for x in b)
+            marker=any(x["name"] in (z.METADATA_BINDING,z.NPX_OPT_IN) or x["type"]=="version_metadata" for x in b)
             records[i]={"candidate_tag":tag if tag.startswith(TAG_PREFIX) else None,"version_marker":marker}
         if page==pages:break
     n(len(records)==total,"VERSION_INVENTORY_COUNT_MISMATCH")
@@ -236,6 +241,7 @@ def perform(t,d,evidence,directory,index,assets,admin,nonadmin,role_pin,token,re
       "existing_version_count":len(inv),"pre_upload_roster_sha256":g.sha(z.canonical(inv)),
       "pre_upload_history_sha256":g.sha(z.canonical(before)),
       "upload_approval_projection_sha256":g.sha(z.canonical(d)),
+      "candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"],
       "utc":clock().isoformat(),"independent_authority_origin_verified_by_code":False})
     git_check(d["expected_main_sha"])
     n(z.history(t,token)==before and inventory(t,token)==inv,"LAST_MOMENT_UPLOAD_DRIFT")
@@ -263,6 +269,7 @@ def perform(t,d,evidence,directory,index,assets,admin,nonadmin,role_pin,token,re
     result={"event":"actual_uploaded_version_readback_no_deployment","candidate_version":b,
       "incumbent_deployment":before[0],"candidate_module_sha256":g.sha(raw),
       "manifest":manifest,"existing_default_root_and_denials_verified":True,
+      "candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"],
       "candidate_ordinary_traffic_percent":0,"candidate_hosted_reads_verified":False,
       "canonical_admitted_rows":0,"production_acceptance":False}
     record(result)

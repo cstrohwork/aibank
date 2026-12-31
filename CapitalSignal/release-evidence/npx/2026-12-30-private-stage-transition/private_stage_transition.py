@@ -27,6 +27,7 @@ MAX_BODY = 2_000_000
 MAX_LEASE_SECONDS = 2700
 SCRIPT_DATE = "2026-11-24"
 METADATA_BINDING = "CF_VERSION_METADATA"
+NPX_OPT_IN = "NPX_ADMIN_PREVIEW_ENABLED"
 GIT_API = "https://api.github.com/repos/cstrohwork/aibank"
 AUTH_BINDINGS = {"CF_ACCESS_AUD", "ADMIN_EMAIL_SHA256"}
 
@@ -44,14 +45,29 @@ def canonical(x):
     return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
 
 
+def candidate_extra_bindings():
+    """Candidate-only configuration, not access policy or incumbent mutation."""
+    return [{"name":METADATA_BINDING,"type":"version_metadata"},
+            {"name":NPX_OPT_IN,"type":"plain_text","text":"true"}]
+
+
+def candidate_binding_contract_sha256():
+    # Bind review to exact inherited auth names, no production auth values.
+    return g.sha(canonical({"inherit_from_exact_incumbent":sorted(AUTH_BINDINGS),
+                            "candidate_only":candidate_extra_bindings(),
+                            "incumbent_extra_bindings":[],"ordinary_candidate_traffic_before_stage":0}))
+
+
 def approval(d, phase, current_time, manifest_pin, capacity_pin):
     keys={"schema","scope","worker","phase","incumbent_version","candidate_version",
           "expected_deployment_id","expected_main_sha","incumbent_html_sha256","manifest_sha256",
           "capacity_projection_sha256","watch_exclusive_lease_sha256",
-          "independent_qa_authorization_sha256","not_before_utc","expires_utc"}
+          "independent_qa_authorization_sha256","candidate_binding_contract_sha256","not_before_utc","expires_utc"}
     need(set(d)==keys and type(d["schema"]) is int and d["schema"]==1 and
          d["scope"]=="205-row-npx-annual-witness" and d["worker"]==cap.SCRIPT
          and d["phase"]==phase and phase in ("stage","restore"),"WRONG_APPROVAL_SCOPE")
+    need(d["candidate_binding_contract_sha256"]==candidate_binding_contract_sha256(),
+         "CANDIDATE_BINDING_CONTRACT_REVIEW_REQUIRED")
     a,b,p=d["incumbent_version"],d["candidate_version"],d["expected_deployment_id"]
     need(all(mod.valid_id(x) for x in (a,b,p)) and a!=b,"INVALID_VERSION_OR_DEPLOYMENT")
     need(all(mod.valid_sha(d[k]) for k in ("incumbent_html_sha256","manifest_sha256",
@@ -70,7 +86,7 @@ def approval(d, phase, current_time, manifest_pin, capacity_pin):
 
 def bindings(v, candidate, reviewed_admin_sha):
     """This specific Worker should have only its two existing plain auth vars plus
-    the candidate's read-only version metadata binding. Do not infer hidden
+    the candidate-only explicit N-PX opt-in and read-only version metadata. Do not infer hidden
     secret values or accept the synthetic dry-run config."""
     need(v.get("compatibility_date")==SCRIPT_DATE and v.get("compatibility_flags",[])==[]
          and v.get("urls")==[],"RUNTIME_OR_PREVIEW_SETTINGS_DRIFT")
@@ -81,7 +97,7 @@ def bindings(v, candidate, reviewed_admin_sha):
         n=x.get("name")
         need(isinstance(n,str) and n not in seen,"INVALID_BINDING_ROSTER")
         seen[n]=x
-    want=AUTH_BINDINGS|({METADATA_BINDING} if candidate else set())
+    want=AUTH_BINDINGS|({METADATA_BINDING,NPX_OPT_IN} if candidate else set())
     need(set(seen)==want,"UNREVIEWED_BINDING_OR_SECRET_PRESENT")
     for n in AUTH_BINDINGS:
         x=seen[n]
@@ -92,6 +108,8 @@ def bindings(v, candidate, reviewed_admin_sha):
     if candidate:
         need(seen[METADATA_BINDING]=={"name":METADATA_BINDING,"type":"version_metadata"},
              "VERSION_METADATA_BINDING_MISMATCH")
+        need(seen[NPX_OPT_IN]=={"name":NPX_OPT_IN,"type":"plain_text","text":"true"},
+             "CANDIDATE_OPT_IN_BINDING_MISMATCH")
     # Existing config must agree in memory only; no raw binding values in journal.
     return {n:seen[n]["text"] for n in AUTH_BINDINGS}
 
@@ -268,6 +286,7 @@ def perform(t,phase,reviewed,approval_pin,mpin,mraw,candidate_dir,capacity,capac
     record({"event":"intent_before_POST","phase":phase,"utc":clock().isoformat(),
             "previous_deployment":before,"target_roster":new,
             "module_manifest_sha256":mpin,"approval_projection_file_sha256":approval_pin,
+            "candidate_binding_contract_sha256":reviewed["candidate_binding_contract_sha256"],
             "expected_main_sha":reviewed["expected_main_sha"],
             "independent_authority_origin_verified_by_code":False})
     # Last compare immediately before POST; external lease, not this read, is
@@ -288,6 +307,7 @@ def perform(t,phase,reviewed,approval_pin,mpin,mraw,candidate_dir,capacity,capac
          "POST_PREVIEW_SETTINGS_CHANGED")
     result={"event":"actual_control_plane_transition_readback","phase":phase,
             "prior":before,"current":returned,"utc":clock().isoformat(),
+            "candidate_binding_contract_sha256":reviewed["candidate_binding_contract_sha256"],
             "ordinary_candidate_traffic_percent":0,"new_canonical_rows":0,
             "production_activation":False,"actual_host_acceptance":False,
             "actual_rollback_acceptance":False,

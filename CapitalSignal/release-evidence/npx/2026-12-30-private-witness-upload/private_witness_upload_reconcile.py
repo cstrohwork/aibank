@@ -39,11 +39,12 @@ def prior(raw,d,m,clock):
     i=rows[0]
     n(set(i)=={"event","incumbent","plan_sha256","candidate_module_sha256","existing_version_count",
         "pre_upload_roster_sha256","pre_upload_history_sha256","upload_approval_projection_sha256",
-        "utc","independent_authority_origin_verified_by_code"} and i["event"]==INTENT,
+        "candidate_binding_contract_sha256","utc","independent_authority_origin_verified_by_code"} and i["event"]==INTENT,
       "PRIOR_UPLOAD_INTENT_WITH_ROSTER_PIN_REQUIRED")
     digest=m["candidate"]["modules"][0]["sha256"]
     n(i["plan_sha256"]==d["evidence_sha256"]["plan"] and
       i["candidate_module_sha256"]==digest and
+      i["candidate_binding_contract_sha256"]==d["candidate_binding_contract_sha256"]==z.candidate_binding_contract_sha256() and
       all(mod.valid_sha(i[k]) for k in ("pre_upload_roster_sha256","pre_upload_history_sha256",
       "upload_approval_projection_sha256")) and i["independent_authority_origin_verified_by_code"] is False and
       type(i["existing_version_count"]) is int and 0<i["existing_version_count"]<u.PAGE_SIZE*u.MAX_PAGES,
@@ -87,6 +88,7 @@ def validate(d,e,clock):
       all(x.get("plan_sha256")==pin["plan"] and x.get("prior_journal_sha256")==pin["prior_journal"]
           and x.get("capacity_sha256")==pin["capacity"] and
           x.get("upload_approval_projection_sha256")==i["upload_approval_projection_sha256"]
+          and x.get("candidate_binding_contract_sha256")==d["candidate_binding_contract_sha256"]
           for x in (w,q)), "RECONCILE_INDEPENDENT_EXACT_AUTHORITY_REQUIRED")
     n(w.get("exclusive_shared_worker_lease") is True and
       w.get("only_unresolved_intent_is_this_exact_journal") is True and
@@ -153,6 +155,7 @@ def perform(t,d,e,directory,index,assets,admin,nonadmin,role_pin,token,record,
         "prior_journal_sha256":d["evidence_sha256"]["prior_journal"],
         "incumbent_deployment":history[0],"candidate_version":b,
         "candidate_module_sha256":g.sha(raw),"manifest":manifest,
+        "candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"],
         "actual_module_bytes_and_bindings_verified":True,"existing_default_root_and_denials_verified":True,
         "provider_mutation_attempts":0,"candidate_ordinary_traffic_percent":0,
         "candidate_hosted_reads_verified":False,"canonical_admitted_rows":0,

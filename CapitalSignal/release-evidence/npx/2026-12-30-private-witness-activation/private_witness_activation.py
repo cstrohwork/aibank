@@ -32,10 +32,12 @@ def approval(d, clock):
             "incumbent_html_sha256","index_sha256","evidence_sha256",
             "authorized_served_witness_rows","held_rows_authorized",
             "canonical_rows_authorized","rollback_to_exact_incumbent_authorized",
-            "not_before_utc","expires_utc"}
+            "candidate_binding_contract_sha256","not_before_utc","expires_utc"}
     n(set(d)==keys and type(d["schema"]) is int and d["schema"]==1 and
       d["scope"]==SCOPE and d["worker"]==cap.SCRIPT and d["phase"]=="activate",
       "ACTIVATION_SCOPE_INVALID")
+    n(d["candidate_binding_contract_sha256"]==z.candidate_binding_contract_sha256(),
+      "CANDIDATE_BINDING_CONTRACT_REVIEW_REQUIRED")
     a,b,r,st=(d[k] for k in ("incumbent_version","candidate_version",
                              "restored_deployment_id","staged_deployment_id"))
     n(all(mod.valid_id(x) for x in (a,b,r,st)) and a!=b and r!=st,
@@ -105,6 +107,7 @@ def gate(d, evidence, clock):
       watch.get("incumbent_version")==a and watch.get("candidate_version")==b and
       watch.get("restored_deployment_id")==r and watch.get("staged_deployment_id")==st and
       watch.get("not_before_utc")==d["not_before_utc"] and watch.get("expires_utc")==d["expires_utc"] and
+      watch.get("candidate_binding_contract_sha256")==d["candidate_binding_contract_sha256"] and
       watch.get("exclusive_shared_worker_lease") is True and
       watch.get("actions")==["activate_exact_candidate_100","restore_exact_incumbent_100"],
       "WATCH_LEASE_PROJECTION_NOT_EXACT")
@@ -113,6 +116,7 @@ def gate(d, evidence, clock):
       qa.get("expected_main_sha")==d["expected_main_sha"] and
       qa.get("index_sha256")==g.INDEX and qa.get("incumbent_version")==a and
       qa.get("candidate_version")==b and qa.get("restored_deployment_id")==r and
+      qa.get("candidate_binding_contract_sha256")==d["candidate_binding_contract_sha256"] and
       qa.get("stage_evidence_sha256")=={k:pin[k] for k in sorted(FILES-{"watch","qa"})} and
       qa.get("accession")=="0001903883-26-000002" and
       type(qa.get("approved_scoped_witness_rows")) is int and qa["approved_scoped_witness_rows"]==205 and
@@ -228,7 +232,8 @@ def run(t,d,evidence,candidate_dir,index,assets,admin,nonadmin,role_pin,token,re
     previews(t,token)
     record({"event":"intent_before_activation_POST","prior":before[0],"target":{b:100},
             "evidence_sha256":d["evidence_sha256"],"expected_main_sha":d["expected_main_sha"],
-            "scope":SCOPE,"canonical_rows_authorized":0,"independent_authority_origin_verified_by_code":False})
+            "scope":SCOPE,"canonical_rows_authorized":0,"candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"],
+            "independent_authority_origin_verified_by_code":False})
     git_check(d["expected_main_sha"])
     n(z.history(t,token)==before,"LAST_MOMENT_DEPLOYMENT_DRIFT")
     previews(t,token);approval(d,clock());cap.capacity(capacity,clock())
@@ -246,6 +251,7 @@ def run(t,d,evidence,candidate_dir,index,assets,admin,nonadmin,role_pin,token,re
         n(clock()<mod.timestamp(d["expires_utc"]),"LEASE_EXPIRED_DURING_SMOKE")
         result={"event":"actual_B100_default_host_smoke_passed","current":returned,"smoke":out,
                 "witness_rows_hosted_for_review":205,"canonical_rows_admitted":0,
+                "candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"],
                 "post_activation_independent_review_complete":False,"production_acceptance":False}
         record(result);return result
     except Exception:
@@ -273,7 +279,8 @@ def run(t,d,evidence,candidate_dir,index,assets,admin,nonadmin,role_pin,token,re
         mod.inactive_selector(t,admin,b);mod.exact_anon(t,b)
         n(z.history(t,token)==[restored,returned],"RESTORED_POINTER_DRIFT")
         result={"event":"actual_B100_regression_restored_A100_host_verified","current":restored,
-                "witness_rows_hosted_for_review":0,"canonical_rows_admitted":0,"production_acceptance":False}
+                "witness_rows_hosted_for_review":0,"canonical_rows_admitted":0,"production_acceptance":False,
+                "candidate_binding_contract_sha256":d["candidate_binding_contract_sha256"]}
         record(result);return result
 
 

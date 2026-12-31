@@ -25,6 +25,7 @@ def approval(phase="stage"):
        "incumbent_html_sha256":f.HTML_SHA,"manifest_sha256":MPIN,
        "capacity_projection_sha256":CAP_PIN if phase=="stage" else None,
        "watch_exclusive_lease_sha256":"4"*64,"independent_qa_authorization_sha256":"5"*64,
+       "candidate_binding_contract_sha256":z.candidate_binding_contract_sha256(),
        "not_before_utc":(TIME-dt.timedelta(minutes=1)).isoformat(),
        "expires_utc":(TIME+dt.timedelta(minutes=30)).isoformat()}
 
@@ -40,7 +41,7 @@ def ver(version):
             "compatibility_date":z.SCRIPT_DATE,
             "bindings":[{"name":"CF_ACCESS_AUD","type":"plain_text","text":AUD},
                         {"name":"ADMIN_EMAIL_SHA256","type":"plain_text","text":PIN}]+
-                        ([{"name":z.METADATA_BINDING,"type":"version_metadata"}] if version==B else []),
+                        (z.candidate_extra_bindings() if version==B else []),
             "modules":[{"name":n,"content_type":f.TYPES[n],
                         "content_base64":base64.b64encode(v).decode()}
                        for n,v in f.SOURCE[version].items()]}
@@ -67,7 +68,9 @@ class Fake:
             if v["id"]==B:
                 if self.mutation=="bad_aud":v["bindings"][0]["text"]="a"*64
                 if self.mutation=="extra_secret":v["bindings"].append({"name":"secret","type":"secret_text"})
-                if self.mutation=="bad_version_metadata":v["bindings"].pop()
+                if self.mutation=="bad_version_metadata":v["bindings"]=[x for x in v["bindings"] if x["name"]!=z.METADATA_BINDING]
+                if self.mutation=="missing_opt_in":v["bindings"]=[x for x in v["bindings"] if x["name"]!=z.NPX_OPT_IN]
+                if self.mutation=="false_opt_in":next(x for x in v["bindings"] if x["name"]==z.NPX_OPT_IN)["text"]="false"
                 if self.mutation=="bad_compat":v["compatibility_date"]="2026-12-30"
                 if self.mutation=="bad_module":v["modules"][0]["content_base64"]="aaaa"
             return f.result(v)
@@ -113,7 +116,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["current"]["versions"],{A:100})
         self.assertFalse(r["actual_rollback_acceptance"])
     def test_candidate_config_and_module_fail_before_post(self):
-        for m in ("bad_aud","extra_secret","bad_version_metadata","bad_compat","bad_module"):
+        for m in ("bad_aud","extra_secret","bad_version_metadata","missing_opt_in","false_opt_in","bad_compat","bad_module"):
             t=Fake("stage",m)
             with self.assertRaises(z.g.GateError):self.try_run(t)
             self.assertEqual(t.posts,[])
