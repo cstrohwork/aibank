@@ -1,0 +1,130 @@
+{
+  "schema": "npx-existing-watch-deployment-log-observations-v1",
+  "observations": [
+    {
+      "job_id": 163634174369,
+      "run_id": 52858626795,
+      "job_url": "https://github.com/cstrohwork/aibank/actions/runs/52858626795/job/163634174369",
+      "source_commit": "043c9ba64fb8004779bd8da8318b354a8888d681",
+      "security_tests_passed": 14,
+      "security_tests_failed": 0,
+      "cli_reported_predecessor": "2ba4db8d-50bd-4f33-a249-c29614745d37",
+      "cli_reported_uploaded_version": "876a5c79-868b-47ee-a833-b6117385a864",
+      "cli_reported_traffic_percent": 100,
+      "cli_reported_deploy_utc": "2026-12-30T23:05:22.2463295Z",
+      "provider_pointer_independently_read_back": false,
+      "hosted_npx_acceptance": false
+    },
+    {
+      "job_id": 163664072175,
+      "run_id": 52867420160,
+      "job_url": "https://github.com/cstrohwork/aibank/actions/runs/52867420160/job/163664072175",
+      "source_commit": "e800c51539e02cdb0141bfeadeccb97b7dead2c3",
+      "security_tests_passed": 14,
+      "security_tests_failed": 0,
+      "cli_reported_predecessor": "876a5c79-868b-47ee-a833-b6117385a864",
+      "cli_reported_uploaded_version": "2be1b938-4774-4b1a-a9d3-e12b39e15d87",
+      "cli_reported_traffic_percent": 100,
+      "cli_reported_deploy_utc": "2026-12-31T00:06:09.9726971Z",
+      "provider_pointer_independently_read_back": false,
+      "hosted_npx_acceptance": false
+    }
+  ],
+  "identical_source_files": [
+    [
+      "private-dashboard/worker.mjs",
+      "c8d92dafed9d74997cffae572f72a27a855eb76f",
+      true
+    ],
+    [
+      "private-dashboard/worker.test.mjs",
+      "b6dbeae3e3f1704f210e9766da6a019a607346c7",
+      true
+    ],
+    [
+      ".github/workflows/deploy-private-dashboard.yml",
+      "1c730b9caeb1af23187454851e72c3708f346e2b",
+      true
+    ]
+  ],
+  "registry_blob": "7fdeae0c7b49f53b7c47fd5103008d663fd2696e",
+  "initial_npx_job": {
+    "run_id": 52129888575,
+    "job_id": 161193985906,
+    "head": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Verify parser, classifications, source and partition regression tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Retrieve and verify immutable baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Process and checkpoint CIK partitions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Retain small diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Post Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      }
+    ]
+  }
+}
