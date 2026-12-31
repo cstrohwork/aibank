@@ -1,0 +1,389 @@
+{
+  "jobs": [
+    {
+      "id": 161193985906,
+      "run_id": 52129888575,
+      "name": "candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify parser, classifications, source and partition regression tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retrieve and verify immutable baseline",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Process and checkpoint CIK partitions",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain small diagnostics",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 163973548120,
+      "run_id": 52961000649,
+      "name": "backfill",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record worker start time",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify historical calculations and amendment handling",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Recover verified originals retained by failed runs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish previously retained raw submissions",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Discover and archive the next filing batch",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain a recoverable checkpoint before publication",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish new raw submission shards",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Persist acquired SEC evidence before derived rebuild",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rebuild period history and investor calculations",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "Persist history and download checkpoints",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Queue the next productive batch immediately",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Publish backfill progress",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Dispatch recovery after every run outcome",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Complete job",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 164002100524,
+      "run_id": 52969620899,
+      "name": "recover",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Resume stopped ingestion with cooldown and duplicate-run protection",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain recovery decision and outstanding error counts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 163997939574,
+      "run_id": 52968354614,
+      "name": "health",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the ownership reader test dependency",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify ingestion and calculation regressions",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify D1 ownership reader contract",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify ownership visualization gates",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Node for the D1 SQL rehearsal",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rehearse D1 reads and rollback against checked-in SQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validate latest committed data",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish health report",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Summarize result",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Node for the D1 SQL rehearsal",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 164035440803,
+      "run_id": 52979663114,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Security regression tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Deploy authentication gate to existing Worker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "lines": [
+        "2026-12-31T14:14:00.3529014Z # tests 14",
+        "2026-12-31T14:14:00.3651583Z \u001b[36;1mversion=$(sed -nE 's/.*Worker Version ID: ([0-9a-f-]{36}).*/\\1/p' \"$RUNNER_TEMP/dashboard-version.log\")\u001b[0m",
+        "2026-12-31T14:14:15.2316952Z Worker Version ID: 4ebe016b-de5e-4160-bb29-57672821093f",
+        "2026-12-31T14:14:19.0941836Z ╰  SUCCESS  Deployed aibank-dashboard version 4ebe016b-de5e-4160-bb29-57672821093f at 100% (0.34 sec)"
+      ]
+    },
+    {
+      "lines": [
+        "2026-12-31T13:04:06.1269069Z {\"checked_at\": \"2026-12-31T13:04:06.116848+00:00\", \"action\": \"cooldown\", \"reason\": \"Failure backoff until 2026-12-31T13:27:30+00:00\", \"workflow\": null, \"checkpoint_at\": \"2026-12-31T12:37:46.005992+00:00\", \"normalization_failures\": 4, \"download_failures\": 0, \"next_retry_at\": null}"
+      ]
+    },
+    {
+      "lines": [
+        "2026-12-31T13:03:29.2497097Z Ran 482 tests in 154.474s"
+      ]
+    }
+  ]
+}
