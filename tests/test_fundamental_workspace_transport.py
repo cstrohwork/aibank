@@ -41,14 +41,14 @@ const elements = new Map();
 const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)}};
 const context = vm.createContext({document,crypto:webcrypto,TextDecoder,fetch:async url=>{
   requests.push(url);
-  if(url.endsWith("/manifest.json"))return {status:200,ok:true,json:async()=>fixture};
+  if(url.endsWith("/manifest.json"))return fixture===null?{status:404,ok:false}:{status:200,ok:true,json:async()=>fixture};
   if(url.endsWith("/"+entry.file))return new Response(raw);
   if(url.endsWith("/"+transport.transport_file))return new Response(payload,{headers});
   throw Error("Unexpected URL "+url);
 }});
 const moduleUrl = pathToFileURL(process.argv[2]).href;
 const program = new vm.Script(source.slice(0,cut)+
-  "\nglobalThis.testManifest=projectionManifest;globalThis.testLoad=loadProjection;\n})();",
+  "\nglobalThis.testManifest=projectionManifest;globalThis.testLoad=loadProjection;globalThis.testIndex=workspaceIndex;globalThis.testInputs=issuerInputs;globalThis.resetManifest=()=>{manifestResolved=false;activeManifest=null};\n})();",
   {importModuleDynamically:async specifier=>{
     assert.equal(specifier,"./projection-transport.mjs");
     return import(moduleUrl);
@@ -101,6 +101,38 @@ async function verify(){
   fixture=base;requests=[];
   assert.equal(JSON.stringify(await context.testLoad(cik)),JSON.stringify(value));
   assert(requests.at(-1).endsWith(entry.file));
+  // Test the actual index and issuer selection path, not merely the decoder.
+  let legacyCalls=0;
+  const legacy=async()=>{legacyCalls++;return {cik,ready:true}};
+  fixture=compressed;
+  let [pi,li]=await context.testIndex(legacy);
+  assert.equal(pi.status,"fulfilled");assert.equal(li.status,"skipped");
+  let [pv,lv]=await context.testInputs(cik,legacy);
+  assert.equal(pv.status,"fulfilled");assert.equal(lv.status,"skipped");
+  assert.equal(legacyCalls,0);
+  payload=Buffer.from(packed);payload[10]^=1;
+  [pv,lv]=await context.testInputs(cik,legacy);
+  assert.equal(pv.status,"rejected");assert.equal(lv.status,"skipped");
+  assert.equal(legacyCalls,0);
+  payload=packed;fixture=offline;
+  await assert.rejects(context.testIndex(legacy),/Unsupported projection transport/);
+  await assert.rejects(context.testInputs(cik,legacy),/Projection manifest not validated/);
+  assert.equal(legacyCalls,0);
+  // An explicit 404 permits only the pre-existing absent-index behavior.
+  fixture=null;
+  [pi,li]=await context.testIndex(legacy);
+  assert.equal(pi.value,null);assert.equal(li.status,"fulfilled");
+  [pv,lv]=await context.testInputs(cik,legacy);
+  assert.equal(pv.value,null);assert.equal(lv.status,"fulfilled");
+  assert.equal(legacyCalls,2);
+  // A fresh raw incumbent/rollback session retains its original behavior.
+  fixture=base;
+  [pi,li]=await context.testIndex(legacy);
+  assert.equal(li.status,"fulfilled");
+  [pv,lv]=await context.testInputs(cik,legacy);
+  assert.equal(pv.status,"fulfilled");assert.equal(lv.status,"fulfilled");
+  assert.equal(legacyCalls,4);
+  context.resetManifest();
 }
 // A real loopback HTTP origin exercises Fetch's automatic Content-Encoding
 // behavior and raw gzip MIME delivery, not just constructed Response objects.
