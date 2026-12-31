@@ -1,0 +1,321 @@
+{
+  "as_of": "2026-12-31T02:22:00Z",
+  "main": "5854ac3ae57fbbad4e7628bac5f14c75ccbf5231",
+  "isolated_parent": "dc5906409b83a750088ac8b037798cc0bdb4859f",
+  "registry": "30a057f45849d67b709d09610841a36f8287f99c",
+  "original_run": {
+    "id": 52129888575,
+    "head": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Verify parser, classifications, source and partition regression tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Retrieve and verify immutable baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Process and checkpoint CIK partitions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Retain small diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Post Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      }
+    ]
+  },
+  "ordinary_dashboard": {
+    "run": 52883789803,
+    "job": 163718690112,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Security regression tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Deploy authentication gate to existing Worker",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      }
+    ],
+    "tests": {
+      "passed": 14,
+      "total": 14
+    },
+    "cli_deployed": "427cf75f-7bb7-44f9-b1dd-6753746bf572",
+    "cli_prior": "5b82adcc-0f80-47f4-ba8b-4dc12d92c715",
+    "cli_deploy_timestamp": "2026-12-31T02:07:35.3503326Z",
+    "actual_auth_or_provider_roster_verified": false,
+    "watch_comment": "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8241433042",
+    "worker_git": "c8d92dafed9d74997cffae572f72a27a855eb76f",
+    "test_git": "b6dbeae3e3f1704f210e9766da6a019a607346c7",
+    "template_git": "72ca651dc8eb4ce8abeb5754035d1b117d66a926",
+    "workflow_git": "1c730b9caeb1af23187454851e72c3708f346e2b",
+    "source_main_paths_absent": [
+      "CapitalSignal/validation/npx-initial-20261228",
+      "CapitalSignal/corpgov",
+      "scripts/instrument_stage_response.py"
+    ],
+    "sparse_checkout": "private-dashboard",
+    "approved_binding_config_actual": false
+  },
+  "fixed_source_git_metadata": [
+    {
+      "path": "CapitalSignal/corpgov/research.js",
+      "sha": "7d593a9e8b3423a7294cfc8192891c62f603b08a",
+      "bytes": 19078,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/corpgov/range-client.mjs",
+      "sha": "96a21beb29097e7704618fe2b5c6d6be043c0c3f",
+      "bytes": 18061,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/corpgov/hosted-preview-router.mjs",
+      "sha": "48b1530d9feb09a93cc556180093d2dbd99e4c17",
+      "bytes": 3764,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/corpgov/range-relay.mjs",
+      "sha": "79fcd3241ce978bf03f8126ead8cce9dd863a519",
+      "bytes": 8122,
+      "readback": true
+    },
+    {
+      "path": "scripts/instrument_stage_response.py",
+      "sha": "69bfc420f882a5aa2a5e50bdbf47ff68eb23fd6a",
+      "bytes": 1829,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part000",
+      "sha": "f195e1be19fe48b4c2fb9e644a5bbbeb42111e54",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part001",
+      "sha": "86953897a3ad9ff9280215f4a643d944de712398",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part002",
+      "sha": "7009ce5584974a0ab98c3904b99be5686fa245c3",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part003",
+      "sha": "32cbd861c93a5054e77d15a0034b3fdfcf5051bc",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part004",
+      "sha": "a892aa5a0bd620ac1b882e4d134c29aa4a7accd1",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part005",
+      "sha": "f0622f007fa6b2e244cd83db8c226e672ccbc219",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part006",
+      "sha": "3b0d7f56df3336dfcaac2db7a5bf91468c64755d",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part007",
+      "sha": "de73344e55bb2c88214deea945aec5db94cfc4d1",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part008",
+      "sha": "9370fe085361d2874f568dc2b85a89627856833b",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part009",
+      "sha": "1acfeafc91300b30203f6c1c4ca567d688823c41",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part010",
+      "sha": "0246be85331795d1d45468f71c39eaf543459a15",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part011",
+      "sha": "14039ba2424e607a572cccbfe4538d086c0921ab",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part012",
+      "sha": "707e09e544b9f0b251655179b980a3fb4b0c189d",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/npx-initial-release-candidate.mjs.gz.part013",
+      "sha": "bdf29a956d185a9ed19fe34a59339f0d850168d9",
+      "bytes": 27258,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/reader.sqlite.gz.part000",
+      "sha": "62bb71623a214ffe58184ba5411b223fdc140e68",
+      "bytes": 65000,
+      "readback": true
+    },
+    {
+      "path": "CapitalSignal/validation/npx-initial-20261228/reader.sqlite.gz.part001",
+      "sha": "36e403a62242402b16c3b0ee5ae75a1d220a8440",
+      "bytes": 17342,
+      "readback": true
+    }
+  ],
+  "archive": [
+    {
+      "sha": "78cbf986d81a86643576cd0d045f3cc02a6f6dcb",
+      "size": 18031026,
+      "path": "CapitalSignal/data/history/archive_state.json.gz"
+    },
+    {
+      "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "size": 5586521,
+      "path": "CapitalSignal/data/history/catalogue/2026Q1.json.gz"
+    },
+    {
+      "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "size": 5504888,
+      "path": "CapitalSignal/data/history/catalogue/2026Q2.json.gz"
+    },
+    {
+      "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "size": 4834632,
+      "path": "CapitalSignal/data/history/catalogue/2026Q3.json.gz"
+    },
+    {
+      "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "size": 2701882,
+      "path": "CapitalSignal/data/history/catalogue/2026Q4.json.gz"
+    }
+  ],
+  "archive_unchanged_from_r158": true,
+  "retained_writer_draft": {
+    "pr": 466,
+    "head": "1dab3808470368ed29380250b944394837f911cb",
+    "state": "open",
+    "draft": true
+  },
+  "no_new_provider_action": true
+}
