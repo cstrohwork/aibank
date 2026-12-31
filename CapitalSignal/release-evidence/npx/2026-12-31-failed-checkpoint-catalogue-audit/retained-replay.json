@@ -1,0 +1,678 @@
+{
+  "all_four_calendar_inputs_present": true,
+  "calendar_close_accepted": false,
+  "canonical_admission": false,
+  "catalogue_files": {
+    "catalogue/2026Q1.json.gz": {
+      "all_records": 249635,
+      "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f",
+      "target_records": 136
+    },
+    "catalogue/2026Q2.json.gz": {
+      "all_records": 248469,
+      "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+      "target_records": 71
+    },
+    "catalogue/2026Q3.json.gz": {
+      "all_records": 216105,
+      "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c",
+      "target_records": 11928
+    },
+    "catalogue/2026Q4.json.gz": {
+      "all_records": 118750,
+      "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4",
+      "target_records": 113
+    }
+  },
+  "dispositions": {
+    "known_pinned_identity_no_duplicate_acquisition": 12218,
+    "known_unpinned_source_gap_shared_writer": 30
+  },
+  "ledger_main": "ebf18ac44cd263c0921198f48d791f37880994b6",
+  "ledger_sha256": "efa14214a56c3945e471027657b0d4b540ba8ce02b95adacfc2710e754810c1c",
+  "missing_from_checkpoint_not_interpreted_as_deletion": true,
+  "observed_distinct_target_accessions": 12248,
+  "raw_admissions": 0,
+  "review_items": {
+    "0000897069-26-000966": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001279342",
+            "N-PX",
+            "2026-04-28"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "45b5a73fff0cc8ef27e06384dd4a1725da9a936ec3c249f67e769db9d29e2e9d",
+          "source": "https://www.sec.gov/Archives/edgar/data/1279342/0000897069-26-000966.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0000897069-26-000968": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001286087",
+            "N-PX",
+            "2026-04-28"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "218a5fb1e091338a71759772841e2584ccb207d60f1efef73273a0f1a74d2045",
+          "source": "https://www.sec.gov/Archives/edgar/data/1286087/0000897069-26-000968.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0000929638-26-001763": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002036076",
+            "N-PX",
+            "2026-05-05"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "52f3c31df38cb57b9c9f633e435a5679c702cd5e4a3e297ea99fe83b9209128f",
+          "source": "https://www.sec.gov/Archives/edgar/data/2036076/0000929638-26-001763.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0000938077-26-000006": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0000938077",
+            "N-PX",
+            "2026-05-04"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "5cd60401526a8c538a48cb80ce3e9923c5edbd4e00ea718bbbd177777f28b137",
+          "source": "https://www.sec.gov/Archives/edgar/data/938077/0000938077-26-000006.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001085146-26-000365": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001975417",
+            "N-PX",
+            "2026-04-22"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "033679ad71b1391f7b348800abca06532ae257b055c6bb11a00eccbbbe05fb99",
+          "source": "https://www.sec.gov/Archives/edgar/data/1975417/0001085146-26-000365.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001104659-26-052340": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001259927",
+            "N-PX",
+            "2026-04-30"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "4b341f64112b527c0b3da12861155ab09704f2af53631260b2faac7ddf9ea4e6",
+          "source": "https://www.sec.gov/Archives/edgar/data/1259927/0001104659-26-052340.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001104659-26-052343": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001389850",
+            "N-PX",
+            "2026-04-30"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "fb3ff506da7cd5e005131eb4721fdf0e2ba1dfc7b2f819583179e7c0bfca2bc7",
+          "source": "https://www.sec.gov/Archives/edgar/data/1389850/0001104659-26-052343.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001104659-26-052344": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001317338",
+            "N-PX",
+            "2026-04-30"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "09662553879290d9d5003b1cd78939202a4abdcc6d65be42f882f2b8bcf7c54d",
+          "source": "https://www.sec.gov/Archives/edgar/data/1317338/0001104659-26-052344.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001171520-26-000063": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002103454",
+            "N-PX",
+            "2026-04-23"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "cd42690ba1b4e7b45048d351f8eec0f2671a96f7634e7e1f3ff50236dd34499c",
+          "source": "https://www.sec.gov/Archives/edgar/data/2103454/0001171520-26-000063.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-004291": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001846923",
+            "N-PX",
+            "2026-04-03"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "e91d74babdb773afde6e509638017afe29a55c832f72d924c9aa4d279a8c1c1d",
+          "source": "https://www.sec.gov/Archives/edgar/data/1846923/0001214659-26-004291.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-004293": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001846923",
+            "N-PX",
+            "2026-04-03"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "92e777985e4f47714491c7995e512a25a8bbae4519fe71d5e317a5c686f74cd1",
+          "source": "https://www.sec.gov/Archives/edgar/data/1846923/0001214659-26-004293.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-004461": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002067339",
+            "N-PX",
+            "2026-04-08"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "1b58b1acc1bd0850a0255c1cf0d9a878503a8998085b85e57eb56b29aafd30f0",
+          "source": "https://www.sec.gov/Archives/edgar/data/2067339/0001214659-26-004461.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-004463": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002067339",
+            "N-PX",
+            "2026-04-08"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "bd14a879db8a0b437d0477d20a2bfb300dc905b378db7482b7e9ba2d5e4ebd40",
+          "source": "https://www.sec.gov/Archives/edgar/data/2067339/0001214659-26-004463.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-005973": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002104502",
+            "N-PX",
+            "2026-05-12"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "7008ff7b62be39db8b9c8f9686fc78b335aa6696d21011817ea4364d97997722",
+          "source": "https://www.sec.gov/Archives/edgar/data/2104502/0001214659-26-005973.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-006011": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001774087",
+            "N-PX",
+            "2026-05-12"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "3f132b9b5dd86286440a1635432c2bae66b24ec6e943e49ec5f0168e71d0dc3c",
+          "source": "https://www.sec.gov/Archives/edgar/data/1774087/0001214659-26-006011.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001214659-26-006012": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001774087",
+            "N-PX",
+            "2026-05-12"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "f4706c7af19b452a5b66060b5b43282d09d6d5112664925624f681dd36138d3b",
+          "source": "https://www.sec.gov/Archives/edgar/data/1774087/0001214659-26-006012.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001376474-26-000323": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001882691",
+            "N-PX",
+            "2026-04-29"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "f49afbea2db07b87d4f243457ac27c0107b0d4908c5ee6060efb645ebcf6b8e5",
+          "source": "https://www.sec.gov/Archives/edgar/data/1882691/0001376474-26-000323.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001398344-26-008663": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001587982",
+            "N-PX",
+            "2026-05-07"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "19944562a9714ebfe7e2cfdd69320c1941281703d1bb2762df79220fd70754b8",
+          "source": "https://www.sec.gov/Archives/edgar/data/1587982/0001398344-26-008663.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001438934-26-000007": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001683471",
+            "N-PX",
+            "2026-04-20"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "c5b9762583efd438ab009a87e0de53bb5560151928f0137902f6f9d2eb12f70f",
+          "source": "https://www.sec.gov/Archives/edgar/data/1683471/0001438934-26-000007.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001493152-26-017002": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002106035",
+            "N-PX",
+            "2026-04-16"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "571455b8a1e78f974ed9821b2435d3a7bbb9fb85f239867724d806226b893ef8",
+          "source": "https://www.sec.gov/Archives/edgar/data/2106035/0001493152-26-017002.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001493152-26-017004": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002106035",
+            "N-PX",
+            "2026-04-16"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "492001a83e3fe4e8b7d53ee94675eb83635bb550fca988ea55b0bb38d84ca640",
+          "source": "https://www.sec.gov/Archives/edgar/data/2106035/0001493152-26-017004.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001685676-26-000004": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001685676",
+            "N-PX",
+            "2026-05-08"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "92c644d7a8334758b568fcef25c3cdfc00afc0e2ebf3f6e35699bbb1361abcd6",
+          "source": "https://www.sec.gov/Archives/edgar/data/1685676/0001685676-26-000004.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001685676-26-000005": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001685676",
+            "N-PX",
+            "2026-05-08"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "f2d34b58b55dc08657228d3642e569f098f423b4ee9651e8716724c0aa8a078d",
+          "source": "https://www.sec.gov/Archives/edgar/data/1685676/0001685676-26-000005.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001802107-26-000003": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001802107",
+            "N-PX",
+            "2026-04-21"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "f7255052129379c9bc63fb53e5d5555dae3f6f3d59c5bbc7fdae03fa510c62f1",
+          "source": "https://www.sec.gov/Archives/edgar/data/1802107/0001802107-26-000003.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001802107-26-000004": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001802107",
+            "N-PX",
+            "2026-04-21"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "1cfff7fb813767b9da42b59550bfb68bde8fc8d196d9db88642a0d7aeaa626f6",
+          "source": "https://www.sec.gov/Archives/edgar/data/1802107/0001802107-26-000004.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001807060-26-000004": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001807060",
+            "N-PX",
+            "2026-05-08"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "7d6430c6188b9ca4424fa3410d9ee208fd06ba25c7e28f5f7f16bb1304ca5615",
+          "source": "https://www.sec.gov/Archives/edgar/data/1807060/0001807060-26-000004.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0001932952-26-000003": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0001932952",
+            "N-PX",
+            "2026-04-27"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "d70984bf0674dfbfa71b276888d0cdb81fe81b579c918dcc0309b9e47c1dc9ba",
+          "source": "https://www.sec.gov/Archives/edgar/data/1932952/0001932952-26-000003.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0002055875-26-000008": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002055875",
+            "N-PX",
+            "2026-05-11"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "0d2cf7da9ae3b30c03833084deee77fa05b66d3f750205e7a55a126030ac3bfa",
+          "source": "https://www.sec.gov/Archives/edgar/data/2055875/0002055875-26-000008.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0002058771-26-000003": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002058771",
+            "N-PX",
+            "2026-05-14"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "d18797f3f7d0c79d035edf6d0abc48c84982044a9196e65b924ece097851d809",
+          "source": "https://www.sec.gov/Archives/edgar/data/2058771/0002058771-26-000003.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    },
+    "0002058771-26-000004": {
+      "disposition": "known_unpinned_source_gap_shared_writer",
+      "observations": [
+        {
+          "discovery_source": null,
+          "feed_observed_at": null,
+          "file": "catalogue/2026Q2.json.gz",
+          "file_sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+          "identity": [
+            "0002058771",
+            "N-PX",
+            "2026-05-14"
+          ],
+          "quarter_mismatch": false,
+          "row_sha256": "72bbc061c53f26196e1b0b83ff3bf55dfa646352a00a6296b8171647ffe61dbd",
+          "source": "https://www.sec.gov/Archives/edgar/data/2058771/0002058771-26-000004.txt",
+          "url": null
+        }
+      ],
+      "retained_status": "catalogue_only"
+    }
+  },
+  "schema": "npx-failed-checkpoint-audit-v1",
+  "sec_requests": 0,
+  "shared_writes": 0,
+  "source": {
+    "current_main_same_pins": "309d9a5a57ecadfae7e008cece8558a7e81a601f",
+    "exact_original_main": "ebf18ac44cd263c0921198f48d791f37880994b6",
+    "kind": "retained_main_replay",
+    "note": "Previously fetched actual main bytes; NOT a new failed-run checkpoint artifact."
+  },
+  "source_origin_independently_proven_by_this_tool": false
+}
