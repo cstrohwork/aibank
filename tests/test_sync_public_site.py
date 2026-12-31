@@ -1,4 +1,5 @@
 import hashlib
+import gzip
 import importlib.util
 import json
 from pathlib import Path
@@ -215,6 +216,119 @@ class PublicSiteSyncTests(unittest.TestCase):
         self.assertFalse(sync._compact_statement_history_valid(history))
         history["statements"]["income_statement"]["revenue"] = []
         self.assertFalse(sync._compact_statement_history_valid(history))
+
+    def make_projection(self, root, *, compressed=True, approved=True, scope="fixture"):
+        folder = root / sync.PROJECTION_DIR
+        folder.mkdir(parents=True, exist_ok=True)
+        cik = "0001045810"
+        generation = {"sha256": "a" * 64, "cache_issuer_denominator": 1,
+                      "source_revision": "b" * 40}
+        as_of = "2026-12-26"
+        views = {period: {"normalized": {"cik": cik, "period_type": period},
+                          "summary": {"cik": cik}, "filed": [], "history": {},
+                          "cash_flow_history": {}, "multiples": {}}
+                 for period in ("annual", "quarterly")}
+        data = json.dumps({"schema_version": 1, "generation": generation, "as_of": as_of,
+                           "issuer": {"cik": cik}, "views": views,
+                           "historical_fiscal_multiples": {}, "scope": scope}).encode()
+        digest = hashlib.sha256(data).hexdigest()
+        name = f"{cik}-{digest}.json"
+        row = {"cik": cik, "name": "fixture", "ticker": "NVDA", "file": name,
+               "bytes": len(data), "sha256": digest}
+        manifest = {"schema_version": 1, "generation": generation, "as_of": as_of,
+                    "selected_issuer_count": 1, "issuers": [row]}
+        if compressed:
+            packed = gzip.compress(data, mtime=0)
+            row.update(transport_file=name + ".gz", transport_bytes=len(packed),
+                       transport_sha256=hashlib.sha256(packed).hexdigest(), transport_encoding="gzip")
+            manifest.update(transport_schema_version=1, transport_status="verified_gzip")
+            if approved:
+                manifest["transport_publication_status"] = "approved"
+            (folder / row["transport_file"]).write_bytes(packed)
+            decoder = root / sync.PROJECTION_DECODER
+            decoder.parent.mkdir(parents=True, exist_ok=True)
+            decoder.write_text("export const fixture = true;", encoding="utf-8")
+        else:
+            (folder / name).write_bytes(data)
+        (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        return folder, manifest, row, data
+
+    def test_only_exact_decoder_and_pinned_approved_gzip_are_published(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "source"
+            self.make_site(root)
+            folder, manifest, row, data = self.make_projection(root)
+            (folder / row["file"]).write_bytes(data)  # raw rollback/orphan, not public in gzip mode
+            (folder / "private.json.gz").write_bytes(gzip.compress(b"private"))
+            (folder / "experimental-transport-index.json").write_text("{}")
+            arbitrary = root / "CapitalSignal/fundamentals/internal.mjs"
+            arbitrary.write_text("private module")
+            files = sync.collect(root)
+            compressed = f"{sync.PROJECTION_DIR}/{row['transport_file']}"
+            self.assertIn(sync.PROJECTION_DECODER, files)
+            self.assertIn(compressed, files)
+            self.assertNotIn(arbitrary.relative_to(root).as_posix(), files)
+            self.assertNotIn(f"{sync.PROJECTION_DIR}/{row['file']}", files)
+            self.assertNotIn(f"{sync.PROJECTION_DIR}/private.json.gz", files)
+            self.assertNotIn(f"{sync.PROJECTION_DIR}/experimental-transport-index.json", files)
+            sync.audit(files)
+            destination = Path(temp) / "stage"
+            record = sync.stage(files, destination, root)
+            staged = (destination / compressed).read_bytes()
+            self.assertEqual(gzip.decompress(staged), data)
+            self.assertEqual(next(x for x in record["files"] if x["path"] == compressed)["sha256"],
+                             hashlib.sha256(staged).hexdigest())
+            # A retained raw generation can still be selected independently.
+            self.make_projection(root, compressed=False)
+            files = sync.collect(root)
+            self.assertNotIn(compressed, files)
+            self.assertIn(f"{sync.PROJECTION_DIR}/{row['file']}", files)
+
+    def test_gzip_requires_explicit_promotion_and_decoder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder, manifest, row, data = self.make_projection(root, approved=False)
+            with self.assertRaisesRegex(RuntimeError, "Unapproved"):
+                list(sync._reviewed_projection_paths(root))
+            manifest["transport_publication_status"] = "approved"
+            (folder / "manifest.json").write_text(json.dumps(manifest))
+            (root / sync.PROJECTION_DECODER).unlink()
+            with self.assertRaisesRegex(RuntimeError, "decoder missing"):
+                list(sync._reviewed_projection_paths(root))
+
+    def test_gzip_rejects_unsafe_reference_bad_bytes_and_inflation(self):
+        for mutation in ("path", "packed_digest", "raw_digest", "missing", "oversize", "encoding", "budget", "decoded_budget", "secret", "invalid_stream"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                folder, manifest, row, data = self.make_projection(root,
+                    scope=("ghp_" + "A" * 36 if mutation == "secret" else "fixture"))
+                path = folder / row["transport_file"]
+                if mutation == "path": row["transport_file"] = "../outside.gz"
+                if mutation == "packed_digest": row["transport_sha256"] = "c" * 64
+                if mutation == "raw_digest": row["bytes"] -= 1
+                if mutation == "missing": path.unlink()
+                if mutation == "oversize": row["transport_bytes"] = sync.PROJECTION_BUNDLE_BYTES + 1
+                if mutation == "encoding": row["transport_encoding"] = "br"
+                if mutation == "invalid_stream":
+                    raw = b"not gzip"
+                    path.write_bytes(raw)
+                    row["transport_bytes"] = len(raw)
+                    row["transport_sha256"] = hashlib.sha256(raw).hexdigest()
+                (folder / "manifest.json").write_text(json.dumps(manifest))
+                from unittest.mock import patch
+                with patch.object(sync, "PROJECTION_BYTES", 1 if mutation == "budget" else sync.PROJECTION_BYTES), \
+                     patch.object(sync, "PROJECTION_DECODE_BYTES", 1 if mutation == "decoded_budget" else sync.PROJECTION_DECODE_BYTES):
+                    with self.assertRaises(RuntimeError):
+                        list(sync._reviewed_projection_paths(root))
+
+    def test_raw_rejects_partial_transport_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder, manifest, row, _ = self.make_projection(root, compressed=False)
+            row["transport_file"] = row["file"] + ".gz"
+            (folder / "manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(RuntimeError, "Unexpected transport"):
+                list(sync._reviewed_projection_paths(root))
 
 
 if __name__ == "__main__":

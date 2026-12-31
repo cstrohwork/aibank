@@ -10,13 +10,16 @@ uses a destination-only credential; this module never handles a token.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import posixpath
 from pathlib import Path, PurePosixPath
 import re
 import shutil
 import urllib.parse
+import zlib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,6 +184,70 @@ PROJECTION_DIR = "CapitalSignal/data/fundamentals/read_projection"
 PROJECTION_BUNDLE = re.compile(r"[0-9]{10}-[a-f0-9]{64}\.json")
 PROJECTION_LIMIT = 12000
 PROJECTION_BYTES = 600_000_000
+# A separate aggregate validation bound for the inflated bytes of a reviewed
+# compressed generation. It does not change the raw or public storage caps.
+PROJECTION_DECODE_BYTES = 1_000_000_000
+PROJECTION_BUNDLE_BYTES = 4 * 1024**2
+PROJECTION_DECODER = "CapitalSignal/fundamentals/projection-transport.mjs"
+TRANSPORT_KEYS = {"transport_file", "transport_bytes", "transport_sha256", "transport_encoding"}
+
+
+def _projection_transport(manifest):
+    """Offline verified_gzip review copies must not enter the public tree.
+
+    Release engineering must explicitly promote the exact reviewed generation
+    after independent review; existing raw manifests need no new marker.
+    """
+    keys = {"transport_schema_version", "transport_status", "transport_publication_status"}
+    if not keys.intersection(manifest):
+        return "raw"
+    if (type(manifest.get("transport_schema_version")) is int
+            and manifest["transport_schema_version"] == 1
+            and manifest.get("transport_status") == "verified_gzip"
+            and manifest.get("transport_publication_status") == "approved"):
+        return "gzip"
+    raise RuntimeError("Unapproved or unsupported fundamentals projection transport")
+
+
+def _projection_body(folder, row, transport):
+    """Return exact public transport path and validated raw view bytes."""
+    cik, digest, name, size = (row.get(k) for k in ("cik", "sha256", "file", "bytes"))
+    if type(size) is not int or not 1 <= size <= PROJECTION_BUNDLE_BYTES:
+        raise RuntimeError(f"Unsafe or oversized fundamentals projection bundle: {cik}")
+    if transport == "raw":
+        if TRANSPORT_KEYS.intersection(row):
+            raise RuntimeError(f"Unexpected transport metadata in raw projection: {cik}")
+        public_name, public_size, public_digest = name, size, digest
+    else:
+        public_name, public_size, public_digest = (row.get(k) for k in ("transport_file", "transport_bytes", "transport_sha256"))
+        if (public_name != name + ".gz" or row.get("transport_encoding") != "gzip"
+                or type(public_size) is not int or not 1 <= public_size <= PROJECTION_BUNDLE_BYTES
+                or not isinstance(public_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", public_digest)):
+            raise RuntimeError(f"Invalid fundamentals gzip transport reference: {cik}")
+    path = folder / public_name
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != public_size:
+        raise RuntimeError(f"Unsafe or oversized fundamentals projection bundle: {cik}")
+    with path.open("rb") as handle:
+        packed = handle.read(public_size + 1)
+    if len(packed) != public_size or hashlib.sha256(packed).hexdigest() != public_digest:
+        raise RuntimeError(f"Fundamentals projection transport checksum mismatch: {cik}")
+    if transport == "gzip":
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(packed)) as handle:
+                body = handle.read(size + 1)
+        except (OSError, EOFError, ValueError, zlib.error) as exc:
+            raise RuntimeError(f"Invalid fundamentals gzip stream: {cik}") from exc
+    else:
+        body = packed
+    if len(body) != size or hashlib.sha256(body).hexdigest() != digest:
+        raise RuntimeError(f"Fundamentals projection checksum mismatch: {cik}")
+    # The ordinary public audit scans the transported bytes. Scan inflated data
+    # too so compression cannot hide a secret from the existing checks.
+    if transport == "gzip":
+        for label, pattern in SECRET_PATTERNS.items():
+            if pattern.search(body):
+                raise RuntimeError(f"Possible {label} in inflated public projection: {cik}")
+    return path, body
 
 
 def _compact_statement_history_valid(history):
@@ -241,7 +308,15 @@ def _reviewed_projection_paths(root: Path):
     seen = set()
     paths = [index]
     total = index.stat().st_size
+    decoded_total = total
+    transport = _projection_transport(manifest)
+    if transport == "gzip":
+        decoder = root / PROJECTION_DECODER
+        if not decoder.is_file() or decoder.is_symlink():
+            raise RuntimeError("Reviewed fundamentals projection decoder missing")
     for row in rows:
+        if not isinstance(row, dict):
+            raise RuntimeError("Invalid fundamentals projection identity")
         cik, name = row.get("cik"), row.get("file")
         digest = row.get("sha256")
         if (not isinstance(cik, str) or not re.fullmatch(r"[0-9]{10}", cik)
@@ -249,12 +324,7 @@ def _reviewed_projection_paths(root: Path):
                 or name != f"{cik}-{digest}.json"
                 or not PROJECTION_BUNDLE.fullmatch(name)):
             raise RuntimeError("Invalid fundamentals projection identity")
-        path = folder / name
-        if path.is_symlink() or not path.is_file() or not 1 <= path.stat().st_size <= 4 * 1024**2:
-            raise RuntimeError(f"Unsafe or oversized fundamentals projection bundle: {cik}")
-        body = path.read_bytes()
-        if len(body) != row.get("bytes") or hashlib.sha256(body).hexdigest() != digest:
-            raise RuntimeError(f"Fundamentals projection checksum mismatch: {cik}")
+        path, body = _projection_body(folder, row, transport)
         bundle = json.loads(body)
         if (set(bundle) != {"schema_version", "generation", "as_of", "issuer",
                             "views", "historical_fiscal_multiples", "scope"}
@@ -277,9 +347,12 @@ def _reviewed_projection_paths(root: Path):
                            for f in view["filed"])):
                 raise RuntimeError(f"Fundamentals projection view contract mismatch: {cik}")
         seen.add(cik)
-        total += len(body)
+        total += path.stat().st_size
+        decoded_total += len(body)
         if total > PROJECTION_BYTES:
             raise RuntimeError("Fundamentals projection exceeds bounded public storage budget")
+        if transport == "gzip" and decoded_total > PROJECTION_DECODE_BYTES:
+            raise RuntimeError("Fundamentals projection exceeds bounded decoded validation budget")
         paths.append(path)
     yield from paths
 
@@ -297,7 +370,9 @@ def _candidate_paths(root: Path):
                 continue
             relative = PurePosixPath(path.relative_to(root).as_posix())
             is_ownership_data = relative.parts[:3] == ("CapitalSignal", "ownership", "data")
-            if (not is_ownership_data and path.suffix.lower() in STATIC_SUFFIXES) or _is_public_json(relative):
+            if (relative.as_posix() == PROJECTION_DECODER
+                    or (not is_ownership_data and path.suffix.lower() in STATIC_SUFFIXES)
+                    or _is_public_json(relative)):
                 yield path
     for directory in (
         "CapitalSignal/data/atlas", "CapitalSignal/data/13f",
