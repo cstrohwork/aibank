@@ -446,7 +446,7 @@ def reconcile_npx_catalogue_quarters(history, rows, locations):
 def catalogue(root, start, today):
     history = root / 'history'
     rows, failures = [], []
-    npx_locations = collections.defaultdict(list)
+    quarter_sources = []
     for year, quarter in quarters(start, today):
         key = f'{year}Q{quarter}'
         path = history / 'catalogue' / (key + '.json.gz')
@@ -467,22 +467,41 @@ def catalogue(root, start, today):
                 # never retain missing old master-only rows as official membership.
                 # A master row wins on accession (including corrected metadata).
                 master_accessions = {entry['accession'] for entry in entries}
-                retained_feed = {
-                    row['accession']: row for row in load(path, [])
-                    if row.get('discovery_source') == 'sec_latest_filings_atom'
-                    and row.get('accession') and row['accession'] not in master_accessions
-                }
-                save(path, sorted(entries + list(retained_feed.values()),
+                old_rows = load(path, [])
+                target_forms = ('N-PX', 'N-PX/A')
+                npx_candidates = {row['accession'] for row in entries + old_rows
+                    if row.get('form') in target_forms and row.get('accession')}
+                retained_feed, npx_atom_rows = {}, []
+                # N-PX master overlap must pass the same receipt/hold gate as
+                # cross-quarter overlap. Otherwise refresh discards the only
+                # conflicting literal Atom date or source identity before review.
+                for row in old_rows:
+                    accession = row.get('accession')
+                    if row.get('discovery_source') != 'sec_latest_filings_atom' or not accession:
+                        continue
+                    if accession in npx_candidates:
+                        npx_atom_rows.append(row)
+                    elif accession not in master_accessions:
+                        retained_feed[accession] = row
+                retained = list(retained_feed.values()) + npx_atom_rows
+                save(path, sorted(entries + retained,
                     key=lambda row: (row['filing_date'], row['accession'])))
                 save(meta_path, {'source': url, 'fetched_date': today.isoformat(),
                     'filings': len(entries),
-                    'retained_feed_only_at_master_refresh': len(retained_feed)})
+                    'retained_feed_only_at_master_refresh': len({r['accession'] for r in retained
+                        if r['accession'] not in master_accessions})})
             except Exception as exc:
                 failures.append({'quarter': key, 'error': str(exc)})
         quarter_rows = load(path, [])
         rows.extend(quarter_rows)
+        quarter_sources.append((path, quarter_rows))
+    # Include observations with a different form when any observation of the
+    # same accession is N-PX; a form mismatch must not disappear before the gate.
+    npx_accessions = {row['accession'] for row in rows if row.get('form') in ('N-PX', 'N-PX/A')}
+    npx_locations = collections.defaultdict(list)
+    for path, quarter_rows in quarter_sources:
         for row in quarter_rows:
-            if row.get('form') in ('N-PX', 'N-PX/A'):
+            if row['accession'] in npx_accessions:
                 npx_locations[row['accession']].append((path, row))
     # The quarterly index is updated nightly. Poll SEC's current-filings feed on
     # every worker run so same-day accepted filings are not held until tomorrow.
