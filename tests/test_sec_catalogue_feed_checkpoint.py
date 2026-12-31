@@ -158,5 +158,80 @@ class CatalogueFeedCheckpointTests(unittest.TestCase):
                 self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
 
 
+    def test_adjacent_master_resolves_provisional_without_duplicate_acquisition(self):
+        for authority_date, fallback_date in (('2026-12-31', '2027-01-02'),
+                                               ('2027-01-02', '2026-12-31')):
+            with self.subTest(authority_date=authority_date), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                base = root / 'history/catalogue'
+                q4, q1 = base / '2026Q4.json.gz', base / '2027Q1.json.gz'
+                authority_path = q4 if authority_date.startswith('2026') else q1
+                atom_path = q1 if authority_path == q4 else q4
+                authority = dict(accession='0000000003-26-000002', form='N-PX/A',
+                                 filing_date=authority_date, cik='0000000003')
+                atom = dict(authority, filing_date=fallback_date,
+                            discovery_source='sec_latest_filings_atom',
+                            filing_date_provisional=True, atom_updated=fallback_date+'T15:00:00Z')
+                control = dict(accession='0000000001-27-000001', form='13F-HR',
+                               filing_date=fallback_date, cik='0000000001')
+                for path in (q4, q1):
+                    history.save(path, [authority] if path == authority_path else [atom, control])
+                    history.save(path.with_name(path.name.replace('.json.gz', '.meta.json')),
+                                 {'fetched_date': '2027-01-02', 'filings': 1})
+                archive = root / 'history/raw/original.gz'
+                archive.parent.mkdir(parents=True)
+                archive.write_bytes(b'immutable fixture')
+                state = {authority['accession']: {'status': 'archived', 'raw_path': str(archive)}}
+                with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), mock.patch.object(history, 'current_feed_rows', return_value=[]) as live:
+                    rows, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                    self.assertEqual(errors, [])
+                    self.assertCountEqual(rows, [authority, control])
+                    self.assertEqual(history.load(authority_path), [authority])
+                    self.assertEqual(history.load(atom_path), [control])
+                    self.assertEqual(live.call_args.args[1], {authority['accession'], control['accession']})
+                    self.assertEqual(history.investor_filing_period(rows, state,
+                        '2026-10-01', '2027-01-02')['archived'], 1)
+                    self.assertEqual(history.investor_filing_period(rows, state,
+                        '2026-10-01', '2026-12-31')['archived'], int(authority_date.startswith('2026')))
+                    receipt = base / 'reconciliation/npx-adjacent.json.gz'
+                    saved = list(history.load(receipt).values())
+                    self.assertEqual(len(saved), 1)
+                    self.assertIn(atom, [item['row'] for item in saved[0]['evidence']])
+                    before = tuple(path.read_bytes() for path in (q4, q1, receipt, archive))
+                    replay, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                    self.assertEqual(errors, [])
+                    self.assertEqual(replay, rows)
+                    self.assertEqual(tuple(path.read_bytes() for path in (q4, q1, receipt, archive)), before)
+
+    def test_adjacent_conflicting_or_provisional_only_duplicates_held(self):
+        for case in ('two_masters', 'two_provisional', 'literal_conflict', 'identity_conflict'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                base = root / 'history/catalogue'
+                q4, q1 = base / '2026Q4.json.gz', base / '2027Q1.json.gz'
+                first = dict(accession='0000000003-26-000002', form='N-PX/A',
+                             filing_date='2026-12-31', cik='0000000003')
+                second = dict(first, filing_date='2027-01-02')
+                if case == 'two_provisional':
+                    first.update(discovery_source='sec_latest_filings_atom', filing_date_provisional=True)
+                    second.update(discovery_source='sec_latest_filings_atom', filing_date_provisional=True)
+                if case == 'literal_conflict':
+                    second.update(discovery_source='sec_latest_filings_atom', filing_date_provisional=False)
+                if case == 'identity_conflict':
+                    second.update(discovery_source='sec_latest_filings_atom',
+                                  filing_date_provisional=True, cik='0000000004')
+                for path, row in ((q4, first), (q1, second)):
+                    history.save(path, [row])
+                    history.save(path.with_name(path.name.replace('.json.gz', '.meta.json')),
+                                 {'fetched_date': '2027-01-02', 'filings': 1})
+                before = (q4.read_bytes(), q1.read_bytes())
+                with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), mock.patch.object(history, 'current_feed_rows', return_value=[]) as live:
+                    rows, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                    self.assertEqual(rows, [])
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn('duplicate held', errors[0]['error'])
+                    self.assertEqual(live.call_args.args[1], {first['accession']})
+                    self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
+
 if __name__ == '__main__':
     unittest.main()

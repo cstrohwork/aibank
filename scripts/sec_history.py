@@ -371,9 +371,82 @@ def current_feed_rows(start, known_accessions):
     return discovered
 
 
+def reconcile_npx_catalogue_quarters(history, rows, locations):
+    """Resolve duplicate N-PX identities only with unique, consistent master proof.
+
+    Persist original Atom evidence before cleanup. Never move archived originals.
+    Conflicting/unconfirmed duplicates stay on disk but are held from the queue.
+    """
+    rejected, failures, removals, receipts = set(), [], collections.defaultdict(set), {}
+    for accession, entries in locations.items():
+        if len(entries) < 2:
+            continue
+        masters = [(path, row) for path, row in entries
+                   if row.get('discovery_source') != 'sec_latest_filings_atom']
+        valid = False
+        if len(masters) == 1:
+            master_path, authority = masters[0]
+            try:
+                filed = dt.date.fromisoformat(authority['filing_date'])
+                key = f'{filed.year}Q{(filed.month - 1) // 3 + 1}.json.gz'
+                valid = (filed.isoformat() == authority['filing_date']
+                         and master_path.name == key
+                         and all(row.get('cik') == authority.get('cik')
+                                 and row.get('form') == authority.get('form')
+                                 and (row is authority or
+                                      (row.get('discovery_source') == 'sec_latest_filings_atom'
+                                       and (row.get('filing_date_provisional') is not False
+                                            or row.get('filing_date') == authority['filing_date'])))
+                                 for _, row in entries))
+            except (KeyError, TypeError, ValueError):
+                valid = False
+        if not valid:
+            rejected.update(id(row) for _, row in entries)
+            failures.append({'source': 'npx_adjacent_quarter_reconciliation',
+                'accession': accession, 'error': 'duplicate held: no unique consistent master proof',
+                'filing_dates': sorted({str(row.get('filing_date')) for _, row in entries})})
+            continue
+        evidence = [{'quarter_file': path.name, 'row': row} for path, row in entries]
+        evidence.sort(key=lambda item: (item['quarter_file'],
+                      json.dumps(item['row'], sort_keys=True, separators=(',', ':'))))
+        digest = hashlib.sha256(json.dumps(evidence, sort_keys=True,
+                     separators=(',', ':')).encode()).hexdigest()
+        receipts[digest] = {'accession': accession, 'master': authority, 'evidence': evidence}
+        for path, row in entries:
+            if row is not authority:
+                rejected.add(id(row))
+                removals[path].add(accession)
+    if receipts:
+        receipt_path = history / 'catalogue' / 'reconciliation' / 'npx-adjacent.json.gz'
+        try:
+            previous = load(receipt_path, {})
+            if not isinstance(previous, dict):
+                raise ValueError('invalid N-PX reconciliation receipt')
+            updated = dict(previous)
+            updated.update(receipts)
+            if updated != previous:
+                save(receipt_path, updated)
+            for path, accessions in sorted(removals.items()):
+                retained = load(path, [])
+                cleaned = [row for row in retained
+                           if not (row.get('accession') in accessions
+                                   and row.get('discovery_source') == 'sec_latest_filings_atom')]
+                if cleaned != retained:
+                    save(path, cleaned)
+        except Exception as exc:
+            # Unique master proof still prevents duplicate intake in this run.
+            # Retry unfinished cleanup on the next existing run.
+            failures.append({'source': 'npx_adjacent_quarter_reconciliation',
+                             'error': 'receipt/cleanup failed: ' + str(exc)})
+    if rejected:
+        rows = [row for row in rows if id(row) not in rejected]
+    return rows, failures
+
+
 def catalogue(root, start, today):
     history = root / 'history'
     rows, failures = [], []
+    npx_locations = collections.defaultdict(list)
     for year, quarter in quarters(start, today):
         key = f'{year}Q{quarter}'
         path = history / 'catalogue' / (key + '.json.gz')
@@ -406,10 +479,16 @@ def catalogue(root, start, today):
                     'retained_feed_only_at_master_refresh': len(retained_feed)})
             except Exception as exc:
                 failures.append({'quarter': key, 'error': str(exc)})
-        rows.extend(load(path, []))
+        quarter_rows = load(path, [])
+        rows.extend(quarter_rows)
+        for row in quarter_rows:
+            if row.get('form') in ('N-PX', 'N-PX/A'):
+                npx_locations[row['accession']].append((path, row))
     # The quarterly index is updated nightly. Poll SEC's current-filings feed on
     # every worker run so same-day accepted filings are not held until tomorrow.
     known_accessions = {row['accession'] for row in rows}
+    rows, reconciliation_failures = reconcile_npx_catalogue_quarters(history, rows, npx_locations)
+    failures.extend(reconciliation_failures)
     global LIVE_FEED_STATUS
     LIVE_FEED_STATUS = {'status': 'checking', 'new_accessions': 0}
     try:
