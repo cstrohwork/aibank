@@ -1,0 +1,1897 @@
+{
+  "physical": {
+    "database_sha256": "38303babc4ef8502004fccb99faabc26d6e24348811b303436aaa54c2ab2e5d4",
+    "database_bytes": 1732608,
+    "gzip_sha256": "a537b41d691484e48356295f8e27f11d40c8b84b3f3e06c6709802e39e659611",
+    "gzip_bytes": 339151,
+    "page_size": 4096,
+    "pages": 423,
+    "tables": {
+      "receipt": {
+        "rows": 3,
+        "btree_pages": 1,
+        "overflow_pages": 0
+      },
+      "source": {
+        "rows": 55,
+        "btree_pages": 6,
+        "overflow_pages": 0
+      },
+      "target": {
+        "rows": 24,
+        "btree_pages": 1,
+        "overflow_pages": 0
+      },
+      "held_ref": {
+        "rows": 461,
+        "btree_pages": 38,
+        "overflow_pages": 0
+      },
+      "observation": {
+        "rows": 2779,
+        "btree_pages": 136,
+        "overflow_pages": 0
+      }
+    }
+  },
+  "queryReplicas": {
+    "target": {
+      "rows": 100,
+      "sha256": "dbaff2261f1521b7addd753bb2e57cea4a6bd4a42c17c3e89f617e06503b0503"
+    },
+    "filer": {
+      "rows": 100,
+      "sha256": "6877b579202fd545e2fcb676800bf547a54dd994a170431926a01ddfa32890b4"
+    },
+    "discordance": {
+      "rows": 4,
+      "sha256": "24dc4acf65334c457137c86936f303c01c7c85e4a092191662c9a33b9abd1b56"
+    }
+  },
+  "negativeMutationChecks": {
+    "false_disposition": "Error: literal disposition",
+    "admit_held": "Error: held admission or denominator",
+    "orphan_observation": "Error: observation lineage",
+    "bad_cycle": "Error: source/date",
+    "fake_eligible": "Error: held admission or denominator",
+    "duplicate_ordinal": "Error: duplicate observation"
+  },
+  "report": {
+    "scope": "diagnostic-only; accession-level peer context, not independent ultimate parents, amendments unresolved, no effective votes or mapping inferred",
+    "cycle_first": "2026-06-30",
+    "source_counts_by_cycle_form": {
+      "2024-06-30|N-PX": 1,
+      "2024-06-30|N-PX/A": 1,
+      "2025-06-30|N-PX": 3,
+      "2025-06-30|N-PX/A": 1,
+      "2026-06-30|N-PX": 41,
+      "2026-06-30|N-PX/A": 5,
+      "2026-09-30|N-PX": 2,
+      "2026-12-04|N-PX": 1
+    },
+    "observations_by_cycle_form_disposition": {
+      "2026-06-30|N-PX/A|exact_literal_pair": 1068,
+      "2026-06-30|N-PX/A|partial_literal": 16,
+      "2026-06-30|N-PX|exact_literal_pair": 1690,
+      "2026-06-30|N-PX|literal_discordance": 4,
+      "2026-06-30|N-PX|partial_literal": 1
+    },
+    "source_groups": [
+      {
+        "cycle_form": "2024-06-30|N-PX",
+        "source_accessions": 1,
+        "distinct_reported_filer_ciks": 1,
+        "as_filed_source_proposal_ordinals": 7,
+        "observations": 0
+      },
+      {
+        "cycle_form": "2024-06-30|N-PX/A",
+        "source_accessions": 1,
+        "distinct_reported_filer_ciks": 1,
+        "as_filed_source_proposal_ordinals": 103,
+        "observations": 0
+      },
+      {
+        "cycle_form": "2025-06-30|N-PX",
+        "source_accessions": 3,
+        "distinct_reported_filer_ciks": 3,
+        "as_filed_source_proposal_ordinals": 674,
+        "observations": 0
+      },
+      {
+        "cycle_form": "2025-06-30|N-PX/A",
+        "source_accessions": 1,
+        "distinct_reported_filer_ciks": 1,
+        "as_filed_source_proposal_ordinals": 132,
+        "observations": 0
+      },
+      {
+        "cycle_form": "2026-06-30|N-PX",
+        "source_accessions": 41,
+        "distinct_reported_filer_ciks": 41,
+        "as_filed_source_proposal_ordinals": 268986,
+        "observations": 1695
+      },
+      {
+        "cycle_form": "2026-06-30|N-PX/A",
+        "source_accessions": 5,
+        "distinct_reported_filer_ciks": 5,
+        "as_filed_source_proposal_ordinals": 225302,
+        "observations": 1084
+      },
+      {
+        "cycle_form": "2026-09-30|N-PX",
+        "source_accessions": 2,
+        "distinct_reported_filer_ciks": 2,
+        "as_filed_source_proposal_ordinals": 107,
+        "observations": 0
+      },
+      {
+        "cycle_form": "2026-12-04|N-PX",
+        "source_accessions": 1,
+        "distinct_reported_filer_ciks": 1,
+        "as_filed_source_proposal_ordinals": 2088,
+        "observations": 0
+      }
+    ],
+    "grouped": {
+      "all_cycle_ge2": {
+        "targets": 24,
+        "held_rows": 420
+      },
+      "default_cycle_ge2": {
+        "targets": 24,
+        "held_rows": 420
+      },
+      "default_cycle_lt2": {
+        "targets": 0,
+        "held_rows": 0
+      },
+      "default_cycle_original_ge2": {
+        "targets": 23,
+        "held_rows": 407
+      },
+      "default_cycle_original_lt2": {
+        "targets": 1,
+        "held_rows": 13
+      },
+      "default_cycle_amend_only_cik": {
+        "targets": 18,
+        "held_rows": 296
+      },
+      "default_cycle_original_amend_overlap": {
+        "targets": 11,
+        "held_rows": 210
+      },
+      "default_cycle_zero_exact_label": {
+        "targets": 0,
+        "held_rows": 0
+      },
+      "default_cycle_zero_casefold_label": {
+        "targets": 0,
+        "held_rows": 0
+      },
+      "conflict_any_cycle": {
+        "targets": 2,
+        "held_rows": 38
+      },
+      "conflict_default_cycle": {
+        "targets": 2,
+        "held_rows": 38
+      }
+    },
+    "target_summary": [
+      {
+        "isin": "CA0084741085",
+        "held_rows": 13,
+        "exact_pair_occurrences": 190,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001490429",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 190,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001490429",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001490429",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0001172661-26-004001",
+          "0001193125-26-374898",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-375995",
+          "0001193125-26-376631",
+          "0001398344-26-016124",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Agnico Eagle Mines Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 57,
+        "peer_default_cycle_casefold_label_rows": 108,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA05534B7604",
+        "held_rows": 16,
+        "exact_pair_occurrences": 211,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001109957",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001563660",
+          "0001657968",
+          "0001706164",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 211,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001109957",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001563660",
+          "0001657968",
+          "0001706164",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001109957",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001563660",
+          "0001657968",
+          "0001706164",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001104659-26-100609",
+          "0001193125-26-375073",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007",
+          "0001580642-26-005839",
+          "0001706164-26-000008",
+          "0001999371-26-018724"
+        ],
+        "held_literal_issuer_labels": [
+          "BCE Inc."
+        ],
+        "peer_default_cycle_exact_label_rows": 28,
+        "peer_default_cycle_casefold_label_rows": 80,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA0636711016",
+        "held_rows": 24,
+        "exact_pair_occurrences": 119,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 119,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0001009003-26-000005",
+          "0001104659-26-100609",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Bank of Montreal"
+        ],
+        "peer_default_cycle_exact_label_rows": 33,
+        "peer_default_cycle_casefold_label_rows": 114,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA0641491075",
+        "held_rows": 24,
+        "exact_pair_occurrences": 267,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 267,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-374898",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001398344-26-016121",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "The Bank of Nova Scotia"
+        ],
+        "peer_default_cycle_exact_label_rows": 105,
+        "peer_default_cycle_casefold_label_rows": 137,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA06849F1080",
+        "held_rows": 11,
+        "exact_pair_occurrences": 123,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001206792",
+          "0001362941",
+          "0001372130",
+          "0001485894",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001803146",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 123,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001206792",
+          "0001362941",
+          "0001372130",
+          "0001485894",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001803146",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001131013",
+          "0001142062",
+          "0001206792",
+          "0001362941",
+          "0001372130",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001590402",
+          "0001657968",
+          "0001744317",
+          "0001803146",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0001009003-26-000005",
+          "0001104659-26-100609",
+          "0001172661-26-004327",
+          "0001193125-26-374898",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-375995",
+          "0001193125-26-376631",
+          "0001398344-26-016124",
+          "0001420506-26-002200",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Barrick Mining Corporation"
+        ],
+        "peer_default_cycle_exact_label_rows": 37,
+        "peer_default_cycle_casefold_label_rows": 101,
+        "conflicts": [
+          {
+            "accession": "0001580642-26-005839",
+            "ordinal": 1111,
+            "reported_isin": "US06849F1080",
+            "reported_cusip": "06849F108",
+            "issuer": "Barrick Mining Coroporation",
+            "content_sha256": "25e7a2465a6bb8ebc4cd003e459e5e7eaa01f2eb42686597c18a9ce15d37e716",
+            "filer_cik": "0001729096",
+            "form": "N-PX",
+            "cycle": "2026-06-30",
+            "filed_date": "2026-08-31",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1729096/0001580642-26-005839.txt",
+            "source_sha256": "11eeaa90269c43db4bf9e9ed4074c95a210b1c13ffd653a78b409033dcf707d3"
+          },
+          {
+            "accession": "0001580642-26-005839",
+            "ordinal": 1112,
+            "reported_isin": "US06849F1080",
+            "reported_cusip": "06849F108",
+            "issuer": "Barrick Mining Coroporation",
+            "content_sha256": "e1f7273720a7f1a29de24341df84005b6b6f36f3a597b4e9e915c723146b8739",
+            "filer_cik": "0001729096",
+            "form": "N-PX",
+            "cycle": "2026-06-30",
+            "filed_date": "2026-08-31",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1729096/0001580642-26-005839.txt",
+            "source_sha256": "11eeaa90269c43db4bf9e9ed4074c95a210b1c13ffd653a78b409033dcf707d3"
+          },
+          {
+            "accession": "0001580642-26-005839",
+            "ordinal": 1113,
+            "reported_isin": "US06849F1080",
+            "reported_cusip": "06849F108",
+            "issuer": "Barrick Mining Coroporation",
+            "content_sha256": "d0d906620ef12dbc028aa25c0fe8a255ee7037de8421ccdcb1ef151b3298400e",
+            "filer_cik": "0001729096",
+            "form": "N-PX",
+            "cycle": "2026-06-30",
+            "filed_date": "2026-08-31",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1729096/0001580642-26-005839.txt",
+            "source_sha256": "11eeaa90269c43db4bf9e9ed4074c95a210b1c13ffd653a78b409033dcf707d3"
+          }
+        ],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA1360691010",
+        "held_rows": 24,
+        "exact_pair_occurrences": 241,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 241,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001398344-26-016121",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007",
+          "0001580642-26-005839"
+        ],
+        "held_literal_issuer_labels": [
+          "Canadian Imperial Bank of Commerce"
+        ],
+        "peer_default_cycle_exact_label_rows": 75,
+        "peer_default_cycle_casefold_label_rows": 241,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA1363751027",
+        "held_rows": 70,
+        "exact_pair_occurrences": 181,
+        "all_cycle_ciks": [
+          "0001009003",
+          "0001091439",
+          "0001109957",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001490429",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 181,
+        "default_cycle_ciks": [
+          "0001009003",
+          "0001091439",
+          "0001109957",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001490429",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001009003",
+          "0001091439",
+          "0001109957",
+          "0001131013",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001490429",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001009003-26-000005",
+          "0001172661-26-004001",
+          "0001193125-26-374898",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001398344-26-016121",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007",
+          "0001725950-26-000006",
+          "0001999371-26-018724"
+        ],
+        "held_literal_issuer_labels": [
+          "Canadian National Railway Company"
+        ],
+        "peer_default_cycle_exact_label_rows": 37,
+        "peer_default_cycle_casefold_label_rows": 95,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA1366812024",
+        "held_rows": 4,
+        "exact_pair_occurrences": 35,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 35,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375073",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001438934-26-002540",
+          "0001438934-26-002654",
+          "0001518235-26-000005",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Canadian Tire Corporation, Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 8,
+        "peer_default_cycle_casefold_label_rows": 14,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA16141A1030",
+        "held_rows": 19,
+        "exact_pair_occurrences": 93,
+        "all_cycle_ciks": [
+          "0001095726",
+          "0001131013",
+          "0001323255",
+          "0001515001",
+          "0001563660"
+        ],
+        "default_cycle_pair_occurrences": 93,
+        "default_cycle_ciks": [
+          "0001095726",
+          "0001131013",
+          "0001323255",
+          "0001515001",
+          "0001563660"
+        ],
+        "default_cycle_original_ciks": [
+          "0001095726",
+          "0001131013",
+          "0001323255",
+          "0001515001",
+          "0001563660"
+        ],
+        "default_cycle_amendment_ciks": [],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-374898",
+          "0001213900-26-093401",
+          "0001438934-26-002596",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Chartwell Retirement Residences"
+        ],
+        "peer_default_cycle_exact_label_rows": 39,
+        "peer_default_cycle_casefold_label_rows": 93,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA16890P1036",
+        "held_rows": 32,
+        "exact_pair_occurrences": 48,
+        "all_cycle_ciks": [
+          "0001485894",
+          "0001669626",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 48,
+        "default_cycle_ciks": [
+          "0001485894",
+          "0001669626",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001669626",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001669626-26-000102"
+        ],
+        "held_literal_issuer_labels": [
+          "China Gold International Resources Corp. Ltd."
+        ],
+        "peer_default_cycle_exact_label_rows": 48,
+        "peer_default_cycle_casefold_label_rows": 48,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA2918434077",
+        "held_rows": 1,
+        "exact_pair_occurrences": 23,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 23,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375073",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Empire Company Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 6,
+        "peer_default_cycle_casefold_label_rows": 15,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA2960061091",
+        "held_rows": 14,
+        "exact_pair_occurrences": 50,
+        "all_cycle_ciks": [
+          "0000882443",
+          "0001091439",
+          "0001142062",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001744317"
+        ],
+        "default_cycle_pair_occurrences": 50,
+        "default_cycle_ciks": [
+          "0000882443",
+          "0001091439",
+          "0001142062",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001744317"
+        ],
+        "default_cycle_original_ciks": [
+          "0000882443",
+          "0001142062",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001744317"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001398344-26-016124",
+          "0001438934-26-002540",
+          "0001438934-26-002552",
+          "0001438934-26-002570",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Ero Copper Corp."
+        ],
+        "peer_default_cycle_exact_label_rows": 6,
+        "peer_default_cycle_casefold_label_rows": 23,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA3039011026",
+        "held_rows": 13,
+        "exact_pair_occurrences": 122,
+        "all_cycle_ciks": [
+          "0000882443",
+          "0001091439",
+          "0001485894",
+          "0001729096",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 122,
+        "default_cycle_ciks": [
+          "0000882443",
+          "0001091439",
+          "0001485894",
+          "0001729096",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000882443",
+          "0001091439",
+          "0001729096",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001438934-26-002552",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001580642-26-005839"
+        ],
+        "held_literal_issuer_labels": [
+          "Fairfax Financial Holdings Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 29,
+        "peer_default_cycle_casefold_label_rows": 42,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA31890B1031",
+        "held_rows": 1,
+        "exact_pair_occurrences": 52,
+        "all_cycle_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001563660"
+        ],
+        "default_cycle_pair_occurrences": 52,
+        "default_cycle_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001563660"
+        ],
+        "default_cycle_original_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001362941",
+          "0001563660"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375077",
+          "0001193125-26-375999",
+          "0001193125-26-376631",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "First Capital Real Estate Investment Trust"
+        ],
+        "peer_default_cycle_exact_label_rows": 34,
+        "peer_default_cycle_casefold_label_rows": 51,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA5394811015",
+        "held_rows": 16,
+        "exact_pair_occurrences": 89,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 89,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001323255",
+          "0001362941",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Loblaw Companies Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 28,
+        "peer_default_cycle_casefold_label_rows": 57,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA5592224011",
+        "held_rows": 14,
+        "exact_pair_occurrences": 98,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879",
+          "0001963062"
+        ],
+        "default_cycle_pair_occurrences": 98,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879",
+          "0001963062"
+        ],
+        "default_cycle_original_ciks": [
+          "0001206792",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001725950",
+          "0001744317",
+          "0001882879",
+          "0001963062"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001104659-26-100609",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001214659-26-011234",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007",
+          "0001725950-26-000006"
+        ],
+        "held_literal_issuer_labels": [
+          "Magna International Inc."
+        ],
+        "peer_default_cycle_exact_label_rows": 19,
+        "peer_default_cycle_casefold_label_rows": 71,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA56501R1064",
+        "held_rows": 15,
+        "exact_pair_occurrences": 142,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 142,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001142062",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001398344-26-016124",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Manulife Financial Corporation"
+        ],
+        "peer_default_cycle_exact_label_rows": 27,
+        "peer_default_cycle_casefold_label_rows": 111,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA6837151068",
+        "held_rows": 15,
+        "exact_pair_occurrences": 183,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001535392",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 183,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001535392",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001535392",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001729096",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001172661-26-004011",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007",
+          "0001580642-26-005839"
+        ],
+        "held_literal_issuer_labels": [
+          "Open Text Corporation"
+        ],
+        "peer_default_cycle_exact_label_rows": 26,
+        "peer_default_cycle_casefold_label_rows": 58,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA7669101031",
+        "held_rows": 11,
+        "exact_pair_occurrences": 49,
+        "all_cycle_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001590402"
+        ],
+        "default_cycle_pair_occurrences": 49,
+        "default_cycle_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001590402"
+        ],
+        "default_cycle_original_ciks": [
+          "0001033969",
+          "0001323255",
+          "0001512995",
+          "0001563660",
+          "0001590402"
+        ],
+        "default_cycle_amendment_ciks": [],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-375995",
+          "0001193125-26-375999",
+          "0001438934-26-002540",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "RioCan Real Estate Investment Trust"
+        ],
+        "peer_default_cycle_exact_label_rows": 25,
+        "peer_default_cycle_casefold_label_rows": 49,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA7800871021",
+        "held_rows": 26,
+        "exact_pair_occurrences": 160,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0000791540",
+          "0001009003",
+          "0001091439",
+          "0001206792",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 160,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0000791540",
+          "0001009003",
+          "0001091439",
+          "0001206792",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001485894",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0000791540",
+          "0001009003",
+          "0001206792",
+          "0001314620",
+          "0001323255",
+          "0001362941",
+          "0001512995",
+          "0001518235",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439",
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0000791540-26-000017",
+          "0001009003-26-000005",
+          "0001104659-26-100609",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001193125-26-376631",
+          "0001398344-26-016121",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001518235-26-000005",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Royal Bank of Canada"
+        ],
+        "peer_default_cycle_exact_label_rows": 67,
+        "peer_default_cycle_casefold_label_rows": 153,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA82621K1021",
+        "held_rows": 9,
+        "exact_pair_occurrences": 30,
+        "all_cycle_ciks": [
+          "0001091439",
+          "0001131013",
+          "0001563660"
+        ],
+        "default_cycle_pair_occurrences": 30,
+        "default_cycle_ciks": [
+          "0001091439",
+          "0001131013",
+          "0001563660"
+        ],
+        "default_cycle_original_ciks": [
+          "0001131013",
+          "0001563660"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-374898",
+          "0001438934-26-002654",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "Sienna Senior Living Inc."
+        ],
+        "peer_default_cycle_exact_label_rows": 9,
+        "peer_default_cycle_casefold_label_rows": 9,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA8911605092",
+        "held_rows": 27,
+        "exact_pair_occurrences": 153,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001131013",
+          "0001206792",
+          "0001314620",
+          "0001362941",
+          "0001372130",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 153,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001091439",
+          "0001131013",
+          "0001206792",
+          "0001314620",
+          "0001362941",
+          "0001372130",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0001009003",
+          "0001131013",
+          "0001206792",
+          "0001314620",
+          "0001362941",
+          "0001372130",
+          "0001512995",
+          "0001549547",
+          "0001563660",
+          "0001657968",
+          "0001744317",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0001009003-26-000005",
+          "0001104659-26-100609",
+          "0001172661-26-004327",
+          "0001193125-26-374898",
+          "0001193125-26-375073",
+          "0001193125-26-375075",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001398344-26-016121",
+          "0001438934-26-002540",
+          "0001438934-26-002570",
+          "0001438934-26-002654",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "The Toronto-Dominion Bank"
+        ],
+        "peer_default_cycle_exact_label_rows": 58,
+        "peer_default_cycle_casefold_label_rows": 64,
+        "conflicts": [
+          {
+            "accession": "0001518235-26-000005",
+            "ordinal": 49,
+            "reported_isin": "CA8911605092",
+            "reported_cusip": "802912105",
+            "issuer": "THE TORONTO-DOMINION BANK",
+            "content_sha256": "a4dc8759e13f833077da5c972b9aff625ecc5dffc235307d1cf16b4f62b864af",
+            "filer_cik": "0001518235",
+            "form": "N-PX",
+            "cycle": "2026-06-30",
+            "filed_date": "2026-08-31",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1518235/0001518235-26-000005.txt",
+            "source_sha256": "135aaa2a1e43c5ab91783b8c1399a806068dff128c589840535a8aba9c0ef599"
+          }
+        ],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "CA9611485090",
+        "held_rows": 8,
+        "exact_pair_occurrences": 62,
+        "all_cycle_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_pair_occurrences": 62,
+        "default_cycle_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_original_ciks": [
+          "0000009015",
+          "0001091439",
+          "0001323255",
+          "0001362941",
+          "0001563660",
+          "0001657968",
+          "0001882879"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0001091439"
+        ],
+        "default_cycle_amendment_only_ciks": [],
+        "default_cycle_original_and_amendment_ciks": [
+          "0001091439"
+        ],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0000009015-26-000021",
+          "0001193125-26-375073",
+          "0001193125-26-375077",
+          "0001193125-26-375334",
+          "0001438934-26-002621",
+          "0001438934-26-002654",
+          "0001493152-26-040782",
+          "0001563660-26-000007"
+        ],
+        "held_literal_issuer_labels": [
+          "George Weston Limited"
+        ],
+        "peer_default_cycle_exact_label_rows": 14,
+        "peer_default_cycle_casefold_label_rows": 46,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      },
+      {
+        "isin": "US63253R2013",
+        "held_rows": 13,
+        "exact_pair_occurrences": 37,
+        "all_cycle_ciks": [
+          "0000029440",
+          "0001109957",
+          "0001485894"
+        ],
+        "default_cycle_pair_occurrences": 37,
+        "default_cycle_ciks": [
+          "0000029440",
+          "0001109957",
+          "0001485894"
+        ],
+        "default_cycle_original_ciks": [
+          "0001109957"
+        ],
+        "default_cycle_amendment_ciks": [
+          "0000029440",
+          "0001485894"
+        ],
+        "default_cycle_amendment_only_ciks": [
+          "0000029440",
+          "0001485894"
+        ],
+        "default_cycle_original_and_amendment_ciks": [],
+        "other_cycle_ciks": [],
+        "default_cycle_literal_pair_accessions": [
+          "0001193125-26-364636",
+          "0001193125-26-376631",
+          "0001999371-26-018724"
+        ],
+        "held_literal_issuer_labels": [
+          "National Atomic Company Kazatomprom JSC"
+        ],
+        "peer_default_cycle_exact_label_rows": 4,
+        "peer_default_cycle_casefold_label_rows": 22,
+        "conflicts": [],
+        "canonical_security_id": null,
+        "annual_admission": false
+      }
+    ],
+    "held_direction": 41,
+    "canonical_admissions": 0,
+    "annual_admissions": 0
+  }
+}
