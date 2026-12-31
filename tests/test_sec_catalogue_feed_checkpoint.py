@@ -111,5 +111,52 @@ class CatalogueFeedCheckpointTests(unittest.TestCase):
 
 
 
+
+    def test_npx_atom_literal_date_and_provisional_fallback(self):
+        def parse(summary, form='N-PX/A'):
+            atom = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
+                    '<id>0000000003-26-000002</id><title>' + form + ' - Test</title>'
+                    '<category term="' + form + '"/>'
+                    '<updated>2027-01-02T15:00:00Z</updated>'
+                    '<link href="https://www.sec.gov/Archives/edgar/data/3/000000000326000002/index.html"/>'
+                    '<summary>' + summary + '</summary></entry></feed>')
+            return history.parse_current_feed(atom.encode())[0]
+        row = parse('Filed: 2026-12-31')
+        self.assertEqual(row['filing_date'], '2026-12-31')
+        self.assertEqual(row['filing_date_source'], 'atom_summary_filed')
+        self.assertFalse(row['filing_date_provisional'])
+        self.assertEqual(row['atom_updated'], '2027-01-02T15:00:00Z')
+        for summary in ('No filed date', 'Filed: 2026-02-30',
+                        'Filed: 2026-12-31 Filed: 2027-01-01',
+                        'Filed: 2026-12-31 Filed: unknown'):
+            with self.subTest(summary=summary):
+                provisional = parse(summary)
+                self.assertEqual(provisional['filing_date'], '2027-01-02')
+                self.assertTrue(provisional['filing_date_provisional'])
+                self.assertEqual(provisional['filing_date_source'], 'atom_fallback_unverified')
+        unrelated = parse('Filed: 2026-12-31', '13F-HR')
+        self.assertEqual(unrelated['filing_date'], '2027-01-02')
+        self.assertNotIn('filing_date_provisional', unrelated)
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            q4 = root / 'history/catalogue/2026Q4.json.gz'
+            q1 = root / 'history/catalogue/2027Q1.json.gz'
+            for path in (q4, q1):
+                history.save(path, [])
+                history.save(path.with_name(path.name.replace('.json.gz', '.meta.json')),
+                             {'fetched_date': '2027-01-02', 'filings': 0})
+            with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), \
+                 mock.patch.object(history, 'current_feed_rows', side_effect=[[row], []]):
+                rows, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                self.assertEqual(errors, [])
+                self.assertEqual(rows, [row])
+                self.assertEqual(history.load(q4, []), [row])
+                self.assertEqual(history.load(q1, []), [])
+                before = (q4.read_bytes(), q1.read_bytes())
+                self.assertEqual(history.catalogue(root, '2026-10-01',
+                    dt.date(2027, 1, 2)), ([row], []))
+                self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
+
+
 if __name__ == '__main__':
     unittest.main()
