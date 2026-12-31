@@ -86,7 +86,7 @@ function readClocks(path, rows) {
   for (const row of rows) {
     const c = clocks.get(key(row));
     check(c && c.reporter_id === row[2] && c.security_id === row[0] && c.filing_date === row[8] &&
-          c.position_first_public_filed_on === row[8] && c.position_latest_public_update_on === row[8],
+          c.position_first_public_filed_on === row[8] && c.position_latest_public_update_on === null,
           "clock mismatch");
   }
   return clocks;
