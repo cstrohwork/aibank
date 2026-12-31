@@ -1,0 +1,2044 @@
+{
+  "date_et": "2026-12-31 18:19",
+  "purpose": "direct ISIN-only diagnostic projection; never infer effective amendment or identity",
+  "source_main": "e0b5a03b33b1d3424e910cf8c3793f46b9264db7",
+  "registry": "71c4c91ab4f00f6273d3840ee4b98afdde30f6ce",
+  "workflow_commit": "0a27edabcb9792ee03daec626faa1a8c0b327d8e",
+  "run_id": 53054297617,
+  "job_id": 164283843577,
+  "job_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retrieve exact branch script and immutable retained verifier modules",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Replay exact source family with strictly direct-ISIN-only projection; no production or shared writes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain physical SQLite and lineage manifest",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Read back persisted artifact separately",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Replay exact SQLite rows and verify artifact bytes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 18366124401,
+    "zip_bytes": 20314580,
+    "zip_sha256": "4cc7f589fdb0a0d0e9d3bbffd73819cedf8db187319fef278a49efd8d93b66d6",
+    "actual_local_download": true,
+    "actual_local_integrity": true
+  },
+  "prior_artifact": {
+    "id": 18366726306,
+    "zip_sha256": "e5e4ec9c80ae829d65a108a67155efe0c0315047e01df7241f0978c172a522f7",
+    "exact_full_ordinal_match_count": 358141
+  },
+  "manifest": {
+    "report.json": {
+      "bytes": 51407,
+      "sha256": "f7df5fb1d7c9a4812dd40dc9cbecd27b4f6aaff6a42b35598ae64c66ad17bb9d"
+    },
+    "review.sqlite": {
+      "bytes": 54812672,
+      "sha256": "1632f82935be6666a6a86948200051b3911405c0e3d2ecc95c2e102d1d3673a5"
+    }
+  },
+  "manifest_sha256": "6108f6750a6595942898a6686e159c3b3efb80eff49abf349f4d62e9373ca2ea",
+  "zip_sha256": "4cc7f589fdb0a0d0e9d3bbffd73819cedf8db187319fef278a49efd8d93b66d6",
+  "sql_counts": {
+    "ballots": 358141,
+    "disposition": {
+      "exact_literal_pair": 520,
+      "partial_literal": 520
+    },
+    "observations": 1040,
+    "sources": 5,
+    "target_by_accession": [
+      [
+        "0001193125-26-372439",
+        "partial_literal",
+        4
+      ],
+      [
+        "0001193125-26-372440",
+        "partial_literal",
+        26
+      ],
+      [
+        "0001193125-26-376630",
+        "exact_literal_pair",
+        26
+      ],
+      [
+        "0001193125-26-376631",
+        "exact_literal_pair",
+        4
+      ]
+    ]
+  },
+  "archive": {
+    "all_metadata": 202971,
+    "bytes": 18171005,
+    "git_blob": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+    "npx": {
+      "metadata_records": 12281,
+      "source_pinned": 12281
+    },
+    "sha256": "7999aa51f47c640db0bed6a4b43c1a29461950efcf00d5137ccaca45213f66b0"
+  },
+  "assets": {
+    "sec-1c779a733d4d5f34f030929c.tar": {
+      "bytes": 92160000,
+      "id": 741821982,
+      "manifest_rows": 812,
+      "manifest_sha256": "e80197565f8859cf4b7749ef9e671db0adc8eb3118968885455bf84ab70bb6dc",
+      "sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130"
+    },
+    "sec-2d56f121013de44f0ab16b42.tar": {
+      "bytes": 100710400,
+      "id": 741912256,
+      "manifest_rows": 744,
+      "manifest_sha256": "a0278e7c20cf4889b17cd679ed296704d4697a72c15de3dd6b111e71dd627146",
+      "sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763"
+    }
+  },
+  "sources": {
+    "0001193125-26-372438": {
+      "current_archive_row_sha256": "245f904c1d598ddfe72f201b5045df68a40676131b0820b9dac87eaeab0da1d1",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260828091549"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "0c5de479894afa252325831b872392745d118714c0e8a1d359f57227f086e30b",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND NOTICE REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": true,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND NOTICE REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-372438"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0001485894"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX"
+          ],
+          "FILED AS OF DATE": [
+            "20260828"
+          ]
+        },
+        "literal_cover_series": [
+          "S000054790",
+          "S000054802",
+          "S000060180",
+          "S000063268",
+          "S000063269",
+          "S000063667",
+          "S000063668",
+          "S000071090",
+          "S000074053",
+          "S000079672",
+          "S000079673",
+          "S000079674",
+          "S000079813",
+          "S000079814",
+          "S000079815",
+          "S000081828",
+          "S000090417",
+          "S000095264",
+          "S000101300",
+          "S000101503",
+          "S000101504"
+        ],
+        "literal_filed_date": "2026-08-28",
+        "literal_header_series": [],
+        "member_gzip_sha256": "c42e734435ef21ca12159beb63b2f8d7891fb8ea0808d4902275b56b2110d4ac",
+        "raw_bytes": 19899,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "eed836199258b4c12962fd4470669a6bcee3ef8bb1e0791c4e4b5e1c7f88d9d8",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-372438",
+        "asset": "sec-2d56f121013de44f0ab16b42.tar",
+        "cik": "0001485894",
+        "filed": "2026-08-28",
+        "form": "N-PX",
+        "member": "history/raw/2026/0001485894/0001193125-26-372438.txt.gz",
+        "raw_bytes": 19899,
+        "raw_sha256": "eed836199258b4c12962fd4470669a6bcee3ef8bb1e0791c4e4b5e1c7f88d9d8",
+        "source": "https://www.sec.gov/Archives/edgar/data/1485894/0001193125-26-372438.txt"
+      },
+      "source_proposals": 0,
+      "target_observation_counts": {}
+    },
+    "0001193125-26-372439": {
+      "current_archive_row_sha256": "fa35e3a966d76fd8d91b124f408be020abf14c82951623a633ced92b27776fb1",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260828091627"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "b8f6c916786bf33858c11be44559032b8e10736ab7cb7f867c36deab4f9b6073",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-372439"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0001485894"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX"
+          ],
+          "FILED AS OF DATE": [
+            "20260828"
+          ]
+        },
+        "literal_cover_series": [
+          "S000074054",
+          "S000074055",
+          "S000074056",
+          "S000076132",
+          "S000077070",
+          "S000079611",
+          "S000079652",
+          "S000079746",
+          "S000079812",
+          "S000080528",
+          "S000080536",
+          "S000081237",
+          "S000081238",
+          "S000081816",
+          "S000083982",
+          "S000085903",
+          "S000086049",
+          "S000086050",
+          "S000086051",
+          "S000088766",
+          "S000090211",
+          "S000090403",
+          "S000090418",
+          "S000090419",
+          "S000092483",
+          "S000096932",
+          "S000101737",
+          "S000101738"
+        ],
+        "literal_filed_date": "2026-08-28",
+        "literal_header_series": [],
+        "member_gzip_sha256": "e056b6bf83136d1b77a39451197eaf4e1b056b19a189b0a2794744de41e9190f",
+        "raw_bytes": 66898647,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "4dd3ff353f4267aa057691b61a3bef67690e46d32d58978540bc621751a2ec15",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-372439",
+        "asset": "sec-2d56f121013de44f0ab16b42.tar",
+        "cik": "0001485894",
+        "filed": "2026-08-28",
+        "form": "N-PX",
+        "member": "history/raw/2026/0001485894/0001193125-26-372439.txt.gz",
+        "raw_bytes": 66898647,
+        "raw_sha256": "4dd3ff353f4267aa057691b61a3bef67690e46d32d58978540bc621751a2ec15",
+        "source": "https://www.sec.gov/Archives/edgar/data/1485894/0001193125-26-372439.txt"
+      },
+      "source_proposals": 79306,
+      "target_observation_counts": {
+        "CA0084741085|partial_literal": 13,
+        "CA05534B7604|partial_literal": 16,
+        "CA0641491075|partial_literal": 48,
+        "CA06849F1080|partial_literal": 22,
+        "CA1360691010|partial_literal": 24,
+        "CA1366812024|partial_literal": 4,
+        "CA16890P1036|partial_literal": 16,
+        "CA3039011026|partial_literal": 13,
+        "CA31890B1031|partial_literal": 16,
+        "CA5592224011|partial_literal": 14,
+        "CA56501R1064|partial_literal": 15,
+        "CA7800871021|partial_literal": 26,
+        "US63253R2013|partial_literal": 4
+      }
+    },
+    "0001193125-26-372440": {
+      "current_archive_row_sha256": "b09160624b7c71ce8ad0a6c375765e20eb018c8a6889038f094e82820118494b",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260828091648"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "646888d59b177db7563226f9164be468edf9f8329483d605ce0ebb2dacc91e79",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-372440"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0001485894"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX"
+          ],
+          "FILED AS OF DATE": [
+            "20260828"
+          ]
+        },
+        "literal_cover_series": [
+          "S000045406",
+          "S000045407",
+          "S000046874",
+          "S000053745",
+          "S000054488",
+          "S000055014",
+          "S000059313",
+          "S000059314",
+          "S000059315",
+          "S000061992",
+          "S000061993",
+          "S000061994",
+          "S000061995",
+          "S000061996",
+          "S000063265",
+          "S000064872",
+          "S000067203",
+          "S000068165",
+          "S000068402",
+          "S000068407",
+          "S000069185",
+          "S000069191",
+          "S000071185",
+          "S000072931",
+          "S000072932",
+          "S000073853",
+          "S000088770",
+          "S000092100"
+        ],
+        "literal_filed_date": "2026-08-28",
+        "literal_header_series": [],
+        "member_gzip_sha256": "63ef58ded51e4e5d2330ffeb9e702c2245978c527875bd46cc5cbba0e4863853",
+        "raw_bytes": 83993608,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "61b7ffba361bbe77a76c9a868352f092e7a157f392b8fd0a1fd6c7ee20c25c6c",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-372440",
+        "asset": "sec-2d56f121013de44f0ab16b42.tar",
+        "cik": "0001485894",
+        "filed": "2026-08-28",
+        "form": "N-PX",
+        "member": "history/raw/2026/0001485894/0001193125-26-372440.txt.gz",
+        "raw_bytes": 83993608,
+        "raw_sha256": "61b7ffba361bbe77a76c9a868352f092e7a157f392b8fd0a1fd6c7ee20c25c6c",
+        "source": "https://www.sec.gov/Archives/edgar/data/1485894/0001193125-26-372440.txt"
+      },
+      "source_proposals": 99760,
+      "target_observation_counts": {
+        "CA0084741085|partial_literal": 13,
+        "CA05534B7604|partial_literal": 16,
+        "CA0636711016|partial_literal": 24,
+        "CA0641491075|partial_literal": 24,
+        "CA06849F1080|partial_literal": 11,
+        "CA1360691010|partial_literal": 24,
+        "CA1363751027|partial_literal": 14,
+        "CA1366812024|partial_literal": 4,
+        "CA3039011026|partial_literal": 12,
+        "CA5394811015|partial_literal": 16,
+        "CA5592224011|partial_literal": 14,
+        "CA56501R1064|partial_literal": 15,
+        "CA6837151068|partial_literal": 15,
+        "CA7800871021|partial_literal": 26,
+        "CA8911605092|partial_literal": 27,
+        "CA9611485090|partial_literal": 8,
+        "US63253R2013|partial_literal": 26
+      }
+    },
+    "0001193125-26-376630": {
+      "current_archive_row_sha256": "7919d788a71026ad2f82a1f30f197074c4d3159e1ef05467a629343b3b633243",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260831155110"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "e751b264f08be7806d5fcfed93068e9bb0bf37c6cd44d3e6a039387fe33c0191",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [
+              "1"
+            ],
+            "amendment_type": [
+              "RESTATEMENT"
+            ],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [
+              "Y"
+            ],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX/A"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-376630"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0001485894"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX/A"
+          ],
+          "FILED AS OF DATE": [
+            "20260831"
+          ]
+        },
+        "literal_cover_series": [
+          "S000045406",
+          "S000045407",
+          "S000046874",
+          "S000053745",
+          "S000054488",
+          "S000055014",
+          "S000059313",
+          "S000059314",
+          "S000059315",
+          "S000061992",
+          "S000061993",
+          "S000061994",
+          "S000061995",
+          "S000061996",
+          "S000063265",
+          "S000064872",
+          "S000067203",
+          "S000068165",
+          "S000068402",
+          "S000068407",
+          "S000069185",
+          "S000069191",
+          "S000071185",
+          "S000072931",
+          "S000072932",
+          "S000073853",
+          "S000088770",
+          "S000092100"
+        ],
+        "literal_filed_date": "2026-08-31",
+        "literal_header_series": [],
+        "member_gzip_sha256": "3f0ecf99deea8aa8ec7ec85e5286314ce595bd7d87d7919272cfcf4ef9563504",
+        "raw_bytes": 92198443,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "eee9bf85104204bdc9747fff4021dddf3a44b09c4affb9f38a159b74ac0ec3ca",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-376630",
+        "asset": "sec-1c779a733d4d5f34f030929c.tar",
+        "cik": "0001485894",
+        "filed": "2026-08-31",
+        "form": "N-PX/A",
+        "member": "history/raw/2026/0001485894/0001193125-26-376630.txt.gz",
+        "raw_bytes": 92198443,
+        "raw_sha256": "eee9bf85104204bdc9747fff4021dddf3a44b09c4affb9f38a159b74ac0ec3ca",
+        "source": "https://www.sec.gov/Archives/edgar/data/1485894/0001193125-26-376630.txt"
+      },
+      "source_proposals": 99760,
+      "target_observation_counts": {
+        "CA0084741085|exact_literal_pair": 13,
+        "CA05534B7604|exact_literal_pair": 16,
+        "CA0636711016|exact_literal_pair": 24,
+        "CA0641491075|exact_literal_pair": 24,
+        "CA06849F1080|exact_literal_pair": 11,
+        "CA1360691010|exact_literal_pair": 24,
+        "CA1363751027|exact_literal_pair": 14,
+        "CA1366812024|exact_literal_pair": 4,
+        "CA3039011026|exact_literal_pair": 12,
+        "CA5394811015|exact_literal_pair": 16,
+        "CA5592224011|exact_literal_pair": 14,
+        "CA56501R1064|exact_literal_pair": 15,
+        "CA6837151068|exact_literal_pair": 15,
+        "CA7800871021|exact_literal_pair": 26,
+        "CA8911605092|exact_literal_pair": 27,
+        "CA9611485090|exact_literal_pair": 8,
+        "US63253R2013|exact_literal_pair": 26
+      }
+    },
+    "0001193125-26-376631": {
+      "current_archive_row_sha256": "28145da7d5932946bf7af6d4d4702e98312f699d7ff9565ecd243aa4dd7a0c51",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260831155109"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "f7f2f308f1ef20a6449b45b9ecdb8f42394e7d8b3ec3c88006845491ef865b03",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [
+              "1"
+            ],
+            "amendment_type": [
+              "RESTATEMENT"
+            ],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [
+              "Y"
+            ],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX/A"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-376631"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0001485894"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX/A"
+          ],
+          "FILED AS OF DATE": [
+            "20260831"
+          ]
+        },
+        "literal_cover_series": [
+          "S000074054",
+          "S000074055",
+          "S000074056",
+          "S000076132",
+          "S000077070",
+          "S000079611",
+          "S000079652",
+          "S000079746",
+          "S000079812",
+          "S000080528",
+          "S000080536",
+          "S000081237",
+          "S000081238",
+          "S000081816",
+          "S000083982",
+          "S000085903",
+          "S000086049",
+          "S000086050",
+          "S000086051",
+          "S000088766",
+          "S000090211",
+          "S000090403",
+          "S000090418",
+          "S000090419",
+          "S000092483",
+          "S000096932",
+          "S000101737",
+          "S000101738"
+        ],
+        "literal_filed_date": "2026-08-31",
+        "literal_header_series": [],
+        "member_gzip_sha256": "0df7cdf63354946e732faa381ff3f80d342c3415dd121d70e5b57a6e002d4d6d",
+        "raw_bytes": 73436035,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "7a2fa000da8d633d97a1bf33dcba6a681d85f09b40357ee8387bd3e67e89a503",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-376631",
+        "asset": "sec-1c779a733d4d5f34f030929c.tar",
+        "cik": "0001485894",
+        "filed": "2026-08-31",
+        "form": "N-PX/A",
+        "member": "history/raw/2026/0001485894/0001193125-26-376631.txt.gz",
+        "raw_bytes": 73436035,
+        "raw_sha256": "7a2fa000da8d633d97a1bf33dcba6a681d85f09b40357ee8387bd3e67e89a503",
+        "source": "https://www.sec.gov/Archives/edgar/data/1485894/0001193125-26-376631.txt"
+      },
+      "source_proposals": 79315,
+      "target_observation_counts": {
+        "CA0084741085|exact_literal_pair": 13,
+        "CA05534B7604|exact_literal_pair": 16,
+        "CA0641491075|exact_literal_pair": 48,
+        "CA06849F1080|exact_literal_pair": 22,
+        "CA1360691010|exact_literal_pair": 24,
+        "CA1366812024|exact_literal_pair": 4,
+        "CA16890P1036|exact_literal_pair": 16,
+        "CA3039011026|exact_literal_pair": 13,
+        "CA31890B1031|exact_literal_pair": 16,
+        "CA5592224011|exact_literal_pair": 14,
+        "CA56501R1064|exact_literal_pair": 15,
+        "CA7800871021|exact_literal_pair": 26,
+        "US63253R2013|exact_literal_pair": 4
+      }
+    }
+  },
+  "family_comparison": {
+    "accessions": {
+      "0001193125-26-372438": {
+        "ballot_multiset_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cover": {
+          "cover_xml_sha256": "0c5de479894afa252325831b872392745d118714c0e8a1d359f57227f086e30b",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND NOTICE REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": true,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND NOTICE REPORT",
+          "state": "metadata_exact"
+        },
+        "form": "N-PX",
+        "literal_vote_series_counts": {},
+        "proposal_count": 0
+      },
+      "0001193125-26-372439": {
+        "ballot_multiset_sha256": "ccf44aa2257b2415d948f3c6af6b1606bc5547a5c5c047e878090d94e8325968",
+        "cover": {
+          "cover_xml_sha256": "b8f6c916786bf33858c11be44559032b8e10736ab7cb7f867c36deab4f9b6073",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "form": "N-PX",
+        "literal_vote_series_counts": {
+          "[\"S000074054\"]": 3834,
+          "[\"S000074055\"]": 6286,
+          "[\"S000074056\"]": 401,
+          "[\"S000076132\"]": 1260,
+          "[\"S000077070\"]": 1416,
+          "[\"S000079611\"]": 18723,
+          "[\"S000079652\"]": 1020,
+          "[\"S000079746\"]": 1206,
+          "[\"S000079812\"]": 576,
+          "[\"S000080528\"]": 696,
+          "[\"S000080536\"]": 681,
+          "[\"S000081237\"]": 1200,
+          "[\"S000081238\"]": 6061,
+          "[\"S000081816\"]": 2573,
+          "[\"S000083982\"]": 2059,
+          "[\"S000085903\"]": 1407,
+          "[\"S000086049\"]": 1549,
+          "[\"S000086050\"]": 2119,
+          "[\"S000086051\"]": 2148,
+          "[\"S000088766\"]": 8171,
+          "[\"S000090211\"]": 1314,
+          "[\"S000090403\"]": 3291,
+          "[\"S000090418\"]": 1814,
+          "[\"S000090419\"]": 5282,
+          "[\"S000092483\"]": 1642,
+          "[\"S000096932\"]": 1352,
+          "[\"S000101737\"]": 683,
+          "[\"S000101738\"]": 542
+        },
+        "proposal_count": 79306
+      },
+      "0001193125-26-372440": {
+        "ballot_multiset_sha256": "9877c784463dc3546f7ffbc8a0b140df3d3561664e6d7eb2d0d23f1da3123b5c",
+        "cover": {
+          "cover_xml_sha256": "646888d59b177db7563226f9164be468edf9f8329483d605ce0ebb2dacc91e79",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [],
+            "amendment_type": [],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "form": "N-PX",
+        "literal_vote_series_counts": {
+          "[\"S000045406\"]": 6972,
+          "[\"S000045407\"]": 8783,
+          "[\"S000046874\"]": 4624,
+          "[\"S000053745\"]": 4044,
+          "[\"S000054488\"]": 42,
+          "[\"S000055014\"]": 4913,
+          "[\"S000059313\"]": 3084,
+          "[\"S000059314\"]": 4747,
+          "[\"S000059315\"]": 3420,
+          "[\"S000061992\"]": 1089,
+          "[\"S000061993\"]": 814,
+          "[\"S000061994\"]": 9164,
+          "[\"S000061995\"]": 2288,
+          "[\"S000061996\"]": 1083,
+          "[\"S000063265\"]": 10,
+          "[\"S000064872\"]": 6462,
+          "[\"S000067203\"]": 12398,
+          "[\"S000068165\"]": 5564,
+          "[\"S000068402\"]": 1582,
+          "[\"S000068407\"]": 1484,
+          "[\"S000069185\"]": 6456,
+          "[\"S000069191\"]": 468,
+          "[\"S000071185\"]": 7808,
+          "[\"S000072931\"]": 2334,
+          "[\"S000072932\"]": 12,
+          "[\"S000073853\"]": 76,
+          "[\"S000088770\"]": 4,
+          "[\"S000092100\"]": 35
+        },
+        "proposal_count": 99760
+      },
+      "0001193125-26-376630": {
+        "ballot_multiset_sha256": "b6e2f184c54f7e1feb81d28f18eb2e6ad43a3b02bcf05c9301c0191b51408ada",
+        "cover": {
+          "cover_xml_sha256": "e751b264f08be7806d5fcfed93068e9bb0bf37c6cd44d3e6a039387fe33c0191",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [
+              "1"
+            ],
+            "amendment_type": [
+              "RESTATEMENT"
+            ],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [
+              "Y"
+            ],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX/A"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "form": "N-PX/A",
+        "literal_vote_series_counts": {
+          "[\"S000045406\"]": 6972,
+          "[\"S000045407\"]": 8783,
+          "[\"S000046874\"]": 4624,
+          "[\"S000053745\"]": 4044,
+          "[\"S000054488\"]": 42,
+          "[\"S000055014\"]": 4913,
+          "[\"S000059313\"]": 3084,
+          "[\"S000059314\"]": 4747,
+          "[\"S000059315\"]": 3420,
+          "[\"S000061992\"]": 1089,
+          "[\"S000061993\"]": 814,
+          "[\"S000061994\"]": 9164,
+          "[\"S000061995\"]": 2288,
+          "[\"S000061996\"]": 1083,
+          "[\"S000063265\"]": 10,
+          "[\"S000064872\"]": 6462,
+          "[\"S000067203\"]": 12398,
+          "[\"S000068165\"]": 5564,
+          "[\"S000068402\"]": 1582,
+          "[\"S000068407\"]": 1484,
+          "[\"S000069185\"]": 6456,
+          "[\"S000069191\"]": 468,
+          "[\"S000071185\"]": 7808,
+          "[\"S000072931\"]": 2334,
+          "[\"S000072932\"]": 12,
+          "[\"S000073853\"]": 76,
+          "[\"S000088770\"]": 4,
+          "[\"S000092100\"]": 35
+        },
+        "proposal_count": 99760
+      },
+      "0001193125-26-376631": {
+        "ballot_multiset_sha256": "942b7fd7a424a3b35e6985948300874f3e0bc0eec1e2088426d4e316f9a0e36f",
+        "cover": {
+          "cover_xml_sha256": "f7f2f308f1ef20a6449b45b9ecdb8f42394e7d8b3ec3c88006845491ef865b03",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [
+              "1"
+            ],
+            "amendment_type": [
+              "RESTATEMENT"
+            ],
+            "cik": [
+              "0001485894"
+            ],
+            "is_amendment": [
+              "Y"
+            ],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX/A"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "form": "N-PX/A",
+        "literal_vote_series_counts": {
+          "[\"S000074054\"]": 3834,
+          "[\"S000074055\"]": 6286,
+          "[\"S000074056\"]": 401,
+          "[\"S000076132\"]": 1260,
+          "[\"S000077070\"]": 1416,
+          "[\"S000079611\"]": 18732,
+          "[\"S000079652\"]": 1020,
+          "[\"S000079746\"]": 1206,
+          "[\"S000079812\"]": 576,
+          "[\"S000080528\"]": 696,
+          "[\"S000080536\"]": 681,
+          "[\"S000081237\"]": 1200,
+          "[\"S000081238\"]": 6061,
+          "[\"S000081816\"]": 2573,
+          "[\"S000083982\"]": 2059,
+          "[\"S000085903\"]": 1407,
+          "[\"S000086049\"]": 1549,
+          "[\"S000086050\"]": 2119,
+          "[\"S000086051\"]": 2148,
+          "[\"S000088766\"]": 8171,
+          "[\"S000090211\"]": 1314,
+          "[\"S000090403\"]": 3291,
+          "[\"S000090418\"]": 1814,
+          "[\"S000090419\"]": 5282,
+          "[\"S000092483\"]": 1642,
+          "[\"S000096932\"]": 1352,
+          "[\"S000101737\"]": 683,
+          "[\"S000101738\"]": 542
+        },
+        "proposal_count": 79315
+      }
+    },
+    "comparisons": [
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372438",
+        "left_form": "N-PX",
+        "left_only": 0,
+        "left_rows": 0,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-372439",
+        "right_form": "N-PX",
+        "right_only": 79306,
+        "right_rows": 79306
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372438",
+        "left_form": "N-PX",
+        "left_only": 0,
+        "left_rows": 0,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-372440",
+        "right_form": "N-PX",
+        "right_only": 99760,
+        "right_rows": 99760
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372438",
+        "left_form": "N-PX",
+        "left_only": 0,
+        "left_rows": 0,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-376630",
+        "right_form": "N-PX/A",
+        "right_only": 99760,
+        "right_rows": 99760
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372438",
+        "left_form": "N-PX",
+        "left_only": 0,
+        "left_rows": 0,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-376631",
+        "right_form": "N-PX/A",
+        "right_only": 79315,
+        "right_rows": 79315
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372439",
+        "left_form": "N-PX",
+        "left_only": 79306,
+        "left_rows": 79306,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-372440",
+        "right_form": "N-PX",
+        "right_only": 99760,
+        "right_rows": 99760
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372439",
+        "left_form": "N-PX",
+        "left_only": 79306,
+        "left_rows": 79306,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-376630",
+        "right_form": "N-PX/A",
+        "right_only": 99760,
+        "right_rows": 99760
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372439",
+        "left_form": "N-PX",
+        "left_only": 79306,
+        "left_rows": 79306,
+        "literal_vote_series_intersection": [
+          "S000074054",
+          "S000074055",
+          "S000074056",
+          "S000076132",
+          "S000077070",
+          "S000079611",
+          "S000079652",
+          "S000079746",
+          "S000079812",
+          "S000080528",
+          "S000080536",
+          "S000081237",
+          "S000081238",
+          "S000081816",
+          "S000083982",
+          "S000085903",
+          "S000086049",
+          "S000086050",
+          "S000086051",
+          "S000088766",
+          "S000090211",
+          "S000090403",
+          "S000090418",
+          "S000090419",
+          "S000092483",
+          "S000096932",
+          "S000101737",
+          "S000101738"
+        ],
+        "right": "0001193125-26-376631",
+        "right_form": "N-PX/A",
+        "right_only": 79315,
+        "right_rows": 79315
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372440",
+        "left_form": "N-PX",
+        "left_only": 99760,
+        "left_rows": 99760,
+        "literal_vote_series_intersection": [
+          "S000045406",
+          "S000045407",
+          "S000046874",
+          "S000053745",
+          "S000054488",
+          "S000055014",
+          "S000059313",
+          "S000059314",
+          "S000059315",
+          "S000061992",
+          "S000061993",
+          "S000061994",
+          "S000061995",
+          "S000061996",
+          "S000063265",
+          "S000064872",
+          "S000067203",
+          "S000068165",
+          "S000068402",
+          "S000068407",
+          "S000069185",
+          "S000069191",
+          "S000071185",
+          "S000072931",
+          "S000072932",
+          "S000073853",
+          "S000088770",
+          "S000092100"
+        ],
+        "right": "0001193125-26-376630",
+        "right_form": "N-PX/A",
+        "right_only": 99760,
+        "right_rows": 99760
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-372440",
+        "left_form": "N-PX",
+        "left_only": 99760,
+        "left_rows": 99760,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-376631",
+        "right_form": "N-PX/A",
+        "right_only": 79315,
+        "right_rows": 79315
+      },
+      {
+        "effective_amendment_admission": false,
+        "exact_content_series_manager_overlap": 0,
+        "left": "0001193125-26-376630",
+        "left_form": "N-PX/A",
+        "left_only": 99760,
+        "left_rows": 99760,
+        "literal_vote_series_intersection": [],
+        "right": "0001193125-26-376631",
+        "right_form": "N-PX/A",
+        "right_only": 79315,
+        "right_rows": 79315
+      }
+    ],
+    "effective_admission": false
+  },
+  "target_rows": [
+    [
+      "0001193125-26-372439",
+      47815,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "d64768214c196603ca8ca89011d29ecef8f2203c02964414850ba997ff128cd8"
+    ],
+    [
+      "0001193125-26-372439",
+      47816,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "af5c44b0bc93acc98e13de91e44576a9bcc5e1b94f8d673f564b969c2acf820c"
+    ],
+    [
+      "0001193125-26-372439",
+      47817,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "8fb0fc1df10286485c59248fd3cda43877d64718c31f04863eaa53a1db309371"
+    ],
+    [
+      "0001193125-26-372439",
+      47818,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "c22cd4515df6c9bc26409e51917383be059e15217ed3edaead086667b15e2733"
+    ],
+    [
+      "0001193125-26-372440",
+      82285,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "b313db91c3c81f788ee98a26ce0b9f7cfa3de5d20a512915b0cdecaf583a597f"
+    ],
+    [
+      "0001193125-26-372440",
+      82286,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "fe178e8784da0d8f0a1226bfedeca300491395d29572b34517202ef50da8ad0f"
+    ],
+    [
+      "0001193125-26-372440",
+      82287,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "2c05299989f00b2155f388e77785b2ec0e658e0fc9f7e1c70c051273ee97293e"
+    ],
+    [
+      "0001193125-26-372440",
+      82288,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "6553b66b840a57596dd29284c54f6e688056d6beda7e8e146117c2c5656caaac"
+    ],
+    [
+      "0001193125-26-372440",
+      82289,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "d1370bdd05d316d1b67ceb3d24eb1b8e47cda5d996119f11ffd76d08722ccdf9"
+    ],
+    [
+      "0001193125-26-372440",
+      82290,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "fe0110b6d0f18114c5029a5a79fd1b400750a02b1486b1c1c64d8112ed9ede0a"
+    ],
+    [
+      "0001193125-26-372440",
+      82291,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "77d9435a13289dbbc8f5bad43d7414d5fed1bf2228c5d4f628728099ce0e0ff7"
+    ],
+    [
+      "0001193125-26-372440",
+      82394,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "640d4b4a6e547f2738bc4640e7faa414a5cab28bc258dff1ad9fe57257b853ea"
+    ],
+    [
+      "0001193125-26-372440",
+      82395,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "d0babe8470d7667af6e416aa700f384434d0ad74e1160079cebb27c9b2f10565"
+    ],
+    [
+      "0001193125-26-372440",
+      82396,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "4d12d80d246204f4321e058e71bc5075766e324aa016009d58945e41777f26ed"
+    ],
+    [
+      "0001193125-26-372440",
+      82397,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "e769faeb0db6ad50164f3ca100270d9c0c07c7adc37c5ee7442bbf23aeee979b"
+    ],
+    [
+      "0001193125-26-372440",
+      90691,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "754da465e8845bfdff7fef8b351443348d57937dc0d7724916dcb506728f8ce9"
+    ],
+    [
+      "0001193125-26-372440",
+      90692,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "67d0a6907d71509efd93497c6321722216bf805d4366f904f6345e29d6a6b8b0"
+    ],
+    [
+      "0001193125-26-372440",
+      91337,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "d282fcef0d770541586b23241be2e304b0609b900c6fc9a00bd5e7964ff79cc6"
+    ],
+    [
+      "0001193125-26-372440",
+      93060,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "7ec600f02ecd4716aa8c880b95b5fe7197f90b16a624a41a4d2d832b7ce77fb4"
+    ],
+    [
+      "0001193125-26-372440",
+      95393,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "1c10578282f6cbfc4330d9fcaedf8d03bbf8381a80dd81cf4abb901ab3838b49"
+    ],
+    [
+      "0001193125-26-372440",
+      95394,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "2a6f304e6d09ed2ec81563a3e79d70c8beb014a547423b8473e27d005e6c7555"
+    ],
+    [
+      "0001193125-26-372440",
+      95395,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "cadf35b7e490352d4ef8810410dddd4a5fd975029bd394e6b5acb1d5913cfec4"
+    ],
+    [
+      "0001193125-26-372440",
+      95396,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "2b77827fcede061afade28f5a0ad3f39252452afc5e138eb377ac4cc693407b5"
+    ],
+    [
+      "0001193125-26-372440",
+      95397,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "04a925ec834cf39fcc7d53d8a9eddcd635c392438535542ac9e2a615a23eb81c"
+    ],
+    [
+      "0001193125-26-372440",
+      95398,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "77ca4660760d20598f4942176747f925c320bff4dbb0a7b742a9aeeda2ea8c82"
+    ],
+    [
+      "0001193125-26-372440",
+      95399,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "2cc1a4b89504020dda4234c9d6de738483fd2883b1921adc45d5343d94dc92a2"
+    ],
+    [
+      "0001193125-26-372440",
+      96761,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "c7fdeaaa709b8eb8a1938622a9746ade7aa14f7f7adcf4f425ca0bc5dbb62956"
+    ],
+    [
+      "0001193125-26-372440",
+      96762,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "7f61ad226181c68aa213d016bb03ca69f4442ea40bf8aabb57ce1efcdabc0855"
+    ],
+    [
+      "0001193125-26-372440",
+      96763,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "7043609303c6481a4a3189a37cfa65c3c29c4e53c399b515cb3a7f070c2d24fa"
+    ],
+    [
+      "0001193125-26-372440",
+      96764,
+      null,
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "partial_literal",
+      "7730db9cd3d778deabd759afe502d238880657d112bb91defb7400bac9466889"
+    ],
+    [
+      "0001193125-26-376630",
+      82285,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "b0a53a1bfc7b7ddc634931fc8de59e7984906b46ab36dda8adad233f027333eb"
+    ],
+    [
+      "0001193125-26-376630",
+      82286,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "6961f01f1120729abce40acd1175a1a4e2238f20cd6e6dbea77a6b040dc8b50d"
+    ],
+    [
+      "0001193125-26-376630",
+      82287,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "3a73f103154d27b66a85d0582d43a8571b5b59793991472e560c4c9d93cdd844"
+    ],
+    [
+      "0001193125-26-376630",
+      82288,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "0eaf0ef1a198196991649d4ffd614ff3b340e4df2eea181af0faad2d2ede47e4"
+    ],
+    [
+      "0001193125-26-376630",
+      82289,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "2045ca6ed03c3472be0c3748e8dc9b897039be39de641011f56539ded628a24a"
+    ],
+    [
+      "0001193125-26-376630",
+      82290,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "9c7e316091ee1085c77833fbda5daaab0372a9ddf7e6a9af25e95625e44a3f15"
+    ],
+    [
+      "0001193125-26-376630",
+      82291,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "38ef7d2500579c330c967fde76e31598bb8fa83ddc2ea34de60cb9cccad6ae71"
+    ],
+    [
+      "0001193125-26-376630",
+      82394,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "9b0cbefddd4fb8d03b67081399dfbd4adedd711ce90e9f44c7afe24a689ed282"
+    ],
+    [
+      "0001193125-26-376630",
+      82395,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "db0974ee2cb1f4578df4b5f5fbf0ad13a2e301155f0245182ead3d29f8e58bf9"
+    ],
+    [
+      "0001193125-26-376630",
+      82396,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "7d8a211978590f462636f5c35c9056890306556a4031ea9bd82de16751dd8774"
+    ],
+    [
+      "0001193125-26-376630",
+      82397,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "0f93c04951ea4c1d5e4756b09576835d3571e500dd3d9a07366682dfef1b9106"
+    ],
+    [
+      "0001193125-26-376630",
+      90691,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "ffe5f706c70a1b6c9ec105982cb114eff4bd92377282c522bbefa10324449f99"
+    ],
+    [
+      "0001193125-26-376630",
+      90692,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "b86df247aadbeceb7576fb54361243f6e139a20769bd37e078c5d7a6987f9e57"
+    ],
+    [
+      "0001193125-26-376630",
+      91337,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "a8babf7fa70a0c465e819771980bbdd0d61a900425407d9a181d2095963e0012"
+    ],
+    [
+      "0001193125-26-376630",
+      93060,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "fa20cdd4b2e024f1cc71aa792fa09e71c8aba0ac983d0b0f8fded4e24a48ca5e"
+    ],
+    [
+      "0001193125-26-376630",
+      95393,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "720e6bbed0db5dd1cfb15a5e9c3e67871d79cac2817e50f1fce89d1ec2dbc65b"
+    ],
+    [
+      "0001193125-26-376630",
+      95394,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "b42c636581530b75ba3ab366b785fc911fa0ad66d2ba864d4e7b5860083228ae"
+    ],
+    [
+      "0001193125-26-376630",
+      95395,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "bc7b1f43cb9b6833d7ac14bc8eadf7a26634583f0f21b552678d2e68a47c269d"
+    ],
+    [
+      "0001193125-26-376630",
+      95396,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "27c6929d75ef8825e9078802e18c055130d600525270e62db3486359b231f8e0"
+    ],
+    [
+      "0001193125-26-376630",
+      95397,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "b131ffb886715dffbdc03f1bb7b03b571136cefb69e089e50d8a58124a3a38ab"
+    ],
+    [
+      "0001193125-26-376630",
+      95398,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "936ef501894ca7f39a3803638b38ce34f52c05b6c693d49898b3a4952cd449ed"
+    ],
+    [
+      "0001193125-26-376630",
+      95399,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "26c6f09453853b1ce1a12af9300acb337399e79bcc86cd7b9260a7c6c5ce2e45"
+    ],
+    [
+      "0001193125-26-376630",
+      96761,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "e49d6f83674af14970d1ff80b549443d443a488ae4e007ff1f9a62890dd89c8a"
+    ],
+    [
+      "0001193125-26-376630",
+      96762,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "d0199baa7835895b2ea01e3a705545a059b84c2dceb8015b19adb8a627c90834"
+    ],
+    [
+      "0001193125-26-376630",
+      96763,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "5e1c069e86a4e6f8f41e63150066498f74c16fa589cf492d8c44d6fc1511e586"
+    ],
+    [
+      "0001193125-26-376630",
+      96764,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "2a4ab8a1ab8b1c3489218fe6018ec0e239c4ec3c61305c2efb16ca9b5978c388"
+    ],
+    [
+      "0001193125-26-376631",
+      47824,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "c5886a413a13c93ce42a969456fb7c2904928cd5a5e9d508bb28ddd13ce3e2d0"
+    ],
+    [
+      "0001193125-26-376631",
+      47825,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "c518196b71c6eaf2ec93e5c5dbcc3ca5c1a052983d715b372ff983f4efd0a071"
+    ],
+    [
+      "0001193125-26-376631",
+      47826,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "4b7a4e1d641afb89d9fa1536d86693c03cb538e94fdf0690a2191fc55f4baeb0"
+    ],
+    [
+      "0001193125-26-376631",
+      47827,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "9955914c230762ce14999aefdebb7f53f4b6091ddf18abe5c777eaa50aaa9449"
+    ]
+  ],
+  "target_rows_sha256": "2527cdedf7058e6118c444f0ff00b2c8371327b9d54529ced94f439ee324dfbe",
+  "filer_archive_roster": [
+    {
+      "accession": "0001193125-26-372438",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-2d56f121013de44f0ab16b42.tar",
+      "cik": "0001485894",
+      "filed": "2026-08-28",
+      "form": "N-PX",
+      "raw_bytes": 19899,
+      "sha256": "eed836199258b4c12962fd4470669a6bcee3ef8bb1e0791c4e4b5e1c7f88d9d8",
+      "status": "archived"
+    },
+    {
+      "accession": "0001193125-26-372439",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-2d56f121013de44f0ab16b42.tar",
+      "cik": "0001485894",
+      "filed": "2026-08-28",
+      "form": "N-PX",
+      "raw_bytes": 66898647,
+      "sha256": "4dd3ff353f4267aa057691b61a3bef67690e46d32d58978540bc621751a2ec15",
+      "status": "archived"
+    },
+    {
+      "accession": "0001193125-26-372440",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-2d56f121013de44f0ab16b42.tar",
+      "cik": "0001485894",
+      "filed": "2026-08-28",
+      "form": "N-PX",
+      "raw_bytes": 83993608,
+      "sha256": "61b7ffba361bbe77a76c9a868352f092e7a157f392b8fd0a1fd6c7ee20c25c6c",
+      "status": "archived"
+    },
+    {
+      "accession": "0001193125-26-376630",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-1c779a733d4d5f34f030929c.tar",
+      "cik": "0001485894",
+      "filed": "2026-08-31",
+      "form": "N-PX/A",
+      "raw_bytes": 92198443,
+      "sha256": "eee9bf85104204bdc9747fff4021dddf3a44b09c4affb9f38a159b74ac0ec3ca",
+      "status": "archived"
+    },
+    {
+      "accession": "0001193125-26-376631",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-1c779a733d4d5f34f030929c.tar",
+      "cik": "0001485894",
+      "filed": "2026-08-31",
+      "form": "N-PX/A",
+      "raw_bytes": 73436035,
+      "sha256": "7a2fa000da8d633d97a1bf33dcba6a681d85f09b40357ee8387bd3e67e89a503",
+      "status": "archived"
+    }
+  ],
+  "errors": [],
+  "seconds": 22.51,
+  "physical_observation_to_full_ballot_join": "exact SHA, series and manager on every scoped row; no orphan",
+  "native_SQL_integrity": "ok, FK no violations",
+  "isin_only_projection": {
+    "comparisons": [
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376630",
+        "amendment_count": 99760,
+        "amendment_only": 99760,
+        "original": "0001193125-26-372438",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 0,
+        "original_only": 0,
+        "same_all_other_literal_content_and_cusip": 0
+      },
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376631",
+        "amendment_count": 79315,
+        "amendment_only": 79315,
+        "original": "0001193125-26-372438",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 0,
+        "original_only": 0,
+        "same_all_other_literal_content_and_cusip": 0
+      },
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376630",
+        "amendment_count": 99760,
+        "amendment_only": 99760,
+        "original": "0001193125-26-372439",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 79306,
+        "original_only": 79306,
+        "same_all_other_literal_content_and_cusip": 0
+      },
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376631",
+        "amendment_count": 79315,
+        "amendment_only": 79315,
+        "original": "0001193125-26-372439",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 79306,
+        "original_only": 79306,
+        "same_all_other_literal_content_and_cusip": 0
+      },
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376630",
+        "amendment_count": 99760,
+        "amendment_only": 99760,
+        "original": "0001193125-26-372440",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 99760,
+        "original_only": 99760,
+        "same_all_other_literal_content_and_cusip": 0
+      },
+      {
+        "admission": false,
+        "amendment": "0001193125-26-376631",
+        "amendment_count": 79315,
+        "amendment_only": 79315,
+        "original": "0001193125-26-372440",
+        "original_absent_isin_and_amendment_present_overlap": 0,
+        "original_count": 99760,
+        "original_only": 99760,
+        "same_all_other_literal_content_and_cusip": 0
+      }
+    ],
+    "scope": "only direct proxyTable/isin element excluded from literal tree; all other literal structure, values, series/manager/CUSIP preserved; diagnostic only",
+    "sources": {
+      "0001193125-26-372438": {
+        "direct_isin_field_state_counts": {},
+        "projection_multiset_and_identifier_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "0001193125-26-372439": {
+        "direct_isin_field_state_counts": {
+          "absent": 79306
+        },
+        "projection_multiset_and_identifier_sha256": "8a971097f38526d714b17006320776229c5bb846b34d912e4e2dd063eb210f0e"
+      },
+      "0001193125-26-372440": {
+        "direct_isin_field_state_counts": {
+          "absent": 99760
+        },
+        "projection_multiset_and_identifier_sha256": "297c27626b2ab80c0410c1f421f6638fc84ae731ef251434b5fa9504821bd3e9"
+      },
+      "0001193125-26-376630": {
+        "direct_isin_field_state_counts": {
+          "present": 99760
+        },
+        "projection_multiset_and_identifier_sha256": "1695b3b4f1e9bba381db409b1ea62f761f1f4f65036a7724a4b76ad9939781b6"
+      },
+      "0001193125-26-376631": {
+        "direct_isin_field_state_counts": {
+          "present": 79315
+        },
+        "projection_multiset_and_identifier_sha256": "d662e9c3759aedbeb1801b34bf00f1f3474466b8576cf170652606d0d6db080e"
+      }
+    }
+  },
+  "exact_cross_artifact_full_ordinal_hash_equal": 358141,
+  "cover_series_pairwise": {
+    "counts": [
+      [
+        "0001193125-26-372438",
+        21
+      ],
+      [
+        "0001193125-26-372439",
+        28
+      ],
+      [
+        "0001193125-26-372440",
+        28
+      ],
+      [
+        "0001193125-26-376630",
+        28
+      ],
+      [
+        "0001193125-26-376631",
+        28
+      ]
+    ],
+    "intersections": [
+      [
+        "0001193125-26-372438",
+        "0001193125-26-372439",
+        0
+      ],
+      [
+        "0001193125-26-372438",
+        "0001193125-26-372440",
+        0
+      ],
+      [
+        "0001193125-26-372438",
+        "0001193125-26-376630",
+        0
+      ],
+      [
+        "0001193125-26-372438",
+        "0001193125-26-376631",
+        0
+      ],
+      [
+        "0001193125-26-372439",
+        "0001193125-26-372440",
+        0
+      ],
+      [
+        "0001193125-26-372439",
+        "0001193125-26-376630",
+        0
+      ],
+      [
+        "0001193125-26-372439",
+        "0001193125-26-376631",
+        28
+      ],
+      [
+        "0001193125-26-372440",
+        "0001193125-26-376630",
+        28
+      ],
+      [
+        "0001193125-26-372440",
+        "0001193125-26-376631",
+        0
+      ],
+      [
+        "0001193125-26-376630",
+        "0001193125-26-376631",
+        0
+      ]
+    ]
+  },
+  "canonical_admissions": 0,
+  "annual_admissions": 0,
+  "held_identity": 420,
+  "held_direction": 41,
+  "source_holds": 3,
+  "notes": "0 exact direct-ISIN-excluded overlap. Indicates at least one residual literal tree difference per compared fingerprint; this does not prove a change in vote direction, share counts or economic substance. Next diagnostic: uniquely keyed literal source-field compare, preserving ambiguous duplicate groups. No inferred replacement or final source coverage."
+}
