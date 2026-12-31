@@ -1,0 +1,505 @@
+{
+  "date_et": "2026-12-31 17:17",
+  "purpose": "diagnostic only; no canonical or annual admission",
+  "previous_branch": "71c2786152f0d45b571a9b9f6c3e2e200c6afe1a",
+  "workflow_commit": "521eced9cf6cc3c2c1f065f521478923097aa392",
+  "registry": "e84b149fbfa84cdcebea539f5e43f1675f974ea1",
+  "source_main": "40dddb85c9d238368c3d58fb9a23d3e903df7f36",
+  "run_id": 53047129295,
+  "job_id": 164260366200,
+  "job_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retrieve exact branch script and immutable retained verifier modules",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Replay next exact retained same-filer amendment only; no production or shared writes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain physical SQLite and lineage manifest",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Read back persisted artifact separately",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Replay exact SQLite rows and verify artifact bytes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 18363167739,
+    "zip_bytes": 43776,
+    "zip_sha256": "435f579209a4556d4d5b21b76e852e3321df1291c92e5e428270e225b9072ab6",
+    "actual_local_download": true,
+    "actual_local_integrity": true,
+    "manifest_sha256": "6ea0c418cb8697b9c7511416c239346062f80705606fbb13f25db819b95d2596"
+  },
+  "manifest": {
+    "report.json": {
+      "bytes": 14555,
+      "sha256": "e4fc5c7b7a125594cb8004f58426cddbccaa00b2d64d7db1021dae49f1c9cc86"
+    },
+    "review.sqlite": {
+      "bytes": 204800,
+      "sha256": "9d04bb15f57cf42a84ce894e204e66d29f452e9a783c57a9f118455a4876067f"
+    }
+  },
+  "sql": {
+    "disposition": {
+      "exact_literal_pair": 546
+    },
+    "observations": 546,
+    "sources": 1,
+    "target_by_accession": [
+      [
+        "0001193125-26-408761",
+        "exact_literal_pair",
+        26
+      ]
+    ]
+  },
+  "archive": {
+    "all_metadata": 202971,
+    "bytes": 18171005,
+    "git_blob": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+    "npx": {
+      "metadata_records": 12281,
+      "source_pinned": 12281
+    },
+    "sha256": "7999aa51f47c640db0bed6a4b43c1a29461950efcf00d5137ccaca45213f66b0"
+  },
+  "assets": {
+    "sec-1c051c79afb7f49671ab5bd6.tar": {
+      "bytes": 65024000,
+      "id": 739984276,
+      "manifest_rows": 532,
+      "manifest_sha256": "dbc5bb791e7df3d648ca83306904f3d22168ac89ce4e04c44fa44c723a2b291e",
+      "sha256": "1c051c79afb7f49671ab5bd66ad8ef519928a3aa773f39aff65643655979d276"
+    }
+  },
+  "sources": {
+    "0001193125-26-408761": {
+      "current_archive_row_sha256": "98f06d1175297fdd085033709b57c5ebafb36bf20f74d69faae7a747f5084ed9",
+      "prior_screen_archive_row_sha256": null,
+      "proof": {
+        "acceptance_datetime_literal": [
+          "20260930131316"
+        ],
+        "canonical_admission": false,
+        "cover": {
+          "cover_xml_sha256": "f6508ef98bcbebeb3a100c8b120d97d732730866ebfa0221d141eee9c0b266ea",
+          "default_june30_2026_period_literal": true,
+          "fields": {
+            "amendment_no": [
+              "1"
+            ],
+            "amendment_type": [
+              "RESTATEMENT"
+            ],
+            "cik": [
+              "0000892538"
+            ],
+            "is_amendment": [
+              "Y"
+            ],
+            "period_of_report": [
+              "06/30/2026"
+            ],
+            "registrant_type": [
+              "RMIC"
+            ],
+            "report_calendar_year": [
+              "2026"
+            ],
+            "report_type": [
+              "FUND VOTING REPORT"
+            ],
+            "submission_type": [
+              "N-PX/A"
+            ]
+          },
+          "notice_only_report_literal": false,
+          "period_literal": "2026-06-30",
+          "reasons": [],
+          "report_type_literal": "FUND VOTING REPORT",
+          "state": "metadata_exact"
+        },
+        "header": {
+          "ACCESSION NUMBER": [
+            "0001193125-26-408761"
+          ],
+          "CENTRAL INDEX KEY": [
+            "0000892538"
+          ],
+          "CONFORMED PERIOD OF REPORT": [
+            "20260630"
+          ],
+          "CONFORMED SUBMISSION TYPE": [
+            "N-PX/A"
+          ],
+          "FILED AS OF DATE": [
+            "20260930"
+          ]
+        },
+        "literal_filed_date": "2026-09-30",
+        "member_gzip_sha256": "0737d4552389e6db6b17bf17bc04503529b4dcf1a6761678eb5b6db91c80f1b2",
+        "raw_bytes": 127262493,
+        "raw_date_identity_and_cycle_match": true,
+        "raw_sha256": "e20a8fd2b77458f5419dd2930c58e8010a3fe8a5fdc6ac4780248a33bfc0c041",
+        "reasons": [],
+        "reporting_cycle_literal": "2026-06-30"
+      },
+      "source": {
+        "accession": "0001193125-26-408761",
+        "asset": "sec-1c051c79afb7f49671ab5bd6.tar",
+        "cik": "0000892538",
+        "filed": "2026-09-30",
+        "form": "N-PX/A",
+        "member": "history/raw/2026/0000892538/0001193125-26-408761.txt.gz",
+        "raw_bytes": 127262493,
+        "raw_sha256": "e20a8fd2b77458f5419dd2930c58e8010a3fe8a5fdc6ac4780248a33bfc0c041",
+        "source": "https://www.sec.gov/Archives/edgar/data/892538/0001193125-26-408761.txt"
+      },
+      "source_proposals": 156971,
+      "target_observation_counts": {
+        "CA0084741085|exact_literal_pair": 52,
+        "CA0636711016|exact_literal_pair": 48,
+        "CA0641491075|exact_literal_pair": 48,
+        "CA06849F1080|exact_literal_pair": 22,
+        "CA1360691010|exact_literal_pair": 24,
+        "CA1363751027|exact_literal_pair": 42,
+        "CA16890P1036|exact_literal_pair": 16,
+        "CA2918434077|exact_literal_pair": 2,
+        "CA2960061091|exact_literal_pair": 14,
+        "CA3039011026|exact_literal_pair": 13,
+        "CA5394811015|exact_literal_pair": 32,
+        "CA5592224011|exact_literal_pair": 14,
+        "CA56501R1064|exact_literal_pair": 15,
+        "CA7669101031|exact_literal_pair": 11,
+        "CA7800871021|exact_literal_pair": 78,
+        "CA8911605092|exact_literal_pair": 81,
+        "CA9611485090|exact_literal_pair": 8,
+        "US63253R2013|exact_literal_pair": 26
+      }
+    }
+  },
+  "comparison": {
+    "original_rows": 26,
+    "later_rows": 26,
+    "overlap": 26,
+    "original_only": 0,
+    "later_only": 0,
+    "original_series": [
+      "[\"S000008099\"]",
+      "[\"S000052512\"]"
+    ],
+    "later_series": [
+      "[\"S000008099\"]",
+      "[\"S000052512\"]"
+    ]
+  },
+  "target_rows_sha256": "a13ae9033fcd530620ed42ab803998559b44b4407e2a949e7df20b8656993797",
+  "target_rows": [
+    [
+      "0001193125-26-408761",
+      30147,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "ad48841ddd1c6a461eb50cf234a461ad1216ad11293615e003554c1e2e9c3efc"
+    ],
+    [
+      "0001193125-26-408761",
+      30148,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "f0e604b2508c1a8073c9f3fb90c2b674846425067611807387e5f8be1c7fdde8"
+    ],
+    [
+      "0001193125-26-408761",
+      30149,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "62044d27dbb8b1848304d91dd504dd717f750fa3b95edf2a544009e473b20097"
+    ],
+    [
+      "0001193125-26-408761",
+      30150,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "391ad434f856c746b9e4c3690d40acd9ec68533cb1d0d7b342b06e865db0534a"
+    ],
+    [
+      "0001193125-26-408761",
+      30151,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "1fedfe82900b0d77b5dbefba62696972578ac8dfa00bce34e6b03e0107471195"
+    ],
+    [
+      "0001193125-26-408761",
+      30152,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "fd65ec409f2cfca57a3a9f4db5d6e2c7c31b66fa173f77e15bbcf43a99831a9d"
+    ],
+    [
+      "0001193125-26-408761",
+      30153,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "d5bf5c78110f9d10dfcbe1dd0a198ec910fe245643fc22bd08d0cc267ac2430a"
+    ],
+    [
+      "0001193125-26-408761",
+      30628,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "83eed0a623186e278926d73d610e6e579c764c63a080842de22992cd103af80d"
+    ],
+    [
+      "0001193125-26-408761",
+      30629,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "80ca4cceaae8147d3a1d3dbafe95fc1f78ef9a97b75475772bfbe478a5d5357a"
+    ],
+    [
+      "0001193125-26-408761",
+      30630,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "e4b9e926b6540979eb716aa8a7acd7b9c5a6541ea98d9d414d44c7d0f430b601"
+    ],
+    [
+      "0001193125-26-408761",
+      30631,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "e93c8fa9598ce725af8936e1aad246e4a6664a85f12c249dae0a435162567aed"
+    ],
+    [
+      "0001193125-26-408761",
+      60794,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "a29987581576f2ebfa69ab08bdee235f30b2a35bc4463f3e714ebcdbeea9daae"
+    ],
+    [
+      "0001193125-26-408761",
+      60795,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "3d35864d01dd9dc05160a1637588d78f9b07ed8d6d6816c4a8e2d67435dfc006"
+    ],
+    [
+      "0001193125-26-408761",
+      61311,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "2feb0343eb50fd0ff54fa0111c89294830e9b0cdefbc6fb2d69a428eb188c7d9"
+    ],
+    [
+      "0001193125-26-408761",
+      62263,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "1d7c219659241af78df73e73b9efce4319706f3209748f72fe95fbf70768a4f5"
+    ],
+    [
+      "0001193125-26-408761",
+      67385,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "b582ed0c3b766628c61103227b967ad36c9c4d75cff3fab9870af09fce1a7b87"
+    ],
+    [
+      "0001193125-26-408761",
+      67386,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "65f7c040c6a6dca9fe9941a8b74308178357e5a7e5b32cc98ca0d3f57d3b2197"
+    ],
+    [
+      "0001193125-26-408761",
+      67387,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "4508336f4a7acd80ada0c0bb1927b0c08158bbb903e17c1ffe56cdb4a4f64222"
+    ],
+    [
+      "0001193125-26-408761",
+      67388,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "ad83cee43d8c48d6ce92c520a29a60b1e03163d910cbccb31333fbfe736189ce"
+    ],
+    [
+      "0001193125-26-408761",
+      67389,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "98589d2f418e8ff8684bad0421952f715ea3ddc6e2401924bf9aa6f62a22c832"
+    ],
+    [
+      "0001193125-26-408761",
+      67390,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "c9e033891fbee5a0a6005765c36ec1adce07a8997c826f9d0356de58f95ea101"
+    ],
+    [
+      "0001193125-26-408761",
+      67391,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "528efe8d337d0366bb5e6b5efca8db3869f843feb9cf1a5e807a5d511dc62d3c"
+    ],
+    [
+      "0001193125-26-408761",
+      68764,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "c22bc32e36e31b8a1803d44b4f3976b8ea67adb6424bf540cbb00e4134af9754"
+    ],
+    [
+      "0001193125-26-408761",
+      68765,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "ae7aeeccbe0fd7fc46507a27651344062378527f491fc822d4b209589ab053bb"
+    ],
+    [
+      "0001193125-26-408761",
+      68766,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "4654933e3e83d956662f1ef1baf23ec4be02655ad1f117b43129e54e9bce521a"
+    ],
+    [
+      "0001193125-26-408761",
+      68767,
+      "US63253R2013",
+      "63253R201",
+      "National Atomic Company Kazatomprom JSC",
+      "exact_literal_pair",
+      "72b3a1e87466d1ad31875282189f51b560b0ab0e3591da53ef00658edcbce361"
+    ]
+  ],
+  "filer_roster": [
+    {
+      "accession": "0001193125-26-376482",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-13/sec-1c779a733d4d5f34f030929c.tar",
+      "cik": "0000892538",
+      "filed": "2026-08-31",
+      "form": "N-PX",
+      "raw_bytes": 127120316,
+      "sha256": "ac9f42efd377adb844942432d52e3c46be31e1c8b197950d5a2f66dff4c801c3",
+      "status": "archived"
+    },
+    {
+      "accession": "0001193125-26-408761",
+      "asset_url": "https://github.com/cstrohwork/aibank/releases/download/sec-history-raw-2026-11-12/sec-1c051c79afb7f49671ab5bd6.tar",
+      "cik": "0000892538",
+      "filed": "2026-09-30",
+      "form": "N-PX/A",
+      "raw_bytes": 127262493,
+      "sha256": "e20a8fd2b77458f5419dd2930c58e8010a3fe8a5fdc6ac4780248a33bfc0c041",
+      "status": "archived"
+    }
+  ],
+  "errors": [],
+  "seconds": 6.986,
+  "prior_local_readback": {
+    "zip_sha256": "4572e95892ad6d19e275042b704de90bff902a71f346d06e7a0ef66294f18572",
+    "sqlite_sha256": "6d545eaf4b75fb052d56362ffad9b30c8ad5a9e04029409f97ad6659702d818c",
+    "report_sha256": "02380539a72ac6767b1159e185d34a75e2c0bbe777355c9f6a8d98c3e066e34d",
+    "target_rows_sha256": "b661ec0d848d213b6b6253e31b037e590b565f016a92b031b03a6da7bcd2c7d7"
+  },
+  "all_target_multiset_comparison": {
+    "old": 546,
+    "new": 546,
+    "overlap": 546,
+    "old_only": 0,
+    "new_only": 0,
+    "canonical_effective_rows": 0,
+    "content_series_manager_identity_vector_sha256_original": "bd0fd4d6562a17e28ee8d01a70c471d0e7a09be7977394d83501ccd29deaf1c5",
+    "content_series_manager_identity_vector_sha256_amendment": "bd0fd4d6562a17e28ee8d01a70c471d0e7a09be7977394d83501ccd29deaf1c5"
+  },
+  "earlier_held": {
+    "identity": 420,
+    "direction": 41,
+    "source_reconciliation": 3
+  },
+  "canonical_admissions": 0,
+  "annual_admissions": 0,
+  "release_state": "not production; prior approved annual baseline only",
+  "next": "Complete retained 0001485894 originals (372438/372439/372440) and second restatement 376631; small 0001432353 original 000170. Reconcile complete cover series and effective amendment lineage; do not double-count originals and restatements. Post-cutoff catalogue/SEC intake separately."
+}
