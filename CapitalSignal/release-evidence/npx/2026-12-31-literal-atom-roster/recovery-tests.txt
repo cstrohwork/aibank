@@ -1,0 +1,57 @@
+test_multiple_atom_observations_preserved (test_same_quarter_npx_refresh.SameQuarter.test_multiple_atom_observations_preserved) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.522761+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.523127+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.523980+00:00"}
+ok
+test_same_quarter_form_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_form_conflict_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.526693+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.527459+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.529011+00:00"}
+ok
+test_same_quarter_identity_mismatch_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_identity_mismatch_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.531356+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.531589+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.532575+00:00"}
+ok
+test_same_quarter_literal_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_conflict_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.535132+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.535458+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.536065+00:00"}
+ok
+test_same_quarter_literal_equal_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_equal_receipt) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.540085+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.540375+00:00"}
+ok
+test_same_quarter_provisional_date_confirmed_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_provisional_date_confirmed_receipt) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.542991+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.543315+00:00"}
+ok
+test_unrelated_filing_unchanged (test_same_quarter_npx_refresh.SameQuarter.test_unrelated_filing_unchanged) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.545048+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.545255+00:00"}
+ok
+test_adjacent_conflicting_or_provisional_only_duplicates_held (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_adjacent_conflicting_or_provisional_only_duplicates_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.547281+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.549087+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.550734+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.552627+00:00"}
+ok
+test_adjacent_master_resolves_provisional_without_duplicate_acquisition (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_adjacent_master_resolves_provisional_without_duplicate_acquisition) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.554711+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.555179+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.557385+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.557731+00:00"}
+ok
+test_duplicate_live_accession_rejected_before_any_quarter_write (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_duplicate_live_accession_rejected_before_any_quarter_write) ... ok
+test_invalid_live_date_does_not_write_either_quarter (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_invalid_live_date_does_not_write_either_quarter) ... ok
+test_master_lag_retains_feed_only_then_accepts_master_correction (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_master_lag_retains_feed_only_then_accepts_master_correction) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.566218+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.567039+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.568345+00:00"}
+ok
+test_npx_atom_literal_date_and_provisional_fallback (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_npx_atom_literal_date_and_provisional_fallback) ... {"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T12:14:54.571401+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.571644+00:00"}
+ok
+test_unrelated_feed_append_preserves_held_same_quarter_observations (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_unrelated_feed_append_preserves_held_same_quarter_observations) ... {"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T12:14:54.573461+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.573760+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T12:14:54.575001+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.575306+00:00"}
+ok
+test_year_boundary_live_feed_preserves_source_quarter_and_replay (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_year_boundary_live_feed_preserves_source_quarter_and_replay) ... {"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T12:14:54.577171+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T12:14:54.577403+00:00"}
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.057s
+
+OK
