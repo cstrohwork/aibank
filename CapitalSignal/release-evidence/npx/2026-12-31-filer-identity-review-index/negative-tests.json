@@ -1,0 +1,9 @@
+{
+  "annual admission": "CHECK constraint failed: annual_admission=0",
+  "canonical mapping": "CHECK constraint failed: canonical_mapping IS NULL",
+  "eligible shares": "CHECK constraint failed: eligible_shares IS NULL",
+  "false disposition": "CHECK constraint failed: CASE WHEN reported_isin=target_isin AND reported_cusip=nested_token THEN disposition='exact_literal_pair' WHEN (reported_isin=target_isin AND coalesce(reported_cusip,'') NOT IN('',nested_token)) OR (reported_cusip=nested_token AND coalesce(reported_isin,'') NOT IN('',target_isin)) THEN disposition='literal_discordance' WHEN reported_isin=target_isin OR reported_cusip=nested_token THEN disposition='partial_literal' ELSE 0 END",
+  "non-voted shares": "CHECK constraint failed: non_voted_shares IS NULL",
+  "orphan source": "FOREIGN KEY constraint failed",
+  "wrong nested token": "CHECK constraint failed: nested_token=substr(isin,3,9)"
+}

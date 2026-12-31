@@ -1,0 +1,404 @@
+{
+  "branch": "1162035da5a6c72868693342a20ec00a7d4cc372",
+  "main": "1838cabe102c994b4947ed2bbe03b4d5cb256ea3",
+  "pins": [
+    {
+      "path": "CapitalSignal/data/history/archive_state.json.gz",
+      "sha": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+      "size": 18171005
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue",
+      "sha": "def133a2517bb452a8a9a38ba0a3fda1492310d1",
+      "size": 0
+    },
+    {
+      "path": "CapitalSignal/data/history/index.json",
+      "sha": "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4",
+      "size": 2765
+    },
+    {
+      "path": "CapitalSignal/data/history/investor_profiles",
+      "sha": "007da503e4d8e156416b65e273576e01a0b63b75",
+      "size": 0
+    },
+    {
+      "path": "CapitalSignal/data/history/normalized",
+      "sha": "e4765340e80836351fcff626bb1986f90bdd77f4",
+      "size": 0
+    },
+    {
+      "path": "CapitalSignal/data/history/registrants",
+      "sha": "e433394cdb637038159bb16d198eb11f308f200f",
+      "size": 0
+    },
+    {
+      "path": "CapitalSignal/data/history/status.json",
+      "sha": "5ab50044b20be33da342cd45adceb154bb5354d6",
+      "size": 11974
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2025Q3.json.gz",
+      "sha": "3bc173860673c75b0bd288021cb3906b8701c820",
+      "size": 74435
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2025Q3.meta.json",
+      "sha": "4ba12b72e788621f5745f98b02a5723b53d7bf27",
+      "size": 122
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2025Q4.json.gz",
+      "sha": "ee127639873f894f4dcbb291964f548cb2a109ae",
+      "size": 4343985
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2025Q4.meta.json",
+      "sha": "d9681e8262c0eb66d49eb87621deb873866c22e9",
+      "size": 124
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q1.json.gz",
+      "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "size": 5586521
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q1.meta.json",
+      "sha": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "size": 124
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q2.json.gz",
+      "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "size": 5504888
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q2.meta.json",
+      "sha": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "size": 124
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q3.json.gz",
+      "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "size": 4834632
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q3.meta.json",
+      "sha": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "size": 124
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q4.json.gz",
+      "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "size": 2701882
+    },
+    {
+      "path": "CapitalSignal/data/history/catalogue/2026Q4.meta.json",
+      "sha": "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+      "size": 124
+    }
+  ],
+  "jobs": [
+    [
+      {
+        "id": 161193985906,
+        "name": "candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 52129888575,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify parser, classifications, source and partition regression tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Read latest shared archive metadata without changing its writer",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retrieve and verify immutable baseline",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Process and checkpoint CIK partitions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Retain small diagnostics",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Read latest shared archive metadata without changing its writer",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": 164160680830,
+        "name": "backfill",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 53017037228,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Record worker start time",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify historical calculations and amendment handling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Recover verified originals retained by failed runs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Publish previously retained raw submissions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Discover and archive the next filing batch",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Retain a recoverable checkpoint before publication",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Publish new raw submission shards",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Persist acquired SEC evidence before derived rebuild",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Rebuild period history and investor calculations",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "number": 12
+          },
+          {
+            "name": "Persist history and download checkpoints",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Queue the next productive batch immediately",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 14
+          },
+          {
+            "name": "Publish backfill progress",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 16
+          },
+          {
+            "name": "Dispatch recovery after every run outcome",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 33
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 34
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": 164178327691,
+        "name": "recover",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 53022335021,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Resume stopped ingestion with cooldown and duplicate-run protection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Retain recovery decision and outstanding error counts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ]
+  ],
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 18351653736,
+        "name": "sec-history-checkpoint",
+        "size_in_bytes": 1302202279,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18351653736",
+        "archive_download_url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18351653736/zip",
+        "expired": false,
+        "created_at": "2026-12-31T18:56:03Z",
+        "expires_at": "2027-01-03T18:55:17Z",
+        "updated_at": "2026-12-31T18:56:03Z",
+        "digest": "sha256:73a9a525631dbacf6f5aa29975980dd779243e72fab3b080cbc637ce5f1c4b94",
+        "workflow_run": {
+          "id": 53017037228,
+          "repository_id": 1332339711,
+          "head_repository_id": 1332339711,
+          "head_branch": "main",
+          "head_sha": "59ec025dd5a0e3493be02fa57932d26dabf09e6c"
+        }
+      }
+    ]
+  },
+  "archive_transport": "pinned raw and alternate routes HTTP 503; connector content transport closed; no physical current archive",
+  "cooldown_until_utc": "2026-12-31T19:29:56Z"
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/dev/shm/npx-r87/evidence/build_identity_review.py", line 92, in <module>
+    print(json.dumps(verify(a.db,a.held,a.r85,a.r86),indent=2,sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/npx-r87/evidence/build_identity_review.py", line 86, in verify
+    require('obs_target_disposition' in ' '.join(queries['target']['plan']) and 'source_filer_cycle' in ' '.join(queries['filer']['plan']) and 'obs_discordance' in ' '.join(queries['discordance']['plan']),'review query index')
+  File "/dev/shm/npx-r87/evidence/build_identity_review.py", line 6, in require
+    if not ok:raise ValueError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: review query index

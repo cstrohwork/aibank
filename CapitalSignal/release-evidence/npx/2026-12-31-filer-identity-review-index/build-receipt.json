@@ -1,0 +1,77 @@
+{
+  "annual_admissions": 0,
+  "canonical_admissions": 0,
+  "class_counts": {
+    "exact_literal_pair": 2758,
+    "literal_discordance": 4,
+    "partial_literal": 17
+  },
+  "conflict_exact_ordinals": [
+    [
+      "CA8911605092",
+      "0001518235-26-000005",
+      49,
+      "CA8911605092",
+      "802912105"
+    ],
+    [
+      "CA06849F1080",
+      "0001580642-26-005839",
+      1111,
+      "US06849F1080",
+      "06849F108"
+    ],
+    [
+      "CA06849F1080",
+      "0001580642-26-005839",
+      1112,
+      "US06849F1080",
+      "06849F108"
+    ],
+    [
+      "CA06849F1080",
+      "0001580642-26-005839",
+      1113,
+      "US06849F1080",
+      "06849F108"
+    ]
+  ],
+  "conflict_target_held_rows": 38,
+  "held_direction": 41,
+  "held_identifier": 420,
+  "held_projection": 461,
+  "peer_observations": 2779,
+  "peer_sources": 55,
+  "physical_bytes": 1732608,
+  "queries": {
+    "discordance": {
+      "local_ms": 0.034,
+      "plan": [
+        "SEARCH o USING COVERING INDEX obs_discordance (disposition=?)",
+        "SEARCH s USING COVERING INDEX sqlite_autoindex_source_1 (accession=?)"
+      ],
+      "rows": 4,
+      "rows_sha256": "24dc4acf65334c457137c86936f303c01c7c85e4a092191662c9a33b9abd1b56"
+    },
+    "filer": {
+      "local_ms": 0.112,
+      "plan": [
+        "SEARCH s USING COVERING INDEX source_filer_cycle (filer_cik=? AND cycle=?)",
+        "SEARCH o USING COVERING INDEX obs_source_target (accession=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "rows": 100,
+      "rows_sha256": "6877b579202fd545e2fcb676800bf547a54dd994a170431926a01ddfa32890b4"
+    },
+    "target": {
+      "local_ms": 0.067,
+      "plan": [
+        "SEARCH observation USING COVERING INDEX obs_target_disposition (target_isin=? AND disposition=?)"
+      ],
+      "rows": 100,
+      "rows_sha256": "dbaff2261f1521b7addd753bb2e57cea4a6bd4a42c17c3e89f617e06503b0503"
+    }
+  },
+  "sha256": "38303babc4ef8502004fccb99faabc26d6e24348811b303436aaa54c2ab2e5d4",
+  "target_isins": 24
+}
