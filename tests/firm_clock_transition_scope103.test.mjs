@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {build} from "../scripts/firm_generation_delta_scope101.mjs";
-import {prepare,compare,scan} from "../scripts/firm_clock_transition_scope103.mjs";
+import {prepare,compareRows,scan} from "../scripts/firm_clock_transition_scope103.mjs";
 
 const root=process.argv[2], packet=prepare(root);
 const args=["old","new","dir"].map(k=>root+"/"+k);
@@ -24,16 +24,16 @@ assert.deepEqual(new Set(packet.review.map(x=>x.row[14])),
 for (const axis of ["by_security","by_reporter"])
   assert.deepEqual(Object.values(packet[axis]).flat().sort(),all.map(x=>x.id).sort());
 const source=packet.review.map(x=>x.row);
-function phases() {
-  return Array.from({length:3},()=>({by_security:structuredClone(source),by_reporter:structuredClone(source).reverse()}));
+function sample() {
+  return {by_security:structuredClone(source),by_reporter:structuredClone(source).reverse()};
 }
-assert.equal(compare(packet,phases()),98);
+assert.equal(compareRows(packet,sample()),98);
 for (const axis of ["by_security","by_reporter"]) {
   for (const mutate of [r=>r.pop(),r=>r[0][13]=r[0][8],r=>r[2][14]=null,
     r=>r[2][15]=r[90][15],r=>r[18]=packet.veto[5].row,r=>r[5]=r[6]]) {
-    const test=phases();
-    mutate(test[2][axis]);
-    assert.throws(()=>compare(packet,test),new RegExp(axis));
+    const test=sample();
+    mutate(test[axis]);
+    assert.throws(()=>compareRows(packet,test),new RegExp(axis));
   }
 }
 packet.baseline=scan(root,packet);

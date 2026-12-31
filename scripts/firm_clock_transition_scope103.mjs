@@ -114,11 +114,11 @@ export function prepare(root) {
       "sec_accepted_at","raw_sha256"],reports,counts,review,veto,pilots,by_security:index(0),by_reporter:index(2)};
 }
 
-// Only scoped rows, exactly once per direction. A clock-only rollback keeps the current rows.
-export function compare(packet,phases) {
-  check(phases.length===3,"phases");
+// One equality check only. The former compare entry point now requires detached phase pins.
+export {compare} from "./firm_phase_scope104.mjs";
+export function compareRows(packet,phase) {
   const expected=packet.review.map(x=>line(x.row)).sort();
-  for (const phase of phases) for (const axis of ["by_security","by_reporter"]) {
+  for (const axis of ["by_security","by_reporter"]) {
     check(line(phase[axis].map(line).sort())===line(expected),axis);
   }
   return expected.length;
