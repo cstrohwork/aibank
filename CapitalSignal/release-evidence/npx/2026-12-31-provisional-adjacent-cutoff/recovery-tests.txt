@@ -1,0 +1,16 @@
+test_invalid_live_date_does_not_write_either_quarter (test_recovery.CatalogueFeedCheckpointTests.test_invalid_live_date_does_not_write_either_quarter) ... ok
+test_master_lag_retains_feed_only_then_accepts_master_correction (test_recovery.CatalogueFeedCheckpointTests.test_master_lag_retains_feed_only_then_accepts_master_correction) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T09:19:20.437342+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T09:19:20.438390+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T09:19:20.440117+00:00"}
+ok
+test_npx_atom_literal_date_and_provisional_fallback (test_recovery.CatalogueFeedCheckpointTests.test_npx_atom_literal_date_and_provisional_fallback) ... {"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T09:19:20.445058+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T09:19:20.445326+00:00"}
+ok
+test_year_boundary_live_feed_preserves_source_quarter_and_replay (test_recovery.CatalogueFeedCheckpointTests.test_year_boundary_live_feed_preserves_source_quarter_and_replay) ... {"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T09:19:20.447322+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T09:19:20.447906+00:00"}
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.019s
+
+OK
