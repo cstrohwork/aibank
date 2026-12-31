@@ -1,0 +1,422 @@
+{
+  "as_of": "2026-12-31T05:20:30Z",
+  "main": "ebf18ac44cd263c0921198f48d791f37880994b6",
+  "isolated_parent": "0d0e105fad55a8e87fe57e2124dace5fa8c4517c",
+  "registry_sha": "c25b0b7923cedc0850ef2e3428ee281d1ca25cda",
+  "independent_watch_review": "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8244680922",
+  "original_run": {
+    "id": 52129888575,
+    "expected_head": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "actual_head": "9b20c6f15e733a1937cf622640e16d2adabbc974",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Verify parser, classifications, source and partition regression tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Retrieve and verify immutable baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Process and checkpoint CIK partitions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Retain small diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Post Read latest shared archive metadata without changing its writer",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      }
+    ]
+  },
+  "latest_compiled_run": {
+    "id": 52900219310,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Read exact R163 public Git inputs and immutable SQL witness",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Compile fixed witness via pinned Wrangler without provider access",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Retain exact compiled read-only module and manifests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Download actual persisted artifact to separate path",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Independently read back retained bytes and replay compiled module",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      }
+    ],
+    "physical_retained_commit": "0d0e105fad55a8e87fe57e2124dace5fa8c4517c",
+    "module_sha256": "f9734a4a3b1e3f554c6541afb0bc536f92846566f111f2a96117525e0fe346d9",
+    "compiled_for_main": "510c965f1eb1645c21118e05ef97cd28f3d52359",
+    "is_current_template": false
+  },
+  "incumbent_ordinary_deploy": {
+    "id": 52906292272,
+    "job": 163792790131,
+    "steps": [
+      {
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Security regression tests",
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Deploy authentication gate to existing Worker",
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "source_pins": [
+      {
+        "name": "worker.mjs",
+        "git_blob": "c8d92dafed9d74997cffae572f72a27a855eb76f"
+      },
+      {
+        "name": "worker.test.mjs",
+        "git_blob": "b6dbeae3e3f1704f210e9766da6a019a607346c7"
+      },
+      {
+        "name": "dashboard-template.mjs",
+        "git_blob": "eb402ddd25aa49ede57ef1b2e8bbe858d2d50750"
+      },
+      {
+        "name": "deploy-private-dashboard.yml",
+        "git_blob": "1c730b9caeb1af23187454851e72c3708f346e2b"
+      }
+    ],
+    "actual_cli_logs": [
+      "2026-12-31T05:08:36.8029731Z # tests 14",
+      "2026-12-31T05:08:36.8051669Z # pass 14",
+      "2026-12-31T05:08:36.8052630Z # fail 0",
+      "2026-12-31T05:08:36.8126874Z version=$(sed -nE 's/.*Worker Version ID: ([0-9a-f-]{36}).*/\\1/p' \"$RUNNER_TEMP/dashboard-version.log\")",
+      "2026-12-31T05:08:36.8127889Z npx --yes wrangler@4 versions deploy \"$version@100%\" --yes --config wrangler.generated.toml",
+      "2026-12-31T05:08:50.5731352Z Worker Version ID: a77836cb-5dcc-432f-ae93-c5480a727fc7",
+      "2026-12-31T05:08:52.2800206Z │ (100%) 89c5defd-2b5f-4940-835f-cd4735e895ab",
+      "2026-12-31T05:08:52.4537208Z ├ 100% of traffic",
+      "2026-12-31T05:08:52.9210980Z ╰  SUCCESS  Deployed aibank-dashboard version a77836cb-5dcc-432f-ae93-c5480a727fc7 at 100% (0.29 sec)"
+    ]
+  },
+  "source_writer": {
+    "id": 52897729801,
+    "job": 163764826358,
+    "terminal_run_status": "cancelled",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Record worker start time",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Verify historical calculations and amendment handling",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Recover verified originals retained by failed runs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Publish previously retained raw submissions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Discover and archive the next filing batch",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Retain a recoverable checkpoint before publication",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Publish new raw submission shards",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Persist acquired SEC evidence before derived rebuild",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Rebuild period history and investor calculations",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 12
+      },
+      {
+        "name": "Persist history and download checkpoints",
+        "status": "pending",
+        "conclusion": null,
+        "number": 13
+      },
+      {
+        "name": "Queue the next productive batch immediately",
+        "status": "pending",
+        "conclusion": null,
+        "number": 14
+      },
+      {
+        "name": "Publish backfill progress",
+        "status": "pending",
+        "conclusion": null,
+        "number": 15
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "pending",
+        "conclusion": null,
+        "number": 16
+      },
+      {
+        "name": "Dispatch recovery after every run outcome",
+        "status": "pending",
+        "conclusion": null,
+        "number": 17
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "pending",
+        "conclusion": null,
+        "number": 33
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null,
+        "number": 34
+      }
+    ],
+    "checkpoint_artifact": {
+      "id": 18303945834,
+      "name": "sec-history-checkpoint",
+      "size_in_bytes": 1222617352,
+      "url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18303945834",
+      "archive_download_url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18303945834/zip",
+      "expired": false,
+      "created_at": "2026-12-31T04:28:49Z",
+      "expires_at": "2027-01-03T04:28:11Z",
+      "updated_at": "2026-12-31T04:28:49Z",
+      "digest": "sha256:7d8ea2e0ae8bdba4d78d7974b23145e2fcf3d016ed901f037e08e6b04b479bb7",
+      "workflow_run": {
+        "id": 52897729801,
+        "repository_id": 1332339711,
+        "head_repository_id": 1332339711,
+        "head_branch": "main",
+        "head_sha": "adeb63f8194c26e7047ddf0b2a6dbd8bd0cf4270"
+      }
+    },
+    "artifact_not_downloaded": "1.22GB; exact actual source workflow roster excludes catalogue, no duplicate acquisition or oversized download",
+    "workflow_git_blob": "c543d7589f3d6d3b3c4d7dfd5585aa7d4e27ad1e",
+    "writer_git_blob": "cd94356a558a87c516d8acbcaa6bfbf116259bd6"
+  },
+  "whole_archive_metadata_diff": {
+    "prior_keys": 201247,
+    "current_keys": 201573,
+    "added": 326,
+    "removed": 0,
+    "modified": 4,
+    "new_by_form": {
+      "NPORT-P": 290,
+      "SCHEDULE 13G/A": 5,
+      "SCHEDULE 13D/A": 20,
+      "SCHEDULE 13D": 5,
+      "SCHEDULE 13G": 6
+    },
+    "modified_by_form": {
+      "NPORT-P": 4
+    }
+  },
+  "actual_anonymous_host_checks": [
+    {
+      "path": "https://dashboard.ainvestmentbank.ai/",
+      "http": 302,
+      "bytes": 143
+    },
+    {
+      "path": "https://dashboard.ainvestmentbank.ai/CapitalSignal/corpgov/",
+      "http": 302,
+      "bytes": 143
+    },
+    {
+      "path": "https://dashboard.ainvestmentbank.ai/api/npx/v1/asset/serving-index.json",
+      "http": 302,
+      "bytes": 143
+    },
+    {
+      "path": "https://www.ainvestmentbank.ai/CapitalSignal/corpgov/",
+      "http": 301,
+      "bytes": 162
+    },
+    {
+      "path": "https://ainvestmentbank.ai/CapitalSignal/corpgov/",
+      "http": 404,
+      "redirects": 1
+    }
+  ],
+  "no_actual_auth_provider_stage_or_admission": true,
+  "concurrent_candidate_runs": [],
+  "actual_public_acceptance": false
+}

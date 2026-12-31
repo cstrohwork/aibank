@@ -1,0 +1,509 @@
+{
+  "actual_sec_requests": 0,
+  "archive_inputs": {
+    "archive_state.json.gz": {
+      "all_records": 201573,
+      "compressed_bytes": 18057522,
+      "distinct_target_accessions": 12280,
+      "git_blob": "735a253527f7d526e20fac669621767e4a01a960",
+      "path": "archive_state.json.gz",
+      "sha256": "949705d28a2c387351715a2994eefbbead478e01cf28d1cc16ade8d0f83d71b6",
+      "target_records": 12280,
+      "uncompressed_bytes": 152369743
+    },
+    "catalogue/2026Q1.json.gz": {
+      "all_records": 249635,
+      "compressed_bytes": 5586521,
+      "distinct_target_accessions": 136,
+      "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "path": "catalogue/2026Q1.json.gz",
+      "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f",
+      "target_records": 136,
+      "uncompressed_bytes": 53059158
+    },
+    "catalogue/2026Q2.json.gz": {
+      "all_records": 248469,
+      "compressed_bytes": 5504888,
+      "distinct_target_accessions": 71,
+      "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "path": "catalogue/2026Q2.json.gz",
+      "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+      "target_records": 71,
+      "uncompressed_bytes": 52994553
+    },
+    "catalogue/2026Q3.json.gz": {
+      "all_records": 216105,
+      "compressed_bytes": 4834632,
+      "distinct_target_accessions": 11928,
+      "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "path": "catalogue/2026Q3.json.gz",
+      "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c",
+      "target_records": 11928,
+      "uncompressed_bytes": 46164440
+    },
+    "catalogue/2026Q4.json.gz": {
+      "all_records": 118750,
+      "compressed_bytes": 2701882,
+      "distinct_target_accessions": 113,
+      "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "path": "catalogue/2026Q4.json.gz",
+      "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4",
+      "target_records": 113,
+      "uncompressed_bytes": 25350244
+    }
+  },
+  "calendar_close_accepted": false,
+  "canonical_admission": false,
+  "changed_accessions": 0,
+  "changes_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "exact_retained_source_gaps": [
+    {
+      "accession": "0000897069-26-000966",
+      "cik": "0001279342",
+      "filing_date": "2026-04-28",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1279342/0000897069-26-000966.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0000897069-26-000968",
+      "cik": "0001286087",
+      "filing_date": "2026-04-28",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1286087/0000897069-26-000968.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0000929638-26-001763",
+      "cik": "0002036076",
+      "filing_date": "2026-05-05",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2036076/0000929638-26-001763.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0000938077-26-000006",
+      "cik": "0000938077",
+      "filing_date": "2026-05-04",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/938077/0000938077-26-000006.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001085146-26-000365",
+      "cik": "0001975417",
+      "filing_date": "2026-04-22",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1975417/0001085146-26-000365.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001104659-26-052340",
+      "cik": "0001259927",
+      "filing_date": "2026-04-30",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1259927/0001104659-26-052340.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001104659-26-052343",
+      "cik": "0001389850",
+      "filing_date": "2026-04-30",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1389850/0001104659-26-052343.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001104659-26-052344",
+      "cik": "0001317338",
+      "filing_date": "2026-04-30",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1317338/0001104659-26-052344.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001171520-26-000063",
+      "cik": "0002103454",
+      "filing_date": "2026-04-23",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2103454/0001171520-26-000063.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-004291",
+      "cik": "0001846923",
+      "filing_date": "2026-04-03",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1846923/0001214659-26-004291.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-004293",
+      "cik": "0001846923",
+      "filing_date": "2026-04-03",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1846923/0001214659-26-004293.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-004461",
+      "cik": "0002067339",
+      "filing_date": "2026-04-08",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2067339/0001214659-26-004461.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-004463",
+      "cik": "0002067339",
+      "filing_date": "2026-04-08",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2067339/0001214659-26-004463.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-005973",
+      "cik": "0002104502",
+      "filing_date": "2026-05-12",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2104502/0001214659-26-005973.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-006011",
+      "cik": "0001774087",
+      "filing_date": "2026-05-12",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1774087/0001214659-26-006011.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001214659-26-006012",
+      "cik": "0001774087",
+      "filing_date": "2026-05-12",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1774087/0001214659-26-006012.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001376474-26-000323",
+      "cik": "0001882691",
+      "filing_date": "2026-04-29",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1882691/0001376474-26-000323.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001398344-26-008663",
+      "cik": "0001587982",
+      "filing_date": "2026-05-07",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1587982/0001398344-26-008663.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001438934-26-000007",
+      "cik": "0001683471",
+      "filing_date": "2026-04-20",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1683471/0001438934-26-000007.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001493152-26-017002",
+      "cik": "0002106035",
+      "filing_date": "2026-04-16",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2106035/0001493152-26-017002.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001493152-26-017004",
+      "cik": "0002106035",
+      "filing_date": "2026-04-16",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2106035/0001493152-26-017004.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001685676-26-000004",
+      "cik": "0001685676",
+      "filing_date": "2026-05-08",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1685676/0001685676-26-000004.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001685676-26-000005",
+      "cik": "0001685676",
+      "filing_date": "2026-05-08",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1685676/0001685676-26-000005.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001802107-26-000003",
+      "cik": "0001802107",
+      "filing_date": "2026-04-21",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1802107/0001802107-26-000003.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001802107-26-000004",
+      "cik": "0001802107",
+      "filing_date": "2026-04-21",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1802107/0001802107-26-000004.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001807060-26-000004",
+      "cik": "0001807060",
+      "filing_date": "2026-05-08",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1807060/0001807060-26-000004.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0001932952-26-000003",
+      "cik": "0001932952",
+      "filing_date": "2026-04-27",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/1932952/0001932952-26-000003.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0002055875-26-000008",
+      "cik": "0002055875",
+      "filing_date": "2026-05-11",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2055875/0002055875-26-000008.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0002058771-26-000003",
+      "cik": "0002058771",
+      "filing_date": "2026-05-14",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2058771/0002058771-26-000003.txt"
+      },
+      "state": "catalogue_only"
+    },
+    {
+      "accession": "0002058771-26-000004",
+      "cik": "0002058771",
+      "filing_date": "2026-05-14",
+      "form": "N-PX",
+      "source_ref": {
+        "source": "https://www.sec.gov/Archives/edgar/data/2058771/0002058771-26-000004.txt"
+      },
+      "state": "catalogue_only"
+    }
+  ],
+  "full_input_ledger_sha256": "efa14214a56c3945e471027657b0d4b540ba8ce02b95adacfc2710e754810c1c",
+  "hosted_acceptance": false,
+  "main": "ebf18ac44cd263c0921198f48d791f37880994b6",
+  "physical_current_summary": {
+    "archive_only": 62,
+    "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+    "archived_source_metadata_pinned": 12280,
+    "catalogue_only": 30,
+    "conflict_roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "full_ledger_sha256": "df6b9d483d26f8b0ea4ee65c0fb396445ce5ff566f11fa1fd861e858b4ae0439",
+    "held_conflicts": 0,
+    "identity_clean_known_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 68,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 144,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_pinned_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 38,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 144,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_source_metadata_pinned": 12280,
+    "known": 12310,
+    "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+    "not_source_pinned": 30,
+    "state_counts": {
+      "archive_only_pinned": 62,
+      "catalogue_and_archive_pinned": 12218,
+      "catalogue_only": 30
+    },
+    "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+  },
+  "physical_prior_inputs": {
+    "archive_state.json.gz": {
+      "all_records": 201247,
+      "compressed_bytes": 18031026,
+      "distinct_target_accessions": 12280,
+      "git_blob": "78cbf986d81a86643576cd0d045f3cc02a6f6dcb",
+      "path": "archive_state.json.gz",
+      "sha256": "ba4bb3920d545e0b18941483f808f56ee2ea1db71f6072f7bc649e47a4d27c00",
+      "target_records": 12280,
+      "uncompressed_bytes": 152119172
+    },
+    "catalogue/2026Q1.json.gz": {
+      "all_records": 249635,
+      "compressed_bytes": 5586521,
+      "distinct_target_accessions": 136,
+      "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "path": "catalogue/2026Q1.json.gz",
+      "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f",
+      "target_records": 136,
+      "uncompressed_bytes": 53059158
+    },
+    "catalogue/2026Q2.json.gz": {
+      "all_records": 248469,
+      "compressed_bytes": 5504888,
+      "distinct_target_accessions": 71,
+      "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "path": "catalogue/2026Q2.json.gz",
+      "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc",
+      "target_records": 71,
+      "uncompressed_bytes": 52994553
+    },
+    "catalogue/2026Q3.json.gz": {
+      "all_records": 216105,
+      "compressed_bytes": 4834632,
+      "distinct_target_accessions": 11928,
+      "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "path": "catalogue/2026Q3.json.gz",
+      "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c",
+      "target_records": 11928,
+      "uncompressed_bytes": 46164440
+    },
+    "catalogue/2026Q4.json.gz": {
+      "all_records": 118750,
+      "compressed_bytes": 2701882,
+      "distinct_target_accessions": 113,
+      "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "path": "catalogue/2026Q4.json.gz",
+      "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4",
+      "target_records": 113,
+      "uncompressed_bytes": 25350244
+    }
+  },
+  "prior_manifest_crosschecked": true,
+  "q4_status_vs_retained_identity": {
+    "N-PX": {
+      "durable_known": 144,
+      "durable_source_pinned": 144,
+      "exact_accessions_from_aggregate_delta": null,
+      "source_status": "status_roster_disagreement_hold",
+      "status_archived": 144,
+      "status_deferred": 0,
+      "status_discovered": 145,
+      "status_failed": 0,
+      "status_pending": 1,
+      "unresolved_archive_delta": 0,
+      "unresolved_discovery_delta": 1
+    },
+    "N-PX/A": {
+      "durable_known": 31,
+      "durable_source_pinned": 31,
+      "exact_accessions_from_aggregate_delta": null,
+      "source_status": "roster_comparison_equal_not_proof_of_identity",
+      "status_archived": 31,
+      "status_deferred": 0,
+      "status_discovered": 31,
+      "status_failed": 0,
+      "status_pending": 0,
+      "unresolved_archive_delta": 0,
+      "unresolved_discovery_delta": 0
+    }
+  },
+  "schema": "npx-checkpoint-catalogue-reconciliation-v1",
+  "scope": "pre-close calendar filing-year source metadata; no raw parse/admission",
+  "shared_writes": 0,
+  "status_as_of_date": "2026-12-30",
+  "status_checked_at": "2026-12-31T04:28:00.374251+00:00",
+  "status_git_blob": "2ee26c969a100326d0cf48b7c2b8dad5d103a562",
+  "status_only_q4_accession_identity": "unavailable from committed catalogue/archive; recover only through existing SEC intake writer",
+  "status_only_rows_admitted": 0,
+  "status_sha256": "4e64ddb3d57a94733019d688729855d971264080ccf34bf89ed3300d5fd667eb"
+}
