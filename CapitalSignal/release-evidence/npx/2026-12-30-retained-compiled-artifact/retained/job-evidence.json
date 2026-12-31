@@ -1,0 +1,91 @@
+{
+  "run_id": 52900219310,
+  "job_id": 163772923565,
+  "source_commit": "5b23e917211ce1cd3e4e203fc274d2409d32a15e",
+  "main_at_terminal": "510c965f1eb1645c21118e05ef97cd28f3d52359",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Read exact R163 public Git inputs and immutable SQL witness",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Compile fixed witness via pinned Wrangler without provider access",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Retain exact compiled read-only module and manifests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Download actual persisted artifact to separate path",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Independently read back retained bytes and replay compiled module",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    }
+  ],
+  "artifact_id": 18303680376,
+  "artifact_zip_bytes": 909041,
+  "artifact_zip_sha256": "0157b3dd18848cb4093240aceb54e888c9bd14cbb2f928f170b91e0d711bb993",
+  "artifact_expiry": "2027-01-03T04:18:47Z",
+  "artifact_file_count": 5,
+  "physical_independent_download": true,
+  "physical_independent_replay": true,
+  "hosted_acceptance": false,
+  "provider_read": false,
+  "provider_upload": false,
+  "canonical_admission": false,
+  "other_branch_jobs_active": false,
+  "selected_job_log": [
+    "2026-12-31T04:18:36.4319762Z NPX_R163_FIXED_BUILD 2fe08a2d6b7baa0d8f4c7c300dc9fee01d568ed6e49ab595fb98a6b85b262168",
+    "2026-12-31T04:18:36.6542934Z # tests 14",
+    "2026-12-31T04:18:36.6556385Z # pass 14",
+    "2026-12-31T04:18:36.6560073Z # fail 0",
+    "2026-12-31T04:18:36.6632302Z npx --yes wrangler@4.177.0 deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml",
+    "2026-12-31T04:18:47.2017356Z env.CF_ACCESS_AUD (\"synthetic-dry-run-only\")                  Environment Variable         ",
+    "2026-12-31T04:18:47.2018268Z env.ADMIN_EMAIL_SHA256 (\"synthetic-dry-run-only\")             Environment Variable         ",
+    "2026-12-31T04:18:47.2022851Z --dry-run: exiting now.",
+    "2026-12-31T04:18:47.6207193Z NPX_R163_ARTIFACT_MANIFEST {\"candidate_binding_contract_sha256\": \"83aaec4b006112c314afc7dbf1dffb08eb489c5f51fd20d5f602608ed13df0cd\", \"canonical_admitted_rows\": 0, \"compiled_with\": \"wrangler@4.177.0\", \"existing_witness_rows\": 205, \"files\": {\"build-receipt.json\": {\"bytes\": 2593, \"sha256\": \"2fe08a2d6b7baa0d8f4c7c300dc9fee01d568ed6e49ab595fb98a6b85b262168\"}, \"candidate-module.json\": {\"bytes\": 319, \"sha256\": \"5a11d6dbf2a08e279f4c6fa2f86bb55785b88826ac67285a14617f7232a6b657\"}, \"compile-receipt.json\": {\"bytes\": 393, \"sha256\": \"c23d0e48996492ce5ca1a543d4b34141c56097b5b03680c6a4689ce10e63c9aa\"}, \"worker.mjs\": {\"bytes\": 1454288, \"sha256\": \"f9734a4a3b1e3f554c6541afb0bc536f92846566f111f2a96117525e0fe346d9\"}}, \"fixed_manifest_sha256\": \"08831fa5251d69b408337174512e71800b7b956a2cdd808d9a8c8bc91186475f\", \"held_rows_admitted\": 0, \"hosted_acceptance\": false, \"incumbent_main_source\": \"510c965f1eb1645c21118e05ef97cd28f3d52359\", \"incumbent_template_git_blob\": \"004449ab040f3deca0e5771687708e6ab429831c\", \"index_sha256\": \"174d77d9dced5bb678b6e21375e8babae67131710c6e844994ca959d907a1827\", \"provider_upload\": false, \"schema\": \"npx-one-retained-witness-compiled-artifact-v1\", \"scope_released\": false, \"source_commit\": \"5b23e917211ce1cd3e4e203fc274d2409d32a15e\"}",
+    "2026-12-31T04:18:47.6213392Z NPX_R163_MANIFEST_SHA256 0719f5cf8f3c749390c2ecd37aea36118ff53f5dee5e3a6003fb751e98fd5bac",
+    "2026-12-31T04:18:49.4968503Z Artifact npx-r163-existing-205-witness-compiled.zip successfully finalized. Artifact ID 18303680376",
+    "2026-12-31T04:18:49.4969508Z Artifact npx-r163-existing-205-witness-compiled has been successfully uploaded! Final size is 909041 bytes. Artifact ID is 18303680376",
+    "2026-12-31T04:18:49.4972592Z Artifact download URL: https://github.com/cstrohwork/aibank/actions/runs/52900219310/artifacts/18303680376",
+    "2026-12-31T04:18:51.4661117Z Artifact download completed successfully.",
+    "2026-12-31T04:18:51.7887600Z NPX_R163_ARTIFACT_PHYSICAL_READBACK {\"actual_production_acceptance\": false, \"actual_provider_read\": false, \"artifact_manifest_sha256\": \"0719f5cf8f3c749390c2ecd37aea36118ff53f5dee5e3a6003fb751e98fd5bac\", \"exact_ranges\": 135, \"files\": 5, \"full_assets\": 45, \"module_bytes\": 1454288, \"module_sha256\": \"f9734a4a3b1e3f554c6541afb0bc536f92846566f111f2a96117525e0fe346d9\", \"synthetic_observations\": 233}"
+  ]
+}
