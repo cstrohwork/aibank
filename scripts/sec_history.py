@@ -388,15 +388,22 @@ def catalogue(root, start, today):
     try:
         live_rows = current_feed_rows(start, known_accessions)
         LIVE_FEED_STATUS = {'status': 'ok', 'new_accessions': len(live_rows)}
-        current_key = f'{today.year}Q{(today.month - 1) // 3 + 1}'
-        current_path = history / 'catalogue' / (current_key + '.json.gz')
-        current_rows = load(current_path, [])
-        merged = {row['accession']: row for row in current_rows}
+        # Preserve literal SEC filing dates across processing-day quarter boundaries.
+        live_by_quarter = collections.defaultdict(list)
         for row in live_rows:
-            merged[row['accession']] = row
-        if live_rows:
-            save(current_path, sorted(merged.values(),
+            filed = dt.date.fromisoformat(row['filing_date'])
+            if filed.isoformat() != row['filing_date']:
+                raise ValueError('Noncanonical live filing date')
+            key = f'{filed.year}Q{(filed.month - 1) // 3 + 1}'
+            live_by_quarter[key].append(row)
+        for key, additions in sorted(live_by_quarter.items()):
+            quarter_path = history / 'catalogue' / (key + '.json.gz')
+            merged = {row['accession']: row for row in load(quarter_path, [])}
+            for row in additions:
+                merged[row['accession']] = row
+            save(quarter_path, sorted(merged.values(),
                 key=lambda row: (row['filing_date'], row['accession'])))
+        if live_rows:
             rows = [row for row in rows if row['accession'] not in {x['accession'] for x in live_rows}]
             rows.extend(live_rows)
         print(json.dumps({'event': 'sec_latest_filings_feed',

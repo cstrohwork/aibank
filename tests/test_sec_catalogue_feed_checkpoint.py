@@ -54,5 +54,62 @@ class CatalogueFeedCheckpointTests(unittest.TestCase):
                 self.assertEqual(len({r['accession'] for r in rows}), 2)
 
 
+    def test_year_boundary_live_feed_preserves_source_quarter_and_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            q4 = root / 'history/catalogue/2026Q4.json.gz'
+            q1 = root / 'history/catalogue/2027Q1.json.gz'
+            original = dict(accession='0000000001-26-000001', form='13F-HR',
+                            filing_date='2026-12-30', cik='0000000001')
+            current = dict(accession='0000000002-27-000001', form='NPORT-P',
+                           filing_date='2027-01-02', cik='0000000002')
+            late = dict(accession='0000000003-26-000001', form='N-PX',
+                        filing_date='2026-12-31', cik='0000000003',
+                        discovery_source='sec_latest_filings_atom')
+            amendment = dict(late, accession='0000000003-26-000002', form='N-PX/A')
+            new = dict(current, accession='0000000002-27-000002',
+                       discovery_source='sec_latest_filings_atom')
+            for path, row in ((q4, original), (q1, current)):
+                history.save(path, [row])
+                history.save(path.with_name(path.name.replace('.json.gz', '.meta.json')),
+                             {'fetched_date': '2027-01-02', 'filings': 1})
+            with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), \
+                 mock.patch.object(history, 'current_feed_rows',
+                                   side_effect=[[late, amendment, new], []]):
+                rows, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                self.assertEqual(errors, [])
+                self.assertEqual(len({r['accession'] for r in rows}), 5)
+                self.assertEqual(history.load(q4, []), [original, late, amendment])
+                self.assertEqual(history.load(q1, []), [current, new])
+                before = (q4.read_bytes(), q1.read_bytes())
+                replay, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                self.assertEqual(errors, [])
+                self.assertEqual({r['accession'] for r in replay},
+                                 {r['accession'] for r in rows})
+                self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
+
+    def test_invalid_live_date_does_not_write_either_quarter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            path = root / 'history/catalogue/2026Q4.json.gz'
+            original = dict(accession='0000000001-26-000001', form='13F-HR',
+                            filing_date='2026-12-30', cik='0000000001')
+            history.save(path, [original])
+            history.save(path.with_name('2026Q4.meta.json'),
+                         {'fetched_date': '2026-12-31', 'filings': 1})
+            before = path.read_bytes()
+            good = dict(original, accession='0000000002-26-000001', filing_date='2026-12-31')
+            invalid = dict(good, accession='0000000002-26-000002', filing_date='20261231')
+            with mock.patch.object(history, 'current_feed_rows', return_value=[good, invalid]), \
+                 mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')):
+                rows, errors = history.catalogue(root, '2026-10-01', dt.date(2026, 12, 31))
+            self.assertEqual(rows, [original])
+            self.assertEqual(len(errors), 1)
+            self.assertEqual(errors[0]['source'], 'sec_latest_filings_atom')
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(history.LIVE_FEED_STATUS['status'], 'error')
+
+
+
 if __name__ == '__main__':
     unittest.main()
