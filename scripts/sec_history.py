@@ -521,15 +521,24 @@ def catalogue(root, start, today):
                 raise ValueError('Noncanonical live filing date')
             key = f'{filed.year}Q{(filed.month - 1) // 3 + 1}'
             live_by_quarter[key].append(row)
+        # The feed contract returns only previously unseen accessions. Reject
+        # a violation before writing any quarter; it must not clear a hold.
+        new_accessions = [row['accession'] for row in live_rows]
+        if (len(set(new_accessions)) != len(new_accessions)
+                or known_accessions.intersection(new_accessions)):
+            raise ValueError('Unexpected duplicate live filing accession')
+        # Preserve every retained observation, including held same-quarter
+        # N-PX master/Atom conflicts. Keying old rows by accession here would
+        # discard evidence and let a later run admit an unresolved identity.
         for key, additions in sorted(live_by_quarter.items()):
             quarter_path = history / 'catalogue' / (key + '.json.gz')
-            merged = {row['accession']: row for row in load(quarter_path, [])}
-            for row in additions:
-                merged[row['accession']] = row
-            save(quarter_path, sorted(merged.values(),
+            retained = load(quarter_path, [])
+            if {row['accession'] for row in retained}.intersection(
+                    row['accession'] for row in additions):
+                raise ValueError('Live filing overlaps retained quarter')
+            save(quarter_path, sorted(retained + additions,
                 key=lambda row: (row['filing_date'], row['accession'])))
         if live_rows:
-            rows = [row for row in rows if row['accession'] not in {x['accession'] for x in live_rows}]
             rows.extend(live_rows)
         print(json.dumps({'event': 'sec_latest_filings_feed',
             'new_accessions': len(live_rows),

@@ -233,5 +233,69 @@ class CatalogueFeedCheckpointTests(unittest.TestCase):
                     self.assertEqual(live.call_args.args[1], {first['accession']})
                     self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
 
+
+    def test_unrelated_feed_append_preserves_held_same_quarter_observations(self):
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                base = root / 'history/catalogue'
+                path = base / '2026Q4.json.gz'
+                master = dict(accession='0000000003-26-000002', form='N-PX/A',
+                              filing_date='2026-12-30', cik='0000000003')
+                atom = dict(master, filing_date='2026-12-31',
+                            discovery_source='sec_latest_filings_atom',
+                            filing_date_provisional=False)
+                addition = dict(accession='0000000001-26-000001', form='13F-HR',
+                                filing_date='2026-12-31', cik='0000000001',
+                                discovery_source='sec_latest_filings_atom')
+                original = [master, atom] if not reverse else [atom, master]
+                history.save(path, original)
+                history.save(base / '2026Q4.meta.json',
+                             {'fetched_date': '2026-12-31', 'filings': 1})
+                receipt = base / 'reconciliation/npx-adjacent.json.gz'
+                with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), \
+                     mock.patch.object(history, 'current_feed_rows',
+                                       side_effect=[[addition], []]) as live:
+                    rows, errors = history.catalogue(root, '2026-10-01', dt.date(2026, 12, 31))
+                    self.assertEqual(rows, [addition])
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn('duplicate held', errors[0]['error'])
+                    self.assertCountEqual(history.load(path), [master, atom, addition])
+                    self.assertFalse(receipt.exists())
+                    self.assertEqual(live.call_args.args[1], {master['accession']})
+                    before = path.read_bytes()
+                    replay, errors = history.catalogue(root, '2026-10-01', dt.date(2026, 12, 31))
+                    self.assertEqual(replay, [addition])
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn('duplicate held', errors[0]['error'])
+                    self.assertEqual(live.call_args.args[1], {master['accession'], addition['accession']})
+                    self.assertEqual(path.read_bytes(), before)
+                    self.assertFalse(receipt.exists())
+
+    def test_duplicate_live_accession_rejected_before_any_quarter_write(self):
+        for known_overlap in (False, True):
+            with self.subTest(known_overlap=known_overlap), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                base = root / 'history/catalogue'
+                q4, q1 = base / '2026Q4.json.gz', base / '2027Q1.json.gz'
+                original = dict(accession='0000000003-26-000002', form='N-PX/A',
+                                filing_date='2026-12-30', cik='0000000003')
+                addition = dict(accession='0000000001-27-000001', form='13F-HR',
+                                filing_date='2027-01-02', cik='0000000001')
+                for path, retained in ((q4, [original]), (q1, [])):
+                    history.save(path, retained)
+                    history.save(path.with_name(path.name.replace('.json.gz', '.meta.json')),
+                                 {'fetched_date': '2027-01-02', 'filings': len(retained)})
+                before = (q4.read_bytes(), q1.read_bytes())
+                duplicate = dict(original if known_overlap else addition)
+                with mock.patch.object(history, 'fetch', side_effect=AssertionError('unexpected acquisition')), \
+                     mock.patch.object(history, 'current_feed_rows', return_value=[addition, duplicate]):
+                    rows, errors = history.catalogue(root, '2026-10-01', dt.date(2027, 1, 2))
+                    self.assertEqual(rows, [original])
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn('duplicate live filing accession', errors[0]['error'])
+                    self.assertEqual((q4.read_bytes(), q1.read_bytes()), before)
+                    self.assertEqual(history.LIVE_FEED_STATUS['status'], 'error')
+
 if __name__ == '__main__':
     unittest.main()
