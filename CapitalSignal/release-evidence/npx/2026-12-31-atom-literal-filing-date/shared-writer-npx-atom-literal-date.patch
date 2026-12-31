@@ -1,0 +1,51 @@
+--- a/scripts/sec_history.py
++++ b/scripts/sec_history.py
+@@ -11,6 +11,7 @@
+ import hashlib
+ import io
+ import http.client
++import html
+ import tarfile
+ import functools
+ import json
+@@ -296,13 +297,39 @@
+             found = re.search(r'Filed:\s*(\d{4}-\d{2}-\d{2})',
+                               values.get('summary', ''), re.I)
+             filed = found.group(1) if found else ''
++        filing_provenance = {}
++        if form in ('N-PX', 'N-PX/A'):
++            # The Atom update timestamp is not an independently established
++            # literal filing date. Preserve existing discovery fallback rather
++            # than dropping a valid source identity, and flag it provisional.
++            summaries = [' '.join(n.itertext()) for n in entry.iter()
++                         if n.tag.rsplit('}', 1)[-1].lower() == 'summary']
++            summary = re.sub(r'<[^>]{0,1024}>', ' ', html.unescape(' '.join(summaries)))
++            labels = re.findall(r'(?i)\bFiled\s*:', summary)
++            dates = re.findall(r'(?i)\bFiled\s*:\s*(\d{4}-\d{2}-\d{2})(?![\d-])', summary)
++            literal = None
++            if labels and len(labels) == len(dates) and len(set(dates)) == 1:
++                try:
++                    candidate = dt.date.fromisoformat(dates[0])
++                    if candidate.isoformat() == dates[0]:
++                        literal = dates[0]
++                except ValueError:
++                    pass
++            if literal is not None:
++                filed = literal
++            filing_provenance = {
++                'filing_date_source': 'atom_summary_filed' if literal else 'atom_fallback_unverified',
++                'filing_date_provisional': literal is None,
++                'atom_updated': values.get('updated') or None,
++            }
+         if not filed or not form:
+             continue
+         rows.append({'cik': cik, 'name': values.get('title', ''),
+             'form': form, 'filing_date': filed, 'accession': accession,
+             'source': f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}.txt',
+             'discovery_source': 'sec_latest_filings_atom',
+-            'feed_observed_at': dt.datetime.now(dt.timezone.utc).isoformat()})
++            'feed_observed_at': dt.datetime.now(dt.timezone.utc).isoformat(),
++            **filing_provenance})
+     return rows
+ 
+ 

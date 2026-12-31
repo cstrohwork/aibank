@@ -1,0 +1,21 @@
+test_explicit_filed_over_updated_original_and_amendment (test_npx_atom_filing_date.NpxAtomFilingDate.test_explicit_filed_over_updated_original_and_amendment) ... ok
+test_html_escaped_and_nested (test_npx_atom_filing_date.NpxAtomFilingDate.test_html_escaped_and_nested) ... ok
+test_missing_invalid_or_conflicting_literal_keeps_identity_provisional (test_npx_atom_filing_date.NpxAtomFilingDate.test_missing_invalid_or_conflicting_literal_keeps_identity_provisional) ... ok
+test_real_parser_to_catalogue_quarter_and_existing_byte_replay (test_npx_atom_filing_date.NpxAtomFilingDate.test_real_parser_to_catalogue_quarter_and_existing_byte_replay) ... {"event": "sec_latest_filings_feed", "new_accessions": 1, "feed_observed_at": "2026-12-31T08:20:52.287728+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T08:20:52.288498+00:00"}
+ok
+test_reverse_boundary_literal_new_year_never_backdated (test_npx_atom_filing_date.NpxAtomFilingDate.test_reverse_boundary_literal_new_year_never_backdated) ... ok
+test_unrelated_form_preserves_existing_behavior_and_schema (test_npx_atom_filing_date.NpxAtomFilingDate.test_unrelated_form_preserves_existing_behavior_and_schema) ... ok
+test_invalid_live_date_does_not_write_either_quarter (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_invalid_live_date_does_not_write_either_quarter) ... ok
+test_master_lag_retains_feed_only_then_accepts_master_correction (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_master_lag_retains_feed_only_then_accepts_master_correction) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T08:20:52.296633+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T08:20:52.296959+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T08:20:52.299739+00:00"}
+ok
+test_year_boundary_live_feed_preserves_source_quarter_and_replay (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_year_boundary_live_feed_preserves_source_quarter_and_replay) ... {"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T08:20:52.301859+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T08:20:52.302150+00:00"}
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.024s
+
+OK
