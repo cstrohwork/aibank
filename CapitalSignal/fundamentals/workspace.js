@@ -114,7 +114,9 @@ function legacyAllowed(){
 }
 async function workspaceIndex(legacy){
   manifestResolved=false;activeManifest=null;
-  const m=await projectionManifest();
+  // Preserve the issuer-index error contract without allowing legacy fallback.
+  let m;
+  try{m=await projectionManifest()}catch(e){throw Error("Issuer index unavailable: "+(e?.message||String(e)))}
   activeManifest=m;manifestResolved=true;
   const l=legacyAllowed()?(await Promise.allSettled([legacy()]))[0]:{status:"skipped"};
   return [{status:"fulfilled",value:m},l];
