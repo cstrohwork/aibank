@@ -1,0 +1,80 @@
+test_multiple_atom_observations_preserved (test_same_quarter_npx_refresh.SameQuarter.test_multiple_atom_observations_preserved) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.679741+00:00"}
+FAIL
+test_same_quarter_form_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_form_conflict_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.682934+00:00"}
+FAIL
+test_same_quarter_identity_mismatch_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_identity_mismatch_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.685170+00:00"}
+FAIL
+test_same_quarter_literal_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_conflict_held) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.688226+00:00"}
+FAIL
+test_same_quarter_literal_equal_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_equal_receipt) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.692152+00:00"}
+FAIL
+test_same_quarter_provisional_date_confirmed_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_provisional_date_confirmed_receipt) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.694205+00:00"}
+FAIL
+test_unrelated_filing_unchanged (test_same_quarter_npx_refresh.SameQuarter.test_unrelated_filing_unchanged) ... {"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.697661+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T10:16:30.697911+00:00"}
+ok
+
+======================================================================
+FAIL: test_multiple_atom_observations_preserved (test_same_quarter_npx_refresh.SameQuarter.test_multiple_atom_observations_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 69, in test_multiple_atom_observations_preserved
+    self.exercise([atom(),atom(date='2026-12-29',provisional=True)],master(),True,False)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 32, in exercise
+    self.assertEqual(len([r for r in rows if r['accession']==A]),0 if expected_hold else 1)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_same_quarter_form_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_form_conflict_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 67, in test_same_quarter_form_conflict_held
+    self.exercise([atom(provisional=True)],master(form='NPORT-P'),True,False)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 32, in exercise
+    self.assertEqual(len([r for r in rows if r['accession']==A]),0 if expected_hold else 1)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_same_quarter_identity_mismatch_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_identity_mismatch_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 65, in test_same_quarter_identity_mismatch_held
+    self.exercise([atom(cik='0000000005',provisional=True)],master(),True,False)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 32, in exercise
+    self.assertEqual(len([r for r in rows if r['accession']==A]),0 if expected_hold else 1)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_same_quarter_literal_conflict_held (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_conflict_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 59, in test_same_quarter_literal_conflict_held
+    self.exercise([atom()],master(),True,False)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 32, in exercise
+    self.assertEqual(len([r for r in rows if r['accession']==A]),0 if expected_hold else 1)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_same_quarter_literal_equal_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_literal_equal_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 63, in test_same_quarter_literal_equal_receipt
+    self.exercise([atom(date='2026-12-31')],master(),False,True)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 41, in exercise
+    self.assertEqual(receipt.exists(),expected_receipt)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_same_quarter_provisional_date_confirmed_receipt (test_same_quarter_npx_refresh.SameQuarter.test_same_quarter_provisional_date_confirmed_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 61, in test_same_quarter_provisional_date_confirmed_receipt
+    self.exercise([atom(provisional=True)],master(),False,True)
+  File "/dev/shm/npx-r78/recovery/tests/test_same_quarter_npx_refresh.py", line 41, in exercise
+    self.assertEqual(receipt.exists(),expected_receipt)
+AssertionError: False != True
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.022s
+
+FAILED (failures=6)

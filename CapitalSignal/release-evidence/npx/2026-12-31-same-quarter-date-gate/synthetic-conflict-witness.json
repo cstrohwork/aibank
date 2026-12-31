@@ -1,0 +1,108 @@
+{
+  "exact_before": {
+    "errors": [],
+    "initial_literal_atom": {
+      "accession": "0000000003-26-000001",
+      "atom_updated": "2026-12-31T15:00:00Z",
+      "cik": "0000000003",
+      "discovery_source": "sec_latest_filings_atom",
+      "filing_date": "2026-12-30",
+      "filing_date_provisional": false,
+      "filing_date_source": "atom_summary_filed",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+    },
+    "known_accessions": [
+      "0000000003-26-000001",
+      "0000000004-26-000002"
+    ],
+    "new_master": {
+      "accession": "0000000003-26-000001",
+      "cik": "0000000003",
+      "filing_date": "2026-12-31",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+    },
+    "original_fixture_sha256": "ca024752f77de72f97a2bf8df753003b0de0099a92c95dab15ed823bb3fd9b96",
+    "original_unchanged": true,
+    "receipt_exists": false,
+    "retained_target_rows": [
+      {
+        "accession": "0000000003-26-000001",
+        "cik": "0000000003",
+        "filing_date": "2026-12-31",
+        "form": "N-PX/A",
+        "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+      }
+    ],
+    "returned_target_rows": [
+      {
+        "accession": "0000000003-26-000001",
+        "cik": "0000000003",
+        "filing_date": "2026-12-31",
+        "form": "N-PX/A",
+        "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+      }
+    ]
+  },
+  "proposed_after": {
+    "errors": [
+      {
+        "accession": "0000000003-26-000001",
+        "error": "duplicate held: no unique consistent master proof",
+        "filing_dates": [
+          "2026-12-30",
+          "2026-12-31"
+        ],
+        "source": "npx_adjacent_quarter_reconciliation"
+      }
+    ],
+    "initial_literal_atom": {
+      "accession": "0000000003-26-000001",
+      "atom_updated": "2026-12-31T15:00:00Z",
+      "cik": "0000000003",
+      "discovery_source": "sec_latest_filings_atom",
+      "filing_date": "2026-12-30",
+      "filing_date_provisional": false,
+      "filing_date_source": "atom_summary_filed",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+    },
+    "known_accessions": [
+      "0000000003-26-000001",
+      "0000000004-26-000002"
+    ],
+    "new_master": {
+      "accession": "0000000003-26-000001",
+      "cik": "0000000003",
+      "filing_date": "2026-12-31",
+      "form": "N-PX/A",
+      "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+    },
+    "original_fixture_sha256": "ca024752f77de72f97a2bf8df753003b0de0099a92c95dab15ed823bb3fd9b96",
+    "original_unchanged": true,
+    "receipt_exists": false,
+    "retained_target_rows": [
+      {
+        "accession": "0000000003-26-000001",
+        "atom_updated": "2026-12-31T15:00:00Z",
+        "cik": "0000000003",
+        "discovery_source": "sec_latest_filings_atom",
+        "filing_date": "2026-12-30",
+        "filing_date_provisional": false,
+        "filing_date_source": "atom_summary_filed",
+        "form": "N-PX/A",
+        "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+      },
+      {
+        "accession": "0000000003-26-000001",
+        "cik": "0000000003",
+        "filing_date": "2026-12-31",
+        "form": "N-PX/A",
+        "source": "https://www.sec.gov/Archives/edgar/data/3/0000000003-26-000001.txt"
+      }
+    ],
+    "returned_target_rows": []
+  },
+  "scope": "synthetic exact successor regression only; no real future SEC conflict alleged, no network"
+}

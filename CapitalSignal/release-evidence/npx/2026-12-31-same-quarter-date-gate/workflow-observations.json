@@ -1,0 +1,757 @@
+{
+  "initial_main": "7b29ca16573e2bf17c2b23343e86aca0b1d933d9",
+  "latest_main": "7a193ec7d9c4ddef53373ea9574813df544a8ed2",
+  "source_binding_same_as_initial": {
+    "history": [
+      [
+        "archive_state.json.gz",
+        "5a253546950a2a0ca87bc11bf06f0e3421dcfe53",
+        18094957
+      ],
+      [
+        "catalogue",
+        "def133a2517bb452a8a9a38ba0a3fda1492310d1",
+        0
+      ],
+      [
+        "index.json",
+        "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4",
+        2765
+      ],
+      [
+        "investor_profiles",
+        "007da503e4d8e156416b65e273576e01a0b63b75",
+        0
+      ],
+      [
+        "normalized",
+        "7707d763ed3b4d3f88a7a365c9adf0c797fc6bb5",
+        0
+      ],
+      [
+        "registrants",
+        "e433394cdb637038159bb16d198eb11f308f200f",
+        0
+      ],
+      [
+        "status.json",
+        "c2a8f1026e30318792fcf074cdf880975180ed30",
+        11693
+      ]
+    ],
+    "catalogue": [
+      [
+        "2025Q3.json.gz",
+        "3bc173860673c75b0bd288021cb3906b8701c820",
+        74435
+      ],
+      [
+        "2025Q3.meta.json",
+        "4ba12b72e788621f5745f98b02a5723b53d7bf27",
+        122
+      ],
+      [
+        "2025Q4.json.gz",
+        "ee127639873f894f4dcbb291964f548cb2a109ae",
+        4343985
+      ],
+      [
+        "2025Q4.meta.json",
+        "d9681e8262c0eb66d49eb87621deb873866c22e9",
+        124
+      ],
+      [
+        "2026Q1.json.gz",
+        "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+        5586521
+      ],
+      [
+        "2026Q1.meta.json",
+        "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+        124
+      ],
+      [
+        "2026Q2.json.gz",
+        "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+        5504888
+      ],
+      [
+        "2026Q2.meta.json",
+        "882803cc1ec43b465d8ba9959f93a546139061f7",
+        124
+      ],
+      [
+        "2026Q3.json.gz",
+        "73eacf256ae921977d798cf6f5b610474dfe0b73",
+        4834632
+      ],
+      [
+        "2026Q3.meta.json",
+        "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+        124
+      ],
+      [
+        "2026Q4.json.gz",
+        "463fc3bc0d311a6560155dd570dbe34d5202092e",
+        2701882
+      ],
+      [
+        "2026Q4.meta.json",
+        "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+        124
+      ]
+    ],
+    "latest_main_commit_message": "Checkpoint live SEC acquisition before derived calculations"
+  },
+  "branch_head": "fb1a382193739754728589dabb037af8ac10695e",
+  "original": [
+    {
+      "id": 161193985906,
+      "name": "candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 52129888575,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify parser, classifications, source and partition regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retrieve and verify immutable baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Process and checkpoint CIK partitions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain small diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ],
+  "existing_recovery_draft": {
+    "head": "7d6a5afef5319586b42aea699b00886f0ba7f907",
+    "source_git": "2c711601d491eb6f072df9e94ce1f672486a4fd1",
+    "test_git": "dc3aae1ccca8384ed0d3a1e2a6e3640ba180b3b0",
+    "ci": {
+      "id": 52943666503,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "id": 163915831036,
+          "name": "health",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 52943666503,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install the ownership reader test dependency",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify ingestion and calculation regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Verify D1 ownership reader contract",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify ownership visualization gates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Set up Node for the D1 SQL rehearsal",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Rehearse D1 reads and rollback against checked-in SQL",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Validate latest committed data",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Publish health report",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Summarize result",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Post Set up Node for the D1 SQL rehearsal",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            }
+          ]
+        }
+      ]
+    },
+    "ci_selected_log": [
+      "2026-12-31T10:05:51.3529206Z test_adjacent_conflicting_or_provisional_only_duplicates_held (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_adjacent_conflicting_or_provisional_only_duplicates_held) ... ok",
+      "2026-12-31T10:05:51.3636429Z test_adjacent_master_resolves_provisional_without_duplicate_acquisition (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_adjacent_master_resolves_provisional_without_duplicate_acquisition) ... ok",
+      "2026-12-31T10:05:51.3657059Z test_invalid_live_date_does_not_write_either_quarter (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_invalid_live_date_does_not_write_either_quarter) ... ok",
+      "2026-12-31T10:05:51.3775524Z test_npx_atom_literal_date_and_provisional_fallback (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_npx_atom_literal_date_and_provisional_fallback) ... ok",
+      "2026-12-31T10:05:51.3827525Z test_year_boundary_live_feed_preserves_source_quarter_and_replay (test_sec_catalogue_feed_checkpoint.CatalogueFeedCheckpointTests.test_year_boundary_live_feed_preserves_source_quarter_and_replay) ... ok",
+      "2026-12-31T10:06:56.1041435Z Ran 469 tests in 255.473s",
+      "2026-12-31T10:06:56.1042045Z OK"
+    ]
+  },
+  "backfill": {
+    "jobs": [
+      {
+        "id": 163890793666,
+        "name": "backfill",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 52936177158,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Record worker start time",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify historical calculations and amendment handling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Recover verified originals retained by failed runs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Publish previously retained raw submissions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Discover and archive the next filing batch",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Retain a recoverable checkpoint before publication",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Publish new raw submission shards",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Persist acquired SEC evidence before derived rebuild",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Rebuild period history and investor calculations",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "number": 12
+          },
+          {
+            "name": "Persist history and download checkpoints",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Queue the next productive batch immediately",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 14
+          },
+          {
+            "name": "Publish backfill progress",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 16
+          },
+          {
+            "name": "Dispatch recovery after every run outcome",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 33
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 34
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          }
+        ]
+      }
+    ],
+    "artifact_provider_metadata": [
+      {
+        "id": 18319282423,
+        "name": "sec-history-checkpoint",
+        "size_in_bytes": 1275280937,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18319282423",
+        "archive_download_url": "https://api.github.com/repos/cstrohwork/aibank/actions/artifacts/18319282423/zip",
+        "expired": false,
+        "created_at": "2026-12-31T09:36:24Z",
+        "expires_at": "2027-01-03T09:35:31Z",
+        "updated_at": "2026-12-31T09:36:24Z",
+        "digest": "sha256:6fff251c9ac9c5921e2ebdfa9a77442a525d06b33a5a79c823e241d1a378d115",
+        "workflow_run": {
+          "id": 52936177158,
+          "repository_id": 1332339711,
+          "head_repository_id": 1332339711,
+          "head_branch": "main",
+          "head_sha": "640b27ff6907bd64a6d97b15e47dbc356d5328e6"
+        }
+      }
+    ],
+    "selected_log": [
+      "2026-12-31T09:36:24.7573092Z Artifact sec-history-checkpoint.zip successfully finalized. Artifact ID 18319282423",
+      "2026-12-31T09:36:24.7574789Z Artifact sec-history-checkpoint has been successfully uploaded! Final size is 1275280937 bytes. Artifact ID is 18319282423",
+      "2026-12-31T09:37:08.3629183Z    722b8b1c0c..3688ae7494  HEAD -> main",
+      "2026-12-31T09:41:47.1073875Z ##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.",
+      "2026-12-31T09:41:47.9971083Z ##[error]The operation was canceled."
+    ]
+  },
+  "watch": {
+    "jobs": [
+      {
+        "id": 163918806466,
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 52944559635,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Security regression tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Deploy authentication gate to existing Worker",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ],
+    "selected_log": [
+      "2026-12-31T10:03:19.0238554Z # tests 14",
+      "2026-12-31T10:03:19.0256264Z # pass 14",
+      "2026-12-31T10:03:19.0256787Z # fail 0",
+      "2026-12-31T10:03:37.8481089Z │ (100%) bbe4f915-b904-4665-972b-ef0b2d3dd21f",
+      "2026-12-31T10:03:39.9720760Z ╰  SUCCESS  Deployed aibank-dashboard version d6ff04ab-53f2-4983-9a21-c5bcf6cbd317 at 100% (0.81 sec)"
+    ]
+  },
+  "refresh": {
+    "jobs": [
+      {
+        "id": 163921038352,
+        "name": "refresh",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 52945229158,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Fetch SEC issuer index and selected filing histories",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Fetch selected 13F manager information tables",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Fetch SEC N-PORT underlying fund holdings",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Persist acquired filing snapshots before historical calculations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve full reporting-period history",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "number": 8
+          },
+          {
+            "name": "Aggregate fund-level holdings into registrant ownership profiles",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9
+          },
+          {
+            "name": "Calculate investor profiles from 13F history",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Validate refreshed caches before production publication",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11
+          },
+          {
+            "name": "Commit refreshed public data",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12
+          },
+          {
+            "name": "Retain refresh validation and coverage diagnostics",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Resume ingestion after refresh success or failure",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 27
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 28
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29
+          }
+        ]
+      }
+    ],
+    "selected_log": [
+      "2026-12-31T10:16:22.9887860Z [main 7a193ec7d9] Checkpoint live SEC acquisition before derived calculations",
+      "2026-12-31T10:16:43.1469867Z    7b29ca1657..7a193ec7d9  HEAD -> main",
+      "2026-12-31T10:19:15.7076991Z ##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.",
+      "2026-12-31T10:19:16.5465636Z ##[error]The operation was canceled."
+    ]
+  },
+  "recovery": {
+    "jobs": [
+      {
+        "id": 163920925351,
+        "name": "recover",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 52945196968,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Resume stopped ingestion with cooldown and duplicate-run protection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Retain recovery decision and outstanding error counts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ],
+    "selected_log": [
+      "2026-12-31T10:07:44.5984981Z {\"checked_at\": \"2026-12-31T10:07:43.301365+00:00\", \"action\": \"dispatch\", \"reason\": \"Daily refresh is due; reserve its slot before historical backfill\", \"workflow\": \"refresh-sec.yml\", \"checkpoint_at\": \"2026-12-31T09:35:16.084413+00:00\", \"normalization_failures\": 4, \"download_failures\": 0, \"next_retry_at\": null}"
+    ]
+  },
+  "isolated_candidate_runs": [
+    {
+      "id": 52900219310,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "5b23e917211ce1cd3e4e203fc274d2409d32a15e"
+    },
+    {
+      "id": 52811252780,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "6c6a7935aec939d7d97ec3e626073c94bcba8a8b"
+    },
+    {
+      "id": 52739101571,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d74be363aa4bff5ffbfdfd8b32020d8ab1b9357b"
+    }
+  ],
+  "scope": "Decoded selected job evidence; artifact metadata not physical readback, ordinary Watch deployment not an N-PX candidate stage."
+}
