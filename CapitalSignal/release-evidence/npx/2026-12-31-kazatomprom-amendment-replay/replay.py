@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Read-only scoped replay of the next same-filer retained amendment.
+No SEC requests, effective votes, identity admission, shared writes, or production."""
+import collections, gzip, hashlib, io, json, pathlib, re, sqlite3, sys, tarfile, tempfile, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
+from verify_retained_atom_roster import need, packed, sha, git, decode, raw_header
+from npx_voting import SubmissionScanner
+P=pathlib.Path(__file__).parent
+pin=decode((P/'pins.json').read_bytes())
+TARGETS={x['isin']:x['held_rows'] for x in pin['target_roster']}
+TOKENS={i[2:11]:i for i in TARGETS}
+def hashpath(p):
+ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def fetch(url,path,size,digest=None,blob=None):
+ need(url.startswith(('https://github.com/cstrohwork/aibank/releases/download/','https://raw.githubusercontent.com/cstrohwork/aibank/')),'unexpected source URL')
+ need(0<size<100_000_000,'compressed bound')
+ for attempt in range(2):
+  try:
+   with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'CapitalSignal-retained-readonly','Accept-Encoding':'identity'}),timeout=35) as resp,path.open('wb') as out:
+    n=0
+    while b:=resp.read(1048576):
+     n+=len(b);need(n<=size,'download exceeds pin');out.write(b)
+   need(path.stat().st_size==size,'size pin')
+   if digest:need(hashpath(path)==digest,'asset hash pin')
+   if blob:need(git(path.read_bytes())==blob,'Git pin')
+   return
+  except (OSError,urllib.error.URLError) as e:
+   if attempt:raise
+   time.sleep(2)
+def tag(n):return n.tag.rsplit('}',1)[-1]
+def fields(n):return {tag(c):(c.text or '').strip() for c in n if not len(c)}
+def vals(n,k):return [(x.text or '').strip() for x in n.iter() if tag(x)==k and (x.text or '').strip()]
+def tree(n):return [tag(n),dict(sorted(n.attrib.items())),(n.text or '').strip(),[tree(x) for x in n]]
+def read_source(gz,row,screen):
+ proof=raw_header(gz,row)
+ need(proof['raw_date_identity_and_cycle_match'] and proof['cover']['state']=='metadata_exact' and not proof['cover']['notice_only_report_literal'],'literal header/cover gate')
+ if screen.get('member_gzip_sha256'):need(proof['member_gzip_sha256']==screen['member_gzip_sha256'],'gzip member hash')
+ s=SubmissionScanner(gzip.GzipFile(fileobj=io.BytesIO(gz)));headers=covers=ordinal=0;obs=[]
+ opening=re.compile(rb'<SEC-HEADER>|<XML>',re.I)
+ while (marker:=s.until(opening,required=False)) is not None:
+  if marker==b'<SEC-HEADER>':
+   headers+=1;s.until(re.compile(rb'</SEC-HEADER>',re.I));continue
+  with tempfile.TemporaryFile() as doc:
+   tail=b'';started=False
+   def sink(chunk):
+    nonlocal tail,started
+    need(not re.search(rb'<!DOCTYPE|<!ENTITY',tail+chunk,re.I),'unsafe XML declaration')
+    tail=(tail+chunk)[-16:]
+    if not started:chunk=chunk.lstrip();started=bool(chunk)
+    doc.write(chunk)
+   s.until(re.compile(rb'</XML>',re.I),sink);doc.seek(0)
+   stack=[];kind=None
+   for ev,n in ET.iterparse(doc,events=('start','end')):
+    if ev=='start':
+     stack.append(n)
+     if len(stack)==1:kind=tag(n);covers+=int(kind=='edgarSubmission')
+     continue
+    if len(stack)==2 and kind=='proxyVoteTable':
+     if tag(n)=='proxyTable':
+      ordinal+=1;d=fields(n);ii=d.get('isin');cc=d.get('cusip');targets=set()
+      if ii in TARGETS:targets.add(ii)
+      if cc in TOKENS:targets.add(TOKENS[cc])
+      for i in sorted(targets):
+       c=i[2:11];disp='exact_literal_pair' if ii==i and cc==c else 'literal_discordance' if (ii==i and cc not in (None,'',c)) or (cc==c and ii not in (None,'',i)) else 'partial_literal'
+       obs.append({'target':i,'accession':row['accession'],'ordinal':ordinal,'reported_isin':ii,'reported_cusip':cc,'issuer':d.get('issuerName'),'disposition':disp,'content_sha256':sha(packed(tree(n))),'series':sorted(vals(n,'voteSeries')),'manager':sorted(vals(n,'voteManager')),'mapping':None,'annual_admission':False})
+     stack[0].remove(n);n.clear()
+    elif len(stack)==2 and kind!='edgarSubmission':stack[0].remove(n);n.clear()
+    stack.pop()
+ need(headers==covers==1 and ordinal>0 and s.size==row['raw_bytes'] and s.digest.hexdigest()==row['sha256'],'raw envelope, SHA, or size')
+ return proof,ordinal,obs
+def main(work,out):
+ start=time.monotonic();work.mkdir(parents=True);out.mkdir(parents=True)
+ need(len(pin['sources'])==1 and len(pin['assets'])==1 and len(TARGETS)==24 and sum(TARGETS.values())==420,'exact bounds')
+ ap=work/'archive_state.json.gz';a=pin['archive'];fetch('https://raw.githubusercontent.com/cstrohwork/aibank/'+pin['current_main']+'/CapitalSignal/data/history/archive_state.json.gz',ap,a['bytes'],blob=a['git_blob'])
+ with gzip.open(ap,'rb') as f:raw=f.read(350_000_001)
+ need(len(raw)<=350_000_000,'archive decompressed bound');archive=decode(raw);del raw
+ sources={s['accession']:s for s in pin['sources']};rows={k:archive[k] for k in sources}
+ roster=[]
+ for k,r in archive.items():
+  if r.get('form') in ('N-PX','N-PX/A') and str(r.get('filing_date','')).startswith('2026') and r.get('cik') in {s['cik'] for s in sources.values()}:
+   roster.append({'accession':k,'cik':r['cik'],'form':r['form'],'filed':r['filing_date'],'sha256':r.get('sha256'),'raw_bytes':r.get('raw_bytes'),'status':r.get('status'),'asset_url':r.get('release_asset_url')})
+ archive_count=len(archive);targets=[r for r in archive.values() if r.get('form') in ('N-PX','N-PX/A') and str(r.get('filing_date','')).startswith('2026')]
+ npx_archive={'metadata_records':len(targets),'source_pinned':sum(r.get('status')=='archived' and bool(re.fullmatch('[0-9a-f]{64}',str(r.get('sha256')))) and type(r.get('raw_bytes')) is int and r['raw_bytes']>0 for r in targets)}
+ del archive,targets
+ report={'scope':'exact retained same-filer amendment typed diagnostic; no canonical admissions or effective amendment decisions','main':pin['current_main'],'archive':{'sha256':hashpath(ap),'git_blob':a['git_blob'],'bytes':a['bytes'],'all_metadata':archive_count,'npx':npx_archive},'filer_archive_roster':sorted(roster,key=lambda x:(x['cik'],x['filed'],x['accession'])),'assets':{},'sources':{},'errors':[],'target_observations':[],'canonical_admissions':0,'annual_admissions':0,'sec_requests':0}
+ db=sqlite3.connect(out/'review.sqlite');db.executescript("PRAGMA foreign_keys=ON; CREATE TABLE source(accession TEXT PRIMARY KEY,cik TEXT NOT NULL,form TEXT NOT NULL,filed TEXT NOT NULL,cycle TEXT NOT NULL,raw_sha256 TEXT NOT NULL,source_url TEXT NOT NULL,source_proposals INTEGER NOT NULL,cover_json TEXT NOT NULL); CREATE TABLE observation(target TEXT NOT NULL,accession TEXT NOT NULL REFERENCES source(accession),ordinal INTEGER NOT NULL,reported_isin TEXT,reported_cusip TEXT,issuer TEXT,disposition TEXT NOT NULL,content_sha256 TEXT NOT NULL,series_json TEXT,manager_json TEXT,canonical_mapping TEXT CHECK(canonical_mapping IS NULL),annual_admission INTEGER CHECK(annual_admission=0),PRIMARY KEY(target,accession,ordinal)); CREATE INDEX target_disposition ON observation(target,disposition,accession,ordinal);")
+ for name,asset in pin['assets'].items():
+  path=work/name;fetch(asset['url'],path,asset['size'],digest=asset['sha256'])
+  with tarfile.open(path,'r:') as t:
+   members=collections.defaultdict(list)
+   for m in t.getmembers():members[m.name].append(m)
+   need(len(members['MANIFEST.json'])==1 and members['MANIFEST.json'][0].size<=4_000_000,'manifest bounds')
+   mf=decode(t.extractfile(members['MANIFEST.json'][0]).read());need(isinstance(mf,list) and 0<len(mf)<=10000,'manifest structure');
+   if 'manifest_sha256' in asset:need(len(mf)==asset['manifest_entries'] and sha(packed(mf))==asset['manifest_sha256'],'manifest pin')
+   report['assets'][name]={'sha256':hashpath(path),'bytes':path.stat().st_size,'manifest_sha256':sha(packed(mf)),'manifest_rows':len(mf),'id':asset['id']}
+   for k,s in sources.items():
+    if s['asset']!=name:continue
+    r=rows[k];need(r['sha256']==s['raw_sha256'] and r['raw_bytes']==s['raw_bytes'] and r['cik']==s['cik'] and r['form']==s['form'] and r['filing_date']==s['filed'] and r['raw_file']==s['member'] and r['source']==s['source'] and r['release_asset_sha256']==asset['sha256'] and r['release_asset_url']==asset['url'],'current archive pin mismatch')
+    target={'accession':k,'member':s['member'],'sha256':s['raw_sha256'],'source':s['source']};need([x for x in mf if x.get('accession')==k]==[target],'exact manifest member')
+    m=members[s['member']];need(len(m)==1 and m[0].isfile() and m[0].size==r['archive_bytes'] and 0<m[0].size<=35_000_000,'member bound')
+    try:
+     p,n,obs=read_source(t.extractfile(m[0]).read(),r,s)
+     with db:
+      db.execute('INSERT INTO source VALUES(?,?,?,?,?,?,?,?,?)',(k,s['cik'],s['form'],s['filed'],p['reporting_cycle_literal'],s['raw_sha256'],s['source'],n,packed(p['cover']).decode()))
+      db.executemany('INSERT INTO observation VALUES(?,?,?,?,?,?,?,?,?,?,NULL,0)',[(o['target'],k,o['ordinal'],o['reported_isin'],o['reported_cusip'],o['issuer'],o['disposition'],o['content_sha256'],packed(o['series']).decode(),packed(o['manager']).decode()) for o in obs])
+     report['sources'][k]={'source':s,'current_archive_row_sha256':sha(packed(r)),'prior_screen_archive_row_sha256':s.get('archive_row_sha256'),'proof':p,'source_proposals':n,'target_observation_counts':dict(collections.Counter((o['target']+'|'+o['disposition']) for o in obs))}
+     report['target_observations'] += [o for o in obs if o['target']==pin['target']]
+    except (ValueError,RuntimeError,OSError,ET.ParseError,sqlite3.Error) as e:report['errors'].append({'accession':k,'error':str(e)})
+  path.unlink()
+ report['sql_counts']={'sources':db.execute('SELECT count(*) FROM source').fetchone()[0],'observations':db.execute('SELECT count(*) FROM observation').fetchone()[0],'disposition':dict(db.execute('SELECT disposition,count(*) FROM observation GROUP BY disposition')),'target_by_accession':db.execute('SELECT accession,disposition,count(*) FROM observation WHERE target=? GROUP BY accession,disposition ORDER BY accession,disposition',(pin['target'],)).fetchall()}
+ need(db.execute('PRAGMA integrity_check').fetchone()==('ok',) and not db.execute('PRAGMA foreign_key_check').fetchall(),'SQL integrity')
+ original=pin['original'];prior=collections.Counter(x[6] for x in original['target_rows']);later=collections.Counter(o['content_sha256'] for o in report['target_observations'])
+ report['target_comparison']={'original_accession':original['accession'],'original_source_proposals':original['proposal_count'],'original_target_rows':sum(prior.values()),'later_target_rows':sum(later.values()),'exact_content_multiset_overlap':sum((prior&later).values()),'original_only':sum((prior-later).values()),'later_only':sum((later-prior).values()),'original_series':sorted(set(x[7] for x in original['target_rows'])),'later_series':sorted(set(packed(o['series']).decode() for o in report['target_observations'])),'effective_ballot_admission':False,'interpretation':'content and literal series comparison only; no canonical identity or replacement decision'}
+ db.close();report['seconds']=round(time.monotonic()-start,3);(out/'report.json').write_bytes(packed(report)+b'\n')
+ manifest={p.name:{'bytes':p.stat().st_size,'sha256':hashpath(p)} for p in sorted(out.iterdir())};(out/'manifest.json').write_bytes(packed(manifest)+b'\n')
+ print('NPX_TARGET_SUMMARY '+json.dumps({'sql':report['sql_counts'],'errors':report['errors'],'archive':report['archive'],'seconds':report['seconds'],'manifest':manifest},sort_keys=True),flush=True)
+def readback(out):
+ m=decode((out/'manifest.json').read_bytes())
+ for name,p in m.items():need((out/name).stat().st_size==p['bytes'] and hashpath(out/name)==p['sha256'],'retained artifact checksum')
+ report=decode((out/'report.json').read_bytes())
+ db=sqlite3.connect((out/'review.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True)
+ need(db.execute('pragma integrity_check').fetchone()==('ok',) and not db.execute('pragma foreign_key_check').fetchall(),'retained SQL integrity')
+ need(db.execute('select count(*) from source').fetchone()[0]==report['sql_counts']['sources'] and db.execute('select count(*) from observation').fetchone()[0]==report['sql_counts']['observations'],'retained SQL row counts')
+ rows=db.execute('SELECT accession,ordinal,reported_isin,reported_cusip,issuer,disposition,content_sha256 FROM observation WHERE target=? ORDER BY accession,ordinal',(pin['target'],)).fetchall()
+ expected=sorted([[o['accession'],o['ordinal'],o['reported_isin'],o['reported_cusip'],o['issuer'],o['disposition'],o['content_sha256']] for o in report['target_observations']],key=lambda x:(x[0],x[1]))
+ need([list(x) for x in rows]==expected,'target exact reverse readback')
+ need(db.execute('select count(*) from observation where canonical_mapping is not null or annual_admission<>0').fetchone()==(0,),'no admission')
+ print('NPX_TARGET_PERSISTED '+json.dumps({'manifest':m,'target_rows':rows,'target_rows_sha256':sha(packed(rows)),'source_cover':[{ 'accession':k,'cover':v['proof']['cover'],'source_proposals':v['source_proposals']} for k,v in report['sources'].items()],'filer_archive_roster':report['filer_archive_roster'],'errors':report['errors']},sort_keys=True),flush=True)
+ need(not report['errors'] and report['sql_counts']['sources']==1,'targeted source recovery incomplete')
+if __name__=='__main__':
+ if sys.argv[1]=='build':main(pathlib.Path(sys.argv[2]),pathlib.Path(sys.argv[3]))
+ else:readback(pathlib.Path(sys.argv[2]))
