@@ -1,0 +1,24 @@
+.F.E..............
+======================================================================
+ERROR: test_stream_exact_and_reuse (test_npx_archive_streaming_recovery.ArchiveStreamTest.test_stream_exact_and_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r81/tests/test_npx_archive_streaming_recovery.py", line 23, in test_stream_exact_and_reuse
+    path=cache.get(URL,self.digest)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/npx-r81/scripts/npx_partitioned_candidate.py", line 199, in get
+    raise ValueError("insufficient bounded archive cache disk")
+ValueError: insufficient bounded archive cache disk
+
+======================================================================
+FAIL: test_prefetch_extracts_exact_member_from_streamed_tar (test_npx_archive_streaming_recovery.ArchiveStreamTest.test_prefetch_extracts_exact_member_from_streamed_tar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/npx-r81/tests/test_npx_archive_streaming_recovery.py", line 50, in test_prefetch_extracts_exact_member_from_streamed_tar
+    self.assertEqual(report["cached_originals"],1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.748s
+
+FAILED (failures=1, errors=1)

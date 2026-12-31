@@ -1,0 +1,348 @@
+{
+  "accession": "0002040393-26-000005",
+  "annual_admission": false,
+  "archive_newly_observed": {
+    "current": {
+      "archive": [
+        {
+          "cik": "0002040393",
+          "file": "archive_state.json.gz",
+          "filing_date": "2026-12-29",
+          "form": "N-PX",
+          "metadata_sha256": "52f54217f93085bfaa10c4341adec2bb4f44aa4887a9379c15a36c15464b1106",
+          "quarter_mismatch": false,
+          "raw_bytes": 3113,
+          "source_ref": {
+            "source": "https://www.sec.gov/Archives/edgar/data/2040393/0002040393-26-000005.txt"
+          },
+          "source_sha256": "9195d398a5721eb8375ad346e97c7b91fa6b25ec785640424fd385c44feb3a76",
+          "status": "archived"
+        }
+      ],
+      "catalogue": [],
+      "conflicts": [],
+      "source_pin_in_archive_metadata": true,
+      "status": "archive_only_pinned"
+    },
+    "prior": null,
+    "reasons": [
+      "newly_observed"
+    ]
+  },
+  "archive_npx_family": [
+    "0002040393-26-000005"
+  ],
+  "baseline_mutated": false,
+  "calendar_close_accepted": false,
+  "catalogue_pins": {
+    "catalogue/2026Q1.json.gz": {
+      "compressed_bytes": 5586521,
+      "git_blob": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "sha256": "e5c2bafbca9295a5c94052081eb00a6d4215cd9ab79f763d6c128165d567d11f"
+    },
+    "catalogue/2026Q2.json.gz": {
+      "compressed_bytes": 5504888,
+      "git_blob": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "sha256": "648c36f8c7664530a73dce8011b9b63229dcb44dd2600346bb18651bff1978bc"
+    },
+    "catalogue/2026Q3.json.gz": {
+      "compressed_bytes": 4834632,
+      "git_blob": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "sha256": "b35057e37e692abbe5b261dccab5ea91ae3377c8f39e03873016978e24fa685c"
+    },
+    "catalogue/2026Q4.json.gz": {
+      "compressed_bytes": 2701882,
+      "git_blob": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "sha256": "3e6fd14b055c92ca2a5201ab6f6fe1b46a437d26c2c9223d69748d2bae1b84b4"
+    }
+  },
+  "cik_family_calendar_2026": [
+    "0002040393-26-000005"
+  ],
+  "current_summary": {
+    "archive_only": 63,
+    "archived_pinned_roster_sha256": "9ea98af9eb8198e942ca919ac5a560334cc382f3fdc6b24c009c45eb5d9071b4",
+    "archived_source_metadata_pinned": 12281,
+    "catalogue_only": 30,
+    "conflict_roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "full_ledger_sha256": "c1469a02df643658bdf22560bb8f78fe1370209b23cdff339260004856299012",
+    "held_conflicts": 0,
+    "identity_clean_known_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 68,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 145,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_pinned_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 38,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 145,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_source_metadata_pinned": 12281,
+    "known": 12311,
+    "known_accession_roster_sha256": "fa5d6b661db167030b054f481b6931035e00c3b2cfc5f047b3f1f1167ed72602",
+    "not_source_pinned": 30,
+    "state_counts": {
+      "archive_only_pinned": 63,
+      "catalogue_and_archive_pinned": 12218,
+      "catalogue_only": 30
+    },
+    "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+  },
+  "cutoff_utc": "2027-01-01T05:00:00+00:00",
+  "eligible_and_non_voted": "unknown; no ballots in notice",
+  "logical_readback_sha256": "183a652dc138a3dea670523f7eb55989be56a58f4d8741c25acba973fa0ab9a0",
+  "negative_tests": {
+    "mutated_existing_original_rejected": true,
+    "mutated_new_original_rolled_back": true,
+    "reingestion_idempotent": true
+  },
+  "parser_sha256": "d1dfc7858896a540c30bb192ab2c3694cacce96c8308f647a17e6730e2275501",
+  "prior_summary": {
+    "archive_only": 62,
+    "archived_pinned_roster_sha256": "a011c787b690187f891aa252672cb2f5ffc3bd07b3530dbe08a59d9eb279ea6f",
+    "archived_source_metadata_pinned": 12280,
+    "catalogue_only": 30,
+    "conflict_roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "full_ledger_sha256": "df6b9d483d26f8b0ea4ee65c0fb396445ce5ff566f11fa1fd861e858b4ae0439",
+    "held_conflicts": 0,
+    "identity_clean_known_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 68,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 144,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_pinned_by_quarter_form": {
+      "Q1": {
+        "N-PX": 125,
+        "N-PX/A": 11
+      },
+      "Q2": {
+        "N-PX": 38,
+        "N-PX/A": 3
+      },
+      "Q3": {
+        "N-PX": 11795,
+        "N-PX/A": 133
+      },
+      "Q4": {
+        "N-PX": 144,
+        "N-PX/A": 31
+      }
+    },
+    "identity_clean_source_metadata_pinned": 12280,
+    "known": 12310,
+    "known_accession_roster_sha256": "de1caed6a3a520ee99882acb769cd92a53f7e393d15b6883b7337a48d6e1f2e9",
+    "not_source_pinned": 30,
+    "state_counts": {
+      "archive_only_pinned": 62,
+      "catalogue_and_archive_pinned": 12218,
+      "catalogue_only": 30
+    },
+    "unarchived_or_unpinned_roster_sha256": "bce5eafd2dd99914c8bd150e78fff8a050a34f4dd4178e579041ebca0f53c000"
+  },
+  "production_writes": false,
+  "readback": {
+    "all_table_and_view_counts": {
+      "annual_activism_governance_signal": 0,
+      "annual_fund_proposals": 0,
+      "annual_governance_opposition_by_investor": 0,
+      "annual_governance_opposition_by_investor_security": 0,
+      "annual_governance_opposition_by_topic": 0,
+      "annual_governance_proposal_opposition": 0,
+      "annual_identifier_exceptions": 0,
+      "annual_investor_summary": 0,
+      "annual_participation_by_investor": 0,
+      "annual_participation_by_security": 0,
+      "annual_proposal_direction_rates": 0,
+      "annual_security_summary": 0,
+      "annual_topic_summary": 0,
+      "annual_topic_vote_direction": 0,
+      "annual_vote_classifications": 0,
+      "annual_vote_direction": 0,
+      "annual_vote_participation": 0,
+      "annual_votes": 0,
+      "archive_inventory": 1,
+      "as_filed_identifier_exceptions": 0,
+      "as_filed_proposal_opposition": 0,
+      "as_filed_proposal_opposition_counts": 0,
+      "as_filed_vote_classifications": 0,
+      "as_filed_vote_participation": 0,
+      "as_filed_votes": 0,
+      "filing_identifier_checks": 1,
+      "filings": 1,
+      "ingestion_errors": 0,
+      "proposal_categories": 0,
+      "proposal_identifier_exceptions": 0,
+      "proposal_managers": 0,
+      "proposal_series": 0,
+      "proposal_vote_metrics": 0,
+      "proposals": 0,
+      "vote_eligibility": 0,
+      "vote_split_classifications": 0,
+      "vote_splits": 0
+    },
+    "checks": [
+      {
+        "accession": "0002040393-26-000005",
+        "embedded_cusip_checksum_invalid": 0,
+        "examined_rows": 0,
+        "outside_comparison_scope": 0,
+        "pair_consistent": 0,
+        "pair_discordant": 0,
+        "reported_cusip_invalid": 0,
+        "reported_cusip_missing": 0
+      }
+    ],
+    "filings": [
+      {
+        "accession": "0002040393-26-000005",
+        "amendment_type": null,
+        "parse_state": "notice",
+        "parsed_at": "2026-12-31T13:18:58.400716+00:00",
+        "proposal_count": 0,
+        "raw_sha256": "9195d398a5721eb8375ad346e97c7b91fa6b25ec785640424fd385c44feb3a76",
+        "report_period": "2026-06-30",
+        "report_type": "INSTITUTIONAL MANAGER NOTICE REPORT"
+      }
+    ],
+    "foreign_key_violations": 0,
+    "integrity": "ok",
+    "inventory": [
+      {
+        "accession": "0002040393-26-000005",
+        "archive_status": "archived",
+        "filer_cik": "0002040393",
+        "filer_name": "Triune Financial Partners, LLC",
+        "filing_date": "2026-12-29",
+        "form": "N-PX",
+        "raw_sha256": "9195d398a5721eb8375ad346e97c7b91fa6b25ec785640424fd385c44feb3a76",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2040393/0002040393-26-000005.txt"
+      }
+    ]
+  },
+  "schema_sha256": "69d845be875009775718734077dbb692da46dd2df8f9080a9c7612b2d63c667c",
+  "scope": "source-only incremental notice; not canonical, candidate or release",
+  "source": {
+    "acceptance_datetime_literal": [
+      "20261229121012"
+    ],
+    "archive_filing_date": "2026-12-29",
+    "archive_row_sha256": "52f54217f93085bfaa10c4341adec2bb4f44aa4887a9379c15a36c15464b1106",
+    "asset_id": 977985185,
+    "canonical_admission": false,
+    "cover": {
+      "cover_xml_sha256": "119ebda34b646c7e05fd3c8c86ffabd80cd747e64de4a313749fd3b4b7b13e3b",
+      "default_june30_2026_period_literal": true,
+      "fields": {
+        "amendment_no": [],
+        "amendment_type": [],
+        "cik": [
+          "0002040393"
+        ],
+        "is_amendment": [],
+        "period_of_report": [
+          "06/30/2026"
+        ],
+        "registrant_type": [
+          "IM"
+        ],
+        "report_calendar_year": [
+          "2026"
+        ],
+        "report_type": [
+          "INSTITUTIONAL MANAGER NOTICE REPORT"
+        ],
+        "submission_type": [
+          "N-PX"
+        ]
+      },
+      "notice_only_report_literal": true,
+      "period_literal": "2026-06-30",
+      "reasons": [],
+      "report_type_literal": "INSTITUTIONAL MANAGER NOTICE REPORT",
+      "state": "metadata_exact"
+    },
+    "header": {
+      "ACCESSION NUMBER": [
+        "0002040393-26-000005"
+      ],
+      "CENTRAL INDEX KEY": [
+        "0002040393"
+      ],
+      "CONFORMED PERIOD OF REPORT": [
+        "20260630"
+      ],
+      "CONFORMED SUBMISSION TYPE": [
+        "N-PX"
+      ],
+      "FILED AS OF DATE": [
+        "20261229"
+      ]
+    },
+    "literal_filed_date": "2026-12-29",
+    "manifest_record": {
+      "accession": "0002040393-26-000005",
+      "member": "history/raw/2026/0002040393/0002040393-26-000005.txt.gz",
+      "sha256": "9195d398a5721eb8375ad346e97c7b91fa6b25ec785640424fd385c44feb3a76",
+      "source": "https://www.sec.gov/Archives/edgar/data/2040393/0002040393-26-000005.txt"
+    },
+    "member_gzip_sha256": "39e726fb0e9fcc555e68fc58c1ea8c1c5eade6248b7e4e2a2a2bce019d11256d",
+    "raw_bytes": 3113,
+    "raw_date_identity_and_cycle_match": true,
+    "raw_file": "history/raw/2026/0002040393/0002040393-26-000005.txt.gz",
+    "raw_sha256": "9195d398a5721eb8375ad346e97c7b91fa6b25ec785640424fd385c44feb3a76",
+    "reasons": [],
+    "reporting_cycle_literal": "2026-06-30",
+    "source": "https://www.sec.gov/Archives/edgar/data/2040393/0002040393-26-000005.txt",
+    "tar_bytes": 59832320,
+    "tar_sha256": "97e4f14437431b493fbcb3d4d5cc5a1764c67d0f3b09a4462bf3b013e8acbdd0"
+  },
+  "source_archive_pin": {
+    "compressed_bytes": 18148584,
+    "git_blob": "c1cb59e2e5ba4fa7f2f769d3e7276a6d812843d5",
+    "sha256": "98599a64afe840ac3e9e65c5dcacab12936d81b2a23c7bbf3bba14677e45b238"
+  },
+  "sqlite_bytes": 180224,
+  "sqlite_gzip_bytes": 7712,
+  "sqlite_gzip_sha256": "9e3f364ef0a47a58d9299d6b466d3f41f5e399509c35ba0fadbe15ceaf9da1aa",
+  "sqlite_sha256": "77636b519af67db7367fbf7d4739f4ea4b1031d368eca386e9b57fdac848c900",
+  "tar_manifest_count": 253
+}
