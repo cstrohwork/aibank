@@ -1,0 +1,296 @@
+{
+  "observed_utc": {
+    "current_time": "2026-12-31 17:18:30 UTC"
+  },
+  "main": "535f8594f1de25a4bd3c37dd34ac0a472ebf60f8",
+  "parent": "dfebe7b301d4c7413ac2c5859400fe39d42540af",
+  "registry": "62c3f2a2f1fe58e37f386f588ac7b84f6301b01a",
+  "history": [
+    {
+      "name": "archive_state.json.gz",
+      "sha": "c1cb59e2e5ba4fa7f2f769d3e7276a6d812843d5"
+    },
+    {
+      "name": "catalogue",
+      "sha": "def133a2517bb452a8a9a38ba0a3fda1492310d1"
+    },
+    {
+      "name": "index.json",
+      "sha": "8c3a7f7f098483fb9a456312b6e3d3fef6dcdca4"
+    },
+    {
+      "name": "investor_profiles",
+      "sha": "007da503e4d8e156416b65e273576e01a0b63b75"
+    },
+    {
+      "name": "normalized",
+      "sha": "e4765340e80836351fcff626bb1986f90bdd77f4"
+    },
+    {
+      "name": "registrants",
+      "sha": "e433394cdb637038159bb16d198eb11f308f200f"
+    },
+    {
+      "name": "status.json",
+      "sha": "04ff2a378a9b89ddb04feb333715e77feb4e9dff"
+    }
+  ],
+  "catalogue_2026": [
+    {
+      "name": "2026Q1.json.gz",
+      "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9"
+    },
+    {
+      "name": "2026Q1.meta.json",
+      "sha": "279f193ffa538a317659e25fa6bc1ef0e1a17c33"
+    },
+    {
+      "name": "2026Q2.json.gz",
+      "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e"
+    },
+    {
+      "name": "2026Q2.meta.json",
+      "sha": "882803cc1ec43b465d8ba9959f93a546139061f7"
+    },
+    {
+      "name": "2026Q3.json.gz",
+      "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73"
+    },
+    {
+      "name": "2026Q3.meta.json",
+      "sha": "637cb153e98ca4b2f80de93bf22898e51f504cd9"
+    },
+    {
+      "name": "2026Q4.json.gz",
+      "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e"
+    },
+    {
+      "name": "2026Q4.meta.json",
+      "sha": "db9ab8f17c0a004961c8c65d809f91cf918303bb"
+    }
+  ],
+  "original_jobs": [
+    {
+      "id": 161193985906,
+      "name": "candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 52129888575,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify parser, classifications, source and partition regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retrieve and verify immutable baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Process and checkpoint CIK partitions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain small diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ],
+  "auth_jobs": [
+    {
+      "id": 164119160000,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 53004648108,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Security regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Deploy authentication gate to existing Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "auth_log_evidence": [
+    "2026-12-31T17:02:29.2722252Z # tests 14",
+    "2026-12-31T17:02:29.2723453Z # pass 14",
+    "2026-12-31T17:02:29.2724016Z # fail 0",
+    "2026-12-31T17:02:43.9970597Z Worker Version ID: 072b7fb3-cc21-4584-9138-3f86fccbc2b8",
+    "2026-12-31T17:02:47.0751773Z ├ 100% of traffic"
+  ],
+  "prs": [
+    {
+      "number": 466,
+      "state": "open",
+      "draft": true,
+      "head": "02e96172877ee7c29a7759d6b1865867bd627941"
+    },
+    {
+      "number": 472,
+      "state": "open",
+      "draft": true,
+      "head": "68c99de04284aa38bb359a1c1a354f8252b05671"
+    }
+  ],
+  "latest_runs": [
+    {
+      "id": 53004648183,
+      "name": "Stage reviewed public site",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "535f8594f1de25a4bd3c37dd34ac0a472ebf60f8"
+    },
+    {
+      "id": 53004648131,
+      "name": "Back up Capital Signal site visuals",
+      "status": "in_progress",
+      "conclusion": null,
+      "head_sha": "535f8594f1de25a4bd3c37dd34ac0a472ebf60f8"
+    },
+    {
+      "id": 53004648108,
+      "name": "Deploy private dashboard authentication gate",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "535f8594f1de25a4bd3c37dd34ac0a472ebf60f8"
+    },
+    {
+      "id": 53004646690,
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "535f8594f1de25a4bd3c37dd34ac0a472ebf60f8"
+    },
+    {
+      "id": 53003908727,
+      "name": "Stage reviewed public site",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "0bd9800ad3699c15096998e66f0930d9fa292558"
+    },
+    {
+      "id": 52998429539,
+      "name": "Deploy private dashboard authentication gate",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "1a45a15e8ed54feb8e4470e4b6f2a6f153f3e43d"
+    },
+    {
+      "id": 52998429536,
+      "name": "Stage reviewed public site",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "1a45a15e8ed54feb8e4470e4b6f2a6f153f3e43d"
+    },
+    {
+      "id": 52998429531,
+      "name": "Back up Capital Signal site visuals",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "1a45a15e8ed54feb8e4470e4b6f2a6f153f3e43d"
+    }
+  ],
+  "no_dispatch": true
+}
