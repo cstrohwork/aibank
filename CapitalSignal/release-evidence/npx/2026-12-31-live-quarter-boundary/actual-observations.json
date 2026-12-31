@@ -1,0 +1,222 @@
+{
+  "main": "f87afbe2038d24d9deae286e115e48fa9aab6b59",
+  "registry": "de0174de0bfea72773f58888ac1a90b678fb2434",
+  "prior_branch": "b878f601c791a9810331893b69a023ab4f471a33",
+  "watch_review": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8245796574",
+  "latest_current_job": [
+    {
+      "id": 163814648302,
+      "run_id": 52912983890,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Security regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Deploy authentication gate to existing Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "decoded_selected_log_lines": [
+    "2026-12-31T06:04:18.5349135Z # tests 14",
+    "2026-12-31T06:04:18.5349658Z # pass 14",
+    "2026-12-31T06:04:18.5349810Z # fail 0",
+    "2026-12-31T06:04:18.5443180Z version=$(sed -nE 's/.*Worker Version ID: ([0-9a-f-]{36}).*/\\1/p' \"$RUNNER_TEMP/dashboard-version.log\")",
+    "2026-12-31T06:04:18.5443883Z npx --yes wrangler@4 versions deploy \"$version@100%\" --yes --config wrangler.generated.toml",
+    "2026-12-31T06:04:30.7989630Z Worker Version ID: 9c527ffd-c0c7-49c6-bf87-bda6503a0915",
+    "2026-12-31T06:04:32.5573722Z │ (100%) a77836cb-5dcc-432f-ae93-c5480a727fc7",
+    "2026-12-31T06:04:32.8574347Z ├ 100% of traffic",
+    "2026-12-31T06:04:33.5485642Z ╰  SUCCESS  Deployed aibank-dashboard version 9c527ffd-c0c7-49c6-bf87-bda6503a0915 at 100% (0.52 sec)"
+  ],
+  "source_pins": [
+    {
+      "path": "private-dashboard/worker.mjs",
+      "sha": "c8d92dafed9d74997cffae572f72a27a855eb76f",
+      "save": "c8d92dafed9d74997cffae572f72a27a855eb76f\n6e499e51858743427e94857488676e43f5e8004755c0767b85c09250a7e71f8c  /dev/shm/npx-r74/current/worker.mjs\n"
+    },
+    {
+      "path": "private-dashboard/worker.test.mjs",
+      "sha": "b6dbeae3e3f1704f210e9766da6a019a607346c7",
+      "save": "b6dbeae3e3f1704f210e9766da6a019a607346c7\n2d6d62ba2d765ef43ba1621fae5c284b4d6100409948e6c8716a14c23dcf9cd2  /dev/shm/npx-r74/current/worker.test.mjs\n"
+    },
+    {
+      "path": "private-dashboard/dashboard-template.mjs",
+      "sha": "413703f473f2975c3f61bb84e9029fa34aff89c1",
+      "save": "413703f473f2975c3f61bb84e9029fa34aff89c1\nd9bde99443ed76c640e8d72334f3dff14ae48b67adf9ee4e188613463484a94d  /dev/shm/npx-r74/current/dashboard-template.mjs\n"
+    },
+    {
+      "path": ".github/workflows/deploy-private-dashboard.yml",
+      "sha": "1c730b9caeb1af23187454851e72c3708f346e2b",
+      "save": "1c730b9caeb1af23187454851e72c3708f346e2b\n893643bff1cf8e79612f41cf2797251a38d0c7fea9059a7ef1b03a232e385ff4  /dev/shm/npx-r74/current/deploy-private-dashboard.yml\n"
+    }
+  ],
+  "actual_source_writer_blob": "cd94356a558a87c516d8acbcaa6bfbf116259bd6",
+  "actual_source_writer_sha256": "4b050f5e66c15ec707a4e338e9436ba1905cfa3b9b3df945a07071243834818e",
+  "current_catalogue_directory": [
+    {
+      "name": "2025Q3.json.gz",
+      "sha": "3bc173860673c75b0bd288021cb3906b8701c820",
+      "size": 74435
+    },
+    {
+      "name": "2025Q3.meta.json",
+      "sha": "4ba12b72e788621f5745f98b02a5723b53d7bf27",
+      "size": 122
+    },
+    {
+      "name": "2025Q4.json.gz",
+      "sha": "ee127639873f894f4dcbb291964f548cb2a109ae",
+      "size": 4343985
+    },
+    {
+      "name": "2025Q4.meta.json",
+      "sha": "d9681e8262c0eb66d49eb87621deb873866c22e9",
+      "size": 124
+    },
+    {
+      "name": "2026Q1.json.gz",
+      "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+      "size": 5586521
+    },
+    {
+      "name": "2026Q1.meta.json",
+      "sha": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+      "size": 124
+    },
+    {
+      "name": "2026Q2.json.gz",
+      "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+      "size": 5504888
+    },
+    {
+      "name": "2026Q2.meta.json",
+      "sha": "882803cc1ec43b465d8ba9959f93a546139061f7",
+      "size": 124
+    },
+    {
+      "name": "2026Q3.json.gz",
+      "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+      "size": 4834632
+    },
+    {
+      "name": "2026Q3.meta.json",
+      "sha": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+      "size": 124
+    },
+    {
+      "name": "2026Q4.json.gz",
+      "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+      "size": 2701882
+    },
+    {
+      "name": "2026Q4.meta.json",
+      "sha": "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+      "size": 124
+    }
+  ],
+  "latest_sec_recovery_read": [
+    {
+      "id": 52904788478,
+      "name": "SEC ingestion automatic recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "ffba08789591ae35a3bb57e228ace664fbc98c71",
+      "date": "2026-12-31T04:55:49Z"
+    },
+    {
+      "id": 52897729801,
+      "name": "Backfill SEC filing history",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "adeb63f8194c26e7047ddf0b2a6dbd8bd0cf4270",
+      "date": "2026-12-31T03:58:36Z"
+    },
+    {
+      "id": 52897697421,
+      "name": "SEC ingestion automatic recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "adeb63f8194c26e7047ddf0b2a6dbd8bd0cf4270",
+      "date": "2026-12-31T03:58:19Z"
+    },
+    {
+      "id": 52895320266,
+      "name": "SEC ingestion automatic recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "adeb63f8194c26e7047ddf0b2a6dbd8bd0cf4270",
+      "date": "2026-12-31T03:38:26Z"
+    },
+    {
+      "id": 52892356098,
+      "name": "Refresh SEC EDGAR public-data cache",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "e2ce8d61b35d51663f62e1e973af124563a79ec2",
+      "date": "2026-12-31T03:14:46Z"
+    },
+    {
+      "id": 52892292518,
+      "name": "SEC ingestion automatic recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "e2ce8d61b35d51663f62e1e973af124563a79ec2",
+      "date": "2026-12-31T03:14:17Z"
+    },
+    {
+      "id": 52887497577,
+      "name": "Populate SEC listed fundamentals gaps",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "5854ac3ae57fbbad4e7628bac5f14c75ccbf5231",
+      "date": "2026-12-31T02:36:01Z"
+    }
+  ],
+  "current_host_signed_roles": false,
+  "production_acceptance": false,
+  "no_shared_write": true
+}

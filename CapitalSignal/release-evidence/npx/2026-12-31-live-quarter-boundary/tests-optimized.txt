@@ -1,0 +1,16 @@
+test_actual_retained_ledger_with_synthetic_adjacent_duplicate (test_live_quarter_boundary.AdjacentAudit.test_actual_retained_ledger_with_synthetic_adjacent_duplicate) ... ok
+test_exact_bytes_commit_drift_and_ledger_digest_rejection (test_live_quarter_boundary.AdjacentAudit.test_exact_bytes_commit_drift_and_ledger_digest_rejection) ... ok
+test_new_and_duplicate_preserved_as_hold_not_admission (test_live_quarter_boundary.AdjacentAudit.test_new_and_duplicate_preserved_as_hold_not_admission) ... ok
+test_actual_original_misroutes_both_late_filing_types (test_live_quarter_boundary.ExactWriter.test_actual_original_misroutes_both_late_filing_types) ... {"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T06:23:14.409699+00:00"}
+ok
+test_invalid_date_fails_reader_without_partial_catalogue_mutation (test_live_quarter_boundary.ExactWriter.test_invalid_date_fails_reader_without_partial_catalogue_mutation) ... ok
+test_patch_retains_literal_quarter_and_original_row_values (test_live_quarter_boundary.ExactWriter.test_patch_retains_literal_quarter_and_original_row_values) ... {"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T06:23:14.413430+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 3, "feed_observed_at": "2026-12-31T06:23:14.415685+00:00"}
+{"event": "sec_latest_filings_feed", "new_accessions": 0, "feed_observed_at": "2026-12-31T06:23:14.416783+00:00"}
+ok
+test_source_drift_rejected (test_live_quarter_boundary.ExactWriter.test_source_drift_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.045s
+
+OK
