@@ -1,0 +1,75 @@
+{
+  "scope": "diagnostic local held review index, not annual or production",
+  "integrity": "ok",
+  "foreign_key_errors": 0,
+  "counts": {
+    "source": 2,
+    "held_row": 461,
+    "original_context": 507,
+    "literal_pair_counts": 58
+  },
+  "by_kind": [
+    [
+      "direction",
+      41
+    ],
+    [
+      "identifier",
+      420
+    ]
+  ],
+  "context_counts": [
+    [
+      "direction",
+      "one_original_one_restatement_context_review_only",
+      1,
+      41
+    ],
+    [
+      "identifier",
+      "duplicate_literal_context_held",
+      1,
+      32
+    ],
+    [
+      "identifier",
+      "duplicate_literal_context_held",
+      2,
+      14
+    ],
+    [
+      "identifier",
+      "one_original_one_restatement_context_review_only",
+      1,
+      374
+    ]
+  ],
+  "literal_pair_counts": [
+    [
+      "0000814679-26-000086",
+      567,
+      24,
+      147
+    ],
+    [
+      "0000814679-26-000098",
+      567,
+      24,
+      147
+    ]
+  ],
+  "unresolved_quantity_sum": "57834.000000",
+  "held_lookup_plan": [
+    [
+      2,
+      0,
+      53,
+      "SEARCH held_row USING COVERING INDEX held_by_isin (reported_isin=? AND kind=?)"
+    ]
+  ],
+  "annual_admissions": 0,
+  "eligibility_rows": 0,
+  "verified_security_ids": 0,
+  "sqlite_sha256": "27e4853da7c4c09b20eeb0856a5a2b69766c320a3b94398a96561f6e22569f6e",
+  "sqlite_bytes": 802816
+}

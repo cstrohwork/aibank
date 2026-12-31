@@ -1,0 +1,194 @@
+{
+  "main_after_work": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+  "original_run": 52129888575,
+  "original_jobs": [
+    {
+      "id": 161193985906,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify parser, classifications, source and partition regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retrieve and verify immutable baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Process and checkpoint CIK partitions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain small diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Read latest shared archive metadata without changing its writer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ],
+  "recent_runs": [
+    {
+      "id": 52997271688,
+      "name": "Stage reviewed public site",
+      "head_sha": "d1da84f0218d25cf6c4e78a7b9f4213b97447005",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 52988806340,
+      "name": "Publish full cached fundamentals read model",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 52988806266,
+      "name": "Stage reviewed public site",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52988806193,
+      "name": "Capital Signal intelligence foundations",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52988663586,
+      "name": "S&P 1500 fundamentals ingestion",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52988049687,
+      "name": "Stage reviewed public site",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52988049652,
+      "name": "Deploy private dashboard authentication gate",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52988049626,
+      "name": "Back up Capital Signal site visuals",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52988046510,
+      "name": "pages build and deployment",
+      "head_sha": "0ed195a1d88e80bf73abd731036171ddcc560dc9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52987186609,
+      "name": "Stage reviewed public site",
+      "head_sha": "24c7058ce3b01476dc3b4c70a544b8faef37190b",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52987113206,
+      "name": "Stage reviewed public site",
+      "head_sha": "5f7e0b3505391a0105afbad31c223b1f43df869f",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 52980157750,
+      "name": "Capital Signal intelligence foundations",
+      "head_sha": "5f7e0b3505391a0105afbad31c223b1f43df869f",
+      "status": "completed",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 52980157714,
+      "name": "Publish full cached fundamentals read model",
+      "head_sha": "5f7e0b3505391a0105afbad31c223b1f43df869f",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 52980157672,
+      "name": "Stage reviewed public site",
+      "head_sha": "5f7e0b3505391a0105afbad31c223b1f43df869f",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52980145898,
+      "name": "pages build and deployment",
+      "head_sha": "5f7e0b3505391a0105afbad31c223b1f43df869f",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "watch_r175": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8259161050",
+  "pipeline_recovery": "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8258790127",
+  "note": "Existing original run and 64 prior physical checkpoint readbacks are not release. No new dispatch; Watch ordinary deploy52988049652 prior decoded actual 14 tests and version1d482b4f at 100%, not authorized serving."
+}

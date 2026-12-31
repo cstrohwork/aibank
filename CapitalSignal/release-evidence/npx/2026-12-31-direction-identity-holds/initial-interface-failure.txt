@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/dev/shm/npx-r84/evidence/replay_direction_identity_holds.py", line 128, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/dev/shm/npx-r84/evidence/replay_direction_identity_holds.py", line 67, in main
+    z=assets[a];proofs.update(read_asset(p/'retained'/z['name'],z,{a:r[a]}))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/npx-r84/evidence/verify_retained_atom_roster.py", line 122, in read_asset
+    need(all(r['release_asset_sha256']==digest and r['release_asset_url']==asset['browser_download_url'] for r in rows),'archive asset identity mismatch')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/npx-r84/evidence/verify_retained_atom_roster.py", line 122, in <genexpr>
+    need(all(r['release_asset_sha256']==digest and r['release_asset_url']==asset['browser_download_url'] for r in rows),'archive asset identity mismatch')
+             ~^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
