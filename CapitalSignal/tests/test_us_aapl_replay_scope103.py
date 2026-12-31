@@ -46,7 +46,21 @@ class Replay(unittest.TestCase):
         self.assertEqual(len({tuple(p["key"]) for p in rebuilt["proofs"]}),39)
         links = [x for p in rebuilt["proofs"] for x in p["links"]]
         self.assertEqual(len(links),188)
+        self.assertEqual(sum(x["cell"]==0 for x in links),15)
+        self.assertEqual(sum(x["reason"]=="six_month_sql_companyfacts_only" for x in links),8)
+        gaps = {tuple(p["key"][3:5]):sum(x["cell"] is None for x in p["links"])
+                for p in rebuilt["proofs"] if any(x["reason"] is not None for x in p["links"])}
+        self.assertEqual(gaps,{
+            ("operating_cash_flow","qoq"):1, ("capital_expenditure","qoq"):1,
+            ("depreciation_amortization","qoq"):1, ("operating_income_plus_da_proxy","qoq"):1,
+            ("free_cash_flow","qoq"):2, ("fcf_margin","qoq"):2})
         for link in links:
+            self.assertEqual(link["reason"] is None,link["cell"] is not None)
+            if link["cell"] is None:
+                self.assertEqual(link["reason"],"six_month_sql_companyfacts_only")
+            if link["cell"]==0:
+                self.assertIsNone(link["reason"])
+                self.assertEqual(rebuilt["facts"][link["fact"]]["metric"],"revenue")
             fact = rebuilt["facts"][link["fact"]]
             self.assertEqual(link["filed"],fact["filed"])
             self.assertEqual(link["accession"],fact["accession"])
@@ -56,6 +70,23 @@ class Replay(unittest.TestCase):
                 self.assertEqual(fact["accession"],"0000320193-26-000013")
                 self.assertEqual(fact["end_date"],"2026-03-28")
                 self.assertIn(fact["metric"],s.q.CASH)
+
+    def test_bad_reasons_and_cell_alias(self):
+        def get(name):
+            return json.loads((self.root/"final"/(name+".json")).read_bytes())
+        proofs,cells,facts = map(get,("proofs","statement_cells","facts"))
+        for idx,field,new in [(0,"reason",s.NO_CELL),(None,"reason",None),
+                              (None,"reason","unclassified"),(0,"cell",False),
+                              (0,"cell",-1),(0,"cell",1)]:
+            corrupt = deepcopy(proofs)
+            target = next(x for p in corrupt for x in p["links"] if x["cell"]==idx)
+            target[field] = new
+            with self.subTest(idx=idx,field=field,new=new),self.assertRaises(ValueError):
+                s.validate_links(corrupt,cells,facts)
+        # A correct total on the wrong key still fails.
+        next(p for p in proofs if any(x["cell"] is None for x in p["links"]))["key"][4]="yoy"
+        with self.assertRaisesRegex(ValueError,"gap population"):
+            s.validate_links(proofs,cells,facts)
 
     def test_filing_drift(self):
         for key in ("source_url","title","rows"):

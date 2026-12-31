@@ -81,6 +81,48 @@ def sql_statements(db,doc):
     return matched
 
 
+NO_CELL = "six_month_sql_companyfacts_only"
+GAP_INPUTS = {
+    "capital_expenditure": ("capital_expenditure",),
+    "depreciation_amortization": ("depreciation_amortization",),
+    "operating_cash_flow": ("operating_cash_flow",),
+    "free_cash_flow": ("operating_cash_flow","capital_expenditure"),
+    "fcf_margin": ("operating_cash_flow","capital_expenditure"),
+    "operating_income_plus_da_proxy": ("depreciation_amortization",),
+}
+
+
+def validate_links(proofs, evidence, facts):
+    """Validate source identity, not just link counts. Zero is the first filed cell."""
+    expected = {(metric,"qoq"):inputs for metric,inputs in GAP_INPUTS.items()}
+    absent = {}
+    zeros = total = missing = 0
+    for proof in proofs:
+        key = tuple(proof["key"][3:5])
+        gaps = []
+        for link in proof["links"]:
+            total += 1
+            cell = link["cell"]
+            fact = facts[link["fact"]]
+            check((link["reason"] is None)==(cell is not None),"reason/index mismatch")
+            if cell is None:
+                check(link["reason"]==NO_CELL and link["sign"]==-1 and
+                      fact["accession"]=="0000320193-26-000013" and
+                      fact["start_date"]=="2025-09-28" and fact["end_date"]=="2026-03-28",
+                      "incorrect gap")
+                gaps.append(fact["metric"])
+                missing += 1
+            else:
+                check(type(cell) is int and 0<=cell<len(evidence) and
+                      evidence[cell]["fact_sha256"]==link["fact"],"cell identity")
+                zeros += cell==0
+        if gaps:
+            check(key not in absent,"duplicate gap")
+            absent[key] = tuple(gaps)
+    check(absent==expected and (total,zeros,missing)==(188,15,8),"unexpected gap population")
+    return zeros,missing
+
+
 def audit_row(row,operands,cells):
     """Reconcile actual economic amounts with exact fractions and retain fact-to-cell gaps."""
     flows,links = {},[]
@@ -108,7 +150,7 @@ def audit_row(row,operands,cells):
             value += sign*int(p["value"])
             links.append(dict(operand=oid,fact=key,sign=sign,accession=p["accession"],
                               filed=p["filed"],cell=cell,
-                              reason=None if cell else "six_month_sql_companyfacts_only"))
+                              reason=None if cell is not None else NO_CELL))
         check(v["value"]==value,"quarter amount")
         flows[end,metric] = Fraction(value)
 
@@ -183,12 +225,14 @@ def replay(db_path,old_cache,current_cache,control_file):
         proof = audit_row(r,rebuilt["operands"],cells)
         check(proof["key"]==d["key"],"decision order")
         proofs.append(proof)
+    zeros,missing = validate_links(proofs,evidence,rebuilt["facts"])
     gaps = {x["fact"] for p in proofs for x in p["links"] if x["cell"] is None}
     check(len(proofs)==39 and len(gaps)==3,"lineage bounds")
     affected = sum(any(x["cell"] is None for x in p["links"]) for p in proofs)
     used_cells = {x["cell"] for p in proofs for x in p["links"] if x["cell"] is not None}
     public = dict(affected_rows=affected,used_cells=len(used_cells),
-                  scope="aapl-q4-sql-replay-103.1",checkpoint=REV,companyfacts=NEW_FACTS,
+                  zero_index_links=zeros,missing_cell_links=missing,
+                  scope="aapl-q4-sql-replay-103.2",checkpoint=REV,companyfacts=NEW_FACTS,
                   statements=NEW_FILED,semantic_sha256=semantic,control_sha256=CONTROL,
                   prior_receipt=OLD,sql=controls["generation"]["sha256"],sql_tables=len(tables),
                   matched_facts=len(rows),linked_cells=len(cells),six_month_cash_facts_no_cell=len(gaps),
