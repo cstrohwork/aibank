@@ -11,24 +11,20 @@ concurrency:
 jobs:
   compile-only:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Read back exact branch and retained witness
+      - name: Read exact R163 public Git inputs and immutable SQL witness
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          mkdir npx-compile
-          cd npx-compile
-          for f in pins.json prepare.py compiled-smoke.mjs; do
-            curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-wrangler-compile/$f" -o "$f"
-          done
-          python3 prepare.py pins.json source
-          (cd source && node --test worker.test.mjs)
-      - name: Compile via pinned Wrangler without provider credentials, upload or deployment
+          curl --fail --silent --show-error --max-time 20 "https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-30-retained-compiled-artifact/retained_compile_artifact.py" -o npx-retained-artifact.py
+          python3 npx-retained-artifact.py prepare "$RUNNER_TEMP/npx-compile"
+          (cd "$RUNNER_TEMP/npx-compile/source" && node --test worker.test.mjs)
+      - name: Compile fixed witness via pinned Wrangler without provider access
         shell: bash
         env:
           WRANGLER_SEND_METRICS: 'false'
@@ -36,9 +32,23 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/npx-compile/source"
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY
-          npx --yes wrangler@4.177.0 deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml | tee ../wrangler.log
-          test -d ../bundled
-          mapfile -t modules < <(find ../bundled -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \))
-          test "${#modules[@]}" = 1
-          cp "${modules[0]}" ../bundle-readback.mjs
-          node ../compiled-smoke.mjs "$(realpath ../bundle-readback.mjs)" "$(pwd)"
+          npx --yes wrangler@4.177.0 deploy --dry-run --outdir ../bundled --config wrangler.dry-run.toml
+          python3 "$RUNNER_TEMP/npx-retained-artifact.py" finalize "$RUNNER_TEMP/npx-compile" --artifact "$RUNNER_TEMP/npx-witness-artifact" --source-commit "$GITHUB_SHA"
+      - name: Retain exact compiled read-only module and manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: npx-r163-existing-205-witness-compiled
+          path: ${{ runner.temp }}/npx-witness-artifact/
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 6
+      - name: Download actual persisted artifact to separate path
+        uses: actions/download-artifact@v4
+        with:
+          name: npx-r163-existing-205-witness-compiled
+          path: ${{ runner.temp }}/npx-witness-readback/
+      - name: Independently read back retained bytes and replay compiled module
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/npx-retained-artifact.py" verify "$RUNNER_TEMP/npx-compile" --artifact "$RUNNER_TEMP/npx-witness-readback" --source-commit "$GITHUB_SHA"
