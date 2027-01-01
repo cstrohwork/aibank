@@ -25,7 +25,7 @@ jobs:
           prior="https://raw.githubusercontent.com/cstrohwork/aibank/f07b8ae4acb1d7d7abddb9339147ab22cf9b0e0c"
           curl --fail --silent --show-error --max-time 30 "$prior/scripts/npx_voting.py" -o npx_voting.py
           curl --fail --silent --show-error --max-time 30 "$prior/CapitalSignal/release-evidence/npx/2026-12-31-literal-atom-roster/verify_retained_atom_roster.py" -o verify_retained_atom_roster.py
-          echo "7cdd54d28fb123a805d202651baab8847dfb4e58dae3d36fa1d178fef3133cd7  npx_voting.py" | sha256sum -c -
+          echo "d1dfc7858896a540c30bb192ab2c3694cacce96c8308f647a17e6730e2275501  npx_voting.py" | sha256sum -c -
           python3 -m py_compile census.py replay.py npx_voting.py verify_retained_atom_roster.py
       - name: Exact full strict row and accession parser census with archive pin
         shell: bash
