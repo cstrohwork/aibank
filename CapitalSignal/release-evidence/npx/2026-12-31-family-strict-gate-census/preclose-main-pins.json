@@ -1,0 +1,201 @@
+{
+  "pins": {
+    "main": "d404790742e9a82faea8798686d72a71a44f9fcd",
+    "archive": [
+      {
+        "path": "archive_state.json.gz",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+        "size": 18171005,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/9f1c7792ae03649ae759b213e971542eb4b483dd"
+      },
+      {
+        "path": "catalogue",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "def133a2517bb452a8a9a38ba0a3fda1492310d1",
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/trees/def133a2517bb452a8a9a38ba0a3fda1492310d1"
+      },
+      {
+        "path": "status.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5ab50044b20be33da342cd45adceb154bb5354d6",
+        "size": 11974,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/5ab50044b20be33da342cd45adceb154bb5354d6"
+      }
+    ],
+    "quarter_catalogue": [
+      {
+        "path": "2026Q1.json.gz",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3d2b885cad982253163974c8dad1bcbdb10dd8a9",
+        "size": 5586521,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/3d2b885cad982253163974c8dad1bcbdb10dd8a9"
+      },
+      {
+        "path": "2026Q1.meta.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "279f193ffa538a317659e25fa6bc1ef0e1a17c33",
+        "size": 124,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/279f193ffa538a317659e25fa6bc1ef0e1a17c33"
+      },
+      {
+        "path": "2026Q2.json.gz",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b7d7f01de253e43b231a51bfb59b2122afd7511e",
+        "size": 5504888,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/b7d7f01de253e43b231a51bfb59b2122afd7511e"
+      },
+      {
+        "path": "2026Q2.meta.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "882803cc1ec43b465d8ba9959f93a546139061f7",
+        "size": 124,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/882803cc1ec43b465d8ba9959f93a546139061f7"
+      },
+      {
+        "path": "2026Q3.json.gz",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "73eacf256ae921977d798cf6f5b610474dfe0b73",
+        "size": 4834632,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/73eacf256ae921977d798cf6f5b610474dfe0b73"
+      },
+      {
+        "path": "2026Q3.meta.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "637cb153e98ca4b2f80de93bf22898e51f504cd9",
+        "size": 124,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/637cb153e98ca4b2f80de93bf22898e51f504cd9"
+      },
+      {
+        "path": "2026Q4.json.gz",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "463fc3bc0d311a6560155dd570dbe34d5202092e",
+        "size": 2701882,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/463fc3bc0d311a6560155dd570dbe34d5202092e"
+      },
+      {
+        "path": "2026Q4.meta.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "db9ab8f17c0a004961c8c65d809f91cf918303bb",
+        "size": 124,
+        "url": "https://api.github.com/repos/cstrohwork/aibank/git/blobs/db9ab8f17c0a004961c8c65d809f91cf918303bb"
+      }
+    ],
+    "as_of_utc": "2027-01-01 04:21:37 UTC"
+  },
+  "registry": {
+    "sha": "6bfa8d027c43dec735272820cec6262520ea2790",
+    "as_of": "2026-12-31T22:57:00-05:00",
+    "npx": {
+      "id": "CS-P3B",
+      "priority": "P3B",
+      "component": "Standalone annual N-PX voting database",
+      "agent": "ChatGPT / GitHub Actions",
+      "acceptance": "Complete accession-reconciled annual investor/security/topic voting data; amendment and fund/manager identity validation; indexed durable read database, NVDA/KDP and production query checks",
+      "status": "#52 R95 isolated 16b3583f/53080904900, lead31 ballots/40 voteRecord actual source SQL/Git,9 rejects/22 reconcile; baseline107/619,817/660,390/3 unchanged, no admissions. Prior R94 artifact18375571926 358,141 source ordinals/5,038 ambiguity/13 residual retained. 8,056,120 offline;12,281 pinned/12,311 known. Final calendar cutoff Jan1 05Z or later actual source; hosted signed/denial/inverse HOLD.",
+      "verified_completion_pct": null,
+      "evidence": [
+        "https://github.com/cstrohwork/aibank/issues/52#issuecomment-7976220044",
+        "https://github.com/cstrohwork/aibank/pull/110",
+        "https://github.com/cstrohwork/aibank/actions/runs/51226653464",
+        "https://github.com/cstrohwork/aibank/releases/tag/npx-voting-candidate-51226653464-1",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8165457643",
+        "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8169186595",
+        "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8174747734",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8184597355",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8194739458",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8196375716",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8197997952",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8199578314",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8201133484",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8202539186",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8203963179",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8205358656",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8206596794",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8207970930",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8209159780",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8210390231",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8221513417",
+        "https://github.com/cstrohwork/aibank/issues/52#issuecomment-8235037767",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8265238680",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8266385800",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8267512563",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8268515900",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8269545495",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8270555596",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8271541185",
+        "https://github.com/cstrohwork/aibank/issues/21#issuecomment-8272550016"
+      ],
+      "blockers": [
+        "56 Q2 N-PX accessions not archived; one pilot ingestion error; bulk parsing and amendment/other manager identity reconciliation; 216 conservative annual rows only"
+      ],
+      "dependencies": [
+        "Shared SEC raw archive (read-only); shared security/investor identity conventions"
+      ],
+      "next_action": "Resume immutable candidate; scale bounded compressed batches, reconcile Q2 source gaps and amendment lineage, validate read queries, publish actual counts and production access",
+      "last_verified_at": "2026-12-31T22:57:00-05:00",
+      "last_measurable_progress": "#52 R95 isolated 16b3583f/53080904900, lead31 ballots/40 voteRecord actual source SQL/Git,9 rejects/22 reconcile; baseline107/619,817/660,390/3 unchanged, no admissions. Prior R94 artifact18375571926 358,141 source ordinals/5,038 ambiguity/13 residual retained. 8,056,120 offline;12,281 pinned/12,311 known. Final calendar cutoff Jan1 05Z or later actual source; hosted signed/denial/inverse HOLD.",
+      "sprint_current_target": "Dec 31, 2026 — owner target; Dec 9 pilot MISSED; year-end close reconciliation pending",
+      "target_completion": "2026-12-31"
+    }
+  },
+  "prior_r95_git_readback": "b6c1b1b4f9dedc627239f9db475a235bd3d353ba3e0bcfb83b370f250069e892  prior-r95.zip\n(31,) (40,)\n",
+  "actual_private_deploy": {
+    "job": 164386361960,
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Run actions/setup-node@v4",
+        "success"
+      ],
+      [
+        "Security regression tests",
+        "success"
+      ],
+      [
+        "Deploy authentication gate to existing Worker",
+        "success"
+      ],
+      [
+        "Post Run actions/setup-node@v4",
+        "success"
+      ],
+      [
+        "Post Run actions/checkout@v4",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "safe": [
+      "2027-01-01T04:04:28.7152401Z \u001b[36;1mversion=$(sed -nE 's/.*Worker Version ID: ([0-9a-f-]{36}).*/\\1/p' \"$RUNNER_TEMP/dashboard-version.log\")\u001b[0m",
+      "2027-01-01T04:04:28.7153284Z \u001b[36;1mnpx --yes wrangler@4 versions deploy \"$version@100%\" --yes --config wrangler.generated.toml\u001b[0m",
+      "2027-01-01T04:04:42.9369668Z Worker Version ID: 87aaf101-5620-4497-889c-f3cb040a004b",
+      "2027-01-01T04:04:44.7028789Z │ (100%) e008062d-6fb7-4e1b-82d1-8a532caba898",
+      "2027-01-01T04:04:44.9601747Z ├ 100% of traffic",
+      "2027-01-01T04:04:45.4625686Z ╰  SUCCESS  Deployed aibank-dashboard version 87aaf101-5620-4497-889c-f3cb040a004b at 100% (0.38 sec)"
+    ]
+  },
+  "actual_status_checked_at": "2026-12-31T18:55:01.899398+00:00",
+  "scope": "preclose only, final after last intake"
+}
