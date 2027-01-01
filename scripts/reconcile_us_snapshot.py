@@ -5,8 +5,8 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
-import sys
 
 
 def resolve(chain):
@@ -38,37 +38,75 @@ def resolve(chain):
     return {a: blocked or s for a,s in states.items()}
 
 
-def stage(db, folder, root, lane, current, states, metadata, result):
+def load_quarantine(path, pin, root, generation, current, metadata):
+    """Verify an independently pinned whole-accession ledger for this candidate."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError('quarantine ledger digest mismatch')
+    ledger = json.loads(raw)
+    if not isinstance(ledger, dict) or ledger.get('schema_version') != 1:
+        raise ValueError('invalid quarantine ledger')
+    fields = ('domain', 'tag', 'period', 'source_sha256')
+    if tuple(ledger.get(key) for key in fields) != generation:
+        raise ValueError('quarantine ledger generation mismatch')
+    filings = ledger.get('filings')
+    if not isinstance(filings, list) or not filings:
+        raise ValueError('quarantine ledger requires at least one filing')
+
+    exclusions = {}
+    for entry in filings:
+        if not isinstance(entry, dict):
+            raise ValueError('invalid quarantine filing')
+        accession = entry.get('accession')
+        reason = entry.get('reason')
+        if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
+                or accession in exclusions or reason not in (
+                    'unit_unresolved', 'source_clock_unresolved', 'identity_unresolved', 'revision_unresolved')):
+            raise ValueError('invalid or duplicate quarantine filing')
+        count = entry.get('published_rows')
+        if (accession not in metadata or accession not in current
+                or type(count) is not int or count < 1 or current[accession][3] != count):
+            raise ValueError('quarantine filing or published row count differs from candidate')
+        archive = (root / (accession + '.json.gz')).read_bytes()
+        if hashlib.sha256(archive).hexdigest() != entry.get('archive_sha256'):
+            raise ValueError('quarantine filing archive digest mismatch')
+        exclusions[accession] = reason
+    return exclusions
+
+
+def stage(db, folder, root, lane, current, states, metadata, result, *, quarantine=None):
     # Original artifact remains read-only. No combined query path.
     out = folder/'review.sqlite'
     if out.exists():
         raise FileExistsError(out)
-    dest = sqlite3.connect(out)
-    db.backup(dest)
-    dest.execute('PRAGMA secure_delete=ON')
-    excluded = {}
+    excluded = dict(quarantine or {})
     if lane == 'firm':
         review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
         if hashlib.sha256(review).hexdigest() != '54a1063f7ff199fbf190708880b89f7e177966e3baf23dc727a81701035d35ff':
             raise ValueError('changed review')
+        role_accessions = set()
         for item in json.loads(review)['filings']:
             acc = item['accession']
             raw = (root/(acc+'.json.gz')).read_bytes()
             if hashlib.sha256(raw).hexdigest() != item['normalized_archive_sha256'] or len(json.loads(gzip.decompress(raw))['holdings']) != item['source_rows']:
                 raise ValueError('changed role inputs')
-            excluded[acc] = 'manager_role'
-        if sum(current[a][3] for a in excluded if a in current) != 7496:
+            role_accessions.add(acc)
+            excluded.setdefault(acc, 'manager_role')
+        if sum(current[a][3] for a in role_accessions if a in current) != 7496:
             raise ValueError('role count drift')
-    else:
-        removed = dest.execute("DELETE FROM positions WHERE accession='0000850027-26-000030' AND source_row IN (4,6,15,25)").rowcount
-        if removed != 4:
-            raise ValueError('Eagle source drift')
     for a,row in current.items():
         state = states.get(a,'unmatched')
         if a in metadata and row[:3] != metadata[a][:3]:
             state = 'metadata_conflict'
         if state != 'effective':
             excluded.setdefault(a,state)
+    dest = sqlite3.connect(out)
+    db.backup(dest)
+    dest.execute('PRAGMA secure_delete=ON')
+    if lane == 'fund':
+        removed = dest.execute("DELETE FROM positions WHERE accession='0000850027-26-000030' AND source_row IN (4,6,15,25)").rowcount
+        if removed != 4:
+            raise ValueError('Eagle source drift')
     for a in excluded:
         dest.execute('DELETE FROM positions WHERE accession=?',(a,))
     dest.execute('CREATE TABLE filing_revision(accession TEXT PRIMARY KEY, revision TEXT, disposition TEXT) WITHOUT ROWID')
@@ -85,6 +123,10 @@ def stage(db, folder, root, lane, current, states, metadata, result):
     n = read.execute('SELECT count(*) FROM positions').fetchone()[0]
     if read.execute("SELECT count(*) FROM positions p LEFT JOIN filing_revision r USING(accession) WHERE r.disposition IS NOT 'effective'").fetchone()[0]:
         raise ValueError('unresolved position')
+    if quarantine:
+        for accession in quarantine:
+            if read.execute('SELECT 1 FROM positions WHERE accession=? LIMIT 1', (accession,)).fetchone():
+                raise ValueError('quarantined accession survived physical staging')
     from index_us_ownership_snapshot import PILOTS
     checks = {}
     for ticker, key in PILOTS.items():
@@ -101,7 +143,9 @@ def stage(db, folder, root, lane, current, states, metadata, result):
                       review_sha256=hashlib.file_digest(stream,'sha256').hexdigest())
 
 
-def audit(lane, root):
+def audit(lane, root, *, quarantine_path=None, quarantine_pin=None):
+    if (quarantine_path is None) != (quarantine_pin is None):
+        raise ValueError('quarantine ledger and digest must be provided together')
     from ownership_store import fund_identity, revision_kind, cik_id
     firm = lane == 'firm'
     assert lane in ('firm','fund')
@@ -178,11 +222,29 @@ def audit(lane, root):
                   published_rows=count, published_rows_requiring_review=dict(held),
                   effective_accessions_without_published_positions=sum(s=='effective' and a not in current for a,s in states.items()),
                   production_approved=False)
-    stage(db,folder,root,lane,current,states,metadata,result)
+    quarantine = None
+    if quarantine_path is not None:
+        quarantine = load_quarantine(
+            quarantine_path, quarantine_pin, root, (domain, tag, period, digest), current, metadata
+        )
+        result['quarantine'] = {
+            'ledger_sha256': quarantine_pin,
+            'accessions': len(quarantine),
+            'published_rows': sum(current[accession][3] for accession in quarantine),
+        }
+    stage(db,folder,root,lane,current,states,metadata,result,quarantine=quarantine)
     print(json.dumps(result,sort_keys=True),flush=True)
     (folder/'audit.json').write_text(json.dumps(result,sort_keys=True)+'\n')
     db.close()
 
 
 if __name__ == '__main__':
-    audit(sys.argv[1],Path(sys.argv[2]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('lane', choices=('firm', 'fund'))
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('--quarantine-ledger', type=Path)
+    parser.add_argument('--quarantine-sha256')
+    args = parser.parse_args()
+    audit(args.lane, args.archive, quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256)
