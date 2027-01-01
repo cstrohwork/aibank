@@ -123,8 +123,8 @@ def verify_amendment_submission(submission, xml, header, doc, predecessor):
 
     match = re.match(rb"<SEC-DOCUMENT>[^\r\n]*\r?\n<SEC-HEADER>[^\r\n]*\r?\n"
                      rb"(.*?)^</SEC-HEADER>[ \t]*\r?\n", submission, re.M | re.S)
-    if match is None:
-        raise ValueError("expected a complete SEC submission header")
+    if match is None or re.search(rb"(?m)^</?(?:SEC-DOCUMENT|SEC-HEADER|DOCUMENT)(?:[ \t>])", match[1]):
+        raise ValueError("expected a complete SEC submission header without nested envelope tags")
     for label, value in (
         (b"ACCESSION NUMBER", accession),
         (b"CONFORMED SUBMISSION TYPE", doc["form"]),

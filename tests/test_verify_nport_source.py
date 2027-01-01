@@ -200,6 +200,7 @@ class VerifyNportSourceTests(unittest.TestCase):
             (raw.replace(closing, no_xml + closing), "unique N-PORT amendment document"),
             (raw.replace(closing, no_xml.replace(b"</DOCUMENT>\n", b"") + closing), "envelope|document"),
             (raw.replace(b"</TEXT>", b""), "document text is incomplete"),
+            (raw.replace(b"</SEC-HEADER>", no_xml + b"</SEC-HEADER>"), "nested envelope tags"),
         )
         for invalid, error in extra:
             with self.subTest(error=error):
