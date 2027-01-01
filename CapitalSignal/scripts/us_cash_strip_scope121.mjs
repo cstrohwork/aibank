@@ -281,9 +281,11 @@ export function growth(a,b,years=1,cagr=false) {
   if(cagr && !a) return fail("zero_cagr_endpoint");
   return {value:(a/b)**(1/years)-1};
 }
-function issuer(d,cache) {
+// The original two-argument call is restricted to the immutable Scope121 pins.
+function issuer(d,cache,visible=null,formula=version) {
   const byConcept=new Map();
   for(const [metric,list] of Object.entries(cache.fields)) for(const [i,r] of list.entries()) {
+    if(visible && !visible(r)) continue;
     const k=JSON.stringify([r.taxonomy,r.tag,r.unit,r.start,r.end]);
     if(!byConcept.has(k)) byConcept.set(k,[]);
     byConcept.get(k).push({...r,metric,ordinal:i+1});
@@ -308,6 +310,7 @@ function issuer(d,cache) {
       const conflict=!!rivals.length;
       const revenueRivals=[];
       if(name==="revenue") for(const [j,r] of (cache.fields.revenue||[]).entries()) {
+        if(visible && !visible(r)) continue;
         if(r.start===start_date && r.end===end_date && r.unit===u && r.val!==amount && r.tag!==tag)
           revenueRivals.push({...r,metric:"revenue",ordinal:j+1});
       }
@@ -318,6 +321,7 @@ function issuer(d,cache) {
     });
     const veto=why=>fail(why,ids);
     if(unit!=="USD" || refs.some(s=>s[8]!==unit || s[3]!=="us-gaap" || s[4]!==tags[name])) return veto("scope_or_unit");
+    if(visible && refs.some(s=>!["10-Q","10-K","10-K/A","10-Q/A"].includes(s[2]))) return veto("non_statement_form");
     if(ids.some(id=>evidence[id].cache_metric!==name)) return veto("source_unmatched");
     if(ids.some(id=>evidence[id].conflict)) return veto("comparative_vintage_conflict");
     if(ids.some(id=>evidence[id].revenueRivals.length)) return veto("revenue_scope_conflict");
@@ -404,8 +408,8 @@ function issuer(d,cache) {
     }
     const end=h.periods[0],unit=name===margin?(n?"percentage_points":"ratio"):n?"ratio":"USD";
     for(const [j,k] of keys.entries()) windows[name+"/"+k]=[points[j].start??null,h.periods[indices[j]]];
-    metrics.push({key:[cik,kind,end,name,calc,vintage,version],cik,period_type:kind,start_date:x.start??null,
-      period_end:end,end_date:end,metric:name,calculation:calc,as_of:vintage,formula_version:version,
+    metrics.push({key:[cik,kind,end,name,calc,vintage,formula],cik,period_type:kind,start_date:x.start??null,
+      period_end:end,end_date:end,metric:name,calculation:calc,as_of:vintage,formula_version:formula,
       input_ids:[...new Set(points.flatMap(p=>p.ids))],windows:keys.map(k=>name+"/"+k),currency:"USD",unit,
       status:reason?"held":"source_review",review_value:reason?null:Number(value.toFixed(12)),reason,
       value:null,exportable:false});
@@ -440,3 +444,10 @@ export function prepare(io) {
   }
   return {revision,version,files,facts,catalog,issuers,pilots,admitted:0,approved:false,exportable:false};
 }
+
+export function cashWithVintage(d,cache,visible,formula) {
+  ok(typeof visible==="function" && formula && formula!==version && d.as_of===vintage,"policy");
+  return issuer(d,cache,visible,formula);
+}
+
+export {catalog};
