@@ -1,0 +1,51 @@
+name: N-PX literal voteSource and duplicate context multiset census
+on:
+  push:
+    branches: ['p3b/npx-bulk-release-20261227']
+    paths: ['.github/workflows/npx-1485894-duplicate-census-20261231.yml']
+permissions:
+  contents: read
+concurrency:
+  group: npx-existing-stage-receipt-20261230
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Retrieve immutable scoped replay and prior verified scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npx-dup-code"
+          cd "$RUNNER_TEMP/npx-dup-code"
+          base="https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-31-1485894-duplicate-census"
+          for f in pins.json ambiguity.py; do curl --fail --silent --show-error --max-time 30 "$base/$f" -o "$f"; done
+          curl --fail --silent --show-error --max-time 30 "https://raw.githubusercontent.com/cstrohwork/aibank/742049150136ea271325d6cfc8d6e2569e8438ca/CapitalSignal/release-evidence/npx/2026-12-31-1485894-field-census/replay.py" -o replay.py
+          prior="https://raw.githubusercontent.com/cstrohwork/aibank/f07b8ae4acb1d7d7abddb9339147ab22cf9b0e0c"
+          curl --fail --silent --show-error --max-time 30 "$prior/scripts/npx_voting.py" -o npx_voting.py
+          curl --fail --silent --show-error --max-time 30 "$prior/CapitalSignal/release-evidence/npx/2026-12-31-literal-atom-roster/verify_retained_atom_roster.py" -o verify_retained_atom_roster.py
+          python3 -m py_compile ambiguity.py replay.py npx_voting.py verify_retained_atom_roster.py
+      - name: Source-only literal replay within bounded two retained TARs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/npx-dup-code/ambiguity.py" build "$RUNNER_TEMP/npx-dup-work" "$RUNNER_TEMP/npx-dup-out"
+      - name: Retain exact review-only SQLite and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: npx-20261231-1485894-duplicate-census-review
+          path: ${{ runner.temp }}/npx-dup-out/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 1
+      - name: Read back persisted artifact separately
+        uses: actions/download-artifact@v4
+        with:
+          name: npx-20261231-1485894-duplicate-census-review
+          path: ${{ runner.temp }}/npx-dup-readback/
+      - name: Verify persisted exact row vectors and duplicate multisets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/npx-dup-code/ambiguity.py" verify "$RUNNER_TEMP/npx-dup-readback"
