@@ -1,0 +1,54 @@
+name: Verify separate US ownership databases
+on:
+  push:
+    branches: [ops/us-ownership-index-20261229]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - domain: firm
+            source: 13f
+          - domain: fund
+            source: funds
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /tests/test_reconcile_us_snapshot.py
+            /CapitalSignal/data/history/normalized/${{ matrix.source }}/
+            /tests/test_us_ownership_snapshot.py
+            /CapitalSignal/data/ownership_market/manifest.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52558474500
+          name: us-${{ matrix.domain }}-candidate-1
+          path: ${{ matrix.domain }}
+      - name: Verify existing snapshot and reconcile amendments
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests
+          python -m pip install --only-binary=:all: --retries 2 duckdb==1.4.3
+          python scripts/reconcile_us_snapshot.py ${{ matrix.domain }} CapitalSignal/data/history/normalized/${{ matrix.source }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: us-${{ matrix.domain }}-audit-${{ github.run_attempt }}
+          path: |
+            ${{ matrix.domain }}/audit.json
+            ${{ matrix.domain }}/review.sqlite
+          if-no-files-found: error
+          retention-days: 5
