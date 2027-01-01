@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import index_us_ownership_snapshot
+from scripts import index_us_ownership_snapshot, reconcile_us_snapshot
 from scripts.reconcile_us_snapshot import load_quarantine, resolve, stage
 
 
@@ -29,81 +30,142 @@ class Amendments(unittest.TestCase):
 class Quarantine(unittest.TestCase):
     held = '0000000002-26-000001'
     allowed = '0000000001-26-000001'
-    eagle = '0000850027-26-000030'
+    eagle = reconcile_us_snapshot.EAGLE_ACCESSION
 
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
         self.path = self.root / 'quarantine.json'
-        self.generation = ('fund', 'test-tag', '2026-09-30', 'asset-pin')
-        archive = b'pinned archive bytes'
-        (self.root / (self.held + '.json.gz')).write_bytes(archive)
-        self.entry = dict(
-            accession=self.held, reason='unit_unresolved', published_rows=4,
-            archive_sha256=hashlib.sha256(archive).hexdigest(),
-        )
-        self.ledger = dict(schema_version=1, domain='fund', tag='test-tag',
-                           period='2026-09-30', source_sha256='asset-pin', filings=[self.entry])
-        self.current = {
-            self.held: ('series:S000000002', '2026-11-01', 'held-source', 4),
-            self.allowed: ('series:S000000001', '2026-11-01', 'allowed-source', 4),
-            self.eagle: ('series:S000000003', '2026-11-01', 'eagle-source', 4),
-        }
-        self.metadata = {a: (*row[:3], 'original') for a, row in self.current.items()}
+        self.period = '2026-09-30'
+        self.review_pin = hashlib.sha256(b'Fixture reviewer receipt').hexdigest()
+        self.source_pin = 'a' * 64
+        self.archive_pins = {}
+        for accession in (self.held, self.allowed, self.eagle):
+            name = accession + '.json.gz'
+            body = json.dumps({'accession': accession, 'report_date': self.period, 'holdings': [1, 2, 3, 4]})
+            raw = gzip.compress(body.encode(), mtime=0)
+            (self.root / name).write_bytes(raw)
+            self.archive_pins[name] = hashlib.sha256(raw).hexdigest()
 
-    def write_ledger(self, ledger):
+    def entry(self, accession):
+        return dict(accession=accession, reason='unit_unresolved', published_rows=4,
+                    archive_sha256=self.archive_pins[accession + '.json.gz'])
+
+    def fixture(self, lane):
+        pilots = index_us_ownership_snapshot.PILOTS
+        accessions = (self.held, self.allowed, self.eagle)
+        generation = (lane, 'test-tag', self.period, self.source_pin)
+        current = {}
+        rows = []
+        for index, accession in enumerate(accessions, 1):
+            reporter = f'cik:{index:010d}' if lane == 'firm' else f'series:S{index:09d}'
+            day, url = '2026-11-01', f'https://example.test/{accession}'
+            current[accession] = (reporter, day, url, 4)
+            ordinals = reconcile_us_snapshot.EAGLE_ORDINALS if accession == self.eagle else range(1, 5)
+            rows.extend((lane, 'cusip:' + cusip, ticker, reporter, 'Reporter', '1', '1', accession,
+                         ordinal, day, url, self.period)
+                        for (ticker, cusip), ordinal in zip(pilots.items(), ordinals, strict=True))
+        manifest = dict(tag='test-tag', report_period=self.period,
+                        published={lane: dict(position_rows=12, security_count=4, reporter_count=3, filing_count=3)},
+                        assets={f'ownership-{lane}.parquet': dict(rows=12, sha256=self.source_pin)})
+        folder = self.root / lane
+        index_us_ownership_snapshot.build(folder, lane, manifest, [rows])
+        source = folder / (lane + '.sqlite')
+        db = sqlite3.connect(source.resolve().as_uri() + '?mode=ro', uri=True)
+        self.addCleanup(db.close)
+        metadata = {a: (*row[:3], 'original') for a, row in current.items()}
+        return db, generation, current, metadata, hashlib.sha256(source.read_bytes()).hexdigest()
+
+    def ledger(self, generation, candidate_pin, *accessions):
+        return dict(schema_version=1, **dict(zip(('domain', 'tag', 'period', 'source_sha256'), generation)),
+                    candidate_sha256=candidate_pin, review_evidence_sha256=self.review_pin,
+                    filings=[self.entry(a) for a in accessions])
+
+    def load(self, fixture, ledger, pin=None):
+        _, generation, current, metadata, candidate_pin = fixture
         raw = json.dumps(ledger).encode()
         self.path.write_bytes(raw)
-        return hashlib.sha256(raw).hexdigest()
-
-    def load(self, pin):
-        return load_quarantine(self.path, pin, self.root, self.generation, self.current, self.metadata)
+        pin = hashlib.sha256(raw).hexdigest() if pin is None else pin
+        holds = load_quarantine(self.path, pin, self.root, generation, current, metadata,
+                                candidate_pin=candidate_pin, review_pin=self.review_pin,
+                                archive_pins=self.archive_pins)
+        return holds, pin
 
     def test_quarantine_rejects_changed_pins_and_scope(self):
-        self.write_ledger(self.ledger)
+        fixture = self.fixture('fund')
+        ledger = self.ledger(fixture[1], fixture[4], self.held)
         with self.assertRaisesRegex(ValueError, 'ledger digest'):
-            self.load('incorrect')
+            self.load(fixture, ledger, 'incorrect')
         for key, value in (('domain', 'firm'), ('tag', 'old'), ('period', '2026-06-30'),
-                           ('source_sha256', 'old')):
-            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'generation mismatch'):
-                self.load(self.write_ledger(dict(self.ledger, **{key: value})))
-        for entry, error in (
-            (dict(self.entry, published_rows=3), 'row count'),
-            (dict(self.entry, accession='0000000003-26-000001'), 'row count'),
-            (dict(self.entry, archive_sha256='old'), 'archive digest'),
-            (dict(self.entry, reason='made_up'), 'invalid or duplicate'),
+                           ('source_sha256', 'old'), ('candidate_sha256', 'old-ledger'),
+                           ('review_evidence_sha256', 'unreviewed')):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'mismatch'):
+                self.load(fixture, dict(ledger, **{key: value}))
+        for entries, error in (
+            ([dict(self.entry(self.held), published_rows=3)], 'row count'),
+            ([dict(self.entry(self.held), accession='0000000003-26-000001')], 'row count'),
+            ([dict(self.entry(self.held), archive_sha256='old')], 'archive digest'),
+            ([self.entry(self.held), self.entry(self.held)], 'duplicate'),
         ):
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
-                self.load(self.write_ledger(dict(self.ledger, filings=[entry])))
-        with self.assertRaisesRegex(ValueError, 'duplicate'):
-            self.load(self.write_ledger(dict(self.ledger, filings=[self.entry, self.entry])))
+                self.load(fixture, dict(ledger, filings=entries))
+        raw = gzip.compress(b'new archive bytes', mtime=0)
+        (self.root / (self.held + '.json.gz')).write_bytes(raw)
+        entry = dict(self.entry(self.held), archive_sha256=hashlib.sha256(raw).hexdigest())
+        with self.assertRaisesRegex(ValueError, 'archive digest'):
+            self.load(fixture, dict(ledger, filings=[entry]))
 
-    def test_quarantine_removes_only_held_accession_from_candidate(self):
-        pilots = index_us_ownership_snapshot.PILOTS
-        rows = []
-        for accession, (reporter, day, url, count) in self.current.items():
-            ordinals = (4, 6, 15, 25) if accession == self.eagle else range(1, count + 1)
-            rows.extend(('fund', 'cusip:' + cusip, ticker, reporter, 'Fund', '1', '1', accession,
-                         ordinal, day, url, '2026-09-30')
-                        for (ticker, cusip), ordinal in zip(pilots.items(), ordinals, strict=True))
-        manifest = dict(tag='test-tag', report_period='2026-09-30',
-                        published={'fund': dict(position_rows=12, security_count=4,
-                                                reporter_count=3, filing_count=3)},
-                        assets={'ownership-fund.parquet': dict(rows=12, sha256='asset-pin')})
-        folder = self.root / 'fund'
-        index_us_ownership_snapshot.build(folder, 'fund', manifest, [rows])
-        raw = sqlite3.connect(folder / 'fund.sqlite')
-        self.addCleanup(raw.close)
-        proof = dict(tag='test-tag', published_rows=12)
+    def run_stage(self, fixture, states, name, ledger):
+        source, generation, current, metadata, candidate_pin = fixture
+        folder = self.root / name
+        folder.mkdir()
+        holds, pin = self.load(fixture, ledger)
+        proof = dict(tag='test-tag', published_rows=12,
+                     quarantine=dict(ledger_sha256=pin, review_evidence_sha256=self.review_pin))
         with patch.dict(sys.modules, {'index_us_ownership_snapshot': index_us_ownership_snapshot}):
-            stage(raw, folder, self.root, 'fund', self.current, dict.fromkeys(self.current, 'effective'),
-                  self.metadata, proof, quarantine=self.load(self.write_ledger(self.ledger)))
+            stage(source, folder, self.root, generation[0], current, states, metadata, proof,
+                  candidate_pin=candidate_pin, archive_pins=self.archive_pins, quarantine=holds)
         child = sqlite3.connect(folder / 'review.sqlite')
         self.addCleanup(child.close)
-        self.assertEqual(child.execute('SELECT accession, count(*) FROM positions GROUP BY accession').fetchall(),
+        self.assertEqual(child.execute('SELECT review_id FROM generation').fetchone(), (proof['review_id'],))
+        self.assertEqual(child.execute('SELECT accession,count(*) FROM positions GROUP BY accession').fetchall(),
                          [(self.allowed, 4)])
-        self.assertEqual(child.execute('SELECT disposition FROM filing_revision WHERE accession=?',
-                                       (self.held,)).fetchone(), ('unit_unresolved',))
-        self.assertEqual(raw.execute('SELECT count(*) FROM positions').fetchone(), (12,))
+        self.assertEqual(source.execute('SELECT count(*) FROM positions').fetchone(), (12,))
         self.assertEqual(proof['review_rows'], 4)
+        return child, proof
+
+    def test_fund_union_preserves_eagle_overlap_and_ledger_identity(self):
+        fixture = self.fixture('fund')
+        states = dict.fromkeys(fixture[2], 'effective')
+        states[self.held] = 'registrant_conflict'
+        ledger = self.ledger(fixture[1], fixture[4], self.held, self.eagle)
+        child, proof = self.run_stage(fixture, states, 'fund-review', ledger)
+        self.assertEqual(proof['exclusion_counts'], dict(
+            prior_whole_only_rows=0, ledger_whole_only_rows=4, prior_ledger_overlap_rows=4,
+            eagle_whole_overlap_rows=4, eagle_only_rows=0, total_disjoint_rows=8,
+        ))
+        self.assertEqual(child.execute('SELECT reason FROM filing_exclusion_reason WHERE accession=? ORDER BY reason',
+                                       (self.held,)).fetchall(), [('registrant_conflict',), ('unit_unresolved',)])
+        alternate = self.ledger(fixture[1], fixture[4], self.held)
+        _, next_proof = self.run_stage(fixture, states, 'fund-alternate', alternate)
+        self.assertEqual(next_proof['exclusion_counts']['eagle_only_rows'], 4)
+        self.assertEqual(next_proof['exclusion_counts']['total_disjoint_rows'], 8)
+        self.assertNotEqual(next_proof['review_id'], proof['review_id'])
+
+    def test_firm_union_preserves_role_revision_and_metadata_reasons(self):
+        fixture = self.fixture('firm')
+        states = dict.fromkeys(fixture[2], 'effective')
+        states[self.held] = 'ambiguous_order'
+        meta = fixture[3][self.held]
+        fixture[3][self.held] = (meta[0], '2026-11-02', *meta[2:])
+        ledger = self.ledger(fixture[1], fixture[4], self.held, self.eagle)
+        with patch.object(reconcile_us_snapshot, 'firm_role_holds', return_value=({self.held}, 'firm-role-pin')):
+            child, proof = self.run_stage(fixture, states, 'firm-review', ledger)
+        self.assertEqual(proof['exclusion_counts'], dict(
+            prior_whole_only_rows=0, ledger_whole_only_rows=4, prior_ledger_overlap_rows=4,
+            eagle_whole_overlap_rows=0, eagle_only_rows=0, total_disjoint_rows=8,
+        ))
+        self.assertEqual(child.execute('SELECT reason FROM filing_exclusion_reason WHERE accession=? ORDER BY reason',
+                                       (self.held,)).fetchall(),
+                         [('ambiguous_order',), ('manager_role',), ('metadata_conflict',), ('unit_unresolved',)])

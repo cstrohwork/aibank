@@ -1,5 +1,6 @@
 """Audit one domain against its accession archive without changing active data."""
 from collections import Counter, defaultdict
+from contextlib import closing
 from datetime import date, datetime
 import gzip
 import hashlib
@@ -7,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+from tempfile import TemporaryDirectory
 
 
 def resolve(chain):
@@ -38,17 +40,28 @@ def resolve(chain):
     return {a: blocked or s for a,s in states.items()}
 
 
-def load_quarantine(path, pin, root, generation, current, metadata):
+EAGLE_ACCESSION = '0000850027-26-000030'
+EAGLE_ORDINALS = (4, 6, 15, 25)
+
+
+def content_id(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def load_quarantine(path, pin, root, generation, current, metadata, *,
+                    candidate_pin, review_pin, archive_pins):
     """Verify an independently pinned whole-accession ledger for this candidate."""
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != pin:
         raise ValueError('quarantine ledger digest mismatch')
     ledger = json.loads(raw)
-    if not isinstance(ledger, dict) or ledger.get('schema_version') != 1:
+    if not isinstance(ledger, dict) or type(ledger.get('schema_version')) is not int or ledger['schema_version'] != 1:
         raise ValueError('invalid quarantine ledger')
     fields = ('domain', 'tag', 'period', 'source_sha256')
     if tuple(ledger.get(key) for key in fields) != generation:
         raise ValueError('quarantine ledger generation mismatch')
+    if ledger.get('candidate_sha256') != candidate_pin or ledger.get('review_evidence_sha256') != review_pin:
+        raise ValueError('quarantine ledger candidate or review evidence mismatch')
     filings = ledger.get('filings')
     if not isinstance(filings, list) or not filings:
         raise ValueError('quarantine ledger requires at least one filing')
@@ -68,84 +81,177 @@ def load_quarantine(path, pin, root, generation, current, metadata):
                 or type(count) is not int or count < 1 or current[accession][3] != count):
             raise ValueError('quarantine filing or published row count differs from candidate')
         archive = (root / (accession + '.json.gz')).read_bytes()
-        if hashlib.sha256(archive).hexdigest() != entry.get('archive_sha256'):
+        archive_pin = hashlib.sha256(archive).hexdigest()
+        if archive_pin != entry.get('archive_sha256') or archive_pin != archive_pins.get(accession + '.json.gz'):
             raise ValueError('quarantine filing archive digest mismatch')
         exclusions[accession] = reason
     return exclusions
 
 
-def stage(db, folder, root, lane, current, states, metadata, result, *, quarantine=None):
-    # Original artifact remains read-only. No combined query path.
-    out = folder/'review.sqlite'
-    if out.exists():
-        raise FileExistsError(out)
-    excluded = dict(quarantine or {})
-    if lane == 'firm':
-        review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
-        if hashlib.sha256(review).hexdigest() != '54a1063f7ff199fbf190708880b89f7e177966e3baf23dc727a81701035d35ff':
-            raise ValueError('changed review')
-        role_accessions = set()
-        for item in json.loads(review)['filings']:
-            acc = item['accession']
-            raw = (root/(acc+'.json.gz')).read_bytes()
-            if hashlib.sha256(raw).hexdigest() != item['normalized_archive_sha256'] or len(json.loads(gzip.decompress(raw))['holdings']) != item['source_rows']:
-                raise ValueError('changed role inputs')
-            role_accessions.add(acc)
-            excluded.setdefault(acc, 'manager_role')
-        if sum(current[a][3] for a in role_accessions if a in current) != 7496:
-            raise ValueError('role count drift')
-    for a,row in current.items():
-        state = states.get(a,'unmatched')
-        if a in metadata and row[:3] != metadata[a][:3]:
-            state = 'metadata_conflict'
+def firm_role_holds(root, current, archive_pins):
+    review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
+    pin = hashlib.sha256(review).hexdigest()
+    if pin != '54a1063f7ff199fbf190708880b89f7e177966e3baf23dc727a81701035d35ff':
+        raise ValueError('changed review')
+    accessions = set()
+    for item in json.loads(review)['filings']:
+        accession = item['accession']
+        name = accession + '.json.gz'
+        raw = (root / name).read_bytes()
+        observed = hashlib.sha256(raw).hexdigest()
+        if (observed != item['normalized_archive_sha256'] or observed != archive_pins.get(name)
+                or len(json.loads(gzip.decompress(raw))['holdings']) != item['source_rows']):
+            raise ValueError('changed role inputs')
+        accessions.add(accession)
+    if sum(current[a][3] for a in accessions if a in current) != 7496:
+        raise ValueError('role count drift')
+    return accessions & current.keys(), pin
+
+
+def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows):
+    reasons = defaultdict(set)
+    for accession in roles:
+        reasons[accession].add('manager_role')
+    for accession, row in current.items():
+        state = states.get(accession, 'unmatched')
         if state != 'effective':
-            excluded.setdefault(a,state)
-    dest = sqlite3.connect(out)
-    db.backup(dest)
-    dest.execute('PRAGMA secure_delete=ON')
-    if lane == 'fund':
-        removed = dest.execute("DELETE FROM positions WHERE accession='0000850027-26-000030' AND source_row IN (4,6,15,25)").rowcount
-        if removed != 4:
-            raise ValueError('Eagle source drift')
-    for a in excluded:
-        dest.execute('DELETE FROM positions WHERE accession=?',(a,))
-    dest.execute('CREATE TABLE filing_revision(accession TEXT PRIMARY KEY, revision TEXT, disposition TEXT) WITHOUT ROWID')
-    dest.executemany('INSERT INTO filing_revision VALUES(?,?,?)',
-                     [(a, metadata[a][3],excluded.get(a,states[a])) for a in current if a in metadata])
-    dest.execute('ALTER TABLE generation ADD COLUMN review_id TEXT')
-    dest.execute('UPDATE generation SET review_id=?', (lane+'-review-'+result['tag'],))
-    dest.commit()
-    dest.execute('VACUUM')
-    dest.close()
-    read = sqlite3.connect(out.resolve().as_uri()+'?mode=ro',uri=True)
-    if read.execute("PRAGMA integrity_check").fetchall() != [('ok',)]:
+            reasons[accession].add(state)
+        if accession in metadata and row[:3] != metadata[accession][:3]:
+            reasons[accession].add('metadata_conflict')
+    prior = reasons.keys() - quarantine.keys()
+    overlap = reasons.keys() & quarantine.keys()
+    ledger_only = quarantine.keys() - reasons.keys()
+    counts = {
+        'prior_whole_only_rows': sum(current[a][3] for a in prior),
+        'ledger_whole_only_rows': sum(current[a][3] for a in ledger_only),
+        'prior_ledger_overlap_rows': sum(current[a][3] for a in overlap),
+        'eagle_whole_overlap_rows': eagle_rows if EAGLE_ACCESSION in reasons or EAGLE_ACCESSION in quarantine else 0,
+    }
+    counts['eagle_only_rows'] = eagle_rows - counts['eagle_whole_overlap_rows']
+    counts['total_disjoint_rows'] = sum(counts.values()) - counts['eagle_whole_overlap_rows']
+    for accession, reason in quarantine.items():
+        reasons[accession].add(reason)
+    return reasons, counts
+
+
+def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows):
+    from index_us_ownership_snapshot import COLUMNS, PILOTS
+
+    if read.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
         raise ValueError('successor integrity')
     n = read.execute('SELECT count(*) FROM positions').fetchone()[0]
-    if read.execute("SELECT count(*) FROM positions p LEFT JOIN filing_revision r USING(accession) WHERE r.disposition IS NOT 'effective'").fetchone()[0]:
+    if removed != published_rows - n:
+        raise ValueError('physical exclusion count differs from the expected union')
+    if read.execute(
+        """SELECT 1 FROM positions p LEFT JOIN filing_revision r USING(accession)
+           WHERE r.disposition IS NOT 'effective' LIMIT 1"""
+    ).fetchone():
         raise ValueError('unresolved position')
-    if quarantine:
-        for accession in quarantine:
-            if read.execute('SELECT 1 FROM positions WHERE accession=? LIMIT 1', (accession,)).fetchone():
-                raise ValueError('quarantined accession survived physical staging')
-    from index_us_ownership_snapshot import PILOTS
+    if any(read.execute('SELECT 1 FROM positions WHERE accession=? LIMIT 1', (a,)).fetchone() for a in reasons):
+        raise ValueError('held accession survived physical staging')
+    if eagle_rows and read.execute(
+        'SELECT 1 FROM positions WHERE accession=? AND source_row IN (4,6,15,25) LIMIT 1', (EAGLE_ACCESSION,)
+    ).fetchone():
+        raise ValueError('held Eagle source row survived physical staging')
+
+    read.execute('ATTACH DATABASE ? AS incumbent', (source_uri,))
+    if read.execute('SELECT count(*) FROM incumbent.positions').fetchone()[0] != published_rows:
+        raise ValueError('incumbent position count drift')
+    differences = ' OR '.join(f'p.{key} IS NOT s.{key}' for key in COLUMNS[1:])
+    if read.execute(
+        'SELECT 1 FROM main.positions p LEFT JOIN incumbent.positions s USING(accession,source_row) '
+        f'WHERE s.accession IS NULL OR {differences} LIMIT 1'
+    ).fetchone():
+        raise ValueError('retained position differs from incumbent')
+
     checks = {}
     for ticker, key in PILOTS.items():
-        rows = read.execute('SELECT * FROM positions INDEXED BY by_security WHERE security_id=?',('cusip:'+key,)).fetchall()
+        rows = read.execute(
+            'SELECT * FROM positions INDEXED BY by_security WHERE security_id=?', ('cusip:' + key,)
+        ).fetchall()
         if not rows:
             raise ValueError('missing pilot')
-        for r in rows:
-            if read.execute('SELECT * FROM positions INDEXED BY by_reporter WHERE reporter_id=? AND security_id=? AND accession=? AND source_row=?',(r[2],r[0],r[6],r[7])).fetchone()!=r:
+        for row in rows:
+            inverse = read.execute(
+                'SELECT * FROM positions INDEXED BY by_reporter WHERE reporter_id=? AND security_id=? '
+                'AND accession=? AND source_row=?', (row[2], row[0], row[6], row[7])
+            ).fetchone()
+            if inverse != row:
                 raise ValueError('reciprocal mismatch')
         checks[ticker] = len(rows)
-    read.close()
-    with out.open('rb') as stream:
-        result.update(review_rows=n, excluded_rows=result['published_rows']-n, reciprocal=checks,
-                      review_sha256=hashlib.file_digest(stream,'sha256').hexdigest())
+    return n, checks
 
 
-def audit(lane, root, *, quarantine_path=None, quarantine_pin=None):
-    if (quarantine_path is None) != (quarantine_pin is None):
-        raise ValueError('quarantine ledger and digest must be provided together')
+def stage(db, folder, root, lane, current, states, metadata, result, *,
+          candidate_pin, archive_pins, quarantine=None):
+    source = Path(db.execute("SELECT file FROM pragma_database_list WHERE name='main'").fetchone()[0])
+    source_uri = source.resolve().as_uri() + '?mode=ro'
+    out = folder / 'review.sqlite'
+    if out.exists():
+        raise FileExistsError(out)
+    roles, role_pin = firm_role_holds(root, current, archive_pins) if lane == 'firm' else (set(), None)
+    eagle_rows = len(EAGLE_ORDINALS) if lane == 'fund' else 0
+    quarantine = quarantine or {}
+    reasons, counts = exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows)
+    binding = {
+        'schema_version': 1,
+        'generation': db.execute('SELECT domain,tag,period,source_sha256 FROM generation').fetchone(),
+        'candidate_sha256': candidate_pin,
+        'role_sha256': role_pin,
+        'archive_inventory_sha256': content_id(archive_pins),
+        'revision_sha256': content_id([states, metadata]),
+        'quarantine': result.get('quarantine'),
+        'eagle_ordinals': [EAGLE_ACCESSION, EAGLE_ORDINALS] if eagle_rows else None,
+    }
+    review_id = lane + '-review-' + content_id(binding)
+    with TemporaryDirectory(dir=folder) as work:
+        pending = Path(work) / 'review.sqlite'
+        with closing(sqlite3.connect(pending)) as dest:
+            db.backup(dest)
+            dest.execute('PRAGMA secure_delete=ON')
+            changed = 0
+            if eagle_rows:
+                changed = dest.execute(
+                    'DELETE FROM positions WHERE accession=? AND source_row IN (4,6,15,25)', (EAGLE_ACCESSION,)
+                ).rowcount
+                if changed != eagle_rows:
+                    raise ValueError('Eagle source drift')
+            for accession in sorted(reasons):
+                changed += dest.execute('DELETE FROM positions WHERE accession=?', (accession,)).rowcount
+            if changed != counts['total_disjoint_rows']:
+                raise ValueError('delete count differs from the expected union')
+
+            dest.execute('CREATE TABLE filing_revision(accession TEXT PRIMARY KEY, revision TEXT, '
+                         'disposition TEXT) WITHOUT ROWID')
+            dest.executemany('INSERT INTO filing_revision VALUES(?,?,?)', (
+                (a, metadata[a][3], quarantine.get(a) or (min(reasons[a]) if a in reasons else states[a]))
+                for a in sorted(current) if a in metadata
+            ))
+            dest.execute('CREATE TABLE filing_exclusion_reason(accession TEXT, reason TEXT, '
+                         'PRIMARY KEY(accession,reason)) WITHOUT ROWID')
+            dest.executemany('INSERT INTO filing_exclusion_reason VALUES(?,?)',
+                             ((a, reason) for a in sorted(reasons) for reason in sorted(reasons[a])))
+            dest.execute('ALTER TABLE generation ADD COLUMN review_id TEXT')
+            dest.execute('UPDATE generation SET review_id=?', (review_id,))
+            dest.commit()
+            dest.execute('VACUUM')
+        with closing(sqlite3.connect(pending.resolve().as_uri() + '?mode=ro', uri=True)) as read:
+            n, checks = verify_review(read, source_uri, reasons, eagle_rows, changed, result['published_rows'])
+        with source.open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != candidate_pin:
+                raise ValueError('incumbent bytes changed during staging')
+        with pending.open('rb') as stream:
+            file_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
+        out.hardlink_to(pending)
+    result.update(review_id=review_id, review_inputs=binding, review_rows=n, excluded_rows=changed,
+                  exclusion_counts=counts, reciprocal=checks, review_sha256=file_pin)
+
+
+def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_review=None):
+    if any(value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)) and not all(
+        value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)
+    ):
+        raise ValueError('quarantine ledger, digest and review evidence must be provided together')
     from ownership_store import fund_identity, revision_kind, cik_id
     firm = lane == 'firm'
     assert lane in ('firm','fund')
@@ -153,7 +259,8 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None):
     receipt = json.loads((folder/'receipt.json').read_text())
     path = folder/(lane+'.sqlite')
     with path.open('rb') as src:
-        if hashlib.file_digest(src,'sha256').hexdigest() != receipt['sha256']:
+        candidate_pin = hashlib.file_digest(src,'sha256').hexdigest()
+        if candidate_pin != receipt['sha256']:
             raise ValueError('artifact digest')
     db = sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)
     domain, tag, period, digest = db.execute('SELECT * FROM generation').fetchone()
@@ -174,10 +281,13 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None):
     paths = sorted(root.glob('*.json.gz'))
     if not paths:
         raise ValueError('empty archive')
+    archive_pins = {}
     for p in paths:
         doc = None
         try:
-            doc = json.loads(gzip.decompress(p.read_bytes()))
+            raw = p.read_bytes()
+            archive_pins[p.name] = hashlib.sha256(raw).hexdigest()
+            doc = json.loads(gzip.decompress(raw))
             acc = doc['accession']
             if p.name != acc+'.json.gz' or doc['form'] not in (('13F-HR','13F-HR/A') if firm else ('NPORT-P','NPORT-P/A')):
                 raise ValueError('invalid source')
@@ -224,15 +334,20 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None):
                   production_approved=False)
     quarantine = None
     if quarantine_path is not None:
+        with quarantine_review.open('rb') as stream:
+            review_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
         quarantine = load_quarantine(
-            quarantine_path, quarantine_pin, root, (domain, tag, period, digest), current, metadata
+            quarantine_path, quarantine_pin, root, (domain, tag, period, digest), current, metadata,
+            candidate_pin=candidate_pin, review_pin=review_pin, archive_pins=archive_pins,
         )
         result['quarantine'] = {
             'ledger_sha256': quarantine_pin,
+            'review_evidence_sha256': review_pin,
             'accessions': len(quarantine),
             'published_rows': sum(current[accession][3] for accession in quarantine),
         }
-    stage(db,folder,root,lane,current,states,metadata,result,quarantine=quarantine)
+    stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
+          archive_pins=archive_pins, quarantine=quarantine)
     print(json.dumps(result,sort_keys=True),flush=True)
     (folder/'audit.json').write_text(json.dumps(result,sort_keys=True)+'\n')
     db.close()
@@ -246,5 +361,7 @@ if __name__ == '__main__':
     parser.add_argument('archive', type=Path)
     parser.add_argument('--quarantine-ledger', type=Path)
     parser.add_argument('--quarantine-sha256')
+    parser.add_argument('--quarantine-review', type=Path)
     args = parser.parse_args()
-    audit(args.lane, args.archive, quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256)
+    audit(args.lane, args.archive, quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256,
+          quarantine_review=args.quarantine_review)
