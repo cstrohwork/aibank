@@ -68,7 +68,32 @@ def filing_reporter(fund, doc, registrant):
     raise ValueError("SEC alternate fund identity is unverified")
 
 
-def verify_positions(xml, doc, cusips):
+def position_isin(position, cusip, ordinal):
+    """Read the position's own ISIN, ignoring identifiers on derivative legs."""
+    elements = position.findall("n:identifiers/n:isin", NPORT)
+    if not elements:
+        return None
+    if len(elements) != 1:
+        raise ValueError(f"Multiple direct SEC ISIN elements at source row {ordinal}")
+    element = elements[0]
+    attribute = (element.get("value") or "").strip()
+    literal = (element.text or "").strip()
+    if attribute and literal and attribute != literal:
+        raise ValueError(f"Conflicting direct SEC ISIN values at source row {ordinal}")
+    isin = attribute or literal
+    if len(element) or not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", isin):
+        raise ValueError(f"Invalid direct SEC ISIN at source row {ordinal}")
+    digits = "".join(str(int(char, 36)) for char in isin)
+    total = 0
+    for offset, char in enumerate(reversed(digits)):
+        digit = int(char) * (2 if offset % 2 else 1)
+        total += digit // 10 + digit % 10
+    if total % 10 or (isin.startswith("US") and isin[2:-1] != cusip):
+        raise ValueError(f"Invalid direct SEC ISIN at source row {ordinal}")
+    return isin
+
+
+def verify_positions(xml, doc, cusips, *, verify_isins=False):
     if not cusips or any(not cusip_valid(cusip) or cusip == "000000000" for cusip in cusips):
         raise ValueError("expected selected CUSIPs with valid check digits")
     if b"<!DOCTYPE" in xml:
@@ -92,6 +117,7 @@ def verify_positions(xml, doc, cusips):
     if len(positions) != len(doc["holdings"]):
         raise ValueError("SEC position count differs from the normalized archive")
     raw = {}
+    raw_isins = {}
     for ordinal, position in enumerate(positions, 1):
         cusip = position.findtext("n:cusip", namespaces=NPORT)
         asset = position.findtext("n:assetCat", namespaces=NPORT)
@@ -99,6 +125,8 @@ def verify_positions(xml, doc, cusips):
         if cusip in cusips and (asset, units) == ("EC", "NS"):
             raw[ordinal] = (cusip, decimal_value(position.findtext("n:balance", namespaces=NPORT)),
                             decimal_value(position.findtext("n:valUSD", namespaces=NPORT)))
+            if verify_isins:
+                raw_isins[ordinal] = position_isin(position, cusip, ordinal)
     normalized = {
         ordinal: (row["cusip"], decimal_value(row["balance"]), decimal_value(row["reported_value_usd"]))
         for ordinal, row in enumerate(doc["holdings"], 1)
@@ -108,7 +136,7 @@ def verify_positions(xml, doc, cusips):
         differences = sorted(ordinal for ordinal in raw.keys() | normalized.keys()
                              if raw.get(ordinal) != normalized.get(ordinal))
         raise ValueError(f"SEC equity position differs at source rows {differences[:10]}")
-    return {
+    receipt = {
         "accession": doc["accession"], **reporter, "report_date": doc["report_date"],
         "filing_position_count": len(positions),
         "scoped_position_counts": {cusip: sum(item[0] == cusip for item in raw.values()) for cusip in sorted(cusips)},
@@ -118,6 +146,18 @@ def verify_positions(xml, doc, cusips):
             for ordinal, (cusip, shares, usd) in sorted(raw.items())
         ],
     }
+    if verify_isins:
+        differences = []
+        for ordinal, isin in raw_isins.items():
+            normalized_isin = doc["holdings"][ordinal - 1].get("isin")
+            if normalized_isin == "":
+                normalized_isin = None
+            if normalized_isin != isin:
+                differences.append(ordinal)
+        if differences:
+            raise ValueError(f"SEC position ISIN differs at source rows {differences[:10]}")
+        receipt["verified_position_isins"] = sorted(raw_isins.items())
+    return receipt
 
 
 def main():
@@ -127,6 +167,8 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("normalized_sha256")
     parser.add_argument("--cusip", required=True, action="append")
+    parser.add_argument("--verify-isins", action="store_true",
+                        help="require direct SEC ISIN parity for matched positions and report absent values as null")
     args = parser.parse_args()
     try:
         xml = args.xml.read_bytes()
@@ -138,7 +180,7 @@ def main():
         doc = json.loads(normalized, parse_float=Decimal)
         if args.archive.name != f"{doc['accession']}.json.gz":
             raise ValueError("normalized archive filename differs from its accession")
-        receipt = verify_positions(xml, doc, set(args.cusip))
+        receipt = verify_positions(xml, doc, set(args.cusip), verify_isins=args.verify_isins)
     except (OSError, EOFError, KeyError, TypeError, ValueError, InvalidOperation, ElementTree.ParseError) as exc:
         parser.error(str(exc))
     receipt.update(xml_sha256=args.xml_sha256, normalized_sha256=args.normalized_sha256)

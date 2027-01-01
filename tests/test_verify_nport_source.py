@@ -95,6 +95,51 @@ class VerifyNportSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "alternate fund identity is unverified"):
             verify_positions(xml, doc, self.cusips)
 
+    def test_checks_direct_isin_attributes_and_legacy_text(self):
+        isin = "US49271V1008"
+        self.doc["holdings"][0]["isin"] = isin
+        for field in (b'<isin value="US49271V1008"/>', b"<isin>US49271V1008</isin>"):
+            with self.subTest(field=field):
+                xml = self.with_position_isin(field)
+                result = verify_positions(xml, self.doc, self.cusips, verify_isins=True)
+                self.assertEqual(result["verified_position_isins"], [(1, isin)])
+                self.assertEqual(result["scoped_position_counts"], {"037833100": 0, "49271V100": 1})
+
+    def test_detects_a_dropped_or_replaced_normalized_isin(self):
+        xml = self.with_position_isin(b'<isin value="US49271V1008"/>')
+        self.assertNotIn("verified_position_isins", verify_positions(xml, self.doc, self.cusips))
+        for value in ("", "US0378331005"):
+            with self.subTest(value=value):
+                self.doc["holdings"][0]["isin"] = value
+                with self.assertRaisesRegex(ValueError, r"ISIN differs at source rows \[1\]"):
+                    verify_positions(xml, self.doc, self.cusips, verify_isins=True)
+
+    def test_does_not_use_a_derivative_leg_or_synthesize_an_isin(self):
+        nested = b'<derivativeInfo><identifiers><isin value="US49271V1008"/></identifiers></derivativeInfo>'
+        xml = XML.replace(b"<balance>10.25000000", nested + b"<balance>10.25000000")
+        result = verify_positions(xml, self.doc, self.cusips, verify_isins=True)
+        self.assertEqual(result["verified_position_isins"], [(1, None)])
+        self.doc["holdings"][0]["isin"] = "US49271V1008"
+        with self.assertRaisesRegex(ValueError, "ISIN differs"):
+            verify_positions(xml, self.doc, self.cusips, verify_isins=True)
+
+    def test_rejects_conflicts_duplicates_and_invalid_direct_identifiers(self):
+        for field in (
+            b'<isin value="US49271V1008">US0378331005</isin>',
+            b'<isin value="US49271V1008"/><isin value="US49271V1008"/>',
+            b'<isin value="US49271V1009"/>',
+            b'<isin value="US0378331005"/>',
+        ):
+            with self.subTest(field=field):
+                xml = self.with_position_isin(field)
+                with self.assertRaisesRegex(ValueError, "direct SEC ISIN"):
+                    verify_positions(xml, self.doc, self.cusips, verify_isins=True)
+
+    @staticmethod
+    def with_position_isin(field):
+        return XML.replace(b"<balance>10.25000000",
+                           b"<identifiers>" + field + b"</identifiers><balance>10.25000000")
+
     def test_rejects_a_truncated_archive(self):
         self.doc["holdings"].pop()
         with self.assertRaisesRegex(ValueError, "position count differs"):
