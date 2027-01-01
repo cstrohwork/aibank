@@ -1,0 +1,760 @@
+{
+  "as_of_et": "2026-12-31T21:18:00-05:00",
+  "classification": "review-only exact archived source projection and residual ledger; not effective pairing, annual admission or production",
+  "main": "31c0e3ee1d43a2e28b031448c1ff04a48aee821e",
+  "registry_git_blob": "f3d0f545de1c67bbd267e2121d7069e40f1cac94",
+  "workflow_head": "8c548f4e47d7230b55943c8abb02bc766a77434d",
+  "run": 53074566582,
+  "job": 164349728382,
+  "artifact_id": 18375571926,
+  "prior_artifact_id": 18372337798,
+  "integrity": "independent native download, ZIP CRC, SHA/size, SQLite integrity/FK, exact prior row and literal group hash match 358141, separate dictionary multiset recomputation",
+  "synthetic_tests": 4,
+  "physical": {
+    "zip_sha256": "d739581da6ca2cb824445aa3f9861723daed29c5b5b4cd5edc1818423ed47a0d",
+    "zip_bytes": 37579202,
+    "manifest_sha256": "3fadacdb7dd8f25b767244450ddafd69b485cabef194436c6face8febe9a44a4",
+    "manifest": {
+      "report.json": {
+        "bytes": 13292,
+        "sha256": "d1b55acce0334efc26378170dadca4c1c63508d132d446ecacd3181eb41fc5d9"
+      },
+      "review.sqlite": {
+        "bytes": 119373824,
+        "sha256": "995c0284a5ea1298a38eb9a689301f47d7471eb80102b22beba9860eefbeda93"
+      }
+    },
+    "prior_sqlite_sha256": "f81e4f4076aac2c1a95bf624137a6a323296a88bd285476c42352a773c15d32a",
+    "matched_exact_prior_ordinals_full_content_context_literal_group_hashes": 358141,
+    "sources": {
+      "0001193125-26-372439": {
+        "rows": 79306,
+        "literal_source": {
+          "[]": 79306
+        },
+        "row_vector_sha256": "d3140840c8df2430008ac05a9bed0dc8c5631ab4f789e4a555c4e99abcfb0592"
+      },
+      "0001193125-26-372440": {
+        "rows": 99760,
+        "literal_source": {
+          "[]": 99760
+        },
+        "row_vector_sha256": "0d2e69308a19aa00bd150389b32d9c14d250525f51746f849eb19d5057cdfcf8"
+      },
+      "0001193125-26-376630": {
+        "rows": 99760,
+        "literal_source": {
+          "[[\"voteSource\",{},\"ISSUER\",[]]]": 97119,
+          "[[\"voteSource\",{},\"SECURITY HOLDER\",[]]]": 2641
+        },
+        "row_vector_sha256": "ba453365c86459f22e54c00faf3b995c25af93c5840e6a906d4822088215da8f"
+      },
+      "0001193125-26-376631": {
+        "rows": 79315,
+        "literal_source": {
+          "[[\"voteSource\",{},\"ISSUER\",[]]]": 76344,
+          "[[\"voteSource\",{},\"SECURITY HOLDER\",[]]]": 2971
+        },
+        "row_vector_sha256": "a29cd36f5e63d8b2eaff957b0fc2a3a572db7e6044053222b179221429c802e9"
+      }
+    },
+    "pairs": [
+      {
+        "original": "0001193125-26-372439",
+        "amendment": "0001193125-26-376631",
+        "unique_contexts": 72019,
+        "unique_context_projection_overlap": 72019,
+        "ambiguous_shared_contexts": 3638,
+        "ambiguous_original_rows": 7285,
+        "ambiguous_amended_rows": 7294,
+        "ambiguous_projection_multiset_overlap": 7276,
+        "ambiguous_equal_multisets": 3629,
+        "ambiguous_unequal_multisets": 9,
+        "one_sided_original_rows": 2,
+        "one_sided_amendment_rows": 2,
+        "original_rows_not_projected_overlap": 11,
+        "amendment_rows_not_projected_overlap": 20,
+        "effective_admission": false,
+        "projection_group_vector_sha256": "16df5775e13e032a3a00927b4731bd5bd3c033ddab96e0f2b22958189bd5f29b",
+        "residual_contexts": [
+          {
+            "context_sha256": "3b1f87a53d747d6baa59d6d8b685df4e55243f12b7f296e9e6867c2f14a5279a",
+            "original_rows": 1,
+            "amendment_rows": 0,
+            "overlap": 0,
+            "original_only": [
+              [
+                "7b1916c0c5b0845f5ee71bb53b93f043152092994fd3d182e2402b8395a011df",
+                1
+              ]
+            ],
+            "amendment_only": []
+          },
+          {
+            "context_sha256": "6a719a1b58a019056d90e8cc0eb428af894bd2cd31597a0e11ecdca992a53d7a",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "4e8d8e8e47c9a7faf8fc39b63e2f3353bf5c589aa530c949d9f679ff82019b4d",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "fc826eab82bfb70e8cecbf43074df79c8874b0bc22fa248cd712e344f57435cf",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "7301ace35440c26d9fc669439e8b5ee6aa085e72741adb74f13d65e176fd7dfa",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "6d269470260b0b3a7a1ab7ca6aa9933ce26bb226b7d07a95da8d6b42922cc208",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "0571d3e83745ebd180671728ac383411fa906b544f5e444ac134539b52f8501f",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "836c63f3b4760b560d2d4d1a6477827fad566719a9d77b7fc40a68873d51eacc",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "8720dbc25d16aaa9828eba5c76f92132b95b1e5b43f6984eab457f1523741a3e",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "35726586024552d8f819f97bd7cbac84367a2e2783b4b097824126b706fa4816",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "83ade1a4aeb10806e6b16b3791b45cb3d6ca474a75558aedad50a79817ecf618",
+            "original_rows": 0,
+            "amendment_rows": 1,
+            "overlap": 0,
+            "original_only": [],
+            "amendment_only": [
+              [
+                "78aef4b76fdb718aa04b749fd44cde68cb0a13781cd9bf445a1aa15b1442d1eb",
+                1
+              ]
+            ]
+          },
+          {
+            "context_sha256": "847e392565af66357f3dcd44222f3cdf112d32cc4c4c3d76e683dd2900d4c48b",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "316836958227ffad5ef212d3d3bf33114a9608a32296f77995e5e4cadd1e14fc",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "92e499d5bee73c5c615da413f4c58a2caf192d3ce52fe4475db6cba13dc07cb2",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "8bcb7fb4dbd55bda1b89a4e84d8dd3abaadca7c5a5c305620a08a3dbccae5193",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "30638bd224bc96a566e5ee628b99a8fd57960ebfd8822b31292415b5a553b856",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "feb31d4e7e031174c0dcb66357b24a7b9ec5b088a5a0f6ec9822e167ae1502eb",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "8c20665eb987f32e5ac9982adc6d2d5958dbe9fcfb9933cc29b52e0ed85e8e7b",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "5ae3c6eb15197ac2b4382ba74d3433b35bcce8ec4e85e03b2f8f4c97efdc9f25",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "d88b229a309195efa97c028e636219d8aa09a4e391ba07ab10d22ab93b0eaf62",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "b77cf996c75d7092443feda7e27b830cef38be9875209b5bae19760fafe1d33b",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "9d55a0287c25e0c4578aa0fc43db1fa5d58a53b36126f45dbaf6405f6adc23f5",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "6aa70e6e12ec3b700de16e3be518dbd26e71e9e60e6612930eb6a8ab50271989",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "c9ede27f236e46ad4b3fc98b6767ce4bc02a988e72f493ad11c54792e956a476",
+            "original_rows": 0,
+            "amendment_rows": 1,
+            "overlap": 0,
+            "original_only": [],
+            "amendment_only": [
+              [
+                "f7fe5334d26d4706bf2c6812106a9106c967075f7696441cf0d9dcf9fc2e82f5",
+                1
+              ]
+            ]
+          },
+          {
+            "context_sha256": "d7041c2c9bd18654799a77d61b0ca100c673658743ac3b67057e5d4637d555bb",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "1d61f36ccc1893e2617d15045204686782a9c9abeda5916722627485d715b5de",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "23b4c28e2f573c895d581bbe782b02646f43c99c174eff823dc02923a91e574d",
+                1
+              ],
+              [
+                "e00449fc62471d71fd1371534e060a7bb23e3fb3272d8b892b216ee60dbee018",
+                1
+              ]
+            ]
+          },
+          {
+            "context_sha256": "fca96ea5e003e089adfeda7e6bf3a5968847511fb328ca82952db2d7865047af",
+            "original_rows": 1,
+            "amendment_rows": 2,
+            "overlap": 0,
+            "original_only": [
+              [
+                "60690d6de84c159de4c27324c1aa4f530aca858687b5756b393a816c13bd6f17",
+                1
+              ]
+            ],
+            "amendment_only": [
+              [
+                "fa4b168f0e33c7829d85f6be3487ee701b435d043249ab8b02663387fe776c28",
+                2
+              ]
+            ]
+          },
+          {
+            "context_sha256": "ff29665fa62e9c08144784fa7bb28153ff561729576812c8d22903f655929a18",
+            "original_rows": 1,
+            "amendment_rows": 0,
+            "overlap": 0,
+            "original_only": [
+              [
+                "5909eafe3260a68d0eafb7e1ac00bf4a8245f56a97444c60e091673ac00087eb",
+                1
+              ]
+            ],
+            "amendment_only": []
+          }
+        ]
+      },
+      {
+        "original": "0001193125-26-372440",
+        "amendment": "0001193125-26-376630",
+        "unique_contexts": 96920,
+        "unique_context_projection_overlap": 96920,
+        "ambiguous_shared_contexts": 1400,
+        "ambiguous_original_rows": 2840,
+        "ambiguous_amended_rows": 2840,
+        "ambiguous_projection_multiset_overlap": 2840,
+        "ambiguous_equal_multisets": 1400,
+        "ambiguous_unequal_multisets": 0,
+        "one_sided_original_rows": 0,
+        "one_sided_amendment_rows": 0,
+        "original_rows_not_projected_overlap": 0,
+        "amendment_rows_not_projected_overlap": 0,
+        "effective_admission": false,
+        "projection_group_vector_sha256": "db400fd41cc75c438a95fe01c3f54f091025d3a31438a2e7db80757a0a34eb6f",
+        "residual_contexts": []
+      }
+    ],
+    "archive": {
+      "all_metadata": 202971,
+      "calendar": 12281,
+      "calendar_pinned": 12281,
+      "git_blob": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+      "sha256": "7999aa51f47c640db0bed6a4b43c1a29461950efcf00d5137ccaca45213f66b0"
+    },
+    "assets": {
+      "sec-1c779a733d4d5f34f030929c.tar": {
+        "bytes": 92160000,
+        "id": 741821982,
+        "manifest_rows": 812,
+        "manifest_sha256": "e80197565f8859cf4b7749ef9e671db0adc8eb3118968885455bf84ab70bb6dc",
+        "sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130"
+      },
+      "sec-2d56f121013de44f0ab16b42.tar": {
+        "bytes": 100710400,
+        "id": 741912256,
+        "manifest_rows": 744,
+        "manifest_sha256": "a0278e7c20cf4889b17cd679ed296704d4697a72c15de3dd6b111e71dd627146",
+        "sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763"
+      }
+    },
+    "seconds": 75.354,
+    "admission": false
+  },
+  "residual_count": 13,
+  "residual_summary": [
+    {
+      "ctx": [
+        "WEATHERFORD INTERNATIONAL PLC",
+        "G48833104",
+        "6/11/2026",
+        "To agree to a scheme of arrangement under Chapter 1 of Part 9 of the Companies Act 2014, as amended, substantially in the form attached as Annex C to the Proxy Statement, that, once it becomes effective, will result in you owning common stock of Weatherford International Corp instead of ordinary shares of Weatherford International plc."
+      ],
+      "series": [
+        "S000074055"
+      ],
+      "original": [
+        [
+          1,
+          [
+            9707
+          ]
+        ]
+      ],
+      "amendment": [],
+      "original_rows": 1,
+      "amendment_rows": 0,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Roberto Luiz Leme Klabin as Independent Director and Marcelo Bertini de Rezende Barbosa as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22283
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22283,
+            22295
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Horacio Lafer Piva as Director and Henrique Guaragna Marcondes as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22280
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22280,
+            22291
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Francisco Lafer Pati as Director and Antonio Sergio Alfano as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22279
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22279,
+            22290
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "WEATHERFORD INTERNATIONAL PLC",
+        "G48833118",
+        "6/11/2026",
+        "To agree to a scheme of arrangement under Chapter 1 of Part 9 of the Companies Act 2014, as amended, substantially in the form attached as Annex C to the Proxy Statement, that, once it becomes effective, will result in you owning common stock of Weatherford International Corp instead of ordinary shares of Weatherford International plc."
+      ],
+      "series": [
+        "S000079652"
+      ],
+      "original": [],
+      "amendment": [
+        [
+          1,
+          [
+            32905
+          ]
+        ]
+      ],
+      "original_rows": 0,
+      "amendment_rows": 1,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Celso Lafer as Independent Director and Paulo Roberto Petterle as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22278
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22278,
+            22294
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Paulo Sergio Coutinho Galvao Filho as Director and Maria Eugenia Lafer Galvao as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22282
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22282,
+            22292
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Amanda Klabin Tkacz as Director and Daniel Miguel Klabin as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22276
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22276,
+            22287
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Vera Lafer as Director and Luis Eduardo Pereira de Carvalho as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22284
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22284,
+            22289
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "WEATHERFORD INTERNATIONAL PLC",
+        "G48833118",
+        "6/11/2026",
+        "To agree to a scheme of arrangement under Chapter 1 of Part 9 of the Companies Act 2014, as amended, substantially in the form attached as Annex C to the Proxy Statement, that, once it becomes effective, will result in you owning common stock of Weatherford International Corp instead of ordinary shares of Weatherford International plc."
+      ],
+      "series": [
+        "S000074055"
+      ],
+      "original": [],
+      "amendment": [
+        [
+          1,
+          [
+            9707
+          ]
+        ]
+      ],
+      "original_rows": 0,
+      "amendment_rows": 1,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Marcelo Mesquita de Siqueira Filho as Independent Director and Marcelo de Aguiar Oliveira as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22281
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          1,
+          [
+            22281
+          ]
+        ],
+        [
+          1,
+          [
+            22297
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "Klabin SA",
+        "P60933101",
+        "4/7/2026",
+        "Percentage of Votes to Be Assigned - Elect Wolff Klabin as Director and Pedro Silva de Queiroz as Alternate"
+      ],
+      "series": [
+        "S000079611"
+      ],
+      "original": [
+        [
+          1,
+          [
+            22285
+          ]
+        ]
+      ],
+      "amendment": [
+        [
+          2,
+          [
+            22285,
+            22288
+          ]
+        ]
+      ],
+      "original_rows": 1,
+      "amendment_rows": 2,
+      "overlap": 0
+    },
+    {
+      "ctx": [
+        "WEATHERFORD INTERNATIONAL PLC",
+        "G48833104",
+        "6/11/2026",
+        "To agree to a scheme of arrangement under Chapter 1 of Part 9 of the Companies Act 2014, as amended, substantially in the form attached as Annex C to the Proxy Statement, that, once it becomes effective, will result in you owning common stock of Weatherford International Corp instead of ordinary shares of Weatherford International plc."
+      ],
+      "series": [
+        "S000079652"
+      ],
+      "original": [
+        [
+          1,
+          [
+            32896
+          ]
+        ]
+      ],
+      "amendment": [],
+      "original_rows": 1,
+      "amendment_rows": 0,
+      "overlap": 0
+    }
+  ],
+  "residual_raw_bytes": 70255,
+  "residual_raw_sha256": "128f002028b181c61d389172ba221753c68f91edd1517e7b4480abd0ba2dcd12",
+  "residual_gzip_bytes": 8126,
+  "residual_gzip_sha256": "b2888925be5124abfb968545b8ff3a8fcdcf710b7d6d3a58a3f6d2e827d0973c",
+  "diagnostic_residual_classification": {
+    "klabin": {
+      "contexts": 9,
+      "original_rows": 9,
+      "amendment_rows": 18,
+      "all_18_candidate_comparisons_other_changed_groups": [
+        "@split_howVoted",
+        "@split_howVoted_per_record",
+        "@split_managementRecommendation",
+        "@split_managementRecommendation_per_record",
+        "@split_sharesVoted",
+        "@split_sharesVoted_per_record",
+        "vote"
+      ],
+      "effective_pairing": false
+    },
+    "weatherford": {
+      "one_sided_contexts": 4,
+      "original_rows": 2,
+      "amendment_rows": 2,
+      "original_cusip": "G48833104",
+      "amendment_cusip": "G48833118",
+      "same_literal_series_candidate_changed_group": [
+        "cusip"
+      ],
+      "effective_pairing": false
+    }
+  },
+  "canonical_additions": 0,
+  "annual_additions": 0,
+  "served_additions": 0
+}
