@@ -1,0 +1,293 @@
+{
+  "as_of_et": "2026-12-31T20:20:02-05:00",
+  "classification": "source-only diagnostic and independent physical re-open; NOT release/admission",
+  "main": "d50f86304363a9fe304bbdb661ce9cdf7d70c9fe",
+  "registry_git_blob": "1eb75a3afc5652bfd6c1bb10997c186cb26d359f",
+  "branch_workflow_sha": "659f029b9d267daab0f487070a9c19920a9a0884",
+  "predecessor_failed": {
+    "run": 53060808204,
+    "job": 164305082749,
+    "conclusion": "cancelled during seven-minute replay; no persisted artifact; indexed join risk reproduced and corrected, causation not proven"
+  },
+  "run": 53067753698,
+  "job": 164327788031,
+  "artifact_id": 18372337798,
+  "artifact_bytes": 372509237,
+  "artifact_sha256": "e9b64e91f5430f40daad569c5b50c1e9a4826601c1981509caa1fd61c95a6ff6",
+  "manifest_crc_and_sha_and_sqlite_integrity_fk": "passed independent native download, ZIP CRC, manifest file SHA/size, read-only SQL integrity/FK and exact reverse rows",
+  "prior_projection_artifact": {
+    "id": 18366124401,
+    "zip_sha256": "4cc7f589fdb0a0d0e9d3bbffd73819cedf8db187319fef278a49efd8d93b66d6",
+    "sqlite_sha256": "1632f82935be6666a6a86948200051b3911405c0e3d2ecc95c2e102d1d3673a5"
+  },
+  "regression": {
+    "synthetic_rows": 200005,
+    "unique_pairs": 99998,
+    "runner_seconds": 0.414,
+    "independent_local_seconds": 0.701
+  },
+  "source_counts": {
+    "0001135428-26-000170": {
+      "raw_bytes": 21576,
+      "raw_sha256": "7f344d57cdd9a5fcf6da7ad2733fb8c35937bda139c5b41e83b51dffa5bef0c9",
+      "proposals": 0,
+      "cover": "FUND NOTICE REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 26
+    },
+    "0001193125-26-372438": {
+      "raw_bytes": 19899,
+      "raw_sha256": "eed836199258b4c12962fd4470669a6bcee3ef8bb1e0791c4e4b5e1c7f88d9d8",
+      "proposals": 0,
+      "cover": "FUND NOTICE REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 21
+    },
+    "0001193125-26-372439": {
+      "raw_bytes": 66898647,
+      "raw_sha256": "4dd3ff353f4267aa057691b61a3bef67690e46d32d58978540bc621751a2ec15",
+      "proposals": 79306,
+      "cover": "FUND VOTING REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 28
+    },
+    "0001193125-26-372440": {
+      "raw_bytes": 83993608,
+      "raw_sha256": "61b7ffba361bbe77a76c9a868352f092e7a157f392b8fd0a1fd6c7ee20c25c6c",
+      "proposals": 99760,
+      "cover": "FUND VOTING REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 28
+    },
+    "0001193125-26-376630": {
+      "raw_bytes": 92198443,
+      "raw_sha256": "eee9bf85104204bdc9747fff4021dddf3a44b09c4affb9f38a159b74ac0ec3ca",
+      "proposals": 99760,
+      "cover": "FUND VOTING REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 28
+    },
+    "0001193125-26-376631": {
+      "raw_bytes": 73436035,
+      "raw_sha256": "7a2fa000da8d633d97a1bf33dcba6a681d85f09b40357ee8387bd3e67e89a503",
+      "proposals": 79315,
+      "cover": "FUND VOTING REPORT",
+      "reporting_cycle": "2026-06-30",
+      "series_count": 28
+    }
+  },
+  "comparison_details": [
+    {
+      "ambiguous_amendment_rows": 7294,
+      "ambiguous_original_rows": 7285,
+      "ambiguous_shared_keys": 3638,
+      "amendment": "0001193125-26-376631",
+      "amendment_invalid": 0,
+      "amendment_key_rows": 79315,
+      "amendment_only_key_rows": 2,
+      "annual_admission": false,
+      "changed_group_counts": {
+        "@direct_order": 72019,
+        "isin": 72019,
+        "voteSource": 72019
+      },
+      "changed_group_patterns": {
+        "[\"@direct_order\",\"isin\",\"voteSource\"]": 72019
+      },
+      "literal_vote_vector_equal_counts": {
+        "direction_vector_equal": 72019,
+        "loaned_shares_group_equal": 72019,
+        "management_recommendation_vector_equal": 72019,
+        "proposal_shares_group_equal": 72019,
+        "split_share_vector_equal": 72019
+      },
+      "original": "0001193125-26-372439",
+      "original_invalid": 0,
+      "original_key_rows": 79306,
+      "original_only_key_rows": 2,
+      "pair_vector_sha256": "d3911f65850e2ca47e62ee2f5e3ba627b8b7f10574e255f61c73cfe12df479c9",
+      "target_unique_matches": 4,
+      "unique_pairs": 72019
+    },
+    {
+      "ambiguous_amendment_rows": 2840,
+      "ambiguous_original_rows": 2840,
+      "ambiguous_shared_keys": 1400,
+      "amendment": "0001193125-26-376630",
+      "amendment_invalid": 0,
+      "amendment_key_rows": 99760,
+      "amendment_only_key_rows": 0,
+      "annual_admission": false,
+      "changed_group_counts": {
+        "@direct_order": 96920,
+        "isin": 96920,
+        "voteSource": 96920
+      },
+      "changed_group_patterns": {
+        "[\"@direct_order\",\"isin\",\"voteSource\"]": 96920
+      },
+      "literal_vote_vector_equal_counts": {
+        "direction_vector_equal": 96920,
+        "loaned_shares_group_equal": 96920,
+        "management_recommendation_vector_equal": 96920,
+        "proposal_shares_group_equal": 96920,
+        "split_share_vector_equal": 96920
+      },
+      "original": "0001193125-26-372440",
+      "original_invalid": 0,
+      "original_key_rows": 99760,
+      "original_only_key_rows": 0,
+      "pair_vector_sha256": "23e05921e9afb6b912d666c14b7fabb362a67f3184ae8938668c1ef1190ff401",
+      "target_unique_matches": 26,
+      "unique_pairs": 96920
+    }
+  ],
+  "independent": {
+    "manifest": {
+      "report.json": {
+        "bytes": 88784,
+        "sha256": "99015b91ccabbee3de8453dd803441b99cb255e038d4f10880135508c7b4ce9a"
+      },
+      "review.sqlite": {
+        "bytes": 1701773312,
+        "sha256": "f81e4f4076aac2c1a95bf624137a6a323296a88bd285476c42352a773c15d32a"
+      }
+    },
+    "manifest_sha256": "8f0dcdfe500d9baad4fc515eab10f78ae73470ee244dc31cb843280f45acc96a",
+    "zip_sha256": "e9b64e91f5430f40daad569c5b50c1e9a4826601c1981509caa1fd61c95a6ff6",
+    "sql_counts": {
+      "ballots": 358141,
+      "disposition": {
+        "exact_literal_pair": 520,
+        "partial_literal": 520
+      },
+      "observations": 1040,
+      "sources": 6,
+      "target_by_accession": [
+        [
+          "0001193125-26-372439",
+          "partial_literal",
+          4
+        ],
+        [
+          "0001193125-26-372440",
+          "partial_literal",
+          26
+        ],
+        [
+          "0001193125-26-376630",
+          "exact_literal_pair",
+          26
+        ],
+        [
+          "0001193125-26-376631",
+          "exact_literal_pair",
+          4
+        ]
+      ]
+    },
+    "archive": {
+      "all_metadata": 202971,
+      "bytes": 18171005,
+      "git_blob": "9f1c7792ae03649ae759b213e971542eb4b483dd",
+      "npx": {
+        "metadata_records": 12281,
+        "source_pinned": 12281
+      },
+      "sha256": "7999aa51f47c640db0bed6a4b43c1a29461950efcf00d5137ccaca45213f66b0"
+    },
+    "assets": {
+      "sec-1c779a733d4d5f34f030929c.tar": {
+        "bytes": 92160000,
+        "id": 741821982,
+        "manifest_rows": 812,
+        "manifest_sha256": "e80197565f8859cf4b7749ef9e671db0adc8eb3118968885455bf84ab70bb6dc",
+        "sha256": "1c779a733d4d5f34f030929ca55d373dded2b236e92ae011c8f3b423aec26130"
+      },
+      "sec-2d56f121013de44f0ab16b42.tar": {
+        "bytes": 100710400,
+        "id": 741912256,
+        "manifest_rows": 744,
+        "manifest_sha256": "a0278e7c20cf4889b17cd679ed296704d4697a72c15de3dd6b111e71dd627146",
+        "sha256": "2d56f121013de44f0ab16b4288952b10e4c6e7be18f2b6c0bcb4408f82f91763"
+      },
+      "sec-867f2311f3fc5cf7668750dd.tar": {
+        "bytes": 190853120,
+        "id": 743011940,
+        "manifest_rows": 1692,
+        "manifest_sha256": "ea3f0f8b61903a7771eef2108c9fb6508716ffa7f085bc7499f8af33364faf29",
+        "sha256": "867f2311f3fc5cf7668750ddd84c7af0053cde02237ce06311ae45aa9bcdb31f"
+      }
+    },
+    "target_rows_sha256": "2527cdedf7058e6118c444f0ff00b2c8371327b9d54529ced94f439ee324dfbe",
+    "target_row_count": 60,
+    "errors": [],
+    "seconds": 104.065,
+    "independent_comparisons": [
+      {
+        "original": "0001193125-26-372439",
+        "amendment": "0001193125-26-376631",
+        "unique_pairs": 72019,
+        "ambiguous_shared_keys": 3638,
+        "ambiguous_original_rows": 7285,
+        "ambiguous_amendment_rows": 7294,
+        "original_only_key_rows": 2,
+        "amendment_only_key_rows": 2,
+        "changed_group_counts": {
+          "@direct_order": 72019,
+          "isin": 72019,
+          "voteSource": 72019
+        },
+        "changed_group_patterns": {
+          "[\"@direct_order\",\"isin\",\"voteSource\"]": 72019
+        },
+        "literal_vote_vector_equal_counts": {
+          "direction_vector_equal": 72019,
+          "split_share_vector_equal": 72019,
+          "management_recommendation_vector_equal": 72019,
+          "proposal_shares_group_equal": 72019,
+          "loaned_shares_group_equal": 72019
+        },
+        "pair_vector_sha256": "d3911f65850e2ca47e62ee2f5e3ba627b8b7f10574e255f61c73cfe12df479c9"
+      },
+      {
+        "original": "0001193125-26-372440",
+        "amendment": "0001193125-26-376630",
+        "unique_pairs": 96920,
+        "ambiguous_shared_keys": 1400,
+        "ambiguous_original_rows": 2840,
+        "ambiguous_amendment_rows": 2840,
+        "original_only_key_rows": 0,
+        "amendment_only_key_rows": 0,
+        "changed_group_counts": {
+          "@direct_order": 96920,
+          "isin": 96920,
+          "voteSource": 96920
+        },
+        "changed_group_patterns": {
+          "[\"@direct_order\",\"isin\",\"voteSource\"]": 96920
+        },
+        "literal_vote_vector_equal_counts": {
+          "direction_vector_equal": 96920,
+          "split_share_vector_equal": 96920,
+          "management_recommendation_vector_equal": 96920,
+          "proposal_shares_group_equal": 96920,
+          "loaned_shares_group_equal": 96920
+        },
+        "pair_vector_sha256": "23e05921e9afb6b912d666c14b7fabb362a67f3184ae8938668c1ef1190ff401"
+      }
+    ],
+    "prior_exact_ordinal_content_projected_series_manager_match": 358141
+  },
+  "baseline": {
+    "filings_notices": 107,
+    "proposals": 619817,
+    "splits": 660390,
+    "source_reconciliation_holds": 3
+  },
+  "canonical_additions": 0,
+  "annual_additions": 0,
+  "served_additions": 0,
+  "final_calendar_close_reconciliation": "after actual post-cutoff SEC shared intake",
+  "scope_limits": "exact literal comparison only; no effective amendment or identity inference; voteSource literal value not independently decoded; duplicate/one-sided contexts and all prior holds remain held; notice not ballot; source pinned calendar metadata not complete universe; hosted auth/denial/WAN/capacity/stage/rollback/QA outstanding"
+}
