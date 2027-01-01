@@ -11,9 +11,11 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest import TestCase
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from read_ownership_sqlite import SQLiteOwnership
 from serve_ownership_shadow import make_server
 from switch_ownership_checkpoint import switch_checkpoint
 
@@ -174,6 +176,27 @@ class SQLiteOwnershipHTTPTests(TestCase):
         active.unlink()
         active.symlink_to(empty.name)
         self.assertEqual(get("/ownership/v1/ready")[0], 503)
+
+    def test_readiness_count_reuses_the_verified_digest_across_connections(self):
+        path, pin = self.checkpoint("fund-count-cache", "fund", ["series:S000000001"])
+        active = self.directory / "active-count-cache"
+        active.symlink_to(path.name)
+        reader = SQLiteOwnership(active, "fund", {pin})
+        statements = []
+        connect = sqlite3.connect
+
+        def trace_connect(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            db.set_trace_callback(statements.append)
+            return db
+
+        with patch("read_ownership_sqlite.sqlite3.connect", side_effect=trace_connect):
+            for _ in range(2):
+                digest, _, count = reader.readiness()
+                self.assertEqual(digest, pin)
+                self.assertEqual(count, 2)
+        counts = [statement for statement in statements if "count(*)" in statement]
+        self.assertEqual(counts, ["SELECT count(*) FROM positions INDEXED BY source_key"])
 
     def test_cursor_cannot_be_rebound_to_a_replacement_pin_or_restored_pin(self):
         for lane, reporters in (
