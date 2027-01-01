@@ -92,15 +92,19 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
             self.wfile.write(body)
 
         def serve_sqlite(self, path, fields):
-            ready = path == READINESS_PATH
-            if not ready:
-                if fields["lane"] != sqlite_domain:
-                    raise ValueError("request must match the configured ownership domain")
-                period = date.fromisoformat(fields["period"]).isoformat()
-                limit = int(fields.get("limit", "50"))
-                if not 1 <= limit <= 250:
-                    raise ValueError("page size must be 1 to 250")
-                scope = query_scope(sqlite_domain, fields.get("cusip"), fields.get("reporter"))
+            if path == READINESS_PATH:
+                digest, (_, generation, snapshot_period), position_rows = sqlite_reader.readiness()
+                self.send_json(200, {"status": "ready", "lane": sqlite_domain, "report_date": snapshot_period,
+                                     "database_sha256": digest, "generation": generation,
+                                     "position_rows": position_rows})
+                return
+            if fields["lane"] != sqlite_domain:
+                raise ValueError("request must match the configured ownership domain")
+            period = date.fromisoformat(fields["period"]).isoformat()
+            limit = int(fields.get("limit", "50"))
+            if not 1 <= limit <= 250:
+                raise ValueError("page size must be 1 to 250")
+            scope = query_scope(sqlite_domain, fields.get("cusip"), fields.get("reporter"))
             pin = fields.get("database_sha256")
             if pin is not None and not re.fullmatch(r"[0-9a-f]{64}", pin):
                 raise ValueError("invalid database pin")
@@ -117,10 +121,6 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
             with sqlite_reader.open() as (db, digest, (_, generation, snapshot_period)):
                 if pin is not None and pin != digest:
                     status, payload = 409, {"error": "ownership checkpoint changed; restart pagination"}
-                elif ready:
-                    db.execute("SELECT accession FROM positions INDEXED BY source_key LIMIT 1").fetchone()
-                    status, payload = 200, {"status": "ready", "lane": sqlite_domain, "report_date": snapshot_period,
-                                            "database_sha256": digest, "generation": generation}
                 elif period != snapshot_period:
                     status, payload = 404, {"error": "ownership portfolio date unavailable"}
                 else:

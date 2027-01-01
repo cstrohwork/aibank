@@ -11,9 +11,11 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest import TestCase
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from read_ownership_sqlite import SQLiteOwnership
 from serve_ownership_shadow import make_server
 from switch_ownership_checkpoint import switch_checkpoint
 
@@ -79,7 +81,10 @@ class SQLiteOwnershipHTTPTests(TestCase):
         get = self.http(active, "firm", digest, next_digest)
         opts = dict(lane="firm", period="2026-09-30", cusip="037833100", limit=1)
 
-        self.assertEqual(get("/ownership/v1/ready")[1]["generation"], "old")
+        ready_status, ready, _ = get("/ownership/v1/ready")
+        self.assertEqual(ready_status, 200)
+        self.assertEqual(ready["generation"], "old")
+        self.assertEqual(ready["position_rows"], 4)
         status, page, _ = get(**opts)
         self.assertEqual(status, 200)
         self.assertEqual(page["positions"][0]["reporter_id"], reporters[1])
@@ -144,6 +149,54 @@ class SQLiteOwnershipHTTPTests(TestCase):
         active.unlink()
         active.symlink_to(mislabeled.name)
         self.assertEqual(get(**opts)[0], 503)
+
+    def test_fund_readiness_counts_physical_rows_and_rejects_empty_checkpoint(self):
+        previous, previous_pin = self.checkpoint("fund-previous", "fund", ["series:S000000001"])
+        expanded, expanded_pin = self.checkpoint(
+            "fund-expanded", "fund", ["series:S000000001", "series:S000000002"],
+        )
+        empty, empty_pin = self.checkpoint("fund-empty", "fund", [])
+        active = self.directory / "active-fund-readiness"
+        active.symlink_to(previous.name)
+        get = self.http(active, "fund", previous_pin, expanded_pin, empty_pin)
+
+        def assert_ready(position_rows, pin):
+            status, receipt, _ = get("/ownership/v1/ready")
+            self.assertEqual(status, 200)
+            self.assertEqual(receipt["lane"], "fund")
+            self.assertEqual(receipt["database_sha256"], pin)
+            self.assertEqual(receipt["position_rows"], position_rows)
+
+        assert_ready(2, previous_pin)
+        switch_checkpoint(active, expanded, previous_pin, expanded_pin, sqlite_domain="fund")
+        assert_ready(4, expanded_pin)
+        switch_checkpoint(active, previous, expanded_pin, previous_pin, sqlite_domain="fund")
+        assert_ready(2, previous_pin)
+
+        active.unlink()
+        active.symlink_to(empty.name)
+        self.assertEqual(get("/ownership/v1/ready")[0], 503)
+
+    def test_readiness_count_reuses_the_verified_digest_across_connections(self):
+        path, pin = self.checkpoint("fund-count-cache", "fund", ["series:S000000001"])
+        active = self.directory / "active-count-cache"
+        active.symlink_to(path.name)
+        reader = SQLiteOwnership(active, "fund", {pin})
+        statements = []
+        connect = sqlite3.connect
+
+        def trace_connect(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            db.set_trace_callback(statements.append)
+            return db
+
+        with patch("read_ownership_sqlite.sqlite3.connect", side_effect=trace_connect):
+            for _ in range(2):
+                digest, _, count = reader.readiness()
+                self.assertEqual(digest, pin)
+                self.assertEqual(count, 2)
+        counts = [statement for statement in statements if "count(*)" in statement]
+        self.assertEqual(counts, ["SELECT count(*) FROM positions INDEXED BY source_key"])
 
     def test_cursor_cannot_be_rebound_to_a_replacement_pin_or_restored_pin(self):
         for lane, reporters in (

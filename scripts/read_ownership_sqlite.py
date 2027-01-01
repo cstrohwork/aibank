@@ -29,6 +29,19 @@ class SQLiteOwnership:
         self.domain = domain
         self.approved = approved
         self.verified = None
+        self.counted_checkpoint = None
+
+    def readiness(self):
+        """Return a physical count bound to the verified immutable checkpoint."""
+        with self.open() as (db, digest, generation):
+            if self.counted_checkpoint is None or self.counted_checkpoint[0] != digest:
+                count, = db.execute("SELECT count(*) FROM positions INDEXED BY source_key").fetchone()
+                if not count:
+                    raise OSError("ownership checkpoint has no positions")
+            else:
+                count = self.counted_checkpoint[1]
+        self.counted_checkpoint = digest, count
+        return digest, generation, count
 
     @contextmanager
     def open(self):
