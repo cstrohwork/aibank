@@ -20,11 +20,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/npx-target-code"
           cd "$RUNNER_TEMP/npx-target-code"
           base="https://raw.githubusercontent.com/cstrohwork/aibank/$GITHUB_SHA/CapitalSignal/release-evidence/npx/2026-12-31-1485894-field-census"
-          for f in pins.json replay.py; do curl --fail --silent --show-error --max-time 30 "$base/$f" -o "$f"; done
+          for f in pins.json replay.py test_context_index_plan.py; do curl --fail --silent --show-error --max-time 30 "$base/$f" -o "$f"; done
           prior="https://raw.githubusercontent.com/cstrohwork/aibank/f07b8ae4acb1d7d7abddb9339147ab22cf9b0e0c"
           curl --fail --silent --show-error --max-time 30 "$prior/scripts/npx_voting.py" -o npx_voting.py
           curl --fail --silent --show-error --max-time 30 "$prior/CapitalSignal/release-evidence/npx/2026-12-31-literal-atom-roster/verify_retained_atom_roster.py" -o verify_retained_atom_roster.py
-          python3 -m py_compile replay.py npx_voting.py verify_retained_atom_roster.py
+          python3 -m py_compile replay.py npx_voting.py verify_retained_atom_roster.py test_context_index_plan.py
+          python3 test_context_index_plan.py
       - name: Replay exact literal context and all direct field groups; no production or shared writes
         shell: bash
         run: |
@@ -37,6 +38,7 @@ jobs:
           path: ${{ runner.temp }}/npx-target-out/
           if-no-files-found: error
           retention-days: 3
+          compression-level: 1
       - name: Read back persisted artifact separately
         uses: actions/download-artifact@v4
         with:
