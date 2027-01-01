@@ -104,13 +104,13 @@ def submission_documents(body):
         if opening != b"<DOCUMENT>" or closing != b"</DOCUMENT>" or gap.strip():
             raise ValueError("SEC submission has an incomplete or misplaced document")
         fields = re.split(rb"(?m)^<TEXT>", block, maxsplit=1)
-        kinds = re.findall(rb"(?m)^<TYPE>[ \t]*([^\r\n<]+)", fields[0])
+        kinds = re.findall(rb"^<TYPE>[ \t]*([^\r\n<]+)", fields[0], re.M | re.I)
         if len(fields) != 2 or len(kinds) != 1:
             raise ValueError("SEC submission document is missing a unique type or text block")
         payload, marker, tail = fields[1].rpartition(b"</TEXT>")
         if not marker or tail.strip():
             raise ValueError("SEC submission document text is incomplete")
-        yield kinds[0].strip(), payload
+        yield kinds[0].strip().upper(), payload
 
 
 def verify_amendment_submission(submission, xml, header, doc, predecessor):
