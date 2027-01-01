@@ -11,7 +11,6 @@ import re
 from xml.etree import ElementTree
 
 from build_identity_master import cusip_valid
-from sec_history import documents
 
 
 NPORT = {"n": "http://www.sec.gov/edgar/nport"}
@@ -94,6 +93,26 @@ def position_isin(position, cusip, ordinal):
     return isin
 
 
+def submission_documents(body):
+    """Consume all document blocks and the SEC closing tag, without decoding payloads."""
+    parts = re.split(rb"(?m)^(<DOCUMENT>|</DOCUMENT>|</SEC-DOCUMENT>)[ \t]*\r?(?:\n|\Z)", body)
+    if (len(parts) < 7 or (len(parts) - 3) % 4 or parts[0].strip()
+            or parts[-2] != b"</SEC-DOCUMENT>" or parts[-1].strip()):
+        raise ValueError("SEC submission envelope is incomplete or has trailing content")
+    for i in range(1, len(parts) - 2, 4):
+        opening, block, closing, gap = parts[i:i + 4]
+        if opening != b"<DOCUMENT>" or closing != b"</DOCUMENT>" or gap.strip():
+            raise ValueError("SEC submission has an incomplete or misplaced document")
+        fields = re.split(rb"(?m)^<TEXT>", block, maxsplit=1)
+        kinds = re.findall(rb"(?m)^<TYPE>[ \t]*([^\r\n<]+)", fields[0])
+        if len(fields) != 2 or len(kinds) != 1:
+            raise ValueError("SEC submission document is missing a unique type or text block")
+        payload, marker, tail = fields[1].rpartition(b"</TEXT>")
+        if not marker or tail.strip():
+            raise ValueError("SEC submission document text is incomplete")
+        yield kinds[0].strip(), payload
+
+
 def verify_amendment_submission(submission, xml, header, doc, predecessor):
     """Bind the SEC's predecessor marker to the actual child submission."""
     accession = doc["accession"]
@@ -102,9 +121,8 @@ def verify_amendment_submission(submission, xml, header, doc, predecessor):
             or not all(re.fullmatch(accession_pattern, value) for value in (accession, predecessor))):
         raise ValueError("expected an amendment and a distinct predecessor accession")
 
-    envelope = submission.split(b"<DOCUMENT>", 1)[0]
-    match = re.fullmatch(rb"<SEC-DOCUMENT>[^\r\n]*\r?\n<SEC-HEADER>[^\r\n]*\r?\n"
-                         rb"(.*?)</SEC-HEADER>[ \t\r\n]*", envelope, re.S)
+    match = re.match(rb"<SEC-DOCUMENT>[^\r\n]*\r?\n<SEC-HEADER>[^\r\n]*\r?\n"
+                     rb"(.*?)^</SEC-HEADER>[ \t]*\r?\n", submission, re.M | re.S)
     if match is None:
         raise ValueError("expected a complete SEC submission header")
     for label, value in (
@@ -116,10 +134,15 @@ def verify_amendment_submission(submission, xml, header, doc, predecessor):
         if [field.strip() for field in matches] != [value.encode("ascii")]:
             raise ValueError("SEC submission header differs from the normalized accession, form or filing date")
 
-    primary = [(kind, part) for kind, part in documents(submission) if kind in {"NPORT-P", "NPORT-P/A"}]
-    if (len(primary) != 1 or primary[0][0] != doc["form"] or "\ufffd" in primary[0][1]
-            or primary[0][1].encode("utf-8") != xml.strip()):
-        raise ValueError("pinned primary XML does not match a unique N-PORT document in the SEC submission")
+    primary = []
+    for kind, payload in submission_documents(submission[match.end():]):
+        if kind in (b"NPORT-P", b"NPORT-P/A"):
+            primary.append((kind, payload))
+    if len(primary) != 1 or primary[0][0] != b"NPORT-P/A":
+        raise ValueError("expected a unique N-PORT amendment document in the SEC submission")
+    embedded = re.fullmatch(rb"[ \t\r\n]*<XML>(.*?)</XML>[ \t\r\n]*", primary[0][1], re.S)
+    if embedded is None or embedded[1].strip() != xml.strip():
+        raise ValueError("pinned primary XML does not match the N-PORT document in the SEC submission")
 
     pointers = header.findall("n:accessionNumber", NPORT)
     if len(pointers) != 1 or len(pointers[0]) or (pointers[0].text or "").strip() != predecessor:

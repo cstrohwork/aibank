@@ -170,6 +170,10 @@ class VerifyNportSourceTests(unittest.TestCase):
         self.assertEqual(proof["verified_predecessor_accession"], predecessor)
         self.assertEqual(proof["verified_source_rows"], [1])
         self.assertNotIn("verified_predecessor_accession", verify_positions(xml, doc, self.cusips))
+        exhibit = b"<DOCUMENT>\n<TYPE>NPORT-EX\n<TEXT>Supporting exhibit only.\n</TEXT>\n</DOCUMENT>\n"
+        with_exhibit = raw.replace(b"</SEC-DOCUMENT>", exhibit + b"</SEC-DOCUMENT>")
+        same = verify_positions(xml, doc, self.cusips, submission=with_exhibit, expected_predecessor=predecessor)
+        self.assertEqual(same, proof)
 
     def test_rejects_mismatched_submission_even_if_positions_match(self):
         xml, doc, raw, predecessor = self.amendment_fixture()
@@ -177,14 +181,30 @@ class VerifyNportSourceTests(unittest.TestCase):
             (raw.replace(doc["accession"].encode(), b"0000036405-26-000658"), "header differs"),
             (raw.replace(b"20261120", b"20261121"), "header differs"),
             (raw.replace(b"1234.567890", b"1234.567891"), "primary XML does not match"),
-            (raw.replace(b"<TYPE>NPORT-P/A", b"<TYPE>NPORT-P"), "primary XML does not match"),
+            (raw.replace(b"<TYPE>NPORT-P/A", b"<TYPE>NPORT-P"), "unique N-PORT amendment document"),
             (raw.replace(b"</SEC-HEADER>", b"<DOCUMENT></SEC-HEADER>"), "complete SEC submission header"),
-            (raw + raw[raw.index(b"<DOCUMENT>"):], "unique N-PORT document"),
+            (raw + raw[raw.index(b"<DOCUMENT>"):], "envelope|document"),
         )
         for other, error in cases:
             with self.subTest(error=error):
                 with self.assertRaisesRegex(ValueError, error):
                     verify_positions(xml, doc, self.cusips, submission=other, expected_predecessor=predecessor)
+
+    def test_rejects_truncated_or_unconsumed_submission_bytes(self):
+        xml, doc, raw, predecessor = self.amendment_fixture()
+        closing = b"</SEC-DOCUMENT>"
+        no_xml = b"<DOCUMENT>\n<TYPE>NPORT-P/A\n<TEXT>No XML was filed here.\n</TEXT>\n</DOCUMENT>\n"
+        extra = (
+            (raw.replace(closing, b""), "envelope"),
+            (raw + b"unexpected tail", "trailing content"),
+            (raw.replace(closing, no_xml + closing), "unique N-PORT amendment document"),
+            (raw.replace(closing, no_xml.replace(b"</DOCUMENT>\n", b"") + closing), "envelope|document"),
+            (raw.replace(b"</TEXT>", b""), "document text is incomplete"),
+        )
+        for invalid, error in extra:
+            with self.subTest(error=error):
+                with self.assertRaisesRegex(ValueError, error):
+                    verify_positions(xml, doc, self.cusips, submission=invalid, expected_predecessor=predecessor)
 
     def test_rejects_missing_nested_duplicate_and_wrong_predecessors(self):
         tag = b"<accessionNumber>0000036405-26-000654</accessionNumber>"
