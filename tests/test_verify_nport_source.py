@@ -158,7 +158,7 @@ class VerifyNportSourceTests(unittest.TestCase):
             f"<SEC-DOCUMENT>{doc['accession']}.txt : 20261120\r\n"
             f"<SEC-HEADER>{doc['accession']}.hdr.sgml : 20261120\r\n"
             f"ACCESSION NUMBER:\t{doc['accession']}\r\nCONFORMED SUBMISSION TYPE:\tNPORT-P/A\r\n"
-            "FILED AS OF DATE:\t20261120\r\n</SEC-HEADER>\r\n"
+            "PUBLIC DOCUMENT COUNT:\t1\r\nFILED AS OF DATE:\t20261120\r\n</SEC-HEADER>\r\n"
             "<DOCUMENT>\r\n<TYPE>NPORT-P/A\r\n<FILENAME>primary_doc.xml\r\n<TEXT>\r\n<XML>\r\n"
         ).encode() + xml + b"\r\n</XML>\r\n</TEXT>\r\n</DOCUMENT>\r\n</SEC-DOCUMENT>\r\n"
         return xml, doc, submission, predecessor
@@ -171,7 +171,8 @@ class VerifyNportSourceTests(unittest.TestCase):
         self.assertEqual(proof["verified_source_rows"], [1])
         self.assertNotIn("verified_predecessor_accession", verify_positions(xml, doc, self.cusips))
         exhibit = b"<DOCUMENT>\n<TYPE>NPORT-EX\n<TEXT>Supporting exhibit only.\n</TEXT>\n</DOCUMENT>\n"
-        with_exhibit = raw.replace(b"</SEC-DOCUMENT>", exhibit + b"</SEC-DOCUMENT>")
+        with_exhibit = raw.replace(b"PUBLIC DOCUMENT COUNT:\t1", b"PUBLIC DOCUMENT COUNT:\t2")
+        with_exhibit = with_exhibit.replace(b"</SEC-DOCUMENT>", exhibit + b"</SEC-DOCUMENT>")
         same = verify_positions(xml, doc, self.cusips, submission=with_exhibit, expected_predecessor=predecessor)
         self.assertEqual(same, proof)
 
@@ -212,6 +213,19 @@ class VerifyNportSourceTests(unittest.TestCase):
             with self.subTest(error=error):
                 with self.assertRaisesRegex(ValueError, error):
                     verify_positions(xml, doc, self.cusips, submission=invalid, expected_predecessor=predecessor)
+
+    def test_binds_declared_count_to_all_complete_documents(self):
+        xml, doc, raw, predecessor = self.amendment_fixture()
+        count = b"PUBLIC DOCUMENT COUNT:\t1\r\n"
+        for invalid in (
+            b"", b"PUBLIC DOCUMENT COUNT:\t2\r\n", b"PUBLIC DOCUMENT COUNT:\t0\r\n",
+            b"PUBLIC DOCUMENT COUNT:\t+1\r\n", b"PUBLIC DOCUMENT COUNT:\tX\r\n",
+            count + count, count + b"\tPublic Document Count:\t2\r\n",
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "public document count"):
+                    verify_positions(xml, doc, self.cusips, submission=raw.replace(count, invalid),
+                                     expected_predecessor=predecessor)
 
     def test_rejects_missing_nested_duplicate_and_wrong_predecessors(self):
         tag = b"<accessionNumber>0000036405-26-000654</accessionNumber>"

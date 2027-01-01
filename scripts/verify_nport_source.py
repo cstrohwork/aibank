@@ -136,12 +136,16 @@ def verify_amendment_submission(submission, xml, header, doc, predecessor):
         if [field.strip() for field in matches] != [value.encode("ascii")]:
             raise ValueError("SEC submission header differs from the normalized accession, form or filing date")
 
-    primary = []
-    for kind, payload in submission_documents(submission[match.end():]):
-        if kind in (b"NPORT-P", b"NPORT-P/A"):
-            primary.append((kind, payload))
+    documents = list(submission_documents(submission[match.end():]))
+    primary = [(kind, payload) for kind, payload in documents if kind in (b"NPORT-P", b"NPORT-P/A")]
     if len(primary) != 1 or primary[0][0] != b"NPORT-P/A":
         raise ValueError("expected a unique N-PORT amendment document in the SEC submission")
+
+    declared_counts = re.findall(
+        rb"^[ \t]*PUBLIC DOCUMENT COUNT:[ \t]*([^\r\n]*)", match[1], re.M | re.I
+    )
+    if [field.strip() for field in declared_counts] != [str(len(documents)).encode("ascii")]:
+        raise ValueError("SEC submission must declare one public document count matching all documents")
     embedded = re.fullmatch(rb"[ \t\r\n]*<XML>(.*?)</XML>[ \t\r\n]*", primary[0][1], re.S)
     if embedded is None or embedded[1].strip() != xml.strip():
         raise ValueError("pinned primary XML does not match the N-PORT document in the SEC submission")
