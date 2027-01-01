@@ -79,7 +79,10 @@ class SQLiteOwnershipHTTPTests(TestCase):
         get = self.http(active, "firm", digest, next_digest)
         opts = dict(lane="firm", period="2026-09-30", cusip="037833100", limit=1)
 
-        self.assertEqual(get("/ownership/v1/ready")[1]["generation"], "old")
+        ready_status, ready, _ = get("/ownership/v1/ready")
+        self.assertEqual(ready_status, 200)
+        self.assertEqual(ready["generation"], "old")
+        self.assertEqual(ready["position_rows"], 4)
         status, page, _ = get(**opts)
         self.assertEqual(status, 200)
         self.assertEqual(page["positions"][0]["reporter_id"], reporters[1])
@@ -144,6 +147,33 @@ class SQLiteOwnershipHTTPTests(TestCase):
         active.unlink()
         active.symlink_to(mislabeled.name)
         self.assertEqual(get(**opts)[0], 503)
+
+    def test_fund_readiness_counts_physical_rows_and_rejects_empty_checkpoint(self):
+        previous, previous_pin = self.checkpoint("fund-previous", "fund", ["series:S000000001"])
+        expanded, expanded_pin = self.checkpoint(
+            "fund-expanded", "fund", ["series:S000000001", "series:S000000002"],
+        )
+        empty, empty_pin = self.checkpoint("fund-empty", "fund", [])
+        active = self.directory / "active-fund-readiness"
+        active.symlink_to(previous.name)
+        get = self.http(active, "fund", previous_pin, expanded_pin, empty_pin)
+
+        def assert_ready(position_rows, pin):
+            status, receipt, _ = get("/ownership/v1/ready")
+            self.assertEqual(status, 200)
+            self.assertEqual(receipt["lane"], "fund")
+            self.assertEqual(receipt["database_sha256"], pin)
+            self.assertEqual(receipt["position_rows"], position_rows)
+
+        assert_ready(2, previous_pin)
+        switch_checkpoint(active, expanded, previous_pin, expanded_pin, sqlite_domain="fund")
+        assert_ready(4, expanded_pin)
+        switch_checkpoint(active, previous, expanded_pin, previous_pin, sqlite_domain="fund")
+        assert_ready(2, previous_pin)
+
+        active.unlink()
+        active.symlink_to(empty.name)
+        self.assertEqual(get("/ownership/v1/ready")[0], 503)
 
     def test_cursor_cannot_be_rebound_to_a_replacement_pin_or_restored_pin(self):
         for lane, reporters in (

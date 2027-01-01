@@ -118,9 +118,12 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                 if pin is not None and pin != digest:
                     status, payload = 409, {"error": "ownership checkpoint changed; restart pagination"}
                 elif ready:
-                    db.execute("SELECT accession FROM positions INDEXED BY source_key LIMIT 1").fetchone()
+                    position_rows, = db.execute("SELECT count(*) FROM positions INDEXED BY source_key").fetchone()
+                    if not position_rows:
+                        raise OSError("ownership checkpoint has no positions")
                     status, payload = 200, {"status": "ready", "lane": sqlite_domain, "report_date": snapshot_period,
-                                            "database_sha256": digest, "generation": generation}
+                                            "database_sha256": digest, "generation": generation,
+                                            "position_rows": position_rows}
                 elif period != snapshot_period:
                     status, payload = 404, {"error": "ownership portfolio date unavailable"}
                 else:
