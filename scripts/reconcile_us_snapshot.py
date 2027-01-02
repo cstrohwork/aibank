@@ -373,6 +373,39 @@ def reconcile_position_signatures(db, expected, states, metadata):
     return checks, gaps, {accession: sorted(reasons) for accession, reasons in context_mismatches.items()}
 
 
+def rejected_fund_hints(doc, accession, cik_id):
+    """Identify which existing chains to hold. Hints never establish a position identity."""
+    registrants = set()
+    declared = cik_id(doc.get('registrant_cik'))
+    if declared:
+        registrants.add(declared)
+    source = doc.get('source')
+    if isinstance(source, str):
+        match = re.match(r'https://www\.sec\.gov/Archives/edgar/data/([0-9]{1,10})/', source)
+        if match:
+            locator_cik = cik_id(match[1])
+            if locator_cik and filing_locator_matches(source, locator_cik, accession, 'fund'):
+                registrants.add(locator_cik)
+    series = doc.get('series_id')
+    if isinstance(series, str) and re.fullmatch(r'S[0-9]{9}', series) and series != 'S000000000':
+        return registrants, 'series:' + series
+    return registrants, None
+
+
+def quarantine_fund_hints(registrants, series, context):
+    if not registrants:
+        return set(context)
+    series_registrants = {item[1] for item in context.get(series, ())}
+    if len(registrants) == 1 and registrants == series_registrants:
+        return {series}
+    # Missing or disputed series evidence can implicate a registrant's other chains.
+    affected = {reporter for reporter, items in context.items()
+                if registrants.intersection(item[1] for item in items)}
+    if series in context:
+        affected.add(series)
+    return affected
+
+
 def read_archive(root, lane, period, cutoff):
     from ownership_store import fund_identity, position_rows, revision_kind, cik_id
 
@@ -385,9 +418,11 @@ def read_archive(root, lane, period, cutoff):
     metadata, archive_pins, expected_positions = {}, {}, {}
     errors, coverage = Counter(), Counter()
     rejected, rejected_context, rejected_revisions = [], set(), set()
+    rejected_fund = []
 
     for path in paths:
-        accession = reporter = registrant = report = day = source = None
+        doc = accession = reporter = registrant = report = day = source = None
+        valid_accession = False
         try:
             raw = path.read_bytes()
             archive_pins[path.name] = hashlib.sha256(raw).hexdigest()
@@ -396,7 +431,9 @@ def read_archive(root, lane, period, cutoff):
             if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
                     or path.name != accession + '.json.gz' or doc['form'] not in forms):
                 raise ValueError('invalid accession or archive family')
-            report, day = date.fromisoformat(doc['report_date']), date.fromisoformat(doc['filing_date'])
+            valid_accession = True
+            report = date.fromisoformat(doc['report_date'])
+            day = date.fromisoformat(doc['filing_date'])
             if day > cutoff:
                 coverage['after_as_of'] += 1
                 continue
@@ -432,11 +469,12 @@ def read_archive(root, lane, period, cutoff):
             if not firm:
                 context[reporter].append((accession, registrant, day.isoformat()))
         except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError) as exc:
-            if reporter is not None and report is not None and day is not None:
-                if report == period:
-                    rejected_revisions.add(reporter)
-                elif not firm:
-                    rejected_context.add(reporter)
+            hold = rejected_revisions if report in (None, period) else rejected_context
+            if not firm and valid_accession:
+                registrants, series = rejected_fund_hints(doc, accession, cik_id)
+                rejected_fund.append((len(rejected), hold, registrants, series, reporter))
+            elif reporter is not None and report == period:
+                rejected_revisions.add(reporter)
             errors[type(exc).__name__] += 1
             rejected.append({
                 'archive': path.name, 'accession': accession if isinstance(accession, str) else None,
@@ -444,6 +482,18 @@ def read_archive(root, lane, period, cutoff):
                 'portfolio': report.isoformat() if report else None, 'filed': day.isoformat() if day else None,
                 'error': type(exc).__name__ + ': ' + str(exc)[:160],
             })
+
+    for index, hold, registrants, series, reporter in rejected_fund:
+        affected = quarantine_fund_hints(registrants, series, context)
+        if reporter is not None:
+            affected.add(reporter)
+        hold.update(affected)
+        rejected[index]['quarantine_scope'] = {
+            'registrant_hints': sorted(registrants),
+            'series_hint': series,
+            'affected_reporter_ids': sorted(affected),
+            'unscoped': not registrants,
+        }
 
     conflicts = {reporter: sorted(items) for reporter, items in context.items()
                  if len({item[1] for item in items}) > 1}

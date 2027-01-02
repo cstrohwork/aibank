@@ -327,7 +327,7 @@ class SourceCensus(unittest.TestCase):
         self.enterContext(patch.object(sys, 'path', [scripts, *sys.path]))
 
     def write(self, number, *, lane='fund', registrant=own, series=series, report='2026-09-30',
-              filed='2026-10-20', bad_locator=False, amendment=False, holdings=()):
+              filed='2026-10-20', bad_locator=False, amendment=False, holdings=(), overrides=None):
         # The prefix identifies the agent, not the legal registrant.
         accession = f'0000910472-26-{number:06}'
         filename = '0000910472-26-999999' if bad_locator else accession
@@ -339,6 +339,7 @@ class SourceCensus(unittest.TestCase):
         else:
             fields.update(form='13F-HR/A' if amendment else '13F-HR', manager_cik=registrant, manager_name='Firm',
                           amendment_type='RESTATEMENT' if amendment else None)
+        fields.update(overrides or {})
         (self.root / (accession + '.json.gz')).write_bytes(gzip.compress(json.dumps(fields).encode(), mtime=0))
         return accession
 
@@ -387,6 +388,49 @@ class SourceCensus(unittest.TestCase):
                 self.assertEqual(receipt['rejected'][0]['accession'], rejected)
                 self.assertIn('source locator', receipt['rejected'][0]['error'])
 
+
+    def test_rejected_fund_identity_holds_affected_series_without_lookahead(self):
+        original = self.write(1)
+        same_registrant = self.write(2, series='S000000111')
+        other_registrant = self.write(3, registrant=self.other, series='S000000222')
+        accession = self.write(4, amendment=True, filed='2026-10-22')
+        states, _, _ = self.scan('2026-10-22')
+        self.assertEqual(states, {original: 'superseded', same_registrant: 'effective',
+                                  other_registrant: 'effective', accession: 'effective'})
+        for invalid in ({'identity_registrant_cik': self.other}, {'fund_id': 'S000000111'}):
+            with self.subTest(invalid=invalid):
+                self.write(4, amendment=True, filed='2026-10-22', overrides=invalid)
+                earlier, _, _ = self.scan('2026-10-21')
+                self.assertTrue(all(state == 'effective' for state in earlier.values()))
+                states, metadata, receipt = self.scan('2026-10-22')
+                self.assertEqual(states, {original: 'unverified_revision_source', same_registrant: 'effective',
+                                          other_registrant: 'effective'})
+                self.assertNotIn(accession, metadata)
+                record, = receipt['rejected']
+                self.assertIsNone(record['reporter_id'])
+                self.assertEqual(record['quarantine_scope'], {
+                    'registrant_hints': ['cik:' + self.own],
+                    'series_hint': 'series:' + self.series,
+                    'affected_reporter_ids': ['series:' + self.series],
+                    'unscoped': False,
+                })
+
+    def test_rejected_fund_chronology_without_series_holds_only_registrant_scope(self):
+        original = self.write(1)
+        sibling = self.write(2, series='S000000111')
+        independent = self.write(3, registrant=self.other, series='S000000222')
+        accession = self.write(4, amendment=True, filed='malformed',
+                               overrides={'series_id': None, 'fund_id': None, 'registrant_cik': None})
+        states, metadata, receipt = self.scan('2026-10-22')
+        self.assertEqual(states, {original: 'unverified_revision_source', sibling: 'unverified_revision_source',
+                                  independent: 'effective'})
+        self.assertNotIn(accession, metadata)
+        self.assertEqual(receipt['rejected'][0]['quarantine_scope']['registrant_hints'], ['cik:' + self.own])
+        self.write(4, amendment=True, filed='malformed', bad_locator=True,
+                   overrides={'series_id': None, 'fund_id': None, 'registrant_cik': None})
+        states, _, receipt = self.scan('2026-10-22')
+        self.assertEqual(set(states.values()), {'unverified_revision_source'})
+        self.assertTrue(receipt['rejected'][0]['quarantine_scope']['unscoped'])
 
     def test_partial_and_equal_count_baseline_gaps_hold_dependent_additions(self):
         literal = dict(cusip='037833100', issuer='Apple', shares='15.0', share_type='SH', value_usd='100.25')
