@@ -294,7 +294,7 @@ class SQLiteOwnershipHTTPTests(TestCase):
         for route in ("/ownership/v1/positions", "/ownership/v1/positions.csv"):
             self.assertEqual(get(route, lane="fund", period="2026-09-30", cusip="037833100")[0], 503)
 
-    def test_native_currency_is_scoped_to_the_exact_fund_position(self):
+    def test_ledger_only_currency_is_masked_in_fund_json_and_csv(self):
         reporter = "series:S000000001"
         path, _ = self.checkpoint("currency", "fund", [reporter])
         with closing(sqlite3.connect(path)) as db, db:
@@ -304,7 +304,7 @@ class SQLiteOwnershipHTTPTests(TestCase):
                 native_currency TEXT, PRIMARY KEY(accession, source_row)
             ) WITHOUT ROWID""")
             db.execute("INSERT INTO position_disclosure (accession,source_row,native_currency) VALUES(?,?,?)",
-                       ("0000000001-26-000001", 1, "CAD"))
+                       ("0000000001-26-000001", 1, "ZZZ"))
         pin = sha256(path.read_bytes()).hexdigest()
         active = self.directory / "active-currency"
         active.symlink_to(path.name)
@@ -313,9 +313,9 @@ class SQLiteOwnershipHTTPTests(TestCase):
         status, portfolio, _ = get(**scope, reporter=reporter)
         self.assertEqual(status, 200)
         first, second = portfolio["positions"]
-        self.assertEqual((first["source_row"], first["native_currency"], first["value_usd"]), (1, "CAD", "-8"))
+        self.assertEqual((first["source_row"], first["native_currency"], first["value_usd"]), (1, None, "-8"))
         self.assertEqual((second["source_row"], second["native_currency"], second["value_usd"]), (2, None, "580"))
         self.assertEqual(get(**scope, cusip="037833100")[1]["positions"], [first])
         status, raw, _ = get("/ownership/v1/positions.csv", **scope, reporter=reporter)
         self.assertEqual(status, 200)
-        self.assertEqual([r["native_currency"] for r in csv.DictReader(StringIO(raw.decode()))], ["CAD", ""])
+        self.assertEqual([r["native_currency"] for r in csv.DictReader(StringIO(raw.decode()))], ["", ""])

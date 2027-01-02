@@ -30,7 +30,7 @@ from ownership_fund_identity import fund_identity
 from read_ownership_sqlite import ACCESSION
 from sec_history import field, report_date
 from verify_nport_source import NPORT, filing_reporter, submission_documents
-from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
+from switch_ownership_checkpoint import disclosure_generation, file_version, pinned_checkpoint, verify_sqlite_path
 
 
 SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -87,7 +87,7 @@ def read_ledger(path, pin, review_path):
     return ledger, records, review_pin
 
 
-def raw_filing_acceptance(root, doc, domain, legal_cik, filed, expected_pin):
+def raw_filing_evidence(root, doc, domain, legal_cik, filed, expected_pin):
     """Match the complete local SEC submission to its normalized filing identity."""
     accession = doc["accession"]
     path = root / str(filed.year) / legal_cik / (accession + ".txt.gz")
@@ -135,6 +135,7 @@ def raw_filing_acceptance(root, doc, domain, legal_cik, filed, expected_pin):
     if xml is None or b"<!DOCTYPE" in xml[1]:
         raise ValueError(f"invalid SEC primary XML envelope for {accession}")
     submission = ElementTree.fromstring(xml[1].strip())
+    raw_holdings = ()
     if domain == "fund":
         heading = submission.findall("n:headerData", NPORT)
         funds = submission.findall("n:formData/n:genInfo", NPORT)
@@ -144,6 +145,9 @@ def raw_filing_acceptance(root, doc, domain, legal_cik, filed, expected_pin):
                     funds[0].findtext("n:repPdDate", namespaces=NPORT)) != (legal_cik, doc["report_date"])):
             raise ValueError(f"SEC N-PORT identity or reporting period differs for {accession}")
         filing_reporter(funds[0], doc, legal_cik)
+        raw_holdings = submission.findall("n:formData/n:invstOrSecs/n:invstOrSec", NPORT)
+        if len(raw_holdings) != len(doc["holdings"]):
+            raise ValueError(f"SEC N-PORT holding count differs for {accession}")
     else:
         ns = {"f": "http://www.sec.gov/edgar/thirteenffiler"}
         credentials = submission.findall("f:headerData/f:filerInfo/f:filer/f:credentials/f:cik", ns)
@@ -155,7 +159,20 @@ def raw_filing_acceptance(root, doc, domain, legal_cik, filed, expected_pin):
                 or field(submission, "submissionType") != doc["form"]
                 or report_date(period) != doc["report_date"]):
             raise ValueError(f"SEC 13F form or reporting period differs for {accession}")
-    return accepted.astimezone(timezone.utc)
+    return accepted.astimezone(timezone.utc), raw_holdings
+
+
+def verify_raw_currency(holding, currency, position):
+    values = []
+    for tag in ("curCd", "cusip", "assetCat", "units", "balance", "valUSD"):
+        nodes = holding.findall(f"n:{tag}", NPORT)
+        if len(nodes) != 1 or len(nodes[0]) or not nodes[0].text:
+            raise ValueError("native currency lacks unique SEC holding evidence")
+        values.append(nodes[0].text.strip())
+    cur, cusip, category, units, balance, value = values
+    if ((cur, "cusip:" + cusip, category, units) != (currency, position[0], "EC", "NS")
+            or Decimal(balance) != Decimal(position[4]) or Decimal(value) != Decimal(position[5])):
+        raise ValueError("native currency differs from the retained SEC holding tuple")
 
 
 def checked_rows(db, archive, domain, records, cutoff, raw_archive_root):
@@ -174,6 +191,7 @@ def checked_rows(db, archive, domain, records, cutoff, raw_archive_root):
         raw_pin = None
         filing_acceptance = None
         raw_acceptance = None
+        raw_holdings = ()
         if raw_archive_root is not None:
             filed = iso_day(doc["filing_date"])
             if not portfolio <= filed <= cutoff:
@@ -202,7 +220,7 @@ def checked_rows(db, archive, domain, records, cutoff, raw_archive_root):
             if raw_pin is not None and raw_pin != entry["raw_filing_sha256"]:
                 raise ValueError("disclosures disagree on the raw filing digest")
             if raw_archive_root is not None and raw_pin is None:
-                raw_acceptance = raw_filing_acceptance(
+                raw_acceptance, raw_holdings = raw_filing_evidence(
                     raw_archive_root, doc, domain, legal_cik.removeprefix("cik:"), filed,
                     entry["raw_filing_sha256"],
                 )
@@ -237,12 +255,15 @@ def checked_rows(db, archive, domain, records, cutoff, raw_archive_root):
                 or holding.get("currency_code") != currency
             ):
                 raise ValueError("native currency does not bind the normalized fund position")
+            currency_verified = currency is not None and raw_archive_root is not None
+            if currency_verified:
+                verify_raw_currency(raw_holdings[ordinal - 1], currency, row)
             if first is None and latest is None and accepted_at is None and currency is None:
                 raise ValueError("disclosure row contains no verified fields")
             yield (
                 accession, ordinal, first, latest,
                 accepted_at.isoformat().replace("+00:00", "Z") if accepted_at is not None else None,
-                currency, entry["raw_filing_sha256"], archive_pin,
+                currency, currency_verified, entry["raw_filing_sha256"], archive_pin,
             )
 
 
@@ -274,10 +295,8 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
                 raise ValueError("reviewed parent has no positions")
             if raw_archive_root is not None and len(records) != count:
                 raise ValueError("raw verification requires disclosure evidence for every retained position")
-            generation_inputs = (review_id, source_pin, evidence_pin, review_pin)
-            if raw_archive_root is not None:
-                generation_inputs += ("complete-sec-submission",)
-            next_review = domain + "-review-" + row_digest(generation_inputs)
+            next_review = disclosure_generation(domain, (review_id, source_pin, evidence_pin, review_pin),
+                                                raw=raw_archive_verified)
             with TemporaryDirectory(prefix=".ownership-disclosure-", dir=target.parent) as tmp:
                 pending = Path(tmp) / "release.sqlite"
                 with closing(sqlite3.connect(pending)) as child:
@@ -286,10 +305,12 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
                     child.execute("""CREATE TABLE position_disclosure (
                         accession TEXT NOT NULL, source_row INTEGER NOT NULL,
                         first_public_filed_on TEXT, latest_public_update_on TEXT, sec_accepted_at TEXT,
-                        native_currency TEXT, raw_filing_sha256 TEXT NOT NULL, normalized_archive_sha256 TEXT NOT NULL,
+                        native_currency TEXT,
+                        native_currency_raw_verified INTEGER NOT NULL CHECK (native_currency_raw_verified IN (0, 1)),
+                        raw_filing_sha256 TEXT NOT NULL, normalized_archive_sha256 TEXT NOT NULL,
                         PRIMARY KEY(accession, source_row)
                     ) STRICT, WITHOUT ROWID""")
-                    child.executemany("INSERT INTO position_disclosure VALUES (?,?,?,?,?,?,?,?)",
+                    child.executemany("INSERT INTO position_disclosure VALUES (?,?,?,?,?,?,?,?,?)",
                                       checked_rows(parent, archive, domain, records, cutoff, raw_archive_root))
                     child.execute("""CREATE TABLE disclosure_stage (
                         parent_review_id TEXT NOT NULL, parent_sha256 TEXT NOT NULL,

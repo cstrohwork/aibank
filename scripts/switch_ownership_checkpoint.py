@@ -8,7 +8,7 @@ After process interruption, verify the observed live path and digest before retr
 import argparse
 from contextlib import closing, contextmanager
 import fcntl
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -71,9 +71,44 @@ def disclosure_verification(db, *, legacy_approved=False):
     return bool(raw), bool(raw and lineage)
 
 
+def disclosure_generation(domain, inputs, *, raw):
+    if raw:
+        inputs += ("complete-sec-submission",)
+    digest = sha256(json.dumps(inputs, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+    return domain + "-review-" + digest
+
+
+def verify_raw_disclosure_binding(db, domain):
+    inputs = db.execute("""
+        SELECT parent_review_id, parent_sha256, evidence_sha256, review_evidence_sha256
+        FROM disclosure_stage
+    """).fetchone()
+    if (not re.fullmatch(domain + r"-review-[a-f0-9]{64}", inputs[0])
+            or not all(re.fullmatch(r"[a-f0-9]{64}", pin) for pin in inputs[1:])
+            or db.execute("SELECT review_id FROM generation").fetchone()
+            != (disclosure_generation(domain, inputs, raw=True),)):
+        raise ValueError("raw disclosure receipt is not bound to this checkpoint generation")
+    keys = db.execute("SELECT name, upper(type), pk FROM pragma_table_info('position_disclosure') WHERE pk").fetchall()
+    if dict((name, (kind, number)) for name, kind, number in keys) != {
+        "accession": ("TEXT", 1), "source_row": ("INTEGER", 2),
+    }:
+        raise ValueError("raw disclosure positions require a unique source key")
+    counts = db.execute("""
+        SELECT (SELECT count(*) FROM positions INDEXED BY source_key),
+               (SELECT count(*) FROM position_disclosure)
+    """).fetchone()
+    if not counts[0] or counts[0] != counts[1] or db.execute("""
+        SELECT 1 FROM position_disclosure AS d
+        WHERE NOT EXISTS (SELECT 1 FROM positions AS p INDEXED BY source_key
+                          WHERE p.accession = d.accession AND p.source_row = d.source_row)
+        LIMIT 1
+    """).fetchone():
+        raise ValueError("raw disclosure source keys do not cover the checkpoint")
+
+
 @contextmanager
 def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False,
-                      legacy_disclosure_sha256=None):
+                      verify_raw_disclosure=False, legacy_disclosure_sha256=None):
     if sqlite_domain is None:
         from ownership_store import candidate_digest, open_store
 
@@ -92,10 +127,12 @@ def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False,
                     raise ValueError("SQLite ownership checkpoint has a different or ambiguous domain")
                 verify_sqlite_path(path, version)
                 digest = file_digest(file, "sha256").hexdigest()
-                if require_disclosure_lineage:
-                    _, lineage = disclosure_verification(db, legacy_approved=digest == legacy_disclosure_sha256)
-                    if not lineage:
+                if require_disclosure_lineage or verify_raw_disclosure:
+                    raw, lineage = disclosure_verification(db, legacy_approved=digest == legacy_disclosure_sha256)
+                    if require_disclosure_lineage and not lineage:
                         raise ValueError("replacement checkpoint has unverified position lineage")
+                    if raw:
+                        verify_raw_disclosure_binding(db, sqlite_domain)
             except sqlite3.DatabaseError as error:
                 raise ValueError("invalid SQLite ownership checkpoint") from error
             verify_sqlite_path(path, version)

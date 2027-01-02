@@ -95,11 +95,15 @@ class SQLiteDisclosureStageTests(TestCase):
         member.parent.mkdir(parents=True)
         if domain == "fund":
             form = "NPORT-P"
+            raw_holding = (
+                "<invstOrSec><curCd>CAD</curCd><cusip>49271V100</cusip><assetCat>EC</assetCat>"
+                "<units>NS</units><balance>15.00</balance><valUSD>100.25</valUSD></invstOrSec>"
+            )
             xml = f"""<edgarSubmission xmlns="http://www.sec.gov/edgar/nport">
   <headerData><submissionType>{form}</submissionType></headerData>
   <formData><genInfo><regCik>0000000123</regCik><repPdDate>{self.period}</repPdDate>
     <seriesId>S000000123</seriesId>
-  </genInfo></formData>
+  </genInfo><invstOrSecs>{raw_holding * 2}</invstOrSecs></formData>
 </edgarSubmission>"""
         else:
             form = "13F-HR"
@@ -188,6 +192,8 @@ FILED AS OF DATE: 20261029
             (raw.replace(b"<repPdDate>2026-09-30", b"<repPdDate>2026-06-30"), "reporting period differs"),
             (raw.replace(b"FILED AS OF DATE: 20261029", b"FILED AS OF DATE: 20261030"), "header metadata differs"),
             (raw + b"unexpected trailing text", "submission envelope"),
+            (raw.replace(b"<curCd>CAD</curCd>", b"<curCd>ZZZ</curCd>", 1), "native currency differs"),
+            (raw.replace(b"<balance>15.00</balance>", b"<balance>16.00</balance>", 1), "native currency differs"),
         )
         for original, reason in cases:
             with self.subTest(reason=reason):
@@ -238,7 +244,7 @@ FILED AS OF DATE: 20261029
             positions, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
         self.assertEqual(issuer, positions)
         self.assertIsNone(cursor)
-        self.assertEqual(positions[0]["native_currency"], "CAD")
+        self.assertIsNone(positions[0]["native_currency"])
         self.assertIsNone(positions[0]["sec_accepted_at"])
         self.assertEqual(positions[0]["filing_date"], "2026-10-29")
         for position in positions:
@@ -267,8 +273,36 @@ FILED AS OF DATE: 20261029
         self.assertEqual([row["position_first_public_filed_on"] for row in positions], ["2026-10-16", "2026-10-29"])
         self.assertEqual([row["position_latest_public_update_on"] for row in positions], ["2026-10-16", "2026-10-29"])
         self.assertTrue(all(row["sec_accepted_at"] == "2026-10-29T00:24:20Z" for row in positions))
+        self.assertEqual([row["native_currency"] for row in positions], ["CAD", "CAD"])
         switch_checkpoint(active, source, approved, pin, sqlite_domain="fund")
         self.assertEqual(reader.readiness()[0], pin)
+
+    def test_raw_receipt_requires_complete_keys_and_generation_binding(self):
+        source, pin, ledger, root, _, _ = self.raw_fixture("fund")
+        active = self.root / "active"
+        active.symlink_to(source)
+        cases = (
+            ("DELETE FROM position_disclosure", "source keys"),
+            ("UPDATE position_disclosure SET source_row=3 WHERE source_row=2", "source keys"),
+            ("UPDATE disclosure_stage SET review_evidence_sha256=parent_sha256", "checkpoint generation"),
+        )
+        for idx, (sql, reason) in enumerate(cases):
+            with self.subTest(case=idx):
+                self.target = self.root / f"raw-{idx}.sqlite"
+                self.stage(source, pin, ledger, "fund", raw_archive_root=root)
+                with closing(sqlite3.connect(self.target)) as db, db:
+                    db.execute("UPDATE disclosure_stage SET position_lineage_verified=1")
+                    db.execute(sql)
+                candidate = sha256(self.target.read_bytes()).hexdigest()
+                with self.assertRaisesRegex(ValueError, reason):
+                    switch_checkpoint(active, self.target, pin, candidate, sqlite_domain="fund")
+                self.assertEqual(active.resolve(), source)
+                active.unlink()
+                active.symlink_to(self.target)
+                with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
+                    SQLiteOwnership(active, "fund", {candidate}).readiness()
+                active.unlink()
+                active.symlink_to(source)
 
     def test_receipt_stripped_successor_requires_exact_legacy_rollback_approval(self):
         source, pin, ledger, _ = self.fixture("fund")

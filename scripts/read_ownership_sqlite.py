@@ -51,7 +51,7 @@ class SQLiteOwnership:
             version = file_version(path.lstat())
             verify_sqlite_path(path, version)
             if self.verified is None or self.verified[:2] != (path, version):
-                with pinned_checkpoint(path, self.domain) as (digest, observed):
+                with pinned_checkpoint(path, self.domain, verify_raw_disclosure=True) as (digest, observed):
                     if digest not in self.approved or observed != version:
                         raise OSError("unapproved or changed ownership checkpoint")
                 self.verified = path, version, digest
@@ -138,10 +138,10 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None, *, le
         accepted_at = "d.sec_accepted_at" if raw else "NULL"
         clocks = f"{dates}, {accepted_at}"
         columns = {name: kind.upper() for name, kind, _ in disclosure}
-        if domain == "fund" and "native_currency" in columns:
-            if columns["native_currency"] != "TEXT":
-                raise OSError("ownership disclosure currency must be text")
-            currency = "d.native_currency"
+        if domain == "fund" and raw and "native_currency_raw_verified" in columns:
+            if columns.get("native_currency") != "TEXT" or columns["native_currency_raw_verified"] != "INTEGER":
+                raise OSError("ownership disclosure currency evidence has invalid types")
+            currency = "CASE WHEN d.native_currency_raw_verified = 1 THEN d.native_currency END"
     rows = db.execute(f"""
         SELECT p.security_id, p.issuer_name, p.reporter_id, p.reporter_name, p.shares,
                p.value_usd, p.accession, p.source_row, p.filing_date, p.source_url, p.report_period,
