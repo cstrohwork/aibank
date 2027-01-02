@@ -7,6 +7,7 @@ position columns in reader order (SHA-256 of compact ASCII JSON, without a
 newline), the normalized gzip bytes, and the reviewed raw filing digest.
 When a raw archive root is supplied, verify complete row coverage and match the
 reviewed filing digests, identities and acceptances against cached SEC submissions.
+Verified raw filing metadata does not establish position changes across revisions.
 """
 import argparse
 from contextlib import closing
@@ -213,6 +214,8 @@ def checked_rows(db, archive, domain, records, cutoff, raw_archive_root):
             if raw_archive_root is not None:
                 if first_day is None or latest_day is None or accepted_at is None:
                     raise ValueError("complete disclosure clocks are required for every retained position")
+                if latest_day > filed:
+                    raise ValueError("position disclosure is later than its effective SEC filing")
                 if row[8] != filed.isoformat() or accepted_at != raw_acceptance:
                     raise ValueError("disclosure filing date or acceptance differs from the SEC submission")
             if accepted_at is not None:
@@ -247,6 +250,7 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
     source = source.resolve(strict=True)
     ledger, records, review_pin = read_ledger(evidence, evidence_pin, review)
     cutoff = iso_day(ledger["as_of"])
+    raw_archive_verified = raw_archive_root is not None
     with pinned_checkpoint(source, domain) as (observed, version):
         if observed != source_pin or (ledger.get("domain"), ledger.get("source_sha256")) != (domain, source_pin):
             raise ValueError("disclosure ledger has a different domain or parent checkpoint")
@@ -284,10 +288,13 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
                                       checked_rows(parent, archive, domain, records, cutoff, raw_archive_root))
                     child.execute("""CREATE TABLE disclosure_stage (
                         parent_review_id TEXT NOT NULL, parent_sha256 TEXT NOT NULL,
-                        evidence_sha256 TEXT NOT NULL, review_evidence_sha256 TEXT NOT NULL, as_of TEXT NOT NULL
+                        evidence_sha256 TEXT NOT NULL, review_evidence_sha256 TEXT NOT NULL, as_of TEXT NOT NULL,
+                        raw_archive_verified INTEGER NOT NULL CHECK (raw_archive_verified IN (0, 1)),
+                        position_lineage_verified INTEGER NOT NULL CHECK (position_lineage_verified IN (0, 1))
                     ) STRICT""")
-                    child.execute("INSERT INTO disclosure_stage VALUES (?,?,?,?,?)",
-                                  (review_id, source_pin, evidence_pin, review_pin, cutoff.isoformat()))
+                    child.execute("INSERT INTO disclosure_stage VALUES (?,?,?,?,?,?,?)",
+                                  (review_id, source_pin, evidence_pin, review_pin, cutoff.isoformat(),
+                                   raw_archive_verified, False))
                     child.execute("UPDATE generation SET review_id=?", (next_review,))
                     child.commit()
                     if (child.execute("PRAGMA integrity_check").fetchall() != [("ok",)]
@@ -302,7 +309,7 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
     return dict(domain=domain, generation=next_review, predecessor=review_id, positions=count,
                 disclosure_rows=len(records), sha256=final_pin, parent_sha256=source_pin,
                 evidence_sha256=evidence_pin, review_evidence_sha256=review_pin,
-                raw_archive_verified=raw_archive_root is not None)
+                raw_archive_verified=raw_archive_verified, position_lineage_verified=False)
 
 
 def main():
