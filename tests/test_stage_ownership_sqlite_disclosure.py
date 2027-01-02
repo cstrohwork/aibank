@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -115,6 +116,18 @@ class SQLiteDisclosureStageTests(TestCase):
         with reader.open() as (db, digest, _):
             inverse, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
         self.assertTrue(all(row["position_first_public_filed_on"] is None for row in inverse))
+
+    def test_fund_disclosure_runs_without_site_packages(self):
+        run = subprocess.run(
+            [sys.executable, "-E", "-S", "-m", "unittest",
+             "test_stage_ownership_sqlite_disclosure.SQLiteDisclosureStageTests."
+             "test_fund_disclosure_is_an_immutable_successor_with_real_reader_inverse"],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
     def test_stale_or_conflicting_evidence_leaves_no_successor(self):
         source, pin, ledger, _ = self.fixture("fund")
