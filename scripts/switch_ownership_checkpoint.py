@@ -37,8 +37,25 @@ def verify_sqlite_path(path, version):
             raise ValueError("SQLite ownership checkpoint has a transaction sidecar")
 
 
+def can_publish_position_dates(db):
+    """Require complete lineage for checkpoints with the new disclosure receipt."""
+    flags = {name for (name,) in db.execute(
+        "SELECT name FROM pragma_table_info('disclosure_stage') "
+        "WHERE name IN ('raw_archive_verified', 'position_lineage_verified')"
+    )}
+    if not flags:
+        # Preserve the separately approved, digest-pinned legacy format.
+        return True
+    if flags != {"raw_archive_verified", "position_lineage_verified"}:
+        return False
+    rows = db.execute(
+        "SELECT raw_archive_verified, position_lineage_verified FROM disclosure_stage LIMIT 2"
+    ).fetchall()
+    return rows == [(1, 1)] and all(type(flag) is int for flag in rows[0])
+
+
 @contextmanager
-def pinned_checkpoint(path, sqlite_domain):
+def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False):
     if sqlite_domain is None:
         from ownership_store import candidate_digest, open_store
 
@@ -51,9 +68,12 @@ def pinned_checkpoint(path, sqlite_domain):
         verify_sqlite_path(path, version)
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
             try:
+                db.execute("PRAGMA trusted_schema=OFF")
                 db.execute("BEGIN")
                 if db.execute("SELECT domain FROM generation LIMIT 2").fetchall() != [(sqlite_domain,)]:
                     raise ValueError("SQLite ownership checkpoint has a different or ambiguous domain")
+                if require_disclosure_lineage and not can_publish_position_dates(db):
+                    raise ValueError("replacement checkpoint has unverified position lineage")
             except sqlite3.DatabaseError as error:
                 raise ValueError("invalid SQLite ownership checkpoint") from error
             verify_sqlite_path(path, version)
@@ -121,7 +141,8 @@ def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sql
                 info = directory.stat()
                 if info.st_uid != os.geteuid() or info.st_mode & (S_IWGRP | S_IWOTH):
                     raise ValueError("SQLite ownership directories require exclusive release-writer access")
-        with pinned_checkpoint(previous, sqlite_domain) as prior, pinned_checkpoint(candidate, sqlite_domain) as new:
+        with (pinned_checkpoint(previous, sqlite_domain) as prior,
+              pinned_checkpoint(candidate, sqlite_domain, require_disclosure_lineage=True) as new):
             prior_digest, prior_version = prior
             candidate_digest, candidate_version = new
             if prior_digest != expected_sha:

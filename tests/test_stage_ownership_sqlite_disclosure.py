@@ -72,7 +72,7 @@ class SQLiteDisclosureStageTests(TestCase):
         (self.archive / (self.accession + ".json.gz")).write_bytes(raw)
         record = {"accession": self.accession, "source_row": 1, "position_sha256": row_digest(rows[0]),
                   "normalized_archive_sha256": sha256(raw).hexdigest(), "raw_filing_sha256": "c"*64,
-                  "first_public_filed_on": "2026-10-30", "latest_public_update_on": "2026-11-01",
+                  "first_public_filed_on": "2026-10-16", "latest_public_update_on": "2026-10-29",
                   "sec_accepted_at": "2026-10-28T20:24:20-04:00"}
         if domain == "fund":
             record["native_currency"] = "CAD"
@@ -154,6 +154,11 @@ FILED AS OF DATE: 20261029
                 self.assertEqual(rows, [("2026-10-16", "2026-10-16", "2026-10-29T00:24:20Z"),
                                         ("2026-10-29", "2026-10-29", "2026-10-29T00:24:20Z")])
                 self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
+                active = self.root / (domain + "-active")
+                active.symlink_to(source)
+                with self.assertRaisesRegex(ValueError, "unverified position lineage"):
+                    switch_checkpoint(active, self.target, pin, result["sha256"], sqlite_domain=domain)
+                self.assertEqual(active.readlink(), source)
 
     def test_cached_sec_verification_requires_every_row_and_all_disclosure_clocks(self):
         source, pin, ledger, root, _, _ = self.raw_fixture("fund")
@@ -202,7 +207,12 @@ FILED AS OF DATE: 20261029
         active.symlink_to(source)
         reader = SQLiteOwnership(active, "fund", {pin, result["sha256"]})
         self.assertEqual(reader.readiness()[2], 2)
-        switch_checkpoint(active, self.target, pin, result["sha256"], sqlite_domain="fund")
+        with self.assertRaisesRegex(ValueError, "unverified position lineage"):
+            switch_checkpoint(active, self.target, pin, result["sha256"], sqlite_domain="fund")
+        self.assertEqual(active.readlink(), source)
+        # Simulate a pointer written by an earlier version without the gate.
+        active.unlink()
+        active.symlink_to(self.target)
         self.assertEqual(reader.readiness(), (result["sha256"], ("fund", result["generation"], self.period), 2))
         with reader.open() as (db, digest, _):
             issuer, cursor = read_sqlite_page(db, "fund", ("security_id", "cusip:49271V100"), self.period, 10, digest)
@@ -211,14 +221,33 @@ FILED AS OF DATE: 20261029
         self.assertIsNone(cursor)
         self.assertEqual((positions[0]["native_currency"], positions[0]["sec_accepted_at"]), ("CAD", "2026-10-29T00:24:20Z"))
         self.assertEqual(positions[0]["filing_date"], "2026-10-29")
-        self.assertEqual(positions[0]["position_first_public_filed_on"], "2026-10-30")
-        self.assertIsNone(positions[1]["position_latest_public_update_on"])
+        for position in positions:
+            self.assertIsNone(position["position_first_public_filed_on"])
+            self.assertIsNone(position["position_latest_public_update_on"])
         self.assertIsNone(positions[1]["native_currency"])
         switch_checkpoint(active, source, result["sha256"], pin, sqlite_domain="fund")
         self.assertEqual(reader.readiness()[0], pin)
         with reader.open() as (db, digest, _):
             inverse, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
         self.assertTrue(all(row["position_first_public_filed_on"] is None for row in inverse))
+
+    def test_switch_and_reader_allow_fully_verified_receipt(self):
+        source, pin, ledger, root, _, _ = self.raw_fixture("fund")
+        self.stage(source, pin, ledger, "fund", raw_archive_root=root)
+        # This fixture represents a separate release review of the entire lineage.
+        with closing(sqlite3.connect(self.target)) as db, db:
+            db.execute("UPDATE disclosure_stage SET position_lineage_verified=1")
+        approved = sha256(self.target.read_bytes()).hexdigest()
+        active = self.root / "active"
+        active.symlink_to(source)
+        reader = SQLiteOwnership(active, "fund", {pin, approved})
+        switch_checkpoint(active, self.target, pin, approved, sqlite_domain="fund")
+        with reader.open() as (db, digest, _):
+            positions, _ = read_sqlite_page(db, "fund", ("security_id", "cusip:49271V100"), self.period, 10, digest)
+        self.assertEqual([row["position_first_public_filed_on"] for row in positions], ["2026-10-16", "2026-10-29"])
+        self.assertEqual([row["position_latest_public_update_on"] for row in positions], ["2026-10-16", "2026-10-29"])
+        switch_checkpoint(active, source, approved, pin, sqlite_domain="fund")
+        self.assertEqual(reader.readiness()[0], pin)
 
     def test_fund_disclosure_runs_without_site_packages(self):
         run = subprocess.run(
@@ -242,7 +271,7 @@ FILED AS OF DATE: 20261029
             (dict(ledger, source_review_id="fund-review-" + "e"*64), "reviewed generation"),
             (dict(ledger, rows=[dict(entry, source_row=2)]), "retained physical source row"),
             (dict(ledger, rows=[dict(entry, normalized_archive_sha256="e"*64)]), "retained physical source row"),
-            (dict(ledger, rows=[dict(entry, latest_public_update_on="2026-10-29")]), "chronology"),
+            (dict(ledger, rows=[dict(entry, latest_public_update_on="2026-10-15")]), "chronology"),
             (dict(ledger, rows=[dict(entry, sec_accepted_at="2026-10-29T00:24:20")]), "explicit time zone"),
             (dict(ledger, rows=[dict(entry, native_currency="USD")]), "native currency"),
             (dict(ledger, rows=[entry, entry]), "repeated position"),

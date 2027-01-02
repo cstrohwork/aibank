@@ -6,7 +6,7 @@ import json
 import re
 import sqlite3
 
-from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
+from switch_ownership_checkpoint import can_publish_position_dates, file_version, pinned_checkpoint, verify_sqlite_path
 
 
 REPORTERS = {
@@ -133,7 +133,9 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
             raise OSError("ownership disclosure is not uniquely keyed by source row")
         join = """LEFT JOIN position_disclosure AS d
                   ON d.accession = p.accession AND d.source_row = p.source_row"""
-        clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
+        clocks = "NULL, NULL, d.sec_accepted_at"
+        if can_publish_position_dates(db):
+            clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
         columns = {name: kind.upper() for name, kind, _ in disclosure}
         if domain == "fund" and "native_currency" in columns:
             if columns["native_currency"] != "TEXT":
