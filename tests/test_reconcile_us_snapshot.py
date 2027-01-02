@@ -10,7 +10,9 @@ import unittest
 from unittest.mock import patch
 
 from scripts import index_us_ownership_snapshot, reconcile_us_snapshot
-from scripts.reconcile_us_snapshot import exclusion_plan, load_quarantine, read_archive, resolve, stage
+from scripts.reconcile_us_snapshot import (
+    exclusion_plan, load_quarantine, read_archive, reconcile_position_signatures, resolve, stage,
+)
 
 
 class Amendments(unittest.TestCase):
@@ -220,23 +222,25 @@ class SourceCensus(unittest.TestCase):
         self.enterContext(patch.object(sys, 'path', [scripts, *sys.path]))
 
     def write(self, number, *, lane='fund', registrant=own, series=series, report='2026-09-30',
-              filed='2026-10-20', bad_locator=False, amendment=False):
+              filed='2026-10-20', bad_locator=False, amendment=False, holdings=()):
         # The prefix identifies the agent, not the legal registrant.
         accession = f'0000910472-26-{number:06}'
         filename = '0000910472-26-999999' if bad_locator else accession
         source = f'https://www.sec.gov/Archives/edgar/data/{int(registrant)}/{filename}.txt'
-        fields = dict(accession=accession, report_date=report, filing_date=filed, source=source)
+        fields = dict(accession=accession, report_date=report, filing_date=filed, source=source, holdings=holdings)
         if lane == 'fund':
             fields.update(form='NPORT-P/A' if amendment else 'NPORT-P', registrant_cik=registrant,
-                          series_id=series, fund_id=series, identity_basis='sec_series_id')
+                          series_id=series, fund_id=series, identity_basis='sec_series_id', fund_name='Fund')
         else:
-            fields.update(form='13F-HR/A' if amendment else '13F-HR', manager_cik=registrant,
+            fields.update(form='13F-HR/A' if amendment else '13F-HR', manager_cik=registrant, manager_name='Firm',
                           amendment_type='RESTATEMENT' if amendment else None)
         (self.root / (accession + '.json.gz')).write_bytes(gzip.compress(json.dumps(fields).encode(), mtime=0))
         return accession
 
     def scan(self, cutoff, lane='fund'):
-        _pins, states, metadata, _chains, review = read_archive(self.root, lane, self.period, date.fromisoformat(cutoff))
+        _pins, states, metadata, _chains, review, _expected = read_archive(
+            self.root, lane, self.period, date.fromisoformat(cutoff)
+        )
         return states, metadata, review
 
     def test_fund_context_keeps_observable_cross_period_conflict_without_lookahead(self):
@@ -277,3 +281,36 @@ class SourceCensus(unittest.TestCase):
                 self.assertNotIn(rejected, meta)
                 self.assertEqual(receipt['rejected'][0]['accession'], rejected)
                 self.assertIn('source locator', receipt['rejected'][0]['error'])
+
+
+    def test_partial_and_equal_count_baseline_gaps_hold_dependent_additions(self):
+        literal = dict(cusip='037833100', issuer='Apple', shares='15.0', share_type='SH', value_usd='100.25')
+        original = self.write(1, lane='firm', holdings=[literal, dict(literal, put_call='CALL'), literal])
+        _pins, _states, metadata, _chains, _review, expected = read_archive(
+            self.root, 'firm', self.period, date(2026, 10, 22)
+        )
+        self.assertEqual(expected[original][0], 2)
+        add = self.write(2, lane='firm', filed='2026-10-21', amendment=True)
+        chain = [(original, '2026-10-20', None, 'original'), (add, '2026-10-21', None, 'add')]
+        states = resolve(chain)
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE positions(accession, source_row, security_id, issuer_name, shares, value_usd)')
+        first = (original, 1, 'cusip:037833100', 'Apple', '15.000', '100.250')
+        scenarios = (
+            ([first], True),
+            ([first, (original, 2, *first[2:])], True),
+            ([first, (original, 3, *first[2:-1], '100.26')], True),
+            ([first, (original, 3, *first[2:])], False),
+        )
+        for rows, missing in scenarios:
+            with self.subTest(rows=rows):
+                db.execute('DELETE FROM positions')
+                db.executemany('INSERT INTO positions VALUES(?,?,?,?,?,?)', rows)
+                _checked, gaps = reconcile_position_signatures(db, expected, states)
+                self.assertEqual(gaps, [original] if missing else [])
+                current = {original: (*metadata[original][:3], len(rows)), add: ('different', '2026-10-21', 'source', 1)}
+                reasons, counts = exclusion_plan(current, states, metadata, set(), {}, 0, [chain], gaps)
+                self.assertEqual(counts['dependency_only_rows'], int(missing))
+                self.assertEqual(reasons.get(original), {'source_position_mismatch'} if missing else None)
+                self.assertEqual(reasons.get(add), {'incomplete_additive_baseline'} if missing else None)

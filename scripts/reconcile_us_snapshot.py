@@ -2,8 +2,10 @@
 from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import date, datetime
+from decimal import Decimal
 import gzip
 import hashlib
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -126,7 +128,7 @@ def hold_dependent_additions(chains, current, states, reasons):
                 complete = False
 
 
-def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains):
+def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains, position_gaps=()):
     reasons = defaultdict(set)
     for accession in roles:
         reasons[accession].add('manager_role')
@@ -136,6 +138,9 @@ def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, cha
             reasons[accession].add(state)
         if accession in metadata and row[:3] != metadata[accession][:3]:
             reasons[accession].add('metadata_conflict')
+    for accession in position_gaps:
+        if accession in current:
+            reasons[accession].add('source_position_mismatch')
     prior = reasons.keys() - quarantine.keys()
     overlap = reasons.keys() & quarantine.keys()
     ledger_only = quarantine.keys() - reasons.keys()
@@ -213,7 +218,10 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
     roles, role_pin = firm_role_holds(root, current, archive_pins) if lane == 'firm' else (set(), None)
     eagle_rows = len(EAGLE_ORDINALS) if lane == 'fund' else 0
     quarantine = quarantine or {}
-    reasons, counts = exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains)
+    reasons, counts = exclusion_plan(
+        current, states, metadata, roles, quarantine, eagle_rows, chains,
+        position_gaps=result.get('archive_census', {}).get('position_gap_accessions', ()),
+    )
     binding = {
         'schema_version': 1,
         'generation': db.execute('SELECT domain,tag,period,source_sha256 FROM generation').fetchone(),
@@ -283,8 +291,65 @@ def filing_locator_matches(source, registrant, accession, lane):
     return bool(re.fullmatch(re.escape(compact) + r'/[A-Za-z0-9_][A-Za-z0-9_.-]*', relative))
 
 
+def exact_decimal(value):
+    number = Decimal(value)
+    if not number.is_finite():
+        raise ValueError('non-finite position amount')
+    if not number:
+        return '0'
+    whole, _, fraction = format(number, 'f').partition('.')
+    fraction = fraction.rstrip('0')
+    return whole + '.' + fraction if fraction else whole
+
+
+def position_signature(rows):
+    digest = hashlib.sha256()
+    count = 0
+    for ordinal, security, issuer, quantity, value in rows:
+        normalized = (ordinal, security, issuer, exact_decimal(quantity), exact_decimal(value))
+        digest.update(json.dumps(normalized, separators=(',', ':')).encode())
+        digest.update(b'\n')
+        count += 1
+    return count, digest.hexdigest()
+
+
+def screened_position_signature(doc, lane, position_rows):
+    def eligible():
+        for row in position_rows(doc, lane):
+            _, ordinal, security, issuer, *_ = row
+            if lane == 'firm':
+                quantity, unit, option, value = row[5:]
+                instrument = unit == 'SH' and option is None
+            else:
+                category, quantity, unit, _, value = row[6:]
+                instrument = category == 'EC' and unit == 'NS'
+            if security and instrument and quantity is not None and quantity > 0 and value is not None and value >= 0:
+                yield ordinal, security, issuer, quantity, value
+
+    return position_signature(eligible())
+
+
+def reconcile_position_signatures(db, expected, states):
+    observed = {}
+    rows = db.execute('SELECT accession, source_row, security_id, issuer_name, shares, value_usd '
+                      'FROM positions ORDER BY accession, source_row')
+    for accession, lines in groupby(rows, key=lambda row: row[0]):
+        if states.get(accession) == 'effective':
+            try:
+                observed[accession] = position_signature(row[1:] for row in lines)
+            except (ArithmeticError, TypeError, ValueError):
+                observed[accession] = None
+    empty = position_signature(())
+    checks = []
+    for accession, source_pin in sorted(expected.items()):
+        if states[accession] == 'effective':
+            actual = observed.get(accession, empty)
+            checks.append((accession, source_pin, actual))
+    return checks, [accession for accession, source_pin, actual in checks if actual != source_pin]
+
+
 def read_archive(root, lane, period, cutoff):
-    from ownership_store import fund_identity, revision_kind, cik_id
+    from ownership_store import fund_identity, position_rows, revision_kind, cik_id
 
     firm = lane == 'firm'
     forms = ('13F-HR', '13F-HR/A') if firm else ('NPORT-P', 'NPORT-P/A')
@@ -292,7 +357,7 @@ def read_archive(root, lane, period, cutoff):
     if not paths:
         raise ValueError('empty archive')
     chains, context = defaultdict(list), defaultdict(list)
-    metadata, archive_pins = {}, {}
+    metadata, archive_pins, expected_positions = {}, {}, {}
     errors, coverage = Counter(), Counter()
     rejected, rejected_context, rejected_revisions = [], set(), set()
 
@@ -301,7 +366,7 @@ def read_archive(root, lane, period, cutoff):
         try:
             raw = path.read_bytes()
             archive_pins[path.name] = hashlib.sha256(raw).hexdigest()
-            doc = json.loads(gzip.decompress(raw))
+            doc = json.loads(gzip.decompress(raw), parse_float=Decimal)
             accession = doc['accession']
             if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
                     or path.name != accession + '.json.gz' or doc['form'] not in forms):
@@ -332,12 +397,16 @@ def read_archive(root, lane, period, cutoff):
                 if parsed.tzinfo is not None:
                     accepted = parsed.timestamp()
             kind = revision_kind(doc)
+            name = doc.get('manager_name' if firm else 'fund_name')
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('missing reporter name')
+            expected_positions[accession] = screened_position_signature(doc, lane, position_rows)
             metadata[accession] = (reporter, day.isoformat(), source, kind)
             chains[reporter].append((accession, day.isoformat(), accepted, kind))
             coverage['selected'] += 1
             if not firm:
                 context[reporter].append((accession, registrant, day.isoformat()))
-        except (KeyError, ValueError, TypeError, OSError, EOFError) as exc:
+        except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError) as exc:
             if reporter is not None and report is not None and day is not None:
                 if report == period:
                     rejected_revisions.add(reporter)
@@ -373,7 +442,7 @@ def read_archive(root, lane, period, cutoff):
         'rejected_context_reporters': sorted(rejected_context),
         'rejected_revision_reporters': sorted(rejected_revisions),
     }
-    return archive_pins, states, metadata, list(chains.values()), review
+    return archive_pins, states, metadata, list(chains.values()), review, expected_positions
 
 
 def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_review=None):
@@ -401,13 +470,16 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
         if acc in current:
             raise ValueError('multiple filing identities')
         current[acc] = (reporter,day,url,n)
-    archive_pins, states, metadata, chains, source_review = read_archive(
+    archive_pins, states, metadata, chains, source_review, expected_positions = read_archive(
         root, lane, date.fromisoformat(period), date.fromisoformat(manifest['as_of'])
     )
     source_review['candidate_accessions_without_metadata'] = sorted(current.keys() - metadata.keys())
     source_review['effective_accessions_without_candidate_positions'] = sorted(
         accession for accession, state in states.items() if state == 'effective' and accession not in current
     )
+    signatures, gap_accessions = reconcile_position_signatures(db, expected_positions, states)
+    source_review['effective_position_signatures'] = signatures
+    source_review['position_gap_accessions'] = gap_accessions
     held = Counter()
     amendments = Counter()
     for acc,state in states.items():
