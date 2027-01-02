@@ -123,6 +123,8 @@ class Quarantine(unittest.TestCase):
         evidence = self.root / 'independent-review.txt'
         evidence.write_bytes(b'Fixture reviewer receipt')
         batch = dict(self.ledger(generation, candidate_pin), as_of=as_of,
+                     archive_inventory_sha256=reconcile_us_snapshot.content_id(self.archive_pins),
+                     rejected_sources_sha256=reconcile_us_snapshot.content_id([]),
                      filings=[{key: value for key, value in self.entry(accession).items() if key != 'reason'}],
                      pilot_counts=dict(AAPL=1, KDP=1, NVDA=1, SPGI=spgi))
         return evidence, batch
@@ -138,10 +140,17 @@ class Quarantine(unittest.TestCase):
         output.mkdir()
         with patch.dict(sys.modules, {'index_us_ownership_snapshot': index_us_ownership_snapshot}):
             scope = load_batch_scope(ledger, ledger_pin, evidence, generation, '2027-01-01',
-                                     pin, current, self.archive_pins)
+                                     pin, current, self.archive_pins, [])
             with self.assertRaisesRegex(ValueError, 'horizon'):
                 load_batch_scope(ledger, ledger_pin, evidence, generation, '2027-01-02',
-                                 pin, current, self.archive_pins)
+                                 pin, current, self.archive_pins, [])
+            missing = {name: digest for name, digest in self.archive_pins.items()
+                       if name != self.held + '.json.gz'}
+            for pins, rejected in ((missing, []), (self.archive_pins, [{'archive': 'opaque.json.gz'}])):
+                with self.subTest(pins=pins, rejected=rejected):
+                    with self.assertRaisesRegex(ValueError, 'inventory or rejection'):
+                        load_batch_scope(ledger, ledger_pin, evidence, generation, '2027-01-01',
+                                         pin, current, pins, rejected)
             result = {'published_rows': 12}
             stage(db, output, self.root, 'fund', current, states, metadata, result,
                   candidate_pin=pin, archive_pins=self.archive_pins, chains=chains, scope=scope)
@@ -189,7 +198,7 @@ class Quarantine(unittest.TestCase):
             ))
             for accession in current
         }
-        census = dict(errors={}, archive_files=3, as_of='2027-01-01')
+        census = dict(errors={}, archive_files=3, as_of='2027-01-01', rejected=[])
         chains = [[(a, current[a][1], None, 'original')] for a in current]
         target_generation = ('fund', 'current-tag', self.period, generation[3])
         evidence, selection = self.batch_files(target_generation, pin, self.allowed)
@@ -501,6 +510,46 @@ class SourceCensus(unittest.TestCase):
         self.assertNotIn(opaque, metadata)
         rejected = {entry['accession']: entry for entry in receipt['rejected']}
         self.assertTrue(rejected[opaque]['quarantine_scope']['unscoped'])
+
+    def test_opaque_archive_members_hold_each_selected_domain(self):
+        for lane in ('firm', 'fund'):
+            original = self.write(1, lane=lane)
+            independent = self.write(2, lane=lane, registrant=self.other, series='S000000222')
+            corrupt = self.write(3, lane=lane, filed='2026-10-22', amendment=True)
+            corrupt_file = self.root / (corrupt + '.json.gz')
+            valid_bytes = corrupt_file.read_bytes()
+            invalid_deflate = bytes.fromhex('1f8b08000000000000ff07' + '00' * 8)
+            for damaged in (b'not gzip', invalid_deflate, gzip.compress(b'invalid json'),
+                            gzip.compress(json.dumps({'accession': corrupt, 'form': 'bad'}).encode())):
+                with self.subTest(lane=lane, damaged=damaged[:10]):
+                    corrupt_file.write_bytes(damaged)
+                    states, metadata, receipt = self.scan('2026-10-22', lane)
+                    self.assertEqual(states, {original: 'unverified_revision_source',
+                                              independent: 'unverified_revision_source'})
+                    self.assertNotIn(corrupt, metadata)
+                    self.assertEqual(receipt['rejected'][0]['quarantine_scope']['reason'],
+                                     'invalid_archive_envelope')
+            corrupt_file.write_bytes(valid_bytes)
+            misnamed_file = self.root / '0000910472-26-000009.json.gz'
+            corrupt_file.rename(misnamed_file)
+            states, _, receipt = self.scan('2026-10-22', lane)
+            self.assertEqual(set(states.values()), {'unverified_revision_source'})
+            self.assertEqual(receipt['rejected'][0]['archive'], misnamed_file.name)
+            misnamed_file.unlink()
+
+    def test_sec_acceptance_date_uses_eastern_date_and_holds_impossible_chronology(self):
+        original = self.write(1, lane='firm')
+        independent = self.write(2, lane='firm', registrant=self.other)
+        replacement = self.write(3, lane='firm', filed='2026-10-22', amendment=True,
+                                 overrides={'accepted_at': '2026-10-23T00:30:00Z'})
+        states, _, _ = self.scan('2026-10-22', 'firm')
+        self.assertEqual(states, {original: 'superseded', independent: 'effective', replacement: 'effective'})
+        for bad in ('2026-10-23T05:00:00Z', '2026-09-29T19:00:00-04:00'):
+            with self.subTest(bad=bad):
+                self.write(3, lane='firm', filed='2026-10-22', amendment=True, overrides={'accepted_at': bad})
+                states, _, receipt = self.scan('2026-10-22', 'firm')
+                self.assertEqual(states, {original: 'unverified_revision_source', independent: 'effective'})
+                self.assertIn('acceptance date conflicts', receipt['rejected'][0]['error'])
 
     def test_rejected_fund_identity_holds_affected_series_without_lookahead(self):
         original = self.write(1)

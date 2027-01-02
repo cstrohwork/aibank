@@ -11,6 +11,11 @@ from pathlib import Path
 import re
 import sqlite3
 from tempfile import TemporaryDirectory
+from zlib import error as ZlibError
+from zoneinfo import ZoneInfo
+
+
+SEC_FILING_ZONE = ZoneInfo('America/New_York')
 
 
 def resolve(chain):
@@ -90,7 +95,8 @@ def load_quarantine(path, pin, root, generation, current, metadata, *,
     return exclusions
 
 
-def load_batch_scope(path, pin, evidence, generation, as_of, candidate_pin, current, archive_pins):
+def load_batch_scope(path, pin, evidence, generation, as_of, candidate_pin, current, archive_pins, rejected):
+    # Independently reviewed pins must represent the entire current archive input.
     """Bind a positive accession selection to a reviewed, single-domain candidate."""
     from index_us_ownership_snapshot import PILOTS
 
@@ -103,6 +109,11 @@ def load_batch_scope(path, pin, evidence, generation, as_of, candidate_pin, curr
             or ledger['schema_version'] != 1 or tuple(ledger.get(key) for key in fields) != generation
             or ledger.get('as_of') != as_of or ledger.get('candidate_sha256') != candidate_pin):
         raise ValueError('batch scope generation, horizon or candidate mismatch')
+    inventory_pin = content_id(archive_pins)
+    rejected_pin = content_id(rejected)
+    if (ledger.get('archive_inventory_sha256') != inventory_pin
+            or ledger.get('rejected_sources_sha256') != rejected_pin):
+        raise ValueError('batch scope archive inventory or rejection census mismatch')
     with evidence.open('rb') as stream:
         evidence_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
     if ledger.get('review_evidence_sha256') != evidence_pin:
@@ -124,6 +135,7 @@ def load_batch_scope(path, pin, evidence, generation, as_of, candidate_pin, curr
             raise ValueError('batch scope normalized archive mismatch')
         selected[accession] = count
     return {'sha256': pin, 'review_evidence_sha256': evidence_pin,
+            'archive_inventory_sha256': inventory_pin, 'rejected_sources_sha256': rejected_pin,
             'accessions': selected, 'pilot_counts': pilots}
 
 
@@ -501,7 +513,7 @@ def read_archive(root, lane, period, cutoff):
     metadata, archive_pins, expected_positions = {}, {}, {}
     errors, coverage = Counter(), Counter()
     rejected, rejected_context, rejected_revisions = [], set(), set()
-    rejected_fund, rejected_firm = [], []
+    rejected_fund, rejected_firm, opaque_rejections = [], [], []
 
     for path in paths:
         doc = accession = reporter = registrant = report = day = source = None
@@ -541,6 +553,9 @@ def read_archive(root, lane, period, cutoff):
                 parsed = datetime.fromisoformat(doc['accepted_at'])
                 if parsed.utcoffset() is None:
                     raise ValueError('SEC acceptance timestamp has no timezone')
+                accepted_day = parsed.astimezone(SEC_FILING_ZONE).date()
+                if not report <= accepted_day <= min(day, cutoff):
+                    raise ValueError('SEC acceptance date conflicts with portfolio, filing or cutoff')
                 accepted = parsed.timestamp()
             kind = revision_kind(doc)
             name = doc.get('manager_name' if firm else 'fund_name')
@@ -552,13 +567,15 @@ def read_archive(root, lane, period, cutoff):
             coverage['selected'] += 1
             if not firm:
                 context[reporter].append((accession, registrant, day.isoformat()))
-        except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError) as exc:
+        except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError, ZlibError) as exc:
             if valid_accession and day is None:
                 # A bad filing date does not erase a separately valid portfolio period.
                 try:
                     report = date.fromisoformat(doc.get('report_date'))
                 except (TypeError, ValueError):
                     pass
+            if not valid_accession:
+                opaque_rejections.append(len(rejected))
             if valid_accession and firm and report in (None, period):
                 hints = rejected_registrant_hints(doc, accession, 'firm', cik_id)
                 rejected_firm.append((len(rejected), hints))
@@ -594,6 +611,18 @@ def read_archive(root, lane, period, cutoff):
             'affected_reporter_ids': sorted(affected),
             'unscoped': not hints,
         }
+
+    if opaque_rejections:
+        # Bytes and envelopes rejected before identity binding cannot clear any current chain.
+        affected = sorted(chains)
+        rejected_revisions.update(affected)
+        for index in opaque_rejections:
+            rejected[index]['quarantine_scope'] = {
+                'registrant_hints': [],
+                'affected_reporter_ids': affected,
+                'unscoped': True,
+                'reason': 'invalid_archive_envelope',
+            }
 
     conflicts = {reporter: sorted(items) for reporter, items in context.items()
                  if len({item[1] for item in items}) > 1}
@@ -754,7 +783,8 @@ def audit_positions(db, folder, root, manifest, generation, candidate_pin, retai
         }
     scope = None
     if batch is not None:
-        scope = load_batch_scope(*batch, generation, manifest['as_of'], candidate_pin, current, archive_pins)
+        scope = load_batch_scope(*batch, generation, manifest['as_of'], candidate_pin, current,
+                                 archive_pins, source_review['rejected'])
     stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
           archive_pins=archive_pins, chains=chains, quarantine=quarantine, retained=retained, scope=scope)
     (folder / 'audit.json').write_text(json.dumps(result, sort_keys=True) + '\n')
