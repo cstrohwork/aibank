@@ -90,6 +90,66 @@ def load_quarantine(path, pin, root, generation, current, metadata, *,
     return exclusions
 
 
+def load_batch_scope(path, pin, evidence, generation, as_of, candidate_pin, current, archive_pins):
+    """Bind a positive accession selection to a reviewed, single-domain candidate."""
+    from index_us_ownership_snapshot import PILOTS
+
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError('batch scope digest mismatch')
+    ledger = json.loads(raw)
+    fields = ('domain', 'tag', 'period', 'source_sha256')
+    if (not isinstance(ledger, dict) or type(ledger.get('schema_version')) is not int
+            or ledger['schema_version'] != 1 or tuple(ledger.get(key) for key in fields) != generation
+            or ledger.get('as_of') != as_of or ledger.get('candidate_sha256') != candidate_pin):
+        raise ValueError('batch scope generation, horizon or candidate mismatch')
+    with evidence.open('rb') as stream:
+        evidence_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if ledger.get('review_evidence_sha256') != evidence_pin:
+        raise ValueError('batch scope review evidence mismatch')
+    filings, pilots = ledger.get('filings'), ledger.get('pilot_counts')
+    if (not isinstance(filings, list) or not filings or not isinstance(pilots, dict)
+            or pilots.keys() != PILOTS.keys() or any(type(n) is not int or n < 0 for n in pilots.values())):
+        raise ValueError('batch scope requires filings and counts for each pilot')
+    selected = {}
+    for item in filings:
+        if not isinstance(item, dict):
+            raise ValueError('invalid batch filing')
+        accession, count = item.get('accession'), item.get('published_rows')
+        if (not isinstance(accession, str) or accession not in current or accession in selected
+                or type(count) is not int or count < 1 or count != current[accession][3]):
+            raise ValueError('batch scope accession or physical count mismatch')
+        archive_pin = archive_pins.get(accession + '.json.gz')
+        if not archive_pin or item.get('archive_sha256') != archive_pin:
+            raise ValueError('batch scope normalized archive mismatch')
+        selected[accession] = count
+    return {'sha256': pin, 'review_evidence_sha256': evidence_pin,
+            'accessions': selected, 'pilot_counts': pilots}
+
+
+def apply_batch_scope(scope, current, states, reasons, counts, chains, eagle_rows):
+    selected = scope['accessions'].keys()
+    if (selected & reasons.keys()) or (eagle_rows and EAGLE_ACCESSION in selected):
+        raise ValueError('batch scope includes held positions')
+    verified = set()
+    for chain in chains:
+        effective = {accession for accession, *_ in chain if states.get(accession) == 'effective'}
+        if effective & selected:
+            if not effective <= selected:
+                raise ValueError('batch scope splits an effective filing chain')
+            verified.update(effective)
+    if verified != selected:
+        raise ValueError('batch scope lacks effective filing lineage')
+    outside = current.keys() - reasons.keys() - selected
+    separate = sum(current[a][3] for a in outside)
+    if EAGLE_ACCESSION in outside:
+        separate -= counts['eagle_only_rows']
+    counts['outside_batch_only_rows'] = separate
+    counts['total_disjoint_rows'] += separate
+    for accession in outside:
+        reasons[accession].add('outside_reviewed_batch')
+
+
 def firm_role_holds(root, current, archive_pins):
     review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
     pin = hashlib.sha256(review).hexdigest()
@@ -164,7 +224,7 @@ def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, cha
     return reasons, counts
 
 
-def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows):
+def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows, scope=None):
     from index_us_ownership_snapshot import COLUMNS, PILOTS
 
     if read.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
@@ -195,12 +255,26 @@ def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows
         raise ValueError('retained position differs from incumbent')
 
     checks = {}
+    if scope is not None:
+        selected = dict(read.execute('SELECT accession, count(*) FROM positions GROUP BY accession'))
+        if selected != scope['accessions']:
+            raise ValueError('batch scope does not equal physical readback')
+        # A bounded batch can have sparse anchor coverage. Probe each retained row.
+        for row in read.execute('SELECT * FROM positions INDEXED BY by_reporter'):
+            inverse = read.execute(
+                'SELECT * FROM positions INDEXED BY by_security WHERE security_id=? '
+                'AND reporter_id=? AND accession=? AND source_row=?', (row[0], row[2], row[6], row[7])
+            ).fetchone()
+            if inverse != row:
+                raise ValueError('batch reciprocal mismatch')
     for ticker, key in PILOTS.items():
         rows = read.execute(
             'SELECT * FROM positions INDEXED BY by_security WHERE security_id=?', ('cusip:' + key,)
         ).fetchall()
-        if not rows:
+        if scope is None and not rows:
             raise ValueError('missing pilot')
+        if scope is not None and len(rows) != scope['pilot_counts'][ticker]:
+            raise ValueError('batch pilot coverage mismatch')
         for row in rows:
             inverse = read.execute(
                 'SELECT * FROM positions INDEXED BY by_reporter WHERE reporter_id=? AND security_id=? '
@@ -213,7 +287,7 @@ def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows
 
 
 def stage(db, folder, root, lane, current, states, metadata, result, *,
-          candidate_pin, archive_pins, chains, quarantine=None, retained=None):
+          candidate_pin, archive_pins, chains, quarantine=None, retained=None, scope=None):
     source = Path(db.execute("SELECT file FROM pragma_database_list WHERE name='main'").fetchone()[0])
     source_uri = source.resolve().as_uri() + '?mode=ro'
     out = folder / 'review.sqlite'
@@ -227,6 +301,8 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
         position_gaps=result.get('archive_census', {}).get('position_gap_accessions', ()),
         context_mismatches=result.get('archive_census', {}).get('position_context_mismatches'),
     )
+    if scope is not None:
+        apply_batch_scope(scope, current, states, reasons, counts, chains, eagle_rows)
     binding = {
         'schema_version': 1,
         'generation': db.execute('SELECT domain,tag,period,source_sha256 FROM generation').fetchone(),
@@ -240,6 +316,8 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
     }
     if retained is not None:
         binding['retained_parent'] = retained
+    if scope is not None:
+        binding['batch_scope'] = scope
     review_id = lane + '-review-' + content_id(binding)
     with TemporaryDirectory(dir=folder) as work:
         pending = Path(work) / 'review.sqlite'
@@ -275,7 +353,7 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
             dest.commit()
             dest.execute('VACUUM')
         with closing(sqlite3.connect(pending.resolve().as_uri() + '?mode=ro', uri=True)) as read:
-            n, checks = verify_review(read, source_uri, reasons, eagle_rows, changed, result['published_rows'])
+            n, checks = verify_review(read, source_uri, reasons, eagle_rows, changed, result['published_rows'], scope)
             generation = read.execute('SELECT domain,tag,period,source_sha256,review_id FROM generation').fetchall()
             expected = retained['target_generation'] if retained is not None else binding['generation']
             if generation != [(*expected, review_id)]:
@@ -559,7 +637,9 @@ def retained_scope(lane, prior_path, prior_pin, current_path, current_pin, candi
 
 
 def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_review=None,
-          source_folder=None, folder=None, manifest=None, retained=None):
+          source_folder=None, folder=None, manifest=None, retained=None, batch=None):
+    if batch is not None and not all(batch):
+        raise ValueError('batch scope requires the ledger, its digest and independent review evidence')
     if any(value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)) and not all(
         value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)
     ):
@@ -587,11 +667,11 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
         if db.execute('SELECT * FROM generation').fetchall() != [expected_input]:
             raise ValueError('generation mismatch')
         return audit_positions(db, folder, root, manifest, target, candidate_pin, retained,
-                               quarantine_path, quarantine_pin, quarantine_review)
+                               quarantine_path, quarantine_pin, quarantine_review, batch)
 
 
 def audit_positions(db, folder, root, manifest, generation, candidate_pin, retained,
-                    quarantine_path, quarantine_pin, quarantine_review):
+                    quarantine_path, quarantine_pin, quarantine_review, batch):
     lane, tag, period, _ = generation
     if db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
         raise ValueError('integrity')
@@ -650,21 +730,24 @@ def audit_positions(db, folder, root, manifest, generation, candidate_pin, retai
             'accessions': len(quarantine),
             'published_rows': sum(current[accession][3] for accession in quarantine),
         }
+    scope = None
+    if batch is not None:
+        scope = load_batch_scope(*batch, generation, manifest['as_of'], candidate_pin, current, archive_pins)
     stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
-          archive_pins=archive_pins, chains=chains, quarantine=quarantine, retained=retained)
+          archive_pins=archive_pins, chains=chains, quarantine=quarantine, retained=retained, scope=scope)
     (folder / 'audit.json').write_text(json.dumps(result, sort_keys=True) + '\n')
     return result
 
 
 def audit_retained(lane, root, source_folder, output, prior_manifest, prior_pin,
-                   current_manifest, current_pin, candidate_pin, **quarantine):
+                   current_manifest, current_pin, candidate_pin, **audit_options):
     if output.exists():
         raise FileExistsError(output)
     manifest, retained = retained_scope(lane, prior_manifest, prior_pin, current_manifest, current_pin, candidate_pin)
     with TemporaryDirectory(dir=output.parent) as work:
         staged = Path(work)
         result = audit(lane, root, source_folder=source_folder, folder=staged,
-                       manifest=manifest, retained=retained, **quarantine)
+                       manifest=manifest, retained=retained, **audit_options)
         output.mkdir()
         review, receipt = output / 'review.sqlite', output / 'audit.json'
         linked = []
@@ -696,9 +779,15 @@ if __name__ == '__main__':
     parser.add_argument('--current-manifest-sha256')
     parser.add_argument('--retained-candidate-sha256')
     parser.add_argument('--output-folder', type=Path)
+    parser.add_argument('--batch-scope', type=Path)
+    parser.add_argument('--batch-scope-sha256')
+    parser.add_argument('--batch-review', type=Path)
     args = parser.parse_args()
-    quarantine = dict(quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256,
-                      quarantine_review=args.quarantine_review)
+    batch = (args.batch_scope, args.batch_scope_sha256, args.batch_review)
+    if any(batch) and not all(batch):
+        parser.error('batch scope requires its ledger, digest and independent review evidence')
+    audit_options = dict(quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256,
+                         quarantine_review=args.quarantine_review, batch=batch if any(batch) else None)
     retained_args = (args.retained_folder, args.output_folder, args.retained_manifest,
                      args.retained_manifest_sha256, args.current_manifest_sha256, args.retained_candidate_sha256)
     if any(value is not None for value in retained_args):
@@ -707,9 +796,9 @@ if __name__ == '__main__':
         result = audit_retained(
             args.lane, args.archive, args.retained_folder, args.output_folder, args.retained_manifest,
             args.retained_manifest_sha256, Path('CapitalSignal/data/ownership_market/manifest.json'),
-            args.current_manifest_sha256, args.retained_candidate_sha256, **quarantine,
+            args.current_manifest_sha256, args.retained_candidate_sha256, **audit_options,
         )
     else:
-        result = audit(args.lane, args.archive, **quarantine)
+        result = audit(args.lane, args.archive, **audit_options)
     print(json.dumps({key: value for key, value in result.items() if key != 'archive_census'}, sort_keys=True),
           flush=True)

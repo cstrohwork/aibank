@@ -12,7 +12,8 @@ from unittest.mock import patch
 
 from scripts import index_us_ownership_snapshot, reconcile_us_snapshot
 from scripts.reconcile_us_snapshot import (
-    audit_retained, exclusion_plan, load_quarantine, read_archive, reconcile_position_signatures, resolve, stage,
+    audit_retained, exclusion_plan, load_batch_scope, load_quarantine, read_archive,
+    reconcile_position_signatures, resolve, stage,
 )
 
 
@@ -56,7 +57,7 @@ class Quarantine(unittest.TestCase):
         return dict(accession=accession, reason='unit_unresolved', published_rows=4,
                     archive_sha256=self.archive_pins[accession + '.json.gz'])
 
-    def fixture(self, lane, *, additive=False):
+    def fixture(self, lane, *, additive=False, sparse=False):
         pilots = index_us_ownership_snapshot.PILOTS
         accessions = (self.held, self.allowed, self.eagle)
         generation = (lane, 'test-tag', self.period, self.source_pin)
@@ -68,11 +69,14 @@ class Quarantine(unittest.TestCase):
             day, url = '2026-11-01', f'https://example.test/{accession}'
             current[accession] = (reporter, day, url, 4)
             ordinals = reconcile_us_snapshot.EAGLE_ORDINALS if accession == self.eagle else range(1, 5)
-            rows.extend((lane, 'cusip:' + cusip, ticker, reporter, 'Reporter', '1', '1', accession,
+            rows.extend((lane, 'cusip:' + ('000000AA1' if sparse and accession == self.allowed
+                                           and ticker == 'SPGI' else cusip),
+                         ticker, reporter, 'Reporter', '1', '1', accession,
                          ordinal, day, url, self.period)
                         for (ticker, cusip), ordinal in zip(pilots.items(), ordinals, strict=True))
         manifest = dict(tag='test-tag', report_period=self.period,
-                        published={lane: dict(position_rows=12, security_count=4, reporter_count=2 if additive else 3, filing_count=3)},
+                        published={lane: dict(position_rows=12, security_count=5 if sparse else 4,
+                                             reporter_count=2 if additive else 3, filing_count=3)},
                         assets={f'ownership-{lane}.parquet': dict(rows=12, sha256=self.source_pin)})
         folder = self.root / lane
         index_us_ownership_snapshot.build(folder, lane, manifest, [rows])
@@ -115,6 +119,57 @@ class Quarantine(unittest.TestCase):
         path.write_bytes(raw)
         return path, hashlib.sha256(raw).hexdigest()
 
+    def batch_files(self, generation, candidate_pin, accession, *, as_of='2027-01-01', spgi=1):
+        evidence = self.root / 'independent-review.txt'
+        evidence.write_bytes(b'Fixture reviewer receipt')
+        batch = dict(self.ledger(generation, candidate_pin), as_of=as_of,
+                     filings=[{key: value for key, value in self.entry(accession).items() if key != 'reason'}],
+                     pilot_counts=dict(AAPL=1, KDP=1, NVDA=1, SPGI=spgi))
+        return evidence, batch
+
+    def test_bounded_fund_physically_excludes_others_and_measures_sparse_coverage(self):
+        db, generation, current, metadata, pin = self.fixture('fund', sparse=True)
+        evidence, selection = self.batch_files(generation, pin, self.allowed, spgi=0)
+        ledger, ledger_pin = self.write_manifest('selection.json', selection)
+        states = dict.fromkeys(current, 'effective')
+        states[self.held] = 'ambiguous'
+        chains = [[(a, current[a][1], None, 'original')] for a in current]
+        output = self.root / 'scoped'
+        output.mkdir()
+        with patch.dict(sys.modules, {'index_us_ownership_snapshot': index_us_ownership_snapshot}):
+            scope = load_batch_scope(ledger, ledger_pin, evidence, generation, '2027-01-01',
+                                     pin, current, self.archive_pins)
+            with self.assertRaisesRegex(ValueError, 'horizon'):
+                load_batch_scope(ledger, ledger_pin, evidence, generation, '2027-01-02',
+                                 pin, current, self.archive_pins)
+            result = {'published_rows': 12}
+            stage(db, output, self.root, 'fund', current, states, metadata, result,
+                  candidate_pin=pin, archive_pins=self.archive_pins, chains=chains, scope=scope)
+        self.assertEqual(result['review_rows'], 4)
+        self.assertEqual(result['excluded_rows'], 8)
+        self.assertEqual(result['reciprocal'], {'AAPL': 1, 'KDP': 1, 'NVDA': 1, 'SPGI': 0})
+        self.assertEqual(result['review_inputs']['batch_scope']['sha256'], ledger_pin)
+        self.assertEqual(index_us_ownership_snapshot.digest(self.root / 'fund' / 'fund.sqlite'), pin)
+        child = sqlite3.connect(output / 'review.sqlite')
+        self.addCleanup(child.close)
+        self.assertEqual(child.execute('SELECT accession, count(*) FROM positions GROUP BY accession').fetchall(),
+                         [(self.allowed, 4)])
+        self.assertEqual(child.execute(
+            'SELECT reason FROM filing_exclusion_reason WHERE accession=?', (self.eagle,)
+        ).fetchone(), ('outside_reviewed_batch',))
+
+    def test_bounded_scope_rejects_held_or_incomplete_effective_chain(self):
+        current = {self.held: ('r', '2026-10-01', 'url', 4),
+                   self.allowed: ('r', '2026-11-01', 'url', 4)}
+        chain = [(self.held, '2026-10-01', None, 'original'), (self.allowed, '2026-11-01', None, 'add')]
+        states = dict.fromkeys(current, 'effective')
+        scope = {'accessions': {self.held: 4}}
+        with self.assertRaisesRegex(ValueError, 'splits'):
+            reconcile_us_snapshot.apply_batch_scope(scope, current, states, {}, {}, [chain], 0)
+        with self.assertRaisesRegex(ValueError, 'held'):
+            reconcile_us_snapshot.apply_batch_scope(scope, current, states, {self.held: {'identity_unresolved'}},
+                                                     {}, [chain], 0)
+
     def test_retained_fund_reaudits_current_horizon_without_altering_parent(self):
         db, generation, current, metadata, pin = self.fixture('fund')
         prior_manifest, current_manifest = self.manifests('fund', generation)
@@ -135,17 +190,23 @@ class Quarantine(unittest.TestCase):
             for accession in current
         }
         census = dict(errors={}, archive_files=3, as_of='2027-01-01')
+        chains = [[(a, current[a][1], None, 'original')] for a in current]
+        target_generation = ('fund', 'current-tag', self.period, generation[3])
+        evidence, selection = self.batch_files(target_generation, pin, self.allowed)
+        ledger, ledger_pin = self.write_manifest('retained-selection.json', selection)
         with patch.dict(sys.modules, {'index_us_ownership_snapshot': index_us_ownership_snapshot}), patch.object(
             reconcile_us_snapshot, 'read_archive',
-            return_value=(self.archive_pins, states, metadata, [], census, signatures),
+            return_value=(self.archive_pins, states, metadata, chains, census, signatures),
         ) as read:
-            result = audit_retained('fund', self.root, source, output, prior, prior_pin, target, target_pin, pin)
+            result = audit_retained('fund', self.root, source, output, prior, prior_pin, target, target_pin, pin,
+                                    batch=(ledger, ledger_pin, evidence))
         read.assert_called_once_with(self.root, 'fund', date(2026, 9, 30), date(2027, 1, 1))
         self.assertEqual(result['review_rows'], 4)
         self.assertEqual(result['excluded_rows'], 8)
         self.assertFalse(result['production_approved'])
         self.assertEqual(result['review_inputs']['retained_parent']['input_generation'], generation)
         self.assertEqual(result['review_inputs']['retained_parent']['target_manifest_sha256'], target_pin)
+        self.assertEqual(result['review_inputs']['batch_scope']['accessions'], {self.allowed: 4})
         self.assertEqual(old_audit.read_text(), 'prior evidence only')
         self.assertEqual(index_us_ownership_snapshot.digest(source / 'fund.sqlite'), pin)
         with sqlite3.connect(output / 'review.sqlite') as child:
