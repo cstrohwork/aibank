@@ -3,11 +3,15 @@
 import argparse
 import collections
 import datetime as dt
+import gzip
 import hashlib
 import json
 import pathlib
 import re
 import shutil
+import zlib
+
+from ownership_fund_lei import LEI_IDENTITY_BASES, cik_fund_id, lei_fund_id
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 IDENTITY_COLLECTIONS = ('entities', 'securities', 'security_issuer_observations',
@@ -21,8 +25,8 @@ def cik_id(value):
 
 
 def cusip_valid(value):
-    """Validate standard CUSIP structure and check digit, including special symbols."""
-    if not re.fullmatch(r'[0-9A-Z*@#]{8}[0-9]', value):
+    """Validate a usable CUSIP and its check digit, including special symbols."""
+    if value == '000000000' or not re.fullmatch(r'[0-9A-Z*@#]{8}[0-9]', value):
         return False
     total = 0
     for i, char in enumerate(value[:8]):
@@ -34,6 +38,82 @@ def cusip_valid(value):
 
 def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
+
+
+def ordered_filing_dates(report_date, filing_date):
+    dates = (report_date, filing_date)
+    if not all(isinstance(day, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day) for day in dates):
+        return False
+    try:
+        report, filing = (dt.date.fromisoformat(day) for day in dates)
+    except ValueError:
+        return False
+    return report <= filing
+
+
+def filing_matches_registrant(document, registrant):
+    identity_cik = document.get('identity_registrant_cik')
+    return cik_id(document.get('registrant_cik')) == registrant and (
+        cik_id(identity_cik) == registrant
+        or (identity_cik is None and document.get('identity_basis') == 'sec_series_id')
+    )
+
+
+def retained_fund_observation(row, document, registrant, data_root):
+    """Resolve a fund observation against its accession-scoped normalized filing."""
+    accession = row.get('accession')
+    if not registrant or not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession):
+        return None
+    if not ordered_filing_dates(row.get('report_date'), row.get('filing_date')):
+        return None
+    cik = registrant[4:]
+    directory = f'https://www.sec.gov/Archives/edgar/data/{int(cik)}'
+    compact = accession.replace('-', '')
+    locators = (f'{directory}/{accession}.txt', f'{directory}/{compact}/primary_doc.xml')
+    claim_fields = ('accession', 'fund_id', 'identity_basis', 'series_id', 'filing_date', 'report_date')
+    if not (
+        row.get('source') in locators
+        and document.get('source') in locators
+        and filing_matches_registrant(document, registrant)
+        and all(document.get(field) == row.get(field) for field in claim_fields)
+    ):
+        return None
+    archive = data_root / 'history/normalized/funds' / f'{accession}.json.gz'
+    try:
+        with gzip.open(archive, 'rt', encoding='utf-8') as retained:
+            reference = json.load(retained)
+    except (OSError, EOFError, ValueError, zlib.error):
+        return None
+    if not (
+        isinstance(reference, dict)
+        and reference.get('source') in locators
+        and reference.get('form') in ('NPORT-P', 'NPORT-P/A')
+        and document.get('form') in (None, reference.get('form'))
+        and filing_matches_registrant(reference, registrant)
+        and all(reference.get(field) == document.get(field) for field in claim_fields + (
+            'series_name_reported', 'series_lei_reported', 'registrant_lei', 'fund_name', 'registrant_name',
+        ))
+    ):
+        return None
+    if reference.get('identity_basis') == 'explicit_not_applicable_series' and not (
+        reference.get('source') == document.get('source') == row.get('source')
+        and reference.get('form') == document.get('form')
+    ):
+        return None
+    return reference
+
+
+def observed_fund_id(reference, registrant):
+    """Interpret only identities corroborated by the retained filing."""
+    basis = reference.get('identity_basis')
+    key = reference.get('fund_id')
+    series = reference.get('series_id')
+    if basis == 'sec_series_id' and series == key and isinstance(series, str):
+        if series != 'S000000000' and re.fullmatch(r'S[0-9]{9}', series):
+            return 'series:' + series
+    if basis in LEI_IDENTITY_BASES:
+        return lei_fund_id(reference, registrant)
+    return cik_fund_id(reference, registrant)
 
 
 def build(data_root):
@@ -57,7 +137,8 @@ def build(data_root):
     def security(value, name, date, source, ticker=None, isin=None, share_class=None):
         value = str(value or '').strip().upper()
         if not cusip_valid(value):
-            quarantine[('invalid_or_missing_cusip', value, str(source or ''))] += 1
+            reason = 'placeholder_cusip' if value == '000000000' else 'invalid_or_missing_cusip'
+            quarantine[(reason, value, str(source or ''))] += 1
             return None
         sid='cusip:'+value
         s=securities.setdefault(sid, {'id':sid,'cusip':value,'names':set(),'tickers':set(),'isins':set(),'share_classes':set(),'observed_report_dates':set(),'source_types':set()})
@@ -90,36 +171,32 @@ def build(data_root):
         for row in index.get(key,[]):
             date=row.get('report_date'); source=row.get('source') or folder+'/'+str(row.get('file',''))
             eid=cik_id(row.get('manager_cik') if folder=='13f' else row.get('registrant_cik'))
-            entity(eid,'13f_manager' if folder=='13f' else 'fund_registrant',row.get('manager_name') if folder=='13f' else row.get('registrant_name'),date,source)
-            if folder=='funds':
-                series=row.get('series_id')
-                if series and re.fullmatch(r'S\d{9}',series): fid='series:'+series
-                elif (re.fullmatch(r'LEI[A-Z0-9]{20}',str(row.get('fund_id') or ''))
-                      and row.get('identity_basis')=='sec_series_lei_without_series_id'
-                      and eid):
-                    fid='fund:lei:'+row['fund_id'][3:]
-                elif (row.get('fund_id')=='CIK'+str(row.get('registrant_cik'))
-                      and row.get('identity_basis') in {
-                          'matching_registrant_series_lei_and_name',
-                          'matching_registrant_series_lei',
-                          'matching_registrant_series_name_series_lei_not_applicable',
-                          'matching_registrant_series_name_zero_placeholder_series_lei',
-                          'explicit_none_series_zero_lei',
-                      } and eid):
-                    fid='fund:registrant:'+eid[4:]
-                else:
-                    fid=None
-                    quarantine[('unverified_fund_identity',str(row.get('fund_id')),source)]+=1
-                if fid:
-                    entity(fid,'fund',row.get('fund_name'),date,source)
-                    if eid: relation(fid,eid,'registered_under',date,source)
             filename=row.get('file')
             path=data_root/folder/filename if filename else None
-            if not path or not path.is_file():
+            cached=path is not None and path.is_file()
+            document=read(path,{}) if cached else {}
+            if folder == '13f':
+                entity(eid, '13f_manager', row.get('manager_name'), date, source)
+            else:
+                reference = retained_fund_observation(row, document, eid, data_root)
+                fid = observed_fund_id(reference, eid) if reference is not None else None
+                if fid:
+                    entity(eid, 'fund_registrant', reference.get('registrant_name'), date, source)
+                    entity(fid, 'fund', reference.get('fund_name'), date, source)
+                    relation(fid, eid, 'registered_under', date, source)
+                else:
+                    quarantine[('unverified_fund_identity', str(row.get('fund_id')), source)] += 1
+            if not cached:
                 missing_files.append(str(path) if path else source)
                 continue
-            # Cache contains normalized SEC observations; never fuzzy-link names.
-            document=read(path,{})
+            if folder == 'funds':
+                if reference is None:
+                    if document.get('holdings'):
+                        quarantine[('unverified_fund_security_observation', str(row.get('accession')), source)] += 1
+                    continue
+                document = reference
+                date = reference['report_date']
+            # Never fuzzy-link names. Fund aliases, classes and dates come from the retained filing.
             for h in document.get('holdings',[]):
                 security(h.get('cusip'),h.get('issuer'),date,folder,isin=h.get('isin'),share_class=h.get('class'))
 
