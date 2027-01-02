@@ -108,7 +108,25 @@ def firm_role_holds(root, current, archive_pins):
     return accessions & current.keys(), pin
 
 
-def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows):
+def hold_dependent_additions(chains, current, states, reasons):
+    """An incomplete effective chain cannot support a later additive filing."""
+    for chain in chains:
+        complete = False
+        for accession, _day, _stamp, kind in sorted(
+            chain, key=lambda item: (item[1], item[2] if item[2] is not None else -1, item[0])
+        ):
+            present = accession in current and accession not in reasons and states.get(accession) == 'effective'
+            if kind in ('original', 'replace'):
+                complete = present
+            elif kind == 'add':
+                if not complete and accession in current and states.get(accession) == 'effective':
+                    reasons[accession].add('incomplete_additive_baseline')
+                complete = complete and present
+            else:
+                complete = False
+
+
+def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains):
     reasons = defaultdict(set)
     for accession in roles:
         reasons[accession].add('manager_role')
@@ -125,12 +143,15 @@ def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows):
         'prior_whole_only_rows': sum(current[a][3] for a in prior),
         'ledger_whole_only_rows': sum(current[a][3] for a in ledger_only),
         'prior_ledger_overlap_rows': sum(current[a][3] for a in overlap),
-        'eagle_whole_overlap_rows': eagle_rows if EAGLE_ACCESSION in reasons or EAGLE_ACCESSION in quarantine else 0,
     }
-    counts['eagle_only_rows'] = eagle_rows - counts['eagle_whole_overlap_rows']
-    counts['total_disjoint_rows'] = sum(counts.values()) - counts['eagle_whole_overlap_rows']
     for accession, reason in quarantine.items():
         reasons[accession].add(reason)
+    held_before_chains = set(reasons)
+    hold_dependent_additions(chains, current, states, reasons)
+    counts['dependency_only_rows'] = sum(current[a][3] for a in reasons.keys() - held_before_chains)
+    counts['eagle_whole_overlap_rows'] = eagle_rows if EAGLE_ACCESSION in reasons else 0
+    counts['eagle_only_rows'] = eagle_rows - counts['eagle_whole_overlap_rows']
+    counts['total_disjoint_rows'] = sum(counts.values()) - counts['eagle_whole_overlap_rows']
     return reasons, counts
 
 
@@ -183,7 +204,7 @@ def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows
 
 
 def stage(db, folder, root, lane, current, states, metadata, result, *,
-          candidate_pin, archive_pins, quarantine=None):
+          candidate_pin, archive_pins, chains, quarantine=None):
     source = Path(db.execute("SELECT file FROM pragma_database_list WHERE name='main'").fetchone()[0])
     source_uri = source.resolve().as_uri() + '?mode=ro'
     out = folder / 'review.sqlite'
@@ -192,14 +213,14 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
     roles, role_pin = firm_role_holds(root, current, archive_pins) if lane == 'firm' else (set(), None)
     eagle_rows = len(EAGLE_ORDINALS) if lane == 'fund' else 0
     quarantine = quarantine or {}
-    reasons, counts = exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows)
+    reasons, counts = exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains)
     binding = {
         'schema_version': 1,
         'generation': db.execute('SELECT domain,tag,period,source_sha256 FROM generation').fetchone(),
         'candidate_sha256': candidate_pin,
         'role_sha256': role_pin,
         'archive_inventory_sha256': content_id(archive_pins),
-        'revision_sha256': content_id([states, metadata]),
+        'revision_sha256': content_id([states, metadata, sorted(sorted(chain) for chain in chains)]),
         'quarantine': result.get('quarantine'),
         'eagle_ordinals': [EAGLE_ACCESSION, EAGLE_ORDINALS] if eagle_rows else None,
     }
@@ -347,7 +368,7 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
             'published_rows': sum(current[accession][3] for accession in quarantine),
         }
     stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
-          archive_pins=archive_pins, quarantine=quarantine)
+          archive_pins=archive_pins, chains=list(chains.values()), quarantine=quarantine)
     print(json.dumps(result,sort_keys=True),flush=True)
     (folder/'audit.json').write_text(json.dumps(result,sort_keys=True)+'\n')
     db.close()
