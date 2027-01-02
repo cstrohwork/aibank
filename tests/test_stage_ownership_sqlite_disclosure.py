@@ -1,0 +1,176 @@
+from contextlib import closing
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from read_ownership_sqlite import SQLiteOwnership, read_sqlite_page
+from stage_ownership_sqlite_disclosure import row_digest, stage_disclosure
+from switch_ownership_checkpoint import switch_checkpoint
+
+
+class SQLiteDisclosureStageTests(TestCase):
+    accession = "0000000799-26-000789"
+    period = "2026-09-30"
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.archive = self.root / "archive"
+        self.archive.mkdir()
+        self.evidence = self.root / "disclosure.json"
+        self.review = self.root / "independent-review.json"
+        self.review.write_text('{"review":"test receipt"}')
+        self.target = self.root / "reviewed-disclosure.sqlite"
+
+    def fixture(self, domain):
+        reporter = "series:S000000123" if domain == "fund" else "cik:0000000123"
+        review_id = domain + "-review-" + "a" * 64
+        source = self.root / (domain + ".sqlite")
+        url = f"https://www.sec.gov/Archives/edgar/data/123/{self.accession}.txt"
+        rows = [
+            ("cusip:49271V100", "Issuer", reporter, "Reporter", "15.000", "100.25",
+             self.accession, ordinal, "2026-10-29", url, self.period)
+            for ordinal in (1, 2)
+        ]
+        with closing(sqlite3.connect(source)) as db, db:
+            db.executescript("""
+                CREATE TABLE generation(domain TEXT, tag TEXT, period TEXT, source_sha256 TEXT, review_id TEXT);
+                CREATE TABLE positions(security_id TEXT, issuer_name TEXT, reporter_id TEXT, reporter_name TEXT,
+                    shares TEXT, value_usd TEXT, accession TEXT, source_row INTEGER,
+                    filing_date TEXT, source_url TEXT, report_period TEXT);
+                CREATE UNIQUE INDEX source_key ON positions(accession,source_row);
+                CREATE INDEX by_security ON positions(security_id,reporter_id,accession,source_row);
+                CREATE INDEX by_reporter ON positions(reporter_id,security_id,accession,source_row);
+            """)
+            db.execute("INSERT INTO generation VALUES(?,?,?,?,?)", (domain, "market", self.period, "b"*64, review_id))
+            db.executemany("INSERT INTO positions VALUES(?,?,?,?,?,?,?,?,?,?,?)", rows)
+        pin = sha256(source.read_bytes()).hexdigest()
+        holding = {"cusip": "49271V100", "issuer": "Issuer"}
+        if domain == "fund":
+            holding.update(balance="15.00", reported_value_usd="100.250", currency_code="CAD")
+        else:
+            holding.update(shares="15.00", value_usd="100.250")
+        document = {
+            "accession": self.accession, "report_date": self.period, "source": url,
+            "form": "NPORT-P" if domain == "fund" else "13F-HR",
+            "holdings": [holding, holding], "accepted_at": None,
+        }
+        if domain == "fund":
+            document.update(registrant_cik="0000000123", series_id="S000000123", fund_id="S000000123",
+                            identity_basis="sec_series_id")
+        else:
+            document["manager_cik"] = "0000000123"
+        raw = gzip.compress(json.dumps(document).encode(), mtime=0)
+        (self.archive / (self.accession + ".json.gz")).write_bytes(raw)
+        record = {"accession": self.accession, "source_row": 1, "position_sha256": row_digest(rows[0]),
+                  "normalized_archive_sha256": sha256(raw).hexdigest(), "raw_filing_sha256": "c"*64,
+                  "first_public_filed_on": "2026-10-30", "latest_public_update_on": "2026-11-01",
+                  "sec_accepted_at": "2026-10-28T20:24:20-04:00"}
+        if domain == "fund":
+            record["native_currency"] = "CAD"
+        ledger = {"schema_version": 1, "domain": domain, "source_sha256": pin, "source_review_id": review_id,
+                  "review_evidence_sha256": sha256(self.review.read_bytes()).hexdigest(),
+                  "as_of": "2026-11-02", "rows": [record]}
+        return source, pin, ledger, reporter
+
+    def stage(self, source, pin, ledger, domain):
+        data = json.dumps(ledger).encode()
+        self.evidence.write_bytes(data)
+        return stage_disclosure(source, self.target, self.archive, self.evidence,
+                                sha256(data).hexdigest(), self.review, domain, pin)
+
+    def test_fund_disclosure_is_an_immutable_successor_with_real_reader_inverse(self):
+        source, pin, ledger, reporter = self.fixture("fund")
+        result = self.stage(source, pin, ledger, "fund")
+        self.assertEqual(result["positions"], 2)
+        self.assertEqual(result["disclosure_rows"], 1)
+        self.assertEqual(self.target.stat().st_nlink, 1)
+        self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
+        self.assertNotEqual(result["generation"], ledger["source_review_id"])
+        active = self.root / "active"
+        active.symlink_to(source)
+        reader = SQLiteOwnership(active, "fund", {pin, result["sha256"]})
+        self.assertEqual(reader.readiness()[2], 2)
+        switch_checkpoint(active, self.target, pin, result["sha256"], sqlite_domain="fund")
+        self.assertEqual(reader.readiness(), (result["sha256"], ("fund", result["generation"], self.period), 2))
+        with reader.open() as (db, digest, _):
+            issuer, cursor = read_sqlite_page(db, "fund", ("security_id", "cusip:49271V100"), self.period, 10, digest)
+            positions, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
+        self.assertEqual(issuer, positions)
+        self.assertIsNone(cursor)
+        self.assertEqual((positions[0]["native_currency"], positions[0]["sec_accepted_at"]), ("CAD", "2026-10-29T00:24:20Z"))
+        self.assertEqual(positions[0]["filing_date"], "2026-10-29")
+        self.assertEqual(positions[0]["position_first_public_filed_on"], "2026-10-30")
+        self.assertIsNone(positions[1]["position_latest_public_update_on"])
+        self.assertIsNone(positions[1]["native_currency"])
+        switch_checkpoint(active, source, result["sha256"], pin, sqlite_domain="fund")
+        self.assertEqual(reader.readiness()[0], pin)
+        with reader.open() as (db, digest, _):
+            inverse, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
+        self.assertTrue(all(row["position_first_public_filed_on"] is None for row in inverse))
+
+    def test_fund_disclosure_runs_without_site_packages(self):
+        run = subprocess.run(
+            [sys.executable, "-E", "-S", "-m", "unittest",
+             "test_stage_ownership_sqlite_disclosure.SQLiteDisclosureStageTests."
+             "test_fund_disclosure_is_an_immutable_successor_with_real_reader_inverse"],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_stale_or_conflicting_evidence_leaves_no_successor(self):
+        source, pin, ledger, _ = self.fixture("fund")
+        entry, = ledger["rows"]
+        cases = (
+            (dict(ledger, domain="firm"), "different domain"),
+            (dict(ledger, source_sha256="e"*64), "different domain"),
+            (dict(ledger, review_evidence_sha256="e"*64), "review receipt differs"),
+            (dict(ledger, source_review_id="fund-review-" + "e"*64), "reviewed generation"),
+            (dict(ledger, rows=[dict(entry, source_row=2)]), "retained physical source row"),
+            (dict(ledger, rows=[dict(entry, normalized_archive_sha256="e"*64)]), "retained physical source row"),
+            (dict(ledger, rows=[dict(entry, latest_public_update_on="2026-10-29")]), "chronology"),
+            (dict(ledger, rows=[dict(entry, sec_accepted_at="2026-10-29T00:24:20")]), "explicit time zone"),
+            (dict(ledger, rows=[dict(entry, native_currency="USD")]), "native currency"),
+            (dict(ledger, rows=[entry, entry]), "repeated position"),
+        )
+        for evidence, reason in cases:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.stage(source, pin, evidence, "fund")
+            self.assertFalse(self.target.exists())
+        self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
+
+    def test_firm_has_separate_domain_and_does_not_accept_fund_currency(self):
+        source, pin, ledger, _ = self.fixture("firm")
+        entry, = ledger["rows"]
+        with self.assertRaisesRegex(ValueError, "native currency"):
+            self.stage(source, pin, dict(ledger, rows=[dict(entry, native_currency="CAD")]), "firm")
+        self.assertFalse(self.target.exists())
+        result = self.stage(source, pin, ledger, "firm")
+        self.assertEqual(result["domain"], "firm")
+        self.assertEqual(result["disclosure_rows"], 1)
+
+
+    def test_wrong_legal_reporter_fails_even_with_recomputed_physical_pins(self):
+        for domain, wrong in (("fund", "series:S000000799"), ("firm", "cik:0000000799")):
+            with self.subTest(domain=domain):
+                source, _, ledger, _ = self.fixture(domain)
+                with closing(sqlite3.connect(source)) as db, db:
+                    db.execute("UPDATE positions SET reporter_id=?", (wrong,))
+                    wrong_row = db.execute("SELECT * FROM positions WHERE source_row=1").fetchone()
+                pin = sha256(source.read_bytes()).hexdigest()
+                ledger["source_sha256"] = pin
+                ledger["rows"][0]["position_sha256"] = row_digest(wrong_row)
+                with self.assertRaisesRegex(ValueError, "legal reporter"):
+                    self.stage(source, pin, ledger, domain)
+                self.assertFalse(self.target.exists())
