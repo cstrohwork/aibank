@@ -128,10 +128,12 @@ FILED AS OF DATE: 20261029
 """.encode()
         member.write_bytes(gzip.compress(raw, mtime=0))
         first, = ledger["rows"]
-        first["raw_filing_sha256"] = sha256(raw).hexdigest()
+        first.update(raw_filing_sha256=sha256(raw).hexdigest(),
+                     first_public_filed_on="2026-10-16", latest_public_update_on="2026-10-16")
         with closing(sqlite3.connect(source)) as db:
             row = db.execute("SELECT * FROM positions WHERE source_row=2").fetchone()
-        ledger["rows"].append(dict(first, source_row=2, position_sha256=row_digest(row)))
+        ledger["rows"].append(dict(first, source_row=2, position_sha256=row_digest(row),
+                                   first_public_filed_on="2026-10-29", latest_public_update_on="2026-10-29"))
         return source, pin, ledger, root, member, raw
 
     def test_cached_sec_verification_matches_both_domains_and_every_retained_clock(self):
@@ -141,11 +143,16 @@ FILED AS OF DATE: 20261029
                 source, pin, ledger, root, _, _ = self.raw_fixture(domain)
                 result = self.stage(source, pin, ledger, domain, raw_archive_root=root)
                 self.assertTrue(result["raw_archive_verified"])
+                self.assertFalse(result["position_lineage_verified"])
                 self.assertEqual((result["positions"], result["disclosure_rows"]), (2, 2))
                 with closing(sqlite3.connect(self.target)) as db:
                     rows = db.execute("""SELECT first_public_filed_on, latest_public_update_on, sec_accepted_at
                                          FROM position_disclosure ORDER BY source_row""").fetchall()
-                self.assertEqual(rows, [("2026-10-30", "2026-11-01", "2026-10-29T00:24:20Z")] * 2)
+                    proof = db.execute("""SELECT raw_archive_verified, position_lineage_verified
+                                          FROM disclosure_stage""").fetchone()
+                self.assertEqual(proof, (1, 0))
+                self.assertEqual(rows, [("2026-10-16", "2026-10-16", "2026-10-29T00:24:20Z"),
+                                        ("2026-10-29", "2026-10-29", "2026-10-29T00:24:20Z")])
                 self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
 
     def test_cached_sec_verification_requires_every_row_and_all_disclosure_clocks(self):
@@ -154,6 +161,9 @@ FILED AS OF DATE: 20261029
         cases = (
             ([first], "every retained position"),
             ([first, dict(second, latest_public_update_on=None)], "complete disclosure clocks"),
+            ([first, dict(second, latest_public_update_on="2026-11-01")], "later than its effective SEC filing"),
+            ([first, dict(second, first_public_filed_on="2026-10-30", latest_public_update_on="2026-10-30")],
+             "later than its effective SEC filing"),
             ([first, dict(second, sec_accepted_at="2026-10-28T20:25:20-04:00")], "differs from the SEC submission"),
             ([dict(first, raw_filing_sha256="0" * 64), second], "raw submission checksum differs"),
         )
