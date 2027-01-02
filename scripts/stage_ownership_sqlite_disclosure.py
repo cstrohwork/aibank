@@ -21,7 +21,8 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from read_ownership_sqlite import ACCESSION, REPORTERS
+from build_identity_master import cik_id
+from read_ownership_sqlite import ACCESSION
 from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
 
 
@@ -80,6 +81,8 @@ def read_ledger(path, pin, review_path):
 
 
 def checked_rows(db, archive, domain, records, cutoff):
+    from ownership_store import fund_identity
+
     expected_forms = FORMS[domain]
     for accession, items in groupby(sorted(records), key=lambda key: key[0]):
         packed = (archive / (accession + ".json.gz")).read_bytes()
@@ -87,6 +90,10 @@ def checked_rows(db, archive, domain, records, cutoff):
         doc = json.loads(gzip.decompress(packed))
         if doc["accession"] != accession or doc["form"] not in expected_forms:
             raise ValueError("normalized disclosure evidence has a different accession or domain")
+        legal_cik = cik_id(doc.get("manager_cik" if domain == "firm" else "registrant_cik"))
+        if not legal_cik:
+            raise ValueError("normalized disclosure source has no valid legal reporting CIK")
+        reporter = legal_cik if domain == "firm" else fund_identity(doc, legal_cik)
         portfolio = iso_day(doc["report_date"])
         raw_pin = None
         filing_acceptance = None
@@ -100,13 +107,15 @@ def checked_rows(db, archive, domain, records, cutoff):
                     or row[-1] != doc["report_date"] or archive_pin != entry["normalized_archive_sha256"]
                     or ordinal > len(doc["holdings"])):
                 raise ValueError("disclosure does not bind a retained physical source row")
+            if row[2] != reporter or row[9] != doc["source"]:
+                raise ValueError("normalized legal reporter or source locator differs from the physical position")
             holding = doc["holdings"][ordinal - 1]
             value = holding.get("value_usd" if domain == "firm" else "reported_value_usd")
             if value is None and domain == "firm" and doc.get("legacy_value_thousands_field_contains") == "USD":
                 value = holding.get("value_thousands")
             quantity = holding.get("shares" if domain == "firm" else "balance")
             if (row[0] != "cusip:" + str(holding.get("cusip") or "").strip().upper()
-                    or row[1] != holding.get("issuer") or not re.fullmatch(REPORTERS[domain], row[2])
+                    or row[1] != holding.get("issuer")
                     or Decimal(row[4]) != Decimal(str(quantity)) or Decimal(row[5]) != Decimal(str(value))):
                 raise ValueError("normalized disclosure position differs from its physical source tuple")
             if raw_pin is not None and raw_pin != entry["raw_filing_sha256"]:

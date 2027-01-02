@@ -15,7 +15,7 @@ from switch_ownership_checkpoint import switch_checkpoint
 
 
 class SQLiteDisclosureStageTests(TestCase):
-    accession = "0000000123-26-000789"
+    accession = "0000000799-26-000789"
     period = "2026-09-30"
 
     def setUp(self):
@@ -33,9 +33,10 @@ class SQLiteDisclosureStageTests(TestCase):
         reporter = "series:S000000123" if domain == "fund" else "cik:0000000123"
         review_id = domain + "-review-" + "a" * 64
         source = self.root / (domain + ".sqlite")
+        url = f"https://www.sec.gov/Archives/edgar/data/123/{self.accession}.txt"
         rows = [
             ("cusip:49271V100", "Issuer", reporter, "Reporter", "15.000", "100.25",
-             self.accession, ordinal, "2026-10-29", "https://www.sec.gov/filing", self.period)
+             self.accession, ordinal, "2026-10-29", url, self.period)
             for ordinal in (1, 2)
         ]
         with closing(sqlite3.connect(source)) as db, db:
@@ -56,11 +57,17 @@ class SQLiteDisclosureStageTests(TestCase):
             holding.update(balance="15.00", reported_value_usd="100.250", currency_code="CAD")
         else:
             holding.update(shares="15.00", value_usd="100.250")
-        raw = gzip.compress(json.dumps({
-            "accession": self.accession, "report_date": self.period,
+        document = {
+            "accession": self.accession, "report_date": self.period, "source": url,
             "form": "NPORT-P" if domain == "fund" else "13F-HR",
             "holdings": [holding, holding], "accepted_at": None,
-        }).encode(), mtime=0)
+        }
+        if domain == "fund":
+            document.update(registrant_cik="0000000123", series_id="S000000123", fund_id="S000000123",
+                            identity_basis="sec_series_id")
+        else:
+            document["manager_cik"] = "0000000123"
+        raw = gzip.compress(json.dumps(document).encode(), mtime=0)
         (self.archive / (self.accession + ".json.gz")).write_bytes(raw)
         record = {"accession": self.accession, "source_row": 1, "position_sha256": row_digest(rows[0]),
                   "normalized_archive_sha256": sha256(raw).hexdigest(), "raw_filing_sha256": "c"*64,
@@ -139,3 +146,18 @@ class SQLiteDisclosureStageTests(TestCase):
         result = self.stage(source, pin, ledger, "firm")
         self.assertEqual(result["domain"], "firm")
         self.assertEqual(result["disclosure_rows"], 1)
+
+
+    def test_wrong_legal_reporter_fails_even_with_recomputed_physical_pins(self):
+        for domain, wrong in (("fund", "series:S000000799"), ("firm", "cik:0000000799")):
+            with self.subTest(domain=domain):
+                source, _, ledger, _ = self.fixture(domain)
+                with closing(sqlite3.connect(source)) as db, db:
+                    db.execute("UPDATE positions SET reporter_id=?", (wrong,))
+                    wrong_row = db.execute("SELECT * FROM positions WHERE source_row=1").fetchone()
+                pin = sha256(source.read_bytes()).hexdigest()
+                ledger["source_sha256"] = pin
+                ledger["rows"][0]["position_sha256"] = row_digest(wrong_row)
+                with self.assertRaisesRegex(ValueError, "legal reporter"):
+                    self.stage(source, pin, ledger, domain)
+                self.assertFalse(self.target.exists())
