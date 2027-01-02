@@ -31,5 +31,46 @@ class SecWorkflowBudgetTests(unittest.TestCase):
         self.assertIn("sec-worker-recovery.yml/dispatches", text)
 
 
+    def test_failed_acquisition_retains_raw_but_defers_derived_rebuild(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        conditions = dict(re.findall(r"(?m)^\s*id: (\w+)\n\s*if: (.+)$", text))
+        self.assertEqual(conditions["release"], "always() && steps.archive.outcome != 'skipped'")
+        self.assertEqual(conditions["evidence"], "always() && steps.archive.outcome != 'skipped' && steps.release.outcome == 'success'")
+        self.assertEqual(conditions["rebuild"], "always() && steps.archive.outcome == 'success' && steps.release.outcome == 'success' && steps.evidence.outcome == 'success'")
+        self.assertEqual(conditions["persist"], "always() && steps.rebuild.outcome == 'success'")
+        self.assertRegex(text, r"(?m)^\s*- name: Retain a recoverable checkpoint before publication\n\s*if: always\(\) && steps.archive.outcome != 'skipped'$")
+        self.assertRegex(text, r"(?m)^\s*- name: Dispatch recovery after every run outcome\n\s*if: always\(\)$")
+        self.assertLess(text.index("id: evidence"), text.index("id: rebuild"))
+
+    def test_catalogue_is_committed_with_acquisition_before_derived_rebuild(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        evidence = text.split("id: evidence", 1)[1].split("id: rebuild", 1)[0]
+        stage = next(line.strip() for line in evidence.splitlines()
+                     if line.strip().startswith("git add "))
+        paths = set(stage.split()[2:])
+        self.assertEqual(paths, {
+            "CapitalSignal/data/history/archive_state.json.gz",
+            "CapitalSignal/data/history/status.json",
+            "CapitalSignal/data/history/normalized/",
+            "CapitalSignal/data/history/catalogue/",
+        })
+        self.assertLess(evidence.index(stage), evidence.index("git commit"))
+        self.assertLess(evidence.index("git commit"), evidence.index("git push"))
+
+    def test_checkpoint_artifact_retains_catalogue_before_release(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        checkpoint = text.split("- name: Retain a recoverable checkpoint before publication", 1)[1].split("- name: Publish new raw submission shards", 1)[0]
+        artifact_paths = checkpoint.split("path: |", 1)[1].split("retention-days:", 1)[0]
+        self.assertEqual(set(artifact_paths.split()), {
+            "CapitalSignal/data/history/archive_state.json.gz",
+            "CapitalSignal/data/history/status.json",
+            "CapitalSignal/data/history/raw/",
+            "CapitalSignal/data/history/normalized/",
+            "CapitalSignal/data/history/catalogue/",
+        })
+        self.assertLess(text.index("id: archive"), text.index("name: sec-history-checkpoint"))
+        self.assertLess(text.index("name: sec-history-checkpoint"), text.index("id: release"))
+
+
 if __name__ == "__main__":
     unittest.main()

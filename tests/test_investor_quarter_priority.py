@@ -82,3 +82,55 @@ class InvestorQuarterPriorityTests(unittest.TestCase):
             self.assertEqual(plan['active_target_report_date'], period)
             self.assertEqual(queue[0]['accession'], accession)
             state[accession] = {'status': 'archived'}
+
+    def test_year_end_voting_gaps_precede_discretionary_history(self):
+        rows = self.rows() + [
+            dict(accession='current-target', form='13F-HR', filing_date='2026-09-30'),
+            dict(accession='vote', form='N-PX', filing_date='2026-06-01'),
+            dict(accession='vote-amend', form='N-PX/A', filing_date='2026-06-02'),
+            dict(accession='prior-year-vote', form='N-PX', filing_date='2025-12-31')]
+        state = {key: {'status': 'archived'} for key in ('current', 'notice', 'june')}
+        available = [row for row in rows if row['accession'] not in state]
+        queue, plan = select_download_queue(rows, state, available, 3)
+        self.assertEqual([row['accession'] for row in queue],
+                         ['current-target', 'vote', 'vote-amend'])
+        self.assertEqual(plan['calendar_2026_npx_priority_queued'], 2)
+        # After the current target completes, the Q2 voting entries are also
+        # part of the ordinary active investor window; never queue them twice.
+        state['current-target'] = {'status': 'archived'}
+        available = [row for row in rows if row['accession'] not in state]
+        queue, plan = select_download_queue(rows, state, available, 10)
+        self.assertEqual([row['accession'] for row in queue],
+                         ['vote', 'vote-amend', 'old', 'other'])
+        self.assertEqual(plan['calendar_2026_npx_priority_queued'], 2)
+        self.assertEqual(len(queue), len({row['accession'] for row in queue}))
+        state['vote'] = {'status': 'archived'}
+        state['vote-amend'] = {'status': 'deferred'}
+        available = [row for row in rows if row['accession'] not in state]
+        queue, plan = select_download_queue(rows, state, available, 10)
+        self.assertEqual(plan['calendar_2026_npx_priority_queued'], 0)
+        self.assertNotIn('vote-amend', [row['accession'] for row in queue])
+
+    def test_voting_priority_never_bypasses_incomplete_current_investor(self):
+        rows = self.rows() + [
+            dict(accession='vote', form='N-PX', filing_date='2026-06-01')]
+        for status in ('failed', 'deferred'):
+            with self.subTest(status=status):
+                state = {'current': {'status': status}, 'notice': {'status': 'archived'}}
+                available = [row for row in rows if row['accession'] not in state]
+                queue, plan = select_download_queue(rows, state, available, 10)
+                self.assertNotIn('vote', [row['accession'] for row in queue])
+                self.assertEqual(plan['calendar_2026_npx_priority_queued'], 0)
+
+    def test_voting_priority_does_not_duplicate_due_failure_retry(self):
+        rows = self.rows() + [
+            dict(accession='vote-retry', form='N-PX/A', filing_date='2026-06-01'),
+            dict(accession='vote-fresh', form='N-PX', filing_date='2026-06-02')]
+        state = {key: {'status': 'archived'} for key in ('current', 'notice', 'june')}
+        state['vote-retry'] = {'status': 'failed', 'error': 'transient'}
+        available = [row for row in rows
+                     if state.get(row['accession'], {}).get('status') != 'archived']
+        queue, plan = select_download_queue(rows, state, available, 2)
+        self.assertEqual([row['accession'] for row in queue], ['vote-retry', 'vote-fresh'])
+        self.assertEqual(plan['failure_recovery_slots'], 1)
+        self.assertEqual(plan['calendar_2026_npx_priority_queued'], 1)

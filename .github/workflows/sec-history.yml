@@ -66,6 +66,7 @@ jobs:
             CapitalSignal/data/history/status.json
             CapitalSignal/data/history/raw/
             CapitalSignal/data/history/normalized/
+            CapitalSignal/data/history/catalogue/
           retention-days: 3
           compression-level: 0
           if-no-files-found: error
@@ -88,7 +89,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add CapitalSignal/data/history/archive_state.json.gz CapitalSignal/data/history/status.json CapitalSignal/data/history/normalized/
+          git add CapitalSignal/data/history/archive_state.json.gz CapitalSignal/data/history/status.json CapitalSignal/data/history/normalized/ CapitalSignal/data/history/catalogue/
           if ! git diff --cached --quiet; then
             git commit -m 'Checkpoint archived SEC filings before historical calculations'
             for attempt in 1 2 3; do
@@ -102,9 +103,12 @@ jobs:
               sleep $((attempt * 5))
             done
           fi
+      # A failed acquisition may still yield a verified partial raw checkpoint.
+      # Leave it durable and let the existing watchdog recover the source before
+      # spending the shared writer's remaining budget on the historical rebuild.
       - name: Rebuild period history and investor calculations
         id: rebuild
-        if: always() && steps.archive.outcome != 'skipped' && steps.release.outcome == 'success' && steps.evidence.outcome == 'success'
+        if: always() && steps.archive.outcome == 'success' && steps.release.outcome == 'success' && steps.evidence.outcome == 'success'
         run: |
           python scripts/rebuild_history.py
           python scripts/build_investor_profiles.py

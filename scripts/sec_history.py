@@ -11,6 +11,7 @@ import gzip
 import hashlib
 import io
 import http.client
+import html
 import tarfile
 import functools
 import json
@@ -296,13 +297,39 @@ def parse_current_feed(raw):
             found = re.search(r'Filed:\s*(\d{4}-\d{2}-\d{2})',
                               values.get('summary', ''), re.I)
             filed = found.group(1) if found else ''
+        filing_provenance = {}
+        if form in ('N-PX', 'N-PX/A'):
+            # The Atom update timestamp is not an independently established
+            # literal filing date. Preserve existing discovery fallback rather
+            # than dropping a valid source identity, and flag it provisional.
+            summaries = [' '.join(n.itertext()) for n in entry.iter()
+                         if n.tag.rsplit('}', 1)[-1].lower() == 'summary']
+            summary = re.sub(r'<[^>]{0,1024}>', ' ', html.unescape(' '.join(summaries)))
+            labels = re.findall(r'(?i)\bFiled\s*:', summary)
+            dates = re.findall(r'(?i)\bFiled\s*:\s*(\d{4}-\d{2}-\d{2})(?![\d-])', summary)
+            literal = None
+            if labels and len(labels) == len(dates) and len(set(dates)) == 1:
+                try:
+                    candidate = dt.date.fromisoformat(dates[0])
+                    if candidate.isoformat() == dates[0]:
+                        literal = dates[0]
+                except ValueError:
+                    pass
+            if literal is not None:
+                filed = literal
+            filing_provenance = {
+                'filing_date_source': 'atom_summary_filed' if literal else 'atom_fallback_unverified',
+                'filing_date_provisional': literal is None,
+                'atom_updated': values.get('updated') or None,
+            }
         if not filed or not form:
             continue
         rows.append({'cik': cik, 'name': values.get('title', ''),
             'form': form, 'filing_date': filed, 'accession': accession,
             'source': f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}.txt',
             'discovery_source': 'sec_latest_filings_atom',
-            'feed_observed_at': dt.datetime.now(dt.timezone.utc).isoformat()})
+            'feed_observed_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+            **filing_provenance})
     return rows
 
 
@@ -344,9 +371,82 @@ def current_feed_rows(start, known_accessions):
     return discovered
 
 
+def reconcile_npx_catalogue_quarters(history, rows, locations):
+    """Resolve duplicate N-PX identities only with unique, consistent master proof.
+
+    Persist original Atom evidence before cleanup. Never move archived originals.
+    Conflicting/unconfirmed duplicates stay on disk but are held from the queue.
+    """
+    rejected, failures, removals, receipts = set(), [], collections.defaultdict(set), {}
+    for accession, entries in locations.items():
+        if len(entries) < 2:
+            continue
+        masters = [(path, row) for path, row in entries
+                   if row.get('discovery_source') != 'sec_latest_filings_atom']
+        valid = False
+        if len(masters) == 1:
+            master_path, authority = masters[0]
+            try:
+                filed = dt.date.fromisoformat(authority['filing_date'])
+                key = f'{filed.year}Q{(filed.month - 1) // 3 + 1}.json.gz'
+                valid = (filed.isoformat() == authority['filing_date']
+                         and master_path.name == key
+                         and all(row.get('cik') == authority.get('cik')
+                                 and row.get('form') == authority.get('form')
+                                 and (row is authority or
+                                      (row.get('discovery_source') == 'sec_latest_filings_atom'
+                                       and (row.get('filing_date_provisional') is not False
+                                            or row.get('filing_date') == authority['filing_date'])))
+                                 for _, row in entries))
+            except (KeyError, TypeError, ValueError):
+                valid = False
+        if not valid:
+            rejected.update(id(row) for _, row in entries)
+            failures.append({'source': 'npx_adjacent_quarter_reconciliation',
+                'accession': accession, 'error': 'duplicate held: no unique consistent master proof',
+                'filing_dates': sorted({str(row.get('filing_date')) for _, row in entries})})
+            continue
+        evidence = [{'quarter_file': path.name, 'row': row} for path, row in entries]
+        evidence.sort(key=lambda item: (item['quarter_file'],
+                      json.dumps(item['row'], sort_keys=True, separators=(',', ':'))))
+        digest = hashlib.sha256(json.dumps(evidence, sort_keys=True,
+                     separators=(',', ':')).encode()).hexdigest()
+        receipts[digest] = {'accession': accession, 'master': authority, 'evidence': evidence}
+        for path, row in entries:
+            if row is not authority:
+                rejected.add(id(row))
+                removals[path].add(accession)
+    if receipts:
+        receipt_path = history / 'catalogue' / 'reconciliation' / 'npx-adjacent.json.gz'
+        try:
+            previous = load(receipt_path, {})
+            if not isinstance(previous, dict):
+                raise ValueError('invalid N-PX reconciliation receipt')
+            updated = dict(previous)
+            updated.update(receipts)
+            if updated != previous:
+                save(receipt_path, updated)
+            for path, accessions in sorted(removals.items()):
+                retained = load(path, [])
+                cleaned = [row for row in retained
+                           if not (row.get('accession') in accessions
+                                   and row.get('discovery_source') == 'sec_latest_filings_atom')]
+                if cleaned != retained:
+                    save(path, cleaned)
+        except Exception as exc:
+            # Unique master proof still prevents duplicate intake in this run.
+            # Retry unfinished cleanup on the next existing run.
+            failures.append({'source': 'npx_adjacent_quarter_reconciliation',
+                             'error': 'receipt/cleanup failed: ' + str(exc)})
+    if rejected:
+        rows = [row for row in rows if id(row) not in rejected]
+    return rows, failures
+
+
 def catalogue(root, start, today):
     history = root / 'history'
     rows, failures = [], []
+    quarter_sources = []
     for year, quarter in quarters(start, today):
         key = f'{year}Q{quarter}'
         path = history / 'catalogue' / (key + '.json.gz')
@@ -362,29 +462,83 @@ def catalogue(root, start, today):
                 entries = parse_master(fetch(url), start)
                 if not entries:
                     raise ValueError('Empty filing catalogue')
-                save(path, entries)
-                save(meta_path, {'source': url, 'fetched_date': today.isoformat(), 'filings': len(entries)})
+                # The nightly master index can lag the Atom feed. Keep previously
+                # observed feed-only accessions until the master confirms them;
+                # never retain missing old master-only rows as official membership.
+                # A master row wins on accession (including corrected metadata).
+                master_accessions = {entry['accession'] for entry in entries}
+                old_rows = load(path, [])
+                target_forms = ('N-PX', 'N-PX/A')
+                npx_candidates = {row['accession'] for row in entries + old_rows
+                    if row.get('form') in target_forms and row.get('accession')}
+                retained_feed, npx_atom_rows = {}, []
+                # N-PX master overlap must pass the same receipt/hold gate as
+                # cross-quarter overlap. Otherwise refresh discards the only
+                # conflicting literal Atom date or source identity before review.
+                for row in old_rows:
+                    accession = row.get('accession')
+                    if row.get('discovery_source') != 'sec_latest_filings_atom' or not accession:
+                        continue
+                    if accession in npx_candidates:
+                        npx_atom_rows.append(row)
+                    elif accession not in master_accessions:
+                        retained_feed[accession] = row
+                retained = list(retained_feed.values()) + npx_atom_rows
+                save(path, sorted(entries + retained,
+                    key=lambda row: (row['filing_date'], row['accession'])))
+                save(meta_path, {'source': url, 'fetched_date': today.isoformat(),
+                    'filings': len(entries),
+                    'retained_feed_only_at_master_refresh': len({r['accession'] for r in retained
+                        if r['accession'] not in master_accessions})})
             except Exception as exc:
                 failures.append({'quarter': key, 'error': str(exc)})
-        rows.extend(load(path, []))
+        quarter_rows = load(path, [])
+        rows.extend(quarter_rows)
+        quarter_sources.append((path, quarter_rows))
+    # Include observations with a different form when any observation of the
+    # same accession is N-PX; a form mismatch must not disappear before the gate.
+    npx_accessions = {row['accession'] for row in rows if row.get('form') in ('N-PX', 'N-PX/A')}
+    npx_locations = collections.defaultdict(list)
+    for path, quarter_rows in quarter_sources:
+        for row in quarter_rows:
+            if row['accession'] in npx_accessions:
+                npx_locations[row['accession']].append((path, row))
     # The quarterly index is updated nightly. Poll SEC's current-filings feed on
     # every worker run so same-day accepted filings are not held until tomorrow.
     known_accessions = {row['accession'] for row in rows}
+    rows, reconciliation_failures = reconcile_npx_catalogue_quarters(history, rows, npx_locations)
+    failures.extend(reconciliation_failures)
     global LIVE_FEED_STATUS
     LIVE_FEED_STATUS = {'status': 'checking', 'new_accessions': 0}
     try:
         live_rows = current_feed_rows(start, known_accessions)
         LIVE_FEED_STATUS = {'status': 'ok', 'new_accessions': len(live_rows)}
-        current_key = f'{today.year}Q{(today.month - 1) // 3 + 1}'
-        current_path = history / 'catalogue' / (current_key + '.json.gz')
-        current_rows = load(current_path, [])
-        merged = {row['accession']: row for row in current_rows}
+        # Preserve literal SEC filing dates across processing-day quarter boundaries.
+        live_by_quarter = collections.defaultdict(list)
         for row in live_rows:
-            merged[row['accession']] = row
-        if live_rows:
-            save(current_path, sorted(merged.values(),
+            filed = dt.date.fromisoformat(row['filing_date'])
+            if filed.isoformat() != row['filing_date']:
+                raise ValueError('Noncanonical live filing date')
+            key = f'{filed.year}Q{(filed.month - 1) // 3 + 1}'
+            live_by_quarter[key].append(row)
+        # The feed contract returns only previously unseen accessions. Reject
+        # a violation before writing any quarter; it must not clear a hold.
+        new_accessions = [row['accession'] for row in live_rows]
+        if (len(set(new_accessions)) != len(new_accessions)
+                or known_accessions.intersection(new_accessions)):
+            raise ValueError('Unexpected duplicate live filing accession')
+        # Preserve every retained observation, including held same-quarter
+        # N-PX master/Atom conflicts. Keying old rows by accession here would
+        # discard evidence and let a later run admit an unresolved identity.
+        for key, additions in sorted(live_by_quarter.items()):
+            quarter_path = history / 'catalogue' / (key + '.json.gz')
+            retained = load(quarter_path, [])
+            if {row['accession'] for row in retained}.intersection(
+                    row['accession'] for row in additions):
+                raise ValueError('Live filing overlaps retained quarter')
+            save(quarter_path, sorted(retained + additions,
                 key=lambda row: (row['filing_date'], row['accession'])))
-            rows = [row for row in rows if row['accession'] not in {x['accession'] for x in live_rows}]
+        if live_rows:
             rows.extend(live_rows)
         print(json.dumps({'event': 'sec_latest_filings_feed',
             'new_accessions': len(live_rows),
@@ -689,8 +843,33 @@ def select_download_queue(rows, state, available, limit):
                    if row['filing_date'] < current_quarter_start
                    and row['form'] not in INVESTOR_FORMS
                    and row['accession'] not in recovery_accessions]
+    # Calendar-2026 N-PX is a year-end release dependency, not discretionary
+    # historical backfill. Preserve current-quarter investor completeness and
+    # any eligible rows in the current target window before promoting voting.
+    current_target = priority if active == periods[0] else []
+    older_priority = priority if active != periods[0] else []
+    current_target_ids = {row['accession'] for row in current_target}
+    current_investor_pending = any(
+        row['form'] in INVESTOR_FORMS
+        and row['filing_date'] >= current_quarter_start
+        and state.get(row['accession'], {}).get('status') != 'archived'
+        for row in rows)
+    voting_priority = []
+    if not current_investor_pending:
+        voting_priority = [
+            row for row in available
+            if row['form'] in ('N-PX', 'N-PX/A')
+            and '2026-01-01' <= row['filing_date'] <= '2026-12-31'
+            and row['filing_date'] < current_quarter_start
+            and state.get(row['accession'], {}).get('status') != 'archived'
+            and row['accession'] not in recovery_accessions
+            and row['accession'] not in current_target_ids]
+    voting_ids = {row['accession'] for row in voting_priority}
+    older_priority = [row for row in older_priority
+                      if row['accession'] not in voting_ids]
     recovery_pick = recovery[:1]
-    queue = recovery_pick + current_investor + priority + current_other + older_other
+    queue = (recovery_pick + current_investor + current_target
+             + voting_priority + older_priority + current_other + older_other)
     queue = queue[:limit]
 
     current_quarter_outstanding = sum(
@@ -701,7 +880,10 @@ def select_download_queue(rows, state, available, limit):
         'active_target_report_date': active,
         'priority_order': list(periods),
         'outstanding_capture_by_intake_window': outstanding,
-        'selection_basis': 'Current investor holdings first; active investor backfill window next; other current-quarter filings follow.',
+        'selection_basis': ('Current investor originals first; eligible current-target rows next; '
+                            'calendar-2026 voting gaps after current-quarter investor capture; '
+                            'remaining active investor backfill and other filings follow.'),
+        'calendar_2026_npx_priority_queued': sum(row['accession'] in voting_ids for row in queue),
         'current_filing_quarter_start': current_quarter_start,
         'current_filing_quarter_outstanding': current_quarter_outstanding,
         'due_failure_recovery_queued': recovery_pick[0]['accession'] if recovery_pick else None,
