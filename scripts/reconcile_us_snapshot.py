@@ -128,7 +128,8 @@ def hold_dependent_additions(chains, current, states, reasons):
                 complete = False
 
 
-def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains, position_gaps=()):
+def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains,
+                   position_gaps=(), context_mismatches=None):
     reasons = defaultdict(set)
     for accession in roles:
         reasons[accession].add('manager_role')
@@ -141,6 +142,9 @@ def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, cha
     for accession in position_gaps:
         if accession in current:
             reasons[accession].add('source_position_mismatch')
+    for accession, mismatch in (context_mismatches or {}).items():
+        if accession in current:
+            reasons[accession].update(mismatch)
     prior = reasons.keys() - quarantine.keys()
     overlap = reasons.keys() & quarantine.keys()
     ledger_only = quarantine.keys() - reasons.keys()
@@ -221,6 +225,7 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
     reasons, counts = exclusion_plan(
         current, states, metadata, roles, quarantine, eagle_rows, chains,
         position_gaps=result.get('archive_census', {}).get('position_gap_accessions', ()),
+        context_mismatches=result.get('archive_census', {}).get('position_context_mismatches'),
     )
     binding = {
         'schema_version': 1,
@@ -329,14 +334,25 @@ def screened_position_signature(doc, lane, position_rows):
     return position_signature(eligible())
 
 
-def reconcile_position_signatures(db, expected, states):
+def reconcile_position_signatures(db, expected, states, metadata):
     observed = {}
-    rows = db.execute('SELECT accession, source_row, security_id, issuer_name, shares, value_usd '
-                      'FROM positions ORDER BY accession, source_row')
+    context_mismatches = defaultdict(set)
+
+    def position_values(accession, lines):
+        reporter_name, report_period = metadata[accession][4:]
+        for row in lines:
+            if row[6] != reporter_name:
+                context_mismatches[accession].add('reporter_display_mismatch')
+            if row[7] != report_period:
+                context_mismatches[accession].add('position_period_mismatch')
+            yield row[1:6]
+
+    rows = db.execute('SELECT accession, source_row, security_id, issuer_name, shares, value_usd, '
+                      'reporter_name, report_period FROM positions ORDER BY accession, source_row')
     for accession, lines in groupby(rows, key=lambda row: row[0]):
         if states.get(accession) == 'effective':
             try:
-                observed[accession] = position_signature(row[1:] for row in lines)
+                observed[accession] = position_signature(position_values(accession, lines))
             except (ArithmeticError, TypeError, ValueError):
                 observed[accession] = None
     empty = position_signature(())
@@ -345,7 +361,8 @@ def reconcile_position_signatures(db, expected, states):
         if states[accession] == 'effective':
             actual = observed.get(accession, empty)
             checks.append((accession, source_pin, actual))
-    return checks, [accession for accession, source_pin, actual in checks if actual != source_pin]
+    gaps = [accession for accession, source_pin, actual in checks if actual != source_pin]
+    return checks, gaps, {accession: sorted(reasons) for accession, reasons in context_mismatches.items()}
 
 
 def read_archive(root, lane, period, cutoff):
@@ -401,7 +418,7 @@ def read_archive(root, lane, period, cutoff):
             if not isinstance(name, str) or not name.strip():
                 raise ValueError('missing reporter name')
             expected_positions[accession] = screened_position_signature(doc, lane, position_rows)
-            metadata[accession] = (reporter, day.isoformat(), source, kind)
+            metadata[accession] = (reporter, day.isoformat(), source, kind, name, report.isoformat())
             chains[reporter].append((accession, day.isoformat(), accepted, kind))
             coverage['selected'] += 1
             if not firm:
@@ -477,9 +494,12 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
     source_review['effective_accessions_without_candidate_positions'] = sorted(
         accession for accession, state in states.items() if state == 'effective' and accession not in current
     )
-    signatures, gap_accessions = reconcile_position_signatures(db, expected_positions, states)
+    signatures, gap_accessions, context_mismatches = reconcile_position_signatures(
+        db, expected_positions, states, metadata
+    )
     source_review['effective_position_signatures'] = signatures
     source_review['position_gap_accessions'] = gap_accessions
+    source_review['position_context_mismatches'] = context_mismatches
     held = Counter()
     amendments = Counter()
     for acc,state in states.items():

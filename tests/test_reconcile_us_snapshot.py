@@ -122,13 +122,15 @@ class Quarantine(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'archive digest'):
             self.load(fixture, dict(ledger, filings=[entry]))
 
-    def run_stage(self, fixture, states, name, ledger, *, chains=()):
+    def run_stage(self, fixture, states, name, ledger, *, chains=(), archive_census=None):
         source, generation, current, metadata, candidate_pin = fixture
         folder = self.root / name
         folder.mkdir()
         holds, pin = self.load(fixture, ledger)
         proof = dict(tag='test-tag', published_rows=12,
                      quarantine=dict(ledger_sha256=pin, review_evidence_sha256=self.review_pin))
+        if archive_census is not None:
+            proof['archive_census'] = archive_census
         with patch.dict(sys.modules, {'index_us_ownership_snapshot': index_us_ownership_snapshot}):
             stage(source, folder, self.root, generation[0], current, states, metadata, proof,
                   candidate_pin=candidate_pin, archive_pins=self.archive_pins, chains=chains, quarantine=holds)
@@ -158,6 +160,30 @@ class Quarantine(unittest.TestCase):
         self.assertEqual(next_proof['exclusion_counts']['eagle_only_rows'], 4)
         self.assertEqual(next_proof['exclusion_counts']['total_disjoint_rows'], 8)
         self.assertNotEqual(next_proof['review_id'], proof['review_id'])
+
+    def test_fund_context_mismatch_is_physically_excluded(self):
+        fixture = self.fixture('fund')
+        db, _, current, metadata, _ = fixture
+        states = dict.fromkeys(current, 'effective')
+        for accession in current:
+            name = 'Source fund name' if accession == self.held else 'Reporter'
+            metadata[accession] += (name, self.period)
+        expected = {
+            accession: reconcile_us_snapshot.position_signature(db.execute(
+                'SELECT source_row, security_id, issuer_name, shares, value_usd FROM positions '
+                'WHERE accession=? ORDER BY source_row', (accession,)
+            ))
+            for accession in current
+        }
+        _, gaps, mismatches = reconcile_position_signatures(db, expected, states, metadata)
+        self.assertEqual(gaps, [])
+        self.assertEqual(mismatches, {self.held: ['reporter_display_mismatch']})
+        ledger = self.ledger(fixture[1], fixture[4], self.eagle)
+        child, proof = self.run_stage(fixture, states, 'fund-context', ledger,
+                                      archive_census={'position_context_mismatches': mismatches})
+        self.assertEqual(proof['exclusion_counts']['prior_whole_only_rows'], 4)
+        self.assertEqual(child.execute('SELECT reason FROM filing_exclusion_reason WHERE accession=?',
+                                       (self.held,)).fetchall(), [('reporter_display_mismatch',)])
 
     def test_firm_union_preserves_role_revision_and_metadata_reasons(self):
         fixture = self.fixture('firm')
@@ -286,31 +312,39 @@ class SourceCensus(unittest.TestCase):
     def test_partial_and_equal_count_baseline_gaps_hold_dependent_additions(self):
         literal = dict(cusip='037833100', issuer='Apple', shares='15.0', share_type='SH', value_usd='100.25')
         original = self.write(1, lane='firm', holdings=[literal, dict(literal, put_call='CALL'), literal])
+        add = self.write(2, lane='firm', filed='2026-10-21', amendment=True)
         _pins, _states, metadata, _chains, _review, expected = read_archive(
             self.root, 'firm', self.period, date(2026, 10, 22)
         )
         self.assertEqual(expected[original][0], 2)
-        add = self.write(2, lane='firm', filed='2026-10-21', amendment=True)
         chain = [(original, '2026-10-20', None, 'original'), (add, '2026-10-21', None, 'add')]
         states = resolve(chain)
         db = sqlite3.connect(':memory:')
         self.addCleanup(db.close)
-        db.execute('CREATE TABLE positions(accession, source_row, security_id, issuer_name, shares, value_usd)')
-        first = (original, 1, 'cusip:037833100', 'Apple', '15.000', '100.250')
+        db.execute('CREATE TABLE positions(accession, source_row, security_id, issuer_name, shares, '
+                   'value_usd, reporter_name, report_period)')
+
+        def row(ordinal, *, value='100.250', name='Firm', period='2026-09-30'):
+            return (original, ordinal, 'cusip:037833100', 'Apple', '15.000', value, name, period)
+
         scenarios = (
-            ([first], True),
-            ([first, (original, 2, *first[2:])], True),
-            ([first, (original, 3, *first[2:-1], '100.26')], True),
-            ([first, (original, 3, *first[2:])], False),
+            ([row(1)], 'source_position_mismatch'),
+            ([row(1), row(2)], 'source_position_mismatch'),
+            ([row(1), row(3, value='100.26')], 'source_position_mismatch'),
+            ([row(1), row(3, name='Another firm')], 'reporter_display_mismatch'),
+            ([row(1), row(3, period='2026-06-30')], 'position_period_mismatch'),
+            ([row(1), row(3)], None),
         )
-        for rows, missing in scenarios:
+        for rows, reason in scenarios:
             with self.subTest(rows=rows):
                 db.execute('DELETE FROM positions')
-                db.executemany('INSERT INTO positions VALUES(?,?,?,?,?,?)', rows)
-                _checked, gaps = reconcile_position_signatures(db, expected, states)
-                self.assertEqual(gaps, [original] if missing else [])
-                current = {original: (*metadata[original][:3], len(rows)), add: ('different', '2026-10-21', 'source', 1)}
-                reasons, counts = exclusion_plan(current, states, metadata, set(), {}, 0, [chain], gaps)
-                self.assertEqual(counts['dependency_only_rows'], int(missing))
-                self.assertEqual(reasons.get(original), {'source_position_mismatch'} if missing else None)
-                self.assertEqual(reasons.get(add), {'incomplete_additive_baseline'} if missing else None)
+                db.executemany('INSERT INTO positions VALUES(?,?,?,?,?,?,?,?)', rows)
+                _checked, gaps, mismatches = reconcile_position_signatures(db, expected, states, metadata)
+                signature_mismatch = reason == 'source_position_mismatch'
+                self.assertEqual(gaps, [original] if signature_mismatch else [])
+                self.assertEqual(mismatches, {original: [reason]} if reason and not signature_mismatch else {})
+                current = {original: (*metadata[original][:3], len(rows)), add: (*metadata[add][:3], 1)}
+                reasons, counts = exclusion_plan(current, states, metadata, set(), {}, 0, [chain], gaps, mismatches)
+                self.assertEqual(counts['dependency_only_rows'], int(reason is not None))
+                self.assertEqual(reasons.get(original), {reason} if reason else None)
+                self.assertEqual(reasons.get(add), {'incomplete_additive_baseline'} if reason else None)
