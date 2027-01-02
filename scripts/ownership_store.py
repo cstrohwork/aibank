@@ -13,7 +13,13 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-from build_identity_master import cik_id, cusip_valid, fund_identity
+from build_identity_master import (
+    INVALID_MATCHED_FUND_LEI as INVALID_MATCHED_FUND_LEI,
+    STANDALONE_FUND_BASES as STANDALONE_FUND_BASES,
+    cik_id,
+    cusip_valid,
+    fund_identity,
+)
 
 
 def candidate_digest(db):
