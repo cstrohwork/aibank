@@ -145,6 +145,11 @@ def raw_filing_acceptance(root, doc, domain, legal_cik, filed, expected_pin):
             raise ValueError(f"SEC N-PORT identity or reporting period differs for {accession}")
         filing_reporter(funds[0], doc, legal_cik)
     else:
+        ns = {"f": "http://www.sec.gov/edgar/thirteenffiler"}
+        credentials = submission.findall("f:headerData/f:filerInfo/f:filer/f:credentials/f:cik", ns)
+        if (submission.tag != f"{{{ns['f']}}}edgarSubmission" or len(credentials) != 1
+                or len(credentials[0]) or cik_id(credentials[0].text) != "cik:" + legal_cik):
+            raise ValueError(f"SEC 13F reporting filer credentials differ for {accession}")
         period = field(submission, "reportCalendarOrQuarter") or field(submission, "periodOfReport")
         if (submission.tag.rsplit("}", 1)[-1] != "edgarSubmission"
                 or field(submission, "submissionType") != doc["form"]

@@ -104,7 +104,9 @@ class SQLiteDisclosureStageTests(TestCase):
         else:
             form = "13F-HR"
             xml = f"""<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler">
-  <headerData><submissionType>{form}</submissionType></headerData>
+  <headerData><submissionType>{form}</submissionType>
+    <filerInfo><filer><credentials><cik>0000000123</cik></credentials></filer></filerInfo>
+  </headerData>
   <formData><coverPage><reportCalendarOrQuarter>09-30-2026</reportCalendarOrQuarter></coverPage></formData>
 </edgarSubmission>"""
         raw = f"""<SEC-DOCUMENT>{self.accession}.txt
@@ -193,6 +195,23 @@ FILED AS OF DATE: 20261029
                 rows = [dict(entry, raw_filing_sha256=sha256(original).hexdigest()) for entry in ledger["rows"]]
                 with self.assertRaisesRegex(ValueError, reason):
                     self.stage(source, pin, dict(ledger, rows=rows), "fund", raw_archive_root=root)
+                self.assertFalse(self.target.exists())
+
+    def test_13f_claimed_cik_must_be_the_unique_reporting_filer(self):
+        source, pin, ledger, root, member, raw = self.raw_fixture("firm")
+        cik = b"<cik>0000000123</cik>"
+        cases = (
+            raw.replace(cik, b"<cik>0000000456</cik>").replace(
+                b"</coverPage>", b"<otherManagers><cik>0000000123</cik></otherManagers></coverPage>"
+            ),
+            raw.replace(cik, cik + cik),
+        )
+        for changed in cases:
+            with self.subTest(raw_sha=sha256(changed).hexdigest()):
+                member.write_bytes(gzip.compress(changed, mtime=0))
+                rows = [dict(entry, raw_filing_sha256=sha256(changed).hexdigest()) for entry in ledger["rows"]]
+                with self.assertRaisesRegex(ValueError, "13F reporting filer credentials differ"):
+                    self.stage(source, pin, dict(ledger, rows=rows), "firm", raw_archive_root=root)
                 self.assertFalse(self.target.exists())
 
     def test_fund_disclosure_is_an_immutable_successor_with_real_reader_inverse(self):
