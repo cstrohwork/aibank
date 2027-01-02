@@ -21,7 +21,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from build_identity_master import cik_id
+from build_identity_master import cik_id, fund_identity
 from read_ownership_sqlite import ACCESSION
 from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
 
@@ -81,8 +81,6 @@ def read_ledger(path, pin, review_path):
 
 
 def checked_rows(db, archive, domain, records, cutoff):
-    from ownership_store import fund_identity
-
     expected_forms = FORMS[domain]
     for accession, items in groupby(sorted(records), key=lambda key: key[0]):
         packed = (archive / (accession + ".json.gz")).read_bytes()
