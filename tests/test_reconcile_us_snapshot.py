@@ -1,3 +1,4 @@
+from datetime import date
 import gzip
 import hashlib
 import json
@@ -9,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import index_us_ownership_snapshot, reconcile_us_snapshot
-from scripts.reconcile_us_snapshot import exclusion_plan, load_quarantine, resolve, stage
+from scripts.reconcile_us_snapshot import exclusion_plan, load_quarantine, read_archive, resolve, stage
 
 
 class Amendments(unittest.TestCase):
@@ -203,3 +204,76 @@ class Quarantine(unittest.TestCase):
         self.assertNotIn('3', reasons)
         self.assertNotIn('4', reasons)
         self.assertEqual(counts['dependency_only_rows'], 0)
+
+
+class SourceCensus(unittest.TestCase):
+    period = date(2026, 9, 30)
+    own = '0002020928'
+    other = '0001750821'
+    series = 'S000105688'
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        scripts = str(Path(__file__).resolve().parents[1] / 'scripts')
+        self.enterContext(patch.object(sys, 'path', [scripts, *sys.path]))
+
+    def write(self, number, *, lane='fund', registrant=own, series=series, report='2026-09-30',
+              filed='2026-10-20', bad_locator=False, amendment=False):
+        # The prefix identifies the agent, not the legal registrant.
+        accession = f'0000910472-26-{number:06}'
+        filename = '0000910472-26-999999' if bad_locator else accession
+        source = f'https://www.sec.gov/Archives/edgar/data/{int(registrant)}/{filename}.txt'
+        fields = dict(accession=accession, report_date=report, filing_date=filed, source=source)
+        if lane == 'fund':
+            fields.update(form='NPORT-P/A' if amendment else 'NPORT-P', registrant_cik=registrant,
+                          series_id=series, fund_id=series, identity_basis='sec_series_id')
+        else:
+            fields.update(form='13F-HR/A' if amendment else '13F-HR', manager_cik=registrant,
+                          amendment_type='RESTATEMENT' if amendment else None)
+        (self.root / (accession + '.json.gz')).write_bytes(gzip.compress(json.dumps(fields).encode(), mtime=0))
+        return accession
+
+    def scan(self, cutoff, lane='fund'):
+        _pins, states, metadata, _chains, review = read_archive(self.root, lane, self.period, date.fromisoformat(cutoff))
+        return states, metadata, review
+
+    def test_fund_context_keeps_observable_cross_period_conflict_without_lookahead(self):
+        current = self.write(1)
+        self.write(2, report='2026-06-30', filed='2026-08-29')
+        later = self.write(3, registrant=self.other, report='2026-06-30', filed='2026-10-22')
+        independent = self.write(4, series='S000000111')
+        before, _, receipt = self.scan('2026-10-21')
+        self.assertEqual(before, {current: 'effective', independent: 'effective'})
+        self.assertEqual(receipt['coverage'], {'selected': 2, 'off_period': 1, 'after_as_of': 1})
+        after, meta, receipt = self.scan('2026-10-22')
+        self.assertEqual(after, {current: 'registrant_conflict', independent: 'effective'})
+        self.assertNotIn(later, meta)
+        self.assertEqual(receipt['fund_identity_conflicts']['series:' + self.series][-1],
+                         (later, 'cik:' + self.other, '2026-10-22'))
+
+    def test_wrong_locator_is_not_legal_identity_evidence(self):
+        current = self.write(1)
+        bad = self.write(2, registrant=self.other, report='2026-06-30', filed='2026-10-22', bad_locator=True)
+        independent = self.write(3, series='S000000111')
+        before, _, _receipt = self.scan('2026-10-21')
+        self.assertEqual(before[current], 'effective')
+        after, _, receipt = self.scan('2026-10-22')
+        self.assertEqual(after, {current: 'unverified_fund_identity_context', independent: 'effective'})
+        self.assertFalse(receipt['fund_identity_conflicts'])
+        self.assertEqual(receipt['rejected'][0]['accession'], bad)
+        self.assertEqual(receipt['rejected'][0]['reporter_id'], 'series:' + self.series)
+        self.assertEqual(receipt['rejected'][0]['portfolio'], '2026-06-30')
+
+    def test_wrong_current_amendment_locator_holds_only_its_reporter(self):
+        for lane in ('firm', 'fund'):
+            with self.subTest(lane=lane):
+                original = self.write(1, lane=lane)
+                rejected = self.write(2, lane=lane, filed='2026-10-22', bad_locator=True, amendment=True)
+                independent = self.write(3, lane=lane, registrant=self.other, series='S000000111')
+                states, meta, receipt = self.scan('2026-10-22', lane)
+                self.assertEqual(states, {original: 'unverified_revision_source', independent: 'effective'})
+                self.assertNotIn(rejected, meta)
+                self.assertEqual(receipt['rejected'][0]['accession'], rejected)
+                self.assertIn('source locator', receipt['rejected'][0]['error'])

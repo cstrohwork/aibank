@@ -220,6 +220,7 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
         'candidate_sha256': candidate_pin,
         'role_sha256': role_pin,
         'archive_inventory_sha256': content_id(archive_pins),
+        'archive_census_sha256': content_id(result.get('archive_census')),
         'revision_sha256': content_id([states, metadata, sorted(sorted(chain) for chain in chains)]),
         'quarantine': result.get('quarantine'),
         'eagle_ordinals': [EAGLE_ACCESSION, EAGLE_ORDINALS] if eagle_rows else None,
@@ -268,13 +269,118 @@ def stage(db, folder, root, lane, current, states, metadata, result, *,
                   exclusion_counts=counts, reciprocal=checks, review_sha256=file_pin)
 
 
+def filing_locator_matches(source, registrant, accession, lane):
+    # The accession prefix can be the filing agent. The SEC directory must be the legal CIK.
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}/"
+    if not isinstance(source, str) or not source.startswith(directory):
+        return False
+    compact = accession.replace('-', '')
+    relative = source[len(directory):]
+    if lane == 'fund':
+        return relative in (f'{accession}.txt', f'{compact}/primary_doc.xml')
+    if relative in (f'{accession}.txt', f'{accession}-index.htm', f'{accession}-index.html'):
+        return True
+    return bool(re.fullmatch(re.escape(compact) + r'/[A-Za-z0-9_][A-Za-z0-9_.-]*', relative))
+
+
+def read_archive(root, lane, period, cutoff):
+    from ownership_store import fund_identity, revision_kind, cik_id
+
+    firm = lane == 'firm'
+    forms = ('13F-HR', '13F-HR/A') if firm else ('NPORT-P', 'NPORT-P/A')
+    paths = sorted(root.glob('*.json.gz'))
+    if not paths:
+        raise ValueError('empty archive')
+    chains, context = defaultdict(list), defaultdict(list)
+    metadata, archive_pins = {}, {}
+    errors, coverage = Counter(), Counter()
+    rejected, rejected_context, rejected_revisions = [], set(), set()
+
+    for path in paths:
+        accession = reporter = registrant = report = day = source = None
+        try:
+            raw = path.read_bytes()
+            archive_pins[path.name] = hashlib.sha256(raw).hexdigest()
+            doc = json.loads(gzip.decompress(raw))
+            accession = doc['accession']
+            if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
+                    or path.name != accession + '.json.gz' or doc['form'] not in forms):
+                raise ValueError('invalid accession or archive family')
+            report, day = date.fromisoformat(doc['report_date']), date.fromisoformat(doc['filing_date'])
+            if day > cutoff:
+                coverage['after_as_of'] += 1
+                continue
+            if report > day:
+                raise ValueError('portfolio date follows filing date')
+            if firm and report != period:
+                coverage['off_period'] += 1
+                continue
+            registrant = cik_id(doc.get('manager_cik' if firm else 'registrant_cik'))
+            if not registrant:
+                raise ValueError('invalid registrant')
+            reporter = registrant if firm else fund_identity(doc, registrant)
+            source = doc['source']
+            if not filing_locator_matches(source, registrant, accession, lane):
+                raise ValueError('source locator does not match the SEC legal CIK and accession')
+            if report != period:
+                coverage['off_period'] += 1
+                context[reporter].append((accession, registrant, day.isoformat()))
+                continue
+            accepted = None
+            if doc.get('accepted_at'):
+                parsed = datetime.fromisoformat(doc['accepted_at'])
+                if parsed.tzinfo is not None:
+                    accepted = parsed.timestamp()
+            kind = revision_kind(doc)
+            metadata[accession] = (reporter, day.isoformat(), source, kind)
+            chains[reporter].append((accession, day.isoformat(), accepted, kind))
+            coverage['selected'] += 1
+            if not firm:
+                context[reporter].append((accession, registrant, day.isoformat()))
+        except (KeyError, ValueError, TypeError, OSError, EOFError) as exc:
+            if reporter is not None and report is not None and day is not None:
+                if report == period:
+                    rejected_revisions.add(reporter)
+                elif not firm:
+                    rejected_context.add(reporter)
+            errors[type(exc).__name__] += 1
+            rejected.append({
+                'archive': path.name, 'accession': accession if isinstance(accession, str) else None,
+                'reporter_id': reporter, 'registrant_id': registrant, 'source_url': source if isinstance(source, str) else None,
+                'portfolio': report.isoformat() if report else None, 'filed': day.isoformat() if day else None,
+                'error': type(exc).__name__ + ': ' + str(exc)[:160],
+            })
+
+    conflicts = {reporter: sorted(items) for reporter, items in context.items()
+                 if len({item[1] for item in items}) > 1}
+    states = {}
+    for reporter, chain in chains.items():
+        held = None
+        if reporter in conflicts:
+            held = 'registrant_conflict'
+        elif reporter in rejected_revisions:
+            held = 'unverified_revision_source'
+        elif reporter in rejected_context:
+            held = 'unverified_fund_identity_context'
+        states.update((accession, held or state) for accession, state in resolve(chain).items())
+    review = {
+        'as_of': cutoff.isoformat(),
+        'archive_files': len(paths),
+        'coverage': dict(coverage),
+        'errors': dict(errors),
+        'rejected': rejected,
+        'fund_identity_conflicts': conflicts,
+        'rejected_context_reporters': sorted(rejected_context),
+        'rejected_revision_reporters': sorted(rejected_revisions),
+    }
+    return archive_pins, states, metadata, list(chains.values()), review
+
+
 def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_review=None):
     if any(value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)) and not all(
         value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)
     ):
         raise ValueError('quarantine ledger, digest and review evidence must be provided together')
-    from ownership_store import fund_identity, revision_kind, cik_id
-    firm = lane == 'firm'
     assert lane in ('firm','fund')
     folder = Path(lane)
     receipt = json.loads((folder/'receipt.json').read_text())
@@ -295,44 +401,13 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
         if acc in current:
             raise ValueError('multiple filing identities')
         current[acc] = (reporter,day,url,n)
-    chains = defaultdict(list)
-    registrants = defaultdict(set)
-    errors = Counter()
-    metadata = {}
-    paths = sorted(root.glob('*.json.gz'))
-    if not paths:
-        raise ValueError('empty archive')
-    archive_pins = {}
-    for p in paths:
-        doc = None
-        try:
-            raw = p.read_bytes()
-            archive_pins[p.name] = hashlib.sha256(raw).hexdigest()
-            doc = json.loads(gzip.decompress(raw))
-            acc = doc['accession']
-            if p.name != acc+'.json.gz' or doc['form'] not in (('13F-HR','13F-HR/A') if firm else ('NPORT-P','NPORT-P/A')):
-                raise ValueError('invalid source')
-            reg = cik_id(doc.get('manager_cik' if firm else 'registrant_cik'))
-            if not reg:
-                raise ValueError('invalid registrant')
-            reporter = reg if firm else fund_identity(doc,reg)
-            registrants[reporter].add(reg)
-            if doc['report_date'] != period:
-                continue
-            day = date.fromisoformat(doc['filing_date']).isoformat()
-            stamp = doc.get('accepted_at')
-            if stamp:
-                parsed = datetime.fromisoformat(stamp)
-                stamp = parsed.timestamp() if parsed.tzinfo else None
-            kind = revision_kind(doc)
-            metadata[acc] = (reporter,day,doc['source'],kind)
-            chains[reporter].append((acc,day,stamp,kind))
-        except (KeyError,ValueError,TypeError,OSError,EOFError) as exc:
-            errors[(type(exc).__name__ + ':' + str(doc.get('report_date','unknown'))) if isinstance(exc,ValueError) and isinstance(doc,dict) else type(exc).__name__] += 1
-    states = {}
-    for key, chain in chains.items():
-        for acc,state in resolve(chain).items():
-            states[acc] = state if len(registrants[key]) == 1 else 'registrant_conflict'
+    archive_pins, states, metadata, chains, source_review = read_archive(
+        root, lane, date.fromisoformat(period), date.fromisoformat(manifest['as_of'])
+    )
+    source_review['candidate_accessions_without_metadata'] = sorted(current.keys() - metadata.keys())
+    source_review['effective_accessions_without_candidate_positions'] = sorted(
+        accession for accession, state in states.items() if state == 'effective' and accession not in current
+    )
     held = Counter()
     amendments = Counter()
     for acc,state in states.items():
@@ -348,10 +423,13 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
     count = sum(row[3] for row in current.values())
     if count != manifest['published'][lane]['position_rows'] or not states:
         raise ValueError('missing population')
-    result = dict(domain=lane, tag=tag, period=period, archive_files=len(paths), exceptions=dict(errors),
+    result = dict(domain=lane, tag=tag, period=period, archive_files=source_review['archive_files'],
+                  exceptions=source_review['errors'], archive_census=source_review,
                   revision_status=dict(Counter(states.values())), amendment_filings=dict(amendments),
                   published_rows=count, published_rows_requiring_review=dict(held),
-                  effective_accessions_without_published_positions=sum(s=='effective' and a not in current for a,s in states.items()),
+                  effective_accessions_without_published_positions=len(
+                      source_review['effective_accessions_without_candidate_positions']
+                  ),
                   production_approved=False)
     quarantine = None
     if quarantine_path is not None:
@@ -368,8 +446,9 @@ def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_r
             'published_rows': sum(current[accession][3] for accession in quarantine),
         }
     stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
-          archive_pins=archive_pins, chains=list(chains.values()), quarantine=quarantine)
-    print(json.dumps(result,sort_keys=True),flush=True)
+          archive_pins=archive_pins, chains=chains, quarantine=quarantine)
+    print(json.dumps({key: value for key, value in result.items() if key != 'archive_census'}, sort_keys=True),
+          flush=True)
     (folder/'audit.json').write_text(json.dumps(result,sort_keys=True)+'\n')
     db.close()
 
