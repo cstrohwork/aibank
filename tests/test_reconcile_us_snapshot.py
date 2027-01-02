@@ -408,6 +408,7 @@ class SourceCensus(unittest.TestCase):
                 self.assertNotIn(accession, metadata)
                 record, = receipt['rejected']
                 self.assertIsNone(record['reporter_id'])
+                self.assertTrue(record['source_url'].endswith('/' + accession + '.txt'))
                 self.assertEqual(record['quarantine_scope'], {
                     'registrant_hints': ['cik:' + self.own],
                     'series_hint': 'series:' + self.series,

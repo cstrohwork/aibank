@@ -432,6 +432,7 @@ def read_archive(root, lane, period, cutoff):
                     or path.name != accession + '.json.gz' or doc['form'] not in forms):
                 raise ValueError('invalid accession or archive family')
             valid_accession = True
+            source = doc.get('source')
             report = date.fromisoformat(doc['report_date'])
             day = date.fromisoformat(doc['filing_date'])
             if day > cutoff:
@@ -446,7 +447,6 @@ def read_archive(root, lane, period, cutoff):
             if not registrant:
                 raise ValueError('invalid registrant')
             reporter = registrant if firm else fund_identity(doc, registrant)
-            source = doc['source']
             if not filing_locator_matches(source, registrant, accession, lane):
                 raise ValueError('source locator does not match the SEC legal CIK and accession')
             if report != period:
@@ -651,7 +651,7 @@ def audit_positions(db, folder, root, manifest, generation, candidate_pin, retai
             'published_rows': sum(current[accession][3] for accession in quarantine),
         }
     stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
-          archive_pins=archive_pins, chains=chains, quarantine=quarantine)
+          archive_pins=archive_pins, chains=chains, quarantine=quarantine, retained=retained)
     (folder / 'audit.json').write_text(json.dumps(result, sort_keys=True) + '\n')
     return result
 
