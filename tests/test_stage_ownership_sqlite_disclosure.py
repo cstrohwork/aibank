@@ -303,30 +303,62 @@ FILED AS OF DATE: 20261029
                 with closing(sqlite3.connect(self.target)) as db, db:
                     db.execute("UPDATE disclosure_stage SET position_lineage_verified=1")
                     db.execute(sql)
-                candidate = sha256(self.target.read_bytes()).hexdigest()
-                with self.assertRaisesRegex(ValueError, reason):
-                    switch_checkpoint(active, self.target, pin, candidate, sqlite_domain="fund")
-                self.assertEqual(active.resolve(), source)
-                active.unlink()
-                active.symlink_to(self.target)
-                with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
-                    SQLiteOwnership(active, "fund", {candidate}).readiness()
-                with make_server(active, {candidate}, sqlite_domain="fund") as server:
-                    thread = Thread(target=server.serve_forever, daemon=True)
-                    thread.start()
-                    try:
-                        for suffix in ("", ".csv"):
-                            with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=3)) as client:
-                                client.request("GET", f"/ownership/v1/positions{suffix}?lane=fund&"
-                                               "period=2026-09-30&cusip=49271V100")
-                                response = client.getresponse()
-                                self.assertEqual(response.status, 503)
-                                response.read()
-                    finally:
-                        server.shutdown()
-                        thread.join()
-                active.unlink()
-                active.symlink_to(source)
+                self.assert_checkpoint_denied(active, source, pin, "fund", "series:S000000123", reason)
+
+    def test_raw_receipt_requires_same_accession_metadata_in_both_domains(self):
+        cases = (
+            ("UPDATE position_disclosure SET raw_filing_sha256 = ? WHERE source_row=2", "0" * 64),
+            ("UPDATE position_disclosure SET normalized_archive_sha256 = ? WHERE source_row=2", "1" * 64),
+            ("UPDATE position_disclosure SET sec_accepted_at = ? WHERE source_row=2", "2026-10-29T00:24:21Z"),
+            ("UPDATE positions SET filing_date = ? WHERE source_row=2", "2026-10-30"),
+            ("UPDATE positions SET report_period = ? WHERE source_row=2", "2026-08-31"),
+            ("UPDATE positions SET source_url = ? WHERE source_row=2", "https://www.sec.gov/different"),
+        )
+        for domain, reporter, other_reporter in (
+            ("fund", "series:S000000123", "series:S000000999"),
+            ("firm", "cik:0000000123", "cik:0000000999"),
+        ):
+            source, pin, ledger, root, _, _ = self.raw_fixture(domain)
+            active = self.root / (domain + "-active")
+            active.symlink_to(source)
+            for idx, (sql, value) in enumerate((*cases, (
+                "UPDATE positions SET reporter_id = ? WHERE source_row=2", other_reporter,
+            ))):
+                with self.subTest(domain=domain, sql=sql):
+                    self.target = self.root / f"{domain}-mixed-source-{idx}.sqlite"
+                    self.stage(source, pin, ledger, domain, raw_archive_root=root)
+                    with closing(sqlite3.connect(self.target)) as db, db:
+                        db.execute("UPDATE disclosure_stage SET position_lineage_verified=1")
+                        db.execute(sql, (value,))
+                    self.assert_checkpoint_denied(active, source, pin, domain, reporter, "accession metadata")
+
+    def assert_checkpoint_denied(self, active, source, pin, domain, reporter, reason):
+        candidate = sha256(self.target.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, reason):
+            switch_checkpoint(active, self.target, pin, candidate, sqlite_domain=domain)
+        self.assertEqual(active.resolve(), source)
+        active.unlink()
+        active.symlink_to(self.target)
+        with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
+            SQLiteOwnership(active, domain, {candidate}).readiness()
+        with make_server(active, {candidate}, sqlite_domain=domain) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                for suffix in ("", ".csv"):
+                    for scope in ("cusip=49271V100", "reporter=" + reporter):
+                        with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=3)) as client:
+                            client.request("GET", f"/ownership/v1/positions{suffix}?lane={domain}&"
+                                           f"period=2026-09-30&{scope}")
+                            response = client.getresponse()
+                            self.assertEqual(response.status, 503)
+                            response.read()
+            finally:
+                server.shutdown()
+                thread.join()
+        switch_checkpoint(active, source, candidate, pin, sqlite_domain=domain)
+        self.assertEqual(active.resolve(), source)
+        self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
 
     def test_receipt_stripped_successor_requires_exact_legacy_rollback_approval(self):
         source, pin, ledger, _ = self.fixture("fund")

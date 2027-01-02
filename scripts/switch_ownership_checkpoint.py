@@ -131,13 +131,20 @@ def verify_raw_disclosure_binding(db, domain):
     utc_clock = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
     currency_code = re.compile(r"[A-Z]{3}")
     rows = db.execute("""
-        SELECT p.report_period, p.filing_date, d.first_public_filed_on, d.latest_public_update_on,
+        SELECT d.accession, p.report_period, p.filing_date, p.reporter_id, p.source_url,
                d.sec_accepted_at, d.raw_filing_sha256, d.normalized_archive_sha256,
-               d.native_currency, d.native_currency_raw_verified
+               d.first_public_filed_on, d.latest_public_update_on, d.native_currency, d.native_currency_raw_verified
         FROM position_disclosure AS d
         JOIN positions AS p INDEXED BY source_key ON p.accession = d.accession AND p.source_row = d.source_row
+        ORDER BY d.accession, d.source_row
     """)
-    for row_period, filed, first, latest, stamp, raw, normalized, currency, currency_verified in rows:
+    previous_filing = None
+    for row in rows:
+        accession, row_period, filed, reporter, source, stamp, raw, normalized, first, latest, currency, verified = row
+        filing_evidence = (accession, row_period, filed, reporter, source, stamp, raw, normalized)
+        if previous_filing is not None and accession == previous_filing[0] and filing_evidence != previous_filing:
+            raise ValueError("raw disclosure positions disagree on accession metadata")
+        previous_filing = filing_evidence
         if not all(isinstance(pin, str) and hex_pin.fullmatch(pin) for pin in (raw, normalized)):
             raise ValueError("raw disclosure position provenance must use SHA-256")
         if not isinstance(stamp, str) or not utc_clock.fullmatch(stamp):
@@ -147,8 +154,8 @@ def verify_raw_disclosure_binding(db, domain):
         if (row_period != period or not portfolio <= acceptance <= filing
                 or not portfolio <= disclosure_day(first) <= disclosure_day(latest) <= filing <= cutoff):
             raise ValueError("raw disclosure position clocks are outside the verified filing period")
-        if (type(currency_verified) is not int
-                or currency_verified != int(currency is not None)
+        if (type(verified) is not int
+                or verified != int(currency is not None)
                 or (currency is not None
                     and (domain != "fund" or not isinstance(currency, str) or not currency_code.fullmatch(currency)))):
             raise ValueError("raw disclosure position has inconsistent native currency verification")
