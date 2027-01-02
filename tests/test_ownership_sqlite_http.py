@@ -51,8 +51,9 @@ class SQLiteOwnershipHTTPTests(TestCase):
                 ])
         return path, sha256(path.read_bytes()).hexdigest()
 
-    def http(self, active, domain, *approved):
-        server = make_server(active, set(approved), sqlite_domain=domain)
+    def http(self, active, domain, *approved, legacy_disclosures=()):
+        server = make_server(active, set(approved), sqlite_domain=domain,
+                             legacy_disclosure_digests=legacy_disclosures)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
@@ -243,8 +244,20 @@ class SQLiteOwnershipHTTPTests(TestCase):
         pin = sha256(path.read_bytes()).hexdigest()
         active = self.directory / "active-disclosure"
         active.symlink_to(path.name)
-        get = self.http(active, "firm", pin)
         args = dict(lane="firm", period="2026-09-30", limit=1)
+        default_get = self.http(active, "firm", pin)
+        status, default_page, _ = default_get(**args, reporter=reporter)
+        self.assertEqual(status, 200)
+        for field in ("position_first_public_filed_on", "position_latest_public_update_on", "sec_accepted_at"):
+            self.assertIsNone(default_page["positions"][0][field])
+        _, raw, _ = default_get("/ownership/v1/positions.csv", **args, cusip="037833100")
+        denied, = list(csv.DictReader(StringIO(raw.decode())))
+        self.assertEqual([denied[field] for field in (
+            "position_first_public_filed_on", "position_latest_public_update_on", "sec_accepted_at",
+        )], ["", "", ""])
+        with self.assertRaisesRegex(ValueError, "separately named approved SQLite checkpoints"):
+            make_server(active, {pin}, sqlite_domain="firm", legacy_disclosure_digests={"0" * 64})
+        get = self.http(active, "firm", pin, legacy_disclosures={pin})
         status, page, _ = get(**args, reporter=reporter)
         self.assertEqual(status, 200)
         position, = page["positions"]
@@ -252,13 +265,13 @@ class SQLiteOwnershipHTTPTests(TestCase):
         self.assertEqual(position["filing_date"], "2026-11-01")
         self.assertEqual(position["position_first_public_filed_on"], "2026-10-28")
         self.assertEqual(position["position_latest_public_update_on"], "2026-11-01")
-        self.assertEqual(position["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        self.assertIsNone(position["sec_accepted_at"])
         self.assertEqual(get(**args, cusip="037833100")[1]["positions"], [position])
         _, raw, _ = get("/ownership/v1/positions.csv", **args, cusip="037833100")
         exported, = list(csv.DictReader(StringIO(raw.decode())))
         self.assertEqual(exported["position_first_public_filed_on"], "2026-10-28")
         self.assertEqual(exported["position_latest_public_update_on"], "2026-11-01")
-        self.assertEqual(exported["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        self.assertEqual(exported["sec_accepted_at"], "")
         _, next_page, _ = get(**args, reporter=reporter, cursor=page["next"], database_sha256=pin)
         sibling, = next_page["positions"]
         self.assertEqual(sibling["source_row"], 2)
@@ -281,7 +294,7 @@ class SQLiteOwnershipHTTPTests(TestCase):
         for route in ("/ownership/v1/positions", "/ownership/v1/positions.csv"):
             self.assertEqual(get(route, lane="fund", period="2026-09-30", cusip="037833100")[0], 503)
 
-    def test_native_currency_is_scoped_to_the_exact_fund_position(self):
+    def test_ledger_only_currency_is_masked_in_fund_json_and_csv(self):
         reporter = "series:S000000001"
         path, _ = self.checkpoint("currency", "fund", [reporter])
         with closing(sqlite3.connect(path)) as db, db:
@@ -291,7 +304,7 @@ class SQLiteOwnershipHTTPTests(TestCase):
                 native_currency TEXT, PRIMARY KEY(accession, source_row)
             ) WITHOUT ROWID""")
             db.execute("INSERT INTO position_disclosure (accession,source_row,native_currency) VALUES(?,?,?)",
-                       ("0000000001-26-000001", 1, "CAD"))
+                       ("0000000001-26-000001", 1, "ZZZ"))
         pin = sha256(path.read_bytes()).hexdigest()
         active = self.directory / "active-currency"
         active.symlink_to(path.name)
@@ -300,9 +313,9 @@ class SQLiteOwnershipHTTPTests(TestCase):
         status, portfolio, _ = get(**scope, reporter=reporter)
         self.assertEqual(status, 200)
         first, second = portfolio["positions"]
-        self.assertEqual((first["source_row"], first["native_currency"], first["value_usd"]), (1, "CAD", "-8"))
+        self.assertEqual((first["source_row"], first["native_currency"], first["value_usd"]), (1, None, "-8"))
         self.assertEqual((second["source_row"], second["native_currency"], second["value_usd"]), (2, None, "580"))
         self.assertEqual(get(**scope, cusip="037833100")[1]["positions"], [first])
         status, raw, _ = get("/ownership/v1/positions.csv", **scope, reporter=reporter)
         self.assertEqual(status, 200)
-        self.assertEqual([r["native_currency"] for r in csv.DictReader(StringIO(raw.decode()))], ["CAD", ""])
+        self.assertEqual([r["native_currency"] for r in csv.DictReader(StringIO(raw.decode()))], ["", ""])

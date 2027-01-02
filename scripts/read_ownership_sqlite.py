@@ -6,7 +6,7 @@ import json
 import re
 import sqlite3
 
-from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
+from switch_ownership_checkpoint import disclosure_verification, file_version, pinned_checkpoint, verify_sqlite_path
 
 
 REPORTERS = {
@@ -51,7 +51,7 @@ class SQLiteOwnership:
             version = file_version(path.lstat())
             verify_sqlite_path(path, version)
             if self.verified is None or self.verified[:2] != (path, version):
-                with pinned_checkpoint(path, self.domain) as (digest, observed):
+                with pinned_checkpoint(path, self.domain, verify_raw_disclosure=True) as (digest, observed):
                     if digest not in self.approved or observed != version:
                         raise OSError("unapproved or changed ownership checkpoint")
                 self.verified = path, version, digest
@@ -114,7 +114,7 @@ def decode_cursor(token, scope, period, domain, digest):
     return part, acc, row
 
 
-def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
+def read_sqlite_page(db, domain, scope, period, limit, digest, after=None, *, legacy_disclosure_approved=False):
     field, value = scope
     other, index = ("reporter_id", "by_security") if field == "security_id" else ("security_id", "by_reporter")
     order = f"p.{other}, p.accession, p.source_row"
@@ -133,12 +133,15 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
             raise OSError("ownership disclosure is not uniquely keyed by source row")
         join = """LEFT JOIN position_disclosure AS d
                   ON d.accession = p.accession AND d.source_row = p.source_row"""
-        clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
+        raw, lineage = disclosure_verification(db, legacy_approved=legacy_disclosure_approved)
+        dates = "d.first_public_filed_on, d.latest_public_update_on" if lineage else "NULL, NULL"
+        accepted_at = "d.sec_accepted_at" if raw else "NULL"
+        clocks = f"{dates}, {accepted_at}"
         columns = {name: kind.upper() for name, kind, _ in disclosure}
-        if domain == "fund" and "native_currency" in columns:
-            if columns["native_currency"] != "TEXT":
-                raise OSError("ownership disclosure currency must be text")
-            currency = "d.native_currency"
+        if domain == "fund" and raw and "native_currency_raw_verified" in columns:
+            if columns.get("native_currency") != "TEXT" or columns["native_currency_raw_verified"] != "INTEGER":
+                raise OSError("ownership disclosure currency evidence has invalid types")
+            currency = "CASE WHEN d.native_currency_raw_verified = 1 THEN d.native_currency END"
     rows = db.execute(f"""
         SELECT p.security_id, p.issuer_name, p.reporter_id, p.reporter_name, p.shares,
                p.value_usd, p.accession, p.source_row, p.filing_date, p.source_url, p.report_period,

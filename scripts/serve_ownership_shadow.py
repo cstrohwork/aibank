@@ -40,12 +40,16 @@ def csv_cell(name, value):
     return value
 
 
-def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=None, sqlite_domain=None):
+def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=None, sqlite_domain=None,
+                legacy_disclosure_digests=()):
     for name, value in (("memory_mb", memory_mb), ("threads", threads)):
         if value is not None and (type(value) is not int or value < 1):
             raise ValueError(f"{name} must be a positive integer")
     if not approved_digests or not all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in approved_digests):
         raise ValueError("at least one approved database SHA-256 is required")
+    legacy_disclosure_digests = frozenset(legacy_disclosure_digests)
+    if legacy_disclosure_digests and (sqlite_domain is None or not legacy_disclosure_digests.issubset(approved_digests)):
+        raise ValueError("legacy disclosure digests must be separately named approved SQLite checkpoints")
     if sqlite_domain is None:
         if DuckDBError is None:
             raise ValueError("DuckDB is required for the legacy ownership reader")
@@ -124,7 +128,10 @@ def make_server(active, approved_digests, port=0, *, memory_mb=None, threads=Non
                 elif period != snapshot_period:
                     status, payload = 404, {"error": "ownership portfolio date unavailable"}
                 else:
-                    rows, next_cursor = read_sqlite_page(db, sqlite_domain, scope, period, limit, digest, after)
+                    rows, next_cursor = read_sqlite_page(
+                        db, sqlite_domain, scope, period, limit, digest, after,
+                        legacy_disclosure_approved=digest in legacy_disclosure_digests,
+                    )
                     status, payload = 200, {"lane": sqlite_domain, "report_date": period, "database_sha256": digest,
                                             "generation": generation, "positions": rows, "next": next_cursor}
             if path == EXPORT_PATH and status == 200:
@@ -201,6 +208,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("active", type=Path)
     parser.add_argument("--approved-sha256", action="append", required=True)
+    parser.add_argument("--legacy-disclosure-sha256", action="append", default=[],
+                        help="separately reviewed legacy disclosure checkpoint SHA-256")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--memory-mb", type=int, help="DuckDB memory limit in MB")
     parser.add_argument("--threads", type=int, help="DuckDB query thread limit")
@@ -211,6 +220,7 @@ def main():
         with make_server(
             args.active, frozenset(args.approved_sha256), args.port,
             memory_mb=args.memory_mb, threads=args.threads, sqlite_domain=args.sqlite_domain,
+            legacy_disclosure_digests=args.legacy_disclosure_sha256,
         ) as server:
             print(f"http://127.0.0.1:{server.server_port}/ownership/v1/positions", flush=True)
             server.serve_forever()
