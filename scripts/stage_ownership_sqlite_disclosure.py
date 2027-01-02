@@ -21,7 +21,8 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from build_identity_master import cik_id, fund_identity
+from build_identity_master import cik_id
+from ownership_fund_identity import fund_identity
 from read_ownership_sqlite import ACCESSION
 from switch_ownership_checkpoint import file_version, pinned_checkpoint, verify_sqlite_path
 
