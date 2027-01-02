@@ -450,6 +450,58 @@ class SourceCensus(unittest.TestCase):
                 self.assertIn('source locator', receipt['rejected'][0]['error'])
 
 
+    def test_rejected_firm_manager_uses_accession_matched_legal_cik_only(self):
+        original = self.write(1, lane='firm')
+        independent = self.write(2, lane='firm', registrant=self.other)
+        agent = self.write(3, lane='firm', registrant='0000910472')
+        rejected = self.write(4, lane='firm', filed='2026-10-22', amendment=True,
+                              overrides={'manager_cik': None})
+        earlier, _, _ = self.scan('2026-10-21', 'firm')
+        self.assertTrue(all(state == 'effective' for state in earlier.values()))
+        states, metadata, receipt = self.scan('2026-10-22', 'firm')
+        self.assertEqual(states, {original: 'unverified_revision_source', independent: 'effective',
+                                  agent: 'effective'})
+        self.assertNotIn(rejected, metadata)
+        record, = receipt['rejected']
+        self.assertIsNone(record['reporter_id'])
+        self.assertEqual(record['quarantine_scope']['registrant_hints'], ['cik:' + self.own])
+        self.assertEqual(receipt['rejected_revision_reporters'], ['cik:' + self.own])
+        self.write(4, lane='firm', filed='2026-10-22', amendment=True,
+                   overrides={'accepted_at': '2026-10-22T15:25:00'})
+        states, _, receipt = self.scan('2026-10-22', 'firm')
+        self.assertEqual(states[original], 'unverified_revision_source')
+        self.assertEqual(states[independent], 'effective')
+        self.assertIn('no timezone', receipt['rejected'][0]['error'])
+
+    def test_rejected_firm_clock_scopes_conflicting_ciks_and_opaque_sources(self):
+        original = self.write(1, lane='firm')
+        conflict = self.write(2, lane='firm', registrant=self.other)
+        independent = self.write(3, lane='firm', registrant='0000910472')
+        future = self.write(4, lane='firm', filed='2026-10-23', report='bad', amendment=True)
+        prior = self.write(5, lane='firm', report='2026-06-30', filed='bad', amendment=True,
+                           overrides={'manager_cik': None})
+        ambiguous = self.write(6, lane='firm', filed='bad', amendment=True,
+                               overrides={'manager_cik': self.other})
+        states, metadata, receipt = self.scan('2026-10-22', 'firm')
+        self.assertEqual(states, {original: 'unverified_revision_source', conflict: 'unverified_revision_source',
+                                  independent: 'effective'})
+        self.assertEqual(set(metadata), {original, conflict, independent})
+        self.assertEqual(receipt['coverage']['after_as_of'], 1)
+        self.assertNotIn(future, [entry['accession'] for entry in receipt['rejected']])
+        rejected = {entry['accession']: entry for entry in receipt['rejected']}
+        self.assertEqual(rejected[prior]['portfolio'], '2026-06-30')
+        self.assertNotIn('quarantine_scope', rejected[prior])
+        self.assertEqual(set(rejected[ambiguous]['quarantine_scope']['affected_reporter_ids']),
+                         {'cik:' + self.own, 'cik:' + self.other})
+
+        opaque = self.write(7, lane='firm', filed='bad', amendment=True, bad_locator=True,
+                            overrides={'manager_cik': None})
+        states, metadata, receipt = self.scan('2026-10-22', 'firm')
+        self.assertEqual(set(states.values()), {'unverified_revision_source'})
+        self.assertNotIn(opaque, metadata)
+        rejected = {entry['accession']: entry for entry in receipt['rejected']}
+        self.assertTrue(rejected[opaque]['quarantine_scope']['unscoped'])
+
     def test_rejected_fund_identity_holds_affected_series_without_lookahead(self):
         original = self.write(1)
         same_registrant = self.write(2, series='S000000111')

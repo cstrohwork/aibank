@@ -451,10 +451,10 @@ def reconcile_position_signatures(db, expected, states, metadata):
     return checks, gaps, {accession: sorted(reasons) for accession, reasons in context_mismatches.items()}
 
 
-def rejected_fund_hints(doc, accession, cik_id):
-    """Identify which existing chains to hold. Hints never establish a position identity."""
+def rejected_registrant_hints(doc, accession, lane, cik_id):
+    """Use declarations and accession-matched SEC paths only to scope a hold."""
     registrants = set()
-    declared = cik_id(doc.get('registrant_cik'))
+    declared = cik_id(doc.get('manager_cik' if lane == 'firm' else 'registrant_cik'))
     if declared:
         registrants.add(declared)
     source = doc.get('source')
@@ -462,8 +462,13 @@ def rejected_fund_hints(doc, accession, cik_id):
         match = re.match(r'https://www\.sec\.gov/Archives/edgar/data/([0-9]{1,10})/', source)
         if match:
             locator_cik = cik_id(match[1])
-            if locator_cik and filing_locator_matches(source, locator_cik, accession, 'fund'):
+            if locator_cik and filing_locator_matches(source, locator_cik, accession, lane):
                 registrants.add(locator_cik)
+    return registrants
+
+
+def rejected_fund_hints(doc, accession, cik_id):
+    registrants = rejected_registrant_hints(doc, accession, 'fund', cik_id)
     series = doc.get('series_id')
     if isinstance(series, str) and re.fullmatch(r'S[0-9]{9}', series) and series != 'S000000000':
         return registrants, 'series:' + series
@@ -496,7 +501,7 @@ def read_archive(root, lane, period, cutoff):
     metadata, archive_pins, expected_positions = {}, {}, {}
     errors, coverage = Counter(), Counter()
     rejected, rejected_context, rejected_revisions = [], set(), set()
-    rejected_fund = []
+    rejected_fund, rejected_firm = [], []
 
     for path in paths:
         doc = accession = reporter = registrant = report = day = source = None
@@ -511,11 +516,11 @@ def read_archive(root, lane, period, cutoff):
                 raise ValueError('invalid accession or archive family')
             valid_accession = True
             source = doc.get('source')
-            report = date.fromisoformat(doc['report_date'])
             day = date.fromisoformat(doc['filing_date'])
             if day > cutoff:
                 coverage['after_as_of'] += 1
                 continue
+            report = date.fromisoformat(doc['report_date'])
             if report > day:
                 raise ValueError('portfolio date follows filing date')
             if firm and report != period:
@@ -534,8 +539,9 @@ def read_archive(root, lane, period, cutoff):
             accepted = None
             if doc.get('accepted_at'):
                 parsed = datetime.fromisoformat(doc['accepted_at'])
-                if parsed.tzinfo is not None:
-                    accepted = parsed.timestamp()
+                if parsed.utcoffset() is None:
+                    raise ValueError('SEC acceptance timestamp has no timezone')
+                accepted = parsed.timestamp()
             kind = revision_kind(doc)
             name = doc.get('manager_name' if firm else 'fund_name')
             if not isinstance(name, str) or not name.strip():
@@ -547,12 +553,19 @@ def read_archive(root, lane, period, cutoff):
             if not firm:
                 context[reporter].append((accession, registrant, day.isoformat()))
         except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError) as exc:
-            hold = rejected_revisions if report in (None, period) else rejected_context
-            if not firm and valid_accession:
+            if valid_accession and day is None:
+                # A bad filing date does not erase a separately valid portfolio period.
+                try:
+                    report = date.fromisoformat(doc.get('report_date'))
+                except (TypeError, ValueError):
+                    pass
+            if valid_accession and firm and report in (None, period):
+                hints = rejected_registrant_hints(doc, accession, 'firm', cik_id)
+                rejected_firm.append((len(rejected), hints))
+            elif valid_accession and not firm:
+                hold = rejected_revisions if report in (None, period) else rejected_context
                 registrants, series = rejected_fund_hints(doc, accession, cik_id)
                 rejected_fund.append((len(rejected), hold, registrants, series, reporter))
-            elif reporter is not None and report == period:
-                rejected_revisions.add(reporter)
             errors[type(exc).__name__] += 1
             rejected.append({
                 'archive': path.name, 'accession': accession if isinstance(accession, str) else None,
@@ -571,6 +584,15 @@ def read_archive(root, lane, period, cutoff):
             'series_hint': series,
             'affected_reporter_ids': sorted(affected),
             'unscoped': not registrants,
+        }
+
+    for index, hints in rejected_firm:
+        affected = hints & chains.keys() if hints else set(chains)
+        rejected_revisions.update(affected)
+        rejected[index]['quarantine_scope'] = {
+            'registrant_hints': sorted(hints),
+            'affected_reporter_ids': sorted(affected),
+            'unscoped': not hints,
         }
 
     conflicts = {reporter: sorted(items) for reporter, items in context.items()
