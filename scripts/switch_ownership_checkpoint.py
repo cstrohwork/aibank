@@ -7,6 +7,7 @@ After process interruption, verify the observed live path and digest before retr
 """
 import argparse
 from contextlib import closing, contextmanager
+from datetime import date, datetime
 import fcntl
 from hashlib import file_digest, sha256
 import json
@@ -16,6 +17,7 @@ import re
 import sqlite3
 from stat import S_ISREG, S_IWGRP, S_IWOTH
 from tempfile import TemporaryDirectory
+from zoneinfo import ZoneInfo
 
 
 def file_version(info):
@@ -71,28 +73,47 @@ def disclosure_verification(db, *, legacy_approved=False):
     return bool(raw), bool(raw and lineage)
 
 
-def disclosure_generation(domain, inputs, *, raw):
+def disclosure_generation(domain, inputs, *, raw, as_of=None):
     if raw:
-        inputs += ("complete-sec-submission",)
+        inputs += ("complete-sec-submission", as_of)
     digest = sha256(json.dumps(inputs, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     return domain + "-review-" + digest
 
 
+def disclosure_day(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError("raw disclosure requires canonical calendar dates")
+    day = date.fromisoformat(value)
+    if day.isoformat() != value:
+        raise ValueError("raw disclosure requires canonical calendar dates")
+    return day
+
+
 def verify_raw_disclosure_binding(db, domain):
-    inputs = db.execute("""
-        SELECT parent_review_id, parent_sha256, evidence_sha256, review_evidence_sha256
+    receipt = db.execute("""
+        SELECT parent_review_id, parent_sha256, evidence_sha256, review_evidence_sha256, as_of
         FROM disclosure_stage
     """).fetchone()
-    if (not re.fullmatch(domain + r"-review-[a-f0-9]{64}", inputs[0])
-            or not all(re.fullmatch(r"[a-f0-9]{64}", pin) for pin in inputs[1:])
-            or db.execute("SELECT review_id FROM generation").fetchone()
-            != (disclosure_generation(domain, inputs, raw=True),)):
-        raise ValueError("raw disclosure receipt is not bound to this checkpoint generation")
-    keys = db.execute("SELECT name, upper(type), pk FROM pragma_table_info('position_disclosure') WHERE pk").fetchall()
-    if dict((name, (kind, number)) for name, kind, number in keys) != {
-        "accession": ("TEXT", 1), "source_row": ("INTEGER", 2),
-    }:
-        raise ValueError("raw disclosure positions require a unique source key")
+    inputs, as_of = receipt[:4], receipt[4]
+    cutoff = disclosure_day(as_of)
+    review_id, period = db.execute("SELECT review_id, period FROM generation").fetchone()
+    portfolio = disclosure_day(period)
+    if (not isinstance(inputs[0], str) or not re.fullmatch(domain + r"-review-[a-f0-9]{64}", inputs[0])
+            or not all(isinstance(pin, str) and re.fullmatch(r"[a-f0-9]{64}", pin) for pin in inputs[1:])
+            or review_id != disclosure_generation(domain, inputs, raw=True, as_of=as_of)
+            or cutoff < portfolio):
+        raise ValueError("raw disclosure receipt is not bound to this checkpoint generation and period")
+    columns = db.execute(
+        'SELECT name, upper(type), "notnull", pk FROM pragma_table_info(\'position_disclosure\')'
+    ).fetchall()
+    if columns != [
+        ("accession", "TEXT", 1, 1), ("source_row", "INTEGER", 1, 2),
+        ("first_public_filed_on", "TEXT", 0, 0), ("latest_public_update_on", "TEXT", 0, 0),
+        ("sec_accepted_at", "TEXT", 0, 0), ("native_currency", "TEXT", 0, 0),
+        ("native_currency_raw_verified", "INTEGER", 1, 0),
+        ("raw_filing_sha256", "TEXT", 1, 0), ("normalized_archive_sha256", "TEXT", 1, 0),
+    ]:
+        raise ValueError("raw disclosure checkpoint has an invalid position disclosure schema")
     counts = db.execute("""
         SELECT (SELECT count(*) FROM positions INDEXED BY source_key),
                (SELECT count(*) FROM position_disclosure)
@@ -104,6 +125,33 @@ def verify_raw_disclosure_binding(db, domain):
         LIMIT 1
     """).fetchone():
         raise ValueError("raw disclosure source keys do not cover the checkpoint")
+
+    east = ZoneInfo("America/New_York")
+    hex_pin = re.compile(r"[a-f0-9]{64}")
+    utc_clock = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+    currency_code = re.compile(r"[A-Z]{3}")
+    rows = db.execute("""
+        SELECT p.report_period, p.filing_date, d.first_public_filed_on, d.latest_public_update_on,
+               d.sec_accepted_at, d.raw_filing_sha256, d.normalized_archive_sha256,
+               d.native_currency, d.native_currency_raw_verified
+        FROM position_disclosure AS d
+        JOIN positions AS p INDEXED BY source_key ON p.accession = d.accession AND p.source_row = d.source_row
+    """)
+    for row_period, filed, first, latest, stamp, raw, normalized, currency, currency_verified in rows:
+        if not all(isinstance(pin, str) and hex_pin.fullmatch(pin) for pin in (raw, normalized)):
+            raise ValueError("raw disclosure position provenance must use SHA-256")
+        if not isinstance(stamp, str) or not utc_clock.fullmatch(stamp):
+            raise ValueError("raw disclosure requires a canonical SEC acceptance timestamp")
+        filing = disclosure_day(filed)
+        acceptance = datetime.fromisoformat(stamp).astimezone(east).date()
+        if (row_period != period or not portfolio <= acceptance <= filing
+                or not portfolio <= disclosure_day(first) <= disclosure_day(latest) <= filing <= cutoff):
+            raise ValueError("raw disclosure position clocks are outside the verified filing period")
+        if (type(currency_verified) is not int
+                or currency_verified != int(currency is not None)
+                or (currency is not None
+                    and (domain != "fund" or not isinstance(currency, str) or not currency_code.fullmatch(currency)))):
+            raise ValueError("raw disclosure position has inconsistent native currency verification")
 
 
 @contextmanager

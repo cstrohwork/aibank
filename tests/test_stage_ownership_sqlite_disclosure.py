@@ -1,16 +1,19 @@
 from contextlib import closing
 import gzip
 from hashlib import sha256
+from http.client import HTTPConnection
 import json
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Thread
 from unittest import TestCase
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from read_ownership_sqlite import SQLiteOwnership, read_sqlite_page
+from serve_ownership_shadow import make_server
 from stage_ownership_sqlite_disclosure import row_digest, stage_disclosure
 from switch_ownership_checkpoint import disclosure_verification, switch_checkpoint
 
@@ -285,6 +288,13 @@ FILED AS OF DATE: 20261029
             ("DELETE FROM position_disclosure", "source keys"),
             ("UPDATE position_disclosure SET source_row=3 WHERE source_row=2", "source keys"),
             ("UPDATE disclosure_stage SET review_evidence_sha256=parent_sha256", "checkpoint generation"),
+            ("UPDATE disclosure_stage SET as_of='invalid'", "canonical calendar dates"),
+            ("ALTER TABLE position_disclosure DROP COLUMN raw_filing_sha256", "position disclosure schema"),
+            ("UPDATE position_disclosure SET first_public_filed_on=NULL, latest_public_update_on=NULL,"
+             " sec_accepted_at=NULL", "canonical SEC acceptance"),
+            ("UPDATE position_disclosure SET raw_filing_sha256='bad'", "provenance must use SHA-256"),
+            ("UPDATE position_disclosure SET latest_public_update_on='2026-10-30'", "outside the verified filing period"),
+            ("UPDATE position_disclosure SET native_currency_raw_verified=0", "inconsistent native currency"),
         )
         for idx, (sql, reason) in enumerate(cases):
             with self.subTest(case=idx):
@@ -301,6 +311,20 @@ FILED AS OF DATE: 20261029
                 active.symlink_to(self.target)
                 with self.assertRaisesRegex(OSError, "checkpoint unavailable"):
                     SQLiteOwnership(active, "fund", {candidate}).readiness()
+                with make_server(active, {candidate}, sqlite_domain="fund") as server:
+                    thread = Thread(target=server.serve_forever, daemon=True)
+                    thread.start()
+                    try:
+                        for suffix in ("", ".csv"):
+                            with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=3)) as client:
+                                client.request("GET", f"/ownership/v1/positions{suffix}?lane=fund&"
+                                               "period=2026-09-30&cusip=49271V100")
+                                response = client.getresponse()
+                                self.assertEqual(response.status, 503)
+                                response.read()
+                    finally:
+                        server.shutdown()
+                        thread.join()
                 active.unlink()
                 active.symlink_to(source)
 

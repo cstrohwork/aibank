@@ -296,7 +296,7 @@ def stage_disclosure(source, target, archive, evidence, evidence_pin, review, do
             if raw_archive_root is not None and len(records) != count:
                 raise ValueError("raw verification requires disclosure evidence for every retained position")
             next_review = disclosure_generation(domain, (review_id, source_pin, evidence_pin, review_pin),
-                                                raw=raw_archive_verified)
+                                                raw=raw_archive_verified, as_of=cutoff.isoformat())
             with TemporaryDirectory(prefix=".ownership-disclosure-", dir=target.parent) as tmp:
                 pending = Path(tmp) / "release.sqlite"
                 with closing(sqlite3.connect(pending)) as child:
