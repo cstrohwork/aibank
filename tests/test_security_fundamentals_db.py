@@ -25,6 +25,273 @@ class FundamentalsDatabaseTests(unittest.TestCase):
 
 
 
+    def test_reviewed_instant_share_holds_preserve_vintage_and_cover_date(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        cik, cutoff = '0000356037', '2026-12-21'
+        accession = '0001104659-26-139238'
+        self.db.execute('INSERT INTO issuer VALUES (?,?,?,?,?)',
+                        (cik, 'fixture', 'fixture:source', cutoff, 'fixture'))
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        holds = {k: v for k, v in sf._REVIEWED_INSTANT_SCOPE_HOLDS.items()
+                 if v == 'reviewed_share_precision_or_visibility'}
+        self.assertEqual(len(holds), 2)
+        for key, reason in holds.items():
+            point = dict(zip(fields, key))
+            insert(point)
+            self.assertEqual(sf.reviewed_instant_scope_hold(point), reason)
+            self.assertIsNone(sf.reviewed_instant_scope_hold(
+                dict(point, accession='fixture-corrected')))
+            self.assertIsNone(sf.reviewed_instant_scope_hold(
+                dict(point, value=point['value'] + 1)))
+        # The FY25 value is repeated in four earlier filings; same numeric
+        # value does not make an older accession the selected current vintage.
+        prior = dict(zip(fields, next(k for k in holds if k[6] == '2025-09-30')))
+        for filed, acc in (
+                ('2025-12-16', '0000356037-25-000065'),
+                ('2026-02-12', '0000356037-26-000008'),
+                ('2026-05-07', '0000356037-26-000027'),
+                ('2026-08-14', '0000356037-26-000045')):
+            insert(dict(prior, filed=filed, accession=acc,
+                        form='10-K' if filed == '2025-12-16' else '10-Q'))
+        cover = dict(prior, taxonomy='dei', tag='EntityCommonStockSharesOutstanding',
+                     end_date='2026-12-16', value=10178645)
+        insert(cover)
+        before = sf.history(self.db, cik, 'shares_outstanding', 'instant',
+                            '2026-12-20', period_end='2025-09-30')
+        self.assertEqual(before[0]['accession'], '0000356037-26-000045')
+        for end in ('2025-09-30', '2026-09-30'):
+            ambiguous = set()
+            self.assertEqual(sf.history(self.db, cik, 'shares_outstanding',
+                                        'instant', cutoff, period_end=end,
+                                        ambiguous=ambiguous), [])
+            self.assertEqual(ambiguous, {end})
+            self.assertEqual(self.db.execute(
+                'SELECT count(*) FROM fact WHERE cik=? AND end_date=? AND accession=?',
+                (cik, end, accession)).fetchone()[0], 1)
+        ambiguous = set()
+        rows = sf.history(self.db, cik, 'shares_outstanding', 'instant', cutoff,
+                          ambiguous=ambiguous)
+        self.assertEqual([(p['end_date'], p['value']) for p in rows],
+                         [('2026-12-16', 10178645)])
+        self.assertEqual(ambiguous, {'2025-09-30', '2026-09-30'})
+        self.assertEqual(self.db.execute('SELECT count(*) FROM fact').fetchone()[0], 7)
+        corrected = dict(prior, filed='2026-12-22', accession='fixture-corrected',
+                         value=9906001)
+        insert(corrected)
+        self.assertEqual(sf.history(self.db, cik, 'shares_outstanding', 'instant',
+                                    '2026-12-22', period_end='2025-09-30')[0]['value'],
+                         9906001)
+
+
+    def test_reviewed_duration_conflicts_block_selected_and_derived_not_raw(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = [dict(zip(fields, k)) for k in sf._REVIEWED_DURATION_SCOPE_HOLDS]
+        self.assertEqual(len(holds), 3)
+
+        def insert(p):
+            self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                            (p['cik'], 'fixture', 'fixture:source', p['filed'], 'fixture'))
+            self.db.execute('INSERT INTO fact (' + ','.join(fields) + ',frame,source_url) VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(p[k] for k in fields) + ('', 'fixture:source'))
+
+        for p in holds:
+            self.assertTrue(sf.reviewed_duration_scope_hold(p))
+            self.assertFalse(sf.reviewed_duration_scope_hold(dict(p, value=p['value'] + 1)))
+            self.assertFalse(sf.reviewed_duration_scope_hold(dict(p, accession='fixture-other')))
+            insert(p)
+
+        end, cutoff = '2026-09-30', '2026-11-12'
+        q = next(p for p in holds if p['start_date'] == '2026-07-01')
+        for start, stop, filed in (
+                ('2025-10-01', '2025-12-31', '2026-02-01'),
+                ('2026-01-01', '2026-03-31', '2026-05-01'),
+                ('2026-04-01', '2026-06-30', '2026-08-01')):
+            insert(dict(q, start_date=start, end_date=stop, filed=filed,
+                        accession='fixture-' + filed, value=100))
+        insert(dict(q, filed='2026-11-11', accession='fixture-earlier', value=-3498000))
+        insert(dict(q, metric='revenue', tag='RevenueFromContractWithCustomerExcludingAssessedTax',
+                    value=40000000))
+        cik = q['cik']
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly',
+                                    '2026-11-11', period_end=end)[0]['value'], -3498000)
+        ambiguous = set()
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly', cutoff,
+                                    period_end=end, ambiguous=ambiguous), [])
+        self.assertEqual(ambiguous, {end})
+        self.assertIsNotNone(sf.trailing_four_quarters(self.db, cik, 'net_income', end, '2026-11-11'))
+        m = sf.metrics(self.db, cik, 'quarterly', cutoff, end)
+        self.assertIsNone(m['observations']['net_income'])
+        self.assertIsNone(m['derived']['net_margin'])
+        self.assertIsNone(m['derived']['ttm_net_income'])
+        insert(dict(q, filed='2026-11-13', accession='fixture-corrected', value=-3497000))
+        self.assertEqual(sf.history(self.db, cik, 'net_income', 'quarterly',
+                                    '2026-11-13', period_end=end)[0]['value'], -3497000)
+        self.assertIsNotNone(sf.trailing_four_quarters(self.db, cik, 'net_income', end, '2026-11-13'))
+
+        c = next(p for p in holds if p['metric'] == 'operating_cash_flow')
+        cik = c['cik']
+        insert(dict(c, end_date='2026-06-30', filed='2026-08-12',
+                    accession='fixture-h1', value=1913000))
+        insert(dict(c, filed='2026-11-11', accession='fixture-earlier', value=390000))
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'], end,
+                                             '2026-11-11')['value'], -1523000)
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, c['metric'], end, cutoff))
+        insert(dict(c, metric='capital_expenditure', tag='PaymentsToAcquirePropertyPlantAndEquipment',
+                    start_date='2026-07-01', value=100000))
+        m = sf.metrics(self.db, cik, 'quarterly', cutoff, end)
+        self.assertIsNone(m['observations']['operating_cash_flow'])
+        self.assertIsNone(m['derived']['free_cash_flow'])
+        # The same held 9M fact cannot be consumed as Q4's prior leg.
+        insert(dict(c, end_date='2026-12-31', filed='2027-02-01',
+                    accession='fixture-fy', form='10-K', value=500000))
+        self.assertIsNone(sf.quarter_cash_flow(self.db, cik, c['metric'],
+                                              '2026-12-31', '2027-02-01'))
+        insert(dict(c, filed='2026-11-13', accession='fixture-corrected', value=400000))
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'], end,
+                                             '2026-11-13')['value'], -1513000)
+        self.assertEqual(sf.quarter_cash_flow(self.db, cik, c['metric'],
+                                             '2026-12-31', '2027-02-01')['value'], 100000)
+        for p in holds:
+            self.assertEqual(self.db.execute(
+                'SELECT count(*) FROM fact WHERE ' + ' AND '.join(k + '=?' for k in fields),
+                tuple(p[k] for k in fields)).fetchone()[0], 1)
+
+    def test_reviewed_instant_original_cache_conflicts_fail_closed(self):
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = {k: v for k, v in sf._REVIEWED_INSTANT_SCOPE_HOLDS.items()
+                 if v == 'reviewed_original_cache_conflict'}
+        self.assertEqual(len(holds), 4)
+        self.assertEqual(len({k[0] for k in holds}), 3)
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        for key, reason in holds.items():
+            p = dict(zip(fields, key))
+            cik, metric, end, filed = (p[n] for n in
+                                       ('cik', 'metric', 'end_date', 'filed'))
+            with self.subTest(cik=cik, metric=metric, end=end):
+                self.db.execute('DELETE FROM fact')
+                self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                                (cik, 'fixture', 'fixture:source', filed, 'fixture'))
+                earlier = dict(p, filed='2026-11-11', accession='fixture-earlier',
+                               value=p['value'] + 1)
+                insert(earlier)
+                insert(p)
+                companion = ('current_liabilities', 'LiabilitiesCurrent', 'cash_ratio'
+                             ) if metric == 'cash_and_equivalents' else (
+                             'liabilities', 'Liabilities', 'liabilities_to_assets')
+                insert(dict(p, metric=companion[0], tag=companion[1], value=1000000))
+                self.assertEqual(sf.reviewed_instant_scope_hold(p), reason)
+                self.assertIsNone(sf.reviewed_instant_scope_hold(
+                    dict(p, accession='fixture-corrected')))
+                self.assertIsNone(sf.reviewed_instant_scope_hold(
+                    dict(p, value=p['value'] + 1)))
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            '2026-11-11', period_end=end)[0]['value'],
+                                 earlier['value'])
+                ambiguous = set()
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            filed, period_end=end,
+                                            ambiguous=ambiguous), [])
+                self.assertEqual(ambiguous, {end})
+                view = sf.normalized_statements(self.db, cik, 'quarterly', filed, end)
+                row = next(x for x in view['statements']['balance_sheet']
+                           if x['metric'] == metric)
+                self.assertEqual(row['status'], 'unavailable')
+                self.assertIsNone(row['observation'])
+                self.assertIsNone(sf.metrics(self.db, cik, 'quarterly', filed, end,
+                                             normalized_view=view)['derived'][companion[2]])
+                self.assertEqual(self.db.execute(
+                    'SELECT count(*) FROM fact WHERE cik=? AND metric=?', (cik, metric)
+                ).fetchone()[0], 2)
+                corrected = dict(p, filed='2026-11-13', accession='fixture-corrected',
+                                 value=p['value'] + 2)
+                insert(corrected)
+                self.assertEqual(sf.history(self.db, cik, metric, 'instant',
+                                            '2026-11-13', period_end=end)[0]['value'],
+                                 corrected['value'])
+
+    def test_reviewed_annual_scope_holds_preserve_source_and_block_fallback(self):
+        """Exact incumbent exceptions, as-of behavior and dependent nulls."""
+        import datetime as dt
+        fields = ('cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date',
+                  'end_date', 'filed', 'accession', 'form', 'value')
+        holds = sf._REVIEWED_ANNUAL_SCOPE_HOLDS
+        self.assertEqual(len(holds), 15)
+        self.assertEqual(sum(k[1] == 'net_income' for k in holds), 10)
+
+        def insert(point):
+            names = ','.join(fields) + ',frame,source_url'
+            self.db.execute('INSERT INTO fact (' + names + ') VALUES (' +
+                            ','.join('?' for _ in range(len(fields) + 2)) + ')',
+                            tuple(point[k] for k in fields) + ('', 'fixture:source'))
+
+        for key, reason in holds.items():
+            p = dict(zip(fields, key))
+            cik, metric, end, filed = (p[n] for n in
+                                       ('cik', 'metric', 'end_date', 'filed'))
+            with self.subTest(cik=cik, metric=metric, end=end):
+                self.db.execute('DELETE FROM fact')
+                self.db.execute('INSERT OR IGNORE INTO issuer VALUES (?,?,?,?,?)',
+                                (cik, 'fixture', 'fixture:source', filed, 'fixture'))
+                previous = (dt.date.fromisoformat(filed) - dt.timedelta(days=1)).isoformat()
+                earlier = dict(p, filed=previous, accession='fixture-earlier',
+                               form='10-K', value=p['value'] + 1)
+                insert(earlier)
+                insert(p)
+                # Add matching period revenue or CFO so the dependent ratio/FCF
+                # would be available if the held observation leaked through.
+                other = dict(p, metric='revenue' if metric == 'net_income'
+                             else 'operating_cash_flow',
+                             tag='RevenueFromContractWithCustomerExcludingAssessedTax'
+                             if metric == 'net_income'
+                             else 'NetCashProvidedByUsedInOperatingActivities',
+                             value=1000000000, form='10-K',
+                             accession='fixture-other')
+                insert(other)
+                self.assertEqual(sf.reviewed_annual_scope_hold(p), reason)
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, value=p['value'] + 1)))
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, accession='unreviewed')))
+                self.assertIsNone(sf.reviewed_annual_scope_hold(dict(p, cik='0001045810')))
+                self.assertEqual(sf.history(self.db, cik, metric, 'annual', previous,
+                                            period_end=end)[0]['value'], earlier['value'])
+                ambiguous = set()
+                self.assertEqual(sf.history(self.db, cik, metric, 'annual', filed,
+                                            period_end=end, ambiguous=ambiguous), [])
+                self.assertEqual(ambiguous, {end})
+                view = sf.normalized_statements(self.db, cik, 'annual', filed, end)
+                row = next(row for table in view['statements'].values()
+                           for row in table if row['metric'] == metric)
+                self.assertIsNone(row['observation'])
+                self.assertEqual(row['status'], 'unavailable')
+                summary = sf.metrics(self.db, cik, 'annual', filed, end)
+                self.assertIsNone(summary['facts'][metric])
+                self.assertIsNone(summary['observations'][metric])
+                self.assertIsNone(summary['derived']['net_margin' if metric == 'net_income'
+                                                     else 'free_cash_flow'])
+                if metric == 'capital_expenditure':
+                    history = sf.cash_flow_history(self.db, cik, metric, 'annual', filed)
+                    self.assertIsNone(next(row for row in history
+                                           if row['end_date'] == end)['observation'])
+                self.assertEqual(self.db.execute('SELECT count(*) FROM fact').fetchone()[0], 3)
+                self.assertEqual(self.db.execute(
+                    'SELECT value FROM fact WHERE cik=? AND metric=? AND accession=?',
+                    (cik, metric, p['accession'])).fetchone()[0], p['value'])
+
     def test_reviewed_annual_cash_flow_rows(self):
         import datetime as dt
         source = ROOT / 'CapitalSignal/data/fundamentals'

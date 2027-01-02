@@ -166,6 +166,69 @@ def materialize_candidate(directory, output):
         raise
 
 
+def materialize_review_generation(directory, output, *, expected_generation,
+                                  expected_raw_manifest_sha256):
+    """Construct an isolated browser-review generation, never publish it.
+
+    Require independently supplied pins for both the snapshot and raw index.
+    The original raw bundle checks, exact round trips, complete issuer coverage,
+    and unchanged public budget remain mandatory. The verified_gzip marker
+    describes byte verification only; hosted delivery and release approval
+    remain separate gates. Existing release jobs do not call this function.
+    """
+    if not all(isinstance(pin, str) and DIGEST.fullmatch(pin)
+               for pin in (expected_generation, expected_raw_manifest_sha256)):
+        raise ValueError("explicit generation and raw index SHA-256 pins required")
+    source = pathlib.Path(directory).resolve(strict=True)
+    target = pathlib.Path(output).resolve()
+    if source == target or source in target.parents or target in source.parents:
+        raise ValueError("review generation must be outside the source tree")
+    if target.exists() or pathlib.Path(output).is_symlink():
+        raise FileExistsError("review generation already exists")
+    with tempfile.TemporaryDirectory(prefix=".fundamentals-review-", dir=target.parent) as tmp:
+        staged = pathlib.Path(tmp) / "generation"
+        evidence = materialize_candidate(directory, staged)
+        if (evidence["generation"] != expected_generation
+                or evidence["raw_manifest_sha256"] != expected_raw_manifest_sha256):
+            raise ValueError("independent source pins do not match")
+        experimental = staged / "experimental-transport-index.json"
+        index = json.loads(experimental.read_bytes())
+        index["transport_status"] = "verified_gzip"
+        final_index = encoded(index)
+        if (len(final_index) > MAX_MANIFEST
+                or evidence["candidate_bundle_bytes"] + len(final_index) > PUBLIC_BUDGET):
+            raise ValueError("review generation exceeds unchanged budget")
+        # Check persisted compressed objects and decompressed source bytes again.
+        expected_files = {"manifest.json"}
+        for row in index["issuers"]:
+            name = row["transport_file"]
+            expected_files.add(name)
+            packed = read_file(staged / name, MAX_BUNDLE)
+            if len(packed) != row["transport_bytes"] or sha(packed) != row["transport_sha256"]:
+                raise ValueError("review transport readback mismatch")
+            raw = gzip.decompress(packed)
+            if len(raw) != row["bytes"] or sha(raw) != row["sha256"]:
+                raise ValueError("review raw readback mismatch")
+        experimental.unlink()
+        (staged / "manifest.json").write_bytes(final_index)
+        if {p.name for p in staged.iterdir()} != expected_files:
+            raise ValueError("unexpected review generation files")
+        if read_file(staged / "manifest.json", MAX_MANIFEST) != final_index:
+            raise ValueError("review manifest readback mismatch")
+        # Exclusive destination: never replace a preexisting generation.
+        target.mkdir(exist_ok=False)
+        try:
+            for name in sorted(expected_files - {"manifest.json"}):
+                (staged / name).rename(target / name)
+            (staged / "manifest.json").rename(target / "manifest.json")
+        except BaseException:
+            shutil.rmtree(target)
+            raise
+        return dict(evidence, review_manifest_sha256=sha(final_index),
+                    review_total_bytes=evidence["candidate_bundle_bytes"] + len(final_index),
+                    publication_allowed=False)
+
+
 class ProbeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

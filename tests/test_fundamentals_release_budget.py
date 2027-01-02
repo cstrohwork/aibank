@@ -57,6 +57,9 @@ class FullReleaseBudgetTests(unittest.TestCase):
                       patch.object(release, "inventory", return_value=[cik]),
                       patch.object(release, "fingerprint", return_value="b" * 64),
                       patch.object(release, "git", return_value=b"test-revision"),
+                      # Checkout integrity is exercised against a real Git tree in
+                      # test_fundamental_review_generation; isolate this budget fixture.
+                      patch.object(release, "verify_checkout", return_value=1) as verify_checkout,
                       patch.object(release.db, "publish_snapshot", return_value=snap),
                       patch.object(release, "export_projection", return_value=manifest),
                       patch.object(sys, "argv", ["release", "--database-dir", str(root / "db"),
@@ -64,14 +67,26 @@ class FullReleaseBudgetTests(unittest.TestCase):
                       contextlib.redirect_stdout(stdout)):
                     with self.assertRaisesRegex(RuntimeError, "exceeds reviewed public budget"):
                         release.main()
+                verify_checkout.assert_called_once_with()
                 log = stdout.getvalue()
                 self.assertNotIn("FUNDAMENTALS_PRODUCTION_RELEASE ", log)
+                lines = log.splitlines()
+                pin_prefix = "FUNDAMENTALS_PINNED_INPUTS "
+                pins = [line for line in lines if line.startswith(pin_prefix)]
+                self.assertEqual(len(pins), 1, log)
+                self.assertEqual(json.loads(pins[0][len(pin_prefix):]),
+                                 {"verified_git_blobs": 1, "source_input_fingerprint": "b" * 64})
+                prefix = "FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT "
+                reports = [line for line in lines if line.startswith(prefix)]
+                failures = [line for line in lines if line.startswith(
+                    "FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT_FAILED ")]
                 if corrupt:
-                    self.assertIn("FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT_FAILED", log)
+                    self.assertEqual(len(failures), 1, log)
+                    self.assertFalse(reports, log)
                 else:
-                    prefix = "FUNDAMENTALS_REJECTED_GENERATION_TRANSPORT "
-                    self.assertTrue(log.startswith(prefix), log)
-                    report = json.loads(log[len(prefix):])
+                    self.assertEqual(len(reports), 1, log)
+                    self.assertFalse(failures, log)
+                    report = json.loads(reports[0][len(prefix):])
                     self.assertFalse(report["publication_allowed"])
                     self.assertEqual(report["verified_roundtrips"], 1)
                     self.assertEqual(report["raw_total_bytes"],

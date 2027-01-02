@@ -1,19 +1,31 @@
 name: Publish full cached fundamentals read model
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - '.github/workflows/publish-fundamentals-read-model.yml'
+      - 'scripts/security_fundamentals_release.py'
+      - 'scripts/security_fundamentals_transport_probe.py'
+      - 'scripts/verify_fundamentals_rejected_generation.py'
+      - 'scripts/publish_fundamentals_database.py'
   workflow_run:
     workflows: [S&P 1500 fundamentals ingestion, Populate SEC listed fundamentals gaps]
     types: [completed]
     branches: [main]
 permissions:
-  contents: write
-  actions: read
-concurrency:
-  group: fundamentals-production-read-model
-  cancel-in-progress: false
+  contents: read
 jobs:
   normalize-and-publish:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    # Only eligible jobs enter the shared serial queue; preserve pending production work.
+    concurrency:
+      group: fundamentals-production-read-model
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -50,12 +62,48 @@ jobs:
               print(f"changed={str(not unchanged).lower()}", file=out)
           PY
       - name: Build full normalized SQL database and immutable site generation
+        id: build
         if: steps.source.outputs.changed == 'true'
         run: |
           set -euo pipefail
           python scripts/security_fundamentals_release.py \
             --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
-            --output "$RUNNER_TEMP/fundamentals-production-projection"
+            --output "$RUNNER_TEMP/fundamentals-production-projection" \
+            --review-output "$RUNNER_TEMP/fundamentals-rejected-review"
+      # The raw guard remains a failing build. Verify the exact rejected
+      # generation in runner-local scratch only. Public Actions artifacts are
+      # not an access boundary: only a fixed hash/count receipt may leave scratch.
+      # Never call the release API, mark approval, or copy this into source main.
+      - name: Verify pinned rejected generation in runner-local scratch
+        id: review
+        if: failure() && steps.build.outcome == 'failure'
+        env:
+          PIN: ${{ steps.source.outputs.pin }}
+        run: |
+          set -euo pipefail
+          review="$RUNNER_TEMP/fundamentals-rejected-review"
+          if [ ! -f "$review/manifest.json" ]; then
+            echo "No complete verified review candidate; retain no artifact."
+            exit 0
+          fi
+          PYTHONPATH=scripts python scripts/verify_fundamentals_rejected_generation.py
+      - name: Retain only public-safe rejected generation receipt
+        id: retained
+        if: failure() && steps.review.outcome == 'success' && steps.review.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundamentals-rejected-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fundamentals-rejected-retention/receipt.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Record immutable review artifact identity
+        if: failure() && steps.retained.outcome == 'success'
+        env:
+          ARTIFACT_ID: ${{ steps.retained.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.retained.outputs.artifact-digest }}
+        run: |
+          printf 'FUNDAMENTALS_REJECTED_RECEIPT_ARTIFACT id=%s digest=%s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
       - name: Persist exact normalized database as immutable release assets
         if: steps.source.outputs.changed == 'true'
         env:
@@ -96,3 +144,133 @@ jobs:
             sleep $((attempt * 3))
           done
           exit 1
+
+  # A full rehearsal is expensive and its runner-local output is not admission.
+  # Explicit independent review approval on the exact head is required before
+  # requesting another full build; normal PR updates run only bounded checks.
+  # The reviewed full-cache producer was previously unreachable from #420 CI.
+  # Serialize eligible full builds with the existing production concurrency group. This
+  # same-repository PR rehearsal has no production credentials or publish step.
+  verify-full-rejected-candidate:
+    if: github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'fundamentals-full-review-approved' && github.event.pull_request.number == 420 && github.head_ref == 'codex/fundamentals-verified-gzip-reader-20261226' && github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: fundamentals-production-read-model
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    runs-on: ubuntu-latest
+    # Prior full raw + gzip run took 55m22s before independent SQL packaging.
+    # Use the existing production ceiling, not an unbounded retry.
+    timeout-minutes: 90
+    steps:
+      # A label alone is not an approval. Require a current, explicit QA receipt
+      # for BOTH immutable parents; a stale receipt must never authorize a rebuild.
+      - name: Verify exact full-review approval before checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+          REVIEW_BASE: ${{ github.event.pull_request.base.sha }}
+          API_URL: ${{ github.api_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          head, base = os.environ["REVIEW_HEAD"], os.environ["REVIEW_BASE"]
+          if not all(re.fullmatch(r"[0-9a-f]{40}", s) for s in (head, base)):
+              raise SystemExit("Invalid approval SHA")
+          origin = os.environ["API_URL"] + "/repos/" + os.environ["REPOSITORY"]
+          def get(path):
+              request = urllib.request.Request(origin + path, headers={
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              })
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  return json.load(response)
+          pr = get("/pulls/420")
+          if (pr["state"] != "open" or pr["head"]["sha"] != head
+                  or pr["base"]["sha"] != base
+                  or pr["base"]["ref"] != "main"
+                  or pr["head"]["ref"] != "codex/fundamentals-verified-gzip-reader-20261226"
+                  or pr["head"]["repo"]["full_name"] != os.environ["REPOSITORY"]
+                  or not any(label["name"] == "fundamentals-full-review-approved" for label in pr["labels"])):
+              raise SystemExit("Current PR refs or approval label changed")
+          marker = f"FUNDAMENTALS_FULL_REVIEW_APPROVED head={head} base={base}"
+          # A separate QA process must deliberately leave this exact receipt;
+          # repository association restricts who can authorize the rehearsal.
+          # No approval is inferred from prior green CI, labels or partial review.
+          found = False
+          for page in range(1, 21):
+              comments = get(f"/issues/420/comments?per_page=100&page={page}")
+              for comment in comments:
+                  if (comment["author_association"] in {"OWNER", "MEMBER", "COLLABORATOR"}
+                          and marker in (comment.get("body") or "").splitlines()):
+                      found = True
+              if len(comments) < 100:
+                  break
+          else:
+              raise SystemExit("Approval comment scan exceeded bounded limit")
+          if not found:
+              raise SystemExit("No exact head/base full-review QA receipt")
+          print(f"Exact full-review receipt matched head={head} base={base}")
+          PY
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /CapitalSignal/data/fundamentals/companyfacts/
+            /CapitalSignal/data/fundamentals/filed_statements/
+            /CapitalSignal/data/fundamentals/universe.json
+            /CapitalSignal/data/fundamentals/large_megacap_outside_proxies.json
+            /CapitalSignal/data/fundamentals/market_inputs.json
+            /CapitalSignal/data/fundamentals/sec_listed_universe.json
+            /CapitalSignal/data/fundamentals/sec_listed_status.json
+            /CapitalSignal/data/fundamentals/read_projection/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify reviewed synthetic merge parents
+        env:
+          REVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+          REVIEW_BASE: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_MERGE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_MERGE"
+          test "$(git rev-parse HEAD^1)" = "$REVIEW_BASE"
+          test "$(git rev-parse HEAD^2)" = "$REVIEW_HEAD"
+      - name: Pin exact checked-out producer and source
+        id: source
+        run: |
+          set -euo pipefail
+          pin=$(python scripts/security_fundamentals_release.py --fingerprint)
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+      - name: Build and verify full rejected candidate without promotion
+        env:
+          PIN: ${{ steps.source.outputs.pin }}
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/fundamentals-full-review.log"
+          set +e
+          # Stream fixed scalar diagnostics even if the runner terminates early.
+          python -u scripts/security_fundamentals_release.py \
+            --database-dir "$RUNNER_TEMP/fundamentals-production-db" \
+            --output "$RUNNER_TEMP/fundamentals-production-projection" \
+            --review-output "$RUNNER_TEMP/fundamentals-rejected-review" 2>&1 | tee "$log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          test "${statuses[1]}" -eq 0
+          test "${statuses[0]}" -ne 0
+          grep -Eq '^RuntimeError: full projection exceeds reviewed public budget: [0-9]+ bytes$' "$log"
+          test -f "$RUNNER_TEMP/fundamentals-rejected-review/manifest.json"
+          PYTHONPATH=scripts python scripts/verify_fundamentals_rejected_generation.py
+          # The receipt is recorded in this job's log. No public payload upload,
+          # no release API, and no pointer or database mutation outside scratch.

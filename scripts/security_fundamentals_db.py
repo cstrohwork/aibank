@@ -464,6 +464,105 @@ UNITS = {**dict.fromkeys(SHARE_UNITS, 'shares'), **dict.fromkeys(PER_SHARE_UNITS
 FORMATS = {'annual': (330, 400), 'quarterly': (65, 110)}
 
 
+# Reviewed annual source-scope exceptions (not source deletion or replacement).
+# Evidence: #84 comments 8173394037 and 8174617977; incumbent generation
+# f0b651cded9cfd0c868f228c049a2317175138fa8bce142be1aca851c64cf69f.
+# TRN and KNTK proxy values are consolidated/other-class or predecessor
+# earnings, not the parent-attributable series. TRN PP&E spending excludes
+# separately reported lease-fleet investment; it cannot represent generic capex.
+# The review is exact to CIK, metric, taxonomy, tag, unit, period, filing,
+# accession, form and value. Do not extend this to other issuers or periods.
+_REVIEWED_ANNUAL_SCOPE_HOLDS = {}
+for _cik, _accession, _filed, _values in (
+    ('0000099780', '0000099780-26-000024', '2026-04-09',
+     (181800000, 72900000, 126600000, 157100000, 277300000)),
+    ('0001692787', '0001692787-26-000086', '2026-04-08',
+     (99221000, 250721000, 386452000, 244233000, 525928000)),
+):
+    for _year, _value in zip(range(2021, 2026), _values):
+        _REVIEWED_ANNUAL_SCOPE_HOLDS[(
+            _cik, 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+            f'{_year}-01-01', f'{_year}-12-31', _filed, _accession,
+            'DEF 14A', _value)] = 'reviewed_parent_income_scope_conflict'
+for _year, _filed, _accession, _value in (
+    (2021, '2024-02-22', '0000099780-24-000017', 23600000),
+    (2022, '2025-02-20', '0000099780-25-000015', 38000000),
+    (2023, '2026-02-19', '0000099780-26-000014', 41300000),
+    (2024, '2026-02-19', '0000099780-26-000014', 53800000),
+    (2025, '2026-02-19', '0000099780-26-000014', 45600000),
+):
+    _REVIEWED_ANNUAL_SCOPE_HOLDS[(
+        '0000099780', 'capital_expenditure', 'us-gaap',
+        'PaymentsToAcquirePropertyPlantAndEquipment', 'USD',
+        f'{_year}-01-01', f'{_year}-12-31', _filed, _accession, '10-K',
+        _value)] = 'reviewed_incomplete_total_capex_scope'
+
+
+def reviewed_annual_scope_hold(point):
+    """Return the source-specific hold reason; leave the immutable fact intact."""
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return _REVIEWED_ANNUAL_SCOPE_HOLDS.get(key)
+
+
+
+# Exact source-specific fiscal-close share holds: #84/8194491689 and
+# #227 scope59 receipt df2025598a746d3c45eebe72fd6944b1282146462d29fce21810f65282893070.
+# The two CSPI observations are rounded to thousands; FY26 is also hidden.
+# Do not discard source rows, substitute a prior vintage, or substitute
+# the distinct DEI cover-date share count at a fiscal close.
+_REVIEWED_INSTANT_SCOPE_HOLDS = {
+    ('0000356037', 'shares_outstanding', 'us-gaap',
+     'CommonStockSharesOutstanding', 'shares', '', end,
+     '2026-12-21', '0001104659-26-139238', '10-K', value):
+    'reviewed_share_precision_or_visibility'
+    for end, value in (('2026-09-30', 10062000), ('2025-09-30', 9906000))
+}
+
+# #227 scope67 / #618, exact held observation keys from the Nov 12 retained
+# original/cache reconciliation (four instants, three CIKs). Conservative
+# exclusion only: no alternative reported number is admitted.
+_REVIEWED_INSTANT_SCOPE_HOLDS.update({
+    ('0001899287', 'cash_and_equivalents', 'us-gaap', 'CashAndCashEquivalentsAtCarryingValue', 'USD', '', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q', 60685000): 'reviewed_original_cache_conflict',
+    ('0000894158', 'cash_and_equivalents', 'us-gaap', 'CashAndCashEquivalentsAtCarryingValue', 'USD', '', '2026-09-30', '2026-11-12', '0001104659-26-125918', '10-Q', 8473000): 'reviewed_original_cache_conflict',
+    ('0001831868', 'assets', 'us-gaap', 'Assets', 'USD', '', '2026-09-30', '2026-11-12', '0001437749-26-036392', '10-Q', 5310000): 'reviewed_original_cache_conflict',
+    ('0001831868', 'assets', 'us-gaap', 'Assets', 'USD', '', '2025-12-31', '2026-11-12', '0001437749-26-036392', '10-Q', 14158000): 'reviewed_original_cache_conflict',
+})
+
+
+def reviewed_instant_scope_hold(point):
+    """Return a reviewed exact instant hold without mutating the raw fact."""
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return _REVIEWED_INSTANT_SCOPE_HOLDS.get(key)
+
+
+# #227 scope69 / #623: exact duration contexts with conflicting original
+# occurrences. Hold the selected cache value, not the immutable source row.
+# The alternate rounded occurrence is not an approved replacement.
+_REVIEWED_DURATION_SCOPE_HOLDS = {
+    ('0001899287', 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+     '2026-07-01', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q',
+     -3499000),
+    ('0001899287', 'net_income', 'us-gaap', 'NetIncomeLoss', 'USD',
+     '2026-01-01', '2026-09-30', '2026-11-12', '0001899287-26-000071', '10-Q',
+     -11699000),
+    ('0001041024', 'operating_cash_flow', 'us-gaap',
+     'NetCashProvidedByUsedInOperatingActivities', 'USD',
+     '2026-01-01', '2026-09-30', '2026-11-12', '0001628280-26-073086', '10-Q',
+     387000),
+}
+
+
+def reviewed_duration_scope_hold(point):
+    key = tuple(point[name] for name in (
+        'cik', 'metric', 'taxonomy', 'tag', 'unit', 'start_date', 'end_date',
+        'filed', 'accession', 'form', 'value'))
+    return key in _REVIEWED_DURATION_SCOPE_HOLDS
+
+
 def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end=None, ambiguous=None):
     """Latest filed version per period, optionally restricted to one exact end date."""
     if frequency not in FORMATS and frequency != 'instant':
@@ -523,6 +622,16 @@ def history(db, cik, metric, frequency='annual', asof=None, limit=20, period_end
                 len({(p['taxonomy'], p['tag'], p['value']) for p in preferred}) != 1):
             ambiguous.add(key[1])
             continue
+        # Keep a reviewed conflicting latest period unavailable. Filtering the
+        # raw row before choosing its vintage would silently resurrect an older
+        # value; marking the period blocks filed-row fallback and derived ratios.
+        if ((frequency == 'annual' and
+             any(reviewed_annual_scope_hold(p) for p in preferred)) or
+                (frequency == 'instant' and
+                 any(reviewed_instant_scope_hold(p) for p in preferred)) or
+                any(reviewed_duration_scope_hold(p) for p in preferred)):
+            ambiguous.add(key[1])
+            continue
         chosen[key] = min(preferred, key=lambda p: (p['frame'], p['form']))
     return [chosen[k] for k in sorted(chosen, key=lambda k: (k[1], k[0]), reverse=True)
             if k[1] not in ambiguous][:limit]
@@ -566,6 +675,8 @@ def trailing_four_quarters(db, cik, metric, period_end, asof):
         if len({p['value'] for p in candidates}) != 1:
             return None
         point = min(candidates, key=lambda p: p['frame'])
+        if reviewed_duration_scope_hold(point):
+            return None
         selected.append(point)
         end = (dt.date.fromisoformat(point['start_date']) - dt.timedelta(days=1)).isoformat()
     if len({p['tag'] for p in selected}) != 1:
@@ -768,6 +879,8 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
         if len({q['value'] for q in direct if q['taxonomy'] == p['taxonomy']
                 and q['tag'] == p['tag']}) != 1:
             return None
+        if reviewed_duration_scope_hold(p):
+            return None
         return {'value': p['value'], 'unit': p['unit'], 'start_date': p['start_date'],
                 'end_date': period_end, 'method': 'reported_discrete', 'inputs': [p]}
     candidates = []
@@ -795,6 +908,8 @@ def quarter_cash_flow(db, cik, metric, period_end, asof):
     current, prior, start = min(candidates, key=lambda c: rank(c[0]))
     if len({(c['value'], p['value']) for c, p, _ in candidates
             if c['taxonomy'] == current['taxonomy'] and c['tag'] == current['tag']}) != 1:
+        return None
+    if any(reviewed_duration_scope_hold(p) for p in (current, prior)):
         return None
     return {'value': current['value'] - prior['value'], 'unit': current['unit'],
             'start_date': start, 'end_date': period_end, 'method': 'cumulative_difference',
@@ -841,6 +956,8 @@ def quarter_total_after_scope_change(db, cik, metric, period_end, asof):
     if len(prior)!=1:
         return None
     c=prior[0]
+    if any(reviewed_duration_scope_hold(p) for p in (a, b, c)):
+        return None
     value=a['value']+b['value']-c['value']
     if not math.isfinite(value):
         return None

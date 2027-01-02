@@ -72,37 +72,87 @@ async function filedView(token,issuer,kind,selectedPeriod){
 
 /* Optional release-staged projection. An absent manifest preserves the legacy
    workspace. A corrupt or mismatched bundle is never displayed as verified. */
-let projection=null,projectionError="",legacyAvailable=false,searchScope="",activeManifest=null;
+let projection=null,projectionError="",legacyAvailable=false,searchScope="",activeManifest=null,manifestResolved=false;
 const projectionBase="../data/fundamentals/read_projection/";
 const shaPattern=/^[a-f0-9]{64}$/;
+// A future compressed release must be explicitly selected by its reviewed manifest.
+// Experimental indexes and partially specified transports never activate this path.
+function projectionTransport(m){
+  const keys=["transport_schema_version","transport_status","transport_publication_status"];
+  if(!keys.some(k=>Object.prototype.hasOwnProperty.call(m,k)))return "raw";
+  if(m.transport_schema_version===1&&m.transport_status==="verified_gzip"&&m.transport_publication_status==="approved")return "gzip";
+  throw Error("Unsupported projection transport manifest");
+}
+function transportEntryValid(e,transport){
+  const keys=["transport_file","transport_bytes","transport_sha256","transport_encoding"];
+  if(transport==="raw")return keys.every(k=>!(k in e));
+  return e.transport_file===e.file+".gz"&&e.transport_encoding==="gzip"&&shaPattern.test(e.transport_sha256)&&Number.isInteger(e.transport_bytes)&&e.transport_bytes>=1&&e.transport_bytes<=4194304;
+}
+async function loadVerifiedTransport(response,entry,manifest){
+  const {decodeProjectionTransport}=await import("./projection-transport.mjs");
+  return (await decodeProjectionTransport(response,entry,manifest)).value;
+}
 async function projectionManifest(){
   const response=await fetch(projectionBase+"manifest.json",{cache:"no-store"});
   if(response.status===404)return null;
   if(!response.ok)throw Error("Projection manifest HTTP "+response.status);
   const m=await response.json();
   if(m.schema_version!==1||!shaPattern.test(m.generation?.sha256)||!Array.isArray(m.issuers)||m.issuers.length<1||m.issuers.length>12000||m.selected_issuer_count!==m.issuers.length)throw Error("Invalid projection manifest");
+  const transport=projectionTransport(m);
   const seen=new Set();
   for(const e of m.issuers){
-    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection issuer index");
+    if(!e||!/^\d{10}$/.test(e.cik)||seen.has(e.cik)||typeof e.name!=="string"||!(e.ticker===null||typeof e.ticker==="string")||!shaPattern.test(e.sha256)||e.file!==e.cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304||!transportEntryValid(e,transport))throw Error("Invalid projection issuer index");
     seen.add(e.cik);
   }
   return m;
 }
+// Pin the validated index for the entire workspace session. Only the explicitly
+// retained raw/absent-manifest paths may use legacy data. A protected gzip
+// generation (or a rejected manifest) must never expose unbound model inputs.
+function legacyAllowed(){
+  return manifestResolved&&(activeManifest===null||projectionTransport(activeManifest)==="raw");
+}
+async function workspaceIndex(legacy){
+  manifestResolved=false;activeManifest=null;
+  // Preserve the issuer-index error contract without allowing legacy fallback.
+  let m;
+  try{m=await projectionManifest()}catch(e){throw Error("Issuer index unavailable: "+(e?.message||String(e)))}
+  activeManifest=m;manifestResolved=true;
+  const l=legacyAllowed()?(await Promise.allSettled([legacy()]))[0]:{status:"skipped"};
+  return [{status:"fulfilled",value:m},l];
+}
+async function issuerInputs(cik,legacy){
+  if(!manifestResolved)throw Error("Projection manifest not validated");
+  const p=loadProjection(cik);
+  return legacyAllowed()?Promise.allSettled([p,legacy()]):[(await Promise.allSettled([p]))[0],{status:"skipped"}];
+}
 async function loadProjection(cik){
-  const m=activeManifest||await projectionManifest();
+  const m=manifestResolved?activeManifest:(activeManifest||await projectionManifest());
   if(!m)return null;
   const entries=m.issuers.filter(x=>x.cik===cik);
   if(!entries.length)return null;
   if(entries.length!==1)throw Error("Duplicate projection issuer");
   const e=entries[0];
   if(!shaPattern.test(e.sha256)||e.file!==cik+"-"+e.sha256+".json"||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>4194304)throw Error("Invalid projection bundle reference");
-  const res=await fetch(projectionBase+e.file);
-  if(!res.ok)throw Error("Projection bundle HTTP "+res.status);
-  const bytes=await res.arrayBuffer();
-  if(bytes.byteLength!==e.bytes)throw Error("Projection bundle length mismatch");
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
-  if(digest!==e.sha256)throw Error("Projection bundle checksum mismatch");
-  const v=JSON.parse(new TextDecoder().decode(bytes));
+  const transport=projectionTransport(m);
+  if(!transportEntryValid(e,transport))throw Error("Invalid projection transport reference");
+  let v;
+  if(transport==="gzip"){
+    // No raw retry on gzip failure: a different representation must not bypass integrity checks.
+    const response=await fetch(projectionBase+e.transport_file);
+    if(!response.ok||response.headers.get("content-encoding"))throw Error("Raw gzip HTTP response required");
+    const mime=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+    if(!["application/gzip","application/x-gzip"].includes(mime))throw Error("Raw gzip HTTP MIME required");
+    v=await loadVerifiedTransport(response,e,m);
+  }else{
+    const res=await fetch(projectionBase+e.file);
+    if(!res.ok)throw Error("Projection bundle HTTP "+res.status);
+    const bytes=await res.arrayBuffer();
+    if(bytes.byteLength!==e.bytes)throw Error("Projection bundle length mismatch");
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+    if(digest!==e.sha256)throw Error("Projection bundle checksum mismatch");
+    v=JSON.parse(new TextDecoder().decode(bytes));
+  }
   if(v.schema_version!==1||v.issuer?.cik!==cik||v.as_of!==m.as_of||v.generation?.sha256!==m.generation.sha256||v.generation?.source_revision!==m.generation.source_revision)throw Error("Projection identity mismatch");
   for(const frequency of ["annual","quarterly"]){
     const view=v.views?.[frequency];
@@ -292,7 +342,7 @@ async function select(s){
     // The standalone read projection must not depend on a legacy modeling file.
     // Fetch independently; retain the legacy file only for fallback/estimates.
     const legacy=async()=>{const r=await fetch("../data/fundamentals/model_companies/"+s.cik+".json");if(!r.ok)throw Error("Legacy issuer data unavailable");const c=await r.json();if(c.cik!==s.cik)throw Error("Legacy issuer identity mismatch");return c};
-    const [p,l]=await Promise.allSettled([loadProjection(s.cik),legacy()]);
+    const [p,l]=await issuerInputs(s.cik,legacy);
     if(token!==serial)return;
     if(p.status==="fulfilled")projection=p.value;else projectionError=p.reason?.message||"Projection load failed";
     if(l.status==="fulfilled"){company=l.value;legacyAvailable=true}
@@ -319,7 +369,7 @@ function search(reset=true){const q=$("issuerSearch").value.trim().toUpperCase()
 function projectedIssuer(e){return {cik:e.cik,ticker:e.ticker,name:e.name.trim()||"Issuer name unavailable (CIK "+e.cik+")",published:true}}
 async function initialize(){
   const legacy=async()=>{const r=await fetch("../data/fundamentals/model_data.json");if(!r.ok)throw Error("Legacy index unavailable");const d=await r.json();if(!Array.isArray(d.securities))throw Error("Invalid legacy index");return d.securities};
-  const [p,l]=await Promise.allSettled([projectionManifest(),legacy()]);
+  const [p,l]=await workspaceIndex(legacy);
   const projected=p.status==="fulfilled"&&p.value?p.value.issuers:[];
   const rows=l.status==="fulfilled"?l.value:[];
   if(l.status!=="fulfilled"&&!projected.length)throw Error("Issuer index unavailable"+(p.status==="rejected"?": "+p.reason.message:""));

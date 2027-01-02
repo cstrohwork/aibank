@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Bounded live browser acceptance of the fundamentals workspace; read only."""
 import argparse
+import csv
+import io
 import hashlib
 import json
 import pathlib
@@ -16,9 +18,81 @@ TABS = {"Income Statement": "income_statement", "Balance Sheet": "balance_sheet"
 
 
 
+def strict_wire(value):
+    # Python Playwright's structured serializer can encode positive float 0.0
+    # as the special negative-zero value. Use JSON text, not numeric arguments.
+    return json.dumps(value, allow_nan=False, separators=(",", ":"))
+
+
+def verify_numeric_wire(page):
+    values = [0.0, -0.0, None, -12.5, 1.25]
+    got = page.evaluate("""wire => JSON.parse(wire).map(n => ({
+        value: n === null ? null : String(n),
+        negative_zero: Object.is(n, -0),
+        display: n === null ? null : new Intl.NumberFormat('en-US').format(n)
+    }))""", strict_wire(values))
+    assert got == [
+        {"value": "0", "negative_zero": False, "display": "0"},
+        {"value": "0", "negative_zero": True, "display": "-0"},
+        {"value": None, "negative_zero": False, "display": None},
+        {"value": "-12.5", "negative_zero": False, "display": "-12.5"},
+        {"value": "1.25", "negative_zero": False, "display": "1.25"},
+    ], ("numeric JSON wire regression", got)
+    for invalid in (float("nan"), float("inf"), -float("inf")):
+        try:
+            strict_wire([invalid])
+        except ValueError:
+            continue
+        raise AssertionError("nonfinite number accepted by numeric JSON wire")
+
+
+def verify_history_csv(page, root, matrix, dates, cik, frequency, statement):
+    # Use JS Number-to-string for the same numeric wire representation, but
+    # independently construct and parse the CSV from the pinned source cells.
+    rows = [["CIK", "Statement", "Metric", "Period end", "Value", "Unit",
+             "Method", "Source accessions"]]
+    values = page.evaluate("""wire => JSON.parse(wire).map(row => row.cells.map(o =>
+        o === null ? '' : String(o.value)))""", strict_wire(matrix))
+    for r, row in enumerate(matrix):
+        for i, cell in enumerate(row["cells"]):
+            rows.append([cik, statement, row["metric"], dates[i], values[r][i],
+                         "" if cell is None else cell["unit"],
+                         "unavailable" if cell is None else cell["method"],
+                         "" if cell is None else ";".join(x[0] for x in cell["inputs"])])
+    def safe_field(value):
+        if re.match(r"^\s*[=+@\t\r]", value) or (
+                re.match(r"^\s*-", value) and
+                not re.fullmatch(r"-[0-9]+(?:[.][0-9]+)?(?:e[+-]?[0-9]+)?", value, re.I)):
+            return "'" + value
+        return value
+    expected = [[safe_field(value) for value in row] for row in rows]
+    stream = io.StringIO(newline="")
+    csv.writer(stream, quoting=csv.QUOTE_ALL, lineterminator="\r\n").writerows(expected)
+    expected_bytes = stream.getvalue()[:-2].encode("utf-8")
+    with page.expect_download(timeout=20000) as event:
+        root.get_by_role("button", name="Export history CSV", exact=True).click()
+    download = event.value
+    assert download.suggested_filename == f"{cik}-{statement}-{frequency}-history.csv"
+    try:
+        raw = pathlib.Path(download.path()).read_bytes()
+        assert len(raw) <= 4 * 1024 * 1024, "oversize CSV"
+        actual = list(csv.reader(io.StringIO(raw.decode("utf-8"), newline="")))
+        assert len(actual) == len(expected), (cik, frequency, statement, "CSV row count",
+                                               len(actual), len(expected))
+        for i, (got, wanted) in enumerate(zip(actual, expected)):
+            assert got == wanted, (cik, frequency, statement, "CSV row", i, got, wanted)
+        assert raw == expected_bytes, (cik, frequency, statement, "CSV byte mismatch")
+        return {"rows": len(actual) - 1, "bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "zero_values": sum(row[4] == "0" for row in actual[1:]),
+                "unavailable_values": sum(row[4] == "" for row in actual[1:])}
+    finally:
+        download.delete()
+
+
 def expected_history_cells(page, rows, periods, cik):
     # Browser locale formatter is used only for numeric presentation.
-    return page.evaluate("""({rows, periods, cik}) => rows.map(r => r.cells.map((o,i) => {
+    return page.evaluate("""wire => { const {rows, periods, cik}=JSON.parse(wire); return rows.map(r => r.cells.map((o,i) => {
         if (!o) return [{missing:true, aria:'Unavailable', title:'Unavailable; not zero',
                         text:'—', details:[], links:[]}];
         const render = numeric => {
@@ -37,7 +111,7 @@ def expected_history_cells(page, rows, periods, cik):
         // Only exact mathematical zero has two permitted sign presentations.
         // Negative nonzero values, even if they round to zero, retain their sign.
         return o.value === 0 ? [render(0), render(-0)] : [render(o.value)];
-    }))""", dict(rows=rows, periods=periods, cik=cik))
+    })); }""", strict_wire(dict(rows=rows, periods=periods, cik=cik)))
 
 
 def verify_signed_zero_contract(page):
@@ -58,7 +132,7 @@ def verify_signed_zero_contract(page):
     assert dict(candidates[0][0], details=["0 USD", "wrong period", "reported"]) not in candidates[0]
 
 
-def check_history_table(page, root, view, statement, cik):
+def check_history_table(page, root, view, statement, cik, frequency):
     # Expected data comes from the independently validated, pinned bundle,
     # never from workspace JS or the rendered table.
     hist = view["statement_history"]
@@ -103,7 +177,8 @@ def check_history_table(page, root, view, statement, cik):
         assert len(got) == len(want), (cik, statement, row["metric"], "history width")
         for date, cell, required in zip(periods, got, want):
             assert cell in required, (cik, statement, row["metric"], date, cell, required)
-    return len(rows), len(rows)*len(periods), sum(len(c[0]["links"]) for row in expected for c in row)
+    csv_receipt = verify_history_csv(page, root, rows, periods, cik, frequency, statement)
+    return len(rows), len(rows)*len(periods), sum(len(c[0]["links"]) for row in expected for c in row), csv_receipt
 
 
 def check_valuation(page, root, bundle):
@@ -116,7 +191,7 @@ def check_valuation(page, root, bundle):
     ]
     h = bundle["historical_fiscal_multiples"]
     expect(root.get_by_role("heading", name="Retrospective fiscal P/E", exact=True)).to_have_count(1)
-    value = page.evaluate("n=>n.toFixed(2)+'x'", h["multiples"]["pe"])
+    value = page.evaluate("wire=>JSON.parse(wire).toFixed(2)+'x'", strict_wire(h["multiples"]["pe"]))
     expect(root.get_by_text("historical disclosure, not a current valuation.", exact=False)).to_have_text(
         value + " · price date " + h["price_date"] + " · disclosed " +
         h["inputs"]["market"]["disclosed_date"] + " · historical disclosure, not a current valuation.")
@@ -137,7 +212,7 @@ def inspect_browser(expected_bytes):
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
-        context = browser.new_context(accept_downloads=False, service_workers="block")
+        context = browser.new_context(accept_downloads=True, service_workers="block")
         # This is a read-only test of the existing public origin; never fetch SEC
         # directly, click an external source link, or submit a write.
         def guard(route):
@@ -149,19 +224,25 @@ def inspect_browser(expected_bytes):
         context.route("**/*", guard)
         page = context.new_page()
         page.set_default_timeout(20000)
+        verify_numeric_wire(page)
         verify_signed_zero_contract(page)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         origin = BASE + "data/fundamentals/read_projection/"
         manifest_reads = []
+        workspace_reads = []
         def capture(response):
             if response.url == origin + "manifest.json":
                 manifest_reads.append(response)
+            if urlsplit(response.url).path.endswith("/fundamentals/workspace.js"):
+                workspace_reads.append(response)
         page.on("response", capture)
         try:
             response = page.goto(BASE + "fundamentals/", wait_until="domcontentloaded", timeout=30000)
             assert response and response.ok and page.url == BASE + "fundamentals/"
             root = page.locator("#financialView")
             expect(page.locator("#issuerMeta")).to_contain_text("Database cutoff", timeout=30000)
+            assert workspace_reads and all(x.ok for x in workspace_reads), "missing hosted workspace response"
+            workspace_hashes = [hashlib.sha256(x.body()).hexdigest() for x in workspace_reads]
             for ticker, cik in PILOTS.items():
                 entry = entries[cik]
                 assert entry["ticker"] == ticker
@@ -183,7 +264,7 @@ def inspect_browser(expected_bytes):
                 expect(page.locator("#issuerMeta")).to_contain_text("CIK " + cik + " · Database cutoff " + manifest["as_of"])
                 expect(root).to_contain_text("generation " + manifest["generation"]["sha256"][:12])
                 item = {"normalized_rows": 0, "normalized_cells": 0, "filed_rows": 0,
-                        "source_links": 0, "summary_charts": {}}
+                        "source_links": 0, "summary_charts": {}, "history_csv": {}}
                 for frequency in ("annual", "quarterly"):
                     page.locator("#financialTabs").get_by_role("button", name="Financial Summary", exact=True).click()
                     root.get_by_role("button", name=frequency.capitalize(), exact=True).click()
@@ -196,7 +277,8 @@ def inspect_browser(expected_bytes):
                         page.locator("#financialTabs").get_by_role("button", name=tab, exact=True).click()
                         root.get_by_role("button", name="Normalized", exact=True).click()
                         expect(root).to_contain_text("Period end " + view["normalized"]["period_end"])
-                        row_count, cell_count, link_count = check_history_table(page, root, view, statement, cik)
+                        row_count, cell_count, link_count, csv_receipt = check_history_table(page, root, view, statement, cik, frequency)
+                        item["history_csv"][frequency + "/" + statement] = csv_receipt
                         item["normalized_rows"] += row_count
                         item["normalized_cells"] += cell_count
                         item["source_links"] += link_count
@@ -223,8 +305,8 @@ def inspect_browser(expected_bytes):
             browser.close()
     return {"manifest_sha256": hashlib.sha256(expected_bytes).hexdigest(),
             "generation": manifest["generation"]["sha256"], "transport_mode": mode, "issuers": evidence,
-            "manifest_reads": len(manifest_reads),
-            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized values/units/links, filed cell fidelity and summary charts; no external source requests or writes"}
+            "manifest_reads": len(manifest_reads), "workspace_sha256": workspace_hashes,
+            "scope": "live Chromium search, annual/quarterly three-statement toggle, normalized values/units/links, filed cell fidelity, exact CSV and summary charts; no external source requests or writes"}
 
 
 if __name__ == "__main__":
