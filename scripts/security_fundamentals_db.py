@@ -18,6 +18,7 @@ import re
 import json
 import pathlib
 import sqlite3
+from security_fundamentals_reviewed_lines import industrial_formula_policy
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'CapitalSignal/data/fundamentals'
@@ -401,6 +402,9 @@ def historical_fiscal_multiples(db, cik, price_date, asof=None):
               'multiples_status': 'unavailable_no_reviewed_historical_close',
               'basis': 'retrospective_fiscal_year_end_not_point_in_time_or_current',
               'inputs': None}
+    if industrial_formula_policy(cik) != 'standard':
+        result['multiples_status'] = industrial_formula_policy(cik)
+        return result
     # Old retained read generations are valid rollbacks, but lack this catalog.
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_input'").fetchone():
         return result
@@ -603,7 +607,11 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
     facts = {name: (o['inputs'][0] if o and o['method'] == 'reported' and len(o['inputs']) == 1 else None)
              for name, o in observations.items()}
 
+    formula_policy = industrial_formula_policy(cik)
+
     def calculation(numerator, denominator, operation):
+        if formula_policy != 'standard':
+            return None
         a, b = observations[numerator], observations[denominator]
         if not a or not b or a['unit'] != 'USD' or b['unit'] != 'USD':
             return None
@@ -628,6 +636,8 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
         return calculation(numerator, denominator, 'divide')
 
     def long_term_debt_measure(net=False):
+        if formula_policy != 'standard':
+            return None
         # These two non-overlapping GAAP concepts cover current and noncurrent
         # portions of long-term debt only; no short-term borrowing/lease or
         # missing-component zero assumption is made.
@@ -663,6 +673,7 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
             'statement_coverage': view['coverage'],
             'facts': facts, 'observations': observations,
             'net_income_scope': 'parent_attributable_only',
+            **({'formula_policy': formula_policy} if formula_policy != 'standard' else {}),
             'derived': {'net_margin': calculation('net_income', 'revenue', 'divide'),
                         'operating_margin': calculation('operating_income', 'revenue', 'divide'),
                         'gross_margin': calculation('gross_profit', 'revenue', 'divide'),
@@ -672,12 +683,14 @@ def metrics(db, cik, frequency='annual', asof=None, period_end=None, *, normaliz
                         'reported_long_term_debt_total': long_term_debt_measure(),
                         'reported_long_term_debt_less_cash': long_term_debt_measure(net=True),
                         'free_cash_flow': calculation('operating_cash_flow', 'capital_expenditure', 'subtract'),
-                        **({'ttm_'+metric: trailing_four_quarters(
+                        **({'ttm_'+metric: (trailing_four_quarters(
                             db, cik, metric, view['period_end'], view['as_of'])
+                            if formula_policy == 'standard' else None)
                             for metric in ('revenue', 'net_income', 'operating_income')}
                            if frequency == 'quarterly' else {})},
             'multiples': {'pe': None, 'ev_revenue': None, 'ev_ebitda': None},
-            'multiples_status': 'unavailable_without_dated_price_and_share_count_source'}
+            'multiples_status': ('unavailable_without_dated_price_and_share_count_source'
+                                 if formula_policy == 'standard' else formula_policy)}
 
 
 def statements(db, cik, period_type='annual', asof=None, period_end=None):
@@ -1568,7 +1581,60 @@ def search(db, query, limit=20):
 
 
 
-def publish_snapshot(source, destination, source_revision):
+def attach_reviewed_candidate(db, reviewed_inputs):
+    """Explicit, isolated candidate load; no implicit staging-directory scan.
+
+    The caller supplies independently reviewed exact bytes and digests, plus
+    separately pinned SEC submissions captures. A digest is an integrity pin,
+    not evidence that a source was independently reviewed or production approved.
+    """
+    from security_fundamentals_reviewed_lines import (
+        load_reviewed_batch, load_submission_catalog, git_blob_sha,
+    )
+    batches, catalogs = reviewed_inputs
+    batches, catalogs = tuple(batches), tuple(catalogs)
+    if not batches:
+        raise ValueError('reviewed candidate requires explicit batches')
+    batch_ids = [digest for raw, digest in batches]
+    capture_ids = [(digest, observed) for raw, digest, observed in catalogs]
+    if len(set(batch_ids)) != len(batch_ids) or len(set(capture_ids)) != len(capture_ids):
+        raise ValueError('duplicate reviewed input pin')
+    for raw, digest in batches:
+        if git_blob_sha(raw) != digest:
+            raise ValueError('reviewed batch digest mismatch')
+    for raw, digest, observed in catalogs:
+        if git_blob_sha(raw) != digest:
+            raise ValueError('reviewed catalog digest mismatch')
+    existing = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reviewed_filed_line'").fetchone()
+    if existing:
+        previous_batches = {r[0] for r in db.execute('SELECT DISTINCT batch_blob_sha FROM reviewed_filed_line')}
+        previous_captures = {tuple(r) for r in db.execute('SELECT DISTINCT capture_sha,observed_on FROM reviewed_submission_capture')}
+        if not previous_batches <= set(batch_ids) or not previous_captures <= set(capture_ids):
+            raise ValueError('candidate refresh lost previously pinned reviewed inputs')
+    fingerprint = hashlib.sha256(json.dumps(
+        {'batches': sorted(batch_ids), 'catalogs': sorted(capture_ids)},
+        sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    added = 0
+    for raw, digest in sorted(batches, key=lambda item: item[1]):
+        added += load_reviewed_batch(db, raw, digest)['added']
+    for raw, digest, observed in sorted(catalogs, key=lambda item: (item[1], item[2])):
+        load_submission_catalog(db, raw, digest, observed)
+    return {
+        'status': 'candidate_not_production',
+        'input_fingerprint': fingerprint,
+        'batch_digests': sorted(batch_ids),
+        'catalog_pins': [list(p) for p in sorted(capture_ids)],
+        'rows': db.execute('SELECT count(*) FROM reviewed_filed_line').fetchone()[0],
+        'issuers': db.execute('SELECT count(DISTINCT cik) FROM reviewed_filed_line').fetchone()[0],
+        'capture_count': db.execute('SELECT count(*) FROM reviewed_submission_capture').fetchone()[0],
+        'notice_count': db.execute("SELECT count(*) FROM reviewed_filing_notice WHERE form IN ('20-F','20-F/A','40-F','40-F/A')").fetchone()[0],
+        'metadata_notice_count': db.execute('SELECT count(*) FROM reviewed_filing_notice').fetchone()[0],
+        'catalog_contract': 'all-accession-metadata-v3-foreign-annual',
+        'scope_contract': 'cashflow-statement-scope-v2',
+    }, added
+
+
+def publish_snapshot(source, destination, source_revision, *, reviewed_inputs=None):
     """Build an isolated, immutable read generation and atomically switch its pointer.
 
     Local persistent filesystem only; callers must provision durable storage.
@@ -1605,6 +1671,12 @@ def publish_snapshot(source, destination, source_revision):
                         if not (source / 'filed_statements' / (row[0] + '.json')).is_file():
                             raise ValueError('source checkout lost previously covered filing tables')
                 result = build(db, source)
+                reviewed = None
+                if reviewed_inputs is not None:
+                    reviewed, added = attach_reviewed_candidate(db, reviewed_inputs)
+                    result['reviewed_rows_written'] = added
+                elif db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reviewed_filed_line'").fetchone():
+                    raise ValueError('candidate refresh requires explicit reviewed inputs')
                 if result['issuers'] != len(expected) or db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
                     raise ValueError('snapshot integrity or issuer coverage mismatch')
                 if db.execute('PRAGMA foreign_key_check').fetchone():
@@ -1619,6 +1691,8 @@ def publish_snapshot(source, destination, source_revision):
                 unchanged = (previous and not result['changed'] and not result['identity_changes']
                              and not result['market_changes']
                              and previous['normalization_version'] == NORMALIZATION_VERSION
+                             and previous.get('reviewed_candidate') == reviewed
+                             and not result.get('reviewed_rows_written', 0)
                              and previous['counts'].get('stored_archived_facts') == result['stored_archived_facts'])
                 if unchanged and contract is not None and tuple(contract) == (
                         previous['normalization_version'], previous['source_revision']):
@@ -1645,6 +1719,9 @@ def publish_snapshot(source, destination, source_revision):
                 'previous_database': previous['database'] if previous else None,
                 'scope': 'available local SEC caches; not index universe or production coverage',
             }
+            if reviewed is not None:
+                manifest['reviewed_candidate'] = reviewed
+                manifest['scope'] = 'available local SEC caches plus explicitly pinned reviewed candidates; not production or full universe coverage'
             # A content-addressed manifest is immutable. Reuse an already retained
             # identical generation, but refuse conflicting metadata rather than
             # silently destroying the rollback record.
@@ -1652,8 +1729,8 @@ def publish_snapshot(source, destination, source_revision):
             if retained_manifest.exists():
                 retained = json.loads(retained_manifest.read_text())
                 identity = ('database', 'sha256', 'bytes', 'source_revision',
-                            'normalization_version', 'cache_issuer_denominator', 'counts', 'scope')
-                if any(retained.get(k) != manifest[k] for k in identity):
+                            'normalization_version', 'cache_issuer_denominator', 'counts', 'scope', 'reviewed_candidate')
+                if any(retained.get(k) != manifest.get(k) for k in identity):
                     raise ValueError('retained generation manifest conflict')
                 manifest = retained
                 paths = (pointer,)

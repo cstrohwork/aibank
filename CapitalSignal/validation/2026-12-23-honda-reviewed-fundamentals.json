@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "status": "independent_source_values_matched_candidate_admission_held_not_production",
+  "issuer_cik": "0000715153",
+  "accession": "0001193125-26-274991",
+  "stage": {
+    "path": "CapitalSignal/data/fundamentals_international/staging/0000715153/0001193125-26-274991.json",
+    "commit": "1d5099bbf6bd610c41e592512e37b9ffbbf2df34",
+    "git_blob_sha": "45e29b4de8d9c81be2af6b4995ce97b8939ab36c"
+  },
+  "source": {
+    "filing": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/0001193125-26-274991-index.htm",
+    "filing_date": "2026-06-18",
+    "accepted_display": "2026-06-18 07:57:40",
+    "financial_position_lines": "6033–6097",
+    "income_lines": "6113–6148",
+    "cashflow_lines": "6290–6346",
+    "notes_lines": "6373–6381, 7279–7281"
+  },
+  "review": {
+    "rows": 56,
+    "matched": 56,
+    "distinct_metric_periods": 56,
+    "expected_display_values_ascending": {
+      "revenue": [
+        20428802,
+        21688767,
+        21796610
+      ],
+      "operating_income": [
+        1381977,
+        1213486,
+        -414346
+      ],
+      "pretax_income": [
+        1642384,
+        1317640,
+        -403300
+      ],
+      "net_income_consolidated": [
+        1182590,
+        903034,
+        -353023
+      ],
+      "net_income_attributable_to_parent": [
+        1107174,
+        835837,
+        -423941
+      ],
+      "eps_basic": [
+        225.88,
+        178.93,
+        -106.06
+      ],
+      "eps_diluted": [
+        225.88,
+        178.93,
+        -106.06
+      ],
+      "current_assets": [
+        11687762,
+        13074752
+      ],
+      "assets": [
+        30775867,
+        33509285
+      ],
+      "property_plant_equipment": [
+        3209921,
+        3196382
+      ],
+      "current_liabilities": [
+        8615157,
+        10204480
+      ],
+      "liabilities": [
+        18148045,
+        21361213
+      ],
+      "equity_attributable_to_parent": [
+        12326529,
+        11817512
+      ],
+      "equity_including_noncontrolling": [
+        12627822,
+        12148072
+      ],
+      "operating_cash_flow": [
+        747278,
+        292152,
+        1135261
+      ],
+      "investing_cash_flow": [
+        -867267,
+        -941966,
+        -852166
+      ],
+      "financing_cash_flow": [
+        918646,
+        280477,
+        -36917
+      ],
+      "cash_fx_effect": [
+        352894,
+        -56433,
+        343504
+      ],
+      "cash_change": [
+        1151551,
+        -425770,
+        589682
+      ],
+      "cash_begin": [
+        3803014,
+        4954565,
+        4528795
+      ],
+      "cash_end": [
+        4954565,
+        4528795,
+        5118477
+      ]
+    },
+    "independent_residuals_jpy_millions": [
+      {
+        "year": 2024,
+        "operating": 0,
+        "tax": 0,
+        "parent": 0,
+        "cash": 0,
+        "roll": 0
+      },
+      {
+        "year": 2025,
+        "operating": 0,
+        "tax": 0,
+        "parent": 0,
+        "cash": 0,
+        "roll": 0
+      },
+      {
+        "year": 2025,
+        "balance": 0,
+        "asset_split": 0,
+        "cash_scope": 0
+      },
+      {
+        "year": 2026,
+        "operating": 0,
+        "tax": 0,
+        "parent": 0,
+        "cash": 0,
+        "roll": 0
+      },
+      {
+        "year": 2026,
+        "balance": 0,
+        "asset_split": 0,
+        "cash_scope": 0
+      }
+    ],
+    "scope": "Consolidated IFRS JPY millions, parent attributable income and equity separately scoped, ordinary share EPS. FY2024/25 cash-flow reclassification retained; net cash change includes FX, FY2026 closing cash flow includes JPY 51,649m held for sale. Do not treat as pre-FX cash change or balance cash. No capex or ADS or price substitution.",
+    "admission": "Held pending bridge replay and explicit cash scope contract; source match not native generation or production admission.",
+    "submissions_coverage": "unverified",
+    "production_verified": false
+  },
+  "normalized_cache_review": {
+    "path": "CapitalSignal/data/fundamentals/companyfacts/0000715153.json.gz",
+    "git_blob_sha": "2819b73d00e946f488045bd23849cf9037c60b87",
+    "retrieved_at": "2026-12-22T17:21:40.493692+00:00",
+    "observations": 572,
+    "non_dei_observations": 564,
+    "latest_non_dei_period": "2014-03-31",
+    "matching_period_observations": 0,
+    "matching_metric_unit_period_observations": 0,
+    "notes": "Exact compressed Git hash independently recomputed; gzip CRC and size matched. This is the normalized cache, not raw SEC census."
+  },
+  "previous_bridge_ci": {
+    "head": "f0a52339db006d57c9a46b41e57e1eb9106d4cc0",
+    "run_id": 51476002832,
+    "validate_job": 159077027853,
+    "tests": "fundamentals discovery and standalone DB unittest commands passed; Node syntax check passed",
+    "ingest": "skipped",
+    "retain_pilot_snapshot": "skipped",
+    "note": "Prior six-issuer fixture target 306 rows,16 periods; not actual cache integration or production verification."
+  }
+}
