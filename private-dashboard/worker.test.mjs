@@ -103,3 +103,58 @@ test('legacy Worker compatibility rejects redirect:error; manual mode still reje
   assert.deepEqual(reasons,['certificate_fetch']);
   assert.equal(calls,2);
 });
+
+test('public and private dashboards never label a zero or failed quarter catalogue complete', async () => {
+ const {readFileSync,existsSync}=await import('node:fs');
+ const {default:privateHtml}=await import('./dashboard-template.mjs');
+ // The production private Worker job intentionally sparse-checks out private-dashboard only.
+ const publicPath=new URL('../CapitalSignal/workerdashboard/index.html',import.meta.url);
+ const templates=existsSync(publicPath)?[['public',readFileSync(publicPath,'utf8')],['private',privateHtml]]:[['private',privateHtml]];
+ const make=(catalogued, archived, index_errors=[], investorDiscovered=catalogued)=>({
+  index_errors, live_feed:{status:'ok'}, investor_filings:{
+   as_of_date:'2027-01-02',current_quarter_start:'2027-01-01',
+   current_day:{discovered:0,archived:0},
+   current_quarter:{discovered:investorDiscovered,archived:investorDiscovered===0?0:archived,
+    by_form:archived<catalogued?{'13F-HR':{discovered:catalogued,archived}}:{}}
+  },
+  filing_quarter_tracker:{quarters:[{quarter:'2027Q1',window_status:'partial_current_quarter',
+   catalogued,archived,remaining_not_archived:catalogued-archived,
+   archive_coverage_pct:catalogued?100*archived/catalogued:null}]}
+ });
+ const cases=[
+  ['empty failed index',make(0,0,[{quarter:'2027Q1',error:'Empty filing catalogue'}]),true],
+  ['positive failed index',make(5,5,[{quarter:'2027Q1',error:'Index unavailable'}]),true],
+  ['empty no index evidence',make(0,0),true],
+  ['positive complete',make(5,5),false],
+  ['positive residual',make(5,4),false],
+  ['zero investor denominator',make(5,5,[],0),false]
+ ];
+ for(const [label,html] of templates){
+  const cut=(first,next)=>{const a=html.indexOf('function '+first+'('),b=html.indexOf('function '+next+'(',a+10);assert.ok(a>=0&&b>a);return html.slice(a,b);};
+  const start=html.indexOf('function renderQuarterTracker('),end=html.indexOf('\nfunction ',start+10);
+  assert.ok(start>=0&&end>start);
+  // Execute the exact shipped renderer functions, with a minimal DOM adapter.
+  // The public fragment stops after the form-backlog card, before independent panels.
+  const opsStart=html.indexOf('function renderOperations('),opsEnd=html.indexOf(' const rawQuarters=',opsStart);
+  const ops=label==='public'?html.slice(opsStart,opsEnd)+'\n}':'';
+  if(label==='public') assert.ok(opsStart>=0&&opsEnd>opsStart);
+  const render=new Function('input',`
+   const els={};const $=k=>els[k]??(els[k]={textContent:'',innerHTML:'',className:'',insertAdjacentHTML(_where,v){this.innerHTML+=v}});
+   const fmtNum=x=>String(x??'—'),esc=x=>String(x??''),pill=(c,t)=>c+'|'+t,renderPeriod=()=>{},formatFilingForm=x=>x,opsBar=(l,v)=>l+':'+v;
+   const validCount=x=>Number.isSafeInteger(x)&&x>=0;
+   ${cut('quarterCatalogueUnavailable','renderInvestorMonitor')}
+   ${cut('renderInvestorMonitor','renderQuarterTracker')}
+   ${html.slice(start,end)}
+   ${ops}
+   renderInvestorMonitor(input);renderQuarterTracker(input);
+   ${label==='public'?'renderOperations([{}, {}, {value:input}, {}, {}]);':''}
+   return {unknown:currentCatalogueUnavailable(input),detail:$('quarterDetail').textContent,tracker:$('quarterTrackerRows').innerHTML,ops:$('opsForms').innerHTML};`);
+  for(const [name,input,unknown] of cases){
+   const r=render(input);assert.equal(r.unknown,unknown,label+' '+name);
+   if(unknown){assert.match(r.detail,/coverage unavailable/);assert.match(r.tracker,/unknown\|Current partial quarter · coverage unavailable/);assert.doesNotMatch(r.ops,/No gaps/);}
+   if(label==='public'&&name==='positive complete') assert.match(r.ops,/No gaps/);
+   if(label==='public'&&name==='positive residual') assert.match(r.ops,/1 remaining/);
+   if(name==='zero investor denominator'){assert.match(r.detail,/coverage unavailable/);assert.doesNotMatch(r.ops,/No gaps/);}
+  }
+ }
+});
