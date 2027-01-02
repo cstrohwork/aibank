@@ -59,7 +59,7 @@ class SQLiteDisclosureStageTests(TestCase):
         else:
             holding.update(shares="15.00", value_usd="100.250")
         document = {
-            "accession": self.accession, "report_date": self.period, "source": url,
+            "accession": self.accession, "report_date": self.period, "source": url, "filing_date": "2026-10-29",
             "form": "NPORT-P" if domain == "fund" else "13F-HR",
             "holdings": [holding, holding], "accepted_at": None,
         }
@@ -81,11 +81,104 @@ class SQLiteDisclosureStageTests(TestCase):
                   "as_of": "2026-11-02", "rows": [record]}
         return source, pin, ledger, reporter
 
-    def stage(self, source, pin, ledger, domain):
+    def stage(self, source, pin, ledger, domain, *, raw_archive_root=None):
         data = json.dumps(ledger).encode()
         self.evidence.write_bytes(data)
         return stage_disclosure(source, self.target, self.archive, self.evidence,
-                                sha256(data).hexdigest(), self.review, domain, pin)
+                                sha256(data).hexdigest(), self.review, domain, pin,
+                                raw_archive_root=raw_archive_root)
+
+    def raw_fixture(self, domain):
+        source, pin, ledger, _ = self.fixture(domain)
+        root = self.root / (domain + "-raw")
+        member = root / "2026" / "0000000123" / (self.accession + ".txt.gz")
+        member.parent.mkdir(parents=True)
+        if domain == "fund":
+            form = "NPORT-P"
+            xml = f"""<edgarSubmission xmlns="http://www.sec.gov/edgar/nport">
+  <headerData><submissionType>{form}</submissionType></headerData>
+  <formData><genInfo><regCik>0000000123</regCik><repPdDate>{self.period}</repPdDate>
+    <seriesId>S000000123</seriesId>
+  </genInfo></formData>
+</edgarSubmission>"""
+        else:
+            form = "13F-HR"
+            xml = f"""<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler">
+  <headerData><submissionType>{form}</submissionType></headerData>
+  <formData><coverPage><reportCalendarOrQuarter>09-30-2026</reportCalendarOrQuarter></coverPage></formData>
+</edgarSubmission>"""
+        raw = f"""<SEC-DOCUMENT>{self.accession}.txt
+<SEC-HEADER>{self.accession}.hdr.sgml
+<ACCEPTANCE-DATETIME>20261028202420
+ACCESSION NUMBER: {self.accession}
+CONFORMED SUBMISSION TYPE: {form}
+PUBLIC DOCUMENT COUNT: 1
+FILED AS OF DATE: 20261029
+    CENTRAL INDEX KEY: 0000000123
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>{form}
+<TEXT>
+<XML>
+{xml}
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>
+""".encode()
+        member.write_bytes(gzip.compress(raw, mtime=0))
+        first, = ledger["rows"]
+        first["raw_filing_sha256"] = sha256(raw).hexdigest()
+        with closing(sqlite3.connect(source)) as db:
+            row = db.execute("SELECT * FROM positions WHERE source_row=2").fetchone()
+        ledger["rows"].append(dict(first, source_row=2, position_sha256=row_digest(row)))
+        return source, pin, ledger, root, member, raw
+
+    def test_cached_sec_verification_matches_both_domains_and_every_retained_clock(self):
+        for domain in ("fund", "firm"):
+            with self.subTest(domain=domain):
+                self.target = self.root / (domain + "-strict.sqlite")
+                source, pin, ledger, root, _, _ = self.raw_fixture(domain)
+                result = self.stage(source, pin, ledger, domain, raw_archive_root=root)
+                self.assertTrue(result["raw_archive_verified"])
+                self.assertEqual((result["positions"], result["disclosure_rows"]), (2, 2))
+                with closing(sqlite3.connect(self.target)) as db:
+                    rows = db.execute("""SELECT first_public_filed_on, latest_public_update_on, sec_accepted_at
+                                         FROM position_disclosure ORDER BY source_row""").fetchall()
+                self.assertEqual(rows, [("2026-10-30", "2026-11-01", "2026-10-29T00:24:20Z")] * 2)
+                self.assertEqual(sha256(source.read_bytes()).hexdigest(), pin)
+
+    def test_cached_sec_verification_requires_every_row_and_all_disclosure_clocks(self):
+        source, pin, ledger, root, _, _ = self.raw_fixture("fund")
+        first, second = ledger["rows"]
+        cases = (
+            ([first], "every retained position"),
+            ([first, dict(second, latest_public_update_on=None)], "complete disclosure clocks"),
+            ([first, dict(second, sec_accepted_at="2026-10-28T20:25:20-04:00")], "differs from the SEC submission"),
+            ([dict(first, raw_filing_sha256="0" * 64), second], "raw submission checksum differs"),
+        )
+        for rows, reason in cases:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.stage(source, pin, dict(ledger, rows=rows), "fund", raw_archive_root=root)
+            self.assertFalse(self.target.exists())
+
+    def test_cached_sec_verification_rejects_conflicting_raw_metadata_even_when_repinned(self):
+        source, pin, ledger, root, member, raw = self.raw_fixture("fund")
+        cases = (
+            (raw.replace(b"S000000123", b"S000000456"), "SEC series"),
+            (raw.replace(b"<ACCEPTANCE-DATETIME>", b"<ACCEPTANCE-DATETIME>20261028202420\n<ACCEPTANCE-DATETIME>"),
+             "one acceptance timestamp"),
+            (raw.replace(b"<repPdDate>2026-09-30", b"<repPdDate>2026-06-30"), "reporting period differs"),
+            (raw.replace(b"FILED AS OF DATE: 20261029", b"FILED AS OF DATE: 20261030"), "header metadata differs"),
+            (raw + b"unexpected trailing text", "submission envelope"),
+        )
+        for original, reason in cases:
+            with self.subTest(reason=reason):
+                member.write_bytes(gzip.compress(original, mtime=0))
+                rows = [dict(entry, raw_filing_sha256=sha256(original).hexdigest()) for entry in ledger["rows"]]
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.stage(source, pin, dict(ledger, rows=rows), "fund", raw_archive_root=root)
+                self.assertFalse(self.target.exists())
 
     def test_fund_disclosure_is_an_immutable_successor_with_real_reader_inverse(self):
         source, pin, ledger, reporter = self.fixture("fund")
