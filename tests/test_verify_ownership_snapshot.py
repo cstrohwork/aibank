@@ -30,11 +30,11 @@ class SnapshotVerificationTests(unittest.TestCase):
             {"accession": "0000000002-26-000001", "form": "NPORT-P",
              "registrant_cik": "2", "registrant_name": "Fund Trust", "series_id": "S000000001",
              "fund_name": "Fund", "filing_date": "2026-11-01", "report_date": "2026-09-30",
-             "source": "https://www.sec.gov/Archives/edgar/data/2/fund.txt",
+             "source": "https://www.sec.gov/Archives/edgar/data/2/0000000002-26-000001.txt",
              "holdings": [{"cusip": "67066G104", "balance": 4, "reported_value_usd": 600}]},
             {"accession": "0000000001-26-000001", "form": "13F-HR",
              "manager_cik": "1", "manager_name": "Firm", "filing_date": "2026-11-02",
-             "report_date": "2026-09-30", "source": "https://www.sec.gov/Archives/edgar/data/1/firm.txt",
+             "report_date": "2026-09-30", "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
              "holdings": [{"cusip": "49271V100", "shares": 20, "value_usd": 500}]},
         ]
         with TemporaryDirectory() as temporary:
@@ -59,7 +59,8 @@ class SnapshotVerificationTests(unittest.TestCase):
             with open_store(":memory:") as db:
                 load_filing(db, {
                     "accession": accession, "form": "13F-HR", "filing_date": "2026-10-22",
-                    "report_date": "2026-09-30", "manager_cik": "1", "source": "https://www.sec.gov/",
+                    "report_date": "2026-09-30", "manager_cik": "1",
+                    "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
                     "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500}],
                 }, normalized_digest)
                 export_snapshot(db, original)
@@ -109,7 +110,8 @@ class SnapshotVerificationTests(unittest.TestCase):
             with open_store(":memory:") as db:
                 load_filing(db, {
                     "accession": "0000000001-26-000001", "form": "13F-HR", "filing_date": "2026-10-22",
-                    "report_date": "2026-09-30", "manager_cik": "1", "source": "https://www.sec.gov/",
+                    "report_date": "2026-09-30", "manager_cik": "1",
+                    "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
                     "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500}],
                 }, "digest")
                 export_snapshot(db, snapshot)
@@ -142,7 +144,8 @@ class SnapshotVerificationTests(unittest.TestCase):
             with open_store(database) as db:
                 load_filing(db, {
                     "accession": "0000000001-26-000001", "form": "13F-HR", "filing_date": "2026-10-22",
-                    "report_date": "2026-09-30", "manager_cik": "1", "source": "https://www.sec.gov/",
+                    "report_date": "2026-09-30", "manager_cik": "1",
+                    "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
                     "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500, "share_type": "SH"}],
                 }, "digest")
                 export_snapshot(db, snapshot)

@@ -61,12 +61,13 @@ class OwnershipStoreTests(unittest.TestCase):
     def test_checkpoint_comparison_keeps_accession_and_amendment_deltas_separate(self):
         filing = {
             "accession": "0000000001-26-000001", "form": "13F-HR", "manager_cik": "1",
-            "report_date": "2026-09-30", "filing_date": "2026-10-01", "source": "https://www.sec.gov/",
+            "report_date": "2026-09-30", "filing_date": "2026-10-01", "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
             "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
         }
         amendment = {
             **filing, "accession": "0000000001-26-000002", "form": "13F-HR/A",
             "filing_date": "2026-10-02", "amendment_type": "RESTATEMENT",
+            "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000002.txt",
             "holdings": [{"cusip": "67066G104", "shares": "1", "value_usd": 70}],
         }
         with TemporaryDirectory() as temporary:
@@ -120,11 +121,11 @@ class OwnershipStoreTests(unittest.TestCase):
             "manager_cik": "1",
             "report_date": "2026-09-30",
             "filing_date": filed,
-            "source": "https://www.sec.gov/",
             "amendment_type": kind,
             "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
         }
         doc.update(changes)
+        doc.setdefault("source", f"https://www.sec.gov/Archives/edgar/data/{int(doc['manager_cik'])}/{doc['accession']}.txt")
         raw = json.dumps(doc).encode()
         return store.load_filing(self.db, doc, hashlib.sha256(raw).hexdigest(), date_evidence=evidence)
 
@@ -215,14 +216,14 @@ class OwnershipStoreTests(unittest.TestCase):
     def test_fund_change_preserves_exact_value_when_reported_shares_are_unavailable(self):
         doc = {
             "form": "NPORT-P", "registrant_cik": "0000850027", "series_id": "S000032099",
-            "source": "https://www.sec.gov/",
         }
         for n, report, filed, balance, value in (
             (1, "2026-06-30", "2026-08-01", "2.25", "10.000000000000000001"),
             (2, "2026-09-30", "2026-11-01", "N/A", "10.000000000000000002"),
         ):
             store.load_filing(self.db, dict(
-                doc, accession=f"0000850027-26-{n:06}", report_date=report, filing_date=filed, holdings=[
+                doc, accession=f"0000850027-26-{n:06}", report_date=report, filing_date=filed,
+                source=f"https://www.sec.gov/Archives/edgar/data/850027/0000850027-26-{n:06}.txt", holdings=[
                     dict(cusip="67066G104", asset_category="EC", balance_units="NS",
                          balance=balance, reported_value_usd=value),
                     dict(cusip="67066G104", asset_category="DE", balance_units="NC",
@@ -267,10 +268,46 @@ class OwnershipStoreTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM entities").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM securities").fetchone()[0], 1)
 
+    def test_unbound_source_cannot_change_existing_filing_or_fund_identity(self):
+        self.assertTrue(self.load(1, "2026-10-02"))
+        registrar = "0000725781"
+        accepted = {
+            "accession": "0000725781-26-000153", "form": "NPORT-P",
+            "registrant_cik": registrar, "series_id": "S000027837",
+            "report_date": "2026-07-31", "filing_date": "2026-09-28",
+            "source": "https://www.sec.gov/Archives/edgar/data/725781/0000725781-26-000153.txt",
+            "holdings": [{"cusip": "49271V100", "balance": "1", "reported_value_usd": "10"}],
+        }
+        self.assertTrue(store.load_filing(self.db, accepted, "valid"))
+        for source in ("https://www.sec.gov/Archives/edgar/data/2/0000000001-26-000002.txt",
+                       "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "source URL"):
+                self.load(2, "2026-10-03", "RESTATEMENT", source=source)
+
+        october = {**accepted, "accession": "0000725781-26-000200",
+                   "report_date": "2026-10-31", "filing_date": "2026-12-29",
+                   "source": "https://www.sec.gov/Archives/edgar/data/725781/0000725781-26-000200.txt"}
+        for invalid in ({**october, "registrant_cik": "0000826644"},
+                        {**october, "source": "https://example.invalid/0000725781-26-000200.txt"}):
+            with TemporaryDirectory() as temp:
+                src = Path(temp) / (invalid["accession"] + ".json.gz")
+                src.write_bytes(gzip.compress(json.dumps(invalid).encode()))
+                with self.assertRaisesRegex(ValueError, "source URL"):
+                    store.load_archive(self.db, src)
+
+        self.assertEqual(self.effective(), ["0000000001-26-000001"])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM filings").fetchone(), (2,))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fund_reporter_registrant_conflicts").fetchone(), (0,))
+        self.assertEqual(self.db.execute("SELECT accession FROM effective_fund_holdings").fetchall(),
+                         [(accepted["accession"],)])
+        self.assertTrue(store.load_filing(self.db, october, "correct"))
+        self.assertFalse(store.load_filing(self.db, october, "correct"))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fund_reporter_registrant_conflicts").fetchone(), (0,))
+
     def test_reconciliation_mismatch_never_commits_partial_filing(self):
         doc = {
             "accession": "0000000001-26-000001", "form": "13F-HR", "manager_cik": "1",
-            "report_date": "2026-09-30", "filing_date": "2026-10-02", "source": "https://www.sec.gov/",
+            "report_date": "2026-09-30", "filing_date": "2026-10-02", "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
             "holdings": [{"cusip": "67066G104", "shares": "2", "value_usd": 125}],
         }
         raw = json.dumps(doc).encode()
@@ -307,8 +344,9 @@ class OwnershipStoreTests(unittest.TestCase):
             "accession": "0000850027-26-000030", "form": "NPORT-P",
             "registrant_cik": "0000850027", "identity_registrant_cik": "0000850027",
             "fund_id": "CIK0000850027", "identity_basis": "explicit_not_applicable_series",
+            "series_name_reported": "N/A", "series_lei_reported": "N/A",
             "report_date": "2026-09-30", "filing_date": "2026-10-21",
-            "source": "https://www.sec.gov/",
+            "source": "https://www.sec.gov/Archives/edgar/data/850027/0000850027-26-000030.txt",
             "holdings": [{"cusip": "49271V100", "balance": "2.7199999997392297",
                           "reported_value_usd": "-1953.1899999999441"}],
         }
@@ -342,7 +380,8 @@ class OwnershipStoreTests(unittest.TestCase):
                    registrant_lei="0" * 20, series_lei_reported="0" * 20)
         with self.assertRaisesRegex(ValueError, "invalid registrant or series LEI match"):
             store.fund_identity(doc, cik)
-        doc.update(registrant_lei="A" * 20, series_lei_reported="A" * 20)
+        valid_lei = "549300DLEPB2S2JE2L46"
+        doc.update(registrant_lei=valid_lei, series_lei_reported=valid_lei)
         self.assertEqual(store.fund_identity(doc, cik), "fund:registrant:0001407736")
 
     def test_archived_firm_and_fund_reconciliation(self):
@@ -408,7 +447,8 @@ class OwnershipStoreTests(unittest.TestCase):
         fund = json.loads(gzip.decompress(paths[2].read_bytes()), parse_float=Decimal)
         amendment = copy.copy(fund)
         amendment.update(accession="0000005094-26-999999", form="NPORT-P/A",
-                         filing_date="2026-11-01", holdings=[])
+                         filing_date="2026-11-01", holdings=[],
+                         source="https://www.sec.gov/Archives/edgar/data/5094/0000005094-26-999999.txt")
         store.load_filing(self.db, amendment, "synthetic amendment")
         self.assertEqual(self.db.execute("SELECT count(*) FROM effective_fund_holdings WHERE fund_id = ?",
                                         ["fund:registrant:0000005094"]).fetchone()[0], 0)

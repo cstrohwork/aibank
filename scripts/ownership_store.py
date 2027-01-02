@@ -14,17 +14,15 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from build_identity_master import cik_id, cusip_valid
+from ownership_fund_lei import LEI_IDENTITY_BASES, MATCHED_LEI_BASES, cik_fund_id, lei_fund_id
 
 
-STANDALONE_FUND_BASES = {
-    "matching_registrant_series_lei_and_name",
-    "matching_registrant_series_lei",
-    "matching_registrant_series_name_series_lei_not_applicable",
-    "matching_registrant_series_name_zero_placeholder_series_lei",
-    "explicit_none_series_zero_lei",
-    "explicit_not_applicable_series",
-}
 INVALID_MATCHED_FUND_LEI = "fund identity cites an invalid registrant or series LEI match"
+MARKET_WAREHOUSE_PRESENT = """EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_catalog = current_database() AND table_schema = 'main'
+      AND table_name = 'market_fund_identity_context'
+)"""
 
 
 def candidate_digest(db):
@@ -40,19 +38,25 @@ def candidate_digest(db):
 
 def revision_query(*, filed_through=False, family="firm"):
     query = Path(__file__).with_name("ownership_revision.sql").read_text()
-    clause = ""
+    availability = ""
+    scope = ""
     if filed_through:
         if family not in {"firm", "fund"}:
             raise ValueError("expected a firm or fund filing family")
-        clause = f"""WHERE family = '{family}' AND filing_date <= ?
-                    AND report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"""
-    return query.replace("/* filing cutoff */", clause)
+        availability = f"""WHERE CASE WHEN {MARKET_WAREHOUSE_PRESENT}
+            THEN error('as-filed revision queries require the canonical archive, not a period-filtered market warehouse')
+            ELSE true END AND family = '{family}' AND filing_date <= ?"""
+        scope = "WHERE report_date BETWEEN ? AND ? AND (? IS NULL OR reporter_id = ?)"
+    return query.replace("/* filing availability */", availability).replace("/* filing scope */", scope)
 
 
 def open_store(path, *, read_only=False):
     database = duckdb.connect(str(path), read_only=read_only)
     database.execute("SET TimeZone = 'UTC'")
     if not read_only:
+        if database.execute(f"SELECT {MARKET_WAREHOUSE_PRESENT}").fetchone()[0]:
+            database.close()
+            raise ValueError("a market warehouse cannot be reopened as a writable canonical store")
         schema = Path(__file__).with_suffix(".sql").read_text().replace(
             "/* ownership revision query */", revision_query(),
         )
@@ -77,6 +81,27 @@ def open_store(path, *, read_only=False):
     return database
 
 
+def fund_source_matches(source, registrant, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}"
+    compact = accession.replace("-", "")
+    return source in (f"{directory}/{accession}.txt", f"{directory}/{compact}/primary_doc.xml")
+
+
+def firm_source_matches(source, manager, accession):
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(manager[4:])}/"
+    if not isinstance(source, str) or not source.startswith(directory):
+        return False
+    locator = source[len(directory):]
+    submission, separator, document = locator.partition("/")
+    if not separator:
+        return submission in (f"{accession}.txt", f"{accession}-index.htm", f"{accession}-index.html")
+    # The accession prefix can identify a filing agent. The directory identifies
+    # the manager, and the complete accession identifies the filed document.
+    return submission == accession.replace("-", "") and bool(
+        re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", document)
+    )
+
+
 def fund_identity(doc, registrant):
     series = doc.get("series_id") or ""
     key = doc.get("fund_id") or ""
@@ -90,16 +115,16 @@ def fund_identity(doc, registrant):
         return "series:" + series
     if cik_id(identity_cik) != registrant:
         raise ValueError("unverified fund registrant")
-    if re.fullmatch(r"LEI[A-Z0-9]{20}", key) and basis == "sec_series_lei_without_series_id":
-        return "fund:lei:" + key[3:]
-    if basis in {"matching_registrant_series_lei", "matching_registrant_series_lei_and_name"} and (
-        "registrant_lei" in doc or "series_lei_reported" in doc
-    ):
-        lei = str(doc.get("registrant_lei") or "")
-        if not re.fullmatch(r"[A-Z0-9]{20}", lei) or lei == "0" * 20 or lei != doc.get("series_lei_reported"):
-            raise ValueError(INVALID_MATCHED_FUND_LEI)
-    if key == "CIK" + registrant[4:] and basis in STANDALONE_FUND_BASES:
-        return "fund:registrant:" + registrant[4:]
+    if basis in LEI_IDENTITY_BASES:
+        verified = lei_fund_id(doc, registrant)
+        if verified is None:
+            if basis in MATCHED_LEI_BASES:
+                raise ValueError(INVALID_MATCHED_FUND_LEI)
+            raise ValueError("unverified standalone fund series LEI")
+        return verified
+    verified = cik_fund_id(doc, registrant)
+    if verified is not None:
+        return verified
     raise ValueError("unverified fund identity")
 
 
@@ -206,6 +231,10 @@ def load_filing(db, doc, digest, *, date_evidence=None, source_totals=None):
     registrant = cik_id(doc.get("manager_cik" if family == "firm" else "registrant_cik"))
     if registrant is None:
         raise ValueError("invalid registrant CIK")
+    source = doc.get("source")
+    source_matches = firm_source_matches if family == "firm" else fund_source_matches
+    if not source_matches(source, registrant, accession):
+        raise ValueError("filing source URL does not match reporter CIK and accession")
     reporter = registrant if family == "firm" else fund_identity(doc, registrant)
     report_date = date.fromisoformat(doc["report_date"])
     filing_date = date.fromisoformat(doc["filing_date"])
@@ -233,7 +262,7 @@ def load_filing(db, doc, digest, *, date_evidence=None, source_totals=None):
         rows = list(position_rows(doc, family))
         db.execute("INSERT INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             accession, reporter, registrant, form, family, report_date, filing_date,
-            doc.get("accepted_at") or None, revision_kind(doc), doc["source"], digest, len(rows),
+            doc.get("accepted_at") or None, revision_kind(doc), source, digest, len(rows),
         ])
         if date_evidence is not None:
             db.execute("INSERT INTO filing_date_evidence VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

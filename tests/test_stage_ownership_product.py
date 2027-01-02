@@ -147,7 +147,8 @@ class StagedOwnershipTests(unittest.TestCase):
                 load_filing(db, {
                     "accession": "0000000001-26-000001", "form": "13F-HR",
                     "filing_date": "2026-10-22", "report_date": "2026-09-30",
-                    "manager_cik": "1", "manager_name": "Manager 1", "source": "https://www.sec.gov/",
+                    "manager_cik": "1", "manager_name": "Manager 1",
+                    "source": "https://www.sec.gov/Archives/edgar/data/1/0000000001-26-000001.txt",
                     "holdings": [{"cusip": "49271V100", "shares": 200, "value_usd": 2500, "share_type": "SH"}],
                 }, "digest")
             html.write_text("<html>Tampered</html>")
@@ -191,8 +192,11 @@ class StagedOwnershipTests(unittest.TestCase):
                     "accession": accession, "form": "13F-HR", "filing_date": "2026-10-22",
                     "report_date": "2026-09-30", "manager_cik": str(number),
                     "manager_name": f"Manager {number}", "holdings": holdings,
-                    "source": f"https://{host}/Archives/edgar/data/{number}/{accession}.txt",
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{number}/{accession}.txt",
                 }, str(number))
+                if host != "www.sec.gov":
+                    db.execute("UPDATE filings SET source_url = ? WHERE accession = ?",
+                               [f"https://{host}/Archives/edgar/data/{number}/{accession}.txt", accession])
             payload = build_payload(db, "KDP", date(2026, 9, 30), date(2026, 12, 9), 1, "a" * 40)
             self.assertEqual(payload["eligible_managers"], 2)
             self.assertEqual(len(payload["positions"]), 1)

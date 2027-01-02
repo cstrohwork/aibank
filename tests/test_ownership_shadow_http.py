@@ -59,7 +59,7 @@ class OwnershipShadowHTTPTests(unittest.TestCase):
                         load_filing(db, {
                             "accession": f"{n:010}-26-000001", "manager_cik": str(n), "form": "13F-HR",
                             "report_date": "2026-09-30", "filing_date": "2026-10-05",
-                            "source": f"https://www.sec.gov/Archives/edgar/data/{n}/filing.txt",
+                            "source": f"https://www.sec.gov/Archives/edgar/data/{n}/{n:010}-26-000001.txt",
                             "holdings": [{"cusip": "49271V100", "shares": index, "value_usd": 10}],
                         }, str(index))
                 digests.append(hashlib.sha256(path.read_bytes()).hexdigest())

@@ -51,7 +51,6 @@ class MaterializeOwnershipTests(unittest.TestCase):
         with open_store(":memory:") as db:
             base = {
                 "manager_cik": "1", "manager_name": "O'Reilly", "report_date": str(self.period),
-                "source": "https://www.sec.gov/Archives/edgar/data/1/sample.txt",
             }
             for n, form, amendment, amount in (
                 (1, "13F-HR", None, "10.00"),
@@ -64,6 +63,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                     holdings.extend([{**holding, "put_call": "CALL"}, {**holding, "shares": None}])
                 load_filing(db, {
                     **base, "accession": f"0000000001-26-{n:06}", "form": form,
+                    "source": f"https://www.sec.gov/Archives/edgar/data/1/0000000001-26-{n:06}.txt",
                     "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
                     "holdings": holdings,
                 }, str(n) * 64)
@@ -72,7 +72,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 "registrant_cik": "2", "registrant_name": "Registrant",
                 "series_id": "S000000123", "fund_name": "Fund",
                 "report_date": str(self.period), "filing_date": "2026-11-02",
-                "source": "https://www.sec.gov/Archives/edgar/data/2/sample.txt",
+                "source": "https://www.sec.gov/Archives/edgar/data/2/0000000002-26-000001.txt",
                 "holdings": [{"cusip": "49271V100", "balance": "1.25", "balance_units": "NS",
                               "asset_category": "EC", "reported_value_usd": "8.123456789012345678"}],
             }, "4" * 64)
@@ -85,6 +85,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 load_filing(db, {
                     **base, "manager_cik": str(cik), "manager_name": name,
                     "accession": f"{cik:010}-26-{n:06}", "form": form,
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{cik}/{cik:010}-26-{n:06}.txt",
                     "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
                     "holdings": [holding],
                 }, str(cik) * 64)
