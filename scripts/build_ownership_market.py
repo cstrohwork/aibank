@@ -23,7 +23,31 @@ def cv(value):
     if isinstance(value,Decimal):return format(value,"f")
     return value
 
-def load_archive(work,period,cutoff):
+def read_firm_role_holds(path, expected_sha256, period):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected_sha256:
+        raise ValueError("firm role hold manifest digest mismatch")
+    payload = json.loads(data)
+    if (payload.get("schema_version") != 1 or payload.get("report_period") != period.isoformat()
+            or not isinstance(payload.get("archive_evidence_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", payload["archive_evidence_sha256"])
+            or not isinstance(payload.get("filings"), list) or not payload["filings"]):
+        raise ValueError("invalid firm role hold manifest")
+    holds = {}
+    for row in payload["filings"]:
+        accession = row["accession"]
+        pin = row["normalized_archive_sha256"]
+        count = row["source_rows"]
+        if (not isinstance(accession, str) or not ACC.fullmatch(accession) or accession in holds
+                or not isinstance(pin, str) or not re.fullmatch(r"[0-9a-f]{64}", pin)
+                or type(count) is not int or count <= 0):
+            raise ValueError("invalid or duplicate firm role hold entry")
+        holds[accession] = (pin, count)
+    return holds, payload["archive_evidence_sha256"]
+
+
+def load_archive(work,period,cutoff,*,firm_role_holds=None):
+    pending_holds = dict(firm_role_holds or {})
     files=sorted(ROOT.glob("13f/*.json.gz"))+sorted(ROOT.glob("funds/*.json.gz"))
     tracked=subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD","--",str(ROOT)]).decode().splitlines()
     if set(map(str,files)) != set(tracked):raise RuntimeError("archive checkout is not the pinned tree")
@@ -36,7 +60,8 @@ def load_archive(work,period,cutoff):
     for path in files:
         expected="firm" if path.parent.name=="13f" else "fund"
         try:
-            raw=gzip.decompress(path.read_bytes());doc=json.loads(raw,parse_float=Decimal)
+            compressed = path.read_bytes()
+            raw=gzip.decompress(compressed);doc=json.loads(raw,parse_float=Decimal)
             accession=doc["accession"];form=doc["form"]
             if path.name!=accession+".json.gz" or not ACC.fullmatch(accession) or accession in seen:raise ValueError("invalid or duplicate accession")
             family="firm" if form in ("13F-HR","13F-HR/A") else "fund" if form in ("NPORT-P","NPORT-P/A") else None
@@ -54,6 +79,11 @@ def load_archive(work,period,cutoff):
             if not re.fullmatch(SEC,source) or not isinstance(name,str) or not name.strip():raise ValueError("missing public source or reporter")
             rows=list(position_rows(doc,family))
             if len(rows)!=len(doc["holdings"]) or any(row[-1] is None for row in rows):raise ValueError("source-row or USD value missing")
+            if accession in pending_holds:
+                fingerprint = hashlib.sha256(compressed).hexdigest()
+                if family != "firm" or (fingerprint, len(rows)) != pending_holds[accession]:
+                    raise ValueError("firm role hold does not match normalized archive")
+                del pending_holds[accession]
             # File-level validation occurs before any rows enter the bulk tables.
             seen.add(accession)
             entities.update((reporter,reg));securities.update(row[2] for row in rows if row[2])
@@ -69,6 +99,8 @@ def load_archive(work,period,cutoff):
     for f in handles.values():f.close()
     for table,items in (("entities",entities),("funds",funds),("securities",securities)):
         with (work/(table+".csv")).open("w",newline="",encoding="utf-8") as f:csv.writer(f).writerows((x,) for x in sorted(items))
+    if pending_holds:
+        raise RuntimeError("firm role hold entries did not match selected archives: " + ", ".join(sorted(pending_holds)))
     if not selected["firm"] or not selected["fund"] or not total["firm"] or not total["fund"]:raise RuntimeError("archive scope missing a reporting lane")
     return {"archive_files":len(files),"period_selected":dict(selected),"source_rows":dict(total),"outside_period":{lane+":"+d:n for (lane,d),n in outside.items()},"quarantined_files":len(rejected),"loaded_filings":len(seen),"quarantine":rejected}
 
@@ -76,7 +108,7 @@ def copy_sql(db,table,path):
     if path.stat().st_size:
         db.execute("COPY "+table+" FROM '"+str(path).replace("'","''")+"' (FORMAT CSV, HEADER false, NULLSTR '\\N')")
 
-def materialize(db,work,receipt):
+def materialize(db,work,receipt,*,firm_role_holds=None):
     # Use the reviewed canonical schema and revision logic. Bulk loading removes per-filing transaction overhead.
     schema=pathlib.Path(__file__).with_name("ownership_store.sql").read_text().replace("/* ownership revision query */",revision_query())
     schema=re.sub(r"CREATE INDEX IF NOT EXISTS .*?;","",schema)
@@ -93,12 +125,18 @@ def materialize(db,work,receipt):
             WHERE f.family=? GROUP BY f.accession,f.source_position_count HAVING count(h.source_row)<>f.source_position_count)""",[lane]).fetchone()[0]
         if mismatch:raise RuntimeError("per-filing row reconciliation failed")
     db.execute("CREATE TABLE revisions AS SELECT * FROM ownership_revision_status")
+    db.execute("CREATE TEMP TABLE firm_role_holds (accession VARCHAR PRIMARY KEY)")
+    if firm_role_holds:
+        db.executemany("INSERT INTO firm_role_holds VALUES (?)", [(a,) for a in firm_role_holds])
     for lane in ["firm","fund"]:
         eligible="h.quantity_unit = 'SH' AND h.option_side IS NULL" if lane=="firm" else "h.asset_category = 'EC' AND h.quantity_unit = 'NS'"
         role="13f_manager" if lane=="firm" else "fund"
+        hold_projection = "mh.accession IS NOT NULL AS manager_role_held," if lane == "firm" else ""
+        hold_join = "LEFT JOIN firm_role_holds mh USING(accession)" if lane == "firm" else ""
         base=f"""SELECT '{lane}' AS lane,h.security_id,h.reported_issuer AS issuer_name,f.reporter_id,e.reported_name AS reporter_name,
              h.quantity,h.value_usd,h.accession,h.source_row,f.filing_date,f.source_url,f.report_date AS report_period,
              f.revision,{("upper(trim(h.reported_class))" if lane=="firm" else "NULL")} AS share_class,
+             {hold_projection}
              CASE WHEN r.status IS NULL THEN 'unresolved_revision' WHEN r.status <> 'effective' THEN r.status
              WHEN h.security_id IS NULL THEN 'unresolved_security_identifier'
              WHEN NOT coalesce(({eligible}),false) THEN 'ineligible_instrument'
@@ -106,15 +144,24 @@ def materialize(db,work,receipt):
              WHEN NOT coalesce(trim(e.reported_name) <> '' AND regexp_full_match(f.source_url,?),false) THEN 'unverified_provenance'
              ELSE 'published' END AS outcome
              FROM {lane}_holdings h JOIN filings f USING(accession) LEFT JOIN revisions r USING(accession)
+             {hold_join}
              LEFT JOIN entity_observations e ON e.entity_id=f.reporter_id AND e.accession=h.accession AND e.role=?"""
         if lane=="firm":
-            base=f"""SELECT * EXCLUDE(outcome),CASE WHEN outcome='published' AND count(DISTINCT accession) FILTER (WHERE outcome='published') OVER same_position>1
+            # Keep held rows in the window. Removing their baseline outcome
+            # earlier could hide an additive overlap and publish an ambiguous peer.
+            base=f"""SELECT * EXCLUDE(outcome,manager_role_held),CASE
+               WHEN manager_role_held AND outcome <> 'unresolved_revision' THEN 'source_manager_role_hold'
+               WHEN outcome='published' AND count(DISTINCT accession) FILTER (WHERE outcome='published') OVER same_position>1
                AND bool_or(revision='add' AND outcome='published') OVER same_position THEN 'ambiguous_additive_overlap' ELSE outcome END outcome
                FROM ({base}) WINDOW same_position AS (PARTITION BY security_id,reporter_id,quantity,value_usd,share_class)"""
         db.execute(f"CREATE TABLE {lane}_classified AS "+base,[SEC,role])
         counts=dict(db.execute(f"SELECT outcome,count(*) FROM {lane}_classified GROUP BY outcome").fetchall())
         if sum(counts.values())!=receipt["source_rows"][lane] or counts.get("unresolved_revision",0):raise RuntimeError("outcome reconciliation mismatch "+lane)
         receipt["outcomes_"+lane]=counts
+    if firm_role_holds and receipt["outcomes_firm"].get("source_manager_role_hold", 0) != sum(
+        count for _, count in firm_role_holds.values()
+    ):
+        raise RuntimeError("firm role hold count mismatch")
     db.execute("""CREATE TABLE market_positions AS
         SELECT lane,security_id,issuer_name,reporter_id,reporter_name,CAST(quantity AS VARCHAR) shares,CAST(value_usd AS VARCHAR) value_usd,
            accession,source_row,CAST(filing_date AS VARCHAR) filing_date,source_url,CAST(report_period AS VARCHAR) report_period
@@ -173,20 +220,35 @@ def assets(db,out,receipt):
     return descriptors
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--period",required=True);p.add_argument("--workspace",type=pathlib.Path,required=True);p.add_argument("--output",type=pathlib.Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--period",required=True);p.add_argument("--workspace",type=pathlib.Path,required=True);p.add_argument("--output",type=pathlib.Path,required=True)
+    p.add_argument("--firm-role-holds", nargs=2, metavar=("MANIFEST", "SHA256"),
+                   help="reviewed whole-filing holds bound to compressed normalized archive bytes")
+    a=p.parse_args()
     period=dt.date.fromisoformat(a.period);cutoff=dt.datetime.now(dt.timezone.utc).date()
+    firm_role_holds, archive_evidence_pin, role_manifest_pin = {}, None, None
+    if a.firm_role_holds:
+        hold_path, role_manifest_pin = a.firm_role_holds
+        firm_role_holds, archive_evidence_pin = read_firm_role_holds(pathlib.Path(hold_path), role_manifest_pin, period)
     a.workspace.mkdir(parents=True,exist_ok=False);a.output.mkdir(parents=True,exist_ok=False)
     source=subprocess.check_output(["git","rev-parse","HEAD"]).decode().strip()
     tree=subprocess.check_output(["git","rev-parse","HEAD:"+str(ROOT)]).decode().strip()
-    receipt=load_archive(a.workspace,period,cutoff);receipt.update(report_period=a.period,source_revision=source,source_tree=tree,as_of=cutoff.isoformat())
+    receipt=load_archive(a.workspace,period,cutoff,firm_role_holds=firm_role_holds);receipt.update(report_period=a.period,source_revision=source,source_tree=tree,as_of=cutoff.isoformat())
+    if firm_role_holds:
+        receipt["firm_role_review"] = {
+            "hold_manifest_sha256": role_manifest_pin, "archive_evidence_sha256": archive_evidence_pin,
+            "held_filings": len(firm_role_holds), "held_source_rows": sum(n for _, n in firm_role_holds.values()),
+        }
     print("OWNERSHIP_ARCHIVE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k!="quarantine"}),flush=True)
     db=duckdb.connect(str(a.workspace/"warehouse.duckdb"));db.execute("SET memory_limit='10GB'");db.execute("SET threads=4")
-    materialize(db,a.workspace,receipt)
+    materialize(db,a.workspace,receipt,firm_role_holds=firm_role_holds)
     print("OWNERSHIP_FULL_DATABASE_POPULATED",json.dumps({k:v for k,v in receipt.items() if k!="quarantine"}),flush=True)
     descriptors=assets(db,a.output,receipt);db.close()
     # Reject silent scope regression instead of replacing a functioning release.
     if receipt["distinct_securities"]<1000 or min(v["reporter_count"] for v in receipt["published"].values())<100:raise RuntimeError("unexpectedly narrow current-period market scope")
-    build_fingerprint=hashlib.sha256((tree+":"+hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()).encode()).hexdigest()
+    fingerprint_inputs = [tree, digest(pathlib.Path(__file__))]
+    if role_manifest_pin:
+        fingerprint_inputs.append(role_manifest_pin)
+    build_fingerprint = hashlib.sha256(":".join(fingerprint_inputs).encode()).hexdigest()
     tag="ownership-market-"+period.strftime("%Y%m%d")+"-"+build_fingerprint[:16]
     manifest={k:v for k,v in receipt.items() if k!="quarantine"}
     manifest.update(schema_version=1,tag=tag,build_fingerprint=build_fingerprint,columns=COLUMN_NAMES,assets=descriptors,scope="All eligible source-linked positions from the pinned normalized SEC archives for this reporting date; no ticker selection. Separate firm/fund lanes. Not an exhaustive beneficial ownership register.")
