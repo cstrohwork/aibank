@@ -1,0 +1,183 @@
+{
+  "artifact_proofs": [
+    {
+      "bytes": 34653779,
+      "counts": {
+        "candidate": 155946,
+        "held": 26473,
+        "positive_equity_grain_candidate": 62319,
+        "positive_equity_grain_held": 1870,
+        "valid_pair_rows_all_grains": 147854,
+        "valid_pair_rows_positive_equity": 52269,
+        "zero_cusip_sentinel_apparent_us_ca_mismatch_candidate": 14,
+        "zero_cusip_sentinel_positive_ec_ns_candidate": 2100,
+        "zero_cusip_sentinel_positive_ec_ns_held": 108,
+        "zero_cusip_sentinel_rows": 4852
+      },
+      "crc_verified": true,
+      "filings": 618,
+      "held_ledger_rows": 26473,
+      "members_checked": 14,
+      "ordinal_count": 182419,
+      "rows": 182419,
+      "sha256": "6ea460105208720a632d9f0b3f27049a9b9725ddbfe7a47077a61bec682fb1c3"
+    },
+    {
+      "bytes": 68890400,
+      "counts": {
+        "candidate": 66476,
+        "held": 10161,
+        "positive_equity_grain_candidate": 32170,
+        "positive_equity_grain_held": 355,
+        "valid_pair_rows_all_grains": 58673,
+        "valid_pair_rows_positive_equity": 23858,
+        "zero_cusip_sentinel_apparent_us_ca_mismatch_candidate": 17,
+        "zero_cusip_sentinel_positive_ec_ns_candidate": 8100,
+        "zero_cusip_sentinel_positive_ec_ns_held": 140,
+        "zero_cusip_sentinel_rows": 17280
+      },
+      "crc_verified": true,
+      "filings": 292,
+      "held_ledger_rows": 10161,
+      "members_checked": 334,
+      "ordinal_count": 76637,
+      "rows": 76637,
+      "sha256": "2cc63e73e4df57446d7cb5397c67dbc75d2e48de34ee920d2a62346439ff13d5"
+    }
+  ],
+  "canonical_eligible": 0,
+  "canonical_writes": 0,
+  "distinct_march_ordinals": 259056,
+  "distinct_march_originals": 910,
+  "held_ordinals": 36634,
+  "identifier_review": {
+    "all_literal_rows": {
+      "ambiguous_exact_source_pointer_digest": "8966702ccf0bd6fe51a86f61bdabde3762efa1adf2d35b5cfbdf487b478766f0",
+      "distinct_literal_pairs": 65765,
+      "new_cusip_multiple_isins": 2,
+      "new_isin_multiple_cusips": 1,
+      "newly_ambiguous_prior_cusip_groups": 0,
+      "newly_ambiguous_prior_isin_groups": 1,
+      "pooled_ambiguous_source_rows": 108,
+      "pooled_ambiguous_unheld_positive_ec_ns_rows": 21,
+      "pooled_cusip_multiple_isins": 3,
+      "pooled_isin_multiple_cusips": 4,
+      "prior_cusip_multiple_isins": 1,
+      "prior_isin_multiple_cusips": 3,
+      "prior_rows_in_newly_ambiguous_groups": 5,
+      "prior_unheld_positive_ec_ns_rows_in_newly_ambiguous_groups": 0,
+      "smoke": {
+        "AAPL": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 149
+        },
+        "KDP": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 67
+        },
+        "NVDA": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 153
+        },
+        "SPGI": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 65
+        }
+      },
+      "source_rows": 206527,
+      "valid_US_CA_embedded_CUSIP_mismatch_source_rows": 13,
+      "valid_US_CA_embedded_CUSIP_mismatch_unheld_positive_ec_ns_rows": 0
+    },
+    "positive_ec_ns_literal_rows": {
+      "ambiguous_exact_source_pointer_digest": "62954f300b8b97f5f80191875451319e517a679fa81b7655a7ffcbf7a19adbd9",
+      "distinct_literal_pairs": 5042,
+      "new_cusip_multiple_isins": 0,
+      "new_isin_multiple_cusips": 0,
+      "newly_ambiguous_prior_cusip_groups": 0,
+      "newly_ambiguous_prior_isin_groups": 0,
+      "pooled_ambiguous_source_rows": 25,
+      "pooled_ambiguous_unheld_positive_ec_ns_rows": 21,
+      "pooled_cusip_multiple_isins": 0,
+      "pooled_isin_multiple_cusips": 1,
+      "prior_cusip_multiple_isins": 0,
+      "prior_isin_multiple_cusips": 1,
+      "prior_rows_in_newly_ambiguous_groups": 0,
+      "prior_unheld_positive_ec_ns_rows_in_newly_ambiguous_groups": 0,
+      "smoke": {
+        "AAPL": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 149
+        },
+        "KDP": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 66
+        },
+        "NVDA": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 153
+        },
+        "SPGI": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 65
+        }
+      },
+      "source_rows": 76127,
+      "valid_US_CA_embedded_CUSIP_mismatch_source_rows": 2,
+      "valid_US_CA_embedded_CUSIP_mismatch_unheld_positive_ec_ns_rows": 0
+    },
+    "unheld_positive_ec_ns_literal_rows": {
+      "ambiguous_exact_source_pointer_digest": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "distinct_literal_pairs": 5016,
+      "new_cusip_multiple_isins": 0,
+      "new_isin_multiple_cusips": 0,
+      "newly_ambiguous_prior_cusip_groups": 0,
+      "newly_ambiguous_prior_isin_groups": 0,
+      "pooled_ambiguous_source_rows": 0,
+      "pooled_ambiguous_unheld_positive_ec_ns_rows": 0,
+      "pooled_cusip_multiple_isins": 0,
+      "pooled_isin_multiple_cusips": 0,
+      "prior_cusip_multiple_isins": 0,
+      "prior_isin_multiple_cusips": 0,
+      "prior_rows_in_newly_ambiguous_groups": 0,
+      "prior_unheld_positive_ec_ns_rows_in_newly_ambiguous_groups": 0,
+      "smoke": {
+        "AAPL": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 143
+        },
+        "KDP": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 66
+        },
+        "NVDA": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 144
+        },
+        "SPGI": {
+          "any_related_isin_maps_multiple_valid_cusips": false,
+          "cusip_maps_multiple_valid_isins": false,
+          "literal_rows": 60
+        }
+      },
+      "source_rows": 74854,
+      "valid_US_CA_embedded_CUSIP_mismatch_source_rows": 0,
+      "valid_US_CA_embedded_CUSIP_mismatch_unheld_positive_ec_ns_rows": 0
+    }
+  },
+  "portfolio_date": "2026-03-31",
+  "schema": "international_pooled_march_identifier_gate_r68_v2",
+  "scope": "Exact literals, source dispositions and checksum-addressed retained pointers only. All-zero CUSIP placeholders explicitly excluded from valid pair evidence, source literals and dispositions unchanged. A multi-mapping is review evidence, not a proven class or economic conflict. Held row can veto a corroboration, never grant it. No source identifiers, raw rows, economic positions, name-based legal identity, share/parent/beneficial or date inference exposed. Separate source dates, reported denomination/rate and USD valuation unchanged.",
+  "source_only_narrow_witness_rows": 222422,
+  "upstream_gets": 0
+}

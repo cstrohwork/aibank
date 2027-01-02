@@ -1,0 +1,54 @@
+{
+  "canonical_admission": 0,
+  "canonical_writes": 0,
+  "counts": {
+    "all_stage_rows": 116720,
+    "fund_institute_multiple_isins_or_managers": 0,
+    "fund_isin_multiple_institutes": 1,
+    "manager_institute_multilei": 7,
+    "manager_lei_multiinstitute": 3,
+    "manager_names_vary": 0,
+    "raw_fund_members_verified": 711,
+    "raw_period_checks": 711,
+    "valid_fund_isin_members": 683,
+    "valid_manager_lei_members": 711
+  },
+  "fact_counts": {
+    "raw_identity_literal_checks": 4266
+  },
+  "pointer_package_sha256": "5dc710b9d9091fcd3851b511c20598aaf4ef1eb41389319046bb0d8f10a1a7ae",
+  "portfolio_date": "2026-03-31",
+  "positive_pointer_scope_counts": {
+    "complete_unambiguous_reported_regulatory_id_pair": 14096,
+    "other_fund_same_manager_security_rows": 12629,
+    "same_fund_security_repeat_rows": 0,
+    "source_id_pair_and_unique_fund_security": 14096,
+    "source_id_pair_unique_fund_security_no_other_funds": 1467,
+    "source_id_pair_unique_fund_security_other_funds_present": 12629,
+    "source_identity_review_hold": 0,
+    "source_witness_rows": 14096
+  },
+  "private_source_scope_pointer_rows": 14096,
+  "private_source_scope_pointer_sha256": "51481e297974d088f3c910a8e3163544f9b716e1d63e2439704f1bb56eb8770e",
+  "raw_fund_entities": 711,
+  "raw_manager_entities": 82,
+  "schema": "fi_march_reporter_source_identity_scope_r72",
+  "scope": "Source regulatory IDs, raw portfolio dates and fund/security overlap only. FI institute number and checksum-valid LEI/ISIN are reported literals not master admission, no parent or beneficial inference. Other funds of same manager cannot be added or treated as firm holdings. Pass counts nonadditive subset of existing source-only witnesses.",
+  "source_artifact_sha256": "e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2",
+  "source_requests": 0,
+  "test_issuer_counts": {
+    "AAPL": {
+      "source_id_pair_and_unique_fund_security": 29,
+      "source_witness_rows": 29
+    },
+    "KDP": {
+      "source_id_pair_and_unique_fund_security": 13,
+      "source_witness_rows": 13
+    },
+    "NVDA": {},
+    "SPGI": {
+      "source_id_pair_and_unique_fund_security": 18,
+      "source_witness_rows": 18
+    }
+  }
+}

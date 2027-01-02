@@ -1,0 +1,89 @@
+{
+  "canonical_admission": 0,
+  "canonical_writes": 0,
+  "counts": {
+    "all_three_source_gates": 951,
+    "four_date_diagnostic_compatible": 1138,
+    "four_date_no_other_fund": 952,
+    "four_date_stable_native_currency": 1139
+  },
+  "coverage": "Selected strict R73 repeated reported fund/manager/instrument witnesses only; denominator full reported XML stage per vintage, not market coverage. Unknown initial public filing, latest position amendment, trade dates, parent, shares remain null. No derived positions, rollups, legal identity or canonical acceptance; no source requests.",
+  "diagnostic_tolerance": "absolute residual <= max(1 SEK, 0.1% of positive reported SEK value); not pricing accuracy or ordinary shares",
+  "previous_r72": "d379acbeec06f9450b8813b05897d981e3acbfd51e8ee9640ea19545db431835",
+  "previous_r73": "5b6078ad638f4bd848c95cb6a70185dfa6a7375f203a82be0cfe8c37cfae95b2",
+  "private_payload_sha256": "719c8bd11db5e596bb0d2ad8421d34af0979a3181f7d16ad24aabdb1bd6d9840",
+  "schema": "fi_four_vintage_economic_scope_r74",
+  "series": 1139,
+  "source_requests": 0,
+  "source_rows": 4556,
+  "vintages": [
+    {
+      "artifact_sha256": "ec2da38ed6fedb76c3fdcb75690c2e852fffb248d3df82d6599ab364ab2b02c2",
+      "counts": {
+        "arithmetic_compatible": 1138,
+        "arithmetic_not_testable": 1,
+        "arithmetic_outside_diagnostic_tolerance": 0,
+        "full_source_instrument_rows": 112193,
+        "full_stage_rows": 112193,
+        "no_other_fund_same_manager": 1120,
+        "nominal_present": 0,
+        "positive_transferable_non_nominal_arithmetic_compatible": 1138,
+        "raw_members_hash_and_date_verified": 706,
+        "raw_stage_field_checks": 12529
+      },
+      "date": "2025-12-31",
+      "stage_positions_sha256": "e2323f47454aea50797b62b15542f92fa45b66d432fb09a6d35fffcc66fdfee7"
+    },
+    {
+      "artifact_sha256": "e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2",
+      "counts": {
+        "arithmetic_compatible": 1139,
+        "arithmetic_not_testable": 0,
+        "arithmetic_outside_diagnostic_tolerance": 0,
+        "full_source_instrument_rows": 116720,
+        "full_stage_rows": 116720,
+        "no_other_fund_same_manager": 1139,
+        "nominal_present": 0,
+        "positive_transferable_non_nominal_arithmetic_compatible": 1139,
+        "raw_members_hash_and_date_verified": 711,
+        "raw_stage_field_checks": 12529
+      },
+      "date": "2026-03-31",
+      "stage_positions_sha256": "eb00b66a60faeeeb46a985b5eebcb4f2b9ce936c6a949811571f721ccbb2b66b"
+    },
+    {
+      "artifact_sha256": "3210d0f15efbbf99ea114dc5410515469d265a2075218f42e12e81924bd9d1e5",
+      "counts": {
+        "arithmetic_compatible": 1139,
+        "arithmetic_not_testable": 0,
+        "arithmetic_outside_diagnostic_tolerance": 0,
+        "full_source_instrument_rows": 122262,
+        "full_stage_rows": 122262,
+        "no_other_fund_same_manager": 995,
+        "nominal_present": 0,
+        "positive_transferable_non_nominal_arithmetic_compatible": 1139,
+        "raw_members_hash_and_date_verified": 727,
+        "raw_stage_field_checks": 12529
+      },
+      "date": "2026-06-30",
+      "stage_positions_sha256": "272a1352b59db5243f4289e7d5e14cf96a8c65746b2cdbcb977c9a08da3a7439"
+    },
+    {
+      "artifact_sha256": "6d5dbbf91c18fbbf17290783d08d10ea8515f4ffd3c81f9fb7317809ae23f98d",
+      "counts": {
+        "arithmetic_compatible": 1139,
+        "arithmetic_not_testable": 0,
+        "arithmetic_outside_diagnostic_tolerance": 0,
+        "full_source_instrument_rows": 122224,
+        "full_stage_rows": 122224,
+        "no_other_fund_same_manager": 969,
+        "nominal_present": 0,
+        "positive_transferable_non_nominal_arithmetic_compatible": 1139,
+        "raw_members_hash_and_date_verified": 724,
+        "raw_stage_field_checks": 12529
+      },
+      "date": "2026-09-30",
+      "stage_positions_sha256": "df6ca420396364384f1ad021608be12dfa909b3f2fe5d47fd3b200e6eda677b4"
+    }
+  ]
+}

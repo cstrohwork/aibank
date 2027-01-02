@@ -1,0 +1,121 @@
+{
+  "canonical_admission": 0,
+  "canonical_writes": 0,
+  "cross_date_literal_conflict_groups": {
+    "fund_institute_multi_isin": 12,
+    "fund_institute_multi_manager": 46,
+    "fund_isin_multi_institute": 2,
+    "manager_institute_multi_lei": 8,
+    "manager_lei_multi_institute": 5
+  },
+  "private_pointer_rows": 1463,
+  "private_pointer_sha256": "35b50c7f7bdb65c2fe8dba52615620bbb22e0a4fa70a0f64f331ba2020ac4311",
+  "raw_members": 2868,
+  "schema": "fi_four_vintage_reported_identity_scope_r73",
+  "scope": "Exact reported fund institute, fund ISIN, manager institute, LEI and source portfolio dates only. Four-date match is not verified legal master identity or uninterrupted holding, and source instrument occurrence is not trade or ordinary-share proof. No fund-to-firm or parent rollup. All existing holds remain.",
+  "source_only_subset_counts": {
+    "all": {
+      "cross_date_regulatory_id_conflict_hold": 0,
+      "different_reported_fund_tuple_on_any_date": 56,
+      "four_date_exact_tuple_no_conflict": 14029,
+      "prior_positive_rows": 14096,
+      "repeat_instrument_any_date": 70,
+      "same_reported_id_tuple_2_dates": 11,
+      "same_reported_id_tuple_3_dates": 56,
+      "same_reported_id_tuple_4_dates": 14029,
+      "same_source_instrument_1_dates": 55,
+      "same_source_instrument_2_dates": 684,
+      "same_source_instrument_3_dates": 766,
+      "same_source_instrument_4_dates": 12591,
+      "strict_four_date_unique_instrument_each_date": 12525
+    },
+    "no_other_fund": {
+      "cross_date_regulatory_id_conflict_hold": 0,
+      "different_reported_fund_tuple_on_any_date": 0,
+      "four_date_exact_tuple_no_conflict": 1463,
+      "prior_positive_rows": 1467,
+      "repeat_instrument_any_date": 5,
+      "same_reported_id_tuple_2_dates": 4,
+      "same_reported_id_tuple_4_dates": 1463,
+      "same_source_instrument_1_dates": 31,
+      "same_source_instrument_2_dates": 121,
+      "same_source_instrument_3_dates": 172,
+      "same_source_instrument_4_dates": 1143,
+      "strict_four_date_unique_instrument_each_date": 1139
+    },
+    "same_manager_other_fund": {
+      "cross_date_regulatory_id_conflict_hold": 0,
+      "different_reported_fund_tuple_on_any_date": 56,
+      "four_date_exact_tuple_no_conflict": 12566,
+      "prior_positive_rows": 12629,
+      "repeat_instrument_any_date": 65,
+      "same_reported_id_tuple_2_dates": 7,
+      "same_reported_id_tuple_3_dates": 56,
+      "same_reported_id_tuple_4_dates": 12566,
+      "same_source_instrument_1_dates": 24,
+      "same_source_instrument_2_dates": 563,
+      "same_source_instrument_3_dates": 594,
+      "same_source_instrument_4_dates": 11448,
+      "strict_four_date_unique_instrument_each_date": 11386
+    }
+  },
+  "source_requests": 0,
+  "vintages": [
+    {
+      "artifact_sha256": "ec2da38ed6fedb76c3fdcb75690c2e852fffb248d3df82d6599ab364ab2b02c2",
+      "counts": {
+        "actual_portfolio_date_checks": 706,
+        "distinct_fund_institute_literals": 706,
+        "distinct_fund_literal_tuples": 706,
+        "raw_entity_literal_checks": 4236,
+        "raw_instrument_rows": 112193,
+        "raw_member_hash_checks": 706
+      },
+      "date": "2025-12-31",
+      "manifest_member_hashes_verified": 2,
+      "outer_crc": true
+    },
+    {
+      "artifact_sha256": "e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2",
+      "counts": {
+        "actual_portfolio_date_checks": 711,
+        "distinct_fund_institute_literals": 711,
+        "distinct_fund_literal_tuples": 711,
+        "raw_entity_literal_checks": 4266,
+        "raw_instrument_rows": 116720,
+        "raw_member_hash_checks": 711
+      },
+      "date": "2026-03-31",
+      "manifest_member_hashes_verified": 2,
+      "outer_crc": true
+    },
+    {
+      "artifact_sha256": "3210d0f15efbbf99ea114dc5410515469d265a2075218f42e12e81924bd9d1e5",
+      "counts": {
+        "actual_portfolio_date_checks": 727,
+        "distinct_fund_institute_literals": 727,
+        "distinct_fund_literal_tuples": 727,
+        "raw_entity_literal_checks": 4362,
+        "raw_instrument_rows": 122262,
+        "raw_member_hash_checks": 727
+      },
+      "date": "2026-06-30",
+      "manifest_member_hashes_verified": 2,
+      "outer_crc": true
+    },
+    {
+      "artifact_sha256": "6d5dbbf91c18fbbf17290783d08d10ea8515f4ffd3c81f9fb7317809ae23f98d",
+      "counts": {
+        "actual_portfolio_date_checks": 724,
+        "distinct_fund_institute_literals": 724,
+        "distinct_fund_literal_tuples": 724,
+        "raw_entity_literal_checks": 4344,
+        "raw_instrument_rows": 122224,
+        "raw_member_hash_checks": 724
+      },
+      "date": "2026-09-30",
+      "manifest_member_hashes_verified": 2,
+      "outer_crc": true
+    }
+  ]
+}

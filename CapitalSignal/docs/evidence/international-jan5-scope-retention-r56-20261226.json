@@ -1,0 +1,3700 @@
+{
+  "schema_version": "international_jan5_scope_retention_review_r56_v1",
+  "snapshot_as_of": "2026-12-26",
+  "as_of_utc": "2026-12-26T16:57:17Z",
+  "approval_state": "candidate_pending_21_and_75_review_not_frozen",
+  "source_inventory": {
+    "commit": "e0cf258e78ad61e45caa4b260eb1af574c5067e9",
+    "blob": "be46e23aeba530d75c2881a093c6fd086aa15d1a",
+    "path": "CapitalSignal/data/international/source-inventory-freeze-candidate-20261223.json",
+    "url": "https://github.com/cstrohwork/aibank/blob/e0cf258e78ad61e45caa4b260eb1af574c5067e9/CapitalSignal/data/international/source-inventory-freeze-candidate-20261223.json",
+    "metrics_rule": "Every route's unchanged exact same-unit scope, numerator and denominator reside in coverage_metrics at source_index; no grand-total position or ownership count."
+  },
+  "dec24_miss_preserved": true,
+  "freeze_deadline": "2027-01-05",
+  "integration_target": "2027-01-29",
+  "owner_deadline": "2027-01-31",
+  "canonical_release_verified": false,
+  "canonical_eligible_rows": 0,
+  "source_gets": 0,
+  "new_source_positions": 0,
+  "source_only": true,
+  "canonical_owner": "#75",
+  "registry_dashboard_owner": "#21",
+  "marketwide_ownership_denominator": null,
+  "route_counts": {
+    "total": 175,
+    "bounded": 26,
+    "excluded": 149,
+    "priority_bounded": 21,
+    "supplemental_bounded": 5
+  },
+  "priority_quarter_dates": [
+    "2025-12-31",
+    "2026-03-31",
+    "2026-06-30",
+    "2026-09-30"
+  ],
+  "market_reviews": {
+    "GB": {
+      "reviewed_routes": 17,
+      "bounded_source_routes": 4,
+      "excluded_routes": 13,
+      "exclusion_reasons": {
+        "excluded_pending_rights": 4,
+        "excluded_wrong_grain": 1,
+        "excluded_nonpublic": 1,
+        "excluded_pending_permission": 7
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "EU": {
+      "reviewed_routes": 40,
+      "bounded_source_routes": 16,
+      "excluded_routes": 24,
+      "exclusion_reasons": {
+        "excluded_pending_rights": 17,
+        "excluded_pending_permission": 4,
+        "excluded_nonpublic": 1,
+        "excluded_not_available_by_target": 1,
+        "excluded_wrong_grain": 1
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "CA": {
+      "reviewed_routes": 35,
+      "bounded_source_routes": 0,
+      "excluded_routes": 35,
+      "exclusion_reasons": {
+        "excluded_pending_rights": 13,
+        "excluded_pending_permission": 15,
+        "excluded_source_validation": 1,
+        "excluded_wrong_grain": 5,
+        "excluded_nonpublic": 1
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "JP": {
+      "reviewed_routes": 16,
+      "bounded_source_routes": 1,
+      "excluded_routes": 15,
+      "exclusion_reasons": {
+        "excluded_pending_permission": 11,
+        "excluded_pending_rights": 2,
+        "excluded_wrong_grain": 2
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "AU": {
+      "reviewed_routes": 24,
+      "bounded_source_routes": 0,
+      "excluded_routes": 24,
+      "exclusion_reasons": {
+        "excluded_wrong_grain": 2,
+        "excluded_pending_permission": 18,
+        "excluded_pending_rights": 4
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "HK": {
+      "reviewed_routes": 17,
+      "bounded_source_routes": 0,
+      "excluded_routes": 17,
+      "exclusion_reasons": {
+        "excluded_pending_permission": 13,
+        "excluded_pending_rights": 1,
+        "excluded_wrong_grain": 2,
+        "excluded_nonpublic": 1
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "SG": {
+      "reviewed_routes": 15,
+      "bounded_source_routes": 0,
+      "excluded_routes": 15,
+      "exclusion_reasons": {
+        "excluded_wrong_grain": 3,
+        "excluded_nonpublic": 2,
+        "excluded_pending_rights": 2,
+        "excluded_pending_permission": 8
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": true
+    },
+    "KR": {
+      "reviewed_routes": 2,
+      "bounded_source_routes": 2,
+      "excluded_routes": 0,
+      "exclusion_reasons": {},
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": false
+    },
+    "NZ": {
+      "reviewed_routes": 4,
+      "bounded_source_routes": 1,
+      "excluded_routes": 3,
+      "exclusion_reasons": {
+        "excluded_pending_permission": 2,
+        "excluded_source_validation": 1
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": false
+    },
+    "NO": {
+      "reviewed_routes": 3,
+      "bounded_source_routes": 0,
+      "excluded_routes": 3,
+      "exclusion_reasons": {
+        "excluded_pending_permission": 3
+      },
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": false
+    },
+    "TW": {
+      "reviewed_routes": 2,
+      "bounded_source_routes": 2,
+      "excluded_routes": 0,
+      "exclusion_reasons": {},
+      "marketwide_denominator": null,
+      "coverage_claim": "source route inventory only; no national coverage or zero ownership inference",
+      "priority": false
+    }
+  },
+  "source_decisions": [
+    {
+      "source_id": "at_oekb_oam_major_holdings",
+      "source_index": 0,
+      "jurisdiction": "AT",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_apra_fund_level_asset_sectors",
+      "source_index": 1,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "fund_level_aggregate_asset_sectors",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_art_qsuper_portfolio_holdings",
+      "source_index": 2,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "halfyear_superannuation_option_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_asx_substantial_notice",
+      "source_index": 3,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_australian_ethical_super_option_holdings",
+      "source_index": 4,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "super_option_mixed_investment_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_australiansuper",
+      "source_index": 5,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "option_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_aware_super_option_holdings",
+      "source_index": 6,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "semiannual_super_option_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_brighter_super_mysuper_ranked_holdings",
+      "source_index": 7,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_investment_option_ranked_equity_holdings_and_portfolio_disclosure",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_cfs_option_portfolio_holdings",
+      "source_index": 8,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_investment_option_asset_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_csc",
+      "source_index": 9,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_option_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_equip_super_option_holdings",
+      "source_index": 10,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "semiannual_super_option_mixed_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_first_super_option_portfolio_holdings",
+      "source_index": 11,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_investment_option_asset_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_future_fund",
+      "source_index": 12,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "pension_fund_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_gesb",
+      "source_index": 13,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_option_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_hesta_super_option_portfolio_holdings",
+      "source_index": 14,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "semiannual_superannuation_investment_option_asset_derivatives_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "rights_uncertain_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_hostplus_option_holdings",
+      "source_index": 15,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "investment_option_statutory_portfolio_files",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_mercer_super_option_portfolio_disclosure",
+      "source_index": 16,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "superannuation_option_semiannual_portfolio_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_rei_super_option_portfolio_holdings",
+      "source_index": 17,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "option_portfolio_disclosure",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_rest_super_option_holdings",
+      "source_index": 18,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "investment_option_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_statesuper",
+      "source_index": 19,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "option_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_supersa_funds_sa_options",
+      "source_index": 20,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "scheme_option_disclosed_asset_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_tcorp",
+      "source_index": 21,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "asset_manager_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_unisuper_option_exposures",
+      "source_index": 22,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "super_option_issuer_security_estimated_values",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_vision_active_super_option_holdings",
+      "source_index": 23,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "statutory_option_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "au_wa_public_bank_account_investment_reports",
+      "source_index": 24,
+      "jurisdiction": "AU",
+      "market": "AU",
+      "source_kind": "issuer_credit_counterparty_purchase_price_aggregates",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "be_fsma_threshold",
+      "source_index": 25,
+      "jurisdiction": "BE",
+      "market": "EU",
+      "source_kind": "threshold_snapshot",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_snapshot_components_not_beneficial_holdings",
+      "license_conditions": "CC BY 4.0 (lane receipt); valid threshold notifications only; attribution required.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [
+        17731736604
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "bg_fsc_e_register",
+      "source_index": 26,
+      "jurisdiction": "BG",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_alberta_heritage_top10",
+      "source_index": 27,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "limited_sovereign_fund_top_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_bc_college_pension_top25",
+      "source_index": 28,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_top_public_equity_economic_exposure",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "permission_unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_bc_pspp_top25",
+      "source_index": 29,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_top_public_equity_economic_exposure",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_bci",
+      "source_index": 30,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_fund_investment_inventory",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_bmo_mutual_funds_quarterly_portfolio_disclosure",
+      "source_index": 31,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "mutual_fund_quarterly_portfolio_summaries",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_boc_own_fixed_income_par_holdings",
+      "source_index": 32,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "central_bank_own_fixed_income_security_par_holdings_not_equity_or_fund",
+      "stage_state": "excluded_source_validation",
+      "license_state": "conditional",
+      "decision": "exclude_this_route_source_validation",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_cpp",
+      "source_index": 33,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_fund_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_crown_corporations_corporate_holdings",
+      "source_index": 34,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "government_parent_subsidiary_partnership_associate_relationships",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_dalhousie_endowment_listed_equities",
+      "source_index": 35,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_endowment_direct_indirect_listed_security_disclosure",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "permission_unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_dynamic_funds_quarterly_portfolio_top25",
+      "source_index": 36,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "fund_periodic_summary_top25_net_asset_weights",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_globalx_fund_quarterly_top_holdings",
+      "source_index": 37,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "quarterly_etf_ranked_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_harvest_etf_reports",
+      "source_index": 38,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "fund_full_schedule_reports",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_lacaisse",
+      "source_index": 39,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "statutory_investment_list",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_mackenzie_etf_complete_holdings",
+      "source_index": 40,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "etf_complete_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_mcgill_investment_pool_listed_mandates",
+      "source_index": 41,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "investment_pool_lookthrough_and_segregated_named_values",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_memorial_pension_endowment_direct",
+      "source_index": 42,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_segregated_public_equities_and_pooled_fund_names",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_mount_allison_endowment_lookthrough",
+      "source_index": 43,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_endowment_pooled_lookthrough",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_osfi_member_top10",
+      "source_index": 44,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "member_disclosure_top_ten_holdings",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_osfi_public_allocation",
+      "source_index": 45,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "proposed_public_aggregate_pension_allocation",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_otpp_major_corporate_shares",
+      "source_index": 46,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_threshold_corporate_share_units",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_psp_investments_capital_markets",
+      "source_index": 47,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "asset_class_aggregate_and_strategy",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_public_accounts_loans_investments_advances",
+      "source_index": 48,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "government_financial_accounting_balances_and_transactions",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_queens_pooled_endowment_holdings",
+      "source_index": 49,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_pooled_and_segregated_endowment_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_rbc_gam_ranked_fund_portfolio_disclosure",
+      "source_index": 50,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "mutual_fund_ranked_holdings_monthly_and_quarterly_reports",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_saskatchewan_pension_plan_quarterly_ranked_equity",
+      "source_index": 51,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "quarterly_fund_ranked_equity_weights",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_sedar_sedi",
+      "source_index": 52,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_smu_annual_endowment_restricted_funds",
+      "source_index": 53,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_endowment_restricted_fund_pooled_public_equity_disclosure",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "restricted_no_permission",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_statscan",
+      "source_index": 54,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "aggregate_pension_assets",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_ualberta_uep",
+      "source_index": 55,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "endowment_disclosed_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_ubcim_endowment_staff_pension_historical",
+      "source_index": 56,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "historical_public_equity_schedule",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_umanitoba_trust_endowment_reported_weights",
+      "source_index": 57,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "annual_trust_endowment_mixed_direct_pooled_reported_weights",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_uottawa_long_term_equity",
+      "source_index": 58,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "university_long_term_portfolio_equity_listing",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_upp_top_single_name",
+      "source_index": 59,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_top_single_name_equity_disclosure",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_waterloo_uep_pension",
+      "source_index": 60,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "pension_endowment_disclosed_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ca_western_university_pooled_holdings",
+      "source_index": 61,
+      "jurisdiction": "CA",
+      "market": "CA",
+      "source_kind": "quarterly_external_pooled_fund_disclosure",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "cy_cse_oam",
+      "source_index": 62,
+      "jurisdiction": "CY",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "cz_cnb_oam_voting_rights",
+      "source_index": 63,
+      "jurisdiction": "CZ",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "de_company_register_voting",
+      "source_index": 64,
+      "jurisdiction": "DE",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "dk_dfsa_oam_direct_shareholder",
+      "source_index": 65,
+      "jurisdiction": "DK",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "dk_dfsa_oam_issuer_public",
+      "source_index": 66,
+      "jurisdiction": "DK",
+      "market": "EU",
+      "source_kind": "issuer_announced_threshold_events",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ee_fi_oam_exchange_notices",
+      "source_index": 67,
+      "jurisdiction": "EE",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "es_cnmv_cis",
+      "source_index": 68,
+      "jurisdiction": "ES",
+      "market": "EU",
+      "source_kind": "fund_instrument_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "disclosed_fund_instrument_positions_cash_derivatives_distinct",
+      "license_conditions": "Faithful reuse and derived calculations; free-source notice before paid purchase/subscription and each data provision, separate public source link; do not commercially release until verified.",
+      "exact_portfolio_vintages": [
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17665750462
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "eu_esap_future",
+      "source_index": 69,
+      "jurisdiction": "EU",
+      "market": "EU",
+      "source_kind": "future_regulated_disclosure_portal",
+      "stage_state": "excluded_not_available_by_target",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_not_available_by_target",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "fi_nasdaq_oam_flagging",
+      "source_index": 70,
+      "jurisdiction": "FI",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "fr_dila_oam",
+      "source_index": 71,
+      "jurisdiction": "FR",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 41,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_event_rights_not_beneficial_holdings",
+      "license_conditions": "DILA open-data route incl. notice attachments; attribution, last-update and privacy/correction duties; direct AMF website noncommercial route excluded.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [
+        17916152501
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "gb_cambridgeshire_lgps_investment_holdings",
+      "source_index": 72,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "quarterly_lgps_investment_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_camden_alt_investments",
+      "source_index": 73,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "alternative_investment_aggregate",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "permitted_attributed",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_cheshire_pf_holdings",
+      "source_index": 74,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_devon_pension_fund_holdings",
+      "source_index": 75,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "quarterly_pension_fund_investment_holdings",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_eapf_quarterly",
+      "source_index": 76,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "mixed_fund_lookthrough_not_additive",
+      "license_conditions": "OGL factual positions attribution; third-party classifications and original raw Brunel/LPPI workbooks excluded from redistribution. Redacted stage only.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17675857486,
+        17687370931,
+        17716485677
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+      "source_index": 77,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "annual_and_semiannual_investment_trust_portfolio_table",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 41,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "selected_fund_portfolio_tables_full_disclosed_scope_value_only_manual_indexed_separate",
+      "license_conditions": "FCA NSM terms authorize lawful commercial filed-content reuse subject to AUP; redacted factual extraction only, no raw republication or branding; exact completeness and source acquisition required.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "unrepresented_target_dates": [],
+      "other_actual_portfolio_vintages": [
+        "2025-06-30",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-05-31",
+        "2026-07-31",
+        "2026-08-31"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17746600371,
+        17762755498,
+        17769478874,
+        17782481657
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "gb_fca_tr1",
+      "source_index": 78,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "threshold_notifications",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 38,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_event_rights_not_beneficial_holdings",
+      "license_conditions": "NSM terms (2020-03-19) permit lawful use/store/copy/distribution of filed content including lawful commercial use subject to terms/AUP; no branding/endorsement, public home link only. Preserve internal record IDs/hashes; redact raw documents and personal contacts.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [
+        17890493199
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "gb_ishares",
+      "source_index": 79,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "fund_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_lambeth_pf_holdings",
+      "source_index": 80,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_lg_fund_reports",
+      "source_index": 81,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "fund_manager_reports",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_merseyside_pf_holdings",
+      "source_index": 82,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_norfolk_pf_annual_holdings",
+      "source_index": 83,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "annual_pension_fund_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_northamptonshire_lgps_investment_holdings",
+      "source_index": 84,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "quarterly_pension_fund_investment_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_nottspf_holdings",
+      "source_index": 85,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_orkney_pension_top10_direct_equity",
+      "source_index": 86,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "pension_fund_disclosed_top10_equity_values",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "partial_ranked_value_only",
+      "license_conditions": "Council website adopts OGL v3 for council-owned public information; attribution required, third-party rights excluded. Retain transformed factual extract only; original raw PDF not redistributed.",
+      "exact_portfolio_vintages": [
+        "2026-03-31"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17736160668
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "gb_registrar_monthly",
+      "source_index": 87,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "registered_holder_monthly",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gb_vanguard",
+      "source_index": 88,
+      "jurisdiction": "GB",
+      "market": "GB",
+      "source_kind": "fund_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "gr_athex_oam",
+      "source_index": 89,
+      "jurisdiction": "GR",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_blackrock_ishares_all_holdings_downloads",
+      "source_index": 90,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "etf_all_holdings_csv_or_web_snapshot",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_chinaamc_nasdaq100_etf_ranked_holdings",
+      "source_index": 91,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "etf_ranked_holdings_website_snapshot",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_csop_etf_annual_investment_portfolios",
+      "source_index": 92,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "etf_annual_fund_investment_portfolio_schedules",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_edb_school_provident_funds_top10",
+      "source_index": 93,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "provident_fund_annual_ranked_largest_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_efund_ftse_mpf_equity_etf",
+      "source_index": 94,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "etf_actual_portfolio_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_globalx_daily_full_holdings",
+      "source_index": 95,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "daily_etf_security_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_hangseng_investment_etf_holdings",
+      "source_index": 96,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "source_provider_etf_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_hkex_ccass_participant_holdings",
+      "source_index": 97,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "clearing_participant_settled_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_hkex_di",
+      "source_index": 98,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_hkma_exchange_fund_aggregate",
+      "source_index": 99,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "aggregate_balance_sheet_or_security_list",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_mpfa",
+      "source_index": 100,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "fund_aggregate_assets",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_mpfa_scheme_reports",
+      "source_index": 101,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "public_trustee_constituent_fund_fact_sheets_and_annual_reports",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_premia_etf_portfolio",
+      "source_index": 102,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "etf_complete_portfolio_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_sfc_wings_fund_reports",
+      "source_index": 103,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "fund_regulatory_report_submission",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_trahk_daily_monthly_full_holdings",
+      "source_index": 104,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "daily_monthly_etf_full_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_treasury_capital_investment_fund_statement",
+      "source_index": 105,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "government_capital_investment_accounting_statements",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hk_webb_ccass_derived_route",
+      "source_index": 106,
+      "jurisdiction": "HK",
+      "market": "HK",
+      "source_kind": "derived_clearing_participant_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hr_hanfa_oam_notices",
+      "source_index": 107,
+      "jurisdiction": "HR",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hu_mnb_amundi_h1_catalogue_block2_fund_securities",
+      "source_index": 108,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "fund_reported_mixed_security_valuation_tables",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 6,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "selected_fund_valuation_tables_raw_parser_held_indexed_facts_separate",
+      "license_conditions": "MNB OAM directly obtained information factual reuse notice subject to accuracy, attribution, transformation disclosure, no framing; third-party report rights caveat. Only redacted transformed facts and raw digests in private artifact, no PDF/HTML redistribution or direct manager-site scrape.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17742552268
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_amundi_h1_catalogue_mixed_fund_securities",
+      "source_index": 109,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "fund_reported_mixed_security_valuation_tables",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "selected_fund_valuation_tables_mixed_instruments",
+      "license_conditions": "MNB OAM directly obtained information factual reuse notice subject to accuracy, attribution, transformation disclosure, no framing; third-party report rights caveat. Only redacted transformed facts and raw digests in private artifact, no PDF/HTML redistribution or direct manager-site scrape.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17728325941
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_amundi_index_fund_securities",
+      "source_index": 110,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "fund_reported_security_valuation_table",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "selected_fund_valuation_table_value_only",
+      "license_conditions": "MNB OAM directly obtained information factual reuse notice subject to accuracy, attribution, transformation disclosure, no framing; third-party report rights caveat. Only redacted transformed facts and raw digests in private artifact, no PDF/HTML redistribution or direct manager-site scrape.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17716355652
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_mbh_annual_reported_shareholders",
+      "source_index": 111,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_annual_reported_named_legal_shareholder_table",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_legal_holder_structure_not_beneficial",
+      "license_conditions": "MNB OAM source-specific factual reuse pursuant to accuracy, attribution, transformation disclosure, no framing and third-party rights caveat. No raw third-party PDF or portal HTML redistributed.",
+      "exact_portfolio_vintages": [
+        "2025-12-31"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17877043793
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_mbh_debt_issuer_equity_summary",
+      "source_index": 112,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_debt_document_equity_snapshot_not_bond_position_or_registrar",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 4,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_legal_holder_structure_not_bond_holdings",
+      "license_conditions": "MNB OAM accurate attributed transformed factual reuse, no framing, third-party rights excluded; no raw PDF/person details redistribution.",
+      "exact_portfolio_vintages": [
+        "2026-09-30"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17885747587
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_mbh_monthly_issuer_snapshot",
+      "source_index": 113,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_monthly_reported_shareholder_structure",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 7,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_legal_holder_structure_not_registrar_or_beneficial",
+      "license_conditions": "MNB OAM source-specific factual reuse notice subject to accuracy, attribution, transformation disclosure and no framing; third-party rights caveat. No raw PDF or portal HTML redistributed; factual transformed extract and digests only.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-09-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-06-30"
+      ],
+      "other_actual_portfolio_vintages": [
+        "2026-08-31",
+        "2026-10-30",
+        "2026-11-30"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17711092005
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_mbh_monthly_share_capital_reference",
+      "source_index": 114,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_reported_share_capital_voting_rights_reference_not_holder_positions",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "conditional",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "hu_mnb_mbh_quarterly_reported_shareholders",
+      "source_index": 115,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_quarterly_reported_named_large_shareholder_table",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_legal_holder_structure_not_beneficial",
+      "license_conditions": "MNB OAM source-specific factual reuse notice subject to accuracy, attribution, transformation disclosure and no framing; third-party rights caveat. No raw PDF or portal HTML redistributed; factual transformed extract and digests only.",
+      "exact_portfolio_vintages": [
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17785389053
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_oam_major_holdings",
+      "source_index": 116,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_event_rights_mismatch_quarantine",
+      "license_conditions": "Direct portal information free use subject to accuracy, explicit transformation and no framing; third-party copyright general disclaimer; factual extraction only; no raw onward distribution.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [
+        17702535912
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_otp_quarterly_reported_shareholders",
+      "source_index": 117,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_reported_major_shareholder_table",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 10,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_legal_holder_structure_not_beneficial",
+      "license_conditions": "MNB portal direct information reuse with precision, transformation disclosure and no framing; no third-party raw PDF or personal data redistribution; canonical release separately reviewed.",
+      "exact_portfolio_vintages": [
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31"
+      ],
+      "other_actual_portfolio_vintages": [
+        "2025-09-30"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17888298670,
+        17891050933,
+        17893170994
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_raiffeisen_h1_catalogue_fund_securities",
+      "source_index": 118,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "semiannual_fund_security_quantities_face_amounts_values",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 44,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "selected_fund_valuation_tables_actual_nonquarter_dates",
+      "license_conditions": "MNB conditional free factual use of direct site information: accuracy, disclose transformation, attribute source, no framing/branding; raw third-party PDF redistribution withheld. Exact source-specific release rights remain #75 review.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [
+        "2026-01-05",
+        "2026-07-01"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "hu_mnb_spp_quarterly_reported_shareholders",
+      "source_index": 119,
+      "jurisdiction": "HU",
+      "market": "EU",
+      "source_kind": "issuer_reported_major_shareholders_class_and_vote_scopes",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "issuer_reported_class_vote_scope_indexed_only",
+      "license_conditions": "Accurate attributed transformed direct-source facts from MNB OAM; disclose transformation/no framing. No raw third-party PDF/personal data. Raw parser unverified; bilingual indexed evidence only.",
+      "exact_portfolio_vintages": [
+        "2026-03-31"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17891050933
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "ie_amundi_icav_reports",
+      "source_index": 120,
+      "jurisdiction": "IE",
+      "market": "EU",
+      "source_kind": "fund_full_schedule_reports",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "it_consob_major_holdings",
+      "source_index": 121,
+      "jurisdiction": "IT",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_amone_ranked_monthly_domestic_equity_funds",
+      "source_index": 122,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "investment_trust_monthly_ranked_security_weights",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_amova_pension_index_topix_full_report",
+      "source_index": 123,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "investment_fund_annual_named_portfolio",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_chikyoren_pension_holdings",
+      "source_index": 124,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_daiwa_ifree_etf_reported_ranked_holdings",
+      "source_index": 125,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "etf_monthly_ranked_weights_and_periodic_report_metadata",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_edinet_fund_securities_schedules_manual",
+      "source_index": 126,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "statutory_investment_trust_securities_schedules",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_edinet_manual",
+      "source_index": 127,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "threshold_notifications",
+      "stage_state": "bounded_source_stage",
+      "license_state": "conditional",
+      "decision": "candidate_source_only_conditional_rights_and_identity_review",
+      "metric_count": 4,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_event_manual_indexed_no_api_or_mechanical_acquisition",
+      "license_conditions": "Public factual numerical reuse subject to PDL1.0 and third-party terms; effective Dec11 EDINET terms prohibit mechanical acquisition outside API absent exception; new API registration disallowed.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "jp_gpif",
+      "source_index": 128,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "pension_fund_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_jst_university_fund_top_holdings",
+      "source_index": 129,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "annual_university_fund_ranked_indirect_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_kkr_pension_holdings",
+      "source_index": 130,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "pension_fund_disclosed_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_mof_sovereign_policy_amounts_2026",
+      "source_index": 131,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "government_asset_contributions",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "permitted_attributed",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_mof_sovereign_policy_shares_2025",
+      "source_index": 132,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "sovereign_direct_policy_security_rows",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "permitted_attributed",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_mufg_investment_trust_reports",
+      "source_index": 133,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "investment_trust_full_holdings",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_nomura_next_funds_monthend_full_holdings",
+      "source_index": 134,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "monthly_etf_all_security_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_pmac_private_school_pensions",
+      "source_index": 135,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "annual_pension_disclosed_full_security_lists",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_smtam_monthly_equity_ranked_fund_reports",
+      "source_index": 136,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "monthly_investment_trust_and_etf_ranked_equity_summaries",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "jp_tokyo_employee_mutual_aid_equities",
+      "source_index": 137,
+      "jurisdiction": "JP",
+      "market": "JP",
+      "source_kind": "full_pension_equity_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "kr_geps_domestic_top10",
+      "source_index": 138,
+      "jurisdiction": "KR",
+      "market": "KR",
+      "source_kind": "annual_pension_ranked_named_equity_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "partial_ranked_value_only",
+      "license_conditions": "Official GEPS public-data dataset 15049692 lists unrestricted use, free annual CSV; official government portal policy plus dataset-specific permission. Attribute GEPS and portal; raw source not interpreted as ownership or full coverage.",
+      "exact_portfolio_vintages": [
+        "2025-12-31"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17749721688
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "kr_nps_equity",
+      "source_index": 139,
+      "jurisdiction": "KR",
+      "market": "KR",
+      "source_kind": "annual_pension_equity_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "disclosed_domestic_equity_and_cutoff_foreign_equity_value_only",
+      "license_conditions": "Government portal datasets marked unrestricted; attribution NPS/portal.",
+      "exact_portfolio_vintages": [
+        "2025-12-31"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17693340099
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "lt_oam",
+      "source_index": 140,
+      "jurisdiction": "LT",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "lu_luxse_oam",
+      "source_index": 141,
+      "jurisdiction": "LU",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "lv_bank_csri_major_holdings",
+      "source_index": 142,
+      "jurisdiction": "LV",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "mt_mse_legacy_oam",
+      "source_index": 143,
+      "jurisdiction": "MT",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "conditional",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "nl_afm_substantial",
+      "source_index": 144,
+      "jurisdiction": "NL",
+      "market": "EU",
+      "source_kind": "threshold_components",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "threshold_components_not_beneficial_holdings",
+      "license_conditions": "Attribution and register warning; source vendor integration discussed by AFM; retain source and incomplete register caveat.",
+      "exact_portfolio_vintages": [],
+      "unrepresented_target_dates": null,
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "event_snapshot_or_manual_source_dates_not_portfolio_quarters",
+      "retention_artifact_ids": [
+        17635034590
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "no_euronext_oslo_daily_shareholder_portal",
+      "source_index": 145,
+      "jurisdiction": "NO",
+      "market": "NO",
+      "source_kind": "latest_daily_registered_shareholder_register",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "no_nbim_web",
+      "source_index": 146,
+      "jurisdiction": "NO",
+      "market": "NO",
+      "source_kind": "sovereign_fund_positions",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "no_tax_shareholder_register_annual",
+      "source_index": 147,
+      "jurisdiction": "NO",
+      "market": "NO",
+      "source_kind": "issuer_reported_annual_registered_shareholder_register",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "nz_acc_ranked_listed_equity_2025",
+      "source_index": 148,
+      "jurisdiction": "NZ",
+      "market": "NZ",
+      "source_kind": "ranked_listed_equity_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "nz_mbie_disclose_full_portfolio",
+      "source_index": 149,
+      "jurisdiction": "NZ",
+      "market": "NZ",
+      "source_kind": "fund_full_portfolio_disclosures",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "nz_super_direct",
+      "source_index": 150,
+      "jurisdiction": "NZ",
+      "market": "NZ",
+      "source_kind": "direct_equity_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "full_disclosed_direct_equity_scope_no_lookthrough",
+      "license_conditions": "Accurate reproduction, source attribution, no misleading use, third-party GICS excluded; see #141 terms evidence.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [
+        "2025-06-30"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17880955508
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "nz_super_substantial_product_holdings",
+      "source_index": 151,
+      "jurisdiction": "NZ",
+      "market": "NZ",
+      "source_kind": "publisher_selected_filing_date_relevant_interest_observations",
+      "stage_state": "excluded_source_validation",
+      "license_state": "permitted_attributed",
+      "decision": "exclude_this_route_source_validation",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "pl_knf_oam_major_holdings",
+      "source_index": 152,
+      "jurisdiction": "PL",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "pt_cmvm_sdi_qualified_holdings",
+      "source_index": 153,
+      "jurisdiction": "PT",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "ro_asf_oam",
+      "source_index": 154,
+      "jurisdiction": "RO",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "se_fi_ucits",
+      "source_index": 155,
+      "jurisdiction": "SE",
+      "market": "EU",
+      "source_kind": "fund_instrument_positions",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 14,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "full_disclosed_fund_instrument_archive_not_all_equity",
+      "license_conditions": "Free attributed processing/reuse; preserve FI source and date.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "unrepresented_target_dates": [],
+      "other_actual_portfolio_vintages": [
+        "2024-03-31",
+        "2024-06-30",
+        "2024-09-30",
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-09-30"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17675623414,
+        17680581748,
+        17685804446,
+        17659563691
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "sg_acra",
+      "source_index": 156,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "business_entity_register",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_acra_private_controllers",
+      "source_index": 157,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "nonpublic_company_controller_register",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_amova_sti_etf_fund_reports",
+      "source_index": 158,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "etf_annual_securities_and_periodic_top_weights",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 2,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_cpf_investment_scheme_member_count",
+      "source_index": 159,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "aggregate_retirement_scheme_member_counts",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "not_applicable_to_positions",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_eastspring_fund_annual_semiannual_reports",
+      "source_index": 160,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "fund_periodic_annual_interim_report_catalogue",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_fullerton_fund_annual_statement_of_portfolio",
+      "source_index": 161,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "unit_trust_annual_and_semiannual_statement_of_portfolio",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_gic",
+      "source_index": 162,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "sovereign_fund_positions",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_lionglobal_etf_monthly",
+      "source_index": 163,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "monthly_fund_holdings",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_mas_opera_cis_prospectuses",
+      "source_index": 164,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "collective_investment_scheme_offering_documents",
+      "stage_state": "excluded_wrong_grain",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_wrong_grain",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_phillip_sing_income_etf_semiannual",
+      "source_index": 165,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "fund_named_semiannual_portfolio",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_sgfindex_cdp_personal_holdings",
+      "source_index": 166,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "consent_gated_personal_depository_holdings",
+      "stage_state": "excluded_nonpublic",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_nonpublic",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_sgx_notifications",
+      "source_index": 167,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_state_street_sti_etf_pcf",
+      "source_index": 168,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "daily_etf_pcf_and_holdings_metadata",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 3,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_temasek_major_investments",
+      "source_index": 169,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "major_investment_selected_table",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted_permission_required",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sg_uobam_etf_semiannual_fund_reports",
+      "source_index": 170,
+      "jurisdiction": "SG",
+      "market": "SG",
+      "source_kind": "etf_semiannual_annual_statutory_reports",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "permission_unverified",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "si_oam",
+      "source_index": 171,
+      "jurisdiction": "SI",
+      "market": "EU",
+      "source_kind": "threshold_disclosure_oam",
+      "stage_state": "excluded_pending_permission",
+      "license_state": "restricted",
+      "decision": "exclude_this_route_pending_permission",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "sk_nbs_ceri_voting_rights",
+      "source_index": 172,
+      "jurisdiction": "SK",
+      "market": "EU",
+      "source_kind": "threshold_notifications",
+      "stage_state": "excluded_pending_rights",
+      "license_state": "unverified",
+      "decision": "exclude_this_route_pending_rights",
+      "metric_count": 1,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false
+    },
+    {
+      "source_id": "tw_blf_ranked_domestic_equity",
+      "source_index": 173,
+      "jurisdiction": "TW",
+      "market": "TW",
+      "source_kind": "official_ranked_domestic_equity_allocation_disclosures",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 137,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "partial_ranked_weights_not_share_counts",
+      "license_conditions": "Official BLF website Open Government Data License v1.0 grant verified, attribution and third-party exclusions; source factual names and weights only, no unlicensed third-party materials. Exact original bytes retained bounded artifact, factual envelopes authorized.",
+      "exact_portfolio_vintages": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [
+        "2021-12-31",
+        "2022-06-30",
+        "2022-12-31",
+        "2023-06-30",
+        "2023-12-31",
+        "2024-06-30",
+        "2024-12-31",
+        "2025-06-30"
+      ],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17764949201,
+        17773517850
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    },
+    {
+      "source_id": "tw_pspf_ranked_domestic_equity",
+      "source_index": 174,
+      "jurisdiction": "TW",
+      "market": "TW",
+      "source_kind": "semiannual_pension_ranked_domestic_equity_weights",
+      "stage_state": "bounded_source_stage",
+      "license_state": "permitted_attributed",
+      "decision": "candidate_source_only_attribution_and_identity_review",
+      "metric_count": 5,
+      "marketwide_denominator": null,
+      "canonical_release_verified": false,
+      "scope_class": "partial_ranked_weights_not_share_counts",
+      "license_conditions": "Official agency Taiwan Open Government Data License v1.0; live grant verified, attribution and source exceptions preserved, licensed original PDF retained only in restricted acquisition artifact; no public republication.",
+      "exact_portfolio_vintages": [
+        "2026-06-30"
+      ],
+      "unrepresented_target_dates": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-09-30"
+      ],
+      "other_actual_portfolio_vintages": [],
+      "date_basis": "portfolio_as_of_date_only",
+      "retention_artifact_ids": [
+        17754515354
+      ],
+      "release_gate": "all source observations remain held until #75 rights/identity/grain/overlap and typed-schema acceptance"
+    }
+  ],
+  "retention_review": {
+    "basis": "GitHub Actions list artifacts metadata exact IDs; not raw artifact byte revalidation or comprehensive artifact inventory. Threshold lane latest retained evidence pointer sampled separately (portfolio date null); Japan manual indexed evidence is not an artifact pin. Some multiple independent per-fund reports may be referenced only in inventory metrics/evidence; this sample verifies the first-class vintage pins, not all reports. Never reacquire or regenerate solely for expiry.",
+    "checked_artifacts": 34,
+    "missing_artifacts": 0,
+    "expired_at_check": 0,
+    "expire_before_integration_target": [
+      17888298670,
+      17764949201
+    ],
+    "all_artifacts": [
+      {
+        "run": 51495765569,
+        "artifact": 17731736604,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51495765569/artifacts/17731736604",
+        "source_dates": [
+          {
+            "source_id": "be_fsma_threshold",
+            "portfolio_as_of_date": null
+          }
+        ],
+        "readback": {
+          "id": 17731736604,
+          "name": "fsma-batch11-issue75-stage-51495765569",
+          "expired": false,
+          "expires_at": "2027-03-24T02:55:36Z",
+          "size_in_bytes": 83224,
+          "digest": "sha256:37e669b3dc3e8e29156f42415896469e5d7261c114ee7e5e441230ce19bf0801"
+        }
+      },
+      {
+        "run": 51339081200,
+        "artifact": 17665750462,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51339081200/artifacts/17665750462",
+        "source_dates": [
+          {
+            "source_id": "es_cnmv_cis",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17665750462,
+          "name": "cnmv-cis-issue75-stage-51339081200",
+          "expired": false,
+          "expires_at": "2027-03-23T13:03:58Z",
+          "size_in_bytes": 35382995,
+          "digest": "sha256:58cb10aef36c8762b915209e07ce3641c4b6fb96e67976bd479204e1037657e6"
+        }
+      },
+      {
+        "run": 51958412894,
+        "artifact": 17916152501,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51958412894/artifacts/17916152501",
+        "source_dates": [
+          {
+            "source_id": "fr_dila_oam",
+            "portfolio_as_of_date": null
+          }
+        ],
+        "readback": {
+          "id": 17916152501,
+          "name": "amf-dila-batch41-issue75-stage-51958412894",
+          "expired": false,
+          "expires_at": "2027-03-26T14:04:01Z",
+          "size_in_bytes": 2474565,
+          "digest": "sha256:9b9b825304886c6247bde1742339f4f3489d4d6ac6d245fbc14f4768554cedb5"
+        }
+      },
+      {
+        "run": 51365716480,
+        "artifact": 17675857486,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51365716480/artifacts/17675857486",
+        "source_dates": [
+          {
+            "source_id": "gb_eapf_quarterly",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17675857486,
+          "name": "eapf-brunel-redacted-handoff-51365716480",
+          "expired": false,
+          "expires_at": "2027-03-23T15:13:16Z",
+          "size_in_bytes": 1477667,
+          "digest": "sha256:d51ad6901c07525958e219e3cba65008361fbeb886da1161c46eee7ea14d5c79"
+        }
+      },
+      {
+        "run": 51390142780,
+        "artifact": 17687370931,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51390142780/artifacts/17687370931",
+        "source_dates": [
+          {
+            "source_id": "gb_eapf_quarterly",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17687370931,
+          "name": "eapf-brunel-2026q1-issue75-stage-51390142780",
+          "expired": false,
+          "expires_at": "2027-03-23T17:07:17Z",
+          "size_in_bytes": 1285055,
+          "digest": "sha256:3d96e81b7915179c655af32d2bdea13b8ed04a819487afb128c619747f018f94"
+        }
+      },
+      {
+        "run": 51459029496,
+        "artifact": 17716485677,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51459029496/artifacts/17716485677",
+        "source_dates": [
+          {
+            "source_id": "gb_eapf_quarterly",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17716485677,
+          "name": "eapf-lppi-june-redacted-recovery-51459029496",
+          "expired": false,
+          "expires_at": "2027-03-23T23:00:58Z",
+          "size_in_bytes": 1471110,
+          "digest": "sha256:a7d25f860fc33a3877a8ed9d56cbc0275c26db20382c0b066eb670f72443d7ea"
+        }
+      },
+      {
+        "run": 51532351822,
+        "artifact": 17746600371,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51532351822/artifacts/17746600371",
+        "source_dates": [
+          {
+            "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+            "portfolio_as_of_date": "2026-09-30"
+          }
+        ],
+        "readback": {
+          "id": 17746600371,
+          "name": "international-fca-trust-fund-r26",
+          "expired": false,
+          "expires_at": "2027-03-24T07:04:24Z",
+          "size_in_bytes": 26117,
+          "digest": "sha256:28a2f88fb6f19368306c514ba97b58a2319e7772bd52afe61eee1ca6cfa17307"
+        }
+      },
+      {
+        "run": 51571609060,
+        "artifact": 17762755498,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51571609060/artifacts/17762755498",
+        "source_dates": [
+          {
+            "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17762755498,
+          "name": "international-fca-schroder-uk-midcap-r30",
+          "expired": false,
+          "expires_at": "2027-03-24T11:04:48Z",
+          "size_in_bytes": 20714,
+          "digest": "sha256:b340e07471c2c88ce4dc6e3968fb433613a2868808301e77fd846deed8dca07d"
+        }
+      },
+      {
+        "run": 51589990518,
+        "artifact": 17769478874,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51589990518/artifacts/17769478874",
+        "source_dates": [
+          {
+            "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17769478874,
+          "name": "international-fca-avi-japan-r32",
+          "expired": false,
+          "expires_at": "2027-03-24T12:59:11Z",
+          "size_in_bytes": 15327,
+          "digest": "sha256:1cc6e5068957fe710b96aeb95e045e2c457a9c665a4d05e9a8533b3a281eb12a"
+        }
+      },
+      {
+        "run": 51619972592,
+        "artifact": 17782481657,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51619972592/artifacts/17782481657",
+        "source_dates": [
+          {
+            "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17782481657,
+          "name": "uk-saints-source-only-stage-51619972592",
+          "expired": false,
+          "expires_at": "2027-03-24T15:59:04Z",
+          "size_in_bytes": 26066,
+          "digest": "sha256:3a577e9b15c6486c9daf33ed8a95442e13335b61defcc5193c7e4ebe554e60e6"
+        }
+      },
+      {
+        "run": 51893160921,
+        "artifact": 17890493199,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51893160921/artifacts/17890493199",
+        "source_dates": [
+          {
+            "source_id": "gb_fca_tr1",
+            "portfolio_as_of_date": null
+          }
+        ],
+        "readback": {
+          "id": 17890493199,
+          "name": "uk-tr1-r43-source-only-stage-51893160921",
+          "expired": false,
+          "expires_at": "2027-03-26T03:54:06Z",
+          "size_in_bytes": 36175,
+          "digest": "sha256:6c7568952af91ed6e9170973ec78dabbf8e9cdd31b6f3df55a9ec7af11b1665d"
+        }
+      },
+      {
+        "run": 51506453056,
+        "artifact": 17736160668,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51506453056/artifacts/17736160668",
+        "source_dates": [
+          {
+            "source_id": "gb_orkney_pension_top10_direct_equity",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17736160668,
+          "name": "orkney-source-only-stage",
+          "expired": false,
+          "expires_at": "2027-03-24T04:08:35Z",
+          "size_in_bytes": 9163,
+          "digest": "sha256:6bafdf2fe94fa1dcb1c5b5845b70e97bcb790bc9ad1f2b8ef66bcd159cd57745"
+        }
+      },
+      {
+        "run": 51523313572,
+        "artifact": 17742552268,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51523313572/artifacts/17742552268",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_amundi_h1_catalogue_block2_fund_securities",
+            "portfolio_as_of_date": "2025-12-31"
+          },
+          {
+            "source_id": "hu_mnb_amundi_h1_catalogue_block2_fund_securities",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17742552268,
+          "name": "mnb-amundi-indexed-factual-recovery",
+          "expired": false,
+          "expires_at": "2027-03-24T06:05:13Z",
+          "size_in_bytes": 67640,
+          "digest": "sha256:ce7994bea98cfd11161e64e52a63d5bd37b8c0f3e402ccc04b139a7746e19d7a"
+        }
+      },
+      {
+        "run": 51487053303,
+        "artifact": 17728325941,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51487053303/artifacts/17728325941",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_amundi_h1_catalogue_mixed_fund_securities",
+            "portfolio_as_of_date": "2025-12-31"
+          },
+          {
+            "source_id": "hu_mnb_amundi_h1_catalogue_mixed_fund_securities",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17728325941,
+          "name": "mnb-amundi-h1-catalogue-redacted",
+          "expired": false,
+          "expires_at": "2027-03-24T01:57:33Z",
+          "size_in_bytes": 21477,
+          "digest": "sha256:2016a4b772c6837e48055edcb193754c2235dd4d7f1df5965af2dbf75c663b59"
+        }
+      },
+      {
+        "run": 51458747568,
+        "artifact": 17716355652,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51458747568/artifacts/17716355652",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_amundi_index_fund_securities",
+            "portfolio_as_of_date": "2025-12-31"
+          },
+          {
+            "source_id": "hu_mnb_amundi_index_fund_securities",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17716355652,
+          "name": "mnb-amundi-fund-h1-redacted",
+          "expired": false,
+          "expires_at": "2027-03-23T22:59:25Z",
+          "size_in_bytes": 13795,
+          "digest": "sha256:b566b62c9d52a33bd5dcac221ea379521f145ff91c900f3a1189e2fc1db94a3b"
+        }
+      },
+      {
+        "run": 51861452514,
+        "artifact": 17877043793,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51861452514/artifacts/17877043793",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_mbh_annual_reported_shareholders",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17877043793,
+          "name": "mbh-r38-source-stage-issue75-51861452514",
+          "expired": false,
+          "expires_at": "2027-03-25T23:03:26Z",
+          "size_in_bytes": 17985,
+          "digest": "sha256:24c4d9ec4d99d2bfe4c6ba027ffe194f2a23bef8f891a0e1dfaccc136bc6cbe3"
+        }
+      },
+      {
+        "run": 51881343261,
+        "artifact": 17885747587,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51881343261/artifacts/17885747587",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_mbh_debt_issuer_equity_summary",
+            "portfolio_as_of_date": "2026-09-30"
+          }
+        ],
+        "readback": {
+          "id": 17885747587,
+          "name": "mbh-indexed-r41-source-stage-issue75-51881343261",
+          "expired": false,
+          "expires_at": "2027-03-26T02:03:42Z",
+          "size_in_bytes": 10659,
+          "digest": "sha256:24b0c1dc74c91fedfffbc644bbb5db6b9914e7420b6381cf54b43463a08463a3"
+        }
+      },
+      {
+        "run": 51447814025,
+        "artifact": 17711092005,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51447814025/artifacts/17711092005",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_mbh_monthly_issuer_snapshot",
+            "portfolio_as_of_date": "2025-12-31"
+          },
+          {
+            "source_id": "hu_mnb_mbh_monthly_issuer_snapshot",
+            "portfolio_as_of_date": "2026-09-30"
+          }
+        ],
+        "readback": {
+          "id": 17711092005,
+          "name": "mnb-mbh-monthly-issue75-stage-51447814025",
+          "expired": false,
+          "expires_at": "2027-03-23T21:58:21Z",
+          "size_in_bytes": 32200,
+          "digest": "sha256:620c20592bfdee2a0e472efde70cbcd1c2915cceedf9181902214622ba64d4f7"
+        }
+      },
+      {
+        "run": 51631493303,
+        "artifact": 17785389053,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51631493303/artifacts/17785389053",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_mbh_quarterly_reported_shareholders",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17785389053,
+          "name": "mnb-mbh-r36-recovery-issue75-51631493303",
+          "expired": false,
+          "expires_at": "2027-03-24T17:09:22Z",
+          "size_in_bytes": 26838,
+          "digest": "sha256:2db2ae8b0f3ed88c728834472cd4796cb8d83c3578c39c1d1166a3db7db72657"
+        }
+      },
+      {
+        "run": 51425942660,
+        "artifact": 17702535912,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51425942660/artifacts/17702535912",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_oam_major_holdings",
+            "portfolio_as_of_date": null
+          }
+        ],
+        "readback": {
+          "id": 17702535912,
+          "name": "mnb-threshold-issue75-stage-51425942660",
+          "expired": false,
+          "expires_at": "2027-03-23T20:03:09Z",
+          "size_in_bytes": 10696,
+          "digest": "sha256:5a5837ed3ca789889a40105cc51d000785064d23c340cad6e36e596b824f8ba9"
+        }
+      },
+      {
+        "run": 51887942298,
+        "artifact": 17888298670,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51887942298/artifacts/17888298670",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_otp_quarterly_reported_shareholders",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17888298670,
+          "name": "otp-oam-lineage-r42",
+          "expired": false,
+          "expires_at": "2027-01-25T03:05:36Z",
+          "size_in_bytes": 16394,
+          "digest": "sha256:92538ed68651357ec28b8106f12c5fdbaed2d0a4696a6c123b3fa72d520fbdc9"
+        }
+      },
+      {
+        "run": 51893327936,
+        "artifact": 17891050933,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51893327936/artifacts/17891050933",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_otp_quarterly_reported_shareholders",
+            "portfolio_as_of_date": "2026-09-30"
+          },
+          {
+            "source_id": "hu_mnb_spp_quarterly_reported_shareholders",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17891050933,
+          "name": "mnb-issuer-quarterly-r43",
+          "expired": false,
+          "expires_at": "2027-03-26T03:55:43Z",
+          "size_in_bytes": 8716,
+          "digest": "sha256:212d0f1b9671883206c606884e5682e7fac939c5fd1420de96468f058627c97f"
+        }
+      },
+      {
+        "run": 51899387898,
+        "artifact": 17893170994,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51899387898/artifacts/17893170994",
+        "source_dates": [
+          {
+            "source_id": "hu_mnb_otp_quarterly_reported_shareholders",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17893170994,
+          "name": "mnb-otp-q1-r44",
+          "expired": false,
+          "expires_at": "2027-03-26T04:53:39Z",
+          "size_in_bytes": 8575,
+          "digest": "sha256:4ea16617971d5796648c5907bce22b45ca2d390e2addf8428c0ff5caccb255a9"
+        }
+      },
+      {
+        "run": 51542082646,
+        "artifact": 17749721688,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51542082646/artifacts/17749721688",
+        "source_dates": [
+          {
+            "source_id": "kr_geps_domestic_top10",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17749721688,
+          "name": "geps-ranked-equity-issue75-recovery",
+          "expired": false,
+          "expires_at": "2027-03-24T08:06:21Z",
+          "size_in_bytes": 11862,
+          "digest": "sha256:d4855b021f5a51714880273fb7d55e1f1ae330c2151401205befad46616ef5e2"
+        }
+      },
+      {
+        "run": 51402435691,
+        "artifact": 17693340099,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51402435691/artifacts/17693340099",
+        "source_dates": [
+          {
+            "source_id": "kr_nps_equity",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17693340099,
+          "name": "nps-temporal-v2-issue75-stage-51402435691",
+          "expired": false,
+          "expires_at": "2027-03-23T18:06:35Z",
+          "size_in_bytes": 1088949,
+          "digest": "sha256:c5c9c74d8c4afeb55edf5ab2600079f42e2c2c68fa4374c14a948dc49c1f3c00"
+        }
+      },
+      {
+        "run": 51268510939,
+        "artifact": 17635034590,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51268510939/artifacts/17635034590",
+        "source_dates": [
+          {
+            "source_id": "nl_afm_substantial",
+            "portfolio_as_of_date": null
+          }
+        ],
+        "readback": {
+          "id": 17635034590,
+          "name": "afm-issue-75-staging-51268510939",
+          "expired": false,
+          "expires_at": "2027-03-23T06:42:49Z",
+          "size_in_bytes": 13838298,
+          "digest": "sha256:3dd8bfecf6497f088e9d445b26942836169023f01cd220f0edaacba8f3bd674b"
+        }
+      },
+      {
+        "run": 51868515794,
+        "artifact": 17880955508,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51868515794/artifacts/17880955508",
+        "source_dates": [
+          {
+            "source_id": "nz_super_direct",
+            "portfolio_as_of_date": "2025-12-31"
+          },
+          {
+            "source_id": "nz_super_direct",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17880955508,
+          "name": "nzsf-direct-currency-restatement-r39-51868515794",
+          "expired": false,
+          "expires_at": "2027-03-26T00:06:41Z",
+          "size_in_bytes": 674970,
+          "digest": "sha256:d455fce6e0bb428b036c7b19b07f1b2e10dd10c9968df7fde533a905b690ba18"
+        }
+      },
+      {
+        "run": 51364122693,
+        "artifact": 17675623414,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51364122693/artifacts/17675623414",
+        "source_dates": [
+          {
+            "source_id": "se_fi_ucits",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17675623414,
+          "name": "fi-2025q4-issue75-stage-51364122693",
+          "expired": false,
+          "expires_at": "2027-03-23T15:05:57Z",
+          "size_in_bytes": 26883675,
+          "digest": "sha256:ec2da38ed6fedb76c3fdcb75690c2e852fffb248d3df82d6599ab364ab2b02c2"
+        }
+      },
+      {
+        "run": 51375168159,
+        "artifact": 17680581748,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51375168159/artifacts/17680581748",
+        "source_dates": [
+          {
+            "source_id": "se_fi_ucits",
+            "portfolio_as_of_date": "2026-03-31"
+          }
+        ],
+        "readback": {
+          "id": 17680581748,
+          "name": "fi-2026q1-issue75-stage-51375168159",
+          "expired": false,
+          "expires_at": "2027-03-23T15:57:08Z",
+          "size_in_bytes": 27828011,
+          "digest": "sha256:e66502e7b2782dfe38c6fa80e405cd26ff554c2e5c44c6c4b9a9ca5a95895cf2"
+        }
+      },
+      {
+        "run": 51388883251,
+        "artifact": 17685804446,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51388883251/artifacts/17685804446",
+        "source_dates": [
+          {
+            "source_id": "se_fi_ucits",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17685804446,
+          "name": "fi-2026q2-issue75-stage-51388883251",
+          "expired": false,
+          "expires_at": "2027-03-23T17:01:25Z",
+          "size_in_bytes": 29069749,
+          "digest": "sha256:3210d0f15efbbf99ea114dc5410515469d265a2075218f42e12e81924bd9d1e5"
+        }
+      },
+      {
+        "run": 51326749574,
+        "artifact": 17659563691,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51326749574/artifacts/17659563691",
+        "source_dates": [
+          {
+            "source_id": "se_fi_ucits",
+            "portfolio_as_of_date": "2026-09-30"
+          }
+        ],
+        "readback": {
+          "id": 17659563691,
+          "name": "fi-ucits-issue75-stage-51326749574",
+          "expired": false,
+          "expires_at": "2027-03-23T11:59:33Z",
+          "size_in_bytes": 29061106,
+          "digest": "sha256:6d5dbbf91c18fbbf17290783d08d10ea8515f4ffd3c81f9fb7317809ae23f98d"
+        }
+      },
+      {
+        "run": 51580792992,
+        "artifact": 17764949201,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51580792992/artifacts/17764949201",
+        "source_dates": [
+          {
+            "source_id": "tw_blf_ranked_domestic_equity",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17764949201,
+          "name": "tw-blf-source-only-stage-51580792992",
+          "expired": false,
+          "expires_at": "2027-01-23T12:02:35Z",
+          "size_in_bytes": 3067343,
+          "digest": "sha256:aee086a2369395e841f2b3fe11cab767d09568e4cbe61c3f50033e0570023516"
+        }
+      },
+      {
+        "run": 51601227033,
+        "artifact": 17773517850,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51601227033/artifacts/17773517850",
+        "source_dates": [
+          {
+            "source_id": "tw_blf_ranked_domestic_equity",
+            "portfolio_as_of_date": "2025-12-31"
+          }
+        ],
+        "readback": {
+          "id": 17773517850,
+          "name": "tw-blf-h2-recovered-51601227033",
+          "expired": false,
+          "expires_at": "2027-03-24T14:07:34Z",
+          "size_in_bytes": 4939798,
+          "digest": "sha256:0e14107603b8925853d9e72faaa86b2d00ea9011b065de97e9d924cef87578ed"
+        }
+      },
+      {
+        "run": 51551958179,
+        "artifact": 17754515354,
+        "url": "https://github.com/cstrohwork/aibank/actions/runs/51551958179/artifacts/17754515354",
+        "source_dates": [
+          {
+            "source_id": "tw_pspf_ranked_domestic_equity",
+            "portfolio_as_of_date": "2026-06-30"
+          }
+        ],
+        "readback": {
+          "id": 17754515354,
+          "name": "tw-pspf-ranked-equity-issue75-r28-ledger-fix",
+          "expired": false,
+          "expires_at": "2027-03-24T09:06:37Z",
+          "size_in_bytes": 671436,
+          "digest": "sha256:b7ed2caa9d9e8f622a156572f974877733819d90b95d9c86939fd392d967ff6b"
+        }
+      }
+    ],
+    "action": "#75 must preserve rights-permitted source-only bytes/digests or accept approved typed rows before expiry of listed target artifacts. No raw third-party redistribution. No canonical write by #20.",
+    "direct_handoff": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8098366540"
+  },
+  "release_order": [
+    {
+      "sources": [
+        "se_fi_ucits",
+        "es_cnmv_cis"
+      ],
+      "why": "Largest retained target-period instrument position scope, R55 identity screen only; release after dated source fund/security/class resolution, value-only and derivative distinction, provenance + rights. R55 candidate receipts not canonical.",
+      "receipt_links": [
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097274005",
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097269858"
+      ]
+    },
+    {
+      "sources": [
+        "gb_fca_nsm_investment_trust_annual_portfolio",
+        "gb_fca_tr1",
+        "gb_eapf_quarterly",
+        "gb_orkney_pension_top10_direct_equity"
+      ],
+      "why": "UK priority retained source facts; keep portfolio dates distinct from publication/amendment, thresholds separate, lookthrough/ranks distinct. No UK registrar authority or beneficial inference."
+    },
+    {
+      "sources": [
+        "be_fsma_threshold",
+        "nl_afm_substantial",
+        "fr_dila_oam",
+        "hu_mnb_oam_major_holdings",
+        "jp_edinet_manual"
+      ],
+      "why": "Typed rights events and snapshots only; preserve notification groups/components and nonnumeric holds, never shares by inference or quarter portfolio."
+    },
+    {
+      "sources": [
+        "hu_mnb_otp_quarterly_reported_shareholders",
+        "hu_mnb_mbh_monthly_issuer_snapshot",
+        "hu_mnb_mbh_annual_reported_shareholders",
+        "hu_mnb_mbh_quarterly_reported_shareholders",
+        "hu_mnb_mbh_debt_issuer_equity_summary",
+        "hu_mnb_spp_quarterly_reported_shareholders"
+      ],
+      "why": "Prioritize OTP June artifact before Jan25 expiry; legal holders and treasury/affiliate overlaps held. R55 legal holder audit.",
+      "receipt_links": [
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097302129"
+      ]
+    },
+    {
+      "sources": [
+        "hu_mnb_amundi_h1_catalogue_block2_fund_securities",
+        "hu_mnb_amundi_h1_catalogue_mixed_fund_securities",
+        "hu_mnb_amundi_index_fund_securities",
+        "hu_mnb_raiffeisen_h1_catalogue_fund_securities"
+      ],
+      "why": "Scoped fund/class/value only; indexed-only and raw-matched remain distinct; actual nonquarter dates not shifted."
+    },
+    {
+      "sources": [
+        "kr_nps_equity",
+        "nz_super_direct",
+        "tw_blf_ranked_domestic_equity",
+        "tw_pspf_ranked_domestic_equity",
+        "kr_geps_domestic_top10"
+      ],
+      "why": "Supplemental retained sources, Taiwan BLF June artifact expires Jan23; name-only/partial rankings not full market/beneficial holdings.",
+      "receipt_links": [
+        "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8097282310"
+      ]
+    }
+  ],
+  "blocked_priority_markets": [
+    "CA",
+    "AU",
+    "HK",
+    "SG"
+  ],
+  "blocked_uk_registrar": "gb_registrar_monthly excluded_pending_permission/unverified; never infer registered names or fully identified beneficial ownership",
+  "review_request": "Freeze only this versioned route/denominator inventory after #21 and #75 review; excluded route states remain explicit, no acquisition outside approved rights or duplicate discovery. No claim of marketwide source coverage or production release.",
+  "release_first_r56_handoffs": [
+    {
+      "source_id": "be_fsma_threshold",
+      "commit": "a5e131d04acc52cbf6cd9fdbf3ba524ffb99c5ff",
+      "blob": "e91c11a0f9ff473201deb6159c791ddd3ecedb80",
+      "path": "CapitalSignal/source-handoffs/be_fsma_threshold_r56.json",
+      "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8098400047",
+      "verified_source_documents": 107,
+      "verified_source_rows": 778,
+      "source_holds": 277,
+      "bounded_review_rows": 34,
+      "complete_groups": 29,
+      "distinct_source_issuers": 26,
+      "canonical_eligible": 0,
+      "gate": "Typed attached voting-right witness only; exact FSMA registry identifiers not an approved #53 crosswalk; no actual ordinary shares or beneficial holdings. SEC-only schema cannot safely accept."
+    },
+    {
+      "source_id": "nl_afm_substantial",
+      "commit": "181b4bf44d7e262c058a10ad3da0dc21b69b2d66",
+      "blob": "4ffe72000ecb031509d4dff8acc4330daa824247",
+      "verifier_blob": "5669324496300b815b0422310d89f6e744a9092a",
+      "artifact_id": 17635034590,
+      "run_id": 51268510939,
+      "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8098414502",
+      "retained_unique_components": 80492,
+      "exact_duplicates": 4,
+      "typed_source_native_components": 60984,
+      "event_groups": 2097,
+      "notification_security_type_groups": 6908,
+      "issuer_kvks": 43,
+      "reported_security_observations": 281,
+      "missing_kvk_held": 16794,
+      "outside_shortlist_held": 2714,
+      "index_sha256": "f83231e234172ff9dfc32729f95192a5add9c4baf0877beaa68160b16caba419",
+      "index_bytes": 86642448,
+      "replay_exact": true,
+      "canonical_eligible": 0,
+      "gate": "AFM obligation event, separate capital/voting dimensions and security types, no shares or quarter date inference; all holder and security canonical IDs unresolved."
+    },
+    {
+      "source_id": "gb_fca_nsm_investment_trust_annual_portfolio",
+      "commit": "918f439cc684b6789b7e8c9956c23e27bc9038e4",
+      "blob": "0c82b2126b1135917588acfdc104146c62c347ff",
+      "path": "CapitalSignal/source-handoffs/gb_trust_priority_acceptance_r56.json",
+      "receipt_sha256": "ca99217c1a370f76c3bb0cc7eda0125b3c8eaed85f47afd92645b2b804712d06",
+      "evidence_url": "https://github.com/cstrohwork/aibank/issues/75#issuecomment-8098415279",
+      "verified_retained_zips": 8,
+      "manifest_payloads": 48,
+      "position_source_field_checks": 3156,
+      "distinct_held_positions": 400,
+      "by_actual_date": {
+        "2025-12-31": 102,
+        "2026-03-31": 55,
+        "2026-06-30": 170,
+        "2026-09-30": 73
+      },
+      "named_disclosed_valuations": 373,
+      "ajot_equity_exposure_only": 27,
+      "literal_tse_code_candidates": 23,
+      "same_period_sec_name_candidates": 79,
+      "overlap_groups": 7,
+      "canonical_eligible": 0,
+      "gate": "Four source-reported LEIs across five reports (seven legal fund labels); 23 literal TSE codes need dated listing/class crosswalk, 79 name-only SEC witnesses not mappings. Shares/ISIN/verified ownership percentage/first filing/position amendment/trade dates absent. Source dates and valuation/native denomination distinguished."
+    }
+  ]
+}
