@@ -1,12 +1,16 @@
 """Audit one domain against its accession archive without changing active data."""
 from collections import Counter, defaultdict
+from contextlib import closing
 from datetime import date, datetime
+from decimal import Decimal
 import gzip
 import hashlib
+from itertools import groupby
 import json
 from pathlib import Path
+import re
 import sqlite3
-import sys
+from tempfile import TemporaryDirectory
 
 
 def resolve(chain):
@@ -38,78 +42,438 @@ def resolve(chain):
     return {a: blocked or s for a,s in states.items()}
 
 
-def stage(db, folder, root, lane, current, states, metadata, result):
-    # Original artifact remains read-only. No combined query path.
-    out = folder/'review.sqlite'
-    if out.exists():
-        raise FileExistsError(out)
-    dest = sqlite3.connect(out)
-    db.backup(dest)
-    dest.execute('PRAGMA secure_delete=ON')
-    excluded = {}
-    if lane == 'firm':
-        review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
-        if hashlib.sha256(review).hexdigest() != '54a1063f7ff199fbf190708880b89f7e177966e3baf23dc727a81701035d35ff':
-            raise ValueError('changed review')
-        for item in json.loads(review)['filings']:
-            acc = item['accession']
-            raw = (root/(acc+'.json.gz')).read_bytes()
-            if hashlib.sha256(raw).hexdigest() != item['normalized_archive_sha256'] or len(json.loads(gzip.decompress(raw))['holdings']) != item['source_rows']:
-                raise ValueError('changed role inputs')
-            excluded[acc] = 'manager_role'
-        if sum(current[a][3] for a in excluded if a in current) != 7496:
-            raise ValueError('role count drift')
-    else:
-        removed = dest.execute("DELETE FROM positions WHERE accession='0000850027-26-000030' AND source_row IN (4,6,15,25)").rowcount
-        if removed != 4:
-            raise ValueError('Eagle source drift')
-    for a,row in current.items():
-        state = states.get(a,'unmatched')
-        if a in metadata and row[:3] != metadata[a][:3]:
-            state = 'metadata_conflict'
+EAGLE_ACCESSION = '0000850027-26-000030'
+EAGLE_ORDINALS = (4, 6, 15, 25)
+
+
+def content_id(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def load_quarantine(path, pin, root, generation, current, metadata, *,
+                    candidate_pin, review_pin, archive_pins):
+    """Verify an independently pinned whole-accession ledger for this candidate."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError('quarantine ledger digest mismatch')
+    ledger = json.loads(raw)
+    if not isinstance(ledger, dict) or type(ledger.get('schema_version')) is not int or ledger['schema_version'] != 1:
+        raise ValueError('invalid quarantine ledger')
+    fields = ('domain', 'tag', 'period', 'source_sha256')
+    if tuple(ledger.get(key) for key in fields) != generation:
+        raise ValueError('quarantine ledger generation mismatch')
+    if ledger.get('candidate_sha256') != candidate_pin or ledger.get('review_evidence_sha256') != review_pin:
+        raise ValueError('quarantine ledger candidate or review evidence mismatch')
+    filings = ledger.get('filings')
+    if not isinstance(filings, list) or not filings:
+        raise ValueError('quarantine ledger requires at least one filing')
+
+    exclusions = {}
+    for entry in filings:
+        if not isinstance(entry, dict):
+            raise ValueError('invalid quarantine filing')
+        accession = entry.get('accession')
+        reason = entry.get('reason')
+        if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
+                or accession in exclusions or reason not in (
+                    'unit_unresolved', 'source_clock_unresolved', 'identity_unresolved', 'revision_unresolved')):
+            raise ValueError('invalid or duplicate quarantine filing')
+        count = entry.get('published_rows')
+        if (accession not in metadata or accession not in current
+                or type(count) is not int or count < 1 or current[accession][3] != count):
+            raise ValueError('quarantine filing or published row count differs from candidate')
+        archive = (root / (accession + '.json.gz')).read_bytes()
+        archive_pin = hashlib.sha256(archive).hexdigest()
+        if archive_pin != entry.get('archive_sha256') or archive_pin != archive_pins.get(accession + '.json.gz'):
+            raise ValueError('quarantine filing archive digest mismatch')
+        exclusions[accession] = reason
+    return exclusions
+
+
+def firm_role_holds(root, current, archive_pins):
+    review = Path(__file__).with_name('us_snapshot_roles.json').read_bytes()
+    pin = hashlib.sha256(review).hexdigest()
+    if pin != '54a1063f7ff199fbf190708880b89f7e177966e3baf23dc727a81701035d35ff':
+        raise ValueError('changed review')
+    accessions = set()
+    for item in json.loads(review)['filings']:
+        accession = item['accession']
+        name = accession + '.json.gz'
+        raw = (root / name).read_bytes()
+        observed = hashlib.sha256(raw).hexdigest()
+        if (observed != item['normalized_archive_sha256'] or observed != archive_pins.get(name)
+                or len(json.loads(gzip.decompress(raw))['holdings']) != item['source_rows']):
+            raise ValueError('changed role inputs')
+        accessions.add(accession)
+    if sum(current[a][3] for a in accessions if a in current) != 7496:
+        raise ValueError('role count drift')
+    return accessions & current.keys(), pin
+
+
+def hold_dependent_additions(chains, current, states, reasons):
+    """An incomplete effective chain cannot support a later additive filing."""
+    for chain in chains:
+        complete = False
+        for accession, _day, _stamp, kind in sorted(
+            chain, key=lambda item: (item[1], item[2] if item[2] is not None else -1, item[0])
+        ):
+            present = accession in current and accession not in reasons and states.get(accession) == 'effective'
+            if kind in ('original', 'replace'):
+                complete = present
+            elif kind == 'add':
+                if not complete and accession in current and states.get(accession) == 'effective':
+                    reasons[accession].add('incomplete_additive_baseline')
+                complete = complete and present
+            else:
+                complete = False
+
+
+def exclusion_plan(current, states, metadata, roles, quarantine, eagle_rows, chains,
+                   position_gaps=(), context_mismatches=None):
+    reasons = defaultdict(set)
+    for accession in roles:
+        reasons[accession].add('manager_role')
+    for accession, row in current.items():
+        state = states.get(accession, 'unmatched')
         if state != 'effective':
-            excluded.setdefault(a,state)
-    for a in excluded:
-        dest.execute('DELETE FROM positions WHERE accession=?',(a,))
-    dest.execute('CREATE TABLE filing_revision(accession TEXT PRIMARY KEY, revision TEXT, disposition TEXT) WITHOUT ROWID')
-    dest.executemany('INSERT INTO filing_revision VALUES(?,?,?)',
-                     [(a, metadata[a][3],excluded.get(a,states[a])) for a in current if a in metadata])
-    dest.execute('ALTER TABLE generation ADD COLUMN review_id TEXT')
-    dest.execute('UPDATE generation SET review_id=?', (lane+'-review-'+result['tag'],))
-    dest.commit()
-    dest.execute('VACUUM')
-    dest.close()
-    read = sqlite3.connect(out.resolve().as_uri()+'?mode=ro',uri=True)
-    if read.execute("PRAGMA integrity_check").fetchall() != [('ok',)]:
+            reasons[accession].add(state)
+        if accession in metadata and row[:3] != metadata[accession][:3]:
+            reasons[accession].add('metadata_conflict')
+    for accession in position_gaps:
+        if accession in current:
+            reasons[accession].add('source_position_mismatch')
+    for accession, mismatch in (context_mismatches or {}).items():
+        if accession in current:
+            reasons[accession].update(mismatch)
+    prior = reasons.keys() - quarantine.keys()
+    overlap = reasons.keys() & quarantine.keys()
+    ledger_only = quarantine.keys() - reasons.keys()
+    counts = {
+        'prior_whole_only_rows': sum(current[a][3] for a in prior),
+        'ledger_whole_only_rows': sum(current[a][3] for a in ledger_only),
+        'prior_ledger_overlap_rows': sum(current[a][3] for a in overlap),
+    }
+    for accession, reason in quarantine.items():
+        reasons[accession].add(reason)
+    held_before_chains = set(reasons)
+    hold_dependent_additions(chains, current, states, reasons)
+    counts['dependency_only_rows'] = sum(current[a][3] for a in reasons.keys() - held_before_chains)
+    counts['eagle_whole_overlap_rows'] = eagle_rows if EAGLE_ACCESSION in reasons else 0
+    counts['eagle_only_rows'] = eagle_rows - counts['eagle_whole_overlap_rows']
+    counts['total_disjoint_rows'] = sum(counts.values()) - counts['eagle_whole_overlap_rows']
+    return reasons, counts
+
+
+def verify_review(read, source_uri, reasons, eagle_rows, removed, published_rows):
+    from index_us_ownership_snapshot import COLUMNS, PILOTS
+
+    if read.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
         raise ValueError('successor integrity')
     n = read.execute('SELECT count(*) FROM positions').fetchone()[0]
-    if read.execute("SELECT count(*) FROM positions p LEFT JOIN filing_revision r USING(accession) WHERE r.disposition IS NOT 'effective'").fetchone()[0]:
+    if removed != published_rows - n:
+        raise ValueError('physical exclusion count differs from the expected union')
+    if read.execute(
+        """SELECT 1 FROM positions p LEFT JOIN filing_revision r USING(accession)
+           WHERE r.disposition IS NOT 'effective' LIMIT 1"""
+    ).fetchone():
         raise ValueError('unresolved position')
-    from index_us_ownership_snapshot import PILOTS
+    if any(read.execute('SELECT 1 FROM positions WHERE accession=? LIMIT 1', (a,)).fetchone() for a in reasons):
+        raise ValueError('held accession survived physical staging')
+    if eagle_rows and read.execute(
+        'SELECT 1 FROM positions WHERE accession=? AND source_row IN (4,6,15,25) LIMIT 1', (EAGLE_ACCESSION,)
+    ).fetchone():
+        raise ValueError('held Eagle source row survived physical staging')
+
+    read.execute('ATTACH DATABASE ? AS incumbent', (source_uri,))
+    if read.execute('SELECT count(*) FROM incumbent.positions').fetchone()[0] != published_rows:
+        raise ValueError('incumbent position count drift')
+    differences = ' OR '.join(f'p.{key} IS NOT s.{key}' for key in COLUMNS[1:])
+    if read.execute(
+        'SELECT 1 FROM main.positions p LEFT JOIN incumbent.positions s USING(accession,source_row) '
+        f'WHERE s.accession IS NULL OR {differences} LIMIT 1'
+    ).fetchone():
+        raise ValueError('retained position differs from incumbent')
+
     checks = {}
     for ticker, key in PILOTS.items():
-        rows = read.execute('SELECT * FROM positions INDEXED BY by_security WHERE security_id=?',('cusip:'+key,)).fetchall()
+        rows = read.execute(
+            'SELECT * FROM positions INDEXED BY by_security WHERE security_id=?', ('cusip:' + key,)
+        ).fetchall()
         if not rows:
             raise ValueError('missing pilot')
-        for r in rows:
-            if read.execute('SELECT * FROM positions INDEXED BY by_reporter WHERE reporter_id=? AND security_id=? AND accession=? AND source_row=?',(r[2],r[0],r[6],r[7])).fetchone()!=r:
+        for row in rows:
+            inverse = read.execute(
+                'SELECT * FROM positions INDEXED BY by_reporter WHERE reporter_id=? AND security_id=? '
+                'AND accession=? AND source_row=?', (row[2], row[0], row[6], row[7])
+            ).fetchone()
+            if inverse != row:
                 raise ValueError('reciprocal mismatch')
         checks[ticker] = len(rows)
-    read.close()
-    with out.open('rb') as stream:
-        result.update(review_rows=n, excluded_rows=result['published_rows']-n, reciprocal=checks,
-                      review_sha256=hashlib.file_digest(stream,'sha256').hexdigest())
+    return n, checks
 
 
-def audit(lane, root):
-    from ownership_store import fund_identity, revision_kind, cik_id
+def stage(db, folder, root, lane, current, states, metadata, result, *,
+          candidate_pin, archive_pins, chains, quarantine=None):
+    source = Path(db.execute("SELECT file FROM pragma_database_list WHERE name='main'").fetchone()[0])
+    source_uri = source.resolve().as_uri() + '?mode=ro'
+    out = folder / 'review.sqlite'
+    if out.exists():
+        raise FileExistsError(out)
+    roles, role_pin = firm_role_holds(root, current, archive_pins) if lane == 'firm' else (set(), None)
+    eagle_rows = len(EAGLE_ORDINALS) if lane == 'fund' else 0
+    quarantine = quarantine or {}
+    reasons, counts = exclusion_plan(
+        current, states, metadata, roles, quarantine, eagle_rows, chains,
+        position_gaps=result.get('archive_census', {}).get('position_gap_accessions', ()),
+        context_mismatches=result.get('archive_census', {}).get('position_context_mismatches'),
+    )
+    binding = {
+        'schema_version': 1,
+        'generation': db.execute('SELECT domain,tag,period,source_sha256 FROM generation').fetchone(),
+        'candidate_sha256': candidate_pin,
+        'role_sha256': role_pin,
+        'archive_inventory_sha256': content_id(archive_pins),
+        'archive_census_sha256': content_id(result.get('archive_census')),
+        'revision_sha256': content_id([states, metadata, sorted(sorted(chain) for chain in chains)]),
+        'quarantine': result.get('quarantine'),
+        'eagle_ordinals': [EAGLE_ACCESSION, EAGLE_ORDINALS] if eagle_rows else None,
+    }
+    review_id = lane + '-review-' + content_id(binding)
+    with TemporaryDirectory(dir=folder) as work:
+        pending = Path(work) / 'review.sqlite'
+        with closing(sqlite3.connect(pending)) as dest:
+            db.backup(dest)
+            dest.execute('PRAGMA secure_delete=ON')
+            changed = 0
+            if eagle_rows:
+                changed = dest.execute(
+                    'DELETE FROM positions WHERE accession=? AND source_row IN (4,6,15,25)', (EAGLE_ACCESSION,)
+                ).rowcount
+                if changed != eagle_rows:
+                    raise ValueError('Eagle source drift')
+            for accession in sorted(reasons):
+                changed += dest.execute('DELETE FROM positions WHERE accession=?', (accession,)).rowcount
+            if changed != counts['total_disjoint_rows']:
+                raise ValueError('delete count differs from the expected union')
+
+            dest.execute('CREATE TABLE filing_revision(accession TEXT PRIMARY KEY, revision TEXT, '
+                         'disposition TEXT) WITHOUT ROWID')
+            dest.executemany('INSERT INTO filing_revision VALUES(?,?,?)', (
+                (a, metadata[a][3], quarantine.get(a) or (min(reasons[a]) if a in reasons else states[a]))
+                for a in sorted(current) if a in metadata
+            ))
+            dest.execute('CREATE TABLE filing_exclusion_reason(accession TEXT, reason TEXT, '
+                         'PRIMARY KEY(accession,reason)) WITHOUT ROWID')
+            dest.executemany('INSERT INTO filing_exclusion_reason VALUES(?,?)',
+                             ((a, reason) for a in sorted(reasons) for reason in sorted(reasons[a])))
+            dest.execute('ALTER TABLE generation ADD COLUMN review_id TEXT')
+            dest.execute('UPDATE generation SET review_id=?', (review_id,))
+            dest.commit()
+            dest.execute('VACUUM')
+        with closing(sqlite3.connect(pending.resolve().as_uri() + '?mode=ro', uri=True)) as read:
+            n, checks = verify_review(read, source_uri, reasons, eagle_rows, changed, result['published_rows'])
+        with source.open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != candidate_pin:
+                raise ValueError('incumbent bytes changed during staging')
+        with pending.open('rb') as stream:
+            file_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
+        out.hardlink_to(pending)
+    result.update(review_id=review_id, review_inputs=binding, review_rows=n, excluded_rows=changed,
+                  exclusion_counts=counts, reciprocal=checks, review_sha256=file_pin)
+
+
+def filing_locator_matches(source, registrant, accession, lane):
+    # The accession prefix can be the filing agent. The SEC directory must be the legal CIK.
+    directory = f"https://www.sec.gov/Archives/edgar/data/{int(registrant[4:])}/"
+    if not isinstance(source, str) or not source.startswith(directory):
+        return False
+    compact = accession.replace('-', '')
+    relative = source[len(directory):]
+    if lane == 'fund':
+        return relative in (f'{accession}.txt', f'{compact}/primary_doc.xml')
+    if relative in (f'{accession}.txt', f'{accession}-index.htm', f'{accession}-index.html'):
+        return True
+    return bool(re.fullmatch(re.escape(compact) + r'/[A-Za-z0-9_][A-Za-z0-9_.-]*', relative))
+
+
+def exact_decimal(value):
+    number = Decimal(value)
+    if not number.is_finite():
+        raise ValueError('non-finite position amount')
+    if not number:
+        return '0'
+    whole, _, fraction = format(number, 'f').partition('.')
+    fraction = fraction.rstrip('0')
+    return whole + '.' + fraction if fraction else whole
+
+
+def position_signature(rows):
+    digest = hashlib.sha256()
+    count = 0
+    for ordinal, security, issuer, quantity, value in rows:
+        normalized = (ordinal, security, issuer, exact_decimal(quantity), exact_decimal(value))
+        digest.update(json.dumps(normalized, separators=(',', ':')).encode())
+        digest.update(b'\n')
+        count += 1
+    return count, digest.hexdigest()
+
+
+def screened_position_signature(doc, lane, position_rows):
+    def eligible():
+        for row in position_rows(doc, lane):
+            _, ordinal, security, issuer, *_ = row
+            if lane == 'firm':
+                quantity, unit, option, value = row[5:]
+                instrument = unit == 'SH' and option is None
+            else:
+                category, quantity, unit, _, value = row[6:]
+                instrument = category == 'EC' and unit == 'NS'
+            if security and instrument and quantity is not None and quantity > 0 and value is not None and value >= 0:
+                yield ordinal, security, issuer, quantity, value
+
+    return position_signature(eligible())
+
+
+def reconcile_position_signatures(db, expected, states, metadata):
+    observed = {}
+    context_mismatches = defaultdict(set)
+
+    def position_values(accession, lines):
+        reporter_name, report_period = metadata[accession][4:]
+        for row in lines:
+            if row[6] != reporter_name:
+                context_mismatches[accession].add('reporter_display_mismatch')
+            if row[7] != report_period:
+                context_mismatches[accession].add('position_period_mismatch')
+            yield row[1:6]
+
+    rows = db.execute('SELECT accession, source_row, security_id, issuer_name, shares, value_usd, '
+                      'reporter_name, report_period FROM positions ORDER BY accession, source_row')
+    for accession, lines in groupby(rows, key=lambda row: row[0]):
+        if states.get(accession) == 'effective':
+            try:
+                observed[accession] = position_signature(position_values(accession, lines))
+            except (ArithmeticError, TypeError, ValueError):
+                observed[accession] = None
+    empty = position_signature(())
+    checks = []
+    for accession, source_pin in sorted(expected.items()):
+        if states[accession] == 'effective':
+            actual = observed.get(accession, empty)
+            checks.append((accession, source_pin, actual))
+    gaps = [accession for accession, source_pin, actual in checks if actual != source_pin]
+    return checks, gaps, {accession: sorted(reasons) for accession, reasons in context_mismatches.items()}
+
+
+def read_archive(root, lane, period, cutoff):
+    from ownership_store import fund_identity, position_rows, revision_kind, cik_id
+
     firm = lane == 'firm'
+    forms = ('13F-HR', '13F-HR/A') if firm else ('NPORT-P', 'NPORT-P/A')
+    paths = sorted(root.glob('*.json.gz'))
+    if not paths:
+        raise ValueError('empty archive')
+    chains, context = defaultdict(list), defaultdict(list)
+    metadata, archive_pins, expected_positions = {}, {}, {}
+    errors, coverage = Counter(), Counter()
+    rejected, rejected_context, rejected_revisions = [], set(), set()
+
+    for path in paths:
+        accession = reporter = registrant = report = day = source = None
+        try:
+            raw = path.read_bytes()
+            archive_pins[path.name] = hashlib.sha256(raw).hexdigest()
+            doc = json.loads(gzip.decompress(raw), parse_float=Decimal)
+            accession = doc['accession']
+            if (not isinstance(accession, str) or not re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', accession)
+                    or path.name != accession + '.json.gz' or doc['form'] not in forms):
+                raise ValueError('invalid accession or archive family')
+            report, day = date.fromisoformat(doc['report_date']), date.fromisoformat(doc['filing_date'])
+            if day > cutoff:
+                coverage['after_as_of'] += 1
+                continue
+            if report > day:
+                raise ValueError('portfolio date follows filing date')
+            if firm and report != period:
+                coverage['off_period'] += 1
+                continue
+            registrant = cik_id(doc.get('manager_cik' if firm else 'registrant_cik'))
+            if not registrant:
+                raise ValueError('invalid registrant')
+            reporter = registrant if firm else fund_identity(doc, registrant)
+            source = doc['source']
+            if not filing_locator_matches(source, registrant, accession, lane):
+                raise ValueError('source locator does not match the SEC legal CIK and accession')
+            if report != period:
+                coverage['off_period'] += 1
+                context[reporter].append((accession, registrant, day.isoformat()))
+                continue
+            accepted = None
+            if doc.get('accepted_at'):
+                parsed = datetime.fromisoformat(doc['accepted_at'])
+                if parsed.tzinfo is not None:
+                    accepted = parsed.timestamp()
+            kind = revision_kind(doc)
+            name = doc.get('manager_name' if firm else 'fund_name')
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('missing reporter name')
+            expected_positions[accession] = screened_position_signature(doc, lane, position_rows)
+            metadata[accession] = (reporter, day.isoformat(), source, kind, name, report.isoformat())
+            chains[reporter].append((accession, day.isoformat(), accepted, kind))
+            coverage['selected'] += 1
+            if not firm:
+                context[reporter].append((accession, registrant, day.isoformat()))
+        except (KeyError, ValueError, TypeError, ArithmeticError, OSError, EOFError) as exc:
+            if reporter is not None and report is not None and day is not None:
+                if report == period:
+                    rejected_revisions.add(reporter)
+                elif not firm:
+                    rejected_context.add(reporter)
+            errors[type(exc).__name__] += 1
+            rejected.append({
+                'archive': path.name, 'accession': accession if isinstance(accession, str) else None,
+                'reporter_id': reporter, 'registrant_id': registrant, 'source_url': source if isinstance(source, str) else None,
+                'portfolio': report.isoformat() if report else None, 'filed': day.isoformat() if day else None,
+                'error': type(exc).__name__ + ': ' + str(exc)[:160],
+            })
+
+    conflicts = {reporter: sorted(items) for reporter, items in context.items()
+                 if len({item[1] for item in items}) > 1}
+    states = {}
+    for reporter, chain in chains.items():
+        held = None
+        if reporter in conflicts:
+            held = 'registrant_conflict'
+        elif reporter in rejected_revisions:
+            held = 'unverified_revision_source'
+        elif reporter in rejected_context:
+            held = 'unverified_fund_identity_context'
+        states.update((accession, held or state) for accession, state in resolve(chain).items())
+    review = {
+        'as_of': cutoff.isoformat(),
+        'archive_files': len(paths),
+        'coverage': dict(coverage),
+        'errors': dict(errors),
+        'rejected': rejected,
+        'fund_identity_conflicts': conflicts,
+        'rejected_context_reporters': sorted(rejected_context),
+        'rejected_revision_reporters': sorted(rejected_revisions),
+    }
+    return archive_pins, states, metadata, list(chains.values()), review, expected_positions
+
+
+def audit(lane, root, *, quarantine_path=None, quarantine_pin=None, quarantine_review=None):
+    if any(value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)) and not all(
+        value is not None for value in (quarantine_path, quarantine_pin, quarantine_review)
+    ):
+        raise ValueError('quarantine ledger, digest and review evidence must be provided together')
     assert lane in ('firm','fund')
     folder = Path(lane)
     receipt = json.loads((folder/'receipt.json').read_text())
     path = folder/(lane+'.sqlite')
     with path.open('rb') as src:
-        if hashlib.file_digest(src,'sha256').hexdigest() != receipt['sha256']:
+        candidate_pin = hashlib.file_digest(src,'sha256').hexdigest()
+        if candidate_pin != receipt['sha256']:
             raise ValueError('artifact digest')
     db = sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)
     domain, tag, period, digest = db.execute('SELECT * FROM generation').fetchone()
@@ -123,41 +487,19 @@ def audit(lane, root):
         if acc in current:
             raise ValueError('multiple filing identities')
         current[acc] = (reporter,day,url,n)
-    chains = defaultdict(list)
-    registrants = defaultdict(set)
-    errors = Counter()
-    metadata = {}
-    paths = sorted(root.glob('*.json.gz'))
-    if not paths:
-        raise ValueError('empty archive')
-    for p in paths:
-        doc = None
-        try:
-            doc = json.loads(gzip.decompress(p.read_bytes()))
-            acc = doc['accession']
-            if p.name != acc+'.json.gz' or doc['form'] not in (('13F-HR','13F-HR/A') if firm else ('NPORT-P','NPORT-P/A')):
-                raise ValueError('invalid source')
-            reg = cik_id(doc.get('manager_cik' if firm else 'registrant_cik'))
-            if not reg:
-                raise ValueError('invalid registrant')
-            reporter = reg if firm else fund_identity(doc,reg)
-            registrants[reporter].add(reg)
-            if doc['report_date'] != period:
-                continue
-            day = date.fromisoformat(doc['filing_date']).isoformat()
-            stamp = doc.get('accepted_at')
-            if stamp:
-                parsed = datetime.fromisoformat(stamp)
-                stamp = parsed.timestamp() if parsed.tzinfo else None
-            kind = revision_kind(doc)
-            metadata[acc] = (reporter,day,doc['source'],kind)
-            chains[reporter].append((acc,day,stamp,kind))
-        except (KeyError,ValueError,TypeError,OSError,EOFError) as exc:
-            errors[(type(exc).__name__ + ':' + str(doc.get('report_date','unknown'))) if isinstance(exc,ValueError) and isinstance(doc,dict) else type(exc).__name__] += 1
-    states = {}
-    for key, chain in chains.items():
-        for acc,state in resolve(chain).items():
-            states[acc] = state if len(registrants[key]) == 1 else 'registrant_conflict'
+    archive_pins, states, metadata, chains, source_review, expected_positions = read_archive(
+        root, lane, date.fromisoformat(period), date.fromisoformat(manifest['as_of'])
+    )
+    source_review['candidate_accessions_without_metadata'] = sorted(current.keys() - metadata.keys())
+    source_review['effective_accessions_without_candidate_positions'] = sorted(
+        accession for accession, state in states.items() if state == 'effective' and accession not in current
+    )
+    signatures, gap_accessions, context_mismatches = reconcile_position_signatures(
+        db, expected_positions, states, metadata
+    )
+    source_review['effective_position_signatures'] = signatures
+    source_review['position_gap_accessions'] = gap_accessions
+    source_review['position_context_mismatches'] = context_mismatches
     held = Counter()
     amendments = Counter()
     for acc,state in states.items():
@@ -173,16 +515,45 @@ def audit(lane, root):
     count = sum(row[3] for row in current.values())
     if count != manifest['published'][lane]['position_rows'] or not states:
         raise ValueError('missing population')
-    result = dict(domain=lane, tag=tag, period=period, archive_files=len(paths), exceptions=dict(errors),
+    result = dict(domain=lane, tag=tag, period=period, archive_files=source_review['archive_files'],
+                  exceptions=source_review['errors'], archive_census=source_review,
                   revision_status=dict(Counter(states.values())), amendment_filings=dict(amendments),
                   published_rows=count, published_rows_requiring_review=dict(held),
-                  effective_accessions_without_published_positions=sum(s=='effective' and a not in current for a,s in states.items()),
+                  effective_accessions_without_published_positions=len(
+                      source_review['effective_accessions_without_candidate_positions']
+                  ),
                   production_approved=False)
-    stage(db,folder,root,lane,current,states,metadata,result)
-    print(json.dumps(result,sort_keys=True),flush=True)
+    quarantine = None
+    if quarantine_path is not None:
+        with quarantine_review.open('rb') as stream:
+            review_pin = hashlib.file_digest(stream, 'sha256').hexdigest()
+        quarantine = load_quarantine(
+            quarantine_path, quarantine_pin, root, (domain, tag, period, digest), current, metadata,
+            candidate_pin=candidate_pin, review_pin=review_pin, archive_pins=archive_pins,
+        )
+        result['quarantine'] = {
+            'ledger_sha256': quarantine_pin,
+            'review_evidence_sha256': review_pin,
+            'accessions': len(quarantine),
+            'published_rows': sum(current[accession][3] for accession in quarantine),
+        }
+    stage(db, folder, root, lane, current, states, metadata, result, candidate_pin=candidate_pin,
+          archive_pins=archive_pins, chains=chains, quarantine=quarantine)
+    print(json.dumps({key: value for key, value in result.items() if key != 'archive_census'}, sort_keys=True),
+          flush=True)
     (folder/'audit.json').write_text(json.dumps(result,sort_keys=True)+'\n')
     db.close()
 
 
 if __name__ == '__main__':
-    audit(sys.argv[1],Path(sys.argv[2]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('lane', choices=('firm', 'fund'))
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('--quarantine-ledger', type=Path)
+    parser.add_argument('--quarantine-sha256')
+    parser.add_argument('--quarantine-review', type=Path)
+    args = parser.parse_args()
+    audit(args.lane, args.archive, quarantine_path=args.quarantine_ledger, quarantine_pin=args.quarantine_sha256,
+          quarantine_review=args.quarantine_review)
