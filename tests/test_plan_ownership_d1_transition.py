@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -100,6 +101,11 @@ class OwnershipD1TransitionTests(unittest.TestCase):
                          (june[0],))
 
     def test_same_period_historical_cutoff_can_stage_but_cannot_activate(self):
+        for cutoff_field in ("filed_through", "known_through"):
+            with self.subTest(cutoff=cutoff_field):
+                self.assert_same_period_historical_cutoff_stays_staged(cutoff_field)
+
+    def assert_same_period_historical_cutoff_stays_staged(self, cutoff_field):
         retained_id = "expanded-20261219-89fa457013ac"
         fixture = ROOT / "ownership-pilot" / "expanded-20261219"
         retained_path = fixture / "audit.json"
@@ -113,8 +119,14 @@ class OwnershipD1TransitionTests(unittest.TestCase):
             key = f"{lane}:{TICKER_BY_SECURITY[security]}"
             coverage[key] = coverage.get(key, 0) + 1
         audit = {"period": retained["period"], "release_date": "2026-12-19",
-                 "filed_through": cutoff, "manifest_sha256": retained_pin,
+                 cutoff_field: cutoff, "manifest_sha256": retained_pin,
                  "rows": rows, "coverage": coverage}
+        if cutoff_field == "known_through":
+            audit["accepted_at_epoch_us"] = {
+                row[7]: int(datetime.fromisoformat(row[9] + "T18:00:00").replace(
+                    tzinfo=timezone.utc).timestamp()) * 1_000_000 for row in rows
+            }
+            audit["missing_acceptance_source_rows"] = dict.fromkeys(coverage, 0)
         payload = json.dumps(audit, sort_keys=True).encode()
         pin = hashlib.sha256(payload).hexdigest()
         release_id = "canonical-" + pin
@@ -140,7 +152,7 @@ class OwnershipD1TransitionTests(unittest.TestCase):
             receipt["reviewed_retained_audit_sha256"] = retained_pin
 
             with patch("plan_ownership_d1_transition.verify_pinned_originals", return_value={}) as originals:
-                with self.assertRaisesRegex(ValueError, "historical filing cutoff"):
+                with self.assertRaisesRegex(ValueError, "historical cutoff"):
                     plan_verified_transitions(receipt, audit_path, pin, retained_path, retained_pin, [])
                 originals.assert_not_called()
             self.assertEqual(db.execute("SELECT release_id FROM ownership_releases WHERE status='active'")

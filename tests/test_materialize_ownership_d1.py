@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,8 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     from build_reported_ownership_view import ISSUERS
     from compare_ownership_d1_audits import compare_audits
-    from materialize_ownership_d1 import D1_MAX_SQL_STATEMENT_BYTES, materialize, stage_chunks, stage_files
+    from materialize_ownership_d1 import D1_MAX_SQL_STATEMENT_BYTES, materialize, select_positions, stage_chunks, stage_files
     from ownership_store import export_snapshot, load_filing, open_store
+    from query_ownership_position_history import position_history
     from verify_ownership_d1_export import verify_export
     from verify_ownership_d1_readback import verify_audit_coverage
 except ModuleNotFoundError as error:
@@ -58,13 +59,15 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 (2, "13F-HR/A", "RESTATEMENT", "20.25"),
                 (3, "13F-HR/A", "NEW HOLDINGS", "30.75"),
             ):
-                holding = {"cusip": "49271V100", "shares": 10, "share_type": "SH", "value_usd": amount}
+                holding = {"cusip": "49271V100", "class": "COM", "shares": 10,
+                           "share_type": "SH", "value_usd": amount}
                 holdings = [holding]
                 if n == 3:
                     holdings.extend([{**holding, "put_call": "CALL"}, {**holding, "shares": None}])
                 load_filing(db, {
                     **base, "accession": f"0000000001-26-{n:06}", "form": form,
                     "amendment_type": amendment, "filing_date": f"2026-11-{n:02}",
+                    "accepted_at": {1: "2026-11-02T02:00:00Z", 2: "2026-11-03T14:00:00Z"}.get(n),
                     "holdings": holdings,
                 }, str(n) * 64)
             load_filing(db, {
@@ -72,6 +75,7 @@ class MaterializeOwnershipTests(unittest.TestCase):
                 "registrant_cik": "2", "registrant_name": "Registrant",
                 "series_id": "S000000123", "fund_name": "Fund",
                 "report_date": str(self.period), "filing_date": "2026-11-02",
+                "accepted_at": "2026-11-02T02:00:00Z",
                 "source": "https://www.sec.gov/Archives/edgar/data/2/sample.txt",
                 "holdings": [{"cusip": "49271V100", "balance": "1.25", "balance_units": "NS",
                               "asset_category": "EC", "reported_value_usd": "8.123456789012345678"}],
@@ -103,6 +107,98 @@ class MaterializeOwnershipTests(unittest.TestCase):
             max_chunk_bytes=max_chunk_bytes,
         )
 
+    def test_same_source_fund_lots_are_held_in_history_and_audit_without_deduplication(self):
+        first = "0000000002-26-000001"
+        amendment = "0000000002-26-000002"
+        other = "0000000003-26-000001"
+        kdp, nvda = "cusip:49271V100", "cusip:67066G104"
+        snapshot = self.root / "fund-lots"
+        with open_store(":memory:") as db:
+            common = {"report_date": str(self.period), "registrant_name": "Registrant", "fund_name": "Fund"}
+            holding = {"cusip": "49271V100", "balance": "11", "balance_units": "NS", "asset_category": "EC",
+                       "currency_code": "USD", "reported_value_usd": "20"}
+            for accession, registrant, series, form, day, positions in (
+                (first, "2", "S000000123", "NPORT-P", "2026-11-02", [holding]),
+                (amendment, "2", "S000000123", "NPORT-P/A", "2026-11-03", [
+                    holding, dict(holding, currency_code="CAD", balance="14", reported_value_usd="29"),
+                    dict(holding, cusip="67066G104"),
+                ]),
+                (other, "3", "S000000124", "NPORT-P", "2026-11-03", [holding]),
+            ):
+                load_filing(db, {**common, "accession": accession, "registrant_cik": registrant,
+                                "series_id": series, "form": form, "filing_date": day,
+                                "accepted_at": day + "T16:00:00Z",
+                                "source": f"https://www.sec.gov/Archives/edgar/data/{registrant}/{accession}.txt",
+                                "holdings": positions}, hashlib.sha256(accession.encode()).hexdigest())
+            for ticker in ("KDP", "NVDA"):
+                _, cusip, cik = ISSUERS[ticker]
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            self.assertEqual(db.execute("""
+                SELECT source_row,denomination_currency FROM fund_holdings WHERE accession=? ORDER BY source_row
+            """, [amendment]).fetchall(), [(1, "USD"), (2, "CAD"), (3, "USD")])
+            for filter_date in ({}, {"known_through": date(2026, 11, 3)}, {"filed_through": date(2026, 11, 3)}):
+                admitted, counts = select_positions(db, "fund", self.period, [kdp, nvda], 10, **filter_date)
+                self.assertIn((kdp, "multiple_same_source_instrument_lines", 2), counts)
+                self.assertEqual({(r[0], r[6], r[7]) for r in admitted}, {(kdp, other, 1), (nvda, amendment, 3)})
+            replay = position_history(db, "fund", "series:S000000123", kdp, self.period,
+                                      known_through=date(2026, 11, 3))
+            self.assertEqual(replay["history"][0]["positions"][0]["accession"], first)
+            self.assertEqual(replay["latest"]["positions"], [])
+            self.assertIsNone(replay["latest"]["last_position_update_filing_date"])
+            self.assertEqual(replay["latest"]["lineage_limits"], ["multiple_same_source_instrument_lines"])
+            export_snapshot(db, snapshot)
+
+        cutoff = date(2026, 11, 3)
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        output = self.root / "lots-audit"
+        receipt = materialize(snapshot, pin, output, period=self.period, release_date=cutoff,
+                              known_through=cutoff, tickers=("KDP", "NVDA"), max_rows=10)
+        audit = json.loads((output / "audit.json").read_bytes())
+        self.assertEqual(verify_audit_coverage(audit)["fund:KDP"], 1)
+        self.assertEqual(audit["scope_reconciliation"]["fund:KDP"]["multiple_same_source_instrument_lines"], 2)
+        self.assertEqual(verify_export(output, receipt["audit_sha256"])["rows"], 2)
+
+    def test_repeated_firm_lines_hold_only_the_affected_filing_and_security(self):
+        original, restated, other = ("0000000001-26-000001", "0000000001-26-000002", "0000000002-26-000001")
+        kdp, nvda = "cusip:49271V100", "cusip:67066G104"
+        earlier, later = date(2026, 11, 2), date(2026, 11, 3)
+        common = {"cusip": "49271V100", "class": "COM", "share_type": "SH", "shares": "10", "value_usd": "500"}
+        with open_store(":memory:") as db:
+            for accession, cik, form, filed, positions in (
+                (original, "1", "13F-HR", earlier, [common]),
+                (restated, "1", "13F-HR/A", later, [
+                    common, dict(common, shares="8", value_usd="400", investment_discretion="DFND"),
+                    dict(common, cusip="67066G104"), dict(common, cusip="67066G104", put_call="CALL"),
+                ]),
+                (other, "2", "13F-HR", later, [common]),
+            ):
+                load_filing(db, {
+                    "accession": accession, "manager_cik": cik, "manager_name": "Scope fixture " + cik,
+                    "form": form, "amendment_type": "RESTATEMENT", "report_date": str(self.period),
+                    "filing_date": str(filed), "accepted_at": f"{filed}T18:00:00Z",
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession}.txt",
+                    "holdings": positions,
+                }, hashlib.sha256(accession.encode()).hexdigest())
+            early, _ = select_positions(db, "firm", self.period, [kdp], 10, known_through=earlier)
+            self.assertEqual([r[6] for r in early], [original])
+            for cutoff in ({}, {"known_through": later}, {"filed_through": later}):
+                rows, counts = select_positions(db, "firm", self.period, [kdp, nvda], 10, **cutoff)
+                self.assertEqual({(row[0], row[6], row[7]) for row in rows}, {(kdp, other, 1), (nvda, restated, 3)})
+                self.assertIn((kdp, "multiple_same_source_instrument_lines", 2), counts)
+                self.assertIn((nvda, "ineligible_instrument", 1), counts)
+            self.assertEqual(db.execute("""
+                SELECT source_row, quantity, value_usd FROM firm_holdings
+                WHERE accession = ? AND security_id = ? ORDER BY source_row
+            """, [restated, kdp]).fetchall(), [(1, Decimal(10), Decimal(500)), (2, Decimal(8), Decimal(400))])
+            result = position_history(db, "firm", "cik:0000000001", kdp, self.period, known_through=later)
+            self.assertEqual(result["history"][0]["initial_public_filing_accession"], original)
+            self.assertEqual(result["latest"]["positions"], [])
+            self.assertEqual(result["latest"]["lineage_limits"], ["multiple_same_source_instrument_lines"])
+            self.assertIsNone(result["latest"]["initial_public_filing_date"])
+            self.assertIsNone(result["latest"]["last_position_update_filing_date"])
+
     def test_backdated_export_requires_recomputing_amendments_at_a_cutoff(self):
         self.release_date = date(2026, 11, 2)
         with self.assertRaisesRegex(ValueError, "snapshot has filings after the release date"):
@@ -119,6 +215,43 @@ class MaterializeOwnershipTests(unittest.TestCase):
 
         self.release_date = date(2026, 11, 3)
         self.assertEqual(self.build("current")["rows"], 3)
+
+    def test_knowledge_export_gates_revisions_and_proves_acceptance(self):
+        def build(name, day):
+            target = self.root / name
+            result = materialize(self.snapshot, self.pin, target, period=self.period,
+                                 release_date=self.release_date, tickers=("KDP",),
+                                 max_rows=10, known_through=date(2026, 11, day))
+            self.assertEqual(result, materialize(
+                self.snapshot, self.pin, target, period=self.period,
+                release_date=self.release_date, tickers=("KDP",), max_rows=10,
+                known_through=date(2026, 11, day),
+            ))
+            self.assertEqual(verify_export(target, result["audit_sha256"])["rows"], result["rows"])
+            return json.loads((target / "audit.json").read_bytes())
+
+        first, restatement, fund = "0000000001-26-000001", "0000000001-26-000002", "0000000002-26-000001"
+        nov1 = build("knowledge-first", 1)
+        nov2 = build("knowledge-prior", 2)
+        nov3 = build("knowledge-latest", 3)
+        self.assertEqual(nov1["coverage"], {"firm:KDP": 1, "fund:KDP": 0})
+        self.assertEqual({row[7] for row in nov2["rows"]}, {first, fund})
+        self.assertEqual({row[7] for row in nov3["rows"]}, {restatement, fund})
+        self.assertEqual(nov2["missing_acceptance_source_rows"], {"firm:KDP": 4, "fund:KDP": 0})
+        self.assertEqual(nov3["missing_acceptance_source_rows"], {"firm:KDP": 7, "fund:KDP": 0})
+        self.assertNotIn("filed_through", nov2)
+        self.assertEqual(nov2["known_through"], "2026-11-02")
+        instant = int(datetime(2026, 11, 2, 2, tzinfo=timezone.utc).timestamp() * 1_000_000)
+        self.assertEqual(nov2["accepted_at_epoch_us"], {first: instant, fund: instant})
+        self.assertEqual(next(row[9] for row in nov3["rows"] if row[7] == restatement), "2026-11-02")
+        with self.assertRaisesRegex(ValueError, "accepted after"):
+            verify_audit_coverage({**nov3, "known_through": "2026-11-02"})
+        with self.assertRaisesRegex(ValueError, "evidence differs"):
+            verify_audit_coverage({**nov2, "accepted_at_epoch_us": {first: instant}})
+        with self.assertRaisesRegex(ValueError, "requires a knowledge cutoff"):
+            verify_audit_coverage({k: v for k, v in nov2.items() if k != "known_through"})
+        with self.assertRaisesRegex(ValueError, "mixes"):
+            verify_audit_coverage({**nov2, "filed_through": "2026-11-02"})
 
     def test_snapshot_finalize_failure_allows_retry_at_the_same_path(self):
         target = self.root / "retryable-snapshot"
@@ -428,6 +561,48 @@ class MaterializeOwnershipTests(unittest.TestCase):
             reconciliation = audit["scope_reconciliation"][scope]
             self.assertEqual((reconciliation["normalized_rows"], reconciliation["published"],
                               reconciliation["ambiguous_additive_overlap"]), (3, 1, 2))
+
+    def test_staging_holds_both_sides_of_an_additive_identifier_change_only_after_publication(self):
+        snapshot = self.root / "identifier-change"
+        def position(cusip, shares, usd):
+            return {"cusip": cusip, "shares": shares, "share_type": "SH",
+                    "class": "COM", "value_usd": usd}
+
+        with open_store(":memory:") as db:
+            for serial, cik, filed, revision, lines in (
+                (1, "0000000011", "2026-11-01", None,
+                 [position("49271V100", 100, 500), position("037833100", 7, 100)]),
+                (2, "0000000011", "2026-11-02", "NEW HOLDINGS",
+                 [position("67066G104", 100, 500), position("037833100", 7, 100)]),
+                (3, "0000000012", "2026-11-01", None, [position("49271V100", 20, 75)]),
+            ):
+                accession = f"{cik}-26-{serial:06d}"
+                load_filing(db, {
+                    "accession": accession, "form": "13F-HR/A" if revision else "13F-HR",
+                    "amendment_type": revision, "manager_cik": cik, "manager_name": "Example",
+                    "report_date": self.period.isoformat(), "filing_date": filed, "holdings": lines,
+                    "source": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}.txt",
+                }, str(serial) * 64)
+            for ticker in ("AAPL", "KDP", "NVDA"):
+                _, cusip, cik = ISSUERS[ticker]
+                db.execute("INSERT INTO entities VALUES (?)", ["cik:" + cik])
+                db.execute("INSERT INTO issuer_observations VALUES (?, ?, ?, 'fixture', 'observed_mapping_only')",
+                           ["cusip:" + cusip, "cik:" + cik, self.period])
+            export_snapshot(db, snapshot)
+
+        pin = hashlib.sha256((snapshot / "manifest.json").read_bytes()).hexdigest()
+        prior, latest = self.root / "prior-identifier-change", self.root / "latest-identifier-change"
+        for output, cutoff in ((prior, date(2026, 11, 1)), (latest, None)):
+            receipt = materialize(snapshot, pin, output, period=self.period, release_date=self.release_date,
+                                  tickers=("AAPL", "KDP", "NVDA"), max_rows=10, filed_through=cutoff)
+            verify_export(output, receipt["audit_sha256"], measure_sqlite=True)
+        before = json.loads((prior / "audit.json").read_bytes())
+        after = json.loads((latest / "audit.json").read_bytes())
+        self.assertEqual(before["coverage"]["firm:KDP"], 2)
+        self.assertEqual([(r[1], r[2]) for r in after["rows"]], [("cusip:49271V100", "cik:0000000012")])
+        for ticker in ("KDP", "NVDA"):
+            self.assertEqual(after["scope_reconciliation"]["firm:" + ticker]["ambiguous_additive_identity_change"], 1)
+        self.assertEqual(after["scope_reconciliation"]["firm:AAPL"]["ambiguous_additive_overlap"], 2)
 
     def test_reconciles_normalized_scope_and_explains_exclusions(self):
         receipt = self.build("reconciled")
