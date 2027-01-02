@@ -219,7 +219,8 @@ FILED AS OF DATE: 20261029
             positions, _ = read_sqlite_page(db, "fund", ("reporter_id", reporter), self.period, 10, digest)
         self.assertEqual(issuer, positions)
         self.assertIsNone(cursor)
-        self.assertEqual((positions[0]["native_currency"], positions[0]["sec_accepted_at"]), ("CAD", "2026-10-29T00:24:20Z"))
+        self.assertEqual(positions[0]["native_currency"], "CAD")
+        self.assertIsNone(positions[0]["sec_accepted_at"])
         self.assertEqual(positions[0]["filing_date"], "2026-10-29")
         for position in positions:
             self.assertIsNone(position["position_first_public_filed_on"])
@@ -246,8 +247,29 @@ FILED AS OF DATE: 20261029
             positions, _ = read_sqlite_page(db, "fund", ("security_id", "cusip:49271V100"), self.period, 10, digest)
         self.assertEqual([row["position_first_public_filed_on"] for row in positions], ["2026-10-16", "2026-10-29"])
         self.assertEqual([row["position_latest_public_update_on"] for row in positions], ["2026-10-16", "2026-10-29"])
+        self.assertTrue(all(row["sec_accepted_at"] == "2026-10-29T00:24:20Z" for row in positions))
         switch_checkpoint(active, source, approved, pin, sqlite_domain="fund")
         self.assertEqual(reader.readiness()[0], pin)
+
+    def test_receipt_stripped_successor_requires_exact_legacy_rollback_approval(self):
+        source, pin, ledger, _ = self.fixture("fund")
+        self.stage(source, pin, ledger, "fund")
+        with closing(sqlite3.connect(self.target)) as db, db:
+            db.execute("DROP TABLE disclosure_stage")
+        legacy_pin = sha256(self.target.read_bytes()).hexdigest()
+        active = self.root / "active"
+        active.symlink_to(self.target)
+        switch_checkpoint(active, source, legacy_pin, pin, sqlite_domain="fund")
+
+        with self.assertRaisesRegex(ValueError, "unverified position lineage"):
+            switch_checkpoint(active, self.target, pin, legacy_pin, sqlite_domain="fund")
+        with self.assertRaisesRegex(ValueError, "exact SQLite destination digest"):
+            switch_checkpoint(active, self.target, pin, legacy_pin, sqlite_domain="fund",
+                              legacy_disclosure_sha256=pin)
+        self.assertEqual(active.resolve(), source)
+        switch_checkpoint(active, self.target, pin, legacy_pin, sqlite_domain="fund",
+                          legacy_disclosure_sha256=legacy_pin)
+        self.assertEqual(active.resolve(), self.target)
 
     def test_fund_disclosure_runs_without_site_packages(self):
         run = subprocess.run(

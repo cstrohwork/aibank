@@ -6,7 +6,7 @@ import json
 import re
 import sqlite3
 
-from switch_ownership_checkpoint import can_publish_position_dates, file_version, pinned_checkpoint, verify_sqlite_path
+from switch_ownership_checkpoint import disclosure_verification, file_version, pinned_checkpoint, verify_sqlite_path
 
 
 REPORTERS = {
@@ -114,7 +114,7 @@ def decode_cursor(token, scope, period, domain, digest):
     return part, acc, row
 
 
-def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
+def read_sqlite_page(db, domain, scope, period, limit, digest, after=None, *, legacy_disclosure_approved=False):
     field, value = scope
     other, index = ("reporter_id", "by_security") if field == "security_id" else ("security_id", "by_reporter")
     order = f"p.{other}, p.accession, p.source_row"
@@ -133,9 +133,10 @@ def read_sqlite_page(db, domain, scope, period, limit, digest, after=None):
             raise OSError("ownership disclosure is not uniquely keyed by source row")
         join = """LEFT JOIN position_disclosure AS d
                   ON d.accession = p.accession AND d.source_row = p.source_row"""
-        clocks = "NULL, NULL, d.sec_accepted_at"
-        if can_publish_position_dates(db):
-            clocks = "d.first_public_filed_on, d.latest_public_update_on, d.sec_accepted_at"
+        raw, lineage = disclosure_verification(db, legacy_approved=legacy_disclosure_approved)
+        dates = "d.first_public_filed_on, d.latest_public_update_on" if lineage else "NULL, NULL"
+        accepted_at = "d.sec_accepted_at" if raw else "NULL"
+        clocks = f"{dates}, {accepted_at}"
         columns = {name: kind.upper() for name, kind, _ in disclosure}
         if domain == "fund" and "native_currency" in columns:
             if columns["native_currency"] != "TEXT":

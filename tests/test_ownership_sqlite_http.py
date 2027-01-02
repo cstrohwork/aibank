@@ -51,8 +51,9 @@ class SQLiteOwnershipHTTPTests(TestCase):
                 ])
         return path, sha256(path.read_bytes()).hexdigest()
 
-    def http(self, active, domain, *approved):
-        server = make_server(active, set(approved), sqlite_domain=domain)
+    def http(self, active, domain, *approved, legacy_disclosures=()):
+        server = make_server(active, set(approved), sqlite_domain=domain,
+                             legacy_disclosure_digests=legacy_disclosures)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
@@ -243,8 +244,20 @@ class SQLiteOwnershipHTTPTests(TestCase):
         pin = sha256(path.read_bytes()).hexdigest()
         active = self.directory / "active-disclosure"
         active.symlink_to(path.name)
-        get = self.http(active, "firm", pin)
         args = dict(lane="firm", period="2026-09-30", limit=1)
+        default_get = self.http(active, "firm", pin)
+        status, default_page, _ = default_get(**args, reporter=reporter)
+        self.assertEqual(status, 200)
+        for field in ("position_first_public_filed_on", "position_latest_public_update_on", "sec_accepted_at"):
+            self.assertIsNone(default_page["positions"][0][field])
+        _, raw, _ = default_get("/ownership/v1/positions.csv", **args, cusip="037833100")
+        denied, = list(csv.DictReader(StringIO(raw.decode())))
+        self.assertEqual([denied[field] for field in (
+            "position_first_public_filed_on", "position_latest_public_update_on", "sec_accepted_at",
+        )], ["", "", ""])
+        with self.assertRaisesRegex(ValueError, "separately named approved SQLite checkpoints"):
+            make_server(active, {pin}, sqlite_domain="firm", legacy_disclosure_digests={"0" * 64})
+        get = self.http(active, "firm", pin, legacy_disclosures={pin})
         status, page, _ = get(**args, reporter=reporter)
         self.assertEqual(status, 200)
         position, = page["positions"]
@@ -252,13 +265,13 @@ class SQLiteOwnershipHTTPTests(TestCase):
         self.assertEqual(position["filing_date"], "2026-11-01")
         self.assertEqual(position["position_first_public_filed_on"], "2026-10-28")
         self.assertEqual(position["position_latest_public_update_on"], "2026-11-01")
-        self.assertEqual(position["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        self.assertIsNone(position["sec_accepted_at"])
         self.assertEqual(get(**args, cusip="037833100")[1]["positions"], [position])
         _, raw, _ = get("/ownership/v1/positions.csv", **args, cusip="037833100")
         exported, = list(csv.DictReader(StringIO(raw.decode())))
         self.assertEqual(exported["position_first_public_filed_on"], "2026-10-28")
         self.assertEqual(exported["position_latest_public_update_on"], "2026-11-01")
-        self.assertEqual(exported["sec_accepted_at"], "2026-11-01T12:34:56-05:00")
+        self.assertEqual(exported["sec_accepted_at"], "")
         _, next_page, _ = get(**args, reporter=reporter, cursor=page["next"], database_sha256=pin)
         sibling, = next_page["positions"]
         self.assertEqual(sibling["source_row"], 2)

@@ -37,25 +37,31 @@ def verify_sqlite_path(path, version):
             raise ValueError("SQLite ownership checkpoint has a transaction sidecar")
 
 
-def can_publish_position_dates(db):
-    """Require complete lineage for checkpoints with the new disclosure receipt."""
+def disclosure_verification(db, *, legacy_approved=False):
+    """Return whether raw acceptance and position dates may be published."""
     flags = {name for (name,) in db.execute(
-        "SELECT name FROM pragma_table_info('disclosure_stage') "
-        "WHERE name IN ('raw_archive_verified', 'position_lineage_verified')"
+        "SELECT lower(name) FROM pragma_table_info('disclosure_stage') "
+        "WHERE lower(name) IN ('raw_archive_verified', 'position_lineage_verified')"
     )}
     if not flags:
-        # Preserve the separately approved, digest-pinned legacy format.
-        return True
+        has_disclosures = db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name = 'position_disclosure' COLLATE NOCASE"
+        ).fetchone()
+        return False, legacy_approved or not has_disclosures
     if flags != {"raw_archive_verified", "position_lineage_verified"}:
-        return False
+        return False, False
     rows = db.execute(
         "SELECT raw_archive_verified, position_lineage_verified FROM disclosure_stage LIMIT 2"
     ).fetchall()
-    return rows == [(1, 1)] and all(type(flag) is int for flag in rows[0])
+    if len(rows) != 1 or any(type(flag) is not int or flag not in (0, 1) for flag in rows[0]):
+        return False, False
+    raw, lineage = rows[0]
+    return bool(raw), bool(raw and lineage)
 
 
 @contextmanager
-def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False):
+def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False,
+                      legacy_disclosure_sha256=None):
     if sqlite_domain is None:
         from ownership_store import candidate_digest, open_store
 
@@ -72,12 +78,14 @@ def pinned_checkpoint(path, sqlite_domain, *, require_disclosure_lineage=False):
                 db.execute("BEGIN")
                 if db.execute("SELECT domain FROM generation LIMIT 2").fetchall() != [(sqlite_domain,)]:
                     raise ValueError("SQLite ownership checkpoint has a different or ambiguous domain")
-                if require_disclosure_lineage and not can_publish_position_dates(db):
-                    raise ValueError("replacement checkpoint has unverified position lineage")
+                verify_sqlite_path(path, version)
+                digest = file_digest(file, "sha256").hexdigest()
+                if require_disclosure_lineage:
+                    _, lineage = disclosure_verification(db, legacy_approved=digest == legacy_disclosure_sha256)
+                    if not lineage:
+                        raise ValueError("replacement checkpoint has unverified position lineage")
             except sqlite3.DatabaseError as error:
                 raise ValueError("invalid SQLite ownership checkpoint") from error
-            verify_sqlite_path(path, version)
-            digest = file_digest(file, "sha256").hexdigest()
             verify_sqlite_path(path, version)
             yield digest, version
 
@@ -120,11 +128,14 @@ def switch_sqlite_pointer(active, previous_link, previous, prior_version,
         raise
 
 
-def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sqlite_domain=None):
+def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sqlite_domain=None,
+                      legacy_disclosure_sha256=None):
     if not all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in (expected_sha, destination_sha)):
         raise ValueError("both checkpoint SHA-256 digests must be supplied")
     if sqlite_domain is not None and sqlite_domain not in ("firm", "fund"):
         raise ValueError("expected the firm or fund SQLite ownership domain")
+    if legacy_disclosure_sha256 is not None and (sqlite_domain is None or legacy_disclosure_sha256 != destination_sha):
+        raise ValueError("legacy disclosure approval must name the exact SQLite destination digest")
     active = active.parent.resolve(strict=True) / active.name
     lock = active.with_name(f".{active.name}.lock")
     with os.fdopen(os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600), "w") as stream:
@@ -142,7 +153,8 @@ def switch_checkpoint(active, destination, expected_sha, destination_sha, *, sql
                 if info.st_uid != os.geteuid() or info.st_mode & (S_IWGRP | S_IWOTH):
                     raise ValueError("SQLite ownership directories require exclusive release-writer access")
         with (pinned_checkpoint(previous, sqlite_domain) as prior,
-              pinned_checkpoint(candidate, sqlite_domain, require_disclosure_lineage=True) as new):
+              pinned_checkpoint(candidate, sqlite_domain, require_disclosure_lineage=True,
+                                legacy_disclosure_sha256=legacy_disclosure_sha256) as new):
             prior_digest, prior_version = prior
             candidate_digest, candidate_version = new
             if prior_digest != expected_sha:
@@ -174,10 +186,13 @@ def main():
     parser.add_argument("--destination-sha256", required=True)
     parser.add_argument("--sqlite-domain", choices=("firm", "fund"),
                         help="require an immutable SQLite checkpoint in this ownership domain")
+    parser.add_argument("--legacy-disclosure-sha256",
+                        help="separately reviewed legacy disclosure digest for the exact SQLite destination")
     args = parser.parse_args()
     try:
         result = switch_checkpoint(args.active, args.destination, args.expected_sha256, args.destination_sha256,
-                                   sqlite_domain=args.sqlite_domain)
+                                   sqlite_domain=args.sqlite_domain,
+                                   legacy_disclosure_sha256=args.legacy_disclosure_sha256)
     except (OSError, ValueError, sqlite3.Error) as error:
         parser.error(str(error))
     print(json.dumps(result, sort_keys=True))
