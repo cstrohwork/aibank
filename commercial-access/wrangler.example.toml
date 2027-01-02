@@ -1,0 +1,9 @@
+# Non-deployable template: deploy only after authorized resource provisioning and review.
+name = "capital-signal-customer-gateway"
+main = "worker.mjs"
+compatibility_date = "2026-11-24"
+workers_dev = false
+preview_urls = false
+# No public route or bindings in this template by design.
+# Supply CS13_ENVIRONMENT (staging or production), API_ORIGIN, APP_ORIGIN, OIDC_ISSUER, OIDC_AUDIENCE,
+# OIDC_CLIENT_ID, ENTITLEMENTS_DB, READ_RATE_LIMITER, OWNERSHIP and FUNDAMENTALS in review.

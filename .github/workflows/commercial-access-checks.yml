@@ -1,0 +1,30 @@
+name: Commercial access isolated checks
+on:
+  pull_request:
+    paths:
+      - 'commercial-access/**'
+      - '.github/workflows/commercial-access-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: commercial-access
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix commercial-access --ignore-scripts --no-audit --no-fund
+      - run: node --test commercial-access/worker.test.mjs
+      - run: node --check commercial-access/probe-live.mjs
+      - run: npm ci --prefix commercial-access/portal --ignore-scripts --no-audit --no-fund
+      - run: node --check commercial-access/portal/portal.js
+      - run: npm --prefix commercial-access/portal run build
+      - run: test "$(find commercial-access/portal/dist -maxdepth 1 -type f | wc -l)" -eq 3 && test ! -e commercial-access/portal/dist/customer-config.json
