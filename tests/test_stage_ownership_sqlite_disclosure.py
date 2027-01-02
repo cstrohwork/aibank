@@ -12,7 +12,7 @@ from unittest import TestCase
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from read_ownership_sqlite import SQLiteOwnership, read_sqlite_page
 from stage_ownership_sqlite_disclosure import row_digest, stage_disclosure
-from switch_ownership_checkpoint import switch_checkpoint
+from switch_ownership_checkpoint import disclosure_verification, switch_checkpoint
 
 
 class SQLiteDisclosureStageTests(TestCase):
@@ -289,6 +289,31 @@ FILED AS OF DATE: 20261029
         switch_checkpoint(active, self.target, pin, legacy_pin, sqlite_domain="fund",
                           legacy_disclosure_sha256=legacy_pin)
         self.assertEqual(active.resolve(), self.target)
+
+    def test_malformed_legacy_receipt_is_denied_even_with_approval(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE disclosure_stage(other TEXT)")
+            for legacy_approved in (False, True):
+                self.assertEqual(disclosure_verification(db, legacy_approved=legacy_approved), (False, False))
+            db.execute("CREATE TABLE position_disclosure(source_row INTEGER)")
+            self.assertEqual(disclosure_verification(db, legacy_approved=True), (False, False))
+            db.execute("DROP TABLE disclosure_stage")
+            db.execute("""CREATE TABLE disclosure_stage(
+                raw_archive_verified INTEGER NOT NULL, position_lineage_verified INTEGER NOT NULL
+            )""")
+            db.execute("INSERT INTO disclosure_stage VALUES (1, 1)")
+            self.assertEqual(disclosure_verification(db, legacy_approved=True), (False, False))
+
+    def test_original_legacy_receipt_requires_approval_and_one_row(self):
+        source, pin, ledger, _ = self.fixture("fund")
+        self.stage(source, pin, ledger, "fund")
+        with closing(sqlite3.connect(self.target)) as db:
+            db.execute("ALTER TABLE disclosure_stage DROP COLUMN raw_archive_verified")
+            db.execute("ALTER TABLE disclosure_stage DROP COLUMN position_lineage_verified")
+            self.assertEqual(disclosure_verification(db), (False, False))
+            self.assertEqual(disclosure_verification(db, legacy_approved=True), (False, True))
+            db.execute("INSERT INTO disclosure_stage SELECT * FROM disclosure_stage")
+            self.assertEqual(disclosure_verification(db, legacy_approved=True), (False, False))
 
     def test_fund_disclosure_runs_without_site_packages(self):
         run = subprocess.run(

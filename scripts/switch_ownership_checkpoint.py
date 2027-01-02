@@ -39,16 +39,28 @@ def verify_sqlite_path(path, version):
 
 def disclosure_verification(db, *, legacy_approved=False):
     """Return whether raw acceptance and position dates may be published."""
-    flags = {name for (name,) in db.execute(
-        "SELECT lower(name) FROM pragma_table_info('disclosure_stage') "
-        "WHERE lower(name) IN ('raw_archive_verified', 'position_lineage_verified')"
-    )}
-    if not flags:
+    receipt = db.execute(
+        "SELECT type FROM sqlite_schema WHERE name = 'disclosure_stage' COLLATE NOCASE"
+    ).fetchone()
+    if receipt is None:
         has_disclosures = db.execute(
             "SELECT 1 FROM sqlite_schema WHERE name = 'position_disclosure' COLLATE NOCASE"
         ).fetchone()
         return False, legacy_approved or not has_disclosures
-    if flags != {"raw_archive_verified", "position_lineage_verified"}:
+    if receipt != ("table",):
+        return False, False
+    columns = db.execute(
+        'SELECT name, upper(type), "notnull" FROM pragma_table_info(\'disclosure_stage\')'
+    ).fetchall()
+    legacy_columns = [(name, "TEXT", 1) for name in (
+        "parent_review_id", "parent_sha256", "evidence_sha256", "review_evidence_sha256", "as_of",
+    )]
+    if columns == legacy_columns:
+        rows = db.execute("SELECT 1 FROM disclosure_stage LIMIT 2").fetchall()
+        return False, legacy_approved and rows == [(1,)]
+    if columns != legacy_columns + [
+        ("raw_archive_verified", "INTEGER", 1), ("position_lineage_verified", "INTEGER", 1),
+    ]:
         return False, False
     rows = db.execute(
         "SELECT raw_archive_verified, position_lineage_verified FROM disclosure_stage LIMIT 2"
